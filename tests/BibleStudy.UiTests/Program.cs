@@ -1103,7 +1103,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     RunTask("SwitchVaultAsync", startVault, false); Settle(600);
 }
 
-// favourite translations: they stand first in the picker as books on a shelf, all others wait behind "All translations"; the favSettings list them too
+// favourite translations: they stand first in the picker as books on a shelf, all others wait behind "All translations"; the settings list them too
 {
     var favSettings = F<AppSettings>("_settings");
     var allTr = F<IReadOnlyList<BibleStudy.Core.Models.TranslationInfo>>("_all");
@@ -1135,7 +1135,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     }
     Call("RefreshFavoriteSettings"); Settle(200);
     var favList = F<StackPanel>("_favSettingsList");
-    Check("favourites: the favSettings card lists them", favList.Children.Count >= 3, favList.Children.Count.ToString());
+    Check("favourites: the settings card lists them", favList.Children.Count >= 3, favList.Children.Count.ToString());
     favSettings.FavoriteTranslations = keepFavs;
 }
 
