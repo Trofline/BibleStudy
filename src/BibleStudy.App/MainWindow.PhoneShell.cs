@@ -172,9 +172,9 @@ public partial class MainWindow
     Grid BuildSheetLayer()
     {
         var scrim = _sheetScrim = new Border { Background = ScrimBrush };
-        scrim.PointerPressed += (_, e) => { ShowSheet(null); e.Handled = true; };   // a tap beside the sheet closes it (and the one it came from)
+        scrim.PointerPressed += (_, e) => { ShowSheet(null); e.Handled = true; };
         _sheetTitle = new TextBlock { FontSize = 17, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
-        var close = IconButton("M18 6L6 18 M6 6l12 12", L("Schließen"), CloseSheet, 44);
+        var close = IconButton("M18 6L6 18 M6 6l12 12", L("Schließen"), () => ShowSheet(null), 44);
         var head = new DockPanel { Height = 48, LastChildFill = true };
         DockPanel.SetDock(close, Avalonia.Controls.Dock.Right);
         head.Children.Add(close);
@@ -201,22 +201,9 @@ public partial class MainWindow
     void ShowSheet(string? title, params Control[] content)
     {
         if (_sheetLayer is null || _sheetBody is null || _sheetBox is null) return;
-        var generation = ++_sheetGeneration;   // a sheet that is shown while the last one still slides away stays
-        _sheetReturn = null;
-        if (title is null)
-        {
-            if (!_sheetLayer.IsVisible || !_sheetLayer.IsHitTestVisible) return;
-            // the sheet slides down and the shade fades, then the layer goes
-            var layer = _sheetLayer; var body = _sheetBody;
-            layer.IsHitTestVisible = false;   // what lies below can be touched at once, while the sheet still slides away
-            FadeScrim(0);
-            AnimateOut(_sheetBox, 0, Math.Max(80, _sheetBox.Bounds.Height * 0.6), () =>
-            {
-                if (generation != _sheetGeneration) return;
-                layer.IsVisible = false; body.Children.Clear();
-            });
-            return;
-        }
+        if (title is null && SlideSheetAway()) return;
+        if (title is null) { _sheetLayer.IsVisible = false; _sheetBody.Children.Clear(); return; }
+        _sheetGeneration++;   // a sheet that is shown while the last one still slides away stays
         var wasOpen = _sheetLayer.IsVisible && _sheetLayer.IsHitTestVisible;   // (not one that is just sliding away)
         _sheetLayer.IsHitTestVisible = true;
         _sheetTitle!.Text = title;
@@ -233,14 +220,20 @@ public partial class MainWindow
 
     int _sheetGeneration;
 
-    /// <summary>The sheet this one was opened from (the font size from "Werkzeuge"): closing goes back to it instead of to the text.</summary>
-    Action? _sheetReturn;
-
-    /// <summary>The ✕ of a sheet or the back key: back to the sheet it came from, else closed.</summary>
-    void CloseSheet()
+    /// <summary>Closing: the sheet slides down and the shade fades, then the layer goes. False when there is nothing to animate (the plain way then).</summary>
+    bool SlideSheetAway()
     {
-        if (_sheetReturn is { } back) { _sheetReturn = null; back(); }
-        else ShowSheet(null);
+        if (_sheetLayer is not { } layer || _sheetBody is not { } body || _sheetBox is not { } box || !layer.IsVisible) return false;
+        if (!layer.IsHitTestVisible) return true;   // already sliding away
+        var generation = ++_sheetGeneration;
+        layer.IsHitTestVisible = false;   // what lies below can be touched at once, while the sheet still slides away
+        FadeScrim(0);
+        AnimateOut(box, 0, Math.Max(80, box.Bounds.Height * 0.6), () =>
+        {
+            if (generation != _sheetGeneration) return;   // another sheet came up meanwhile
+            layer.IsVisible = false; body.Children.Clear();
+        });
+        return true;
     }
 
     /// <summary>The dark shade behind the sheet fades in and out with it instead of snapping.</summary>
@@ -310,9 +303,7 @@ public partial class MainWindow
         Grid.SetColumn(value, 1); Grid.SetColumn(plus, 2);
         row.Children.Add(minus); row.Children.Add(value); row.Children.Add(plus);
         Show();
-        var fromTools = _sheetLayer is { IsVisible: true, IsHitTestVisible: true } && _sheetTitle?.Text == L("Werkzeuge");
         ShowSheet(L("Schriftgröße"), row);
-        if (fromTools) _sheetReturn = ShowToolsSheet;   // ✕ leads back to the tools, where it was opened
         if (_sheetScrim is { } s) s.Background = Brushes.Transparent;   // the reading text stays bright behind it
     }
 

@@ -189,7 +189,7 @@ public partial class MainWindow
     /// <summary>The back key of the phone: first the side panel, then an open tool goes back to the text; at the text the app goes to the background.</summary>
     bool OnPhoneBack()
     {
-        if (_sheetLayer is { IsVisible: true, IsHitTestVisible: true }) { CloseSheet(); return true; }
+        if (_sheetLayer is { IsVisible: true }) { ShowSheet(null); return true; }
         if (SidePanel.IsVisible && _phone) { SetPanelOpen(false); return true; }
         if (_activeWork is not null) { ShowReader(); return true; }
         if (!ReaderHost.IsVisible) { ShowReader(); return true; }
