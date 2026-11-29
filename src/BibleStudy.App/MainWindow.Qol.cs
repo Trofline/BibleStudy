@@ -42,7 +42,7 @@ public partial class MainWindow
         CommentariesCheck.IsChecked = _settings.ShowCommentaries;
         CommentariesCheck.IsCheckedChanged += (_, _) => { _settings.ShowCommentaries = CommentariesCheck.IsChecked == true; SaveSettings(); ApplyCommentariesSetting(_settings.ShowCommentaries); };
         CompactLookCheck.IsChecked = _settings.CompactLook;
-        CompactLookCheck.IsCheckedChanged += (_, _) => { _settings.CompactLook = CompactLookCheck.IsChecked == true; SaveSettings(); StatusText.Text = L("Die Einstellung gilt nach einem Neustart."); };
+        CompactLookCheck.IsCheckedChanged += (_, _) => { _settings.CompactLook = CompactLookCheck.IsChecked == true; SaveSettings(); OfferRestart(); };
         JesusRedCheck.IsChecked = _settings.JesusRed; JustifyCheck.IsChecked = _settings.Justify;
         AnimationsCheck.IsChecked = _settings.Animations; AnimationsCheck.IsCheckedChanged += (_, _) => { _settings.Animations = AnimationsCheck.IsChecked == true; SaveSettings(); Classes.Set("noanim", !_settings.Animations); };
         Classes.Set("noanim", !_settings.Animations);
@@ -62,6 +62,9 @@ public partial class MainWindow
         LineSlider.ValueChanged += (_, e) => { _settings.LineSpacing = Math.Round(e.NewValue, 1); LineLabel.Text = L("Zeilenabstand: {0:0.0}", _settings.LineSpacing); Redraw(); };
         WidthSlider.ValueChanged += (_, e) => { _settings.ReaderWidth = (int)e.NewValue; WidthLabel.Text = L("Textbreite: {0}", _settings.ReaderWidth); if (_qolReady) { FitReader(); SaveSettings(); } };
         HeadingModeBox.SelectionChanged += (_, _) => { _settings.HeadingMode = HeadingModes[Math.Max(0, HeadingModeBox.SelectedIndex)]; Redraw(); };
+        HeadingSizeSlider.Value = Math.Clamp(_settings.HeadingScale, 0.8, 2.0);
+        HeadingSizeLabel.Text = L("Größe der Überschriften: {0} %", Math.Round(HeadingSizeSlider.Value * 100));
+        HeadingSizeSlider.ValueChanged += (_, e) => { _settings.HeadingScale = Math.Round(e.NewValue, 2); HeadingSizeLabel.Text = L("Größe der Überschriften: {0} %", Math.Round(_settings.HeadingScale * 100)); Redraw(); };
         VerseNumberBox.SelectionChanged += (_, _) => { _settings.VerseNumbers = VerseNumberModes[Math.Max(0, VerseNumberBox.SelectedIndex)]; Redraw(); };
         JesusRedCheck.IsCheckedChanged += (_, _) => { _settings.JesusRed = JesusRedCheck.IsChecked == true; JesusFromKjvCheck.IsEnabled = _settings.JesusRed; Redraw(); };
         JesusFromKjvCheck.IsChecked = _settings.JesusFromKjv; JesusFromKjvCheck.IsEnabled = _settings.JesusRed;
@@ -109,7 +112,7 @@ public partial class MainWindow
         ClearHistoryBtn.Click += (_, _) => { _settings.SearchHistory.Clear(); SaveSettings(); RefreshSearchHistory(); };
         ResetSettingsBtn.Click += (_, _) =>
         {
-            FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; FontBox.SelectedItem = ReaderFonts[0]; VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0;
+            FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; FontBox.SelectedItem = ReaderFonts[0]; VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0; HeadingSizeSlider.Value = 1.1;
             JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; ApplyAccent("Messing"); BuildAccentPanel();
         };
 

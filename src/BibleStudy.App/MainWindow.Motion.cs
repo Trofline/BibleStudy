@@ -13,21 +13,52 @@ public partial class MainWindow
 {
     string? _animKey;
 
-    /// <summary>Lets a control that just appeared fade in while sliding by (dx, dy) pixels into place.</summary>
+    /// <summary>
+    /// Lets a control that just appeared fade in while sliding by (dx, dy) pixels into place. The movement follows a spring (as iOS moves things):
+    /// fast at first, settling softly, with a hint of overshoot; the fade is short, so the content is readable at once.
+    /// </summary>
     void AnimateIn(Control c, double dx = 0, double dy = 12, int delayMs = 0)
     {
         if (!_settings.Animations) { c.Opacity = 1; c.RenderTransform = null; return; }
+        var soft = _settings.AnimationLevel == 0;
         c.Transitions =
         [
-            new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(200), Easing = new CubicEaseOut() },
-            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(260), Easing = new CubicEaseOut() },
+            new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(soft ? 160 : 220), Easing = new CubicEaseOut() },
+            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(soft ? 300 : 460), Easing = new SpringEase() },
         ];
-        if (_settings.AnimationLevel == 0) { dx /= 3; dy /= 3; }
+        if (soft) { dx /= 3; dy /= 3; }
         c.Opacity = 0;
         c.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"translate({dx}px, {dy}px)"));
         void Go() { c.Opacity = 1; c.RenderTransform = TransformOperations.Parse("translate(0px, 0px)"); }
         if (delayMs <= 0) Dispatcher.UIThread.Post(Go, DispatcherPriority.Background);
         else DispatcherTimer.RunOnce(Go, TimeSpan.FromMilliseconds(delayMs));
+    }
+
+    /// <summary>The way back: the control slides by (dx, dy) and fades, quickly; then <paramref name="done"/> runs (at once when animations are off).</summary>
+    void AnimateOut(Control c, double dx, double dy, Action done)
+    {
+        if (!_settings.Animations) { done(); return; }
+        const int Ms = 180;
+        c.Transitions =
+        [
+            new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(Ms), Easing = new CubicEaseIn() },
+            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(Ms), Easing = new CubicEaseIn() },
+        ];
+        c.Opacity = 0;
+        c.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"translate({dx}px, {dy}px)"));
+        DispatcherTimer.RunOnce(done, TimeSpan.FromMilliseconds(Ms + 20));
+    }
+
+    /// <summary>The direction of the last step to another chapter (-1 back, 1 on, 0 a jump): the new chapter comes in from that side.</summary>
+    int _chapterStep;
+
+    /// <summary>A new chapter comes in: after "next" from the right, after "back" from the left (as pages turn), else from a little below.</summary>
+    void AnimateChapterIn()
+    {
+        var step = _chapterStep;
+        _chapterStep = 0;
+        if (step == 0) AnimateIn(ReaderPanel);
+        else AnimateIn(ReaderPanel, step * (_phone ? 56 : 40), 0);
     }
 
     /// <summary>Items of a list slide in one after the other (at most 12, so long lists do not make the user wait).</summary>
@@ -133,5 +164,23 @@ public partial class MainWindow
     {
         if (Content is not Control root) return;
         root.Transitions = null; root.Opacity = 1; root.RenderTransform = null; root.Effect = null; Opacity = 1;
+    }
+}
+
+/// <summary>
+/// A spring that is a little less than critically damped (as iOS moves views): it starts fast, comes to rest softly and overshoots by about one
+/// percent, which the eye reads as weight. Exactly 1 at the end, so nothing is left a pixel off.
+/// </summary>
+public sealed class SpringEase : Easing
+{
+    const double Damping = 0.82, Omega = 10;
+    static readonly double Wd = Omega * Math.Sqrt(1 - Damping * Damping);
+
+    public override double Ease(double progress)
+    {
+        if (progress <= 0) return 0;
+        if (progress >= 1) return 1;
+        var decay = Math.Exp(-Damping * Omega * progress);
+        return 1 - decay * (Math.Cos(Wd * progress) + Damping * Omega / Wd * Math.Sin(Wd * progress));
     }
 }

@@ -138,6 +138,8 @@ public sealed class AppSettings
     public List<string> CustomSubColors { get; set; } = [];   // own colors for sub-marks, chosen with the "+" in the settings
     /// <summary>Which headings show in the text: All, Smart (my own, the translation's only where I have none), Mine, Translation, None.</summary>
     public string HeadingMode { get; set; } = "All";
+    /// <summary>How large the headings between the verses are, as a multiple of the reading text (1.0 = as large as the text).</summary>
+    public double HeadingScale { get; set; } = 1.1;
     /// <summary>The import version for which the question "read the imported Bibles again?" was answered (so it comes once per import version).</summary>
     public int ImportRefreshAsked { get; set; }
     public string SubMarkColor { get; set; } = "";   // color of a sub-mark inside a marked verse; "" = the accent color of the program
@@ -387,6 +389,8 @@ public sealed class AppSettings
     public bool TabToursOff { get; set; }
     /// <summary>The person was asked (on the first start, or once after the update that brought them) whether the tab tours should come.</summary>
     public bool TabToursAsked { get; set; }
+    /// <summary>The short guide to the gestures of the reading text on a phone (tap, hold, drag, the verse number) was seen.</summary>
+    public bool ReadGesturesSeen { get; set; }
     public string? PlanId { get; set; }
     public string? PlanStart { get; set; }
     public List<string> PlanDoneDays { get; set; } = [];

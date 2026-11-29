@@ -334,14 +334,16 @@ public partial class MainWindow : AppWindow
         {
             if (i <= 0) return;
             var prev = _books[i - 1];
+            _chapterStep = -1;
             await GoToAsync(prev.Id, prev.NumberOfChapters);
         }
         else if (chapter > book.NumberOfChapters)
         {
             if (i < 0 || i >= _books.Count - 1) return;
+            _chapterStep = 1;
             await GoToAsync(_books[i + 1].Id, 1);
         }
-        else ChapterBox.Value = chapter;
+        else { _chapterStep = Math.Sign(delta); ChapterBox.Value = chapter; }
     }
 
     async Task GoBackAsync()
@@ -511,7 +513,7 @@ public partial class MainWindow : AppWindow
             var size = cols.Count > 2 ? _fontSize - 3 : _fontSize;
 
             ReaderPanel.Children.Clear(); _verseBoxes.Clear(); _wordCells.Clear(); _cells.Clear(); _headingControls.Clear(); _hoverSpan = null;
-            if (_animKey != $"{_curBook}{_curChapter}") { _animKey = $"{_curBook}{_curChapter}"; if (_resume is null) AnimateIn(ReaderPanel); }
+            if (_animKey != $"{_curBook}{_curChapter}") { _animKey = $"{_curBook}{_curChapter}"; if (_resume is null) AnimateChapterIn(); else _chapterStep = 0; }
             _singleColumn = cols.Count == 1;
             // a column with a passage of its own cannot run verse by verse next to the others: it gets its own scroller
             _colPassage = [null, .. extraCols.Select(e => e.Own is { } o ? $"{BookName(o.Book)} {o.Chapter}" : null)];
@@ -559,6 +561,7 @@ public partial class MainWindow : AppWindow
             else ReaderScroll.Offset = default;
 
             ApplyResume();
+            MaybeShowReadGestures();
             ReadBtn.IsChecked = _read.Contains((b.Id, number));
             // a jump inside the chapter to another verse is a step too (a cross reference a few verses on); clicking a verse is not
             var last = _history.Count > 0 ? _history[^1] : null;
@@ -842,14 +845,16 @@ public partial class MainWindow : AppWindow
             tb = own;
         if (tb?.Tag is not CellInfo cell) return;
         var hit = tb.TextLayout.HitTestPoint(e.GetPosition(tb)).TextPosition;
-        var span = cell.Spans.FirstOrDefault(s => hit >= s.Start && hit < s.End);
+        // on a phone the whole strip left of the text belongs to the number, beside every line of the verse (the number alone is too small for a finger)
+        var grip = _phone && cell.Runs.Count > 0 && tb.FlowDirection == FlowDirection.LeftToRight && e.GetPosition(tb).X < 0;
+        var span = grip ? null : cell.Spans.FirstOrDefault(s => hit >= s.Start && hit < s.End);
         if (span is not null)
         {
             if (span.Note is not null) ShowFootnote(tb, span);
             else if (StudyBtn.IsChecked == true) _ = ShowStudyAsync(span);
         }
         // a click on the verse number marks the whole verse: the colors show over it (like over selected text)
-        var onNumber = cell.Runs.Count > 0 && hit < cell.Runs[0].Tb && span?.Note is null;   // the small sign beside the number is not the number
+        var onNumber = grip || (cell.Runs.Count > 0 && hit < cell.Runs[0].Tb && span?.Note is null);   // the small sign beside the number is not the number
         if (chosenBefore is null && onNumber && props.IsLeftButtonPressed && !withKeys && _wholeMarks.ContainsKey(verse)) _recolorGroup = true;   // a marked verse: a new color goes to the whole group of marked verses beside it
         if (chosenBefore is not null && onNumber && props.IsLeftButtonPressed && !withKeys)
         {
