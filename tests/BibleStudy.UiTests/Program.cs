@@ -1103,14 +1103,14 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     RunTask("SwitchVaultAsync", startVault, false); Settle(600);
 }
 
-// favourite translations: they stand first in the picker as books on a shelf, all others wait behind "All translations"; the settings list them too
+// favourite translations: they stand first in the picker as books on a shelf, all others wait behind "All translations"; the favSettings list them too
 {
-    var settings = F<AppSettings>("_settings");
+    var favSettings = F<AppSettings>("_settings");
     var allTr = F<IReadOnlyList<BibleStudy.Core.Models.TranslationInfo>>("_all");
     var cur = (C<ComboBox>("TranslationBox").SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id;
     var other = allTr.FirstOrDefault(t => t.Id == "eng_kjv" && t.Id != cur) ?? allTr.First(t => t.Id != cur);
-    var keepFavs = settings.FavoriteTranslations.ToList();
-    settings.FavoriteTranslations = [.. new[] { cur, other.Id }.OfType<string>()];
+    var keepFavs = favSettings.FavoriteTranslations.ToList();
+    favSettings.FavoriteTranslations = [.. new[] { cur, other.Id }.OfType<string>()];
     Call("ShowReader"); Settle(200);
     Call("ShowTranslationPicker", new object?[] { null }); Settle(800);
     var picker = OpenPopup();
@@ -1135,8 +1135,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     }
     Call("RefreshFavoriteSettings"); Settle(200);
     var favList = F<StackPanel>("_favSettingsList");
-    Check("favourites: the settings card lists them", favList.Children.Count >= 3, favList.Children.Count.ToString());
-    settings.FavoriteTranslations = keepFavs;
+    Check("favourites: the favSettings card lists them", favList.Children.Count >= 3, favList.Children.Count.ToString());
+    favSettings.FavoriteTranslations = keepFavs;
 }
 
 // the tab "Original text" switches between Hebrew and Greek: the Old Testament also in the Septuagint, the New also in Hebrew
