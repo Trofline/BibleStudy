@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 
 namespace BibleStudy.App;
 
@@ -132,7 +131,7 @@ public partial class MainWindow
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         timer.Tick += (_, _) =>
         {
-            if (ring.GetVisualRoot() is null && clock.ElapsedMilliseconds > 2000) { timer.Stop(); return; }   // the card is gone
+            if (TopLevel.GetTopLevel(ring) is null && clock.ElapsedMilliseconds > 2000) { timer.Stop(); return; }   // the card is gone
             var t = clock.ElapsedMilliseconds % 1600 / 1600.0;
             var e = 1 - Math.Pow(1 - t, 3);
             ring.Opacity = t < 0.7 ? 1 - e : 0;
