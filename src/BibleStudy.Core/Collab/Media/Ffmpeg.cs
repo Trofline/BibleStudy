@@ -174,6 +174,42 @@ public static partial class Ffmpeg
         return Process.Start(Info(exe, args))!;
     }
 
+    /// <summary>
+    /// The whole screen as a video stream (H.264, like the camera): Windows through "gdigrab", the Mac through the first "Capture screen" of
+    /// AVFoundation, Linux through X11 (the screen of $DISPLAY). Text on a screen needs sharpness more than smoothness, so it goes with few
+    /// pictures a second; still pictures cost the video stream almost nothing.
+    /// </summary>
+    public static async Task<Process> StartScreenAsync(int maxWidth = 1920, int fps = 10, int kbps = 2000)
+    {
+        var exe = Find() ?? throw new FileNotFoundException("ffmpeg");
+        var inv = CultureInfo.InvariantCulture;
+        var rate = fps.ToString(inv);
+        var args = new List<string> { "-hide_banner", "-loglevel", "error", "-fflags", "nobuffer", "-flags", "low_delay" };
+        if (Fake) args.AddRange(["-re", "-f", "lavfi", "-i", $"testsrc=size=1280x720:rate={rate}"]);
+        else if (OperatingSystem.IsWindows()) args.AddRange(["-f", "gdigrab", "-framerate", rate, "-draw_mouse", "1", "-i", "desktop"]);
+        else if (OperatingSystem.IsMacOS()) args.AddRange(["-f", "avfoundation", "-framerate", rate, "-capture_cursor", "1", "-i", await MacScreenAsync(exe) + ":none"]);
+        else args.AddRange(["-f", "x11grab", "-framerate", rate, "-draw_mouse", "1", "-i", Environment.GetEnvironmentVariable("DISPLAY") is { Length: > 0 } d ? d : ":0"]);
+        var scale = $"scale='trunc(min({maxWidth},iw)/2)*2':-2";
+        args.AddRange(["-an", "-vf", $"fps={rate},{scale},format=yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-profile:v", "main",
+            "-g", (fps * 2).ToString(inv), "-b:v", kbps + "k", "-maxrate", kbps + "k", "-bufsize", (kbps / 2) + "k",
+            "-bsf:v", "h264_metadata=aud=insert", "-f", "h264", "-flush_packets", "1", "-"]);
+        return Process.Start(Info(exe, args))!;
+    }
+
+    /// <summary>The number AVFoundation gives the first screen ("[3] Capture screen 0"): it comes after the cameras.</summary>
+    static async Task<string> MacScreenAsync(string exe)
+    {
+        using var p = Process.Start(Info(exe, ["-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""]))!;
+        var err = await p.StandardError.ReadToEndAsync();
+        await p.WaitForExitAsync();
+        return ScreenIndex(err) ?? "1";
+    }
+
+    /// <summary>The index of the first "Capture screen" in a list of AVFoundation devices, or null.</summary>
+    public static string? ScreenIndex(string text) =>
+        AvfLine().Matches(text).FirstOrDefault(m => m.Groups["name"].Value.Trim().StartsWith("Capture screen", StringComparison.OrdinalIgnoreCase))?.Groups["i"].Value;
+
     /// <summary>Decodes an H.264 stream written to the standard input into plain pictures (YUV 4:2:0, <paramref name="width"/> × <paramref name="height"/>)
     /// on the standard output, each at once; scaled when the size differs from the stream's.</summary>
     public static Process StartH264Decoder(int width, int height, bool scale)

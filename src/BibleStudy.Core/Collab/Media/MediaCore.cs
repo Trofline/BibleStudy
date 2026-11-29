@@ -94,6 +94,15 @@ public static class MuLaw
         return o;
     }
 
+    /// <summary>Makes a piece louder or quieter (1 = as it is), clipped at the loudest sample instead of wrapping around.</summary>
+    public static short[] Scale(short[] pcm, double gain)
+    {
+        if (Math.Abs(gain - 1) < 0.001) return pcm;
+        var o = new short[pcm.Length];
+        for (var i = 0; i < pcm.Length; i++) o[i] = (short)Math.Clamp(pcm[i] * gain, short.MinValue, short.MaxValue);
+        return o;
+    }
+
     /// <summary>How loud a piece is, 0..1 (for the "is speaking" mark).</summary>
     public static double Level(ReadOnlySpan<short> pcm)
     {
@@ -144,7 +153,18 @@ public sealed class AudioMixer
     sealed class Line { public readonly ConcurrentQueue<short[]> Q = new(); public bool Playing; public DateTime Last; }
     readonly ConcurrentDictionary<string, Line> _lines = new();
     readonly int _frame;
+    readonly ConcurrentDictionary<string, double> _gain = new();
+    /// <summary>How loud everything plays, 1 = as it came (up to 2 = twice as loud).</summary>
     public double Volume { get; set; } = 1.0;
+
+    /// <summary>How loud one source plays (a person), 1 = as it came; 0 silences them.</summary>
+    public void SetGain(string source, double gain)
+    {
+        if (Math.Abs(gain - 1) < 0.001) _gain.TryRemove(source, out _);
+        else _gain[source] = Math.Clamp(gain, 0, 4);
+    }
+
+    public double GainOf(string source) => _gain.TryGetValue(source, out var g) ? g : 1;
 
     /// <summary>Pieces of <paramref name="frameSamples"/> samples (40 ms at the rate the sound plays).</summary>
     public AudioMixer(int frameSamples = AudioFormat.FrameSamples) => _frame = frameSamples;
@@ -168,12 +188,14 @@ public sealed class AudioMixer
     public short[] Next()
     {
         var mix = new int[_frame];
-        foreach (var line in _lines.Values)
+        foreach (var (source, line) in _lines)
         {
             if (!line.Playing && line.Q.Count >= 3) line.Playing = true;
             if (!line.Playing) continue;
             if (!line.Q.TryDequeue(out var piece)) { line.Playing = false; continue; }
-            for (var i = 0; i < piece.Length; i++) mix[i] += piece[i];
+            var g = GainOf(source);
+            if (g == 1) for (var i = 0; i < piece.Length; i++) mix[i] += piece[i];
+            else for (var i = 0; i < piece.Length; i++) mix[i] += (int)(piece[i] * g);
         }
         var o = new short[mix.Length];
         for (var i = 0; i < mix.Length; i++) o[i] = (short)Math.Clamp(mix[i] * Volume, short.MinValue, short.MaxValue);

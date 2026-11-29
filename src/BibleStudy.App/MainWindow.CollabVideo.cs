@@ -114,6 +114,7 @@ public partial class MainWindow
             if (v.Ended || v.Surface?.Take() is not { } bmp) return;
             if (id == "me") { if (_camOn) ShowPicture("me", L("Du"), PeopleInkOf(null), bmp); return; }
             if (_people.TryGetValue(id, out var p)) ShowPicture(id, p.Name, p.Ink, bmp);
+            else if (IsScreenTile(id) && _people.TryGetValue(PersonOfTile(id), out var sp)) ShowPicture(id, L("{0} · Bildschirm", sp.Name), sp.Ink, bmp);
         });
     }
 
@@ -129,7 +130,9 @@ public partial class MainWindow
     }
 
     /// <summary>A picture of someone's video stream, straight from the connection (not on the UI thread): every one is needed, as each builds on the one before.</summary>
-    void OnVideoUnit(ICollabLink link, string fid, string fn, string raw)
+    void OnVideoUnit(ICollabLink link, string fid, string fn, string raw) => OnVideoUnit(link, fid, fn, raw, fid);
+
+    void OnVideoUnit(ICollabLink link, string fid, string fn, string raw, string tile)
     {
         byte[] au;
         try
@@ -141,8 +144,8 @@ public partial class MainWindow
         catch (Exception) { return; }
         if (au.Length is < 5 or > MaxVideoUnit) return;
         bool known;
-        lock (_videoIn) known = _videoIn.ContainsKey(fid);
+        lock (_videoIn) known = _videoIn.ContainsKey(tile);
         if (!known) OnUi(() => TouchPerson(link, fid, fn));   // the person is shown with name and color
-        VideoInOf(fid).Decoder?.Push(au);
+        VideoInOf(tile).Decoder?.Push(au);
     }
 }

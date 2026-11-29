@@ -50,6 +50,14 @@ public static class MediaIO
         }
     }
 
+    /// <summary>Shares the screen: <paramref name="onPicture"/> gets every H.264 access unit (on a background thread). Dispose stops it.</summary>
+    public static async Task<IDisposable> StartScreenAsync(Action<byte[]> onPicture, int maxWidth = 1920, int fps = 10, int kbps = 2000)
+    {
+        var s = new H264Splitter();
+        var p = await Ffmpeg.StartScreenAsync(maxWidth, fps, kbps);
+        return new FfmpegReader(p, 256 * 1024, bytes => { foreach (var f in s.Push(bytes)) onPicture(f); }, exact: false);
+    }
+
     /// <summary>A decoder for the H.264 pictures of one person on this computer (through FFmpeg), or null when there is no FFmpeg.</summary>
     public static IVideoDecoder? StartH264Decoder(Action<int, int, byte[]> sink, int maxWidth = 0) => Ffmpeg.Find() is null ? null : new FfmpegH264Decoder(sink, maxWidth);
 

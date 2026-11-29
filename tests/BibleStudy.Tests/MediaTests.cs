@@ -234,4 +234,35 @@ public class MediaTests
         }
         finally { Environment.SetEnvironmentVariable("BIBLESTUDY_FAKEMEDIA", null); }
     }
+
+    [Fact]
+    public void One_person_can_be_made_quieter_without_touching_the_others()
+    {
+        var mixer = new AudioMixer(4);
+        mixer.SetGain("a", 0.5);
+        for (var i = 0; i < 3; i++) { mixer.Add("a", [1000, 1000, 1000, 1000]); mixer.Add("b", [100, 100, 100, 100]); }
+        Assert.Equal(600, mixer.Next()[0]);   // 1000 · 0.5 + 100
+        mixer.SetGain("a", 0);
+        Assert.Equal(100, mixer.Next()[0]);
+        mixer.Volume = 2;
+        Assert.Equal(200, mixer.Next()[0]);   // a silent, b twice as loud
+        Assert.Equal(1, mixer.GainOf("c"));
+    }
+
+    [Fact]
+    public void A_louder_microphone_clips_instead_of_wrapping_around()
+    {
+        short[] pcm = [1000, -1000, 30000, -30000];
+        Assert.Same(pcm, MuLaw.Scale(pcm, 1));
+        Assert.Equal(new short[] { 2000, -2000, short.MaxValue, short.MinValue }, MuLaw.Scale(pcm, 2));
+        Assert.Equal(new short[] { 500, -500, 15000, -15000 }, MuLaw.Scale(pcm, 0.5));
+    }
+
+    [Fact]
+    public void The_mac_screen_is_found_after_the_cameras()
+    {
+        const string list = "[AVFoundation indev @ 0x1] AVFoundation video devices:\n[AVFoundation indev @ 0x1] [0] FaceTime HD Camera\n[AVFoundation indev @ 0x1] [1] OBS Virtual Camera\n[AVFoundation indev @ 0x1] [2] Capture screen 0\n[AVFoundation indev @ 0x1] AVFoundation audio devices:\n[AVFoundation indev @ 0x1] [0] MacBook Pro Microphone\n";
+        Assert.Equal("2", Ffmpeg.ScreenIndex(list));
+        Assert.Null(Ffmpeg.ScreenIndex("[0] FaceTime HD Camera"));
+    }
 }
