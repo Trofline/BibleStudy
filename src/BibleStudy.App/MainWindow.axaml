@@ -1004,6 +1004,7 @@
                                     <Button x:Name="SyncCopyBtn" Content="Code kopieren" HorizontalAlignment="Left" ToolTip.Tip="Kopiert den Kopplungs-Link (mit der Adresse dieses Geräts): auf dem anderen Gerät ins Feld unten einfügen" />
                                 </StackPanel>
                                 <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
+                                <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" ToolTip.Tip="Jedes Gerät legt eine Kopie seiner Vaults auf dem BibleStudy-Server ab, verschlüsselt mit eurem Kopplungscode: Der Server kann nichts davon lesen. So bekommt das Handy den neuesten Stand auch unterwegs, und die Geräte müssen nicht gleichzeitig an sein. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird die Kopie gelöscht." />
                                 <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen mit übertragen" ToolTip.Tip="Eine Übersetzung, die du selbst importiert hast, kommt ganz auf deine anderen Geräte (mit Strong-Nummern, Fußnoten und Überschriften), wenn sie dort fehlt. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
                                 <CheckBox x:Name="SyncWaitCheck" Content="Beim Schließen auf das Handy warten, wenn es den neuesten Stand noch nicht hat" ToolTip.Tip="Das Programm bleibt dann kurz offen und erinnert dich, BibleStudy auf dem Handy zu öffnen. „Jetzt schließen“ beendet es sofort." />
                                 <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
@@ -1022,7 +1023,7 @@
                                     <Button x:Name="CloudChooseBtn" Content="Cloud-Ordner wählen …" Margin="0,0,6,6" />
                                     <Button x:Name="CloudRemoveBtn" Content="Cloud-Ordner nicht mehr nutzen" Margin="0,0,6,6" IsVisible="False" />
                                 </WrapPanel>
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Gelöschtes kommt auch auf dem anderen Gerät in den Papierkorb; ein neues oder leeres Gerät löscht nie etwas. Beide Geräte müssen im selben WLAN sein. Die Windows-Firewall fragt beim ersten Mal nach: nur „Private Netzwerke“ erlauben." />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Gelöschtes kommt auch auf dem anderen Gerät in den Papierkorb; ein neues oder leeres Gerät löscht nie etwas. Im selben WLAN geht es direkt von Gerät zu Gerät, sonst über das Internet (wenn eingeschaltet) oder den Cloud-Ordner. Die Windows-Firewall fragt beim ersten Mal nach: nur „Private Netzwerke“ erlauben." />
                             </StackPanel></Border>
 
                             <Border Classes="card"><StackPanel Spacing="8">

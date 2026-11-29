@@ -82,6 +82,13 @@ public partial class MainWindow
         return null;
     }
 
+    /// <summary>The mailbox on the internet: the relay of "Study together" (or the person's own one) keeps a sealed copy for the devices of the group.</summary>
+    void AttachNet()
+    {
+        if (_lan is not { } lan) return;
+        lan.Net = _syncCfg.Net && _syncCfg.KeyBytes is { } key ? new RelayCloudFolder(CollabServer, key) : null;
+    }
+
     async Task AttachCloudAsync()
     {
         if (_lan is not { } lan) return;

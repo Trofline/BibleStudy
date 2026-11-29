@@ -74,6 +74,14 @@ public partial class MainWindow
         SyncAutoCheck.IsCheckedChanged += (_, _) => { _syncCfg.Auto = SyncAutoCheck.IsChecked == true; _syncCfg.Save(SyncPath); ShowSyncState(); };
         SyncBiblesCheck.IsChecked = _syncCfg.Bibles;
         SyncBiblesCheck.IsCheckedChanged += (_, _) => { _syncCfg.Bibles = SyncBiblesCheck.IsChecked == true; _syncCfg.Save(SyncPath); if (_syncCfg.Bibles) _lan?.Nudge(); };
+        SyncNetCheck.IsChecked = _syncCfg.Net;
+        SyncNetCheck.IsCheckedChanged += (_, _) =>
+        {
+            _syncCfg.Net = SyncNetCheck.IsChecked == true; _syncCfg.Save(SyncPath);
+            AttachNet();
+            ShowSyncState();
+            if (_syncCfg.Net) _lan?.NetSoon();
+        };
         SyncWaitCheck.IsChecked = _settings.WaitForPhoneOnClose;
         SyncWaitCheck.IsCheckedChanged += (_, _) => { _settings.WaitForPhoneOnClose = SyncWaitCheck.IsChecked == true; SaveSettings(); };
         SyncNameBox.LostFocus += (_, _) =>
@@ -150,7 +158,9 @@ public partial class MainWindow
                 _lan.Contacted += name => Dispatcher.UIThread.Post(() => Greet(name));
                 _lan.Bibles = new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id); }));
                 _lan.BiblesReceived += names => Dispatcher.UIThread.Post(() => OnBiblesReceived(names));
+                AttachNet();
                 _ = AttachCloudAsync();
+                _lan.NetSoon();   // the program starts: what the other devices left on the internet comes in first
             }
             _lan.Start();
         }
@@ -162,7 +172,7 @@ public partial class MainWindow
     }
 
     /// <summary>Compares soon with the devices in reach (the app came to the front again).</summary>
-    internal void SyncSoon() { if (_lan is null) StartSync(); _lan?.Nudge(); }
+    internal void SyncSoon() { if (_lan is null) StartSync(); _lan?.NetSoon(); }
 
     bool _syncedAtClose;
 
@@ -238,7 +248,7 @@ public partial class MainWindow
             return false;
         }
         if (_syncedAtClose || _lan is not { } lan || _syncCfg.Key is null) return false;
-        if (!(_settings.WaitForPhoneOnClose && _syncCfg.Auto && !AppPlatform.IsMobile && lan.Cloud is null && _syncCfg.LastPeer is not null && lan.Peers.Count == 0)) return false;
+        if (!(_settings.WaitForPhoneOnClose && _syncCfg.Auto && !AppPlatform.IsMobile && lan.Cloud is null && lan.Net is null && _syncCfg.LastPeer is not null && lan.Peers.Count == 0)) return false;
         SaveOpenEdits();
         if (!ChangedSinceSync()) return false;   // nothing new since the last synchronisation: the phone has it all, no waiting and no notice
         e.Cancel = true;
@@ -300,14 +310,16 @@ public partial class MainWindow
         SyncPairPanel.IsVisible = has;
         SyncSetupBtn.IsVisible = !has;
         SyncSteps.IsVisible = !has;   // the three steps only until it is set up
-        SyncNowBtn.IsVisible = has; SyncOffBtn.IsVisible = has; SyncAutoCheck.IsVisible = has;
+        SyncNowBtn.IsVisible = has; SyncOffBtn.IsVisible = has; SyncAutoCheck.IsVisible = has; SyncNetCheck.IsVisible = has;
         SyncWaitCheck.IsVisible = has && _syncCfg.Auto && !AppPlatform.IsMobile;   // only with the synchronisation switched on, and only a computer is closed
         SyncChip.IsVisible = has;
         if (has)
         {
             SyncQrHost.Content = new QrView { Size = 200, Text = SyncCode.ToUrl(_syncCfg.Key!, LanSync.LocalAddresses().Select(a => a + ":" + (_lan?.Port is > 0 and var p ? p : LanSync.DataPort))) };
             SyncCodeText.Text = SyncCode.Pretty(_syncCfg.Key!);
-            SyncStatus.Text = _syncCfg.LastTime is { } t ? L("Zuletzt synchronisiert: {0} mit {1}.", t, _syncCfg.LastPeer ?? "") : L("Eingerichtet. Sobald ein anderes Gerät mit demselben Code im Netzwerk ist, synchronisiert ihr euch.");
+            SyncStatus.Text = _syncCfg.LastTime is { } t ? L("Zuletzt synchronisiert: {0} mit {1}.", t, _syncCfg.LastPeer ?? "") : (_syncCfg.Net
+                ? L("Eingerichtet. Sobald ein anderes Gerät mit demselben Code im Netzwerk ist, synchronisiert ihr euch; sonst über das Internet, sobald BibleStudy dort geöffnet wird.")
+                : L("Eingerichtet. Sobald ein anderes Gerät mit demselben Code im Netzwerk ist, synchronisiert ihr euch."));
         }
         else
         {

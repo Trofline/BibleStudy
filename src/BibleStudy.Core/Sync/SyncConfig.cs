@@ -101,6 +101,8 @@ public sealed class SyncConfig
     /// <summary>The cloud folder used as a mailbox: a path on a computer, or a bookmark of the system (a phone). Null = none.</summary>
     public string? CloudPath { get; set; }
     public string? CloudBookmark { get; set; }
+    /// <summary>Also through the mailbox on the internet (the BibleStudy relay, sealed with the pairing code; see <see cref="RelayCloudFolder"/>).</summary>
+    public bool Net { get; set; } = true;
 
     public IReadOnlyList<string> HostList() { lock (Hosts) return [.. Hosts]; }
 
@@ -141,6 +143,7 @@ public sealed class SyncConfig
             if (r.TryGetProperty("auto", out var a) && a.ValueKind is JsonValueKind.True or JsonValueKind.False) c.Auto = a.GetBoolean();
             if (r.TryGetProperty("bibles", out var bb) && bb.ValueKind is JsonValueKind.True or JsonValueKind.False) c.Bibles = bb.GetBoolean();
             c.LastTime = S("lastTime"); c.LastPeer = S("lastPeer");
+            if (r.TryGetProperty("net", out var nt) && nt.ValueKind is JsonValueKind.True or JsonValueKind.False) c.Net = nt.GetBoolean();
             c.CloudPath = S("cloud"); c.CloudBookmark = S("cloudBookmark");
             if (r.TryGetProperty("hosts", out var hs) && hs.ValueKind == JsonValueKind.Array)
                 foreach (var h in hs.EnumerateArray()) if (h.GetString() is { } hv) c.Hosts.Add(hv);
@@ -167,6 +170,7 @@ public sealed class SyncConfig
                 if (Key is not null) w.WriteString("key", Key);
                 w.WriteBoolean("auto", Auto);
                 w.WriteBoolean("bibles", Bibles);
+                w.WriteBoolean("net", Net);
                 if (LastTime is not null) w.WriteString("lastTime", LastTime);
                 if (LastPeer is not null) w.WriteString("lastPeer", LastPeer);
                 if (CloudPath is not null) w.WriteString("cloud", CloudPath);

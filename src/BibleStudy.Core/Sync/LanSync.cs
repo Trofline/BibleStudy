@@ -227,10 +227,11 @@ public sealed class LanSync : IDisposable
     }
 
     /// <summary>Compares at once with every device that was seen or whose address is known (one round at a time). The program calls it before it closes too.</summary>
-    public Task SyncKnownAsync() => SyncKnownAsync(false);
+    public Task SyncKnownAsync() => SyncKnownAsync(false, true);
 
     /// <param name="poll">the regular look: devices that failed in the last two minutes are left out (a closed iPhone is not asked every 20 seconds)</param>
-    async Task SyncKnownAsync(bool poll)
+    /// <param name="forced">asked for from outside (the program closes or goes away): the mailbox on the internet is looked at too, however recently</param>
+    async Task SyncKnownAsync(bool poll, bool forced = false)
     {
         if (poll) { if (Interlocked.Exchange(ref _running, 1) == 1) return; }   // a regular look: one round at a time is enough
         else while (Interlocked.Exchange(ref _running, 1) == 1) await Task.Delay(100);   // asked for (a change, the app goes away): after the round that runs, one more with what is new
@@ -248,6 +249,7 @@ public sealed class LanSync : IDisposable
                 await SyncWithAsync(new SyncPeer("host:" + h, h, ip, port, DateTime.UtcNow));
             }
             await CloudAndReport();
+            await NetAndReport(forced);
             ReadStamps();   // what the comparison itself wrote is no change to send
         }
         finally { Interlocked.Exchange(ref _running, 0); }
@@ -420,6 +422,7 @@ public sealed class LanSync : IDisposable
             list.Add(await SyncWithAsync(new SyncPeer("host:" + h, h, ip, port, DateTime.UtcNow)));
         }
         if (await CloudRoundAsync() is { } cloud) { list.Add(cloud); _cloudGreeted = true; Finished?.Invoke(cloud); }
+        if (await NetRoundAsync() is { } net) { list.Add(net); _netGreeted = true; Finished?.Invoke(net); }
         return list;
     }
 
@@ -600,7 +603,7 @@ public sealed class LanSync : IDisposable
         lock (_cfg.Done)
             foreach (var (key, value) in _cfg.Done)
             {
-                if (key.StartsWith("cloud|", StringComparison.Ordinal) || key.StartsWith("bible|", StringComparison.Ordinal) || !key.EndsWith("|" + vault, StringComparison.OrdinalIgnoreCase)) continue;
+                if (key.StartsWith("cloud|", StringComparison.Ordinal) || key.StartsWith(NetPrefix, StringComparison.Ordinal) || key.StartsWith("bible|", StringComparison.Ordinal) || !key.EndsWith("|" + vault, StringComparison.OrdinalIgnoreCase)) continue;
                 // "device|vault" holds "mine|theirs" of the last comparison, "base|device|vault" the state both had
                 if (key.StartsWith("base|", StringComparison.Ordinal) ? value == fingerprint : value.StartsWith(fingerprint + "|", StringComparison.Ordinal)) return true;
             }
@@ -625,14 +628,22 @@ public sealed class LanSync : IDisposable
     /// device's vaults go there when they changed. The base for the next merge with a device is its own copy that was merged now: what it changes or
     /// deletes later is taken over, what was added here meanwhile stays (it never had it).
     /// </summary>
-    public async Task<SyncReport?> CloudRoundAsync()
+    public Task<SyncReport?> CloudRoundAsync() => Cloud is { } cloud ? MailboxRoundAsync(cloud, "cloud|", _cloudGate) : Task.FromResult<SyncReport?>(null);
+
+    /// <summary>One look into the mailbox on the internet (see <see cref="Net"/>); the same as <see cref="CloudRoundAsync"/>.</summary>
+    public async Task<SyncReport?> NetRoundAsync()
     {
-        if (Cloud is not { } cloud) return null;
+        if (Net is not { } net) return null;
+        return await MailboxRoundAsync(net, NetPrefix, _netGate);
+    }
+
+    async Task<SyncReport?> MailboxRoundAsync(ICloudFolder cloud, string prefix, SemaphoreSlim gate)
+    {
         var me = _cfg.DeviceId;
         int changed = 0, sent = 0;
         string? who = null;
         // the automatic round and "sync now" may come at the same time: one look into the folder at a time (they would write the same files)
-        await _cloudGate.WaitAsync();
+        await gate.WaitAsync();
         try
         {
             Directory.CreateDirectory(_tmp);
@@ -649,7 +660,7 @@ public sealed class LanSync : IDisposable
                     if (!f.Name.EndsWith(".db", StringComparison.OrdinalIgnoreCase)) continue;
                     var vault = f.Name[..^3];
                     if (!MarkLogic.IsValidVaultName(vault)) continue;
-                    var key = "cloud|" + dev + "|" + vault.ToLowerInvariant();
+                    var key = prefix + dev + "|" + vault.ToLowerInvariant();
                     var stamp = f.Modified.UtcTicks + "/" + f.Size;
                     string? seen; lock (_cfg.Done) _cfg.Done.TryGetValue(key, out seen);
                     if (seen == stamp) continue;
@@ -681,7 +692,7 @@ public sealed class LanSync : IDisposable
             foreach (var name in _vaults.Names())
             {
                 var fp = await Task.Run(() => _vaults.Fingerprint(name));
-                var key = "cloud|mine|" + name.ToLowerInvariant();
+                var key = prefix + "mine|" + name.ToLowerInvariant();
                 string? done; lock (_cfg.Done) _cfg.Done.TryGetValue(key, out done);
                 if (done == fp && files0.Any(f => string.Equals(f.Name, name + ".db", StringComparison.OrdinalIgnoreCase))) continue;
                 var file = TempFile();
@@ -703,10 +714,10 @@ public sealed class LanSync : IDisposable
         {
             return new SyncReport(cloud.Label, changed, sent, ex.Message);
         }
-        finally { _cloudGate.Release(); }
+        finally { gate.Release(); }
     }
 
-    readonly SemaphoreSlim _cloudGate = new(1, 1);
+    readonly SemaphoreSlim _cloudGate = new(1, 1), _netGate = new(1, 1);
 
     bool _cloudGreeted;
 
@@ -715,6 +726,31 @@ public sealed class LanSync : IDisposable
     {
         if (await CloudRoundAsync() is not { } r) return;
         if (r.Changed + r.Sent > 0 || r.Error is not null || !_cloudGreeted) { _cloudGreeted = true; Finished?.Invoke(r); }
+    }
+
+    // ---- the mailbox on the internet -------------------------------------------------------------------------------------
+
+    const string NetPrefix = "net|";
+
+    /// <summary>
+    /// The mailbox on the internet (null = none): for when the other devices are not in reach in the network. It is looked at when the program
+    /// starts or comes to the front again (what the others left there comes in, see <see cref="NetSoon"/>) and when it closes or goes to the
+    /// background (what is new here goes there, <see cref="SyncKnownAsync()"/>); not in between, so a free server with a daily limit is enough.
+    /// </summary>
+    public ICloudFolder? Net { get; set; }
+
+    bool _netWanted, _netGreeted;
+
+    /// <summary>The program started or came to the front: the mailbox on the internet is looked at in a moment.</summary>
+    public void NetSoon() { _netWanted = true; Nudge(); }
+
+    /// <param name="forced">asked for: the program closes or goes to the background</param>
+    async Task NetAndReport(bool forced)
+    {
+        if (Net is null || !(forced || _netWanted)) return;
+        _netWanted = false;
+        if (await NetRoundAsync() is not { } r) return;
+        if (r.Changed + r.Sent > 0 || r.Error is not null || !_netGreeted) { _netGreeted = true; Finished?.Invoke(r); }
     }
 
     /// <summary>Forgets what was taken from and put into the cloud folder (another folder was chosen).</summary>
