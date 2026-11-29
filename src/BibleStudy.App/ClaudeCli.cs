@@ -9,6 +9,8 @@ public abstract record ClaudeEvent;
 public sealed record ClaudeTextDelta(string Text) : ClaudeEvent;
 public sealed record ClaudeToolUse(string Name) : ClaudeEvent;
 public sealed record ClaudeResult(string Text, string? SessionId, bool IsError) : ClaudeEvent;
+/// <summary>A message is complete (programs that send whole messages): the next text starts a new block.</summary>
+public sealed record ClaudeBlockEnd : ClaudeEvent;
 
 /// <summary>
 /// Talks to the user's own Claude Code installation in non-interactive mode (claude -p). It uses the user's existing login,

@@ -86,7 +86,7 @@ While it runs, a plugin finds the program's local interface in its environment:
 | `BIBLESTUDY_DATA` | the folder with BibleStudy's data |
 | `BIBLESTUDY_VERSION` | program version |
 
-A call is `POST` with `{"tool": "<name>", "args": {…}}` and answers JSON. It is the same interface the AI connection (MCP) uses, with tools such as `get_passage`, `search_text`, `navigate`, `get_notes`, `set_note`, `list_marks`, `add_mark`, `list_documents`, `create_document`, `queue_add`, `todo_add` and `get_app_state`. Anything the program can do through it, an allowed plugin can do – this is why a plugin must be allowed explicitly and why you should only allow plugins you trust.
+A call is `POST` with `{"tool": "<name>", "args": {…}}` and answers JSON. (Other programs can use the REST form of the same interface, `POST /api/<name>`; see `GET /openapi.json` and chapter 11.5 of the handbook.) It is the same interface the AI connection (MCP) uses, with tools such as `get_passage`, `search_text`, `navigate`, `get_notes`, `set_note`, `list_marks`, `add_mark`, `list_documents`, `create_document`, `queue_add`, `todo_add` and `get_app_state`. Anything the program can do through it, an allowed plugin can do – this is why a plugin must be allowed explicitly and why you should only allow plugins you trust.
 
 ## Examples
 

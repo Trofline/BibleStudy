@@ -1,6 +1,7 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using BibleStudy.Core.Models;
 using BibleStudy.Core.Providers;
 using BibleStudy.Core.Storage;
@@ -18,6 +19,28 @@ public partial class MainWindow
         _control = new ControlServer(RunToolAsync, Path.Combine(_root, "control.json"));
         if (!_control.Start()) StatusText.Text = L("Die KI-Schnittstelle konnte nicht gestartet werden (kein freier lokaler Port).");
         Closed += (_, _) => _control?.Dispose();
+        ShowApiInfo();
+    }
+
+    /// <summary>Settings → AI: where other programs find the API, the key to copy and the OpenAPI description.</summary>
+    void InitApiInfo()
+    {
+        ApiTokenCopyBtn.Click += async (_, _) =>
+        {
+            if (_control is { Port: > 0 } c && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) await clipboard.SetTextAsync(c.Token);
+        };
+        ApiDocsBtn.Click += (_, _) => { if (_control is { Port: > 0 } c) OpenUrl(c.BaseUrl + "/openapi.json"); };
+        ShowApiInfo();
+    }
+
+    void ShowApiInfo()
+    {
+        var running = _control is { Port: > 0 };
+        ApiTokenCopyBtn.IsEnabled = ApiDocsBtn.IsEnabled = running;
+        ApiInfo.Text = AppPlatform.IsMobile ? L("Die Programmierschnittstelle gibt es nur am PC.")
+            : !running ? L("Die Programmierschnittstelle läuft nicht.")
+            : L("Adresse: {0}/api/ (nur auf diesem Computer erreichbar). Jede Anfrage braucht den Schlüssel als Kopfzeile „Authorization: Bearer …“. Adresse und Schlüssel stehen auch in {1}, der Schlüssel ändert sich bei jedem Start. Es gibt {2} Werkzeuge: lesen, suchen, Grundtext, Analysen, Markierungen, Notizen, Dokumente, Warteschlange, To-dos und die Steuerung der App.",
+                _control!.BaseUrl, Path.Combine(_root, "control.json"), BibleStudy.Core.Api.ApiTools.All.Length);
     }
 
     // ---- argument helpers -------------------------------------------------------------------------------------------

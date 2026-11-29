@@ -88,7 +88,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 | 🎓 **Learn** | Greek and Hebrew alphabets, vocabulary trainer, verses by heart |
 | 🗺️ **Explore** | Timeline with map, journeys, family tree |
 | 🔄 **Sync and share** | Sync PC and phone, study together with others (encrypted, no account), backups |
-| 🧩 **Extend** | Plugins, five languages (English, German, Spanish, French, Russian), optional AI integration (MCP server for Claude) |
+| 🧩 **Extend** | Plugins, five languages (English, German, Spanish, French, Russian), optional AI integration (Claude Code, Gemini CLI, ChatGPT via Codex) and a local HTTP API |
 
 <details>
 <summary><b>The full feature list</b></summary>
@@ -109,7 +109,8 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 - **Study together:** study with up to five people (encrypted, no account, free): chat, share verses and documents, follow each other's place, talk and see each other on the computer. In the same network the programs find each other by name; across networks you meet in a room with a short room code, through a small relay server that only passes on end-to-end encrypted messages (see the handbook)
 - **Sync your devices:** PC, Android and iPhone keep each other up to date in the same Wi-Fi, or through a cloud folder (OneDrive, Google Drive, Dropbox …)
 - **Backups:** manual or scheduled, to a folder of your choice
-- **AI integration (optional):** MCP server so that Claude can operate the program
+- **AI integration (optional):** MCP server so that Claude Code, Gemini CLI or Codex (ChatGPT) can operate the program
+- **API:** local HTTP interface with an OpenAPI description, so your own programs can read and control BibleStudy
 - **Plugins:** extra translations, commands and program access (see [PLUGINS.md](PLUGINS.md)). Ready-made plugins are in the [`plugins`](plugins) folder and in each release, for example **Strong-Nummern ergänzen** (adds an *estimated* Strong's numbering to translations that have none; no guarantee, please check)
 
 </details>
