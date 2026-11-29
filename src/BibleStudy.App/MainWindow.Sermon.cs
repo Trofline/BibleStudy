@@ -257,8 +257,7 @@ public partial class MainWindow
             foreach (var para in s.Notes.Split("\n\n", StringSplitOptions.RemoveEmptyEntries)) sb.Append($"<p>{H(para).Replace("\n", "<br>")}</p>");
         }
         sb.Append("</html>");
-        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BibleStudy", "Export");
-        Directory.CreateDirectory(dir);
+        var dir = ExportFolder;   // the same folder as every other export (and the test folder in automated tests)
         var name = string.Concat((_sermon.Title.Length > 0 ? _sermon.Title : "Predigt").Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
         var path = Path.Combine(dir, name + ".html");
         File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));

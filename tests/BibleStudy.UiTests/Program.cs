@@ -28,6 +28,7 @@ TopLevel? OpenPopup() => lastPopup is { IsOpen: true, Child: { } child } ? TopLe
 var fails = 0;
 void Check(string name, bool ok, string detail = "") { Console.WriteLine((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  -> " + detail)); if (!ok) fails++; }
 
+Environment.SetEnvironmentVariable("BIBLESTUDY_NOAUTOLOAD", "1");
 Environment.SetEnvironmentVariable("BIBLESTUDY_BACKUPDIR", Path.Combine(Path.GetTempPath(), "bs_test_backup")); Environment.SetEnvironmentVariable("BIBLESTUDY_EXPORTDIR", Path.Combine(Path.GetTempPath(), "bs_test_export"));
 MainWindow.NoShell = true;   // never open Explorer or a browser on the screen of whoever runs this
 var win = new MainWindow { Width = 1600, Height = 1000 };

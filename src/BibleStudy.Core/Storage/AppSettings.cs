@@ -346,6 +346,8 @@ public sealed class AppSettings
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle
     public bool AutoUpdate { get; set; } = true;
+    /// <summary>The basic equipment (cross references, Strong, short lexicon, original text, FFmpeg on Windows) is loaded by itself in the background.</summary>
+    public bool AutoBasics { get; set; } = true;
     public string? LastUpdateCheck { get; set; }
     public string BackupSchedule { get; set; } = "off";   // off | daily | weekly | monthly
     public string? BackupFolder { get; set; }              // null = Documents\BibleStudy-Backup

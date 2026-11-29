@@ -4061,5 +4061,12 @@
   "Feedback": "Comentarios",
   "Fehler melden, Ideen": "Informar errores, ideas",
   "Rundgänge, Handbuch, Quiz": "Recorridos, manual, cuestionario",
-  "{0} aus anderen Vaults (unten)": "{0} de otros vaults (abajo)"
+  "{0} aus anderen Vaults (unten)": "{0} de otros vaults (abajo)",
+  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})": "Cargar el equipamiento básico automáticamente (referencias cruzadas, diccionarios, texto original{0})",
+  "Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal.": "El equipamiento básico se está cargando en segundo plano. Inténtalo de nuevo en un momento.",
+  "Grundausstattung: {0} wird geladen …": "Equipamiento básico: cargando {0} …",
+  "Grundausstattung: {0} wird geladen … {1}": "Equipamiento básico: cargando {0} … {1}",
+  "Grundausstattung geladen: alles ist jetzt auch ohne Internet da.": "Equipamiento básico cargado: ahora todo funciona también sin internet.",
+  "Installiere Update …": "Instalando actualización …",
+  "Installiere Update … Die App startet danach neu.": "Instalando actualización … La app se reiniciará después."
 }

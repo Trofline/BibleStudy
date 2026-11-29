@@ -4061,5 +4061,12 @@
   "Feedback": "Отзывы",
   "Fehler melden, Ideen": "Сообщить об ошибке, идеи",
   "Rundgänge, Handbuch, Quiz": "Обзоры, руководство, викторина",
-  "{0} aus anderen Vaults (unten)": "{0} из других хранилищ (ниже)"
+  "{0} aus anderen Vaults (unten)": "{0} из других хранилищ (ниже)",
+  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})": "Загружать базовый набор автоматически (перекрёстные ссылки, словари, исходный текст{0})",
+  "Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal.": "Базовый набор сейчас загружается в фоне. Попробуй ещё раз чуть позже.",
+  "Grundausstattung: {0} wird geladen …": "Базовый набор: загружается {0} …",
+  "Grundausstattung: {0} wird geladen … {1}": "Базовый набор: загружается {0} … {1}",
+  "Grundausstattung geladen: alles ist jetzt auch ohne Internet da.": "Базовый набор загружен: теперь всё работает и без интернета.",
+  "Installiere Update …": "Устанавливается обновление …",
+  "Installiere Update … Die App startet danach neu.": "Устанавливается обновление … Затем приложение перезапустится."
 }

@@ -4061,5 +4061,12 @@
   "Feedback": "Feedback",
   "Fehler melden, Ideen": "Report bugs, ideas",
   "Rundgänge, Handbuch, Quiz": "Tours, handbook, quiz",
-  "{0} aus anderen Vaults (unten)": "{0} from other vaults (below)"
+  "{0} aus anderen Vaults (unten)": "{0} from other vaults (below)",
+  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})": "Load the basic equipment automatically (cross references, dictionaries, original text{0})",
+  "Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal.": "The basic equipment is being loaded in the background right now. Try again in a moment.",
+  "Grundausstattung: {0} wird geladen …": "Basic equipment: loading {0} …",
+  "Grundausstattung: {0} wird geladen … {1}": "Basic equipment: loading {0} … {1}",
+  "Grundausstattung geladen: alles ist jetzt auch ohne Internet da.": "Basic equipment loaded: everything now works without internet too.",
+  "Installiere Update …": "Installing update …",
+  "Installiere Update … Die App startet danach neu.": "Installing update … The app restarts afterwards."
 }

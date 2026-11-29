@@ -4061,5 +4061,12 @@
   "Feedback": "Retours",
   "Fehler melden, Ideen": "Signaler des bugs, idées",
   "Rundgänge, Handbuch, Quiz": "Visites, manuel, quiz",
-  "{0} aus anderen Vaults (unten)": "{0} d’autres vaults (plus bas)"
+  "{0} aus anderen Vaults (unten)": "{0} d’autres vaults (plus bas)",
+  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})": "Charger automatiquement l’équipement de base (références croisées, dictionnaires, texte original{0})",
+  "Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal.": "L’équipement de base est en cours de chargement en arrière-plan. Réessaie dans un instant.",
+  "Grundausstattung: {0} wird geladen …": "Équipement de base : chargement de {0} …",
+  "Grundausstattung: {0} wird geladen … {1}": "Équipement de base : chargement de {0} … {1}",
+  "Grundausstattung geladen: alles ist jetzt auch ohne Internet da.": "Équipement de base chargé : tout fonctionne désormais aussi sans internet.",
+  "Installiere Update …": "Installation de la mise à jour …",
+  "Installiere Update … Die App startet danach neu.": "Installation de la mise à jour … L’application redémarre ensuite."
 }

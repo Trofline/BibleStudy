@@ -18,7 +18,9 @@ public partial class MainWindow
 {
     /// <summary>One part of the manager. <paramref name="Installed"/> says whether it is on the computer, <paramref name="Remove"/> takes it away again (null: not possible from here).</summary>
     /// <paramref name="SizeMb"/> is about what it takes on the device (measured); <paramref name="OnlyOnRequest"/>: "Select all" leaves it out on a phone (big, for few).
-    sealed record DownloadItem(string Label, string Note, Func<IProgress<string>, CancellationToken, Task> Run, string Group, Func<bool> Installed, Action? Remove, int SizeMb = 0, bool OnlyOnRequest = false);
+    /// <paramref name="Basic"/>: part of the basic equipment the program loads by itself in the background (cross references, dictionaries, original
+    /// text, FFmpeg on Windows), see MainWindow.AutoResources.cs; on a phone what is <paramref name="OnlyOnRequest"/> stays out of it.
+    sealed record DownloadItem(string Label, string Note, Func<IProgress<string>, CancellationToken, Task> Run, string Group, Func<bool> Installed, Action? Remove, int SizeMb = 0, bool OnlyOnRequest = false, bool Basic = false);
 
     /// <summary>"12 MB" or "1.3 GB".</summary>
     static string MbText(double mb) => SizeText((long)(mb * 1048576));
@@ -66,27 +68,27 @@ public partial class MainWindow
         {
             p.Report(L("wird geladen …"));
             await BuildGraphAsync();
-        }, group, CrossRefDataCached, () => DeleteDir(xrefDir), 27));
+        }, group, CrossRefDataCached, () => DeleteDir(xrefDir), 27, Basic: true));
 
         group = L("Wörterbücher und Grundtext");
         var strongs = CacheDir("strongs"); var step = CacheDir("step"); var bdb = CacheDir("bdb"); var lsj = CacheDir("lsj"); var tagnt = CacheDir("tagnt"); var macula = CacheDir("macula");
-        items.Add(new(L("Strong-Wörterbuch"), "", async (p, ct) => { await _strongs.LookupAsync("G1", ct); await _strongs.LookupAsync("H1", ct); }, group, () => HasFiles(strongs), () => DeleteDir(strongs), 3));
-        items.Add(new(L("Kurzlexikon (STEPBible)"), "", async (p, ct) => { await _step.LookupAsync("G1", ct); await _step.LookupAsync("H1", ct); }, group, () => HasFiles(step), () => DeleteDir(step), 8));
-        items.Add(new(L("BDB-Lexikon (Hebräisch)"), "", async (p, ct) => { _bdb ??= new BdbLexicon(_http, CacheDir()); await _bdb.GetAsync("H1", ct); }, group, () => HasFiles(bdb), () => DeleteDir(bdb), 5));
-        items.Add(new(L("LSJ-Lexikon (Griechisch)"), "", async (p, ct) => { _lsj ??= new GreekLsj(_http, CacheDir()); await _lsj.GetAsync("G1", ct); }, group, () => HasFiles(lsj), () => DeleteDir(lsj), 24));
+        items.Add(new(L("Strong-Wörterbuch"), "", async (p, ct) => { await _strongs.LookupAsync("G1", ct); await _strongs.LookupAsync("H1", ct); }, group, () => HasFiles(strongs), () => DeleteDir(strongs), 3, Basic: true));
+        items.Add(new(L("Kurzlexikon (STEPBible)"), "", async (p, ct) => { await _step.LookupAsync("G1", ct); await _step.LookupAsync("H1", ct); }, group, () => HasFiles(step), () => DeleteDir(step), 8, Basic: true));
+        items.Add(new(L("BDB-Lexikon (Hebräisch)"), "", async (p, ct) => { _bdb ??= new BdbLexicon(_http, CacheDir()); await _bdb.GetAsync("H1", ct); }, group, () => HasFiles(bdb), () => DeleteDir(bdb), 5, Basic: true));
+        items.Add(new(L("LSJ-Lexikon (Griechisch)"), "", async (p, ct) => { _lsj ??= new GreekLsj(_http, CacheDir()); await _lsj.GetAsync("G1", ct); }, group, () => HasFiles(lsj), () => DeleteDir(lsj), 24, Basic: true));
         items.Add(new(L("Textkritik (Neues Testament)"), "", async (p, ct) =>
         {
             _variants ??= new TextVariants(_http, CacheDir());
             await _variants.GetAsync("MAT", 1, 1, ct); await _variants.GetAsync("ACT", 1, 1, ct);
-        }, group, () => File.Exists(Path.Combine(tagnt, "mat-jhn.txt")) && File.Exists(Path.Combine(tagnt, "act-rev.txt")), () => DeleteDir(tagnt), 29));
+        }, group, () => File.Exists(Path.Combine(tagnt, "mat-jhn.txt")) && File.Exists(Path.Combine(tagnt, "act-rev.txt")), () => DeleteDir(tagnt), 29, Basic: true));
         items.Add(new(L("Syntax und Morphologie (Griechisch)"), L("Für Syntaxbaum, Satzdiagramm, Grammatiksuche."), async (p, ct) =>
         {
             await _syntax.LoadGreekWordsAsync(new Progress<(int Done, int Total)>(x => p.Report($"{x.Done}/{x.Total}")), ct);
-        }, group, () => CountFiles(macula, n => n.EndsWith(".xml") && !n.Contains("lowfat")) >= 27, () => DeleteFiles(macula, n => n.EndsWith(".xml") && !n.Contains("lowfat")), 98));
+        }, group, () => CountFiles(macula, n => n.EndsWith(".xml") && !n.Contains("lowfat")) >= 27, () => DeleteFiles(macula, n => n.EndsWith(".xml") && !n.Contains("lowfat")), 98, Basic: true));
         items.Add(new(L("Syntax und Morphologie (Hebräisch)"), _phone ? L("Für Syntaxbaum, Satzdiagramm, Grammatiksuche im Alten Testament. Sehr groß: nur laden, wenn du es brauchst.") : L("Für Syntaxbaum, Satzdiagramm, Grammatiksuche."), async (p, ct) =>
         {
             await _syntax.LoadHebrewWordsAsync(new Progress<(int Done, int Total)>(x => p.Report($"{x.Done}/{x.Total}")), ct);
-        }, group, () => CountFiles(macula, n => n.Contains("lowfat")) >= 900, () => DeleteFiles(macula, n => n.Contains("lowfat")), 406, OnlyOnRequest: true));
+        }, group, () => CountFiles(macula, n => n.Contains("lowfat")) >= 900, () => DeleteFiles(macula, n => n.Contains("lowfat")), 406, OnlyOnRequest: true, Basic: true));
 
         group = L("Vorlesen");
         if (NaturalVoice.IsAvailable)
@@ -103,7 +105,7 @@ public partial class MainWindow
             OperatingSystem.IsWindows() ? L("Freies Programm von ffmpeg.org (Build von gyan.dev, GPL). Wird nur für die Kamera gebraucht; Sprechen geht unter Windows auch ohne.")
                 : L("Unter Mac und Linux kommt FFmpeg aus der Paketverwaltung (brew install ffmpeg oder sudo apt install ffmpeg)."),
             (p, ct) => FfmpegDownload.EnsureAsync(_http, _root, p, ct), group,
-            () => FfmpegDownload.IsInstalled(_root) || BibleStudy.Core.Collab.Media.Ffmpeg.Find() is not null, () => FfmpegDownload.Remove(_root), FfmpegDownload.SizeMb, OnlyOnRequest: true));
+            () => FfmpegDownload.IsInstalled(_root) || BibleStudy.Core.Collab.Media.Ffmpeg.Find() is not null, () => FfmpegDownload.Remove(_root), FfmpegDownload.SizeMb, OnlyOnRequest: true, Basic: OperatingSystem.IsWindows()));
 
         group = L("Übersetzen ohne Internet");
         foreach (var (model, note) in new[] { (OllamaClient.SmallModel, L("Schnell und klein, läuft auch auf schwächeren Rechnern, übersetzt einfacher.")), (OllamaClient.LargeModel, L("Beste Übersetzung, braucht rund 10 GB freien Arbeits- oder Grafikspeicher.")) })
@@ -159,6 +161,9 @@ public partial class MainWindow
         }
 
         var info = new TextBlock { Text = L("Ein Haken heißt: ist auf diesem Computer. Setze einen Haken und klicke auf „Anwenden“, um etwas zu laden; nimm ihn weg, um es wieder zu entfernen. Alles wird nacheinander erledigt; du kannst weiterarbeiten. Nichts davon ist im Programm eingebaut, es kommt von den Quellen unter „Quellen und Lizenzen“."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
+        // the basic equipment (cross references, dictionaries, original text, FFmpeg) comes by itself; whoever wants to decide alone switches it off
+        var auto = new CheckBox { Content = L("Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})", OperatingSystem.IsWindows() && !_phone ? ", FFmpeg" : ""), IsChecked = _settings.AutoBasics, Margin = new(0, 0, 0, 4) };
+        auto.IsCheckedChanged += (_, _) => { _settings.AutoBasics = auto.IsChecked == true; SaveSettings(); if (_settings.AutoBasics) _ = LoadBasicsAsync(); };
         var all = new Button { Content = L("Alles auswählen"), Margin = new(0, 0, 6, 0) };
         var none = new Button { Content = L("Nichts auswählen"), Margin = new(0, 0, 6, 0) };
         var go = new Button { Content = L("Anwenden"), Classes = { "primary" } };
@@ -213,11 +218,12 @@ public partial class MainWindow
         }
 
         var root = new DockPanel { Margin = new(20) };
-        DockPanel.SetDock(info, Dock.Top); info.Margin = new(0, 0, 0, 8);
+        var head = new StackPanel { Children = { info, auto } };
+        DockPanel.SetDock(head, Dock.Top); info.Margin = new(0, 0, 0, 8);
         // the progress line has a row of its own above the buttons: next to them it ran into them
         var bottom = new StackPanel { Children = { sizes, summary, buttons } };
         DockPanel.SetDock(bottom, Dock.Bottom);
-        root.Children.Add(info); root.Children.Add(bottom);
+        root.Children.Add(head); root.Children.Add(bottom);
         root.Children.Add(new ScrollViewer { Content = list });
 
         var win = new Window { Title = L("Download-Manager"), Width = 600, Height = 720, MinWidth = 420, MinHeight = 400, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = root };
@@ -229,6 +235,7 @@ public partial class MainWindow
         go.Click += async (_, _) =>
         {
             if (running) return;
+            if (_basicsRunning) { summary.Text = L("Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal."); return; }
             var todo = new List<(int Index, bool Load)>();
             for (var i = 0; i < boxes.Count; i++)
             {
@@ -238,7 +245,7 @@ public partial class MainWindow
                 else if (!want && state[i]) boxes[i].Box.IsChecked = true;   // cannot be removed from here: the tick stays
             }
             if (todo.Count == 0) { summary.Text = L("Nichts zu tun."); return; }
-            running = true; go.IsEnabled = all.IsEnabled = none.IsEnabled = false; cancel.IsEnabled = true;
+            running = _managerBusy = true; go.IsEnabled = all.IsEnabled = none.IsEnabled = false; cancel.IsEnabled = true;
             foreach (var b in boxes) b.Box.IsEnabled = false;
             cts = new CancellationTokenSource();
             int loaded = 0, removed = 0, failed = 0;
@@ -264,7 +271,7 @@ public partial class MainWindow
                 catch (Exception ex) { status.Text = L("Fehler: ") + ex.Message; box.IsChecked = state[i]; failed++; }
             }
             summary.Text = (failed == 0 ? "" : L("{0} mit Fehler. ", failed)) + L("{0} geladen, {1} entfernt.", loaded, removed);
-            running = false; cancel.IsEnabled = false; go.IsEnabled = all.IsEnabled = none.IsEnabled = true;
+            running = _managerBusy = false; cancel.IsEnabled = false; go.IsEnabled = all.IsEnabled = none.IsEnabled = true;
             foreach (var b in boxes) b.Box.IsEnabled = true;
             UpdateOfflineInfo();
             ShowSizes();
