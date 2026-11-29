@@ -55,7 +55,7 @@ public partial class MainWindow
         var installer = ctx.PackageManager?.PackageInstaller ?? throw new InvalidOperationException("no package installer");
         var p = new PackageInstaller.SessionParams(PackageInstallMode.FullInstall);
         p.SetAppPackageName(ctx.PackageName);
-        if (OperatingSystem.IsAndroidVersionAtLeast(31)) p.SetRequireUserAction(PackageInstaller.SessionParams.UserActionNotRequired);
+        if (OperatingSystem.IsAndroidVersionAtLeast(31)) p.SetRequireUserAction((int)PackageInstallUserAction.NotRequired);
         var id = installer.CreateSession(p);
         using var session = installer.OpenSession(id);
         try
