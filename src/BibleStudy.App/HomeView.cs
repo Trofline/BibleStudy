@@ -78,7 +78,24 @@ public sealed class HomeView : UserControl
         _panel.Margin = w < 520 ? new(0, 16, 0, 40) : new(0, 40, 0, 70);
         _panel.Width = w < 520 ? Math.Max(200, w - 28) : Math.Clamp(w - 64, 400, 940);   // a phone is narrower than the smallest desktop page
         foreach (var t in _tiles) if (t.Width != TileWidth) t.Width = TileWidth;
-        foreach (var t in _recentTiles) if (t.Width != RecentWidth) { t.Width = RecentWidth; t.Height = Narrow ? 70 : 92; }
+        foreach (var t in _recentTiles) if (t.Width != RecentWidth) { t.Width = RecentWidth; StyleRecent(t, Narrow); }
+    }
+
+    /// <summary>
+    /// A card of "Weiterarbeiten" small (a phone) or large. The page is first built while it is hidden, with the desktop width: the cards got
+    /// the large text (two lines of detail) and later only the small height, so the detail ran out of the bottom of the card.
+    /// </summary>
+    static void StyleRecent(Border card, bool narrow)
+    {
+        card.Height = narrow ? 70 : 92;
+        card.Padding = narrow ? new(10, 7) : new(12, 10);
+        card.ClipToBounds = true;
+        if (card.Child is not StackPanel { Children: [TextBlock kind, TextBlock title, TextBlock detail] } stack) return;
+        stack.Spacing = narrow ? 1 : 3;
+        kind.FontSize = narrow ? 9 : 10; kind.LetterSpacing = narrow ? 0.6 : 1.2;
+        if (narrow) title.FontSize = 13.5; else title.ClearValue(TextBlock.FontSizeProperty);
+        detail.TextWrapping = narrow ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        detail.MaxHeight = narrow ? 18 : 34;
     }
 
     /// <summary>(Re)builds the page; keeps the chapter grid of <paramref name="openBook"/> open if given.</summary>
@@ -161,12 +178,12 @@ public sealed class HomeView : UserControl
             {
                 // on a phone: two small cards in a row (one big card filled the width and showed three of them on a screen)
                 var narrow = Narrow;
-                var kindText = Themed(new TextBlock { Text = kind.ToUpperInvariant(), FontSize = narrow ? 9 : 10, FontWeight = FontWeight.SemiBold, LetterSpacing = narrow ? 0.6 : 1.2, TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, "BsAccent");
+                var kindText = Themed(new TextBlock { Text = kind.ToUpperInvariant(), FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, "BsAccent");
                 var titleText = new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-                var detailText = Caption(detail); detailText.MaxHeight = 34; detailText.TextTrimming = TextTrimming.CharacterEllipsis;
-                if (narrow) { detailText.TextWrapping = TextWrapping.NoWrap; detailText.MaxHeight = 18; titleText.FontSize = 13.5; }
-                var card = new Border { Width = RecentWidth, Height = narrow ? 70 : 92, Margin = new(0, 0, 10, 10), Padding = narrow ? new(10, 7) : new(12, 10), CornerRadius = new(12), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Classes = { "tile" },
-                    Child = new StackPanel { Spacing = narrow ? 1 : 3, Children = { kindText, titleText, detailText } } };
+                var detailText = Caption(detail); detailText.TextTrimming = TextTrimming.CharacterEllipsis;
+                var card = new Border { Width = RecentWidth, Margin = new(0, 0, 10, 10), CornerRadius = new(12), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Classes = { "tile" },
+                    Child = new StackPanel { Children = { kindText, titleText, detailText } } };
+                StyleRecent(card, narrow);
                 _recentTiles.Add(card);
                 Themed(card, Border.BackgroundProperty, "BsSurface"); Themed(card, Border.BorderBrushProperty, "BsBorder");
                 var o = open;
