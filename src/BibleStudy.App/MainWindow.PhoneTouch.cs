@@ -126,7 +126,7 @@ public partial class MainWindow
     static void MuteOwnRecognizer(ScrollViewer sv)
     {
         if (MutedScrollers.TryGetValue(sv, out _)) return;
-        var presenter = sv.GetVisualDescendants().OfType<ScrollContentPresenter>().FirstOrDefault();
+        var presenter = sv.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().FirstOrDefault();
         if (presenter is null) return;
         MutedScrollers.AddOrUpdate(sv, sv);
         foreach (var r in presenter.GestureRecognizers.OfType<Avalonia.Input.GestureRecognizers.ScrollGestureRecognizer>()) r.ScrollStartDistance = 100_000;
