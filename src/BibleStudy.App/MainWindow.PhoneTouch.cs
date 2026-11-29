@@ -117,7 +117,7 @@ public partial class MainWindow
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
-    static readonly ConditionalWeakTable<ScrollViewer, object> Muted = new();
+    static readonly ConditionalWeakTable<ScrollViewer, object> MutedScrollers = new();
 
     /// <summary>
     /// The row's own scrolling by the finger starts after 5 px sideways. Once up and down was decided that took the finger from the page
@@ -125,10 +125,10 @@ public partial class MainWindow
     /// </summary>
     static void MuteOwnRecognizer(ScrollViewer sv)
     {
-        if (Muted.TryGetValue(sv, out _)) return;
+        if (MutedScrollers.TryGetValue(sv, out _)) return;
         var presenter = sv.GetVisualDescendants().OfType<ScrollContentPresenter>().FirstOrDefault();
         if (presenter is null) return;
-        Muted.AddOrUpdate(sv, sv);
+        MutedScrollers.AddOrUpdate(sv, sv);
         foreach (var r in presenter.GestureRecognizers.OfType<Avalonia.Input.GestureRecognizers.ScrollGestureRecognizer>()) r.ScrollStartDistance = 100_000;
     }
 
@@ -171,7 +171,7 @@ public partial class MainWindow
 
     static readonly ConditionalWeakTable<ScrollViewer, ScrollHint> Hints = new();
     static readonly ConditionalWeakTable<ScrollViewer, object> NoHints = new();
-    static bool _hintsHooked;
+    static bool _scrollHintsHooked;
 
     /// <summary>A row that scrolls sideways shows nothing of the rest: the row is simply cut at the edge. Mark it so it shows no arrow (it has its own).</summary>
     static void NoScrollHint(ScrollViewer sv) => NoHints.AddOrUpdate(sv, sv);
@@ -182,8 +182,8 @@ public partial class MainWindow
     /// </summary>
     static void InstallScrollHints()
     {
-        if (_hintsHooked) return;
-        _hintsHooked = true;
+        if (_scrollHintsHooked) return;
+        _scrollHintsHooked = true;
         ScrollViewer.ScrollChangedEvent.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
         Visual.BoundsProperty.Changed.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
         Visual.IsVisibleProperty.Changed.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
