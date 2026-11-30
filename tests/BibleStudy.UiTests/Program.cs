@@ -110,7 +110,10 @@ Settle(600);
 RunTask("GoToAsync", "GEN", 1, (int?)1);
 Settle(900);
 var panel = C<StackPanel>("ReaderPanel");
-var heads = panel.Children.OfType<Border>().Select(b => b.Child as TextBlock).Where(t => t is not null && t.FontSize == 19).Select(t => t!.Text).ToList();
+// headings grow with the reading font and the heading slider: the size comes from the window, own headings (level 2) are 1.1 times larger
+double HeadSize() => (double)typeof(MainWindow).GetProperty("HeadingSize", All)!.GetValue(win)!;
+bool IsHead(TextBlock? t, bool own = false) => t is not null && (Math.Abs(t.FontSize - HeadSize()) < 0.05 || (own && Math.Abs(t.FontSize - HeadSize() * 1.1) < 0.05));
+var heads = panel.Children.OfType<Border>().Select(b => b.Child as TextBlock).Where(t => IsHead(t)).Select(t => t!.Text).ToList();
 Console.WriteLine("headings shown: " + string.Join(" | ", heads));
 Check("three imported headings shown", heads.Count == 3, heads.Count.ToString());
 Check("heading text", heads.Contains("Der zweite Tag"));
@@ -124,7 +127,7 @@ Shot(win, "imported-headings");
 var v0 = F<BibleStudy.Core.Storage.VaultStore>("_vault");
 v0.AddHeading(new BibleStudy.Core.Models.VerseRef("GEN", 1, 6), "Mein Titel", 2);
 RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(900);
-List<string> Titles() => C<StackPanel>("ReaderPanel").Children.OfType<Border>().Select(b => b.Child is StackPanel sp ? sp.Children.OfType<DockPanel>().SelectMany(d => d.Children.OfType<TextBlock>()).FirstOrDefault() : b.Child as TextBlock).Where(t => t is not null && (t.FontSize == 19 || t.FontSize == 21)).Select(t => t!.Text).ToList();
+List<string> Titles() => C<StackPanel>("ReaderPanel").Children.OfType<Border>().Select(b => b.Child is StackPanel sp ? sp.Children.OfType<DockPanel>().SelectMany(d => d.Children.OfType<TextBlock>()).FirstOrDefault() : b.Child as TextBlock).Where(t => IsHead(t, own: true)).Select(t => t!.Text).ToList();
 var hb = C<ComboBox>("HeadingModeBox");
 foreach (var (idx, expect) in new[] { (0, 4), (1, 3), (2, 1), (3, 3), (4, 0) })
 {
