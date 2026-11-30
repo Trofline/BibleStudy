@@ -215,6 +215,7 @@ public partial class MainWindow : AppWindow
         InitTimeline();
         InitFamily();
         InitUpdate();
+        InitAutoResources();
         InitLogo();
         InitLanguage();
         InitLibrary();

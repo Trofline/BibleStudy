@@ -19,7 +19,7 @@ public partial class MainWindow
     Updater? _updater;
     bool _updating;
 
-    static readonly string[] CacheFolders = ["cache", "arc-cache"];
+    static readonly string[] CacheFolders = ["cache", "arc-cache", "tools"];   // what can be loaded again (FFmpeg is in "tools") does not go into a backup
 
     void InitUpdate()
     {
@@ -304,7 +304,7 @@ public partial class MainWindow
         try
         {
             UpdateStatus.Text = L("Sichere deine Daten …");
-            var backup = await Task.Run(() => BackupData("vor-Update-" + info.Version));
+            var backup = await Task.Run(() => { var b = BackupData("vor-Update-" + info.Version); PruneUpdateBackups(AppPaths.BackupDir); return b; });
             UpdateStatus.Text = L("Daten gesichert ({0}). Lade Update …", Path.GetFileName(backup));
             var progress = new Progress<double>(p => UpdateStatus.Text = L("Lade Update … {0:P0}", p));
             if (plan is not null)

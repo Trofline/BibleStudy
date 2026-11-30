@@ -9,6 +9,8 @@ namespace BibleStudy.App;
 public partial class MainWindow
 {
     const int AutoBackupsKept = 10;
+    /// <summary>The backups made before an update: each is a full copy (60 MB and more), one per update, so only the newest few stay.</summary>
+    const int UpdateBackupsKept = 3;
     bool _backingUp;
 
     string BackupFolder => Environment.GetEnvironmentVariable("BIBLESTUDY_BACKUPDIR") is { Length: > 0 } t ? t   // automated tests: never the real folder
@@ -41,6 +43,8 @@ public partial class MainWindow
         ShowBackupState();
         // a while after the start (the reader comes first), then every hour
         DispatcherTimer.RunOnce(async () => await AutoBackupIfDueAsync(), TimeSpan.FromSeconds(25));
+        // the backups before updates piled up in the documents folder (one per update, never removed): the old ones go
+        _ = Task.Run(() => { PruneUpdateBackups(AppPaths.BackupDir); if (BackupFolder != AppPaths.BackupDir) PruneUpdateBackups(BackupFolder); });
         var timer = new DispatcherTimer { Interval = TimeSpan.FromHours(1) };
         timer.Tick += async (_, _) => await AutoBackupIfDueAsync();
         timer.Start();
@@ -123,5 +127,17 @@ public partial class MainWindow
     {
         var old = new DirectoryInfo(folder).EnumerateFiles("BibleStudy-Daten-Auto-*.zip").OrderByDescending(f => f.LastWriteTimeUtc).Skip(AutoBackupsKept);
         foreach (var f in old) { try { f.Delete(); } catch { /* in use: next time */ } }
+    }
+
+    /// <summary>Of the backups made before updates only the newest <see cref="UpdateBackupsKept"/> stay (manual ones and those before deleting a vault are never touched).</summary>
+    static void PruneUpdateBackups(string folder)
+    {
+        try
+        {
+            if (!Directory.Exists(folder)) return;
+            var old = new DirectoryInfo(folder).EnumerateFiles("BibleStudy-Daten-vor-Update-*.zip").OrderByDescending(f => f.LastWriteTimeUtc).Skip(UpdateBackupsKept).ToList();
+            foreach (var f in old) { try { f.Delete(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* in use: next time */ } }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }

@@ -19,6 +19,8 @@ using BibleStudy.Core.Models;
 // Run: dotnet run -c Release --project tests/BibleStudy.PhoneAudit -- <folder for the pictures>. AUDIT_TOUCH_ONLY=1: only the finger tests at 390.
 // Limit: Avalonia.Headless raises no Holding gesture, so "hold to open the menu" can only be checked on a device.
 Environment.SetEnvironmentVariable("BIBLESTUDY_PHONE", "1");
+Environment.SetEnvironmentVariable("BIBLESTUDY_NOAUTOLOAD", "1");   // no basic equipment loaded in the background while the audit runs
+Environment.SetEnvironmentVariable("BIBLESTUDY_BACKUPDIR", Path.Combine(Path.GetTempPath(), "bs_phoneaudit_backup"));   // never into the real backup folder
 var bin = AppContext.BaseDirectory;
 File.WriteAllText(Path.Combine(bin, "portable.flag"), "");
 var data = Path.Combine(bin, "Data");
