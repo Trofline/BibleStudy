@@ -97,6 +97,7 @@ public partial class MainWindow
         SideSplitter.PointerMoved += (_, e) =>
         {
             if (dragFrom is not double from) return;
+            _sideWidthBefore = null; _sideWidthAnim++;   // a width the user makes stays, also after the explorer
             SidePanel.Width = Math.Clamp(startWidth - (e.GetPosition(this).X - from), 300, Math.Max(300, Bounds.Width - 420));
             _settings.SideWidth = SidePanel.Width;
         };

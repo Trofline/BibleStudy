@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -29,19 +29,22 @@ public partial class MainWindow
 
     void BuildCollabConsent()
     {
-        var stack = new StackPanel { Spacing = 8 };
+        CollabHero(L("Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Verschlüsselt, ohne Konto und kostenlos."));
+        var stack = new StackPanel { Spacing = 12 };
         stack.Children.Add(new TextBlock { Text = L("Bevor du zusammen studierst"), FontWeight = FontWeight.SemiBold, FontSize = 16 });
         stack.Children.Add(new TextBlock { Text = L("Diese Funktion verbindet dein Programm mit dem Programm einer anderen Person. Bitte lies und bestätige:"), TextWrapping = TextWrapping.Wrap, Classes = { "caption" } });
         for (var i = 0; i < ConsentPoints.Length; i++)
         {
-            var row = new Grid { ColumnDefinitions = new("22,*") };
-            row.Children.Add(new TextBlock { Text = $"{i + 1}.", Classes = { "caption" } });
-            var text = new TextBlock { Text = ConsentPoints[i], TextWrapping = TextWrapping.Wrap };
-            Grid.SetColumn(text, 1);
-            row.Children.Add(text);
+            // the number on a small round badge, the text beside it
+            var number = new TextBlock { Text = (i + 1).ToString(), FontSize = 11.5, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            number.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+            var badge = new Border { Width = 22, Height = 22, CornerRadius = new(11), Child = number, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 0, 10, 0) };
+            badge.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccentSoft"));
+            var row = new DockPanel { Children = { badge, new TextBlock { Text = ConsentPoints[i], TextWrapping = TextWrapping.Wrap, FontSize = 13, LineHeight = 19 } } };
+            DockPanel.SetDock(badge, Dock.Left);
             stack.Children.Add(row);
         }
-        var agree = new CheckBox { Content = L("Ich habe das gelesen und stimme zu."), Margin = new(0, 8, 0, 0) };
+        var agree = new CheckBox { Content = L("Ich habe das gelesen und stimme zu."), Margin = new(0, 4, 0, 0) };
         var go = new Button { Content = L("Zustimmen und fortfahren"), Classes = { "primary" }, IsEnabled = false, Margin = new(0, 0, 8, 0) };
         var no = new Button { Content = L("Nicht zustimmen") };
         var info = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
@@ -56,7 +59,7 @@ public partial class MainWindow
         stack.Children.Add(agree);
         stack.Children.Add(new WrapPanel { Children = { go, no } });
         stack.Children.Add(info);
-        CollabPanel.Children.Add(Card(stack));
+        CollabPanel.Children.Add(new Border { Classes = { "section" }, Padding = new(16, 14), Margin = new(0, 6, 0, 0), Child = stack });
     }
 
     /// <summary>Withdraws the agreement and ends a running connection.</summary>

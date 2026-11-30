@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
@@ -115,11 +115,13 @@ public partial class MainWindow
         var panel = new DockPanel();
         // on a phone the tabs are one row that scrolls sideways (they took two rows), and the sentence under them goes: the area itself
         // says the same in its heading, and the room belongs to the content
-        Control pillRow = pills;
+        // the views as one segmented control (a soft track, the chosen one lifted out)
+        Control pillRow = new Border { Classes = { "segtrack" }, Child = pills, Margin = pills.Margin };
+        pills.Margin = default;
         if (IsPhone)
         {
-            pills.Margin = new(8, 6, 8, 2);
-            pillRow = new ScrollViewer { Content = pills, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            pillRow.Margin = new(8, 6, 8, 2);
+            pillRow = new ScrollViewer { Content = pillRow, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
         }
         if (items.Count > 1) { DockPanel.SetDock(pillRow, Dock.Top); panel.Children.Add(pillRow); DockPanel.SetDock(hint, Dock.Top); panel.Children.Add(hint); }
         host.ClipToBounds = true;   // content taller than the room must not be drawn over the bars below it
@@ -352,7 +354,7 @@ public partial class MainWindow
     {
         {
             var menu = new MenuFlyout();
-            foreach (var name in new[] { "Bücher", "Dokumente", "Material", "Predigt", "Planen", "Markierung", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
+            foreach (var name in new[] { "Bücher", "Dokumente", "Material", "Predigt", "Planen", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
             {
                 if (NavGroups.FirstOrDefault(x => x.Name == name) is not { } g) continue;
                 var open = _windows.ContainsKey("group:" + name);

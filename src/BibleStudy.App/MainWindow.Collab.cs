@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
@@ -67,12 +67,23 @@ public partial class MainWindow
     void BuildCollabUi()
     {
         CollabPanel.Children.Clear();
-        CollabPanel.Children.Add(new TextBlock { Text = L("GEMEINSAM STUDIEREN"), Classes = { "eyebrow" } });
-        if (!CollabConsented) { BuildCollabConsent(); return; }
-        if (CollabOpen) BuildCollabConnected(); else BuildCollabStart();
-        var revoke = new Button { Content = L("Zustimmung zurücknehmen"), Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 12, 0, 0) };
-        revoke.Click += (_, _) => RevokeCollabConsent();
-        CollabPanel.Children.Add(revoke);
+        if (!CollabConsented) BuildCollabConsent();
+        else if (CollabOpen) BuildCollabConnected();
+        else BuildCollabStart();
+        if (CollabConsented)
+        {
+            var revoke = new Button { Classes = { "link" }, Content = L("Zustimmung zurücknehmen"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 10, 0, 0), Opacity = 0.8 };
+            revoke.Click += (_, _) => RevokeCollabConsent();
+            CollabPanel.Children.Add(revoke);
+        }
+        Stagger(CollabPanel.Children.OfType<Control>(), 35);
+    }
+
+    /// <summary>The head of the panel: what it is, in one sentence, and the three promises it keeps.</summary>
+    void CollabHero(string subtitle)
+    {
+        CollabPanel.Children.Add(PanelHero(L("Zusammen studieren"), subtitle, IcoUsers));
+        CollabPanel.Children.Add(FeatureChips((IcoShield, L("Verschlüsselt")), (IcoUsers, L("Ohne Konto")), (IcoStar, L("Kostenlos"))));
     }
 
     /// <summary>The group with the lasting id of this person (made once).</summary>
@@ -111,47 +122,76 @@ public partial class MainWindow
 
     void BuildCollabStart()
     {
-        CollabPanel.Children.Add(new TextBlock
-        {
-            Text = L("Studiere die Bibel mit einer anderen Person, von Programm zu Programm: verschlüsselt, ohne Konto und kostenlos."),
-            Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
-        });
-        CollabPanel.Children.Add(new TextBlock { Text = L("Du brauchst nichts zu installieren oder einzurichten, auch kein ZeroTier: Raum erstellen, Code schicken, fertig."), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-        CollabPanel.Children.Add(Card(new StackPanel
-        {
-            Spacing = 4,
-            Children =
-            {
-                new TextBlock { Text = L("Was geteilt wird"), FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = L("Nur, was du hier ausdrücklich sendest: Chat, einzelne Verse und Kopien von Dokumenten, auf Wunsch deine aktuelle Bibelstelle. Dein Vault bleibt bei dir. Im selben Netzwerk sieht die andere Person deine Internetadresse. Verbinde dich nur mit Menschen, denen du vertraust."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-            },
-        }));
+        CollabHero(L("Studiere die Bibel mit einer anderen Person, von Programm zu Programm: verschlüsselt, ohne Konto und kostenlos."));
 
+        // the name first: the others see it
         var name = new TextBox { PlaceholderText = L("Dein Name (wird der anderen Person gezeigt)"), Text = _settings.CollabName, MaxLength = 40 };
         name.LostFocus += (_, _) => { _settings.CollabName = (name.Text ?? "").Trim(); SaveSettings(); EnsureNet(); };
-        CollabPanel.Children.Add(name);
+        CollabPanel.Children.Add(new StackPanel
+        {
+            Spacing = 6, Margin = new(0, 6, 0, 0),
+            Children = { new TextBlock { Text = L("DEIN NAME"), Classes = { "eyebrow" } }, name },
+        });
 
-        // the way that works everywhere comes first: both programs meet at a small relay server, which passes on only sealed messages
+        // the way that works everywhere comes first: both programs meet at a small relay server, which passes on only sealed messages.
+        // Two large buttons, as the two things one comes here for.
         var area = new StackPanel { Spacing = 8 };
-        var host = new Button { Content = L("Raum erstellen"), Classes = { "primary" }, Margin = new(0, 0, 8, 0) };
-        var join = new Button { Content = L("Raum beitreten") };
+        Button Big(string label, string sub, string icon, bool primary)
+        {
+            var glyph = new Icon { Data = Geo(icon), IconSize = 24, HorizontalAlignment = HorizontalAlignment.Left };
+            var b = new Button
+            {
+                Classes = { "actiontile" }, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new(14, 14, 12, 12),
+                Content = new StackPanel
+                {
+                    Spacing = 6,
+                    Children =
+                    {
+                        glyph,
+                        new TextBlock { Text = label, FontSize = 14.5, FontWeight = FontWeight.SemiBold },
+                        new TextBlock { Text = sub, FontSize = 11.5, Opacity = 0.8, TextWrapping = TextWrapping.Wrap },
+                    },
+                },
+            };
+            if (primary) b.Classes.Add("primarytile");
+            Avalonia.Automation.AutomationProperties.SetName(b, label);
+            return b;
+        }
+        var host = Big(L("Raum erstellen"), L("Du bekommst einen Code zum Weitergeben."), IcoPlus, true);
+        var join = Big(L("Raum beitreten"), L("Du hast einen Code bekommen."), IcoEnter, false);
         host.Click += async (_, _) => { if (CollabNameOk(name)) await HostRoomAsync(area); };
         join.Click += (_, _) => { if (CollabNameOk(name)) JoinRoomFlow(area); };
-        CollabPanel.Children.Add(Card(new StackPanel
+        CollabPanel.Children.Add(new StackPanel
+        {
+            Spacing = 4, Margin = new(0, 10, 0, 0),
+            Children =
+            {
+                new TextBlock { Text = L("ÜBER DAS INTERNET"), Classes = { "eyebrow" } },
+                new Border { Margin = new(0, 2, -6, 0), Child = new Avalonia.Controls.Primitives.UniformGrid { Columns = 2, Children = { host, join } } },
+                new TextBlock { Text = L("Eine Person erstellt einen Raum und schickt den anderen den kurzen Raum-Code, zum Beispiel per Messenger. Die anderen tippen ihn ein, fertig. Das klappt von überall, auch wenn ihr in verschiedenen Netzwerken seid. Bis zu fünf Personen passen in einen Raum."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
+                area,
+            },
+        });
+
+        // the same network: friends and people nearby (open when there are friends: then it is the quickest way)
+        var net = Section(L("Im selben Netzwerk"), IcoWifi, BuildNetCard(bare: true), open: _settings.CollabFriends.Count > 0, key: "collab-net");
+        CollabPanel.Children.Add(net.Root);
+
+        // how it works and what is shared: all of it is still here, folded away
+        var how = new StackPanel
         {
             Spacing = 8,
             Children =
             {
-                new TextBlock { Text = L("Über das Internet (Raum-Code)"), FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = L("Eine Person erstellt einen Raum und schickt den anderen den kurzen Raum-Code, zum Beispiel per Messenger. Die anderen tippen ihn ein, fertig. Das klappt von überall, auch wenn ihr in verschiedenen Netzwerken seid. Bis zu fünf Personen passen in einen Raum."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-                new WrapPanel { Children = { host, join } },
-                area,
+                new TextBlock { Text = L("Du brauchst nichts zu installieren oder einzurichten, auch kein ZeroTier: Raum erstellen, Code schicken, fertig."), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = L("Was geteilt wird"), FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = L("Nur, was du hier ausdrücklich sendest: Chat, einzelne Verse und Kopien von Dokumenten, auf Wunsch deine aktuelle Bibelstelle. Dein Vault bleibt bei dir. Im selben Netzwerk sieht die andere Person deine Internetadresse. Verbinde dich nur mit Menschen, denen du vertraust."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = L("Die Verbindung läuft über einen kleinen Vermittler-Server im Internet. Er reicht nur verschlüsselte Nachrichten weiter: Der Schlüssel entsteht aus dem Raum-Code auf euren Geräten, der Server kann nichts lesen und sieht den Code nicht. Ein Konto braucht ihr nicht."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = L("Nur für den seltenen Notfall: Der Vermittler ist kostenlos und hat ein Tageslimit. Ist es einmal aufgebraucht, verbindet euch bis zum nächsten Tag im selben Netzwerk (unten), an verschiedenen Orten über ein gemeinsames ZeroTier-Netzwerk (siehe Handbuch). Sonst braucht ihr ZeroTier nicht."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 BuildServerBox(),
             },
-        }));
-        CollabPanel.Children.Add(BuildNetCard());
+        };
+        CollabPanel.Children.Add(Section(L("So funktioniert es"), IcoShield, how, open: false, key: "collab-how").Root);
     }
 
     /// <summary>The relay server the program uses unless the person chose an own one (see relay/ in the repository).</summary>
@@ -265,87 +305,83 @@ public partial class MainWindow
 
     void BuildCollabConnected()
     {
-        var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        head.Children.Add(new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(Color.Parse("#30A46C")), VerticalAlignment = VerticalAlignment.Center });
-        head.Children.Add(new TextBlock { Text = _people.Count > 0 ? L("Verbunden mit {0}", PeopleNames) : L("Verbunden"), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-        var leave = new Button { Content = L("Trennen"), Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0) };
+        // the state of the connection: who is here, leave, the room code to pass on
+        var dot = new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = LiveBrush, VerticalAlignment = VerticalAlignment.Center };
+        var status = new TextBlock { Text = _people.Count > 0 ? L("Verbunden mit {0}", PeopleNames) : L("Verbunden"), FontSize = 15, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new(8, 0, 8, 0) };
+        var leave = new Button { Content = L("Trennen"), Classes = { "tool" }, Width = double.NaN, Padding = new(12, 0), Foreground = new SolidColorBrush(Color.Parse("#D9534F")) };
         leave.Click += (_, _) => { DisconnectAll(); BuildCollabUi(); };
         var top = new DockPanel();
-        DockPanel.SetDock(leave, Dock.Right);
-        top.Children.Add(leave); top.Children.Add(head);
-        CollabPanel.Children.Add(top);
-        CollabPanel.Children.Add(EncryptionNote(L("Ende-zu-Ende-verschlüsselt: Was ihr sendet, könnt nur ihr lesen. Kein Server kann mitlesen oder etwas davon speichern.")));
+        DockPanel.SetDock(dot, Dock.Left); DockPanel.SetDock(leave, Dock.Right);
+        top.Children.Add(dot); top.Children.Add(leave); top.Children.Add(status);
+        var head = new StackPanel { Spacing = 10, Children = { top, EncryptionNote(L("Ende-zu-Ende-verschlüsselt: Was ihr sendet, könnt nur ihr lesen. Kein Server kann mitlesen oder etwas davon speichern.")) } };
         if (_group?.Links.OfType<RelayLink>().FirstOrDefault() is { } room)
         {
-            var copy = new Button { Content = L("Code kopieren"), Classes = { "tool" }, Width = double.NaN, Padding = new(8, 0), VerticalAlignment = VerticalAlignment.Center };
-            copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) { await clipboard.SetTextAsync(room.Code); copy.Content = L("Kopiert ✓"); } };
-            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            line.Children.Add(new TextBlock { Text = L("Raum-Code: {0}", room.Code), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-            line.Children.Add(copy);
-            CollabPanel.Children.Add(line);
-            CollabPanel.Children.Add(new TextBlock { Text = L("Mit diesem Code können bis zu {0} Personen in den Raum kommen.", RelayLink.MaxPeople), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+            var code = new TextBlock { Text = room.Code, FontSize = 22, FontWeight = FontWeight.Bold, LetterSpacing = 2, FontFamily = new FontFamily("Consolas, Menlo, monospace"), VerticalAlignment = VerticalAlignment.Center };
+            var copy = new Button { Classes = { "mini" }, Content = new Icon { Data = Geo(IcoCopy), IconSize = 15 }, VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 0, 0) };
+            ToolTip.SetTip(copy, L("Code kopieren"));
+            copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) { await clipboard.SetTextAsync(room.Code); copy.Content = "✓"; } };
+            var codeBox = new Border { Padding = new(14, 8), CornerRadius = new(12), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { code, copy } }, HorizontalAlignment = HorizontalAlignment.Left };
+            codeBox.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
+            head.Children.Add(new StackPanel
+            {
+                Spacing = 4,
+                Children =
+                {
+                    new TextBlock { Text = L("RAUM-CODE"), Classes = { "eyebrow" } },
+                    codeBox,
+                    new TextBlock { Text = L("Mit diesem Code können bis zu {0} Personen in den Raum kommen.", RelayLink.MaxPeople), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
+                },
+            });
         }
+        CollabPanel.Children.Add(new Border { Classes = { "section" }, Padding = new(14, 12), Child = head });
+
+        // the people in the room
         Detach(_peopleBox);
-        CollabPanel.Children.Add(_peopleBox);
+        _peopleBox.Spacing = 8;
+        CollabPanel.Children.Add(Section(L("Personen"), IcoUsers, _peopleBox, key: "collab-people").Root);
         ShowPeople();
 
-        // leading: the others follow the leader's place until they turn the page themselves
-        var lead = new Button { Content = _iLead ? L("Leitung abgeben") : L("Ich leite"), Margin = new(0, 0, 8, 6) };
-        ToolTip.SetTip(lead, L("Wer leitet, gibt die Stelle vor: Die anderen springen automatisch mit, bis sie selbst blättern."));
-        lead.Click += (_, _) => { SetLeading(!_iLead); lead.Content = _iLead ? L("Leitung abgeben") : L("Ich leite"); };
+        // leading and following, as switches
         Detach(_leaderBar); Detach(_tourBar);
-        CollabPanel.Children.Add(new WrapPanel { Children = { lead } });
+        var switches = Grouped(
+            SwitchRow(IcoCrown, L("Ich leite"), L("Wer leitet, gibt die Stelle vor: Die anderen springen automatisch mit, bis sie selbst blättern."), _iLead, on => SetLeading(on)),
+            SwitchRow(IcoFollow, L("Den anderen folgen"), L("Dein Lesefenster springt mit, wenn jemand anderes die Stelle wechselt."), _follow, async on => { _follow = on; if (_follow && _people.Values.FirstOrDefault(p => p.Place is not null)?.Place is { } p) await FollowAsync(p); }),
+            SwitchRow(IcoPin, L("Meine Bibelstelle mitsenden"), L("Die andere Person sieht, welches Kapitel du gerade liest."), _settings.CollabSendLocation, on => { _settings.CollabSendLocation = on; SaveSettings(); if (on) CollabSendLocation(_selected); }),
+            SwitchRow(IcoPointer, L("Meinen Mauszeiger zeigen"), L("Liest ihr dasselbe Kapitel, sieht die andere Person deinen Mauszeiger und die Verse, die du anklickst."), _settings.CollabSendPointer, on => { _settings.CollabSendPointer = on; SaveSettings(); if (!on) SendPointer(0, 0, 0); }));
+        CollabPanel.Children.Add(switches);
         CollabPanel.Children.Add(_leaderBar);
         CollabPanel.Children.Add(_tourBar);
         UpdateLeaderBar();
 
-        var send = new CheckBox { Content = L("Meine Bibelstelle mitsenden"), IsChecked = _settings.CollabSendLocation };
-        ToolTip.SetTip(send, L("Die andere Person sieht, welches Kapitel du gerade liest."));
-        send.IsCheckedChanged += (_, _) => { _settings.CollabSendLocation = send.IsChecked == true; SaveSettings(); if (_settings.CollabSendLocation) CollabSendLocation(_selected); };
-        var pointer = new CheckBox { Content = L("Meinen Mauszeiger zeigen"), IsChecked = _settings.CollabSendPointer };
-        ToolTip.SetTip(pointer, L("Liest ihr dasselbe Kapitel, sieht die andere Person deinen Mauszeiger und die Verse, die du anklickst."));
-        pointer.IsCheckedChanged += (_, _) => { _settings.CollabSendPointer = pointer.IsChecked == true; SaveSettings(); if (!_settings.CollabSendPointer) SendPointer(0, 0, 0); };
-        var follow = new CheckBox { Content = L("Den anderen folgen"), IsChecked = _follow };
-        ToolTip.SetTip(follow, L("Dein Lesefenster springt mit, wenn jemand anderes die Stelle wechselt."));
-        follow.IsCheckedChanged += async (_, _) => { _follow = follow.IsChecked == true; if (_follow && _people.Values.FirstOrDefault(p => p.Place is not null)?.Place is { } p) await FollowAsync(p); };
-        CollabPanel.Children.Add(send); CollabPanel.Children.Add(pointer); CollabPanel.Children.Add(follow);
+        // sharing: round buttons, the menus open at the button
+        Button? Tile(string label, string icon, string? tip, Action<Button> act)
+        {
+            Button b = null!;
+            b = ActionTile(label, icon, () => act(b), tip: tip);
+            return b;
+        }
+        var tiles = new List<Button?>
+        {
+            Tile(L("Vers"), IcoBook, L("Diesen Vers teilen"), _ => ShareSelectedVerse()),
+            Tile(L("Hierher"), IcoArrow, L("Die andere Person bekommt einen Hinweis mit einem Knopf zu deiner Stelle."), _ => CollabCallOver()),
+            Tile(L("Reagieren"), IcoSmile, L("Eine kurze Reaktion auf den gewählten Vers, ohne zu schreiben."), b => ShowVerseReactMenu(b)),
+            Tile(L("Markierungen"), IcoMark, L("Markierungen teilen ▾"), b => ShowShareMarksMenu(b)),
+            Tile(L("Notizen"), IcoNote, L("Notizen teilen ▾"), b => ShowShareNotesMenu(b)),
+            Tile(L("Lesepfad"), IcoPath, L("Die anderen bekommen eine Anfrage und können den Lesepfad annehmen; er kommt dann als neuer Pfad dazu."), b => ShowSendPathsMenu(b)),
+            Tile(L("Dokument"), IcoDoc, L("Dokument teilen ▾"), b => ShowShareDocMenu(b)),
+            Tile(L("Datei"), IcoFile, L("Eine Datei von deinem Gerät (z. B. ein Word-Dokument), bis {0}. Die anderen können sie annehmen und speichern oder ablehnen.", SizeText(MaxSentFile)), async _ => await PickAndSendFileAsync()),
+            Tile(L("Vault"), IcoVault, L("Sendet eine Kopie des ganzen Vaults. Die andere Person kann ihn als Gast ansehen oder als neuen Vault speichern."), b => ShowSendVaultMenu(b)),
+            Tile(L("Übersetzung"), IcoLanguages, L("Sendet die Übersetzung, die du gerade liest, als .txt mit allem, was dazugehört. Die andere Person übernimmt sie mit einem Klick. Sende nur Übersetzungen, die du weitergeben darfst."), async b => { b.IsEnabled = false; try { await SendTranslationAsync(); } finally { b.IsEnabled = true; } }),
+        };
+        CollabPanel.Children.Add(Section(L("Teilen"), IcoSend, new Border { Margin = new(0, 2, -6, 0), Child = ActionRow(tiles.OfType<Button>(), 4) }, key: "collab-share").Root);
 
-        var actions = new WrapPanel();
-        var verse = new Button { Content = L("Diesen Vers teilen"), Margin = new(0, 0, 8, 6) };
-        verse.Click += (_, _) => ShareSelectedVerse();
-        var come = new Button { Content = L("Hierher zeigen"), Margin = new(0, 0, 8, 6) };
-        ToolTip.SetTip(come, L("Die andere Person bekommt einen Hinweis mit einem Knopf zu deiner Stelle."));
-        come.Click += (_, _) => CollabCallOver();
-        var react = new Button { Content = L("Reagieren ▾"), Margin = new(0, 0, 8, 6) };
-        ToolTip.SetTip(react, L("Eine kurze Reaktion auf den gewählten Vers, ohne zu schreiben."));
-        react.Click += (_, _) => ShowVerseReactMenu(react);
-        var marksBtn = new Button { Content = L("Markierungen teilen ▾"), Margin = new(0, 0, 8, 6) };
-        marksBtn.Click += (_, _) => ShowShareMarksMenu(marksBtn);
-        var notesBtn = new Button { Content = L("Notizen teilen ▾"), Margin = new(0, 0, 8, 6) };
-        notesBtn.Click += (_, _) => ShowShareNotesMenu(notesBtn);
-        var doc = new Button { Content = L("Dokument teilen ▾"), Margin = new(0, 0, 8, 6) };
-        doc.Click += (_, _) => ShowShareDocMenu(doc);
-        var vaultBtn = new Button { Content = L("Vault senden ▾"), Margin = new(0, 0, 8, 6) };
-        ToolTip.SetTip(vaultBtn, L("Sendet eine Kopie des ganzen Vaults. Die andere Person kann ihn als Gast ansehen oder als neuen Vault speichern."));
-        vaultBtn.Click += (_, _) => ShowSendVaultMenu(vaultBtn);
-        var pathsBtn = new Button { Content = L("Lesepfad senden ▾"), Margin = new(0, 0, 8, 6) };
-        ToolTip.SetTip(pathsBtn, L("Die anderen bekommen eine Anfrage und können den Lesepfad annehmen; er kommt dann als neuer Pfad dazu."));
-        pathsBtn.Click += (_, _) => ShowSendPathsMenu(pathsBtn);
-        var fileBtn = new Button { Content = L("Datei senden …"), Margin = new(0, 0, 8, 6) };
-        ToolTip.SetTip(fileBtn, L("Eine Datei von deinem Gerät (z. B. ein Word-Dokument), bis {0}. Die anderen können sie annehmen und speichern oder ablehnen.", SizeText(MaxSentFile)));
-        fileBtn.Click += async (_, _) => await PickAndSendFileAsync();
-        foreach (var b in new[] { verse, come, react, marksBtn, notesBtn, pathsBtn, doc, fileBtn, vaultBtn, BuildSendTranslationButton() }) actions.Children.Add(b);
-        CollabPanel.Children.Add(actions);
-        CollabPanel.Children.Add(ChatTile());
-        var save = new Button { Content = L("Treffen als Dokument speichern"), Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), HorizontalAlignment = HorizontalAlignment.Left };
-        ToolTip.SetTip(save, L("Chat, geteilte Verse, Fragen und Notizblatt kommen als ein Dokument in deinen Vault."));
-        save.Click += (_, _) => SaveMeetingAsDocument();
-        CollabPanel.Children.Add(save);
+        // the chat, then speaking and the camera, the questions and the notepad
+        CollabPanel.Children.Add(Section(L("Chat"), IcoChat, ChatTile(), key: "collab-chat").Root);
         CollabPanel.Children.Add(BuildMediaBox());
-
-        CollabPanel.Children.Add(new Expander { Header = L("Weitere Person dazuholen"), Content = BuildNetCard(), Margin = new(0, 2, 0, 0) });
         CollabPanel.Children.Add(BuildQuestionsBox());
         CollabPanel.Children.Add(BuildPadBox());
+        CollabPanel.Children.Add(Section(L("Weitere Person dazuholen"), IcoPlus, BuildNetCard(bare: true), open: false, key: "collab-more").Root);
+        CollabPanel.Children.Add(Grouped(DisclosureRow(L("Treffen als Dokument speichern"), L("Chat, geteilte Verse, Fragen und Notizblatt kommen als ein Dokument in deinen Vault."), IcoSave, SaveMeetingAsDocument)));
     }
 
     /// <summary>One line per person: color, name, where they read, whether they lead or read aloud, their highlights in your chapter.</summary>

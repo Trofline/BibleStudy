@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 
 namespace BibleStudy.App;
 
@@ -10,7 +10,7 @@ public partial class MainWindow
 {
     bool _panelFolded;   // the side panel was folded away because the window got narrow
 
-    static readonly HashSet<int> EasySideTabs = [0, 2, GuideTab, BookmarksTab, 12, 13, HandbookTab];
+    static readonly HashSet<int> EasySideTabs = [0, 2, GuideTab, ExplorerTab, BookmarksTab, 12, 13, HandbookTab];
 
     void InitEasyMode()
     {

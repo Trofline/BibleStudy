@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Controls.Primitives;
@@ -248,7 +248,7 @@ public partial class MainWindow
         new(() => _pTrans!, PlacementMode.Bottom, L("Übersetzung"), L("Hier wechselst du die Übersetzung. Viele sind frei und ohne Anmeldung dabei.")),
         new(() => _navBtns["search"], PlacementMode.Top, L("Suche"), L("Suche nach Wörtern, Wendungen und Bibelstellen.")),
         new(() => _navBtns["tools"], PlacementMode.Top, L("Werkzeuge"), L("Alles zum Kapitel: Wortstudie, Markieren, Vorlesen, Hörbibel, Bericht und mehr.")),
-        new(() => _navBtns["marks"], PlacementMode.Top, L("Merken"), L("Deine Lesezeichen und Markierungen.")),
+        new(() => _navBtns["marks"], PlacementMode.Top, L("Notizen"), L("Deine Notizen, alle Markierungen im Explorer und die gemerkten Verse.")),
         new(() => _navBtns["more"], PlacementMode.Top, L("Mehr"), L("Alle Bereiche, Einstellungen, Hilfe und Sicherung. Hier startest du diesen Rundgang auch wieder.")),
     ];
 }
