@@ -163,7 +163,7 @@ public partial class MainWindow
     Control BuildServerBox()
     {
         var url = new TextBox { PlaceholderText = DefaultCollabServer, Text = _settings.CollabServer, MaxLength = 200 };
-        url.LostFocus += (_, _) => { _settings.CollabServer = (url.Text ?? "").Trim(); SaveSettings(); };
+        url.LostFocus += (_, _) => { _settings.CollabServer = (url.Text ?? "").Trim(); SaveSettings(); AttachNet(); };
         return new Expander
         {
             Header = L("Eigener Vermittler-Server (optional)"), Margin = new(0, 8, 0, 0), IsExpanded = _settings.CollabServer.Length > 0,
