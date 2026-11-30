@@ -57,23 +57,29 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// One vault in the vault menu. Without folders a click opens it; with folders it opens a list: "no folder" and each folder (as a tree),
-    /// the one new marks go into is ticked.
+    /// One vault in the vault menu. A tap opens it as a whole: all its folders, new marks go into none of them (as before there were folders).
+    /// A folder for new marks is chosen in the entry below the vaults (<see cref="MarkFolderMenuItem"/>), not by opening the vault.
     /// </summary>
     MenuItem VaultMenuItem(string name)
     {
         var active = name == _vault.Name;
-        List<Folder> folders = [];
-        if (!IsGuestVault(name))
-            try { folders = StoreOf(name).GetFolders(); }
-            catch (Exception ex) when (ex is IOException or Microsoft.Data.Sqlite.SqliteException) { /* a vault that cannot be read just shows without folders */ }
-        long? target = _settings.MarkTargetFolders.TryGetValue(name, out var t) && folders.Any(f => f.Id == t) ? t : null;
-        var targetName = target is long tf ? folders.First(f => f.Id == tf).Name : null;
+        var targetName = active ? MarkTargetLabel() : null;
         var header = (active ? "✓  " : "     ") + name + (targetName is null ? "" : "  › " + targetName);
-        if (folders.Count == 0) return MenuAction(header, () => { if (!active) _ = SwitchVaultAsync(name); });
+        return MenuAction(header, () => _ = PickVaultAndFolderAsync(name, null));
+    }
 
-        var item = new MenuItem { Header = header };
-        item.Items.Add(MenuAction((target is null ? "✓  " : "     ") + L("Ohne Ordner"), () => _ = PickVaultAndFolderAsync(name, null)));
+    /// <summary>"New marks into folder" for the open vault: none (all folders) or one of its folders, as a tree; null when it has no folders.</summary>
+    MenuItem? MarkFolderMenuItem()
+    {
+        var name = _vault.Name;
+        if (IsGuestVault(name)) return null;
+        List<Folder> folders;
+        try { folders = _vault.GetFolders(); }
+        catch (Exception ex) when (ex is IOException or Microsoft.Data.Sqlite.SqliteException) { return null; }
+        if (folders.Count == 0) return null;
+        var target = MarkTargetFolder();
+        var item = new MenuItem { Header = L("Neue Markierungen in Ordner …") };
+        item.Items.Add(MenuAction((target is null ? "✓  " : "     ") + L("In keinen Ordner (ganzer Vault)"), () => _ = PickVaultAndFolderAsync(name, null)));
         item.Items.Add(new Separator());
         void Add(long? parent, int depth)
         {

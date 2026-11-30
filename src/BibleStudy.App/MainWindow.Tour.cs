@@ -30,6 +30,8 @@ public partial class MainWindow
         SettingsDeepTourBtn.Click += (_, _) => StartDeepTour();
         SettingsQuizBtn.Click += (_, _) => ShowQuiz();
         HelpTabToursBtn.Click += (_, _) => ResetTabTours();
+        HelpGesturesBtn.IsVisible = AppPlatform.IsMobile;
+        HelpGesturesBtn.Click += (_, _) => { ShowReader(); ClosePanelOnPhone(); DispatcherTimer.RunOnce(ShowReadGestures, TimeSpan.FromMilliseconds(300)); };
         InitTabToursSettings();
         InitHelpPage();
         // a while after the start, when the splash screen and the notice about sources are gone

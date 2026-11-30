@@ -32,6 +32,24 @@ public partial class MainWindow
         return Loc.Texts(code).TryGetValue(de, out var t) && t.Length > 0 ? t : de;
     }
 
+    /// <summary>
+    /// A setting that only applies after a restart was changed: a small window says so and offers the restart at once, instead of a line in the
+    /// status bar that nobody sees (on a phone there is none at all). Changed several times in a row, the question comes once.
+    /// </summary>
+    async void OfferRestart()
+    {
+        if (_restartAsked) return;
+        _restartAsked = true;
+        try
+        {
+            var choice = await AskAsync(L("Neustart nötig"), L("Diese Einstellung gilt erst nach einem Neustart des Programms. Jetzt neu starten?"), L("Jetzt neu starten"), L("Später"));
+            if (choice == 0) Restart();
+        }
+        finally { _restartAsked = false; }
+    }
+
+    bool _restartAsked;
+
     void Restart()
     {
 #if ANDROID

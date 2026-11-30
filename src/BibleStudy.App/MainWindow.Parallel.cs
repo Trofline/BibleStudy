@@ -124,11 +124,17 @@ public partial class MainWindow
         ParallelHeader.IsVisible = true;
     }
 
+    /// <summary>How far a verse reaches into the left margin on a phone, to be taken by its number (device-independent pixels).</summary>
+    const double VerseGrip = 10;
+
     Border MakeVerseBox(Control content, int n, bool foreign = false, int col = 0)
     {
         // the whole verse can be clicked and touched, also between its lines (text alone only counts where its letters are; a finger often lands between them)
         if (content is Panel inner && inner.Background is null) inner.Background = Brushes.Transparent;
         var box = new Border { Child = content, Padding = new(10, 3), CornerRadius = new(8), BorderThickness = new(3, 0, 0, 0), BorderBrush = Brushes.Transparent, Classes = { "verse" } };
+        // On a phone the verse number is small for a finger. The verse reaches further to the left, into the margin of the page, and that strip
+        // counts as the number (see OnVersePressed and TryStartVerseDrag): the text stays where it is and no word gets covered.
+        if (_phone && _singleColumn && !foreign) { box.Margin = new(-VerseGrip, 0, 0, 0); box.Padding = new(10 + VerseGrip, 3, 10, 3); }
         box.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) => OnVersePressed(n, e, foreign), RoutingStrategies.Tunnel, handledEventsToo: true);
         if (!foreign) box.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) => StartLongPress(n, box, e), RoutingStrategies.Tunnel, handledEventsToo: true);
         else
