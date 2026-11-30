@@ -1104,6 +1104,63 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     RunTask("SwitchVaultAsync", startVault, false); Settle(600);
 }
 
+// favourite translations: they stand first in the picker as books on a shelf, all others wait behind "All translations"; the settings list them too
+{
+    var favSettings = F<AppSettings>("_settings");
+    var allTr = F<IReadOnlyList<BibleStudy.Core.Models.TranslationInfo>>("_all");
+    var cur = (C<ComboBox>("TranslationBox").SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id;
+    var other = allTr.FirstOrDefault(t => t.Id == "eng_kjv" && t.Id != cur) ?? allTr.First(t => t.Id != cur);
+    var keepFavs = favSettings.FavoriteTranslations.ToList();
+    favSettings.FavoriteTranslations = [.. new[] { cur, other.Id }.OfType<string>()];
+    Call("ShowReader"); Settle(200);
+    Call("ShowTranslationPicker", new object?[] { null }); Settle(800);
+    var picker = OpenPopup();
+    Check("favourites: the picker opens", picker is not null);
+    if (picker is not null)
+    {
+        var texts = picker.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? "").ToList();
+        Check("favourites: the shelf comes first", texts.Contains("Deine Übersetzungen"), string.Join(" | ", texts.Take(12)));
+        Check("favourites: a translation of another language is on the shelf", texts.Contains(other.Name), string.Join(" | ", texts.Take(12)));
+        var allBtn = picker.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.GetLogicalDescendants().OfType<TextBlock>().Any(t => (t.Text ?? "").StartsWith("Alle Übersetzungen (")));
+        Check("favourites: the rest waits behind \"All translations\"", allBtn is not null && !texts.Any(t => t.StartsWith("Rechtsklick auf eine Übersetzung")));
+        Shot(picker, "translation-shelf");
+        if (allBtn is not null)
+        {
+            Click(allBtn); Settle(500);
+            var shown = picker.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? "").ToList();
+            Check("favourites: \"All translations\" opens the full list", shown.Count > texts.Count, $"{texts.Count} -> {shown.Count}");
+            Shot(picker, "translation-all");
+        }
+        if (lastPopup is { } lp) lp.IsOpen = false;
+        Settle(300);
+    }
+    Call("RefreshFavoriteSettings"); Settle(200);
+    var favList = F<StackPanel>("_favSettingsList");
+    Check("favourites: the settings card lists them", favList.Children.Count >= 3, favList.Children.Count.ToString());
+    favSettings.FavoriteTranslations = keepFavs;
+}
+
+// the tab "Original text" switches between Hebrew and Greek: the Old Testament also in the Septuagint, the New also in Hebrew
+{
+    Call("ShowReader"); Call("RevealSideTab", 8); Settle(300);
+    RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("GEN", 1, 1)); Settle(400);
+    Check("original text: Genesis 1:1 in Hebrew", C<WrapPanel>("GrundtextPanel").Children.Count > 0);
+    var greekBtn = F<Button>("_gtGreekBtn");
+    Check("original text: the switch shows", greekBtn.IsEffectivelyVisible);
+    Press2(greekBtn); Wait(() => C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any(), 30); Settle(800);
+    var lxx = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
+    Check("original text: Genesis 1:1 in the Septuagint", lxx.Any(ch => ch is >= '\u0370' and <= '\u03FF' or >= '\u1F00' and <= '\u1FFF'), lxx + " / " + C<TextBlock>("GrundtextInfo").Text);
+    Shot(win, "grundtext-septuagint");
+    RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(400);
+    Press2(F<Button>("_gtHebrewBtn")); Wait(() => C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any(), 30); Settle(800);
+    var hebNt = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
+    Check("original text: John 1:1 in Hebrew", hebNt.Any(ch => ch is >= '\u0590' and <= '\u05FF'), hebNt + " / " + C<TextBlock>("GrundtextInfo").Text);
+    Shot(win, "grundtext-hebrew-nt");
+    typeof(MainWindow).GetField("_grundtextChoice", All)!.SetValue(win, null);
+    RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(300);
+    Check("original text: back in the original, the Hebrew card is gone", !C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any());
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

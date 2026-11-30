@@ -1,0 +1,173 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using BibleStudy.Core.Models;
+using BibleStudy.Core.Providers;
+
+namespace BibleStudy.App;
+
+/// <summary>
+/// The tab "Original text" shows Hebrew or Greek at the push of a button, on the computer and on the phone: the Old Testament in Hebrew or in
+/// the Septuagint (the Greek Old Testament the apostles quoted, with the Greek word it chose for each Hebrew one), the New Testament in Greek
+/// or in the Hebrew of Salkinson and Ginsburg. The Hebrew of the Old and the Greek of the New Testament stay the original text, word by word.
+/// </summary>
+public partial class MainWindow
+{
+    /// <summary>The Greek Old Testament (Brenton's edition of the Septuagint) and the Hebrew New Testament (Salkinson-Ginsburg, 1885), both public domain.</summary>
+    const string SeptuagintId = "grc_bre", HebrewNtId = "heb_scg";
+
+    /// <summary>"heb" or "grc" once the user switched; null = the language the verse was written in.</summary>
+    string? _grundtextChoice;
+    /// <summary>The Septuagint or the Hebrew NT is on show: back in the original its cards are cleared away.</summary>
+    bool _grundtextOtherShown;
+    Button? _gtHebrewBtn, _gtGreekBtn;
+    Border? _gtSwitch;
+
+    static string NaturalGrundtextLanguage(VerseRef r) => BookCategories.IsNewTestament(BookCategories.Of(r.Book)) ? "grc" : "heb";
+
+    string GrundtextLanguageOf(VerseRef r)
+    {
+        var language = _grundtextChoice ?? NaturalGrundtextLanguage(r);
+        ShowGrundtextSwitch(language);
+        return language;
+    }
+
+    void InitGrundtextSwitch()
+    {
+        Button Segment(string text, string language)
+        {
+            var b = new Button { Content = text, Padding = new(14, 6), MinHeight = _phone ? 40 : 32, CornerRadius = new(10), Background = Brushes.Transparent, VerticalContentAlignment = VerticalAlignment.Center };
+            b.Classes.Add("ghost");
+            b.Click += async (_, _) =>
+            {
+                _grundtextChoice = language;
+                if (_grundtextRef is { } r) await ShowGrundtextAsync(r);
+                else ShowGrundtextSwitch(language);
+            };
+            return b;
+        }
+        _gtHebrewBtn = Segment(L("Hebräisch"), "heb");
+        _gtGreekBtn = Segment(L("Griechisch"), "grc");
+        ToolTip.SetTip(_gtHebrewBtn, L("Altes Testament: der hebräische Urtext. Neues Testament: die hebräische Übersetzung von Salkinson-Ginsburg."));
+        ToolTip.SetTip(_gtGreekBtn, L("Neues Testament: der griechische Urtext. Altes Testament: die Septuaginta, mit dem griechischen Wort für jedes hebräische."));
+        _gtSwitch = new Border
+        {
+            Classes = { "pill" }, HorizontalAlignment = HorizontalAlignment.Left, IsVisible = false,
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { _gtHebrewBtn, _gtGreekBtn } },
+        };
+        if (GrundtextInfo.Parent is Panel top) top.Children.Insert(0, _gtSwitch);
+    }
+
+    void ShowGrundtextSwitch(string language)
+    {
+        if (_gtSwitch is null || _gtHebrewBtn is null || _gtGreekBtn is null) return;
+        _gtSwitch.IsVisible = true;
+        foreach (var (b, on) in new[] { (_gtHebrewBtn, language == "heb"), (_gtGreekBtn, language == "grc") })
+        {
+            b.Background = on ? Res("BsAccentSoft") : Brushes.Transparent;
+            b.Foreground = on ? Res("BsAccent") : Res("BsText");
+            b.FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal;
+        }
+    }
+
+    /// <summary>The verse in the language it was not written in: the Septuagint for the Old Testament, the Hebrew translation for the New.</summary>
+    async Task ShowOtherGrundtextAsync(VerseRef r, string language)
+    {
+        var septuagint = language == "grc";
+        var id = septuagint ? SeptuagintId : HebrewNtId;
+        var name = septuagint ? L("Septuaginta") : L("Hebräisches NT");
+        GrundtextPanel.FlowDirection = FlowDirection.LeftToRight;
+        GrundtextDetail.Children.Clear();
+        _grundtextOtherShown = true;
+        GrundtextCheckBtn.IsVisible = false;
+        GrundtextSource.Text = septuagint
+            ? L("Septuaginta: Ausgabe von Brenton (ebible.org), gemeinfrei") + " · " + SyntaxProvider.Attribution + " · " + StrongsDictionary.Attribution
+            : L("Hebräisches Neues Testament: Salkinson-Ginsburg (ebible.org), gemeinfrei");
+        Chapter? chapter = null;
+        string? error = null;
+        try { chapter = await _provider.GetChapterAsync(id, r.Book, r.Chapter); }
+        catch (Exception ex) { error = ex.Message; }
+        if (_grundtextRef != r) return;   // the user moved on
+        var verse = chapter?.Verses.FirstOrDefault(v => v.Number == r.Verse);
+        if (verse is null || verse.Text.Length == 0)
+        {
+            GrundtextInfo.Text = error is not null
+                ? L("{0} · {1} ließ sich nicht laden: {2}", Label(r), name, error)
+                : L("{0} · Diesen Vers gibt es hier nicht ({1}: andere Zählung, oder er fehlt dort).", Label(r), name);
+        }
+        else
+        {
+            GrundtextInfo.Text = septuagint
+                ? L("{0} · Griechisch: Septuaginta, das griechische Alte Testament. Die Verszählung kann vom hebräischen Text abweichen.", Label(r))
+                : L("{0} · Hebräisch: das Neue Testament, ins Hebräische übersetzt (Salkinson-Ginsburg, 1885). Kein Urtext, aber es zeigt die hebräischen Begriffe hinter dem Griechischen.", Label(r));
+            var text = new SelectableTextBlock
+            {
+                Text = septuagint ? verse.Text : Heb(verse.Text), FontFamily = UiSerif, FontSize = 24, TextWrapping = TextWrapping.Wrap, LineHeight = 34,
+                FlowDirection = septuagint ? FlowDirection.LeftToRight : FlowDirection.RightToLeft, TextAlignment = septuagint ? TextAlignment.Left : TextAlignment.Right,
+            };
+            text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+            var card = new Border { Padding = new(14, 10), CornerRadius = new(12), Child = text };
+            card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
+            GrundtextDetail.Children.Add(card);
+        }
+        if (septuagint) await AddSeptuagintWordsAsync(r);
+    }
+
+    /// <summary>Word for word: which Greek word the Septuagint uses for each Hebrew word of the verse (MACULA Hebrew); a tap opens the dictionary.</summary>
+    async Task AddSeptuagintWordsAsync(VerseRef r)
+    {
+        List<GrammarWord> words;
+        try { words = [.. (await _syntax.LoadChapterWordsAsync(r.Book, r.Chapter)).Where(w => w.Verse == r.Verse && w.Lxx is { Length: > 1 })]; }
+        catch (Exception) { return; }   // without the data the verse text alone stays
+        if (_grundtextRef != r || words.Count == 0) return;
+        var entries = new Dictionary<string, StrongsEntry?>();
+        foreach (var lxx in words.Select(w => w.Lxx!).Distinct())
+        {
+            try { entries[lxx] = await _strongs.LookupAsync(lxx); }
+            catch (Exception) { entries[lxx] = null; }
+        }
+        if (_grundtextRef != r) return;
+        GrundtextDetail.Children.Add(new TextBlock { Text = L("Wort für Wort: das hebräische Wort und das griechische, das die Septuaginta dafür nimmt. Antippen: Wörterbuch."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new(0, 6, 0, 0) });
+        var wrap = new WrapPanel { FlowDirection = FlowDirection.RightToLeft };   // in the order of the Hebrew text
+        var detail = new StackPanel { Spacing = 8 };
+        foreach (var w in words)
+        {
+            var e = entries[w.Lxx!];
+            var hebrew = new TextBlock { Text = Heb(w.Text), FontSize = 17, FontFamily = UiSerif, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.RightToLeft };
+            hebrew.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
+            var arrow = new TextBlock { Text = "↓", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.6 };
+            var greek = new TextBlock { Text = e?.Lemma ?? w.Lxx!, FontSize = 21, FontFamily = UiSerif, HorizontalAlignment = HorizontalAlignment.Center };
+            greek.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+            var translit = new TextBlock { Text = e?.Translit ?? "", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, IsVisible = e is not null };
+            translit.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
+            var gloss = new TextBlock { Text = w.Gloss, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 110, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+            var number = new TextBlock { Text = w.Lxx!, FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center };
+            number.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
+            var cell = new Border
+            {
+                Padding = new(10, 6), Margin = new(0, 0, 6, 6), CornerRadius = new(10), Cursor = new Cursor(StandardCursorType.Hand), FlowDirection = FlowDirection.LeftToRight,
+                BorderThickness = new(1.5), BorderBrush = Brushes.Transparent,
+                Child = new StackPanel { Spacing = 1, Children = { hebrew, arrow, greek, translit, gloss, number } },
+            };
+            cell.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
+            var strong = w.Lxx!;
+            cell.OnPress((_, ev) =>   // a finger: on the lift, so scrolling past does not open a word
+            {
+                if (ev.Pointer.Type != PointerType.Touch && !ev.GetCurrentPoint(cell).Properties.IsLeftButtonPressed) return;
+                foreach (var other in wrap.Children.OfType<Border>()) other.BorderBrush = Brushes.Transparent;
+                cell.BorderBrush = Res("BsAccent");
+                detail.Children.Clear();
+                if (e is not null) detail.Children.Add(StudyCard(e));
+                var padded = int.TryParse(strong.AsSpan(1), out var n) ? $"{strong[0]}{n:D4}" : strong;
+                var occurrences = new Button { Content = L("Alle Vorkommen"), HorizontalAlignment = HorizontalAlignment.Left };
+                occurrences.Click += async (_, _) => await ShowConcordanceAsync(padded, $"{strong}  {e?.Lemma}");
+                detail.Children.Add(occurrences);
+            });
+            wrap.Children.Add(cell);
+        }
+        GrundtextDetail.Children.Add(wrap);
+        GrundtextDetail.Children.Add(detail);
+    }
+}

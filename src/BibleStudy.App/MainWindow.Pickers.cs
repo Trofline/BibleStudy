@@ -54,6 +54,7 @@ public partial class MainWindow
         BookBox.SelectionChanged += (_, _) => UpdatePickerLabels();
         ChapterBox.ValueChanged += (_, _) => UpdatePickerLabels();
         UpdatePickerLabels();
+        InitTranslationFavorites();
     }
 
     static Control PickerLabel(string text) => new StackPanel
@@ -265,18 +266,37 @@ public partial class MainWindow
         var items = list.ToList();
         Flyout? flyout = null;
         var current = (TranslationBox.SelectedItem as TranslationInfo)?.Id;
+        // the favourites first, as books on a shelf; the long list waits behind "All translations"
+        var shelf = new WrapPanel { Width = PW(700) };
+        var shelfHead = PickerHeading(L("Deine Übersetzungen"));
+        var allBtn = new Button { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 2, 0, 10), CornerRadius = new(10), Padding = new(12, 8) };
+        var chevron = new Icon { Data = Geometry.Parse("M6 9l6 6 6-6"), IconSize = 14, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
+        allBtn.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = L("Alle Übersetzungen ({0})", items.Count), VerticalAlignment = VerticalAlignment.Center }, chevron } };
+        var hint = new TextBlock { Text = L("Tipp: Mit dem Stern heftest du die Übersetzungen, mit denen du arbeitest, oben als Bücher an."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Width = PW(692), Margin = new(2, 0, 0, 10) };
+        void FillShelf()
+        {
+            shelf.Children.Clear();
+            var favs = FavoriteTranslationList();
+            shelf.IsVisible = shelfHead.IsVisible = allBtn.IsVisible = favs.Count > 0;
+            hint.IsVisible = favs.Count == 0;
+            foreach (var t in favs) shelf.Children.Add(ShelfBook(t, current, () => flyout!.Hide(), FillShelf));
+        }
         var panel = new WrapPanel { Width = PW(700) };
         foreach (var t in items)
         {
             var tr = t;
             var license = t.License.PublicDomain ? L("gemeinfrei") : t.License.Attribution switch { "required" => L("Namensnennung nötig"), "not-required" => L("ohne Namensnennung"), var a => a };
-            var content = new StackPanel
+            var text = new StackPanel
             {
-                Spacing = 1, HorizontalAlignment = HorizontalAlignment.Left,
+                Spacing = 1, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
                 // one line each, cut with "…" (the phone style lets the text of a button wrap: a long name took both lines and hid the second)
                 Children = { new TextBlock { Text = t.Name, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap }, new TextBlock { Text = $"{t.ShortName} · {Shorten(license, 40)}", Classes = { "caption" }, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap } },
             };
-            var b = new Button { Content = content, Width = PW(340), Height = 52, Margin = new(0, 0, 6, 6), Padding = new(12, 0, 38, 0), CornerRadius = new(10), HorizontalContentAlignment = HorizontalAlignment.Left,
+            // a small book beside the name: "Schlachter" alone does not say that it is a Bible
+            var content = new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Children = { TranslationCover(t, 28, t.Id == current) } };
+            Grid.SetColumn(text, 1);
+            content.Children.Add(text);
+            var b = new Button { Content = content, Width = PW(340), Height = 52, Margin = new(0, 0, 6, 6), Padding = new(8, 0, 76, 0), CornerRadius = new(10), HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Background = t.Id == current ? Res("BsAccentSoft") : Res("BsSurface2"), Foreground = Res("BsText") };
             b.Classes.Add("ghost");
             b.Click += (_, _) => { TranslationBox.SelectedItem = tr; flyout!.Hide(); };
@@ -295,7 +315,19 @@ public partial class MainWindow
             var pen = new Button { Content = "✎", Classes = { "tool" }, Width = _phone ? 36 : 28, Height = _phone ? 36 : 28, Padding = new(0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 4, 4, 0) };
             ToolTip.SetTip(pen, L("Umbenennen …"));
             pen.Click += (_, _) => { flyout!.Hide(); ShowRenameTranslation(tr); };
-            var tile = new Grid { Width = PW(340), Height = 52, Margin = new(0, 0, 6, 6), Children = { b, pen }, Tag = SearchQuery.Fold($"{t.Name} {t.ShortName} {t.EnglishName}", true) };
+            // the star puts the translation on the shelf above (or takes it off)
+            var star = new Button { Classes = { "tool" }, FontSize = 17, Width = _phone ? 36 : 28, Height = _phone ? 36 : 28, Padding = new(0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 4, _phone ? 42 : 34, 0),
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
+            void ShowStar()
+            {
+                var on = IsFavoriteTranslation(tr.Id);
+                star.Content = on ? "★" : "☆";
+                star.Foreground = on ? Res("BsAccent") : Res("BsMuted");
+                ToolTip.SetTip(star, on ? L("Aus den Lieblingsübersetzungen nehmen") : L("Zu den Lieblingsübersetzungen"));
+            }
+            ShowStar();
+            star.Click += (_, _) => { ToggleFavoriteTranslation(tr.Id); ShowStar(); FillShelf(); };
+            var tile = new Grid { Width = PW(340), Height = 52, Margin = new(0, 0, 6, 6), Children = { b, star, pen }, Tag = SearchQuery.Fold($"{t.Name} {t.ShortName} {t.EnglishName}", true) };
             panel.Children.Add(tile);
         }
         // the hint belongs here (it used to stand under the books, where it meant nothing)
@@ -308,10 +340,24 @@ public partial class MainWindow
             var q = SearchQuery.Fold(search.Text?.Trim() ?? "", true);
             foreach (var c in panel.Children.OfType<Grid>()) c.IsVisible = q.Length == 0 || ((string)c.Tag!).Contains(q, StringComparison.Ordinal);
         };
-        var body = new StackPanel { Children = { search, new ScrollViewer { Content = panel, MaxHeight = Math.Max(250, Bounds.Height - 190), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } } };
         if (items.Count < 12) search.IsVisible = false;   // a handful of tiles is seen at a glance
-        flyout = NewPickerFlyout(new Border { Child = body, Width = PW(720) });
+        var all = new StackPanel { Children = { search, panel } };
+
+        void SetAllOpen(bool open)
+        {
+            all.IsVisible = open;
+            chevron.RenderTransform = open ? new RotateTransform(180) : null;
+            if (open && all.IsVisible) AnimateIn(all, 0, 8);
+        }
+        allBtn.Click += (_, _) => SetAllOpen(!all.IsVisible);
+        FillShelf();
+        var hasShelf = shelf.Children.Count > 0;
+        SetAllOpen(!hasShelf);
+        if (hasShelf) Stagger(shelf.Children.OfType<Control>());
+
+        var body = new StackPanel { Children = { shelfHead, shelf, allBtn, hint, all } };
+        flyout = NewPickerFlyout(new Border { Width = PW(720), Child = new ScrollViewer { Content = body, MaxHeight = Math.Max(300, Bounds.Height - 130), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } });
         flyout.ShowAt(anchor ?? TransBtn);
-        if (search.IsVisible && !_phone) search.Focus();
+        if (!hasShelf && search.IsVisible && !_phone) search.Focus();
     }
 }

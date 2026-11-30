@@ -314,6 +314,8 @@ public sealed class AppSettings
 
     /// <summary>Names the user gave to translations (imported or ready-made), by translation id. Empty fields keep the original name.</summary>
     public Dictionary<string, TranslationAlias> TranslationAliases { get; set; } = [];
+    /// <summary>The translations the user works with, by id, in the order they were starred: the translation picker shows them first, the rest behind "all translations".</summary>
+    public List<string> FavoriteTranslations { get; set; } = [];
     public List<ParallelPreset> ParallelPresets { get; set; } = [];
     /// <summary>Commentaries are human writings (Calvin, Henry …), not Scripture: hidden unless switched on.</summary>
     public bool ShowCommentaries { get; set; }
