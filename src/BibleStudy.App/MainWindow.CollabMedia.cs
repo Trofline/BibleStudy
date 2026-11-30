@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -93,20 +93,16 @@ public partial class MainWindow
         var expander = new Expander { Header = L("Mikrofon und Kamera wählen"), Content = devices };
         expander.Expanding += async (_, _) => await FillDevicesAsync(devices);
 
-        return new Expander
+        return Section(L("Sprechen und Kamera"), IcoMic, new StackPanel
         {
-            Header = L("Sprechen und Kamera"), IsExpanded = _callMic || _micMuted || _camOn || _camPaused || _screenOn || _tiles.Count > 0,
-            Content = new StackPanel
+            Spacing = 6,
+            Children =
             {
-                Spacing = 6, Margin = new(0, 6, 0, 0),
-                Children =
-                {
-                    new WrapPanel { Children = { ptt, call, voice, cam, screen, pin, big } },
-                    hear, volumes, _speaking, _mediaInfo, _videoTiles, expander,
-                    new TextBlock { Text = L("Mit Kopfhörern klingt es am besten. Nichts wird aufgezeichnet, außer einer Sprachnachricht, die du selbst sendest."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-                },
+                new WrapPanel { Children = { ptt, call, voice, cam, screen, pin, big } },
+                hear, volumes, _speaking, _mediaInfo, _videoTiles, expander,
+                new TextBlock { Text = L("Mit Kopfhörern klingt es am besten. Nichts wird aufgezeichnet, außer einer Sprachnachricht, die du selbst sendest."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
             },
-        };
+        }, open: _callMic || _micMuted || _camOn || _camPaused || _screenOn || _tiles.Count > 0, key: "collab-media").Root;
     }
 
     async Task FillDevicesAsync(StackPanel to)

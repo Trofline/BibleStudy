@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -61,13 +61,13 @@ public partial class MainWindow
 
         Detach(_peerTyping);
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto"), RowSpacing = 6 };
-        var head = new TextBlock { Text = L("Chat"), FontWeight = FontWeight.SemiBold };
+        var head = new TextBlock { Text = L("Chat"), FontWeight = FontWeight.SemiBold, IsVisible = false };   // the section around it says "Chat"
         var log = new Panel { Children = { _chatScroll, _chatNewBelow } };
         Grid.SetRow(head, 0); Grid.SetRow(log, 1); Grid.SetRow(_peerTyping, 2); Grid.SetRow(line, 3);
         grid.Children.Add(head); grid.Children.Add(log); grid.Children.Add(_peerTyping); grid.Children.Add(line);
 
         // a fixed height: the messages scroll inside, the buttons around stay where they are
-        _chatTile = new Border { Child = grid, Padding = new(12, 10), CornerRadius = new(12), BorderThickness = new(1), Height = AppPlatform.IsMobile ? 340 : 400, Margin = new(0, 4, 0, 4) };
+        _chatTile = new Border { Child = grid, Padding = new(12, 10), CornerRadius = new(12), BorderThickness = new(0), Height = AppPlatform.IsMobile ? 340 : 400 };
         _chatTile.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
         _chatTile.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         if (!_collabLog.Children.Contains(_chatRestored)) _collabLog.Children.Insert(0, _chatRestored);

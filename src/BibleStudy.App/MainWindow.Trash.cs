@@ -80,7 +80,7 @@ public partial class MainWindow
     // ---- the trash in the explorer ----------------------------------------------------------------------------------
 
     /// <summary>Opens the trash (in the Explorer), from wherever one is.</summary>
-    void OpenTrash() { OpenWork(GroupOf(ExplorerTab)!, ExplorerTab); BuildExplorer(); ExOpenTrash(); }
+    void OpenTrash() { BuildExplorer(); RevealSideTab(ExplorerTab); ExOpenTrash(); }
 
     void ExOpenTrash()
     {

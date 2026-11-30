@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -135,11 +135,15 @@ public partial class MainWindow
         }
         else
         {
-            var dock = new DockPanel { Margin = new(14, 12, 14, 8) };
-            var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { _exSearch, _exFlatBtn, _exAllVaultsBtn, _exPickBtn, newFolder } };
-            DockPanel.SetDock(right, Dock.Right);
-            dock.Children.Add(nav); dock.Children.Add(right); dock.Children.Add(pathBox);
-            bar = dock;
+            // two rows, so it fits the side panel as well: back / up, the path and the new folder; under it the search and the views
+            var top = new DockPanel();
+            DockPanel.SetDock(newFolder, Dock.Right);
+            top.Children.Add(nav); top.Children.Add(newFolder); top.Children.Add(pathBox);
+            var views = new StackPanel { Orientation = Orientation.Horizontal, Children = { _exFlatBtn, _exAllVaultsBtn, _exPickBtn } };
+            DockPanel.SetDock(views, Dock.Right);
+            _exSearch.Width = double.NaN; _exSearch.Margin = new(0);
+            var second = new DockPanel { Children = { views, _exSearch } };
+            bar = new StackPanel { Margin = new(14, 12, 14, 8), Spacing = 8, Children = { top, second } };
         }
 
         _exTree = new StackPanel { Margin = new(6, 4, 6, 12) };

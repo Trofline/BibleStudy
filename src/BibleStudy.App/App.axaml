@@ -499,5 +499,7 @@
         <Style Selector="Window.noanim Button, Window.noanim Border.tile, Window.noanim Border.verse">
             <Setter Property="Transitions" Value="{x:Null}" />
         </Style>
+        <!-- the side panels: sections, actions, rows, segmented control (MainWindow.PanelKit) -->
+        <StyleInclude Source="avares://BibleStudy.App/PanelStyles.axaml" />
     </Application.Styles>
 </Application>

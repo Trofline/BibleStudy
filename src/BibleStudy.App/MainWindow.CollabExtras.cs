@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Avalonia;
 using Avalonia.VisualTree;
 using System.Text.Json;
@@ -27,7 +27,7 @@ public partial class MainWindow
     sealed class CollabQuestion { public string Id = "", Text = "", By = ""; public bool Done; }
     readonly List<CollabQuestion> _questions = [];
     readonly StackPanel _questionsBox = new() { Spacing = 4 };
-    Expander? _questionsExpander;
+    KitSection? _questionsSection;
     readonly TextBox _padBox = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 110, MaxHeight = 320, MaxLength = 60_000, PlaceholderText = "" };
     bool _padRemote, _padWired;
     IDisposable? _padTimer;
@@ -105,9 +105,9 @@ public partial class MainWindow
             CollabSend(new { t = "q", op = "add", id = q.Id, text = q.Text, by = q.By });
             RefreshQuestions();
         };
-        _questionsExpander = new Expander { Header = QuestionsHeader(), Content = new StackPanel { Spacing = 6, Margin = new(0, 6, 0, 0), Children = { input, _questionsBox } }, IsExpanded = _questions.Count > 0 };
+        _questionsSection = Section(QuestionsHeader(), IcoInfo, new StackPanel { Spacing = 6, Children = { input, _questionsBox } }, open: _questions.Count > 0, key: "collab-questions");
         RefreshQuestions();
-        return _questionsExpander;
+        return _questionsSection.Root;
     }
 
     string QuestionsHeader() => _questions.Count == 0 ? L("Fragen zum Text") : L("Fragen zum Text ({0} offen)", _questions.Count(q => !q.Done));
@@ -126,7 +126,7 @@ public partial class MainWindow
             DockPanel.SetDock(del, Dock.Right);
             _questionsBox.Children.Add(new DockPanel { Children = { del, box } });
         }
-        if (_questionsExpander is not null) _questionsExpander.Header = QuestionsHeader();
+        if (_questionsSection is not null) _questionsSection.Title.Text = QuestionsHeader();
     }
 
     // ---- notepad ----------------------------------------------------------------------------------------------------------
@@ -153,19 +153,15 @@ public partial class MainWindow
             RefreshDocs();
             save.Content = L("Gespeichert ✓");
         };
-        return new Expander
+        return Section(L("Gemeinsames Notizblatt"), IcoNote, new StackPanel
         {
-            Header = L("Gemeinsames Notizblatt"), IsExpanded = (_padBox.Text ?? "").Length > 0,
-            Content = new StackPanel
+            Spacing = 6,
+            Children =
             {
-                Spacing = 6, Margin = new(0, 6, 0, 0),
-                Children =
-                {
-                    new TextBlock { Text = L("Alle sehen dieselbe Seite. Schreiben zwei gleichzeitig, gilt die zuletzt gesendete Fassung."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-                    _padBox, save,
-                },
+                new TextBlock { Text = L("Alle sehen dieselbe Seite. Schreiben zwei gleichzeitig, gilt die zuletzt gesendete Fassung."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
+                _padBox, save,
             },
-        };
+        }, open: (_padBox.Text ?? "").Length > 0, key: "collab-pad").Root;
     }
 
     // ---- chat and reactions -----------------------------------------------------------------------------------------------

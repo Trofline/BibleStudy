@@ -315,8 +315,8 @@
                     </ScrollViewer>
                 </Border>
                 <StackPanel x:Name="SubNav" DockPanel.Dock="Top" Margin="14,12,12,0" Spacing="6">
-                    <WrapPanel x:Name="SubPills" />
-                    <TextBlock x:Name="SubHint" Classes="caption" TextWrapping="Wrap" MinHeight="32" />
+                    <Border x:Name="SubPillsTrack" Classes="segtrack"><WrapPanel x:Name="SubPills" /></Border>
+                    <TextBlock x:Name="SubHint" Classes="caption" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             <TabControl x:Name="SideTabs" TabStripPlacement="Left">
                 <TabItem ToolTip.Tip="Suche">

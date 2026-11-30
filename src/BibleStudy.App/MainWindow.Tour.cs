@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Controls.Primitives;
@@ -109,7 +109,7 @@ public partial class MainWindow
             new(() => MarkBtn, PlacementMode.Bottom, L("Verse anklicken und markieren"), L("Klick auf einen Vers: rechts siehst du Querverweise und kannst eine Notiz schreiben. Rechtsklick öffnet das Menü. Text markieren und hier einfärben.")),
             new(() => StudyBtn, PlacementMode.Bottom, L("Wortstudie"), L("Einschalten, dann ein unterstrichenes Wort antippen: Bedeutung im Hebräischen oder Griechischen, und alle Stellen, an denen es vorkommt.")),
             new(() => ParallelBtn, PlacementMode.Bottom, L("Parallel"), L("Weitere Übersetzungen als Spalten daneben. Jede Spalte kann auch eine andere Bibelstelle zeigen, z. B. 1. Mose neben Daniel.")),
-            new(() => BookmarkBtn, PlacementMode.Bottom, L("Merken"), L("Setzt ein Lesezeichen auf den Vers (Strg+D), zum späteren Zurückspringen. Unter „Merken“ rechts in der Leiste findest du sie wieder.")),
+            new(() => BookmarkBtn, PlacementMode.Bottom, L("Merken"), L("Setzt ein Lesezeichen auf den Vers (Strg+D), zum späteren Zurückspringen. Unter „Notizen“ → „Merken“ rechts in der Leiste findest du sie wieder.")),
             new(() => Rail, PlacementMode.Left, L("Die Leiste rechts"), L("Suchen, Vers (Querverweise, Grundtext), Notizen, Dokumente, Predigt, Planen (Lesepläne, To-dos, Gebete, Auswendiglernen), Zusammen und KI. Ziehst du ein Symbol aus der Leiste, wird es ein eigenes Fenster.")),
             new(() => SideSplitter, PlacementMode.Left, L("Leiste breiter oder schmaler"), L("Am linken Rand der Leiste sitzt ein kleiner Griff. Zieh ihn nach links, wird die Leiste breiter, nach rechts schmaler. Probier es ruhig gleich aus; die Breite bleibt gespeichert.")),
             new(() => QuickJumpBox, PlacementMode.Bottom, L("Gehe zu … (Strg+K)"), L("Ein Feld für alles: eine Bibelstelle („Röm 8,28“), ein Wort, ein Befehl, ein Dokument. Tippen, mit den Pfeilen wählen, Enter.")),
@@ -248,7 +248,7 @@ public partial class MainWindow
         new(() => _pTrans!, PlacementMode.Bottom, L("Übersetzung"), L("Hier wechselst du die Übersetzung. Viele sind frei und ohne Anmeldung dabei.")),
         new(() => _navBtns["search"], PlacementMode.Top, L("Suche"), L("Suche nach Wörtern, Wendungen und Bibelstellen.")),
         new(() => _navBtns["tools"], PlacementMode.Top, L("Werkzeuge"), L("Alles zum Kapitel: Wortstudie, Markieren, Vorlesen, Hörbibel, Bericht und mehr.")),
-        new(() => _navBtns["marks"], PlacementMode.Top, L("Merken"), L("Deine Lesezeichen und Markierungen.")),
+        new(() => _navBtns["marks"], PlacementMode.Top, L("Notizen"), L("Deine Notizen, alle Markierungen im Explorer und die gemerkten Verse.")),
         new(() => _navBtns["more"], PlacementMode.Top, L("Mehr"), L("Alle Bereiche, Einstellungen, Hilfe und Sicherung. Hier startest du diesen Rundgang auch wieder.")),
     ];
 }

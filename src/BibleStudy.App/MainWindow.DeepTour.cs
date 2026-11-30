@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -247,19 +247,19 @@ public partial class MainWindow
 
             // ---- tabs and windows ----
             new("tabs", tabs, K("Reiter und die Tab-Taste"),
-                K("Was du öffnest (Dokumente, Explorer, Studium …), bekommt oben einen Reiter wie im Browser; „Lesen“ ist immer der erste. Die Tab-Taste springt zwischen „Lesen“ und dem zuletzt offenen Reiter hin und her, Strg+Tab geht der Reihe nach durch alle. Klickst du den kleinen Kreis in einem Reiter an, bekommt er einen Punkt: Haben zwei Reiter einen Punkt, wechselt Tab immer genau zwischen diesen beiden."),
+                K("Was du öffnest (Dokumente, Planen, Studium …), bekommt oben einen Reiter wie im Browser; „Lesen“ ist immer der erste. Die Tab-Taste springt zwischen „Lesen“ und dem zuletzt offenen Reiter hin und her, Strg+Tab geht der Reihe nach durch alle. Klickst du den kleinen Kreis in einem Reiter an, bekommt er einen Punkt: Haben zwei Reiter einen Punkt, wechselt Tab immer genau zwischen diesen beiden."),
                 () => TabStrip, K("Drück die Tab-Taste zweimal."),
                 () => _tabSwitches >= _deepBase.TabSwitches + 2,
                 async () => { SwitchReadTab(); await Task.Delay(700); SwitchReadTab(); },
-                async () => { RevealSideTab(ExplorerTab); await Task.Delay(100); ShowReader(); Focus(); }, desk),
+                async () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); await Task.Delay(100); ShowReader(); Focus(); }, desk),
             new("split", tabs, K("Geteilte Ansicht"),
                 K("Dieser Knopf zeigt bis zu vier Bereiche nebeneinander, z. B. links den Bibeltext und rechts den Explorer oder ein Dokument. Zieh einen Reiter auf die Mitte eines Bereichs, ersetzt er ihn; auf seinen Rand, kommt er als neuer Bereich daneben; aus dem Fenster heraus, wird er ein eigenes Fenster. Die Linien dazwischen lassen sich ziehen. Derselbe Knopf schaltet wieder zurück."),
                 () => SplitTopBtn, K("Schalte die geteilte Ansicht ein, mit dem Bibeltext und einem zweiten Reiter."),
                 () => _settings.SplitView && Panes.Count >= 2,
-                async () => { RevealSideTab(ExplorerTab); await Task.Delay(100); SplitTopBtn.IsChecked = true; },
+                async () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); await Task.Delay(100); SplitTopBtn.IsChecked = true; },
                 () => { if (SplitTopBtn.IsChecked == true) SplitTopBtn.IsChecked = false; ShowReader(); return Task.CompletedTask; }, desk),
             new("sidebar", tabs, K("Die Leiste rechts"),
-                K("Rechts liegt die Seitenleiste: Suchen, Vers, Notizen, Merken, Zusammen und die großen Bereiche. Strg+B blendet sie ein und aus, ihren Rand ziehst du breiter. Ziehst du ein Symbol aus der Leiste heraus, wird es ein eigenes Fenster, z. B. für einen zweiten Bildschirm."),
+                K("Rechts liegt die Seitenleiste: Suchen, Vers, Notizen (mit Explorer und Merken), Zusammen und die großen Bereiche. Strg+B blendet sie ein und aus, ihren Rand ziehst du breiter. Ziehst du ein Symbol aus der Leiste heraus, wird es ein eigenes Fenster, z. B. für einen zweiten Bildschirm."),
                 () => Rail, Prepare: () => { ShowReader(); SetPanelOpen(true); return Task.CompletedTask; }, Fits: desk),
             new("sidebar-width", tabs, K("Leiste breiter oder schmaler"),
                 K("Am linken Rand der Leiste sitzt ein kleiner Griff. Zieh ihn nach links, wird die Leiste breiter, z. B. für lange Notizen oder den Grundtext; nach rechts wird sie schmaler und der Bibeltext bekommt mehr Platz. Die Breite bleibt gespeichert."),
