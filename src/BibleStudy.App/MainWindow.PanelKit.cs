@@ -99,7 +99,7 @@ public partial class MainWindow
         key ??= title;
         if (_sectionOpen.TryGetValue(key, out var remembered)) open = remembered;
         var chevron = new Icon { Data = Geo(IcoChevron), IconSize = 14, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.55, RenderTransformOrigin = RelativePoint.Center };
-        chevron.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(260), Easing = new SpringEase() }];
+        chevron.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Motion.D(260), Easing = new SpringEase() }];
         var count = new TextBlock { FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         count.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
         var countPill = new Border { Padding = new(7, 1), CornerRadius = new(9), Child = count, VerticalAlignment = VerticalAlignment.Center, IsVisible = false, Margin = new(6, 0, 0, 0) };
@@ -254,6 +254,8 @@ public partial class MainWindow
         Control.LoadedEvent.AddClassHandler<MenuFlyoutPresenter>((p, _) => UnfoldMenu(p));
         Control.LoadedEvent.AddClassHandler<ContextMenu>((p, _) => UnfoldMenu(p));
         Control.LoadedEvent.AddClassHandler<FlyoutPresenter>((p, _) => UnfoldMenu(p));
+        // every other window (a question, a dialog) comes up as an iOS alert does: it fades in and grows softly from 96 %
+        Control.LoadedEvent.AddClassHandler<Window>((w, _) => { if (w is not MainWindow && w.Content is Control c) Motion.Present(c); });
     }
 
     static void UnfoldMenu(Control menu)
@@ -263,8 +265,8 @@ public partial class MainWindow
         menu.RenderTransformOrigin = new RelativePoint(0.5, 0, RelativeUnit.Relative);
         menu.Transitions =
         [
-            new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(150), Easing = easeOut },
-            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(320), Easing = new SpringEase() },
+            new DoubleTransition { Property = Visual.OpacityProperty, Duration = Motion.D(150), Easing = easeOut },
+            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Motion.D(320), Easing = new SpringEase() },
         ];
         menu.Opacity = 0;
         menu.RenderTransform = TransformOperations.Parse("scale(0.97, 0.82) translateY(-6px)");
@@ -274,8 +276,8 @@ public partial class MainWindow
         {
             r.Transitions =
             [
-                new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(170), Easing = easeOut },
-                new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(260), Easing = easeOut },
+                new DoubleTransition { Property = Visual.OpacityProperty, Duration = Motion.D(170), Easing = easeOut },
+                new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Motion.D(260), Easing = easeOut },
             ];
             r.Opacity = 0;
             r.RenderTransform = TransformOperations.Parse("translateY(-7px)");
@@ -288,7 +290,7 @@ public partial class MainWindow
             {
                 var r = rows[i];
                 void Show() { r.Opacity = 1; r.RenderTransform = TransformOperations.Parse("translateY(0px)"); }
-                if (i == 0) Show(); else DispatcherTimer.RunOnce(Show, TimeSpan.FromMilliseconds(14 * i));
+                if (i == 0) Show(); else DispatcherTimer.RunOnce(Show, Motion.Ms(14 * i));
             }
         }, DispatcherPriority.Background);
     }

@@ -147,7 +147,7 @@ public partial class MainWindow
         panel.Children.Clear();
         if (groups.All(g => g.All.Count == 0))
         {
-            panel.Children.Add(new TextBlock { Text = L("Noch keine To-dos. Schreibe oben eins hinein, z. B. „Römer 8 vergleichen“; auf Wunsch hängt es den angeklickten Vers an und ein Datum."), TextWrapping = TextWrapping.Wrap, Opacity = 0.65, Margin = new(2, 8) });
+            panel.Children.Add(EmptyState.Make(EmptyState.TodoIcon, L("Noch keine To-dos"), L("Noch keine To-dos. Schreibe oben eins hinein, z. B. „Römer 8 vergleichen“; auf Wunsch hängt es den angeklickten Vers an und ein Datum.")));
             return;
         }
         var named = _settings.TodosAllVaults && groups.Count > 1;   // with several vaults each one has a heading

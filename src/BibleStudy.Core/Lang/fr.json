@@ -4189,10 +4189,16 @@
   "Personen, Orte, Schlüsselwörter": "Personnes, lieux, mots-clés",
   "RAUM-CODE": "CODE DU SALON",
   "Reagieren": "Réagir",
-  "Setzt ein Lesezeichen auf den Vers (Strg+D), zum späteren Zurückspringen. Unter „Notizen“ → „Merken“ rechts in der Leiste findest du sie wieder.": "Ajoute un signet au verset (Ctrl+D) pour y revenir plus tard. Tu les retrouves sous « Notes » → « Mémoriser » dans la barre de droite.",
   "So funktioniert es": "Comment ça marche",
   "Teilen": "Partager",
   "Verschlüsselt": "Chiffré",
   "Wo du darüber geschrieben hast": "Où tu en as parlé",
-  "ÜBER DAS INTERNET": "PAR INTERNET"
+  "ÜBER DAS INTERNET": "PAR INTERNET",
+  "Guten Morgen": "Bonjour",
+  "Guten Tag": "Bon après-midi",
+  "Guten Abend": "Bonsoir",
+  "Noch keine To-dos": "Pas encore de tâches",
+  "Noch keine Anliegen": "Pas encore d’intentions",
+  "Noch keine Verse zum Auswendiglernen": "Pas encore de versets à mémoriser",
+  "Noch keine Bibelstunde": "Pas encore d’étude biblique"
 }

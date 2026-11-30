@@ -47,7 +47,8 @@ public partial class MainWindow
         _undoToastBtn!.Content = button ?? L("Rückgängig");
         _undoToastTrash!.IsVisible = trash;
         _undoToastAction = undo;
-        if (_undoToast.Parent is null) ReaderHost.Children.Add(_undoToast);
+        if (_undoToast.Parent is null) { ReaderHost.Children.Add(_undoToast); Motion.Enter(_undoToast, 0, 28, 0, 0.92); }   // it rises from the bottom edge
+        else Motion.Pop(_undoToast, 1.03);
         _undoToastTimer?.Stop();
         _undoToastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
         _undoToastTimer.Tick += (_, _) => HideUndoToast();

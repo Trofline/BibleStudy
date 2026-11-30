@@ -21,6 +21,8 @@ public partial class MainWindow
         public CancellationTokenSource? Cts;
         public bool Busy, Streamed, HasHint;
         public AiAnswer? Current;
+        /// <summary>The three rising dots while the answer has not begun yet.</summary>
+        public Control? Typing;
         public string Status = "";
         public string Draft = "";
         public readonly StackPanel Messages = new() { Spacing = 10, Margin = new(0, 0, 8, 0) };
@@ -173,7 +175,9 @@ public partial class MainWindow
             Child = userText,
         };
         bubble.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccentSoft"));
+        bubble.CornerRadius = new(16, 16, 6, 16);   // a speech bubble: the corner towards the writer stays small
         chat.Messages.Children.Add(bubble);
+        Motion.Enter(bubble, 12, 6, 0, 0.94);
     }
 
     void AddToolNote(AiChat chat, string tool)
@@ -205,6 +209,7 @@ public partial class MainWindow
         AiInput.Text = ""; chat.Draft = "";
         AddUserMessage(chat, text);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
+        chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
         SetChatStatus(chat, L("{0} arbeitet …", name));
         // a conversation that was started with another program starts over there (its session belongs to that program)
         if (chat.Engine != engine) { chat.Session = null; chat.Engine = engine; }
@@ -229,10 +234,17 @@ public partial class MainWindow
         finally
         {
             chat.Busy = false;
+            StopTyping(chat);
             FinishAnswer(chat);
             if (chat == _chat) AiSendBtn.Content = L("Senden");
             RebuildChatBar();
         }
+    }
+
+    static void StopTyping(AiChat chat)
+    {
+        if (chat.Typing is { } t) chat.Messages.Children.Remove(t);
+        chat.Typing = null;
     }
 
     void SetChatStatus(AiChat chat, string text)
@@ -246,6 +258,7 @@ public partial class MainWindow
         switch (ev)
         {
             case ClaudeTextDelta d:
+                StopTyping(chat);
                 chat.Current ??= AddAssistantText(chat);
                 chat.Current.Append(d.Text);
                 chat.Streamed = true;
@@ -253,12 +266,14 @@ public partial class MainWindow
             case ClaudeToolUse t:
                 FinishAnswer(chat);
                 AddToolNote(chat, t.Name);
+                if (chat.Typing is { } dots) { chat.Messages.Children.Remove(dots); chat.Messages.Children.Add(dots); }   // the dots stay at the foot
                 SetChatStatus(chat, L("{0} nutzt: {1}", AgentCli.DisplayName(chat.Engine), t.Name.Replace("mcp__biblestudy__", "")));
                 break;
             case ClaudeBlockEnd:
                 FinishAnswer(chat);
                 break;
             case ClaudeResult r:
+                StopTyping(chat);
                 chat.Session = r.SessionId ?? chat.Session;
                 // an error is shown in the status line only, not a second time as an answer
                 if (!chat.Streamed && r.Text.Length > 0 && !r.IsError) { chat.Current = AddAssistantText(chat); chat.Current.SetText(r.Text); }

@@ -4189,10 +4189,16 @@
   "Personen, Orte, Schlüsselwörter": "People, places, key words",
   "RAUM-CODE": "ROOM CODE",
   "Reagieren": "React",
-  "Setzt ein Lesezeichen auf den Vers (Strg+D), zum späteren Zurückspringen. Unter „Notizen“ → „Merken“ rechts in der Leiste findest du sie wieder.": "Bookmarks the verse (Ctrl+D) so you can jump back later. You will find them again under “Notes” → “Bookmark” in the bar on the right.",
   "So funktioniert es": "How it works",
   "Teilen": "Share",
   "Verschlüsselt": "Encrypted",
   "Wo du darüber geschrieben hast": "Where you wrote about it",
-  "ÜBER DAS INTERNET": "OVER THE INTERNET"
+  "ÜBER DAS INTERNET": "OVER THE INTERNET",
+  "Guten Morgen": "Good morning",
+  "Guten Tag": "Good afternoon",
+  "Guten Abend": "Good evening",
+  "Noch keine To-dos": "No to-dos yet",
+  "Noch keine Anliegen": "No prayer requests yet",
+  "Noch keine Verse zum Auswendiglernen": "No verses to memorize yet",
+  "Noch keine Bibelstunde": "No Bible study yet"
 }

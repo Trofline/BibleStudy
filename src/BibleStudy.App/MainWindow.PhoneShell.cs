@@ -414,7 +414,7 @@ public partial class MainWindow
             b.IsHitTestVisible = !on;
         }
         // the rail of the side panel gives way to the bottom bar and the "More" sheet
-        if (Rail.Parent?.Parent is Border railBorder) railBorder.IsVisible = !on;
+        if (RailTrack.Parent?.Parent is Border railBorder) railBorder.IsVisible = !on;
         if (!on) ShowSheet(null);
         RefreshPhoneShell();
     }

@@ -4189,10 +4189,16 @@
   "Personen, Orte, Schlüsselwörter": "Люди, места, ключевые слова",
   "RAUM-CODE": "КОД КОМНАТЫ",
   "Reagieren": "Реакция",
-  "Setzt ein Lesezeichen auf den Vers (Strg+D), zum späteren Zurückspringen. Unter „Notizen“ → „Merken“ rechts in der Leiste findest du sie wieder.": "Ставит закладку на стих (Ctrl+D), чтобы потом вернуться. Найти их можно в правой панели: «Заметки» → «Запомнить».",
   "So funktioniert es": "Как это работает",
   "Teilen": "Поделиться",
   "Verschlüsselt": "Зашифровано",
   "Wo du darüber geschrieben hast": "Где ты об этом писал",
-  "ÜBER DAS INTERNET": "ЧЕРЕЗ ИНТЕРНЕТ"
+  "ÜBER DAS INTERNET": "ЧЕРЕЗ ИНТЕРНЕТ",
+  "Guten Morgen": "Доброе утро",
+  "Guten Tag": "Добрый день",
+  "Guten Abend": "Добрый вечер",
+  "Noch keine To-dos": "Пока нет задач",
+  "Noch keine Anliegen": "Пока нет просьб",
+  "Noch keine Verse zum Auswendiglernen": "Пока нет стихов для заучивания",
+  "Noch keine Bibelstunde": "Пока нет изучения Библии"
 }

@@ -4189,10 +4189,16 @@
   "Personen, Orte, Schlüsselwörter": "Personas, lugares, palabras clave",
   "RAUM-CODE": "CÓDIGO DE SALA",
   "Reagieren": "Reaccionar",
-  "Setzt ein Lesezeichen auf den Vers (Strg+D), zum späteren Zurückspringen. Unter „Notizen“ → „Merken“ rechts in der Leiste findest du sie wieder.": "Guarda el versículo como marcador (Ctrl+D) para volver más tarde. Los encontrarás en “Notas” → “Guardar” en la barra de la derecha.",
   "So funktioniert es": "Cómo funciona",
   "Teilen": "Compartir",
   "Verschlüsselt": "Cifrado",
   "Wo du darüber geschrieben hast": "Donde escribiste sobre él",
-  "ÜBER DAS INTERNET": "POR INTERNET"
+  "ÜBER DAS INTERNET": "POR INTERNET",
+  "Guten Morgen": "Buenos días",
+  "Guten Tag": "Buenas tardes",
+  "Guten Abend": "Buenas noches",
+  "Noch keine To-dos": "Aún no hay tareas",
+  "Noch keine Anliegen": "Aún no hay peticiones",
+  "Noch keine Verse zum Auswendiglernen": "Aún no hay versículos para memorizar",
+  "Noch keine Bibelstunde": "Aún no hay estudio bíblico"
 }

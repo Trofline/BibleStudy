@@ -62,7 +62,8 @@ public sealed class HomeView : UserControl
     double _fitWidth;
 
     readonly List<Border> _tiles = [];
-    readonly List<Border> _recentTiles = [];   // the cards of "Weiterarbeiten": two in a row on a phone, like the books
+    readonly List<Border> _recentTiles = [];
+    readonly List<Border> _chips = [];   // the chapters of an opened book (they keep their own size)   // the cards of "Weiterarbeiten": two in a row on a phone, like the books
     bool Narrow => _scroll.Bounds.Width is > 0 and < 520;
     double RecentWidth => Narrow ? TileWidth : 220;
 
@@ -101,7 +102,9 @@ public sealed class HomeView : UserControl
     /// <summary>(Re)builds the page; keeps the chapter grid of <paramref name="openBook"/> open if given.</summary>
     public void Show(IReadOnlyList<BookInfo> books, HashSet<(string, int)> read, string? openBook = null)
     {
-        _books = books; _read = read; _openBook = openBook; _tiles.Clear(); _recentTiles.Clear();
+        _books = books; _read = read; _openBook = openBook; _tiles.Clear(); _recentTiles.Clear(); _chips.Clear();
+        var key = openBook ?? "";
+        var fresh = key != _shownKey; _shownKey = key; _animateBars = fresh;
         var panel = new StackPanel { Width = 940, HorizontalAlignment = HorizontalAlignment.Center, Margin = _scroll.Bounds.Width is > 0 and < 520 ? new(0, 16, 0, 40) : new(0, 40, 0, 70), Spacing = 6 };
         if (_openBook is not null && books.FirstOrDefault(b => b.Id == _openBook) is { } book) BuildChapters(panel, book);
         else BuildBooks(panel);
@@ -110,7 +113,17 @@ public sealed class HomeView : UserControl
         var offset = _scroll.Offset;
         _scroll.Content = panel;
         _scroll.Offset = offset; // bulk marking rebuilds the page; stay where we are
+        // a new page (not a rebuild after marking) comes in: the hero first, then the tiles one after the other
+        if (fresh)
+        {
+            if (_hero is not null) Motion.Enter(_hero, 0, 16, 0, 0.985);
+            Motion.Stagger(_recentTiles.Concat(_tiles).Concat(_chips), stepMs: 14, dy: 16, max: 48, fromScale: 0.96);
+        }
     }
+
+    string? _shownKey;
+    bool _animateBars;
+    Border? _hero;
 
     // ---- small helpers ------------------------------------------------------------------------------------------------
 
@@ -136,7 +149,13 @@ public sealed class HomeView : UserControl
         var track = new Border { Height = height, CornerRadius = new(height / 2), Background = new SolidColorBrush(color, 0.22) };
         var fill = new Border { Height = height, CornerRadius = new(height / 2), Background = new SolidColorBrush(color), HorizontalAlignment = HorizontalAlignment.Left };
         var grid = new Grid { Children = { track, fill } };
-        grid.SizeChanged += (_, e) => fill.Width = Math.Round(e.NewSize.Width * Math.Clamp(fraction, 0, 1));
+        var first = _animateBars;
+        grid.SizeChanged += (_, e) =>
+        {
+            var w = Math.Round(e.NewSize.Width * Math.Clamp(fraction, 0, 1));
+            if (first && e.PreviousSize.Width <= 0) Motion.Fill(fill, w, 260);   // a new page: the progress fills from nothing
+            else { fill.Transitions = null; fill.Width = w; }
+        };
         return grid;
     }
 
@@ -162,11 +181,25 @@ public sealed class HomeView : UserControl
             else DockPanel.SetDock(go, Dock.Right);
             hero.Children.Add(go);
         }
-        var heroText = new StackPanel { Children = { Heading(L("Bibel"), AppPlatform.IsMobile ? 30 : 46, "BsAccent"), Caption(L("{0} von {1} Kapiteln gelesen · {2} %", read, total, (total == 0 ? 0 : 100 * read / total)), 13) } };
+        var hour = DateTime.Now.Hour;
+        var greet = Themed(new TextBlock { Text = (hour < 11 ? L("Guten Morgen") : hour < 18 ? L("Guten Tag") : L("Guten Abend")).ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, LetterSpacing = 1.6, Margin = new(0, 0, 0, 2) }, TextBlock.ForegroundProperty, "BsMuted");
+        var heroText = new StackPanel { Children = { greet, Heading(L("Bibel"), AppPlatform.IsMobile ? 30 : 46, "BsAccent"), Caption(L("{0} von {1} Kapiteln gelesen · {2} %", read, total, (total == 0 ? 0 : 100 * read / total)), 13) } };
         if (ReadingLine is { } line) { var c = Caption(line, 13); c.FontWeight = FontWeight.SemiBold; c.Margin = new(0, 2, 0, 0); heroText.Children.Add(c); }
         hero.Children.Add(heroText);
-        panel.Children.Add(hero);
-        panel.Children.Add(new Border { Margin = new(0, 6, 0, 0), Child = Bar(total == 0 ? 0 : (double)read / total, accent, 6) });
+        // the hero: one soft card with a glow of the accent (iOS widgets), the progress of the whole Bible at its foot
+        _hero = new Border
+        {
+            CornerRadius = new(AppPlatform.IsMobile ? 18 : 22), Padding = AppPlatform.IsMobile ? new(18, 16) : new(28, 24), BorderThickness = new(1), ClipToBounds = true,
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.FromArgb(46, accent.R, accent.G, accent.B), 0), new GradientStop(Color.FromArgb(10, accent.R, accent.G, accent.B), 0.6), new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1) },
+            },
+            Child = new StackPanel { Spacing = 14, Children = { hero, Bar(total == 0 ? 0 : (double)read / total, accent, 6) } },
+        };
+        _hero.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSeparator"));
+        _hero.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        panel.Children.Add(_hero);
         if (Recent.Count > 0)
         {
             panel.Children.Add(new Border { Height = AppPlatform.IsMobile ? 10 : 18 });
@@ -269,6 +302,7 @@ public sealed class HomeView : UserControl
 
     void BuildChapters(StackPanel panel, BookInfo b)
     {
+        _hero = null;
         var chapters = Enumerable.Range(1, b.NumberOfChapters).ToList();
         var color = MainWindow.BookColorAt(_books, b.Id);
         var count = ReadCount(b);
@@ -318,6 +352,7 @@ public sealed class HomeView : UserControl
                 else if (p.IsLeftButtonPressed) ChapterChosen?.Invoke(b.Id, chapter);
             };
             wrap.Children.Add(chip);
+            _chips.Add(chip);
         }
         panel.Children.Add(wrap);
     }

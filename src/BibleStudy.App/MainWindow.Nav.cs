@@ -170,7 +170,10 @@ public partial class MainWindow
     void InitNav()
     {
         InstallMenuMotion();
+        Motion.Enabled = () => _settings.Animations;
         BuildVaultBar();
+        AddGlide(RailTrack, Rail, "railthumb");
+        AddGlide(SubPillsTrack, SubPills, "segthumb");
         foreach (var group in NavGroups.Where(g => !g.Windowed && g.OnRail))
         {
             var g = group;
@@ -305,6 +308,8 @@ public partial class MainWindow
                 SubPills.Children.Add(pill);
             }
         SubPills.IsVisible = SubPillsTrack.IsVisible = shownTabs.Length > 1;
+        UpdateGlide(Rail);
+        UpdateGlide(SubPills);
         if (_vaultBar is not null) _vaultBar.IsVisible = group.ShowVault;
         var hint = group.Tabs.FirstOrDefault(t => t.Index == current)?.Hint ?? "";
         if (group.ShowVault) hint += $"";
