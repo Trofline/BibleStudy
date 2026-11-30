@@ -656,6 +656,33 @@ public sealed partial class VaultStore : SqliteDb
     /// <summary>Deletes a line together with its sub-tasks.</summary>
     public void DeleteTodo(long id) => Exec("DELETE FROM todos WHERE id=$i OR parent_id=$i", c => c.Parameters.AddWithValue("$i", id));
 
+    /// <summary>
+    /// Moves a to-do with its sub-tasks into another vault: text, tick, verse and date go along, it lands at the end of the list there and
+    /// leaves this vault. A sub-task moves on its own as a task of its own. Returns false when the to-do is not here (or the target is this vault).
+    /// </summary>
+    public bool MoveTodoTo(VaultStore target, long id)
+    {
+        if (ReferenceEquals(target, this)) return false;
+        var all = GetTodos();
+        if (all.FirstOrDefault(t => t.Id == id) is not { } me) return false;
+        var made = target.InsertTodo(me, null);
+        foreach (var kid in all.Where(t => t.ParentId == id)) target.InsertTodo(kid, made);
+        DeleteTodo(id);
+        return true;
+    }
+
+    long InsertTodo(TodoItem t, long? parentId)
+    {
+        using var con = Open(); using var cmd = con.CreateCommand();
+        cmd.CommandText = "INSERT INTO todos(text,done,book,chapter,verse,created,parent_id,due,pos) VALUES($x,$d,$b,$c,$v,$t,$p,$u,(SELECT COALESCE(MAX(COALESCE(pos,id)),0)+1 FROM todos)); SELECT last_insert_rowid()";
+        cmd.Parameters.AddWithValue("$x", t.Text); cmd.Parameters.AddWithValue("$d", t.Done ? 1 : 0);
+        cmd.Parameters.AddWithValue("$b", t.Ref is { } r ? r.Book : DBNull.Value); cmd.Parameters.AddWithValue("$c", t.Ref is { } r2 ? r2.Chapter : DBNull.Value);
+        cmd.Parameters.AddWithValue("$v", t.Ref is { } r3 ? r3.Verse : DBNull.Value); cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.ToString("o"));
+        cmd.Parameters.AddWithValue("$p", (object?)parentId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$u", t.Due is { } d ? d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : DBNull.Value);
+        return (long)cmd.ExecuteScalar()!;
+    }
+
     /// <summary>Removes everything that is ticked (and the sub-tasks of ticked tasks).</summary>
     public void ClearDoneTodos() => Exec("DELETE FROM todos WHERE done=1 OR parent_id IN (SELECT id FROM todos WHERE done=1)");
 

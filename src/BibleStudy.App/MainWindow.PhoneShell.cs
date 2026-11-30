@@ -369,7 +369,7 @@ public partial class MainWindow
                 var label = b.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? "";
                 return (Control)SheetTile(label, icon, () => { ShowSheet(null); Dispatcher.UIThread.Post(() => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Background); });
             }).ToList();
-        Control[] app = [HomeBtn, LangBtn, VaultTopBtn, ModeTopBtn, MarksTopBtn, ThemeBtn, TodoTopBtn, FeedbackTopBtn];
+        Control[] app = [HomeBtn, LangBtn, VaultTopBtn, MarksTopBtn, ThemeBtn, TodoTopBtn, FeedbackTopBtn];
         var status = new TextBlock
         {
             Text = string.Join("  ·  ", new[] { StatusText.Text, VersionChipText.Text, UpdateChipText.Text }.Where(s => !string.IsNullOrWhiteSpace(s))),
