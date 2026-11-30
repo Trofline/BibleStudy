@@ -251,6 +251,12 @@ public sealed class AppSettings
     /// <summary>Pictures a second of the own camera: 30 or 60.</summary>
     public int CollabCameraFps { get; set; } = 30;
     public bool CollabHear { get; set; } = true;
+    /// <summary>How loud the own microphone is sent, in percent (100 = as the microphone records, up to 300).</summary>
+    public int CollabMicGain { get; set; } = 100;
+    /// <summary>How loud the others play here, in percent (100 = as they come, up to 200).</summary>
+    public int CollabVolume { get; set; } = 100;
+    /// <summary>How loud single people play, in percent, by their lasting id (only those not at 100).</summary>
+    public Dictionary<string, int> CollabPeopleVolume { get; set; } = [];
     public List<SavedSearch> SavedSearches { get; set; } = [];
     /// <summary>How the hits are shown: 0 verses, 1 aligned, 2 grid, 3 comparison, 4 analysis.</summary>
     public int SearchView { get; set; }

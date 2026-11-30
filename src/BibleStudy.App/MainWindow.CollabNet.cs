@@ -250,13 +250,22 @@ public partial class MainWindow
         _ => null,
     };
 
+    const int MaxFriendChecks = 64;
+
+    /// <summary>A short check of a friend secret (sent in the hello): the other side sees whether it keeps the same secret, without learning it.</summary>
+    static string FriendCheck(string token) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("BibleStudy friend check v1|" + token)), 0, 6).ToLowerInvariant();
+
+    string[] MyFriendChecks() => [.. _settings.CollabFriends.Where(f => f.Token.Length > 0).Take(MaxFriendChecks).Select(f => FriendCheck(f.Token))];
+
     /// <summary>Remembers a person as a friend; both sides keep the same secret, so it cannot be faked by the name. It also makes their own room on the relay.</summary>
     void MakeFriend(CollabPerson p, ICollabLink link)
     {
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
         StoreFriend(p.Id, p.Name, (link as NetLink)?.RemoteAddress?.ToString() ?? "", 0, token);
         Group().SendTo(link, new { t = "friend", token, port = _net?.Port ?? NetCollab.DataPort, to = p.Id });
+        p.FriendChecks = [FriendCheck(token)];   // the other side keeps it as soon as the message arrives
         AddCollabLog(L("{0} ist jetzt als Freund gemerkt.", p.Name), system: true);
+        ShowPeople();
     }
 
     void StoreFriend(string id, string name, string address, int port, string token)
@@ -280,6 +289,7 @@ public partial class MainWindow
         {
             if (token.Length is < 16 or > 64) return;
             StoreFriend(p.Id, p.Name, address, link is NetLink ? port : 0, token);
+            (p.FriendChecks ??= []).Add(FriendCheck(token));
             Group().SendTo(link, new { t = "friendok", port = _net?.Port ?? NetCollab.DataPort, to = p.Id });
             AddCollabLog(L("{0} hat dich als Freund gemerkt. Ihr seid jetzt gegenseitig Freunde.", p.Name), system: true);
             ShowPeople();

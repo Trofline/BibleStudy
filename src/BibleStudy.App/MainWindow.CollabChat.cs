@@ -54,9 +54,10 @@ public partial class MainWindow
         _chatInput.KeyDown += (_, e) => { if (e.Key == Key.Enter) { Send(); e.Handled = true; } };
         _chatInput.TextChanged += (_, _) => { if (!string.IsNullOrWhiteSpace(_chatInput.Text)) CollabTyping(); };
         send.Click += (_, _) => Send();
+        var voice = VoiceMessageButtons();
         var line = new DockPanel();
-        DockPanel.SetDock(send, Dock.Right);
-        line.Children.Add(send); line.Children.Add(_chatInput);
+        DockPanel.SetDock(send, Dock.Right); DockPanel.SetDock(voice, Dock.Right);
+        line.Children.Add(send); line.Children.Add(voice); line.Children.Add(_chatInput);
 
         Detach(_peerTyping);
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto"), RowSpacing = 6 };
