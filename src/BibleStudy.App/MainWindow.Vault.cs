@@ -410,7 +410,7 @@ public partial class MainWindow
 
     void ShowColorFlyout()
     {
-        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        var flyout = Dropping(new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight });
         void Pick(string hex) { flyout.Hide(); _ = ApplyColorAsync(hex); }
         var title = new TextBlock
         {

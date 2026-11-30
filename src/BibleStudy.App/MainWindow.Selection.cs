@@ -589,7 +589,7 @@ public partial class MainWindow
 
     void ShowQuickColorFlyout()
     {
-        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        var flyout = Dropping(new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight });
         void Pick(string hex) { _settings.QuickMarkColor = hex; SaveSettings(); UpdateQuickUi(); flyout.Hide(); }
         var title = new TextBlock { Text = L("Farbe fürs Schnellmarkieren"), FontWeight = FontWeight.SemiBold };
         var picker = BuildRgbPicker(Pick, out var custom, out var apply);

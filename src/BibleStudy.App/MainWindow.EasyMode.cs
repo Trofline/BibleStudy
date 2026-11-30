@@ -14,7 +14,9 @@ public partial class MainWindow
 
     void InitEasyMode()
     {
-        ModeTopBtn.Click += (_, _) => { _settings.EasyMode = !_settings.EasyMode; SaveSettings(); ApplyEasyMode(); StatusText.Text = _settings.EasyMode ? L("Einfach-Modus: nur das Wichtigste. Ein Klick auf „Einfach“ oben zeigt wieder alles.") : L("Alle Funktionen sind wieder da."); };
+        // the switch "Komplett / Einfach" is gone from the top bar: everyone sees the whole program (a saved Easy mode would have no way back)
+        ModeTopBtn.IsVisible = false;
+        if (_settings.EasyMode) { _settings.EasyMode = false; SaveSettings(); }
         ApplyEasyMode();
     }
 
@@ -22,8 +24,6 @@ public partial class MainWindow
     void UpdateReadQuick()
     {
         var wide = Bounds.Width;
-        ReadQuick.IsVisible = !_settings.EasyMode && !CompactLook && wide >= 1600;
-        ReadQuickMore.IsVisible = wide >= 1800;
         if (!IsPhone) SidePanel.MaxWidth = Math.Max(300, wide - 460);   // a narrow window keeps room for the text: the panel gives way
         // below about 1000 wide the open panel took half of the window: it folds away by itself and comes back when there is room again
         // (the choice saved in the settings stays the user's)

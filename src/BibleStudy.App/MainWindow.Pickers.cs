@@ -57,19 +57,24 @@ public partial class MainWindow
         InitTranslationFavorites();
     }
 
-    static Control PickerLabel(string text) => new StackPanel
+    static Control PickerLabel(string text, Control? lead = null)
     {
-        Orientation = Orientation.Horizontal, Spacing = 8,
-        Children =
+        var row = new StackPanel
         {
-            new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 150, VerticalAlignment = VerticalAlignment.Center },
-            new Icon { Data = Geometry.Parse("M6 9l6 6 6-6"), IconSize = 14, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center },
-        },
-    };
+            Orientation = Orientation.Horizontal, Spacing = 8,
+            Children =
+            {
+                new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 150, VerticalAlignment = VerticalAlignment.Center },
+                new Icon { Data = Geometry.Parse("M6 9l6 6 6-6"), IconSize = 14, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center },
+            },
+        };
+        if (lead is not null) row.Children.Insert(0, lead);
+        return row;
+    }
 
     void UpdatePickerLabels()
     {
-        LangBtn.Content = PickerLabel(LanguageBox.SelectedItem is string lang ? LangLabel(lang) : L("Sprache"));
+        LangBtn.Content = LanguageBox.SelectedItem is string lang ? PickerLabel(LangLabel(lang), FlagOf(lang)) : PickerLabel(L("Sprache"));
         TransBtn.Content = PickerLabel(TranslationBox.SelectedItem is TranslationInfo t ? t.ShortName : L("Übersetzung"));
         BookBtn.Content = PickerLabel(BookBox.SelectedItem is BookInfo b ? b.CommonName : L("Buch"));
         ChapterBtn.Content = PickerLabel(((int)(ChapterBox.Value ?? 1)).ToString());
@@ -111,13 +116,16 @@ public partial class MainWindow
         box.AddHandler(PointerReleasedEvent, (_, _) => { box.Focusable = true; box.Focus(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
-    Flyout NewPickerFlyout(Control content) => new() { Content = content, Placement = PlacementMode.BottomEdgeAlignedLeft };
+    /// <summary>The card of a picker drops in from its button (see <see cref="Dropping"/>).</summary>
+    Flyout NewPickerFlyout(Control content) => Dropping(new Flyout { Content = content, Placement = PlacementMode.BottomEdgeAlignedLeft });
 
-    Button PickerTile(string text, bool selected, Action pick, double width, Color? underline = null, double height = 40, string? tip = null)
+    Button PickerTile(string text, bool selected, Action pick, double width, Color? underline = null, double height = 40, string? tip = null, Control? lead = null)
     {
+        Control label = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = selected ? FontWeight.Bold : FontWeight.Medium };
+        if (lead is not null) label = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, Children = { lead, label } };
         var b = new Button
         {
-            Content = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = selected ? FontWeight.Bold : FontWeight.Medium },
+            Content = label,
             Width = width, Height = height, Margin = new(0, 0, 6, 6), Padding = new(4, 0), CornerRadius = new(10),
             HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
             Background = selected ? Res("BsAccentSoft") : Res("BsSurface2"), Foreground = selected ? Res("BsAccent") : Res("BsText"),
@@ -247,7 +255,7 @@ public partial class MainWindow
             {
                 if (q.Length > 0 && !SearchQuery.Fold(l + " " + LangLabel(l), true).Contains(q)) continue;
                 var lang = l;
-                grid.Children.Add(PickerTile(LangLabel(l), l == current, () => { LanguageBox.SelectedItem = lang; flyout!.Hide(); }, 150, null, 38, LangLabel(l) != l ? l : null));
+                grid.Children.Add(PickerTile(LangLabel(l), l == current, () => { LanguageBox.SelectedItem = lang; flyout!.Hide(); }, 150, null, 38, LangLabel(l) != l ? l : null, FlagOf(l, 18)));
             }
         }
         search.TextChanged += (_, _) => Fill();

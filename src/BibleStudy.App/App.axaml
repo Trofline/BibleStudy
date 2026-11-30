@@ -247,6 +247,23 @@
             <Setter Property="CornerRadius" Value="14" />
         </Style>
 
+        <!-- The menu cards of the reading bar (Ansichten, Anhören, Markieren): a little rounder, the rows give way under the finger -->
+        <Style Selector="FlyoutPresenter.drop">
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+        <Style Selector="Button.droprow">
+            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.droprow:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.97)" />
+        </Style>
+
         <!-- Labelled tool in the reading toolbar -->
         <Style Selector="Button.toolx, ToggleButton.toolx">
             <Setter Property="Height" Value="34" />
