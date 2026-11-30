@@ -31,12 +31,11 @@ public partial class MainWindow
         _periBuilt = true;
         PericopePanel.Children.Clear();
         PericopePanel.Children.Add(new TextBlock { Text = L("PERIKOPEN-ANALYSE"), Classes = { "eyebrow" } });
-        PericopePanel.Children.Add(new TextBlock
+        PericopePanel.Children.Add(FoldableText(new TextBlock
         {
             Text = L("Eine Perikope ist ein zusammenhängender Abschnitt der Bibel, zum Beispiel eine Erzählung, ein Gleichnis oder eine Rede. Wähle unten „Von Vers … bis …“ (oder „Ganzes Kapitel“) und klicke auf „Analysieren“. Du siehst den Abschnitt dann in Bildern: Wortarten, Verbformen, Schlüsselwörter und wo sie vorkommen, Rhythmus der Verse, Satzbau und wie die Sätze verbunden sind. Ausgewertet aus dem griechischen oder hebräischen Text."),
             Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
-            MaxLines = IsPhone ? 3 : 0, TextTrimming = IsPhone ? TextTrimming.WordEllipsis : TextTrimming.None,   // a phone: eight lines of it pushed the buttons down
-        });
+        }));   // a phone: eight lines of it pushed the buttons down, so it shows three and opens with a tap
         var go = new Button { Content = L("Analysieren"), Classes = { "primary" }, Padding = new(14, 0), Height = 32, VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var all = new Button { Content = L("Ganzes Kapitel"), Padding = new(12, 0), Height = 32, VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var save = new Button { Content = L("Als Bild speichern"), Padding = new(12, 0), Height = 32, VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };

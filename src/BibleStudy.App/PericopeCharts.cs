@@ -81,7 +81,7 @@ public static class PericopeCharts
         Canvas.SetLeft(mid, c - inner); Canvas.SetTop(mid, c - 15);
         canvas.Children.Add(mid);
 
-        var legend = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center, Margin = new(16, 0, 0, 0) };
+        var legend = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center, Margin = new(16, 0, 0, 8) };
         foreach (var (label, value, color) in items.Where(i => i.Value > 0))
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
@@ -89,7 +89,8 @@ public static class PericopeCharts
             row.Children.Add(new TextBlock { Text = $"{label}  {value:0}  ({100 * value / Math.Max(1, total):0} %)", FontSize = 12.5 });
             legend.Children.Add(row);
         }
-        return new StackPanel { Orientation = Orientation.Horizontal, Children = { canvas, legend } };
+        // the legend beside the ring; where that is too narrow (a phone), below it, instead of running out of the card on the right
+        return new WrapPanel { Orientation = Orientation.Horizontal, Children = { canvas, legend } };
     }
 
     // ---- bars ----------------------------------------------------------------------------------------------------------------

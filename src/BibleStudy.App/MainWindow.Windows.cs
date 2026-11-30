@@ -938,7 +938,7 @@ public partial class MainWindow
     void InitWindows()
     {
         // the search options and the hit chips never push the hit list out of the panel: they scroll within half of the height
-        SearchDock.SizeChanged += (_, e) => SearchTopScroll.MaxHeight = Math.Max(160, e.NewSize.Height * 0.55);
+        SearchDock.SizeChanged += (_, _) => FitSearchTop();
         LayoutTopBtn.Click += (_, _) => ShowLayoutMenu();
         // focus mode can be left with the mouse too: the layout "Lesen" switches it on from a menu, and not everyone knows F11
         if (FocusBar.Child is StackPanel focusRow)

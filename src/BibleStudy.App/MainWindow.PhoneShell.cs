@@ -171,9 +171,9 @@ public partial class MainWindow
     Grid BuildSheetLayer()
     {
         var scrim = _sheetScrim = new Border { Background = ScrimBrush };
-        scrim.PointerPressed += (_, e) => { ShowSheet(null); e.Handled = true; };
+        scrim.PointerPressed += (_, e) => { CloseSheet(); e.Handled = true; };
         _sheetTitle = new TextBlock { FontSize = 17, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
-        var close = IconButton("M18 6L6 18 M6 6l12 12", L("Schließen"), () => ShowSheet(null), 44);
+        var close = IconButton("M18 6L6 18 M6 6l12 12", L("Schließen"), CloseSheet, 44);
         var head = new DockPanel { Height = 48, LastChildFill = true };
         DockPanel.SetDock(close, Avalonia.Controls.Dock.Right);
         head.Children.Add(close);
@@ -196,9 +196,21 @@ public partial class MainWindow
         return layer;
     }
 
+    /// <summary>Where closing the sheet goes back to (the font size goes back to the tools it was opened from); null: to what was below.</summary>
+    Action? _sheetReturn;
+
+    /// <summary>The sheet is closed with its cross, a tap beside it or the back key: back to the sheet it came from, if any.</summary>
+    void CloseSheet()
+    {
+        var back = _sheetReturn;
+        ShowSheet(null);
+        if (back is not null) Dispatcher.UIThread.Post(back, DispatcherPriority.Background);
+    }
+
     /// <summary>Shows the sheet with the content, or closes it (null).</summary>
     void ShowSheet(string? title, params Control[] content)
     {
+        _sheetReturn = null;
         if (_sheetLayer is null || _sheetBody is null || _sheetBox is null) return;
         if (title is null) { _sheetLayer.IsVisible = false; _sheetBody.Children.Clear(); return; }
         _sheetTitle!.Text = title;
@@ -270,6 +282,7 @@ public partial class MainWindow
         row.Children.Add(minus); row.Children.Add(value); row.Children.Add(plus);
         Show();
         ShowSheet(L("Schriftgröße"), row);
+        _sheetReturn = ShowToolsSheet;   // closed again, the tools come back: the font size was one step in them
         if (_sheetScrim is { } s) s.Background = Brushes.Transparent;   // the reading text stays bright behind it
     }
 

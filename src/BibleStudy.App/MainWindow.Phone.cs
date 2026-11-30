@@ -47,6 +47,7 @@ public partial class MainWindow
         }
         SizeChanged += (_, _) => ApplyPhoneLayout();
         GuardHolding();
+        InitTouch();
 #if MOBILE
         BackHandler = OnPhoneBack;
 #endif
@@ -189,7 +190,7 @@ public partial class MainWindow
     /// <summary>The back key of the phone: first the side panel, then an open tool goes back to the text; at the text the app goes to the background.</summary>
     bool OnPhoneBack()
     {
-        if (_sheetLayer is { IsVisible: true }) { ShowSheet(null); return true; }
+        if (_sheetLayer is { IsVisible: true }) { CloseSheet(); return true; }
         if (SidePanel.IsVisible && _phone) { SetPanelOpen(false); return true; }
         if (_activeWork is not null) { ShowReader(); return true; }
         if (!ReaderHost.IsVisible) { ShowReader(); return true; }
@@ -331,6 +332,7 @@ public partial class MainWindow
     Control MakeTabScroller()
     {
         var scroll = new ScrollViewer { Content = TabStrip, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        NoScrollHint(scroll);   // it has its own arrow
         var more = new Border { Width = 26, HorizontalAlignment = HorizontalAlignment.Right, IsHitTestVisible = false, IsVisible = false, Child = new Icon { Data = Geometry.Parse("M9 6l6 6-6 6"), IconSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
         more.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         void Update() => more.IsVisible = scroll.Extent.Width > scroll.Viewport.Width + 2 && scroll.Offset.X < scroll.Extent.Width - scroll.Viewport.Width - 2;
