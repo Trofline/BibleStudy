@@ -90,14 +90,14 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 | 🎓 **Lernen** | Griechisches und hebräisches Alphabet, Vokabeltrainer, Verse auswendig lernen |
 | 🗺️ **Entdecken** | Zeitleiste mit Karte, Reisen, Stammbaum |
 | 🔄 **Synchronisieren und teilen** | PC und Handy synchronisieren, mit anderen zusammen studieren (verschlüsselt, ohne Konto), Sicherungen |
-| 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI-Anbindung (MCP-Server für Claude) |
+| 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI-Anbindung (Claude Code, Gemini CLI, ChatGPT über Codex) und eine lokale HTTP-API |
 
 <details>
 <summary><b>Alle Funktionen im Detail</b></summary>
 
 - **Lesen und vergleichen:** viele freie Übersetzungen, Parallelspalten, Unterschiede zwischen Übersetzungen farbig markiert, dazu eine **Hörbibel** (gesprochene World English Bible, gemeinfrei, spielt Kapitel für Kapitel und läuft nach dem Laden auch offline)
 - **Suche:** Wörter, Wendungen, Grundformen, Strong-Nummern, Bibelstellen, **Personen und Orte** (`Person:Abraham`), **AT/NT-Bezüge** (`Bezug:"Jer 31"`), **nur Worte Jesu**, Suchbaukasten, gespeicherte Suchen, viele Graph-Ansichten, Reisen auf der Karte, griechisch-hebräische Tastatur, Satzsuche nach Satzgliedern und eine **Themensuche** mit verwandten Wörtern
-- **Studium:** Wort-für-Wort-Grundtext, Strong-Wörterbuch, Querverweise (Graph, Netzwerk, Bogen), eigene Kommentare (zum Einlesen), Bibellexikon
+- **Studium:** Wort-für-Wort-Grundtext, Strong-Wörterbuch, Querverweise (Graph, Netzwerk, Bogen), eigene Kommentare (zum Einlesen aus e-Sword, MySword, MyBible, theWord, SWORD, OSIS oder als Export aus Logos), Bibellexikon
 - **Morphologie und Syntax** des Urtextes (Griechisch und Hebräisch): Zeit, Fall, Person …, Syntax mit Subjekt, Verb, Objekt …
 - **Analyse-Werkzeuge:** Schlüsselwörter und einmalige Wörter je Kapitel, verwandte Wörter, Verteilung eines Wortes über die Bibel
 - **Satzdiagramm und Perikopen-Analyse:** der Satz eines Verses als klassisches Satzdiagramm (Reed–Kellogg, Griechisch und Hebräisch, Export als PNG/SVG) und ein Abschnitt in Bildern: Wortarten, Verbformen, Schlüsselwörter und wo sie vorkommen, Rhythmus der Verse, Satzbau und Verbindungen
@@ -112,7 +112,8 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 - **Zusammen studieren:** mit bis zu fünf Personen (verschlüsselt, kein Konto, kostenlos): Chat, Verse und Dokumente teilen, der Stelle der anderen folgen, am Computer miteinander sprechen und sich sehen. Im selben Netzwerk finden sich die Programme über den Namen; über verschiedene Netzwerke trefft ihr euch in einem Raum mit kurzem Raum-Code, über einen kleinen Vermittler-Server, der nur Ende-zu-Ende-verschlüsselte Nachrichten weiterreicht (siehe Handbuch)
 - **Geräte synchronisieren:** PC, Android und iPhone halten sich gegenseitig auf dem Stand, im selben WLAN oder über einen Cloud-Ordner (OneDrive, Google Drive, Dropbox …)
 - **Sicherungen:** von Hand oder geplant, in einen Ordner deiner Wahl
-- **KI-Anbindung (optional):** MCP-Server, damit Claude das Programm bedienen kann
+- **KI-Anbindung (optional):** MCP-Server, damit Claude Code, Gemini CLI oder Codex (ChatGPT) das Programm bedienen können
+- **API:** lokale HTTP-Schnittstelle mit OpenAPI-Beschreibung, damit eigene Programme BibleStudy lesen und steuern können
 - **Plugins:** zusätzliche Übersetzungen, Befehle und Zugriff auf das Programm (siehe [PLUGINS.md](PLUGINS.md)). Fertige Plugins liegen im Ordner [`plugins`](plugins) und in jedem Release, zum Beispiel **Strong-Nummern ergänzen** (fügt Übersetzungen ohne Strong-Nummern eine *geschätzte* Nummerierung hinzu; keine Garantie, bitte prüfen)
 
 </details>

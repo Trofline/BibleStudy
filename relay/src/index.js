@@ -12,6 +12,14 @@
 // Binary messages: the first byte is the person it is for (0 = everybody else). The relay puts the number of the sender there instead and passes it on.
 //
 // Protection against misuse: at most five people per room, at most 256 KB per message, rooms hold nothing, and nothing is stored or logged.
+//
+// The internet mailbox of the device sync (see RelayCloudFolder.cs in the program): the devices of one sync group leave a sealed copy of each of
+// their vaults here, so they need not be on at the same time and not in the same network. <box> is made from the pairing code (64 hex letters),
+// the relay never learns the code, and everything in a box is sealed by the program (the names of the files too).
+//   GET /s/<box>                  the list: {"files":[{"d":device,"f":file,"m":sealed name,"s":size,"t":time in ms}],"used":bytes,"quota":bytes}
+//   GET /s/<box>/f/<device>/<file>  one file
+//   PUT /s/<box>/f/<device>/<file>  stores one file (replaces it), the sealed name in the header x-meta; 413 when the box would be over its quota
+// A box holds at most 50 MB and is deleted 90 days after it was last used.
 
 const MAX_PEOPLE = 5;
 const MAX_MESSAGE = 256 * 1024;
@@ -23,6 +31,8 @@ export default {
     if (url.pathname === "/" || url.pathname === "/health") {
       return new Response("BibleStudy relay: ok\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
+    const s = url.pathname.match(/^\/s\/([0-9a-f]{64})(\/|$)/);
+    if (s) return env.BOXES.get(env.BOXES.idFromName(s[1])).fetch(request);
     const m = url.pathname.match(/^\/r\/([0-9a-f]{64})$/);
     if (!m) return new Response("not found\n", { status: 404 });
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket\n", { status: 426 });
@@ -104,4 +114,89 @@ export class Room {
 
 function trySend(ws, data) {
   try { ws.send(data); } catch { }
+}
+
+// ---- the mailbox of the device sync ------------------------------------------------------------------------------------
+
+const BOX_QUOTA = 50 * 1024 * 1024;
+const BOX_KEEP = 90 * 24 * 3600 * 1000;
+const CHUNK = 1024 * 1024;   // a value in the storage of a Durable Object may be 2 MB at most
+const MAX_META = 1024;
+
+export class Box {
+  constructor(state) {
+    this.state = state;
+    this.sql = state.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS files(dev TEXT, id TEXT, meta TEXT, size INTEGER, t INTEGER, PRIMARY KEY(dev, id))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS chunks(dev TEXT, id TEXT, n INTEGER, data BLOB, PRIMARY KEY(dev, id, n))");
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const f = url.pathname.match(/^\/s\/[0-9a-f]{64}\/f\/([0-9A-Za-z]{8,64})\/([0-9a-f]{32})$/);
+    if (request.method === "GET" && /^\/s\/[0-9a-f]{64}\/?$/.test(url.pathname)) return this.list();
+    if (!f) return new Response("not found\n", { status: 404 });
+    const [, dev, id] = f;
+    if (request.method === "GET") return this.get(dev, id);
+    if (request.method === "PUT") return this.put(dev, id, request);
+    return new Response("method not allowed\n", { status: 405 });
+  }
+
+  used() {
+    return this.sql.exec("SELECT COALESCE(SUM(size), 0) AS u FROM files").one().u;
+  }
+
+  /** The box stays while it is used; 90 days after the last use it goes with all it holds. */
+  async keep() {
+    const now = Date.now();
+    const at = await this.state.storage.getAlarm();
+    if (at === null || at < now + BOX_KEEP - 24 * 3600 * 1000) await this.state.storage.setAlarm(now + BOX_KEEP);
+  }
+
+  async list() {
+    const files = this.sql.exec("SELECT dev AS d, id AS f, meta AS m, size AS s, t FROM files").toArray();
+    if (files.length) await this.keep();
+    return Response.json({ files, used: this.used(), quota: BOX_QUOTA });
+  }
+
+  get(dev, id) {
+    const row = this.sql.exec("SELECT size FROM files WHERE dev = ? AND id = ?", dev, id).toArray()[0];
+    if (!row) return new Response("not found\n", { status: 404 });
+    const out = new Uint8Array(row.size);
+    let at = 0;
+    for (const c of this.sql.exec("SELECT data FROM chunks WHERE dev = ? AND id = ? ORDER BY n", dev, id)) {
+      const part = new Uint8Array(c.data);
+      out.set(part, at); at += part.byteLength;
+    }
+    return new Response(out, { headers: { "content-type": "application/octet-stream" } });
+  }
+
+  async put(dev, id, request) {
+    const meta = request.headers.get("x-meta") ?? "";
+    if (!/^[A-Za-z0-9_-]{1,1024}$/.test(meta) || meta.length > MAX_META) return new Response("bad name\n", { status: 400 });
+    const told = Number(request.headers.get("content-length") ?? "0");
+    const old = this.sql.exec("SELECT size FROM files WHERE dev = ? AND id = ?", dev, id).toArray()[0]?.size ?? 0;
+    const room = BOX_QUOTA - (this.used() - old);
+    if (told > room) return quotaFull(room);
+    const body = new Uint8Array(await request.arrayBuffer());
+    if (body.byteLength < 1) return new Response("empty\n", { status: 400 });
+    const room2 = BOX_QUOTA - (this.used() - (this.sql.exec("SELECT size FROM files WHERE dev = ? AND id = ?", dev, id).toArray()[0]?.size ?? 0));
+    if (body.byteLength > room2) return quotaFull(room2);
+    this.state.storage.transactionSync(() => {
+      this.sql.exec("DELETE FROM chunks WHERE dev = ? AND id = ?", dev, id);
+      for (let n = 0, at = 0; at < body.byteLength; n++, at += CHUNK)
+        this.sql.exec("INSERT INTO chunks(dev, id, n, data) VALUES(?, ?, ?, ?)", dev, id, n, body.subarray(at, at + CHUNK));
+      this.sql.exec("INSERT OR REPLACE INTO files(dev, id, meta, size, t) VALUES(?, ?, ?, ?, ?)", dev, id, meta, body.byteLength, Date.now());
+    });
+    await this.keep();
+    return Response.json({ used: this.used(), quota: BOX_QUOTA });
+  }
+
+  async alarm() {
+    await this.state.storage.deleteAll();
+  }
+}
+
+function quotaFull(room) {
+  return Response.json({ error: "full", room: Math.max(0, room), quota: BOX_QUOTA }, { status: 413 });
 }

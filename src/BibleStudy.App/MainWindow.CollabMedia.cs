@@ -21,9 +21,7 @@ public partial class MainWindow
 {
     IDisposable? _mic, _speaker, _camera;
     readonly AudioMixer _mixer = new(AudioFormat.CallFrameSamples);   // plays at 48 kHz
-    bool _callMic, _pttHeld, _recording, _camOn;
-    readonly List<short> _voiceRec = [];
-    DateTime _recStart;
+    bool _callMic, _pttHeld, _camOn;
     readonly WrapPanel _videoTiles = new();
     readonly Dictionary<string, (Border Tile, Image Image, DateTime Last)> _tiles = [];
     readonly TextBlock _speaking = new() { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
@@ -37,8 +35,9 @@ public partial class MainWindow
     void InitMedia()
     {
         Ffmpeg.ToolsDir = FfmpegDownload.Dir(_root);
+        _mixer.Volume = Math.Clamp(_settings.CollabVolume, 0, 200) / 100.0;
         if (_mediaTimer is not null) return;
-        _mediaTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        _mediaTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _mediaTimer.Tick += (_, _) => UpdateSpeaking();
         _mediaTimer.Start();
     }
@@ -49,8 +48,11 @@ public partial class MainWindow
     {
         InitMedia();
         Detach(_videoTiles); Detach(_speaking); Detach(_mediaInfo);
-        if (AppPlatform.IsMobile)   // the phone shows the others' cameras and plays voice messages; its own microphone and camera come later
-            return new StackPanel { Spacing = 6, Children = { _videoTiles, _mediaInfo } };
+        if (AppPlatform.IsMobile)   // the phone shows the others' cameras and screens and plays voice messages; its own microphone and camera come later
+        {
+            var pinPhone = PinButton();
+            return new StackPanel { Spacing = 6, Children = { _speaking, _videoTiles, new WrapPanel { Children = { pinPhone } }, _mediaInfo } };
+        }
         var ptt = new Button { Content = L("Gedrückt halten zum Sprechen"), Classes = { "primary" }, Margin = new(0, 0, 8, 6) };
         ToolTip.SetTip(ptt, L("Solange du drückst, hören dich die anderen (Leertaste geht auch, wenn der Knopf gewählt ist)."));
         ptt.AddHandler(PointerPressedEvent, (_, e) => { e.Pointer.Capture(ptt); SetPtt(true); }, handledEventsToo: true);
@@ -65,22 +67,27 @@ public partial class MainWindow
         ToolTip.SetTip(call, L("Wie ein Anruf: Die anderen hören dich, bis du es wieder ausschaltest. Mit Kopfhörern gibt es kein Echo."));
         call.Click += (_, _) => PanelCallClick();
 
-        var voice = new Button { Content = _recording ? L("■ Senden") : L("Sprachnachricht"), Margin = new(0, 0, 8, 6) };
+        var voice = new Button { Margin = new(0, 0, 8, 6) };
         ToolTip.SetTip(voice, L("Antippen zum Aufnehmen, noch einmal zum Senden (höchstens 2 Minuten)."));
-        voice.Click += (_, _) => { if (_recording) StopVoiceMessage(true); else StartVoiceMessage(); voice.Content = _recording ? L("■ Senden") : L("Sprachnachricht"); Mark(voice, _recording); };
+        voice.Click += async (_, _) => await ToggleVoiceMessageAsync();
+        KeepLast(_voiceButtons, (voice, false));
+        RefreshVoiceButtons();
+
+        var screen = _screenBtn = new Button { Margin = new(0, 0, 8, 6) };
+        ToolTip.SetTip(screen, L("Zeigt den anderen deinen ganzen Bildschirm, zum Beispiel ein Dokument oder eine Seite im Browser. Schließe vorher, was niemand sehen soll."));
+        screen.Click += async (_, _) => { screen.IsEnabled = false; await SetScreenAsync(!_screenOn); screen.IsEnabled = true; };
+        RefreshScreenButton();
 
         var cam = _camBtn = new Button { Margin = new(0, 0, 8, 6) };
         cam.Click += async (_, _) => { cam.IsEnabled = false; await PanelCameraClickAsync(); cam.IsEnabled = true; };
         RefreshMediaButtons();
 
-        var pin = new Button { Content = _dockWanted ? L("Video nicht festhalten") : L("Video festhalten"), Margin = new(0, 0, 8, 6) };
-        Mark(pin, _dockWanted);
-        ToolTip.SetTip(pin, L("Zeigt die Bilder der anderen in einem kleinen Feld über dem Text, damit du sie beim Lesen immer siehst. Das Feld lässt sich verkleinern, vergrößern, in eine andere Ecke setzen oder als eigenes Fenster lösen."));
-        pin.Click += (_, _) => { ToggleDock(); pin.Content = _dockWanted ? L("Video nicht festhalten") : L("Video festhalten"); Mark(pin, _dockWanted); };
+        var pin = PinButton();
         var big = new Button { Content = L("Videos groß"), Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), Margin = new(0, 0, 8, 6) };
         big.Click += (_, _) => ShowBigVideo();
         var hear = new CheckBox { Content = L("Die anderen hören"), IsChecked = _settings.CollabHear };
         hear.IsCheckedChanged += (_, _) => { _settings.CollabHear = hear.IsChecked == true; SaveSettings(); if (!_settings.CollabHear) _mixer.ClearAll(); };
+        var volumes = BuildVolumeBox();
 
         var devices = new StackPanel { Spacing = 6, Margin = new(0, 6, 0, 0) };
         var expander = new Expander { Header = L("Mikrofon und Kamera wählen"), Content = devices };
@@ -88,14 +95,14 @@ public partial class MainWindow
 
         return new Expander
         {
-            Header = L("Sprechen und Kamera"), IsExpanded = _callMic || _micMuted || _camOn || _camPaused || _tiles.Count > 0,
+            Header = L("Sprechen und Kamera"), IsExpanded = _callMic || _micMuted || _camOn || _camPaused || _screenOn || _tiles.Count > 0,
             Content = new StackPanel
             {
                 Spacing = 6, Margin = new(0, 6, 0, 0),
                 Children =
                 {
-                    new WrapPanel { Children = { ptt, call, voice, cam, pin, big } },
-                    hear, _speaking, _mediaInfo, _videoTiles, expander,
+                    new WrapPanel { Children = { ptt, call, voice, cam, screen, pin, big } },
+                    hear, volumes, _speaking, _mediaInfo, _videoTiles, expander,
                     new TextBlock { Text = L("Mit Kopfhörern klingt es am besten. Nichts wird aufgezeichnet, außer einer Sprachnachricht, die du selbst sendest."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 },
             },
@@ -167,7 +174,7 @@ public partial class MainWindow
     /// <summary>The microphone runs while it is needed: talking button held, call on, or a voice message being recorded.</summary>
     async void UpdateMic()
     {
-        var need = CollabOpen && (_pttHeld || _callMic) || _recording;
+        var need = CollabOpen && (_pttHeld || _callMic);
         if (need && _mic is null)
         {
             if (MediaIO.SoundNeedsFfmpeg && Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return; }
@@ -181,31 +188,10 @@ public partial class MainWindow
     /// <summary>Every 40 ms of the microphone (on a background thread): into the voice message, and to the others while talking.</summary>
     void OnMicPiece(short[] pcm)
     {
+        pcm = MuLaw.Scale(pcm, MicGain);
         _myLevel = MuLaw.Level(pcm);
-        if (_recording) lock (_voiceRec) { if (_voiceRec.Count < AudioFormat.CallRate * 120) _voiceRec.AddRange(pcm); }
         if ((_pttHeld || _callMic) && _group is { Any: true } g)
             try { g.Send(new { t = "a2", d = Convert.ToBase64String(MuLaw.ToBytes(pcm)) }); } catch { }   // 48 kHz, 16 bit: the full voice
-    }
-
-    void StartVoiceMessage()
-    {
-        lock (_voiceRec) _voiceRec.Clear();
-        _recording = true; _recStart = DateTime.UtcNow;
-        UpdateMic();
-        DispatcherTimer.RunOnce(() => { if (_recording && (DateTime.UtcNow - _recStart).TotalSeconds >= 119) StopVoiceMessage(true); }, TimeSpan.FromSeconds(120));
-    }
-
-    async void StopVoiceMessage(bool send)
-    {
-        _recording = false;
-        UpdateMic();
-        short[] pcm; lock (_voiceRec) { pcm = _voiceRec.ToArray(); _voiceRec.Clear(); }
-        pcm = AudioFormat.Down3(pcm);   // a voice message stays 16 kHz μ-law, as every version plays it
-        if (!send || pcm.Length < AudioFormat.Rate / 4) return;
-        var data = MuLaw.Encode(pcm);
-        var secs = (pcm.Length + AudioFormat.Rate / 2) / AudioFormat.Rate;
-        ShowVoiceMessage(_settings.CollabName, secs.ToString(), data, true);
-        await SendBlobAsync("voice", secs.ToString(), data, L("Sprachnachricht gesendet ({0})", Duration(secs)));
     }
 
     static string Duration(int secs) => $"{secs / 60}:{secs % 60:00}";
@@ -306,14 +292,15 @@ public partial class MainWindow
     {
         if (!_tiles.TryGetValue(id, out var t))
         {
-            var image = new Image { Width = 160, Height = 120, Stretch = Stretch.UniformToFill };
+            var image = new Image { Width = 160, Height = 120, Stretch = IsScreenTile(id) ? Stretch.Uniform : Stretch.UniformToFill };
             var tile = new Border
             {
-                CornerRadius = new(8), ClipToBounds = true, Margin = new(0, 0, 6, 6), BorderThickness = new(2), BorderBrush = new SolidColorBrush(ink),
-                Child = new Grid { Children = { image, new Border { Background = new SolidColorBrush(ink), CornerRadius = new(4), Padding = new(5, 1), Margin = new(4), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Child = new TextBlock { Text = name, Foreground = Brushes.White, FontSize = 11 } } } },
+                Tag = id, CornerRadius = new(8), ClipToBounds = true, Margin = new(0, 0, 6, 6), BorderThickness = new(2), BorderBrush = new SolidColorBrush(ink), Background = Brushes.Black,
+                Child = new Grid { Children = { image, TileLabel(name, ink, 11), TilePin(id) } },
             };
             t = (tile, image, DateTime.UtcNow);
             _videoTiles.Children.Add(tile);
+            AnimateIn(tile, 0, 6);
         }
         var old = t.Image.Source as Bitmap;
         t.Image.Source = bmp;
@@ -343,17 +330,19 @@ public partial class MainWindow
         var names = _mixer.Active.Select(id => _people.TryGetValue(id, out var p) ? p.Name : null).OfType<string>().ToList();
         if (_mic is not null && (_pttHeld || _callMic) && _myLevel > 0.03) names.Insert(0, L("Du"));
         _speaking.Text = names.Count > 0 ? L("Es spricht: {0}", string.Join(", ", names))
-            : _recording ? L("Aufnahme läuft … {0}", Duration((int)(DateTime.UtcNow - _recStart).TotalSeconds))
+            : _voiceRecording is not null ? L("Aufnahme läuft … {0}", Duration((int)(DateTime.UtcNow - _recStart).TotalSeconds))
             : _callMic ? L("Dein Mikrofon ist an.") : _micMuted ? L("Dein Mikrofon ist stummgeschaltet.") : "";
         foreach (var (id, t) in _tiles.ToList())
             if (id != "me" && (DateTime.UtcNow - t.Last).TotalSeconds > 5) RemoveTile(id);   // the camera of someone who left or stopped
-        if (!CollabOpen && (_mic is not null || _camOn || _speaker is not null)) StopMedia();
+        ShowWhoSpeaks();
+        if (!CollabOpen && (_mic is not null || _camOn || _screenOn || _speaker is not null || _voiceRecording is not null)) StopMedia();
     }
 
     void StopMedia()
     {
         _pttHeld = false; _callMic = false; _micMuted = false; _camPaused = false;
-        if (_recording) StopVoiceMessage(false);
+        CancelVoiceMessage();
+        _screen?.Dispose(); _screen = null; _screenOn = false;
         _mic?.Dispose(); _mic = null;
         _camera?.Dispose(); _camera = null; _camOn = false;
         _speaker?.Dispose(); _speaker = null;

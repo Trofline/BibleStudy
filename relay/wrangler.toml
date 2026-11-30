@@ -7,7 +7,16 @@ compatibility_date = "2025-06-01"
 name = "ROOMS"
 class_name = "Room"
 
+# the mailbox of the device sync (one per sync group)
+[[durable_objects.bindings]]
+name = "BOXES"
+class_name = "Box"
+
 # SQLite-backed Durable Objects are part of the free Workers plan
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Box"]

@@ -26,6 +26,7 @@ public partial class MainWindow
     void InitStudy()
     {
         GrundtextCheckBtn.Click += async (_, _) => await AskClaudeToCheckAsync();
+        InitGrundtextSwitch();
         SideTabs.SelectionChanged += async (_, _) =>
         {
             if (SideTabs.SelectedIndex == GrundtextTab && _selected is int v) await ShowGrundtextAsync(new VerseRef(_curBook, _curChapter, v));
@@ -48,6 +49,10 @@ public partial class MainWindow
         GrundtextPanel.Children.Clear();
         GrundtextCheckBtn.IsVisible = false;
         GrundtextInfo.Text = L("{0} · lade …", Label(r));
+        // Hebrew and Greek can be switched: the Old Testament also in the Septuagint, the New also in Hebrew
+        var language = GrundtextLanguageOf(r);
+        if (language != NaturalGrundtextLanguage(r)) { await ShowOtherGrundtextAsync(r, language); return; }
+        if (_grundtextOtherShown) { GrundtextDetail.Children.Clear(); _grundtextOtherShown = false; }
         try
         {
             if (!_interlinear.TryGetValue((r.Book, r.Chapter), out var chapter))

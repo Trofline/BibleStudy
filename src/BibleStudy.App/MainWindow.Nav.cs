@@ -157,9 +157,10 @@ public partial class MainWindow
         VaultTopBtn.Click += (_, _) =>
         {
             var menu = new MenuFlyout();
-            // a vault with folders opens a list: the folder chosen there is the one new marks go straight into
+            // a tap on a vault opens it as a whole (all folders); the folder new marks go straight into is chosen below
             foreach (var n in VaultNames()) menu.Items.Add(VaultMenuItem(n));
             menu.Items.Add(new Separator());
+            if (MarkFolderMenuItem() is { } folderItem) { menu.Items.Add(folderItem); menu.Items.Add(new Separator()); }
             var neu = new MenuItem { Header = L("＋  Neuer Vault …") }; neu.Click += (_, _) => flyout.ShowAt(Anchor(VaultTopBtn));
             menu.Items.Add(neu);
             menu.ShowAt(Anchor(VaultTopBtn));

@@ -40,6 +40,8 @@ public partial class MainWindow
         public (string Book, int Chapter, List<(int Verse, int End, string Color)> Items)? Marks;
         public Control? Pointer;
         public TextBlock? PointerName;
+        /// <summary>Short checks of the friend secrets this person keeps (from their hello); null from an older version that does not send them.</summary>
+        public HashSet<string>? FriendChecks;
     }
 
     CollabGroup? _group;
@@ -84,6 +86,7 @@ public partial class MainWindow
             {
                 // the video stream goes straight to the person's decoder: each picture builds on the one before, none may be left out
                 if (raw.StartsWith("{\"t\":\"vc\"", StringComparison.Ordinal)) { OnVideoUnit(link, fid, fn, raw); return; }
+                if (raw.StartsWith("{\"t\":\"vs\"", StringComparison.Ordinal)) { OnScreenUnit(link, fid, fn, raw); return; }
                 // camera pictures: only the newest of each person waits for the screen, so a slow moment never builds up a delay
                 if (raw.StartsWith("{\"t\":\"vf\"", StringComparison.Ordinal))
                 {
@@ -113,6 +116,7 @@ public partial class MainWindow
             Text = L("Studiere die Bibel mit einer anderen Person, von Programm zu Programm: verschlüsselt, ohne Konto und kostenlos."),
             Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
         });
+        CollabPanel.Children.Add(new TextBlock { Text = L("Du brauchst nichts zu installieren oder einzurichten, auch kein ZeroTier: Raum erstellen, Code schicken, fertig."), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         CollabPanel.Children.Add(Card(new StackPanel
         {
             Spacing = 4,
@@ -143,7 +147,7 @@ public partial class MainWindow
                 new WrapPanel { Children = { host, join } },
                 area,
                 new TextBlock { Text = L("Die Verbindung läuft über einen kleinen Vermittler-Server im Internet. Er reicht nur verschlüsselte Nachrichten weiter: Der Schlüssel entsteht aus dem Raum-Code auf euren Geräten, der Server kann nichts lesen und sieht den Code nicht. Ein Konto braucht ihr nicht."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-                new TextBlock { Text = L("Der Vermittler ist kostenlos und hat deshalb ein Tageslimit. Ist es aufgebraucht, verbindet euch bis zum nächsten Tag im selben Netzwerk (unten). Seid ihr an verschiedenen Orten, geht das, wenn ihr beide demselben kostenlosen ZeroTier-Netzwerk beitretet (siehe Handbuch)."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = L("Nur für den seltenen Notfall: Der Vermittler ist kostenlos und hat ein Tageslimit. Ist es einmal aufgebraucht, verbindet euch bis zum nächsten Tag im selben Netzwerk (unten), an verschiedenen Orten über ein gemeinsames ZeroTier-Netzwerk (siehe Handbuch). Sonst braucht ihr ZeroTier nicht."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 BuildServerBox(),
             },
         }));
@@ -159,7 +163,7 @@ public partial class MainWindow
     Control BuildServerBox()
     {
         var url = new TextBox { PlaceholderText = DefaultCollabServer, Text = _settings.CollabServer, MaxLength = 200 };
-        url.LostFocus += (_, _) => { _settings.CollabServer = (url.Text ?? "").Trim(); SaveSettings(); };
+        url.LostFocus += (_, _) => { _settings.CollabServer = (url.Text ?? "").Trim(); SaveSettings(); AttachNet(); };
         return new Expander
         {
             Header = L("Eigener Vermittler-Server (optional)"), Margin = new(0, 8, 0, 0), IsExpanded = _settings.CollabServer.Length > 0,
@@ -241,7 +245,7 @@ public partial class MainWindow
     {
         _people.Remove(p.Id);
         if (p.Pointer is not null) _peerLayer?.Children.Remove(p.Pointer);
-        RemoveTile(p.Id); _mixer.Clear(p.Id);
+        RemoveTile(p.Id); RemoveTile(ScreenTile(p.Id)); _mixer.Clear(p.Id);
         if (_leaderId == p.Id) _leaderId = null;
         ShowPeople(); RenderPeerLayer(); UpdateLeaderBar();
     }
@@ -249,7 +253,7 @@ public partial class MainWindow
     /// <summary>Tells the group who this is, and what is shared right now (questions, notepad, leading, place, chosen verses).</summary>
     void SendHello()
     {
-        Group().Send(new { t = "hello", name = _settings.CollabName, up = RoomUpSeconds });
+        Group().Send(new { t = "hello", name = _settings.CollabName, up = RoomUpSeconds, fr = MyFriendChecks() });
         _sentSel = ""; _sentMarks = "";
         CollabSendLocation(_selected);
         CollabSendSelection();
@@ -361,6 +365,7 @@ public partial class MainWindow
             var name = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             name.Children.Add(new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(p.Ink), VerticalAlignment = VerticalAlignment.Center });
             name.Children.Add(new TextBlock { Text = p.Name.Length > 0 ? p.Name : "?", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            name.Children.Add(SpeakerMark(p.Id, p.Ink));
             row.Children.Add(name);
             if (line.Count > 0) row.Children.Add(new TextBlock { Text = string.Join(" · ", line), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
             var buttons = new WrapPanel();
@@ -377,13 +382,27 @@ public partial class MainWindow
                 take.Click += (_, _) => { TakeLiveMarks(person); take.IsEnabled = false; take.Content = L("Übernommen ✓"); };
                 buttons.Children.Add(take);
             }
-            if (CanBefriend(p) is { } direct && _settings.CollabFriends.All(f => f.Id != p.Id))
+            // a friend only counts when both keep the same secret: someone who was removed on the other side (or never got the secret) can ask again
+            var known = _settings.CollabFriends.FirstOrDefault(f => f.Id == p.Id && f.Token.Length > 0);
+            var mutual = known is not null && (p.FriendChecks is null || p.FriendChecks.Contains(FriendCheck(known.Token)));
+            if (mutual)
             {
-                var friend = new Button { Content = L("Als Freund merken"), Classes = { "tool" }, Width = double.NaN, Padding = new(8, 0), Margin = new(0, 0, 6, 4) };
-                ToolTip.SetTip(friend, L("Beim nächsten Mal genügt ein Tipp zum Verbinden, auf Wunsch ohne Nachfrage."));
+                var badge = new TextBlock { Text = L("Freund ✓"), Classes = { "caption" }, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new(2, 0, 0, 0) };
+                ToolTip.SetTip(badge, L("Ihr habt euch gegenseitig als Freunde gemerkt."));
+                name.Children.Add(badge);
+            }
+            else if (CanBefriend(p) is { } direct)
+            {
+                var friend = new Button { Content = known is null ? L("Als Freund merken") : L("Freundschaft erneuern"), Classes = { "tool" }, Width = double.NaN, Padding = new(8, 0), Margin = new(0, 0, 6, 4) };
+                ToolTip.SetTip(friend, known is null ? L("Beim nächsten Mal genügt ein Tipp zum Verbinden, auf Wunsch ohne Nachfrage.")
+                    : L("{0} hat dich nicht (mehr) als Freund gemerkt. Ein Tipp macht euch wieder gegenseitig zu Freunden.", p.Name));
                 friend.Click += (_, _) => { MakeFriend(person, direct); friend.IsEnabled = false; friend.Content = L("Freund ✓"); };
                 buttons.Children.Add(friend);
             }
+            else if (known is null && p.Via is RelayLink)
+                row.Children.Add(new TextBlock { Text = L("Als Freund merken geht nur, solange ihr zu zweit im Raum seid."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+            // how loud this person plays here (only a computer plays a call)
+            if (!AppPlatform.IsMobile) row.Children.Add(PersonVolume(person));
             if (p.Via is NetLink nl && nl.PeerId == p.Id) row.Children.Add(new TextBlock { Text = L("Prüfzahl: {0}", nl.CheckCode), Classes = { "caption" } });
             else if (p.Via is RelayLink rl) row.Children.Add(new TextBlock { Text = L("Prüfzahl: {0}", rl.CheckCode), Classes = { "caption" } });
             if (buttons.Children.Count > 0) row.Children.Add(buttons);
@@ -586,11 +605,14 @@ public partial class MainWindow
                 case "hello":
                     if (Str("name", 40).Trim() is { Length: > 0 } hn) p.Name = hn;
                     TakeRoomUp(Int("up"));
+                    if (root.TryGetProperty("fr", out var fr) && fr.ValueKind == JsonValueKind.Array)
+                        p.FriendChecks = [.. fr.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => Clip(x.GetString(), 16)).Take(MaxFriendChecks)];
                     if (!p.Greeted)
                     {
                         p.Greeted = true;
                         RestoreChat(p);
                         AddCollabLog(L("{0} ist verbunden.", PeerWho), system: true);
+                        Notify(L("Zusammen studieren"), L("{0} ist verbunden.", PeerWho), true, stay: TimeSpan.FromSeconds(5));
                         SendHello();   // so the newcomer learns about this person (each one answers once)
                     }
                     if (CollabPanel.Children.Count > 0) BuildCollabUi();

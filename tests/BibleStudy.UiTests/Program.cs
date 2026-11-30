@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -28,6 +28,7 @@ TopLevel? OpenPopup() => lastPopup is { IsOpen: true, Child: { } child } ? TopLe
 var fails = 0;
 void Check(string name, bool ok, string detail = "") { Console.WriteLine((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  -> " + detail)); if (!ok) fails++; }
 
+Environment.SetEnvironmentVariable("BIBLESTUDY_NOAUTOLOAD", "1");
 Environment.SetEnvironmentVariable("BIBLESTUDY_BACKUPDIR", Path.Combine(Path.GetTempPath(), "bs_test_backup")); Environment.SetEnvironmentVariable("BIBLESTUDY_EXPORTDIR", Path.Combine(Path.GetTempPath(), "bs_test_export"));
 MainWindow.NoShell = true;   // never open Explorer or a browser on the screen of whoever runs this
 var win = new MainWindow { Width = 1600, Height = 1000 };
@@ -1101,6 +1102,124 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     allDocs.IsChecked = false; Settle(200);
     other.DeleteDocument(docId);
     RunTask("SwitchVaultAsync", startVault, false); Settle(600);
+}
+
+// favourite translations: they stand first in the picker as books on a shelf, all others wait behind "All translations"; the settings list them too
+{
+    var favSettings = F<AppSettings>("_settings");
+    var allTr = F<IReadOnlyList<BibleStudy.Core.Models.TranslationInfo>>("_all");
+    var cur = (C<ComboBox>("TranslationBox").SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id;
+    var other = allTr.FirstOrDefault(t => t.Id == "eng_kjv" && t.Id != cur) ?? allTr.First(t => t.Id != cur);
+    var keepFavs = favSettings.FavoriteTranslations.ToList();
+    favSettings.FavoriteTranslations = [.. new[] { cur, other.Id }.OfType<string>()];
+    Call("ShowReader"); Settle(200);
+    Call("ShowTranslationPicker", new object?[] { null }); Settle(800);
+    var picker = OpenPopup();
+    Check("favourites: the picker opens", picker is not null);
+    if (picker is not null)
+    {
+        var texts = picker.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? "").ToList();
+        Check("favourites: the shelf comes first", texts.Contains("Deine Übersetzungen"), string.Join(" | ", texts.Take(12)));
+        Check("favourites: a translation of another language is on the shelf", texts.Contains(other.Name), string.Join(" | ", texts.Take(12)));
+        var allBtn = picker.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.GetLogicalDescendants().OfType<TextBlock>().Any(t => (t.Text ?? "").StartsWith("Alle Übersetzungen (")));
+        Check("favourites: the rest waits behind \"All translations\"", allBtn is not null && !texts.Any(t => t.StartsWith("Rechtsklick auf eine Übersetzung")));
+        Shot(picker, "translation-shelf");
+        if (allBtn is not null)
+        {
+            Click(allBtn); Settle(500);
+            var shown = picker.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? "").ToList();
+            Check("favourites: \"All translations\" opens the full list", shown.Count > texts.Count, $"{texts.Count} -> {shown.Count}");
+            Shot(picker, "translation-all");
+        }
+        if (lastPopup is { } lp) lp.IsOpen = false;
+        Settle(300);
+    }
+    Call("RefreshFavoriteSettings"); Settle(200);
+    var favList = F<StackPanel>("_favSettingsList");
+    Check("favourites: the settings card lists them", favList.Children.Count >= 3, favList.Children.Count.ToString());
+    favSettings.FavoriteTranslations = keepFavs;
+}
+
+// the tab "Original text" switches between Hebrew and Greek: the Old Testament also in the Septuagint, the New also in Hebrew
+{
+    Call("ShowReader"); Call("RevealSideTab", 8); Settle(300);
+    RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("GEN", 1, 1)); Settle(400);
+    Check("original text: Genesis 1:1 in Hebrew", C<WrapPanel>("GrundtextPanel").Children.Count > 0);
+    var greekBtn = F<Button>("_gtGreekBtn");
+    Check("original text: the switch shows", greekBtn.IsEffectivelyVisible);
+    Press2(greekBtn); Wait(() => C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any(), 30); Settle(800);
+    var lxx = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
+    Check("original text: Genesis 1:1 in the Septuagint", lxx.Any(ch => ch is >= '\u0370' and <= '\u03FF' or >= '\u1F00' and <= '\u1FFF'), lxx + " / " + C<TextBlock>("GrundtextInfo").Text);
+    Shot(win, "grundtext-septuagint");
+    RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(400);
+    Press2(F<Button>("_gtHebrewBtn")); Wait(() => C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any(), 30); Settle(800);
+    var hebNt = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
+    Check("original text: John 1:1 in Hebrew", hebNt.Any(ch => ch is >= '\u0590' and <= '\u05FF'), hebNt + " / " + C<TextBlock>("GrundtextInfo").Text);
+    Shot(win, "grundtext-hebrew-nt");
+    typeof(MainWindow).GetField("_grundtextChoice", All)!.SetValue(win, null);
+    RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(300);
+    Check("original text: back in the original, the Hebrew card is gone", !C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any());
+}
+
+// ===== the local HTTP API (REST, OpenAPI) and the new tools =====
+{
+    var info = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(data, "control.json"))).RootElement;
+    var baseUrl = $"http://127.0.0.1:{info.GetProperty("port").GetInt32()}";
+    var token = info.GetProperty("token").GetString()!;
+    using var http = new HttpClient();
+    // the request runs in the background; the UI thread has to keep running, because the tools run on it
+    (int Status, string Body) Send(HttpMethod method, string path, string? json = null, bool auth = true)
+    {
+        var req = new HttpRequestMessage(method, baseUrl + path);
+        if (json is not null) req.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+        if (auth) req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        var task = Task.Run(async () => { using var r = await http.SendAsync(req); return ((int)r.StatusCode, await r.Content.ReadAsStringAsync()); });
+        var until = DateTime.Now.AddSeconds(20);
+        while (!task.IsCompleted && DateTime.Now < until) { Pump(2); Thread.Sleep(20); }
+        return task.IsCompleted ? task.Result : (0, "timeout");
+    }
+    var health = Send(HttpMethod.Get, "/health", auth: false);
+    Check("api: /health without key", health.Status == 200 && health.Body.Contains("BibleStudy"), health.Body);
+    var denied = Send(HttpMethod.Get, "/api/tools", auth: false);
+    Check("api: without key 401", denied.Status == 401, denied.Status.ToString());
+    var tools = Send(HttpMethod.Get, "/api/tools");
+    Check("api: tool list", tools.Status == 200 && tools.Body.Contains("\"get_passage\""), tools.Body[..Math.Min(200, tools.Body.Length)]);
+    var spec = Send(HttpMethod.Get, "/openapi.json", auth: false);
+    Check("api: OpenAPI", spec.Status == 200 && spec.Body.Contains("\"/api/add_mark\""), spec.Status.ToString());
+    var state = Send(HttpMethod.Get, "/api/get_app_state");
+    Check("api: GET of a reading tool", state.Status == 200 && state.Body.Contains("\"vault\""), state.Body);
+    var unknown = Send(HttpMethod.Post, "/api/no_such_tool", "{}");
+    Check("api: unknown tool 404", unknown.Status == 404, unknown.Status.ToString());
+    var getWrite = Send(HttpMethod.Get, "/api/create_folder?name=x");
+    Check("api: GET of a changing tool refused", getWrite.Status == 405, getWrite.Status.ToString());
+    var bad = Send(HttpMethod.Post, "/api/rename_folder", "{\"id\": 999999, \"name\": \"x\"}");
+    Check("api: a tool error answers 400", bad.Status == 400 && bad.Body.Contains("error"), bad.Body);
+    var legacy = Send(HttpMethod.Post, "/call", "{\"tool\":\"list_vaults\",\"args\":{}}");
+    Check("api: the old /call form still works", legacy.Status == 200 && legacy.Body.Contains("\"active\""), legacy.Body);
+
+    var folder = Send(HttpMethod.Post, "/api/create_folder", "{\"name\": \"API-Ordner\"}");
+    var folderId = System.Text.Json.JsonDocument.Parse(folder.Body).RootElement.GetProperty("id").GetInt64();
+    var renamed = Send(HttpMethod.Post, "/api/rename_folder", $"{{\"id\": {folderId}, \"name\": \"API-Ordner 2\"}}");
+    Check("api: rename_folder", renamed.Status == 200 && F<BibleStudy.Core.Storage.VaultStore>("_vault").GetFolders().Any(f => f.Name == "API-Ordner 2"), renamed.Body);
+    var trashed = Send(HttpMethod.Post, "/api/delete_folder", $"{{\"id\": {folderId}}}");
+    Check("api: delete_folder puts it in the trash", trashed.Status == 200 && F<BibleStudy.Core.Storage.VaultStore>("_vault").GetFolders().All(f => f.Id != folderId), trashed.Body);
+
+    Send(HttpMethod.Post, "/api/todo_add", "{\"text\": \"API-Aufgabe\"}");
+    var todo = F<BibleStudy.Core.Storage.VaultStore>("_vault").GetTodos().FirstOrDefault(t => t.Text == "API-Aufgabe");
+    Check("api: todo_add", todo is not null);
+    if (todo is not null)
+    {
+        Send(HttpMethod.Post, "/api/todo_set_done", $"{{\"id\": {todo.Id}}}");
+        Check("api: todo_set_done", F<BibleStudy.Core.Storage.VaultStore>("_vault").GetTodos().Any(t => t.Id == todo.Id && t.Done));
+        Send(HttpMethod.Post, "/api/todo_delete", $"{{\"id\": {todo.Id}}}");
+        Check("api: todo_delete", F<BibleStudy.Core.Storage.VaultStore>("_vault").GetTodos().All(t => t.Id != todo.Id));
+    }
+    var doc = Send(HttpMethod.Post, "/api/create_document", "{\"title\": \"API-Dokument\", \"body\": \"Joh 3,16\"}");
+    var docId = System.Text.Json.JsonDocument.Parse(doc.Body).RootElement.GetProperty("id").GetInt64();
+    var docGone = Send(HttpMethod.Post, "/api/delete_document", $"{{\"id\": {docId}}}");
+    Check("api: delete_document", docGone.Status == 200 && F<BibleStudy.Core.Storage.VaultStore>("_vault").GetDocuments().All(d => d.Id != docId), docGone.Body);
+    var vaults = Send(HttpMethod.Get, "/api/list_vaults");
+    Check("api: list_vaults", vaults.Status == 200 && vaults.Body.Contains("\"vaults\""), vaults.Body);
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
@@ -171,9 +172,9 @@ public partial class MainWindow
     Grid BuildSheetLayer()
     {
         var scrim = _sheetScrim = new Border { Background = ScrimBrush };
-        scrim.PointerPressed += (_, e) => { ShowSheet(null); e.Handled = true; };
+        scrim.PointerPressed += (_, e) => { CloseSheet(); e.Handled = true; };
         _sheetTitle = new TextBlock { FontSize = 17, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
-        var close = IconButton("M18 6L6 18 M6 6l12 12", L("Schließen"), () => ShowSheet(null), 44);
+        var close = IconButton("M18 6L6 18 M6 6l12 12", L("Schließen"), CloseSheet, 44);
         var head = new DockPanel { Height = 48, LastChildFill = true };
         DockPanel.SetDock(close, Avalonia.Controls.Dock.Right);
         head.Children.Add(close);
@@ -196,18 +197,63 @@ public partial class MainWindow
         return layer;
     }
 
+    /// <summary>Where closing the sheet goes back to (the font size goes back to the tools it was opened from); null: to what was below.</summary>
+    Action? _sheetReturn;
+
+    /// <summary>The sheet is closed with its cross, a tap beside it or the back key: back to the sheet it came from, if any.</summary>
+    void CloseSheet()
+    {
+        var back = _sheetReturn;
+        ShowSheet(null);
+        if (back is not null) Dispatcher.UIThread.Post(back, DispatcherPriority.Background);
+    }
+
     /// <summary>Shows the sheet with the content, or closes it (null).</summary>
     void ShowSheet(string? title, params Control[] content)
     {
+        _sheetReturn = null;
         if (_sheetLayer is null || _sheetBody is null || _sheetBox is null) return;
+        if (title is null && SlideSheetAway()) return;
         if (title is null) { _sheetLayer.IsVisible = false; _sheetBody.Children.Clear(); return; }
+        _sheetGeneration++;   // a sheet that is shown while the last one still slides away stays
+        var wasOpen = _sheetLayer.IsVisible && _sheetLayer.IsHitTestVisible;   // (not one that is just sliding away)
+        _sheetLayer.IsHitTestVisible = true;
         _sheetTitle!.Text = title;
         if (_sheetScrim is { } scrim) scrim.Background = ScrimBrush;
         _sheetBody.Children.Clear();
         foreach (var c in content) _sheetBody.Children.Add(c);
         _sheetBox.MaxHeight = Math.Max(260, Bounds.Height * 0.82);
         _sheetLayer.IsVisible = true;
-        AnimateIn(_sheetBox, 0, 40);
+        if (wasOpen) { Stagger(_sheetBody.Children.OfType<Control>(), 25); return; }   // one sheet to the next: only its content moves
+        FadeScrim(0, instant: true);
+        FadeScrim(1);
+        AnimateIn(_sheetBox, 0, Math.Max(120, Bounds.Height * 0.25));   // from below the screen edge, as an iPhone sheet comes up
+    }
+
+    int _sheetGeneration;
+
+    /// <summary>Closing: the sheet slides down and the shade fades, then the layer goes. False when there is nothing to animate (the plain way then).</summary>
+    bool SlideSheetAway()
+    {
+        if (_sheetLayer is not { } layer || _sheetBody is not { } body || _sheetBox is not { } box || !layer.IsVisible) return false;
+        if (!layer.IsHitTestVisible) return true;   // already sliding away
+        var generation = ++_sheetGeneration;
+        layer.IsHitTestVisible = false;   // what lies below can be touched at once, while the sheet still slides away
+        FadeScrim(0);
+        AnimateOut(box, 0, Math.Max(80, box.Bounds.Height * 0.6), () =>
+        {
+            if (generation != _sheetGeneration) return;   // another sheet came up meanwhile
+            layer.IsVisible = false; body.Children.Clear();
+        });
+        return true;
+    }
+
+    /// <summary>The dark shade behind the sheet fades in and out with it instead of snapping.</summary>
+    void FadeScrim(double to, bool instant = false)
+    {
+        if (_sheetScrim is not { } scrim) return;
+        scrim.Transitions = instant || !_settings.Animations ? null : [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(220), Easing = new Avalonia.Animation.Easings.CubicEaseOut() }];
+        scrim.Opacity = to;
     }
 
     static string TipLabel(Control c)
@@ -270,6 +316,7 @@ public partial class MainWindow
         row.Children.Add(minus); row.Children.Add(value); row.Children.Add(plus);
         Show();
         ShowSheet(L("Schriftgröße"), row);
+        _sheetReturn = ShowToolsSheet;   // closed again, the tools come back: the font size was one step in them
         if (_sheetScrim is { } s) s.Background = Brushes.Transparent;   // the reading text stays bright behind it
     }
 

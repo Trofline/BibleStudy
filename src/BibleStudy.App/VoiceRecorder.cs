@@ -43,7 +43,7 @@ sealed class VoiceRecording : IDisposable
 static class VoiceRecorder
 {
     /// <summary>Starts recording. Throws <see cref="InvalidOperationException"/> with a message for the user when there is no microphone or no permission.</summary>
-    public static async Task<VoiceRecording> StartAsync(int maxSeconds)
+    public static async Task<VoiceRecording> StartAsync(int maxSeconds, MediaDevice? mic = null)
     {
         var rec = new VoiceRecording(maxSeconds);
 #if ANDROID
@@ -57,7 +57,7 @@ static class VoiceRecorder
             throw new InvalidOperationException(Loc.L("Für das Mikrofon braucht BibleStudy auf diesem System das kostenlose FFmpeg. Lade es im Download-Manager unter „Kamera und Ton“ herunter."));
         var mics = await MediaIO.MicrophonesAsync();
         if (mics.Count == 0) throw new InvalidOperationException(Loc.L("Kein Mikrofon gefunden."));
-        rec.Source = MediaIO.StartMicrophone(null, piece => rec.Add(piece));
+        rec.Source = MediaIO.StartMicrophone(mic, piece => rec.Add(piece));
 #endif
         return rec;
     }

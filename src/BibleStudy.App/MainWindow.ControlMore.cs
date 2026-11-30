@@ -47,6 +47,60 @@ public partial class MainWindow
             case "get_sentence_diagram": return await SentenceDiagramAsync(a);
             case "get_pericope_analysis": return await PericopeAnalysisAsync(a);
             case "get_study_history": return StudyHistory();
+
+            // ---- the rest of the vault (so the API can undo what it does) ------------------------------------------------
+            case "delete_document":
+            {
+                if (ArgLong(a, "id") is not long id || _vault.GetDocuments().FirstOrDefault(x => x.Id == id) is null) return Err("Unknown document id. Use list_documents.");
+                if (_doc?.Id == id) CloseDocument();
+                var t = _vault.TrashDocument(id);
+                RefreshDocs(); RefreshCollection();
+                return new { ok = t != 0, trash = true };
+            }
+            case "rename_folder":
+            {
+                var name = ArgStr(a, "name")?.Trim();
+                if (ArgLong(a, "id") is not long id || _vault.GetFolders().All(f => f.Id != id)) return Err("Unknown folder id. Use list_folders.");
+                if (string.IsNullOrEmpty(name)) return Err("name is required");
+                _vault.RenameFolder(id, name);
+                RefreshCollection(); RefreshDocs(); RefreshNotesTree();
+                return new { ok = true };
+            }
+            case "delete_folder":
+            {
+                if (ArgLong(a, "id") is not long id || _vault.GetFolders().All(f => f.Id != id)) return Err("Unknown folder id. Use list_folders.");
+                var t = _vault.TrashFolder(id);
+                RefreshCollection(); RefreshDocs(); RefreshNotesTree();
+                return new { ok = t != 0, trash = true };
+            }
+            case "queue_remove":
+            {
+                if (ArgLong(a, "id") is not long id || _vault.GetQueue().All(q => q.Id != id)) return Err("Unknown queue id. Use queue_list.");
+                _vault.RemoveFromQueue(id); RefreshQueue();
+                return new { ok = true };
+            }
+            case "todo_set_done":
+            {
+                if (ArgLong(a, "id") is not long id || _vault.GetTodos().All(t => t.Id != id)) return Err("Unknown to-do id. Use todo_list.");
+                _vault.SetTodoDone(id, ArgBool(a, "done") ?? true); RefreshTodos();
+                return new { ok = true };
+            }
+            case "todo_delete":
+            {
+                if (ArgLong(a, "id") is not long id || _vault.GetTodos().All(t => t.Id != id)) return Err("Unknown to-do id. Use todo_list.");
+                _vault.DeleteTodo(id); RefreshTodos();
+                return new { ok = true };
+            }
+            case "list_vaults":
+                return new { active = _vault.Name, vaults = VaultNames().Select(n => new { name = n, active = n == _vault.Name, guest = IsGuestVault(n) }) };
+            case "switch_vault":
+            {
+                var name = ArgStr(a, "name") ?? "";
+                var found = VaultNames().FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+                if (found is null) return Err("Unknown vault. Use list_vaults (switch_vault does not create vaults).");
+                if (found != _vault.Name) await SwitchVaultAsync(found);
+                return new { ok = true, vault = _vault.Name };
+            }
             default: return Err($"Unknown tool '{tool}'.");
         }
     }

@@ -19,6 +19,12 @@ public partial class MainWindow
     bool OwnHeadingsShown => _settings.HeadingMode is not ("Translation" or "None");
     readonly List<(Heading H, Control C)> _headingControls = [];
 
+    /// <summary>
+    /// The size of a heading of the translation (own headings are a step larger or smaller by their level): a multiple of the reading text, set
+    /// in the settings. They grow with the text; before they were fixed at 19, smaller than the text itself at the usual size of 22.
+    /// </summary>
+    double HeadingSize => Math.Round(_fontSize * Math.Clamp(_settings.HeadingScale, 0.8, 2.0), 1);
+
     /// <summary>The headings that belong to the translation itself (an imported Bible with headings): plain, not editable, in front of the verse.</summary>
     void AddTranslationHeadings(Panel panel, Chapter? chapter, int verse)
     {
@@ -26,7 +32,7 @@ public partial class MainWindow
         if (_settings.HeadingMode == "Smart" && _headings.Any(m => m.Ref.Verse == verse)) return;   // mine win where both stand in front of one verse
         foreach (var h in list.Where(h => h.BeforeVerse == verse))
         {
-            var text = new TextBlock { Text = h.Text, FontSize = 19, FontWeight = FontWeight.SemiBold, FontFamily = UiSerif, TextWrapping = TextWrapping.Wrap };
+            var text = new TextBlock { Text = h.Text, FontSize = HeadingSize, FontWeight = FontWeight.SemiBold, FontFamily = UiSerif, TextWrapping = TextWrapping.Wrap };
             text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
             panel.Children.Add(new Border { Padding = new(10, 16, 10, 2), Child = text });
         }
@@ -61,7 +67,7 @@ public partial class MainWindow
 
     Control HeadingControl(Heading h)
     {
-        var (size, weight) = h.Level switch { 1 => (26.0, FontWeight.Bold), 2 => (21.0, FontWeight.SemiBold), _ => (16.0, FontWeight.SemiBold) };
+        var (size, weight) = h.Level switch { 1 => (HeadingSize * 1.35, FontWeight.Bold), 2 => (HeadingSize * 1.1, FontWeight.SemiBold), _ => (HeadingSize * 0.85, FontWeight.SemiBold) };
         var text = new TextBlock { Text = h.Level == 3 ? h.Text.ToUpperInvariant() : h.Text, FontSize = size, FontWeight = weight, FontFamily = UiSerif, TextWrapping = TextWrapping.Wrap, LetterSpacing = h.Level == 3 ? 1.5 : 0 };
         text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable(h.Level == 3 ? "BsMuted" : "BsAccent"));
         var edit = new Button { Content = "✎", Classes = { "tool" }, Width = 28, Height = 28, Opacity = 0, VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 0, 0) };

@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Threading;
 using BibleStudy.Core;
 using BibleStudy.Core.Models;
@@ -10,9 +10,12 @@ public partial class MainWindow
 {
     OllamaClient? _ollama;
 
+    /// <summary>The engines in the order of the entries in AiEngineBox.</summary>
+    static readonly string[] EngineOrder = [AgentCli.Claude, AgentCli.Ollama, AgentCli.Gemini, AgentCli.Codex];
+
     void InitOllama()
     {
-        AiEngineBox.SelectedIndex = _settings.AiEngine == "ollama" ? 1 : 0;
+        AiEngineBox.SelectedIndex = Math.Max(0, Array.IndexOf(EngineOrder, _settings.AiEngine));
         OllamaModelBox.Text = _settings.OllamaModel;
         OllamaModelBox.IsVisible = OllamaCheckBtn.IsVisible = OllamaInfo.IsVisible = _settings.AiEngine == "ollama";
         OllamaClient.AutoStart = _settings.OllamaAutoStart;
@@ -38,7 +41,7 @@ public partial class MainWindow
         };
         AiEngineBox.SelectionChanged += (_, _) =>
         {
-            _settings.AiEngine = AiEngineBox.SelectedIndex == 1 ? "ollama" : "claude"; SaveSettings(); SyncMeaningEngine();
+            _settings.AiEngine = EngineOrder[Math.Clamp(AiEngineBox.SelectedIndex, 0, EngineOrder.Length - 1)]; SaveSettings(); SyncMeaningEngine();
             OllamaModelBox.IsVisible = OllamaCheckBtn.IsVisible = OllamaInfo.IsVisible = _settings.AiEngine == "ollama";
             if (_settings.AiEngine == "ollama") _ = CheckOllamaAsync();
         };

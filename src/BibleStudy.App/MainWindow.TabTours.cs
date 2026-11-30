@@ -186,7 +186,7 @@ public partial class MainWindow
     /// <summary>All tab tours come again (each once more, the first time its tab is opened).</summary>
     void ResetTabTours()
     {
-        _settings.TabToursSeen.Clear(); _settings.TabToursOff = false; _settings.TabToursAsked = true; SaveSettings();
+        _settings.TabToursSeen.Clear(); _settings.TabToursOff = false; _settings.TabToursAsked = true; _settings.ReadGesturesSeen = false; SaveSettings();
         SyncTabToursCheck();
         Notify(L("Reiter-Rundgänge an"), L("Jeder Reiter erklärt sich wieder, wenn du ihn das nächste Mal öffnest."), good: true);
     }

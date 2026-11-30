@@ -138,6 +138,8 @@ public sealed class AppSettings
     public List<string> CustomSubColors { get; set; } = [];   // own colors for sub-marks, chosen with the "+" in the settings
     /// <summary>Which headings show in the text: All, Smart (my own, the translation's only where I have none), Mine, Translation, None.</summary>
     public string HeadingMode { get; set; } = "All";
+    /// <summary>How large the headings between the verses are, as a multiple of the reading text (1.0 = as large as the text).</summary>
+    public double HeadingScale { get; set; } = 1.1;
     /// <summary>The import version for which the question "read the imported Bibles again?" was answered (so it comes once per import version).</summary>
     public int ImportRefreshAsked { get; set; }
     public string SubMarkColor { get; set; } = "";   // color of a sub-mark inside a marked verse; "" = the accent color of the program
@@ -249,6 +251,12 @@ public sealed class AppSettings
     /// <summary>Pictures a second of the own camera: 30 or 60.</summary>
     public int CollabCameraFps { get; set; } = 30;
     public bool CollabHear { get; set; } = true;
+    /// <summary>How loud the own microphone is sent, in percent (100 = as the microphone records, up to 300).</summary>
+    public int CollabMicGain { get; set; } = 100;
+    /// <summary>How loud the others play here, in percent (100 = as they come, up to 200).</summary>
+    public int CollabVolume { get; set; } = 100;
+    /// <summary>How loud single people play, in percent, by their lasting id (only those not at 100).</summary>
+    public Dictionary<string, int> CollabPeopleVolume { get; set; } = [];
     public List<SavedSearch> SavedSearches { get; set; } = [];
     /// <summary>How the hits are shown: 0 verses, 1 aligned, 2 grid, 3 comparison, 4 analysis.</summary>
     public int SearchView { get; set; }
@@ -312,6 +320,8 @@ public sealed class AppSettings
 
     /// <summary>Names the user gave to translations (imported or ready-made), by translation id. Empty fields keep the original name.</summary>
     public Dictionary<string, TranslationAlias> TranslationAliases { get; set; } = [];
+    /// <summary>The translations the user works with, by id, in the order they were starred: the translation picker shows them first, the rest behind "all translations".</summary>
+    public List<string> FavoriteTranslations { get; set; } = [];
     public List<ParallelPreset> ParallelPresets { get; set; } = [];
     /// <summary>Commentaries are human writings (Calvin, Henry …), not Scripture: hidden unless switched on.</summary>
     public bool ShowCommentaries { get; set; }
@@ -346,6 +356,8 @@ public sealed class AppSettings
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle
     public bool AutoUpdate { get; set; } = true;
+    /// <summary>The basic equipment (cross references, Strong, short lexicon, original text, FFmpeg on Windows) is loaded by itself in the background.</summary>
+    public bool AutoBasics { get; set; } = true;
     public string? LastUpdateCheck { get; set; }
     public string BackupSchedule { get; set; } = "off";   // off | daily | weekly | monthly
     public string? BackupFolder { get; set; }              // null = Documents\BibleStudy-Backup
@@ -387,6 +399,8 @@ public sealed class AppSettings
     public bool TabToursOff { get; set; }
     /// <summary>The person was asked (on the first start, or once after the update that brought them) whether the tab tours should come.</summary>
     public bool TabToursAsked { get; set; }
+    /// <summary>The short guide to the gestures of the reading text on a phone (tap, hold, drag, the verse number) was seen.</summary>
+    public bool ReadGesturesSeen { get; set; }
     public string? PlanId { get; set; }
     public string? PlanStart { get; set; }
     public List<string> PlanDoneDays { get; set; } = [];

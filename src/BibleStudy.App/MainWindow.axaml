@@ -1,4 +1,4 @@
-<local:AppWindow xmlns="https://github.com/avaloniaui"
+﻿<local:AppWindow xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:BibleStudy.App"
         x:Class="BibleStudy.App.MainWindow"
@@ -750,6 +750,8 @@
                                         <ComboBoxItem Content="Keine" />
                                     </ComboBox></Border>
                                 </StackPanel>
+                                <TextBlock x:Name="HeadingSizeLabel" Text="Größe der Überschriften" Margin="0,8,0,0" />
+                                <Slider x:Name="HeadingSizeSlider" Classes="setting" Minimum="0.8" Maximum="2" Value="1.1" TickFrequency="0.05" IsSnapToTickEnabled="True" ToolTip.Tip="Wie groß die Überschriften zwischen den Versen im Verhältnis zum Bibeltext sind." />
 
                                 <TextBlock Text="Grundtext" FontWeight="SemiBold" Margin="0,14,0,0" />
                                 <CheckBox x:Name="HebrewVowelsCheck" Content="Hebräisch: Vokalzeichen anzeigen" />
@@ -759,7 +761,7 @@
                                 <TextBlock Text="Ansicht und Bewegung" FontWeight="SemiBold" Margin="0,14,0,0" />
                                 <CheckBox x:Name="CompactLookCheck" Content="Kompakte Ansicht: alles rechts in der Leiste wie früher (gilt nach Neustart)" />
                                 <CheckBox x:Name="CommentariesCheck" Content="Eigene Kommentare anzeigen (BibleStudy bringt keine mit; du liest eigene Dateien ein)" />
-                                <Button x:Name="CommentaryImportSettingsBtn" Content="Eigenen Kommentar einlesen …" HorizontalAlignment="Left" ToolTip.Tip="Liest einen Kommentar aus einer eigenen Datei ein: e-Sword (.cmtx), MySword (.cmt.mybible) oder eine Markdown- oder Textdatei, in der jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile hat. Er bleibt auf deinem Computer." />
+                                <Button x:Name="CommentaryImportSettingsBtn" Content="Eigenen Kommentar einlesen …" HorizontalAlignment="Left" ToolTip.Tip="Liest einen Kommentar ein, den du besitzt: e-Sword (.cmtx, .cmti), MySword (.cmt.mybible), MyBible (.SQLite3), theWord (.cmt.twm), SWORD (.zip, .conf, .imp), OSIS oder ein Dokument, das du aus Logos oder einem anderen Programm exportiert hast (Word, RTF, PDF, HTML, Markdown, Text). Im Dokument braucht jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile oder steht fett am Anfang des Absatzes. Kopiergeschützte Dateien werden nicht gelesen. Der Kommentar bleibt auf deinem Computer." />
                                 <CheckBox x:Name="AnimationsCheck" Content="Animationen (Seitenleiste, Reiter, Kapitel gleiten sanft ein)" />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <TextBlock Text="Stärke der Animationen" VerticalAlignment="Center" />
@@ -876,7 +878,7 @@
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="EIGENE ÜBERSETZUNG IMPORTIEREN" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap"
-                                           Text="Für Bibeltexte, die du besitzt und die nicht frei verfügbar sind. Unterstützt: e-Sword und MySword (.bblx, .mybible), Zefania, OSIS, USX, USFM, EPUB, Word (.docx), OpenDocument (.odt), RTF, FictionBook (.fb2), PDF, Webseiten (HTML), Markdown, Text, CSV, JSON und die Offline-HTML der CSV-Bibel. Die Erkennung von Büchern, Kapiteln und Versen ist bei Büchern und Dokumenten eine Schätzung: Prüfe das Ergebnis. Kopiergeschützte Dateien (DRM, z. B. Kindle) werden nicht gelesen, und BibleStudy entfernt keinen Kopierschutz. Der Text bleibt nur auf diesem Rechner. Benutzung auf eigene Gefahr: Du allein bist dafür verantwortlich, dass du eine Datei so nutzen darfst. Das Projekt prüft die Dateien nicht und übernimmt keine Haftung für das, was du damit tust." />
+                                           Text="Für Bibeltexte, die du besitzt und die nicht frei verfügbar sind. Unterstützt: e-Sword und MySword (.bblx, .mybible), SWORD-Module (Xiphos, BibleTime, AndBible: .zip oder .conf), Exporte aus Logos (Word, RTF, PDF), Zefania, OSIS, USX, USFM, EPUB, Word (.docx), OpenDocument (.odt), RTF, FictionBook (.fb2), PDF, Webseiten (HTML), Markdown, Text, CSV, JSON und die Offline-HTML der CSV-Bibel. Die Erkennung von Büchern, Kapiteln und Versen ist bei Büchern und Dokumenten eine Schätzung: Prüfe das Ergebnis. Kopiergeschützte Dateien (DRM, z. B. Kindle) werden nicht gelesen, und BibleStudy entfernt keinen Kopierschutz. Der Text bleibt nur auf diesem Rechner. Benutzung auf eigene Gefahr: Du allein bist dafür verantwortlich, dass du eine Datei so nutzen darfst. Das Projekt prüft die Dateien nicht und übernimmt keine Haftung für das, was du damit tust." />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBox x:Name="ImportLangBox" Width="70" PlaceholderText="Sprache" ToolTip.Tip="Sprachcode der Datei, z. B. de oder en (bei der CSV-Datei automatisch Deutsch)" />
                                     <Button x:Name="ImportBibleBtn" Content="Datei wählen …" />
@@ -1004,6 +1006,7 @@
                                     <Button x:Name="SyncCopyBtn" Content="Code kopieren" HorizontalAlignment="Left" ToolTip.Tip="Kopiert den Kopplungs-Link (mit der Adresse dieses Geräts): auf dem anderen Gerät ins Feld unten einfügen" />
                                 </StackPanel>
                                 <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
+                                <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" ToolTip.Tip="Jedes Gerät legt eine Kopie seiner Vaults auf dem BibleStudy-Server ab, verschlüsselt mit eurem Kopplungscode: Der Server kann nichts davon lesen. So bekommt das Handy den neuesten Stand auch unterwegs, und die Geräte müssen nicht gleichzeitig an sein. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird die Kopie gelöscht." />
                                 <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen mit übertragen" ToolTip.Tip="Eine Übersetzung, die du selbst importiert hast, kommt ganz auf deine anderen Geräte (mit Strong-Nummern, Fußnoten und Überschriften), wenn sie dort fehlt. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
                                 <CheckBox x:Name="SyncWaitCheck" Content="Beim Schließen auf das Handy warten, wenn es den neuesten Stand noch nicht hat" ToolTip.Tip="Das Programm bleibt dann kurz offen und erinnert dich, BibleStudy auf dem Handy zu öffnen. „Jetzt schließen“ beendet es sofort." />
                                 <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
@@ -1022,22 +1025,24 @@
                                     <Button x:Name="CloudChooseBtn" Content="Cloud-Ordner wählen …" Margin="0,0,6,6" />
                                     <Button x:Name="CloudRemoveBtn" Content="Cloud-Ordner nicht mehr nutzen" Margin="0,0,6,6" IsVisible="False" />
                                 </WrapPanel>
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Gelöschtes kommt auch auf dem anderen Gerät in den Papierkorb; ein neues oder leeres Gerät löscht nie etwas. Beide Geräte müssen im selben WLAN sein. Die Windows-Firewall fragt beim ersten Mal nach: nur „Private Netzwerke“ erlauben." />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Gelöschtes kommt auch auf dem anderen Gerät in den Papierkorb; ein neues oder leeres Gerät löscht nie etwas. Im selben WLAN geht es direkt von Gerät zu Gerät, sonst über das Internet (wenn eingeschaltet) oder den Cloud-Ordner. Die Windows-Firewall fragt beim ersten Mal nach: nur „Private Netzwerke“ erlauben." />
                             </StackPanel></Border>
 
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="KI UND MCP" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Das KI-Fenster nutzt deine lokal installierte Claude-Code-App mit deiner Anmeldung: kein API-Schlüssel, keine API-Kosten durch das Programm. Claude sieht nur die Bibel-Werkzeuge dieses Programms." />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Das KI-Fenster nutzt ein KI-Programm, das auf deinem Computer installiert ist, mit deiner eigenen Anmeldung: Claude Code (Claude-Konto), Gemini CLI (Google-Konto) oder Codex (ChatGPT-Konto). Kein API-Schlüssel, keine API-Kosten durch das Programm. Die KI sieht nur die Bibel-Werkzeuge dieses Programms." />
                                 <TextBlock x:Name="AiCliInfo" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Text="Anweisung für Claude (frei änderbar, wird jedem Gespräch vorangestellt)" TextWrapping="Wrap" />
+                                <TextBlock Text="Anweisung für die KI (frei änderbar, wird jedem Gespräch vorangestellt)" TextWrapping="Wrap" />
                                 <TextBox x:Name="AiContextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="240" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Der Standardtext ist ein Ausgangspunkt mit klarem Standpunkt (die Bibel allein ist Maßstab). Ändere oder leere ihn nach Belieben, oder wähle „Neutral“." />
                                 <WrapPanel><Button x:Name="AiContextResetBtn" Content="Standardtext wiederherstellen" Margin="0,0,8,0" /><Button x:Name="AiContextNeutralBtn" Content="Neutral (ohne Standpunkt)" /></WrapPanel>
-                                <TextBox x:Name="AiModelBox" PlaceholderText="Modell (leer = deine Standardeinstellung), z. B. sonnet" />
+                                <TextBox x:Name="AiModelBox" PlaceholderText="Modell (leer = deine Standardeinstellung), z. B. sonnet, gemini-2.5-pro, gpt-5" />
                                 <TextBlock Text="KI-Motor" Margin="0,6,0,0" />
                                 <Border Classes="pill"><ComboBox x:Name="AiEngineBox" HorizontalAlignment="Stretch">
                                     <ComboBoxItem Content="Claude Code (mit Bibel-Werkzeugen)" />
                                     <ComboBoxItem Content="Ollama (lokale KI, alles bleibt auf deinem Computer)" />
+                                    <ComboBoxItem Content="Gemini CLI (mit Bibel-Werkzeugen, Google-Konto)" />
+                                    <ComboBoxItem Content="ChatGPT über Codex (mit Bibel-Werkzeugen, ChatGPT-Konto)" />
                                 </ComboBox></Border>
                                 <TextBox x:Name="OllamaModelBox" PlaceholderText="Ollama-Modell, z. B. llama3.1" />
                                 <Button x:Name="OllamaCheckBtn" Content="Ollama suchen" HorizontalAlignment="Left" />
@@ -1051,9 +1056,16 @@
                                 </ComboBox></Border>
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Übersetzt wird ganz ohne Internet und ohne Claude Code. Das Modell lädst du einmal im Download-Manager." />
                                 <TextBlock x:Name="OllamaTranslateInfo" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Text="MCP-Server für andere Programme (z. B. Claude Code)" />
-                                <TextBox x:Name="McpCommandBox" IsReadOnly="True" TextWrapping="Wrap" />
-                                <Button x:Name="McpCopyBtn" Content="Befehl kopieren" HorizontalAlignment="Left" />
+                                <TextBlock Text="MCP-Server für andere Programme (Claude Code, Gemini CLI, Codex)" TextWrapping="Wrap" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Einmal im Terminal eingeben, dann kann das Programm BibleStudy auch außerhalb des KI-Fensters bedienen, solange BibleStudy läuft." />
+                                <TextBox x:Name="McpCommandBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
+                                <Button x:Name="McpCopyBtn" Content="Befehle kopieren" HorizontalAlignment="Left" />
+                                <TextBlock Text="Programmierschnittstelle (API) für eigene Programme" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                <TextBlock x:Name="ApiInfo" Classes="caption" TextWrapping="Wrap" />
+                                <WrapPanel>
+                                    <Button x:Name="ApiTokenCopyBtn" Content="Schlüssel kopieren" Margin="0,0,6,6" ToolTip.Tip="Der Schlüssel ändert sich bei jedem Start. Programme lesen ihn am besten aus control.json." />
+                                    <Button x:Name="ApiDocsBtn" Content="Beschreibung (OpenAPI) öffnen" Margin="0,0,6,6" />
+                                </WrapPanel>
                             </StackPanel></Border>
 
                             <Border Classes="card"><StackPanel Spacing="8">
@@ -1102,6 +1114,7 @@
                             <Button x:Name="HelpQuizBtn" Content="Quiz: Kennst du BibleStudy?" HorizontalAlignment="Left" />
                             <Button x:Name="HelpMessagesBtn" Content="Mitteilungen und Vorschläge" HorizontalAlignment="Left" />
                             <Button x:Name="HelpTabToursBtn" Content="Reiter-Rundgänge wieder zeigen" HorizontalAlignment="Left" ToolTip.Tip="Jeder Reiter erklärt sich beim nächsten Öffnen wieder in einem kurzen Rundgang." />
+                            <Button x:Name="HelpGesturesBtn" Content="Bedienung des Lesetexts zeigen (Tippen, Halten, Ziehen)" HorizontalAlignment="Left" IsVisible="False" />
                             <TextBlock FontWeight="SemiBold" Text="Lesen und Navigieren" />
                             <TextBlock TextWrapping="Wrap" Text="Haus-Symbol: Startseite mit allen Büchern. Pfeil links: zurück zur vorherigen Stelle. Buch, Kapitel und Übersetzung wählst du oben; ◀ ▶ blättert Kapitel. Das Häkchen „Gelesen“ markiert ein Kapitel; auf der Startseite zeigt ein Balken den Fortschritt je Buch." />
                             <TextBlock FontWeight="SemiBold" Text="Schnell zu allem (Strg+K)" />
@@ -1190,7 +1203,7 @@
                             <Border Classes="pill"><ComboBox x:Name="CommentaryBox" HorizontalAlignment="Stretch">
                             </ComboBox></Border>
                             <WrapPanel>
-                                <Button x:Name="CommentaryImportBtn" Content="Eigenen Kommentar einlesen …" Margin="0,0,6,0" />
+                                <Button x:Name="CommentaryImportBtn" Content="Eigenen Kommentar einlesen …" Margin="0,0,6,0" ToolTip.Tip="Liest einen Kommentar ein, den du besitzt: e-Sword (.cmtx, .cmti), MySword (.cmt.mybible), MyBible (.SQLite3), theWord (.cmt.twm), SWORD (.zip, .conf, .imp), OSIS oder ein Dokument, das du aus Logos oder einem anderen Programm exportiert hast (Word, RTF, PDF, HTML, Markdown, Text). Im Dokument braucht jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile oder steht fett am Anfang des Absatzes. Kopiergeschützte Dateien werden nicht gelesen. Der Kommentar bleibt auf deinem Computer." />
                                 <Button x:Name="CommentaryRemoveBtn" Content="Entfernen" ToolTip.Tip="Entfernt den gewählten Kommentar aus BibleStudy (deine Datei bleibt)" />
                             </WrapPanel>
                             <Grid ColumnDefinitions="*,Auto">
