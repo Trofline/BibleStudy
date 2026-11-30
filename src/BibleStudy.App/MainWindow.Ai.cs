@@ -16,6 +16,8 @@ public partial class MainWindow
     {
         public string Title = "";
         public string? Session;
+        /// <summary>The program the session belongs to: a Claude session cannot be continued by Gemini.</summary>
+        public string Engine = "";
         public CancellationTokenSource? Cts;
         public bool Busy, Streamed, HasHint;
         public AiAnswer? Current;
@@ -60,14 +62,24 @@ public partial class MainWindow
         AiModelBox.Text = _settings.AiModel;
         AiModelBox.LostFocus += (_, _) => { _settings.AiModel = AiModelBox.Text?.Trim() ?? ""; SaveSettings(); };
 
-        var exe = ClaudeCli.FindExecutable();
-        AiCliInfo.Text = exe is null ? L("Claude Code wurde nicht gefunden. Installiere es (claude.com/claude-code) und melde dich einmal an.") : L("Claude Code gefunden: {0}", exe);
-        McpCommandBox.Text = L("claude mcp add biblestudy -- \"{0}\"", McpExe);
+        ShowAiPrograms();
+        McpCommandBox.Text = string.Join("\n", new[] { AgentCli.Claude, AgentCli.Gemini, AgentCli.Codex }.Select(e => AgentCli.McpAddCommand(e, McpExe)));
         McpCopyBtn.Click += async (_, _) =>
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) await clipboard.SetTextAsync(McpCommandBox.Text);
         };
+        InitApiInfo();
         NewChat();
+    }
+
+    /// <summary>Which of the AI programs are installed (they answer with the user's own login; nothing is installed by BibleStudy).</summary>
+    void ShowAiPrograms()
+    {
+        string Line(string engine, string missing) => AgentCli.FindExecutable(engine) is { } p ? L("{0} gefunden: {1}", AgentCli.DisplayName(engine), p) : missing;
+        AiCliInfo.Text = string.Join("\n",
+            Line(AgentCli.Claude, L("Claude Code wurde nicht gefunden. Installiere es (claude.com/claude-code) und melde dich einmal an.")),
+            Line(AgentCli.Gemini, L("Gemini CLI wurde nicht gefunden. Installiere es (npm install -g @google/gemini-cli), starte einmal „gemini“ und melde dich mit deinem Google-Konto an.")),
+            Line(AgentCli.Codex, L("Codex (für ChatGPT) wurde nicht gefunden. Installiere es (npm install -g @openai/codex), starte einmal „codex“ und melde dich mit deinem ChatGPT-Konto an.")));
     }
 
     void NewChat()
@@ -178,11 +190,13 @@ public partial class MainWindow
         var chat = _chat;
         if (chat.Busy) { chat.Cts?.Cancel(); return; }
         var text = AiInput.Text?.Trim();
-        if (AppPlatform.IsMobile && !string.IsNullOrEmpty(text)) { AiStatus.Text = L("Claude Code und Ollama gibt es nur am PC. Auf dem Handy ist die KI noch nicht verfügbar."); return; }
-        if (_settings.AiEngine == "ollama" && !string.IsNullOrEmpty(text)) { await AiSendOllamaAsync(chat, text); return; }
+        if (AppPlatform.IsMobile && !string.IsNullOrEmpty(text)) { AiStatus.Text = L("Die KI-Programme (Claude Code, Gemini, ChatGPT, Ollama) gibt es nur am PC. Auf dem Handy ist die KI noch nicht verfügbar."); return; }
+        if (_settings.AiEngine == AgentCli.Ollama && !string.IsNullOrEmpty(text)) { await AiSendOllamaAsync(chat, text); return; }
         if (string.IsNullOrEmpty(text)) return;
-        var exe = ClaudeCli.FindExecutable();
-        if (exe is null) { AiStatus.Text = L("Claude Code wurde nicht gefunden (siehe Einstellungen)."); return; }
+        var engine = _settings.AiEngine is AgentCli.Gemini or AgentCli.Codex ? _settings.AiEngine : AgentCli.Claude;
+        var name = AgentCli.DisplayName(engine);
+        var exe = AgentCli.FindExecutable(engine);
+        if (exe is null) { AiStatus.Text = L("{0} wurde nicht gefunden (siehe Einstellungen → KI).", name); return; }
         if (!File.Exists(McpExe)) { AiStatus.Text = L("Der MCP-Server fehlt: ") + McpExe; return; }
         if (_control is null || _control.Port == 0) { AiStatus.Text = L("Die lokale Steuer-Schnittstelle läuft nicht."); return; }
 
@@ -191,7 +205,9 @@ public partial class MainWindow
         AiInput.Text = ""; chat.Draft = "";
         AddUserMessage(chat, text);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
-        SetChatStatus(chat, L("Claude arbeitet …"));
+        SetChatStatus(chat, L("{0} arbeitet …", name));
+        // a conversation that was started with another program starts over there (its session belongs to that program)
+        if (chat.Engine != engine) { chat.Session = null; chat.Engine = engine; }
         AiSendBtn.Content = L("Stopp");
         RebuildChatBar();
         chat.Cts = new CancellationTokenSource();
@@ -199,9 +215,14 @@ public partial class MainWindow
         var workDir = Path.Combine(_root, "ai", chat.GetHashCode().ToString("x"));
         try
         {
-            await ClaudeCli.RunAsync(exe, workDir, text, chat.Session, AiSystemPrompt(), ClaudeCli.WriteMcpConfig(workDir, McpExe),
-                string.IsNullOrWhiteSpace(_settings.AiModel) ? null : _settings.AiModel,
-                ev => Dispatcher.UIThread.Post(() => OnClaudeEvent(chat, ev)), chat.Cts.Token);
+            var model = string.IsNullOrWhiteSpace(_settings.AiModel) ? null : _settings.AiModel;
+            void OnEvent(ClaudeEvent ev) => Dispatcher.UIThread.Post(() => OnClaudeEvent(chat, ev));
+            switch (engine)
+            {
+                case AgentCli.Gemini: await AgentCli.RunGeminiAsync(exe, workDir, text, chat.Session, AiSystemPrompt(), McpExe, model, OnEvent, chat.Cts.Token); break;
+                case AgentCli.Codex: await AgentCli.RunCodexAsync(exe, workDir, text, chat.Session, AiSystemPrompt(), McpExe, model, OnEvent, chat.Cts.Token); break;
+                default: await ClaudeCli.RunAsync(exe, workDir, text, chat.Session, AiSystemPrompt(), ClaudeCli.WriteMcpConfig(workDir, McpExe), model, OnEvent, chat.Cts.Token); break;
+            }
         }
         catch (OperationCanceledException) { SetChatStatus(chat, L("Abgebrochen.")); }
         catch (Exception ex) { SetChatStatus(chat, L("Fehler: ") + ex.Message); }
@@ -232,7 +253,10 @@ public partial class MainWindow
             case ClaudeToolUse t:
                 FinishAnswer(chat);
                 AddToolNote(chat, t.Name);
-                SetChatStatus(chat, L("Claude nutzt: ") + t.Name.Replace("mcp__biblestudy__", ""));
+                SetChatStatus(chat, L("{0} nutzt: {1}", AgentCli.DisplayName(chat.Engine), t.Name.Replace("mcp__biblestudy__", "")));
+                break;
+            case ClaudeBlockEnd:
+                FinishAnswer(chat);
                 break;
             case ClaudeResult r:
                 chat.Session = r.SessionId ?? chat.Session;

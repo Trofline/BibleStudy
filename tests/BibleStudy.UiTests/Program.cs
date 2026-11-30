@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -1159,6 +1159,67 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     typeof(MainWindow).GetField("_grundtextChoice", All)!.SetValue(win, null);
     RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(300);
     Check("original text: back in the original, the Hebrew card is gone", !C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any());
+}
+
+// ===== the local HTTP API (REST, OpenAPI) and the new tools =====
+{
+    var info = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(data, "control.json"))).RootElement;
+    var baseUrl = $"http://127.0.0.1:{info.GetProperty("port").GetInt32()}";
+    var token = info.GetProperty("token").GetString()!;
+    using var http = new HttpClient();
+    // the request runs in the background; the UI thread has to keep running, because the tools run on it
+    (int Status, string Body) Send(HttpMethod method, string path, string? json = null, bool auth = true)
+    {
+        var req = new HttpRequestMessage(method, baseUrl + path);
+        if (json is not null) req.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+        if (auth) req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        var task = Task.Run(async () => { using var r = await http.SendAsync(req); return ((int)r.StatusCode, await r.Content.ReadAsStringAsync()); });
+        var until = DateTime.Now.AddSeconds(20);
+        while (!task.IsCompleted && DateTime.Now < until) { Pump(2); Thread.Sleep(20); }
+        return task.IsCompleted ? task.Result : (0, "timeout");
+    }
+    var health = Send(HttpMethod.Get, "/health", auth: false);
+    Check("api: /health without key", health.Status == 200 && health.Body.Contains("BibleStudy"), health.Body);
+    var denied = Send(HttpMethod.Get, "/api/tools", auth: false);
+    Check("api: without key 401", denied.Status == 401, denied.Status.ToString());
+    var tools = Send(HttpMethod.Get, "/api/tools");
+    Check("api: tool list", tools.Status == 200 && tools.Body.Contains("\"get_passage\""), tools.Body[..Math.Min(200, tools.Body.Length)]);
+    var spec = Send(HttpMethod.Get, "/openapi.json", auth: false);
+    Check("api: OpenAPI", spec.Status == 200 && spec.Body.Contains("\"/api/add_mark\""), spec.Status.ToString());
+    var state = Send(HttpMethod.Get, "/api/get_app_state");
+    Check("api: GET of a reading tool", state.Status == 200 && state.Body.Contains("\"vault\""), state.Body);
+    var unknown = Send(HttpMethod.Post, "/api/no_such_tool", "{}");
+    Check("api: unknown tool 404", unknown.Status == 404, unknown.Status.ToString());
+    var getWrite = Send(HttpMethod.Get, "/api/create_folder?name=x");
+    Check("api: GET of a changing tool refused", getWrite.Status == 405, getWrite.Status.ToString());
+    var bad = Send(HttpMethod.Post, "/api/rename_folder", "{\"id\": 999999, \"name\": \"x\"}");
+    Check("api: a tool error answers 400", bad.Status == 400 && bad.Body.Contains("error"), bad.Body);
+    var legacy = Send(HttpMethod.Post, "/call", "{\"tool\":\"list_vaults\",\"args\":{}}");
+    Check("api: the old /call form still works", legacy.Status == 200 && legacy.Body.Contains("\"active\""), legacy.Body);
+
+    var folder = Send(HttpMethod.Post, "/api/create_folder", "{\"name\": \"API-Ordner\"}");
+    var folderId = System.Text.Json.JsonDocument.Parse(folder.Body).RootElement.GetProperty("id").GetInt64();
+    var renamed = Send(HttpMethod.Post, "/api/rename_folder", $"{{\"id\": {folderId}, \"name\": \"API-Ordner 2\"}}");
+    Check("api: rename_folder", renamed.Status == 200 && F<BibleStudy.Core.Storage.VaultStore>("_vault").GetFolders().Any(f => f.Name == "API-Ordner 2"), renamed.Body);
+    var trashed = Send(HttpMethod.Post, "/api/delete_folder", $"{{\"id\": {folderId}}}");
+    Check("api: delete_folder puts it in the trash", trashed.Status == 200 && F<BibleStudy.Core.Storage.VaultStore>("_vault").GetFolders().All(f => f.Id != folderId), trashed.Body);
+
+    Send(HttpMethod.Post, "/api/todo_add", "{\"text\": \"API-Aufgabe\"}");
+    var todo = F<BibleStudy.Core.Storage.VaultStore>("_vault").GetTodos().FirstOrDefault(t => t.Text == "API-Aufgabe");
+    Check("api: todo_add", todo is not null);
+    if (todo is not null)
+    {
+        Send(HttpMethod.Post, "/api/todo_set_done", $"{{\"id\": {todo.Id}}}");
+        Check("api: todo_set_done", F<BibleStudy.Core.Storage.VaultStore>("_vault").GetTodos().Any(t => t.Id == todo.Id && t.Done));
+        Send(HttpMethod.Post, "/api/todo_delete", $"{{\"id\": {todo.Id}}}");
+        Check("api: todo_delete", F<BibleStudy.Core.Storage.VaultStore>("_vault").GetTodos().All(t => t.Id != todo.Id));
+    }
+    var doc = Send(HttpMethod.Post, "/api/create_document", "{\"title\": \"API-Dokument\", \"body\": \"Joh 3,16\"}");
+    var docId = System.Text.Json.JsonDocument.Parse(doc.Body).RootElement.GetProperty("id").GetInt64();
+    var docGone = Send(HttpMethod.Post, "/api/delete_document", $"{{\"id\": {docId}}}");
+    Check("api: delete_document", docGone.Status == 200 && F<BibleStudy.Core.Storage.VaultStore>("_vault").GetDocuments().All(d => d.Id != docId), docGone.Body);
+    var vaults = Send(HttpMethod.Get, "/api/list_vaults");
+    Check("api: list_vaults", vaults.Status == 200 && vaults.Body.Contains("\"vaults\""), vaults.Body);
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
