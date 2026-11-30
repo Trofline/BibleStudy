@@ -123,6 +123,23 @@ var iHead = order.First(x => x.c is Border { Child: TextBlock { Text: "Der zweit
 var iVerse6 = order.First(x => x.c == F<System.Collections.IDictionary>("_verseBoxes")[6]).i;
 Check("heading in front of verse 6", iHead == iVerse6 - 1, $"{iHead} vs {iVerse6}");
 Shot(win, "imported-headings");
+
+// a finger that holds a word and moves on to choose more: a loupe above the thumb shows the text larger, and goes when it lifts
+{
+    var tb3 = TbOf(3);
+    var at = tb3.TranslatePoint(new Point(tb3.Bounds.Width * 0.3, 8), win)!.Value;
+    var finger = new Avalonia.Input.Pointer(Avalonia.Input.Pointer.GetNextFreeId(), PointerType.Touch, true);
+    var started = (bool)typeof(MainWindow).GetMethod("TryStartWordDrag", All)!.Invoke(win, [at, (IPointer)finger, 3, F<System.Collections.IDictionary>("_verseBoxes")[3]])!;
+    Settle(300);
+    var loupe = typeof(MainWindow).GetField("_loupe", All)!.GetValue(win) as Loupe;
+    Check("touch word drag shows the loupe", started && loupe is { IsShown: true }, $"started {started}, loupe {loupe?.IsShown}");
+    Shot(win, "loupe");
+    Call("EndDrag", false);
+    Settle(300);
+    Check("loupe goes when the finger lifts", loupe is { IsShown: false });
+    Call("ClearTextSelection", true);
+    Settle(200);
+}
 // heading modes: own heading before verse 6 collides with the translation's
 var v0 = F<BibleStudy.Core.Storage.VaultStore>("_vault");
 v0.AddHeading(new BibleStudy.Core.Models.VerseRef("GEN", 1, 6), "Mein Titel", 2);

@@ -279,6 +279,7 @@ public partial class MainWindow
             SetSelectionFrom(cref, s, cref, en, ColCells(cref));
             _drag = new DragState { Anchor = cref, AnchorRaw = s, Start = at, Last = at, Cells = ColCells(cref), Scroller = ScrollerOf(cref), TouchWord = true, Verse = verse, Box = box };
             pointer.Capture(ReaderScroll);   // the finger now selects; the page does not scroll under it
+            ShowLoupe(at);   // the thumb covers the word: a loupe above it shows it larger
             return true;
         }
         return false;
