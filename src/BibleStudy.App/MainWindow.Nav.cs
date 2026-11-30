@@ -238,6 +238,14 @@ public partial class MainWindow
         };
         if (GroupOf(SideTabs.SelectedIndex) is { Windowed: true }) SideTabs.SelectedIndex = 0;
         _lastSideIndex = SideTabs.SelectedIndex;
+        // the remembered tab was selected (InitQol) before the handler above existed: tabs that build their content
+        // on showing would stay empty at startup (e.g. "Zusammen" showed only its hint text)
+        // (posted: the rest of the window is set up first)
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (SideTabs.SelectedIndex == CollabTab && CollabPanel.Children.Count == 0) BuildCollabUi();
+            else if (SideTabs.SelectedIndex == AnalysisTab && AnalysisPanel.Children.Count == 0) BuildAnalysisUi();
+        });
         SyncNav();
     }
 
