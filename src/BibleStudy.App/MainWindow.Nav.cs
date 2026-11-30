@@ -174,6 +174,7 @@ public partial class MainWindow
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");
         AddGlide(SubPillsTrack, SubPills, "segthumb");
+        InstallAutoCards();
         foreach (var group in NavGroups.Where(g => !g.Windowed && g.OnRail))
         {
             var g = group;

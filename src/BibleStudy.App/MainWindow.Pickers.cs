@@ -74,7 +74,7 @@ public partial class MainWindow
 
     void UpdatePickerLabels()
     {
-        LangBtn.Content = LanguageBox.SelectedItem is string lang ? PickerLabel(LangLabel(lang), FlagOf(lang)) : PickerLabel(L("Sprache"));
+        LangBtn.Content = LanguageBox.SelectedItem is string lang ? PickerLabel(LangLabel(lang)) : PickerLabel(L("Sprache"));
         TransBtn.Content = PickerLabel(TranslationBox.SelectedItem is TranslationInfo t ? t.ShortName : L("Übersetzung"));
         BookBtn.Content = PickerLabel(BookBox.SelectedItem is BookInfo b ? b.CommonName : L("Buch"));
         ChapterBtn.Content = PickerLabel(((int)(ChapterBox.Value ?? 1)).ToString());
@@ -255,7 +255,7 @@ public partial class MainWindow
             {
                 if (q.Length > 0 && !SearchQuery.Fold(l + " " + LangLabel(l), true).Contains(q)) continue;
                 var lang = l;
-                grid.Children.Add(PickerTile(LangLabel(l), l == current, () => { LanguageBox.SelectedItem = lang; flyout!.Hide(); }, 150, null, 38, LangLabel(l) != l ? l : null, FlagOf(l, 18)));
+                grid.Children.Add(PickerTile(LangLabel(l), l == current, () => { LanguageBox.SelectedItem = lang; flyout!.Hide(); }, 150, null, 38, LangLabel(l) != l ? l : null));
             }
         }
         search.TextChanged += (_, _) => Fill();

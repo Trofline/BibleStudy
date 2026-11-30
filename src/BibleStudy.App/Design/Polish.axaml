@@ -213,6 +213,17 @@
         <Setter Property="BoxShadow" Value="{DynamicResource BsCardShadow}" />
     </Style>
 
+    <!-- grouped sections of the work areas (Design/AutoCards.cs): the heading above, the content on a soft card, as iOS groups its lists -->
+    <Style Selector="Border.autocard">
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusL}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsSeparator}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BoxShadow" Value="{DynamicResource BsCardShadow}" />
+        <Setter Property="Padding" Value="18,16" />
+        <Setter Property="Margin" Value="0,2,0,8" />
+    </Style>
+
     <Style Selector="Border.card Border.pill">
         <Setter Property="Background" Value="{DynamicResource BsCardInner}" />
     </Style>

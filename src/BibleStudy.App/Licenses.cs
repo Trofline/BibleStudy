@@ -15,7 +15,6 @@ static class Licenses
         ("OpenThesaurus", L("Deutsche Synonyme"), L("CC BY-SA 4.0 / LGPL")),
         (L("Natural Earth"), L("Weltkarte"), L("Gemeinfrei")),
         ("QRCoder", L("QR-Code für die Handys"), "MIT"),
-        ("flag-icons (Panayiotis Lipiridis)", L("Flaggen neben den Sprachen"), "MIT"),
         (L("Avalonia UI, Microsoft.Data.Sqlite, ModelContextProtocol"), L("Programmbibliotheken"), L("MIT / Apache-2.0")),
         (L("Inter, Crimson Text"), L("Schriften"), L("SIL Open Font License 1.1")),
     ];

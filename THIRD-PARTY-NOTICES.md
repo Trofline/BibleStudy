@@ -38,7 +38,6 @@ The license of each translation or commentary is shown in the program next to th
 | UglyToad.PdfPig (reading text from PDF files the user imports) | Apache-2.0 |
 | PDFtoImage (showing the pages of PDF files in the materials tab) | MIT |
 | QRCoder (the QR code that takes the phones into a live Bible study) | MIT |
-| [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis (the flags beside the language names, drawn into `Assets/flags.png`) | MIT |
 | PDFium (Google, built by bblanchon/pdfium-binaries; draws the PDF pages) | BSD-3-Clause / Apache-2.0 |
 
 ## User-imported files

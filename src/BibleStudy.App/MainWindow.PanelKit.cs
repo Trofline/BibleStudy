@@ -243,8 +243,9 @@ public partial class MainWindow
     static bool _menuMotionInstalled;
 
     /// <summary>
-    /// Every menu (right click, "…", a flyout) no longer just pops up: it unfolds from the top edge with a soft ease out, and its entries
-    /// slide in one after the other from top to bottom, quickly enough that nobody waits for them. Off with the setting "Animationen".
+    /// Every menu (right click, "…", a flyout) no longer just pops up: the whole card, with its entries in it, fades in and grows from 96 % in one
+    /// single motion on one ease-out curve, as the menus of iOS do. Card and text move together; nothing builds up on its own afterwards
+    /// (two different motions at once read as lag). Off with the setting "Animationen".
     /// </summary>
     void InstallMenuMotion()
     {
@@ -261,37 +262,27 @@ public partial class MainWindow
     static void UnfoldMenu(Control menu)
     {
         if (!_menuMotion()) return;
-        var easeOut = new CubicEaseOut();
+        var curve = Motion.EaseOut;
+        var duration = Motion.D(200);
         menu.RenderTransformOrigin = new RelativePoint(0.5, 0, RelativeUnit.Relative);
         menu.Transitions =
         [
-            new DoubleTransition { Property = Visual.OpacityProperty, Duration = Motion.D(150), Easing = easeOut },
-            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Motion.D(320), Easing = new SpringEase() },
+            new DoubleTransition { Property = Visual.OpacityProperty, Duration = duration, Easing = curve },
+            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = curve },
         ];
         menu.Opacity = 0;
-        menu.RenderTransform = TransformOperations.Parse("scale(0.97, 0.82) translateY(-6px)");
-        // the entries, top to bottom (at most 16: a long menu must not keep anyone waiting)
-        var rows = menu is ItemsControl items ? items.GetRealizedContainers().OfType<Control>().Take(16).ToList() : [];
-        foreach (var r in rows)
-        {
-            r.Transitions =
-            [
-                new DoubleTransition { Property = Visual.OpacityProperty, Duration = Motion.D(170), Easing = easeOut },
-                new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Motion.D(260), Easing = easeOut },
-            ];
-            r.Opacity = 0;
-            r.RenderTransform = TransformOperations.Parse("translateY(-7px)");
-        }
+        // a uniform scale: the text keeps its shape while the card grows, so card and text are one thing
+        menu.RenderTransform = TransformOperations.Parse("scale(0.96)");
         Dispatcher.UIThread.Post(() =>
         {
             menu.Opacity = 1;
-            menu.RenderTransform = TransformOperations.Parse("scale(1, 1) translateY(0px)");
-            for (var i = 0; i < rows.Count; i++)
-            {
-                var r = rows[i];
-                void Show() { r.Opacity = 1; r.RenderTransform = TransformOperations.Parse("translateY(0px)"); }
-                if (i == 0) Show(); else DispatcherTimer.RunOnce(Show, Motion.Ms(14 * i));
-            }
+            menu.RenderTransform = TransformOperations.Parse("scale(1)");
         }, DispatcherPriority.Background);
+        DispatcherTimer.RunOnce(() =>
+        {
+            menu.ClearValue(Animatable.TransitionsProperty);
+            menu.ClearValue(Visual.RenderTransformProperty);
+            menu.ClearValue(Visual.OpacityProperty);
+        }, Motion.Ms(260));
     }
 }
