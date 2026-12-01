@@ -3864,7 +3864,6 @@
   "Raum erstellen": "Crear una sala",
   "Raum wird erstellt …": "Creando la sala …",
   "Schicke diesen Raum-Code den anderen:": "Envía este código de sala a los demás:",
-  "Studiere die Bibel mit einer anderen Person, von Programm zu Programm: verschlüsselt, ohne Konto und kostenlos.": "Estudia la Biblia con otra persona, de programa a programa: cifrado, sin cuenta y gratis.",
   "Verbinde …": "Conectando …",
   "Warte auf die anderen … ({0})": "Esperando a los demás … ({0})",
   "Die Update-Datei ist beschädigt.": "El archivo de actualización está dañado.",
@@ -4183,8 +4182,6 @@
   "Du bekommst einen Code zum Weitergeben.": "Recibes un código para compartir.",
   "Du hast einen Code bekommen.": "Has recibido un código.",
   "Keine Personen, Orte oder auffälligen Wörter in diesem Vers.": "No hay personas, lugares ni palabras destacadas en este versículo.",
-  "Kostenlos": "Gratis",
-  "Ohne Konto": "Sin cuenta",
   "Personen, Orte, Schlüsselwörter": "Personas, lugares, palabras clave",
   "RAUM-CODE": "CÓDIGO DE SALA",
   "Reagieren": "Reaccionar",
@@ -4206,5 +4203,7 @@
   "Leertaste": "Espacio",
   "Glassy Look: Leisten aus flüssigem Glas wie in iOS (Lichtbrechung, Spiegelung, Farbsäume)": "Aspecto de cristal: barras de cristal líquido como en iOS (refracción, reflejos, bordes de color)",
   "Glas-Effekt des Glassy Look": "Efecto de cristal del aspecto de cristal",
-  "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Los botones, barras, tarjetas y menús se convierten en cristal, a través del cual el contenido de abajo se ve refractado, y los botones se acercan al ratón como un imán. Necesita algo más de potencia de cálculo."
+  "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Los botones, barras, tarjetas y menús se convierten en cristal, a través del cual el contenido de abajo se ve refractado, y los botones se acercan al ratón como un imán. Necesita algo más de potencia de cálculo.",
+  "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Estudia la Biblia con otra persona, de programa a programa, sin cuenta y gratis.",
+  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Estudiar conectado directamente con otra persona: chat, compartir versículos y documentos, leer junto en el mismo lugar de la Biblia. Sin cuenta y gratis."
 }

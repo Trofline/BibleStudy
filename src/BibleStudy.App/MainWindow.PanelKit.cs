@@ -171,14 +171,26 @@ public partial class MainWindow
     }
 
     /// <summary>The large title of a panel with a symbol and one quiet sentence under it.</summary>
-    Control PanelHero(string title, string subtitle, string icon)
+    Control PanelHero(string title, string subtitle, string icon, Control? beside = null)
     {
         var glyph = new Icon { Data = Geo(icon), IconSize = 26, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         glyph.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsAccentFg"));
         var badge = new Border { Width = 52, Height = 52, CornerRadius = new(16), Child = glyph, VerticalAlignment = VerticalAlignment.Top };
         badge.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccent"));
         var texts = new StackPanel { Spacing = 3, Margin = new(14, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        texts.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap });
+        var head = new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap };
+        if (beside is null) texts.Children.Add(head);
+        else
+        {
+            // a short label beside the title (as "Verschlüsselt" beside "Zusammen studieren"), not as a row below;
+            // the line under the title keeps the whole width
+            var line = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            beside.VerticalAlignment = VerticalAlignment.Top;
+            beside.Margin = new(10, 5, 0, 0);
+            Grid.SetColumn(beside, 1);
+            line.Children.Add(head); line.Children.Add(beside);
+            texts.Children.Add(line);
+        }
         texts.Children.Add(new TextBlock { Text = subtitle, Classes = { "caption" }, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
         var row = new DockPanel { Margin = new(0, 4, 0, 6) };
         DockPanel.SetDock(badge, Dock.Left);

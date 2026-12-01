@@ -32,7 +32,10 @@ public partial class MainWindow
     void InitGlassLook()
     {
         // (the variable is for trying the glass in tests and screenshots, as BIBLESTUDY_PHONE is for the phone layout)
-        if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1") _settings.GlassLook = true;
+        if (!_settings.GlassLookDefaulted) { _settings.GlassLook = true; _settings.GlassLookDefaulted = true; SaveSettings(); }
+        // (1 or 0 forces it on or off, for tests and screenshots: drawn without a graphics card the glass takes seconds per frame)
+        var force = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS");
+        if (force is "1" or "0") _settings.GlassLook = force == "1";
         GlassLookCheck.IsChecked = _settings.GlassLook;
         GlassLookCheck.IsCheckedChanged += (_, _) => { _settings.GlassLook = GlassLookCheck.IsChecked == true; SaveSettings(); ApplyGlassLook(); };
         ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); };

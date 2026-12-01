@@ -3864,7 +3864,6 @@
   "Raum erstellen": "Créer une salle",
   "Raum wird erstellt …": "Création de la salle …",
   "Schicke diesen Raum-Code den anderen:": "Envoie ce code de salle aux autres :",
-  "Studiere die Bibel mit einer anderen Person, von Programm zu Programm: verschlüsselt, ohne Konto und kostenlos.": "Étudie la Bible avec une autre personne, d’application à application : chiffré, sans compte et gratuit.",
   "Verbinde …": "Connexion …",
   "Warte auf die anderen … ({0})": "En attente des autres … ({0})",
   "Die Update-Datei ist beschädigt.": "Le fichier de mise à jour est endommagé.",
@@ -4183,8 +4182,6 @@
   "Du bekommst einen Code zum Weitergeben.": "Tu reçois un code à transmettre.",
   "Du hast einen Code bekommen.": "Tu as reçu un code.",
   "Keine Personen, Orte oder auffälligen Wörter in diesem Vers.": "Aucune personne, aucun lieu ni mot marquant dans ce verset.",
-  "Kostenlos": "Gratuit",
-  "Ohne Konto": "Sans compte",
   "Personen, Orte, Schlüsselwörter": "Personnes, lieux, mots-clés",
   "RAUM-CODE": "CODE DU SALON",
   "Reagieren": "Réagir",
@@ -4206,5 +4203,7 @@
   "Leertaste": "Espace",
   "Glassy Look: Leisten aus flüssigem Glas wie in iOS (Lichtbrechung, Spiegelung, Farbsäume)": "Effet verre : barres en verre liquide comme sur iOS (réfraction, reflets, franges colorées)",
   "Glas-Effekt des Glassy Look": "Effet de verre de l’effet verre",
-  "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Les boutons, barres, cartes et menus deviennent du verre, à travers lequel le contenu en dessous transparaît réfracté, et les boutons sont attirés par la souris comme un aimant. Demande un peu plus de puissance de calcul."
+  "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Les boutons, barres, cartes et menus deviennent du verre, à travers lequel le contenu en dessous transparaît réfracté, et les boutons sont attirés par la souris comme un aimant. Demande un peu plus de puissance de calcul.",
+  "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Étudie la Bible avec une autre personne, d’application à application, sans compte et gratuitement.",
+  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Étudier en connexion directe avec une autre personne : discussion, partage de versets et de documents, lecture au même passage. Sans compte et gratuit."
 }

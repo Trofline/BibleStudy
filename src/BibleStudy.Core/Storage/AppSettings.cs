@@ -350,8 +350,10 @@ public sealed class AppSettings
     public LayoutPreset? LastLayout { get; set; }
     public string? ActiveLayout { get; set; }               // name of the layout the user loaded or saved last
     public bool Animations { get; set; } = true;
-    /// <summary>"Glassy Look": the bars are liquid glass as in iOS (refraction, reflections, color fringes). Off by default.</summary>
-    public bool GlassLook { get; set; }
+    /// <summary>"Glassy Look": the bars are liquid glass as in iOS (refraction, reflections, color fringes). On by default.</summary>
+    public bool GlassLook { get; set; } = true;
+    /// <summary>Whether the Glassy Look was turned on once as the new default (it came off by default first; whoever had it off then gets it once).</summary>
+    public bool GlassLookDefaulted { get; set; }
     /// <summary>How big the animations are when they are on: 0 = subtle, 1 = big (default).</summary>
     public int AnimationLevel { get; set; } = 1;
     public string CloseAnimation { get; set; } = "";   // "" (by the strength of the animations) | soft | blur | fade | tube | none
