@@ -98,10 +98,95 @@ public partial class MainWindow
         _glassCardStyle.Add(new Style(x => x.OfType<Button>().Class("wtab")) { Setters = { new Setter(Button.CornerRadiusProperty, new CornerRadius(15)), new Setter(Button.HeightProperty, 30.0), new Setter(Button.MarginProperty, new Thickness(0, 0, 4, 0)) } });
         _glassCardStyle.Add(new Style(x => x.OfType<Button>().Class("wtab").Class("active").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"))
             { Setters = { new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Rim()), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(1)), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, ground) } });
+        AddGlassControls(_glassCardStyle, dark, Rim, shadow);
         Styles.Add(_glassCardStyle);
         // the side panel: a sheet of glass that floats beside the text (rounded, a light rim, a shadow), its rail part of the sheet
         SidePanel.BorderBrush = Rim();
         SidePanel.BoxShadow = BoxShadows.Parse(dark ? "0 10 30 0 #60000000" : "0 10 30 0 #223C2A10");
+    }
+
+    /// <summary>
+    /// The look of glass for the everyday controls of the pages (settings, panels, start page): cards and tiles, buttons, the "back" pill,
+    /// text fields, drop-downs and the pills around them. A pane of glass on a plain ground has nothing behind it to bend, so it is drawn as
+    /// glass reads to the eye: a sheen that is lighter at the top, a rim that catches the light at the top left, a soft shadow; on hover the
+    /// pane gets denser. No real glass (no picture of the background), so it costs nothing per frame.
+    /// The bars at the top keep their real glass: the pills there have their own styles and are not touched here.
+    /// </summary>
+    void AddGlassControls(Styles styles, bool dark, Func<IBrush> rim, BoxShadows shadow)
+    {
+        Color C(string key, Color fallback) => Res(key) is ISolidColorBrush b ? b.Color : fallback;
+        static Color Mix(Color a, Color b, double t) => Color.FromArgb(a.A, (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
+        static Color A(Color c, double alpha) => Color.FromArgb((byte)Math.Round(255 * alpha), c.R, c.G, c.B);
+        IBrush Pane(Color c, double alpha = 0.94) => new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(A(Mix(c, Colors.White, dark ? 0.07 : 0.6), alpha), 0),
+                new GradientStop(A(c, alpha), 0.6),
+                new GradientStop(A(Mix(c, dark ? Colors.Black : Colors.White, dark ? 0.08 : 0.2), alpha * 0.96), 1),
+            },
+        };
+        var card = C("BsCard", dark ? Color.Parse("#1C2129") : Color.Parse("#FFFDF8"));
+        var inner = C("BsCardInner", C("BsSurface2", card));
+        var surface2 = C("BsSurface2", card);
+        var hover = Mix(surface2, dark ? Colors.White : Colors.Black, dark ? 0.08 : 0.06);
+        var soft = C("BsAccentSoft", surface2);
+        var small = BoxShadows.Parse(dark ? "0 2 8 0 #40000000" : "0 2 8 0 #143C2A10");
+        static Selector Plain(Selector? x) => x.OfType<Button>().Not(y => y.Class("tool")).Not(y => y.Class("pillbtn")).Not(y => y.Class("primary")).Not(y => y.Class("toolx"))
+            .Not(y => y.Class("picker")).Not(y => y.Class("caption")).Not(y => y.Class("rail")).Not(y => y.Class("seg")).Not(y => y.Class("ghost")).Not(y => y.Class("wtab"))
+            .Not(y => y.Class("tinted")).Not(y => y.Class("actiontile")).Not(y => y.Class("aiexample"));
+        Style S(Func<Selector?, Selector> sel, params (AvaloniaProperty p, object v)[] set)
+        {
+            var s = new Style(sel);
+            foreach (var (p, v) in set) s.Setters.Add(new Setter(p, v));
+            return s;
+        }
+        // the ground of the pages (settings, tools): a faint wash of the accent that rises from the bottom, so that the panes have something
+        // to show through them and read as glass (from below: at the top the page meets the tab bar without an edge)
+        var bg = C("BsBackground", dark ? Color.Parse("#111418") : Color.Parse("#F5F1E8"));
+        var accent = C("BsAccent", Colors.Goldenrod);
+        _workGround?.Dispose();
+        _workGround = WorkHost.SetValue(Panel.BackgroundProperty, new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.3, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.7, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(bg, 0),
+                new GradientStop(bg, 0.3),
+                new GradientStop(Mix(bg, accent, dark ? 0.11 : 0.15), 1),
+            },
+        }, Avalonia.Data.BindingPriority.Animation);
+        styles.AddRange(
+        [
+            // cards (the settings tiles are cards inside a button) and sections: a pane with a sheen
+            S(x => x.OfType<Border>().Class("card"), (Border.BackgroundProperty, Pane(card, 0.8))),
+            S(x => x.OfType<Border>().Class("section"), (Border.BackgroundProperty, Pane(card, 0.8))),
+            // the pills inside cards (around drop-downs such as "Stärke der Animationen")
+            S(x => x.OfType<Border>().Class("card").Descendant().OfType<Border>().Class("pill"),
+                (Border.BackgroundProperty, Pane(inner)), (Border.BorderBrushProperty, rim()), (Border.BorderThicknessProperty, new Thickness(1)), (Border.BoxShadowProperty, small)),
+            // plain buttons ("Eigenen Kommentar einlesen …"): a small pane of glass, denser under the pointer
+            S(x => Plain(x), (Button.BackgroundProperty, Pane(surface2)), (Button.BorderBrushProperty, rim()), (Button.CornerRadiusProperty, new CornerRadius(12))),
+            S(x => Plain(x).Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"), (Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, small)),
+            S(x => Plain(x).Class(":pointerover").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"),
+                (Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Pane(hover, 1)), (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, rim())),
+            // the tinted pills ("← Alle Einstellungen"): the accent tint as glass, with a rim
+            S(x => x.OfType<Button>().Class("tinted"), (Button.BackgroundProperty, Pane(soft, 1)), (Button.BorderBrushProperty, rim()), (Button.BorderThicknessProperty, new Thickness(1))),
+            S(x => x.OfType<Button>().Class("tinted").Class(":pointerover").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"),
+                (Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Pane(Mix(soft, dark ? Colors.White : Colors.Black, 0.06), 1)), (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, rim())),
+            // the chosen piece of a segmented choice (the program icon, the theme ...) sits as glass in its track
+            S(x => x.OfType<Button>().Class("seg").Class("active").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"),
+                (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, rim()), (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(1)),
+                (Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, small)),
+            // text fields (the settings search, the search of the panels): a pane with a rim while not typed in (the focus keeps its accent glow)
+            S(x => x.OfType<TextBox>().Not(y => y.Class("paper")).Not(y => y.Class(":focus")).Template().OfType<Border>().Name("PART_BorderElement"),
+                (Border.BackgroundProperty, Pane(card)), (Border.BorderBrushProperty, rim()), (Border.BorderThicknessProperty, new Thickness(1)), (Border.BoxShadowProperty, small)),
+            // drop-downs that stand alone (not inside a pill and not in the bars, whose pills are glass themselves)
+            S(x => x.OfType<ComboBox>().Not(y => y.Class(":pointerover")).Template().OfType<Border>().Name("Background"),
+                (Border.BackgroundProperty, Pane(surface2)), (Border.BorderBrushProperty, rim())),
+            S(x => x.OfType<Border>().Class("pill").Descendant().OfType<ComboBox>().Template().OfType<Border>().Name("Background"),
+                (Border.BackgroundProperty, Brushes.Transparent), (Border.BorderBrushProperty, Brushes.Transparent)),
+        ]);
     }
 
     /// <summary>Turns the side panel and the tab bar into glass, or back.</summary>
@@ -121,13 +206,14 @@ public partial class MainWindow
         if (sheet) _railClear = RailPane.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
         // the tab bar has no ground of its own: one surface with the page, the tabs are the glass on it
         _tabBarClear?.Dispose(); _tabBarClear = null;
+        if (!on) { _workGround?.Dispose(); _workGround = null; }
         if (on) _tabBarClear = TabBar.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
         TabBar.BorderThickness = on ? new Thickness(0) : new Thickness(0, 0, 0, 1);
         TabBar.Padding = on ? new Thickness(16, 5, 16, 3) : new Thickness(16, 6, 16, 0);
         ApplySideMargin();
     }
 
-    IDisposable? _railClear, _tabBarClear;
+    IDisposable? _railClear, _tabBarClear, _workGround;
     double SideGap => _glassOn && !_phone ? 8 : 0;
 
     static double GlassRadius(Control c) => c switch

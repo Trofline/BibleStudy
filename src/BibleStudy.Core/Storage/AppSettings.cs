@@ -356,6 +356,8 @@ public sealed class AppSettings
     public bool GlassLookDefaulted { get; set; }
     /// <summary>How big the animations are when they are on: 0 = subtle, 1 = big (default).</summary>
     public int AnimationLevel { get; set; } = 1;
+    /// <summary>Motion blur while a page scrolls fast: 0 = off, 1 = light (default), 2 = medium, 3 = strong.</summary>
+    public int ScrollBlur { get; set; } = 1;
     public string CloseAnimation { get; set; } = "";   // "" (by the strength of the animations) | soft | blur | fade | tube | none
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle

@@ -13,15 +13,16 @@ namespace BibleStudy.App;
 
 /// <summary>
 /// The magnet of the Glassy Look, only for the buttons and drop-downs of the bars at the top (the top bar and the reading bar; see
-/// <see cref="Allowed"/>): a button the pointer is over leans a pixel or two toward it and gets a touch larger, dips a little when pressed,
-/// and eases back when the pointer leaves. The springs are nearly critically damped, so nothing keeps wobbling, and the frames come from
+/// <see cref="Allowed"/>): the content of a button the pointer is over is drawn toward the pointer as by a magnet (a few pixels, strongest
+/// at the edge) and gets a touch larger, dips a little when pressed, and eases back when the pointer leaves. The pull follows with a little
+/// life (it overshoots barely), the swell is critically damped, so coming in only gives a small puff and nothing keeps wobbling. The frames come from
 /// the screen (RequestAnimationFrame) instead of a timer of its own, which beat against the refresh rate and stuttered.
 /// Only while <see cref="On"/> (the Glassy Look and animations on).
 /// The movement sits on the animation layer of RenderTransform, so it lies over the press and hover styles and gives them back when it rests.
 /// </summary>
 static class GlassMagnet
 {
-    const double Stiffness = 300, Damping = 0.85;
+    const double Stiffness = 300, PullDamping = 0.72, SwellDamping = 0.95, EnterSwell = 0.018;
 
     sealed class State
     {
@@ -77,7 +78,7 @@ static class GlassMagnet
     static void Enter(Control c)
     {
         if (!Moves(c)) return;
-        Of(c).Tsw = 0.025;
+        Of(c).Tsw = EnterSwell;
         Wake(c);
     }
 
@@ -95,11 +96,11 @@ static class GlassMagnet
         if (e.Source is Visual v && v != c && FindButton(v) is { } inner && inner != c) return;
         var s = Of(c);
         var p = e.GetPosition(c);
-        // the magnet: the button leans toward the pointer, never more than a pixel or two
-        var max = Math.Min(2, Math.Max(1, c.Bounds.Width * 0.03));
-        s.Tlx = Math.Clamp((p.X - c.Bounds.Width / 2) * 0.06, -max, max);
-        s.Tly = Math.Clamp((p.Y - c.Bounds.Height / 2) * 0.06, -max * 0.5, max * 0.5);
-        if (s.Tsw == 0) s.Tsw = 0.025;
+        // the magnet: the content is drawn toward the pointer (strongest at the edge, never far; a bit less than the first version)
+        var max = Math.Min(5, Math.Max(2, c.Bounds.Width * 0.065));
+        s.Tlx = Math.Clamp((p.X - c.Bounds.Width / 2) * 0.16, -max, max);
+        s.Tly = Math.Clamp((p.Y - c.Bounds.Height / 2) * 0.2, -max * 0.6, max * 0.6);
+        if (s.Tsw == 0) s.Tsw = EnterSwell;
         Wake(c);
     }
 
@@ -114,7 +115,7 @@ static class GlassMagnet
     {
         if (down ? !Moves(c) : !States.TryGetValue(c, out _)) return;
         var s = Of(c);
-        s.Tsw = down ? -0.04 : c.IsPointerOver ? 0.025 : 0;
+        s.Tsw = down ? -0.04 : c.IsPointerOver ? EnterSwell : 0;
         Wake(c);
     }
 
@@ -129,10 +130,10 @@ static class GlassMagnet
         Motion.NextFrame(c, Frame);
     }
 
-    static bool Spring(ref double x, ref double v, double target, double dt)
+    static bool Spring(ref double x, ref double v, double target, double dt, double damping)
     {
         var k = Stiffness / Math.Max(1, Motion.SlowMo * Motion.SlowMo);
-        var a = -k * (x - target) - 2 * Damping * Math.Sqrt(k) * v;
+        var a = -k * (x - target) - 2 * damping * Math.Sqrt(k) * v;
         v += a * dt; x += v * dt;
         return Math.Abs(x - target) > 0.002 || Math.Abs(v) > 0.01;
     }
@@ -149,7 +150,7 @@ static class GlassMagnet
             for (var i = 0; i < steps; i++)
             {
                 var h = dt / steps;
-                moving = Spring(ref s.Lx, ref s.Vlx, s.Tlx, h) | Spring(ref s.Ly, ref s.Vly, s.Tly, h) | Spring(ref s.Sw, ref s.Vsw, s.Tsw, h);
+                moving = Spring(ref s.Lx, ref s.Vlx, s.Tlx, h, PullDamping) | Spring(ref s.Ly, ref s.Vly, s.Tly, h, PullDamping) | Spring(ref s.Sw, ref s.Vsw, s.Tsw, h, SwellDamping);
             }
             if (!moving) { s.Lx = s.Tlx; s.Ly = s.Tly; s.Sw = s.Tsw; s.Vlx = s.Vly = s.Vsw = 0; }
             var rests = !moving && s.Tlx == 0 && s.Tly == 0 && s.Tsw == 0;

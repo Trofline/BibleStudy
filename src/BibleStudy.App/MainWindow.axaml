@@ -793,6 +793,10 @@
                                     <TextBlock Text="Schließ-Animation" VerticalAlignment="Center" />
                                     <Border Classes="pill"><ComboBox x:Name="CloseAnimBox" MinWidth="260" /></Border>
                                 </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="Bewegungsunschärfe beim Scrollen" VerticalAlignment="Center" />
+                                    <Border Classes="pill"><ComboBox x:Name="ScrollBlurBox" MinWidth="150" ToolTip.Tip="Beim schnellen Scrollen wird der Text kurz weich, wie bei einer Kamera; langsames Scrollen und Lesen bleiben scharf." /></Border>
+                                </StackPanel>
                                 <TextBlock Classes="caption" Text="Programmsymbol (Fenster, Taskleiste, Titelleiste, Startbild)" />
                                 <WrapPanel x:Name="LogoPanel" />
                             </StackPanel></Border>

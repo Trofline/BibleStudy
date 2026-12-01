@@ -4207,5 +4207,9 @@
   "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Study the Bible with another person, from app to app, without an account and free.",
   "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Study connected directly with another person: chat, share verses and documents, read along in the Bible place. Without an account and free of charge.",
   "1 Notiz": "1 note",
-  "{0} Min. Lesezeit": "{0} min read"
+  "{0} Min. Lesezeit": "{0} min read",
+  "Leicht": "Light",
+  "Stark": "Strong",
+  "Bewegungsunschärfe beim Scrollen": "Motion blur while scrolling",
+  "Beim schnellen Scrollen wird der Text kurz weich, wie bei einer Kamera; langsames Scrollen und Lesen bleiben scharf.": "When you scroll fast, the text briefly softens, as with a camera; slow scrolling and reading stay sharp."
 }
