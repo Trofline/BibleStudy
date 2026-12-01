@@ -177,6 +177,8 @@ public partial class MainWindow
     {
         InstallMenuMotion();
         Motion.Enabled = () => _settings.Animations;
+        // the mouse wheel glides instead of jumping (desktop, with animations on)
+        SmoothScroll.Install(this, () => _settings.Animations && !_phone);
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");
         AddGlide(SubPillsTrack, SubPills, "segthumb");

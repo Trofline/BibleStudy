@@ -12,20 +12,21 @@ using Avalonia.VisualTree;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The magnet of the Glassy Look, for every button, toggle and drop-down of the program (desktop and phone, menus included):
-/// a button the pointer is over is pulled toward it as by a magnet, stretches in the direction the pointer moves and squashes across it,
-/// puffs up a little when the pointer comes in, squashes when pressed, and wobbles back into shape when the pointer leaves
-/// (underdamped springs: it overshoots a few times and settles). Only while <see cref="On"/> (the Glassy Look and animations on).
+/// The magnet of the Glassy Look, only for the buttons and drop-downs of the bars at the top (the top bar and the reading bar; see
+/// <see cref="Allowed"/>): a button the pointer is over leans a pixel or two toward it and gets a touch larger, dips a little when pressed,
+/// and eases back when the pointer leaves. The springs are nearly critically damped, so nothing keeps wobbling, and the frames come from
+/// the screen (RequestAnimationFrame) instead of a timer of its own, which beat against the refresh rate and stuttered.
+/// Only while <see cref="On"/> (the Glassy Look and animations on).
 /// The movement sits on the animation layer of RenderTransform, so it lies over the press and hover styles and gives them back when it rests.
 /// </summary>
 static class GlassMagnet
 {
-    const double Stiffness = 300, Damping = 0.3;
+    const double Stiffness = 300, Damping = 0.85;
 
     sealed class State
     {
-        public double Lx, Vlx, Tlx, Ly, Vly, Tly, Sx, Vsx, Sy, Vsy, Sw, Vsw, Tsw;
-        public Point LastPointer; public DateTime LastTime;
+        public double Lx, Vlx, Tlx, Ly, Vly, Tly, Sw, Vsw, Tsw;
+        public bool? Allowed;
         public Feed? Feed; public IDisposable? Binding;
     }
 
@@ -40,11 +41,14 @@ static class GlassMagnet
 
     static readonly ConditionalWeakTable<Control, State> States = new();
     static readonly HashSet<Control> Active = [];
-    static DispatcherTimer? _timer;
-    static DateTime _last;
-    static bool _installed;
+    static TopLevel? _top;
+    static bool _running, _installed;
+    static TimeSpan? _last;
 
     public static bool On { get; set; }
+
+    /// <summary>Which controls move at all (the window says: those of its bars at the top). Asked once per control.</summary>
+    public static Func<Control, bool> Allowed { get; set; } = _ => false;
 
     public static void Install()
     {
@@ -61,17 +65,19 @@ static class GlassMagnet
         }
     }
 
-    /// <summary>How strongly a control moves: small buttons a lot, wide rows and big tiles only a little.</summary>
-    static double Weight(Control c) => c.Bounds.Width > 260 || c.Bounds.Height > 90 ? 0.3 : 1;
-
     static State Of(Control c) => States.GetValue(c, _ => new State());
+
+    static bool Moves(Control c)
+    {
+        if (!On || !c.IsEffectivelyEnabled || c.Bounds.Width <= 0) return false;
+        var s = Of(c);
+        return s.Allowed ??= Allowed(c);
+    }
 
     static void Enter(Control c)
     {
-        if (!On || !c.IsEffectivelyEnabled) return;
-        var s = Of(c);
-        s.Vsw += 1.3 * Weight(c);   // a little puff
-        s.LastTime = default;
+        if (!Moves(c)) return;
+        Of(c).Tsw = 0.025;
         Wake(c);
     }
 
@@ -79,30 +85,21 @@ static class GlassMagnet
     {
         if (!States.TryGetValue(c, out var s)) return;
         s.Tlx = s.Tly = s.Tsw = 0;
-        Wake(c);
+        if (Active.Contains(c) || s.Lx != 0 || s.Ly != 0 || s.Sw != 0) Wake(c);
     }
 
     static void Move(Control c, PointerEventArgs e)
     {
-        if (!On || !c.IsEffectivelyEnabled || c.Bounds.Width <= 0 || !c.IsPointerOver) return;
+        if (!c.IsPointerOver || e.Pointer.Type == PointerType.Touch || !Moves(c)) return;
         // a move that started in a child of a nested button belongs to the innermost button only
         if (e.Source is Visual v && v != c && FindButton(v) is { } inner && inner != c) return;
         var s = Of(c);
         var p = e.GetPosition(c);
-        var now = DateTime.UtcNow;
-        var dt = (now - s.LastTime).TotalSeconds;
-        var w = Weight(c);
-        if (s.LastTime != default && dt is > 0.004 and < 0.25)
-        {
-            var vx = (p.X - s.LastPointer.X) / dt; var vy = (p.Y - s.LastPointer.Y) / dt;
-            var ax = Math.Min(Math.Abs(vx) * 0.00012, 0.1) * w; var ay = Math.Min(Math.Abs(vy) * 0.00012, 0.1) * w;
-            s.Vsx += ax * 16 - ay * 6; s.Vsy += ay * 16 - ax * 6;
-        }
-        s.LastPointer = p; s.LastTime = now;
-        // the magnet: the button is drawn toward the pointer (strongest at its edge, never far)
-        var max = Math.Min(7, Math.Max(2.5, c.Bounds.Width * 0.09)) * w;
-        s.Tlx = Math.Clamp((p.X - c.Bounds.Width / 2) * 0.22, -max, max);
-        s.Tly = Math.Clamp((p.Y - c.Bounds.Height / 2) * 0.3, -max * 0.7, max * 0.7);
+        // the magnet: the button leans toward the pointer, never more than a pixel or two
+        var max = Math.Min(2, Math.Max(1, c.Bounds.Width * 0.03));
+        s.Tlx = Math.Clamp((p.X - c.Bounds.Width / 2) * 0.06, -max, max);
+        s.Tly = Math.Clamp((p.Y - c.Bounds.Height / 2) * 0.06, -max * 0.5, max * 0.5);
+        if (s.Tsw == 0) s.Tsw = 0.025;
         Wake(c);
     }
 
@@ -115,23 +112,21 @@ static class GlassMagnet
 
     static void Press(Control c, bool down)
     {
-        if (!On || !States.TryGetValue(c, out var s) && !down) return;
-        s ??= Of(c);
-        s.Tsw = down ? -0.07 * Weight(c) : 0;
-        if (!down) s.Vsw += 1.0 * Weight(c);   // let go: it springs back past its size and settles
+        if (down ? !Moves(c) : !States.TryGetValue(c, out _)) return;
+        var s = Of(c);
+        s.Tsw = down ? -0.04 : c.IsPointerOver ? 0.025 : 0;
         Wake(c);
     }
 
     static void Wake(Control c)
     {
-        if (!On && !Active.Contains(c)) return;
         Active.Add(c);
-        if (_timer is null)
-        {
-            _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
-            _timer.Tick += (_, _) => Step();
-        }
-        if (!_timer.IsEnabled) { _last = DateTime.UtcNow; _timer.Start(); }
+        if (_running) return;
+        _top = TopLevel.GetTopLevel(c);
+        if (_top is null) { Active.Remove(c); return; }
+        _running = true;
+        _last = null;
+        _top.RequestAnimationFrame(Frame);
     }
 
     static bool Spring(ref double x, ref double v, double target, double dt)
@@ -139,29 +134,29 @@ static class GlassMagnet
         var k = Stiffness / Math.Max(1, Motion.SlowMo * Motion.SlowMo);
         var a = -k * (x - target) - 2 * Damping * Math.Sqrt(k) * v;
         v += a * dt; x += v * dt;
-        return Math.Abs(x - target) > 0.0005 || Math.Abs(v) > 0.005;
+        return Math.Abs(x - target) > 0.002 || Math.Abs(v) > 0.01;
     }
 
-    static void Step()
+    static void Frame(TimeSpan now)
     {
-        var now = DateTime.UtcNow;
-        var dt = Math.Clamp((now - _last).TotalSeconds, 0, 0.034);
+        var dt = _last is { } l ? Math.Clamp((now - l).TotalSeconds, 0.001, 0.05) : 1 / 60.0;
         _last = now;
+        var steps = (int)Math.Ceiling(dt / 0.004);
         foreach (var c in Active.ToList())
         {
             var s = Of(c);
             var moving = false;
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < steps; i++)
             {
-                var h = dt / 4;
-                moving = Spring(ref s.Lx, ref s.Vlx, s.Tlx, h) | Spring(ref s.Ly, ref s.Vly, s.Tly, h) | Spring(ref s.Sx, ref s.Vsx, 0, h)
-                       | Spring(ref s.Sy, ref s.Vsy, 0, h) | Spring(ref s.Sw, ref s.Vsw, s.Tsw, h);
+                var h = dt / steps;
+                moving = Spring(ref s.Lx, ref s.Vlx, s.Tlx, h) | Spring(ref s.Ly, ref s.Vly, s.Tly, h) | Spring(ref s.Sw, ref s.Vsw, s.Tsw, h);
             }
+            if (!moving) { s.Lx = s.Tlx; s.Ly = s.Tly; s.Sw = s.Tsw; s.Vlx = s.Vly = s.Vsw = 0; }
             var rests = !moving && s.Tlx == 0 && s.Tly == 0 && s.Tsw == 0;
             if (rests || !On || TopLevel.GetTopLevel(c) is null)
             {
                 s.Binding?.Dispose(); s.Binding = null; s.Feed = null;
-                s.Lx = s.Ly = s.Sx = s.Sy = s.Sw = s.Vlx = s.Vly = s.Vsx = s.Vsy = s.Vsw = 0;
+                s.Lx = s.Ly = s.Sw = s.Vlx = s.Vly = s.Vsw = s.Tlx = s.Tly = s.Tsw = 0;
                 Active.Remove(c);
                 continue;
             }
@@ -171,11 +166,11 @@ static class GlassMagnet
                 c.RenderTransformOrigin = RelativePoint.Center;
                 s.Binding = c.Bind(Visual.RenderTransformProperty, s.Feed, BindingPriority.Animation);
             }
-            var sx = 1 + Math.Clamp(s.Sx + s.Sw, -0.14, 0.14);
-            var sy = 1 + Math.Clamp(s.Sy + s.Sw, -0.14, 0.14);
-            s.Feed.Push(new MatrixTransform(Matrix.CreateScale(sx, sy) * Matrix.CreateTranslation(s.Lx, s.Ly)));
-            if (!moving) continue;
+            s.Feed.Push(new MatrixTransform(Matrix.CreateScale(1 + s.Sw, 1 + s.Sw) * Matrix.CreateTranslation(s.Lx, s.Ly)));
+            // (at rest on its target, under the pointer: nothing to draw until the pointer moves again)
+            if (!moving) Active.Remove(c);
         }
-        if (Active.Count == 0) _timer?.Stop();
+        if (Active.Count > 0 && _top is not null) _top.RequestAnimationFrame(Frame);
+        else _running = false;
     }
 }

@@ -40,11 +40,13 @@ public partial class MainWindow
         GlassLookCheck.IsCheckedChanged += (_, _) => { _settings.GlassLook = GlassLookCheck.IsChecked == true; SaveSettings(); ApplyGlassLook(); };
         ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); };
         // whatever changes whether the reading bar or the phone bar can float: work that out again
-        foreach (var c in new Control[] { ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar })
+        foreach (var c in new Control[] { ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar, SidePanel, SideSplitter })
             c.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == BoundsProperty) QueueGlassFloat(); };
         // the panels of the program as they come from MainWindow.axaml (taken at the start, before code builds rows and lists of its own:
         // those may be moved or removed by their code, which must find them where it put them)
         _glassCandidates = this.GetLogicalDescendants().OfType<Control>().Where(IsGlassCandidate).Select(c => new WeakReference<Control>(c)).ToList();
+        // only the buttons of the bars at the top move with the pointer, nothing in the panels, menus or pages
+        GlassMagnet.Allowed = c => c.GetVisualAncestors().Any(a => a == TopBar || a == ReadBar);
         GlassMagnet.Install();
         InstallGlassPopups();
         ApplyGlassLook();
@@ -76,9 +78,9 @@ public partial class MainWindow
         var want = _settings.GlassLook;
         if (want && !_glassOn)
         {
-            foreach (var pill in TopBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20);
-            foreach (var pill in ReadBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20);
-            Wrap(ReadBtn, 17);
+            foreach (var pill in TopBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20, wobbly: true);
+            foreach (var pill in ReadBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20, wobbly: true);
+            Wrap(ReadBtn, 17, wobbly: true);
             // and every card, pill and segmented track of the panels (side panel, settings, start page)
             foreach (var w in _glassCandidates)
                 if (w.TryGetTarget(out var c) && c.Parent is Panel && !c.GetLogicalAncestors().OfType<LiquidGlassSurface>().Any())
@@ -119,7 +121,7 @@ public partial class MainWindow
             _pNav.Child = null;
             var glass = NewGlass(30, 2.2);   // clear enough that the text runs through and bends and splits at the rim, a touch of frost so the labels stay readable
             glass.Content = inner;
-            _pNav.Child = new GlassJelly { Child = glass };
+            _pNav.Child = new GlassJelly { Child = glass, Wobbly = true };
             _pNav.Classes.Add("inglass");
             // (above its own resource color, which a theme change would bring back otherwise)
             _pNavClear = _pNav.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
@@ -176,12 +178,13 @@ public partial class MainWindow
         g.ShadowColor = dark ? Color.FromArgb(90, 0, 0, 0) : Color.FromArgb(34, 60, 42, 16);
     }
 
-    void Wrap(Control inner, double radius)
+    void Wrap(Control inner, double radius, bool wobbly = false)
     {
         if (inner.Parent is not Panel parent) return;
         var glass = NewGlass(radius);
-        // the glass (in its rubber) takes the place of the control (its spot in the panel, its alignment and outer margin); the control sits inside
-        var host = new GlassJelly { Child = glass };
+        // the glass takes the place of the control (its spot in the panel, its alignment and outer margin); the control sits inside
+        // (only the glass of the bars at the top follows the pointer; the cards of the panels stand still)
+        var host = new GlassJelly { Child = glass, Wobbly = wobbly };
         host.Margin = inner.Margin;
         host.HorizontalAlignment = inner.HorizontalAlignment;
         host.VerticalAlignment = inner.VerticalAlignment;
@@ -261,6 +264,11 @@ public partial class MainWindow
                 bottom = nav.Bounds.Height + nav.Margin.Top + nav.Margin.Bottom;
         }
         ReadBar.ZIndex = top > 0 ? 50 : 0;
+        // the floating reading bar covers only the reader: the side panel (and its edge) reach up beside it, so the panel has that height too
+        var side = top > 0 && SidePanel.IsVisible;
+        _sideLift = side ? top : 0;
+        ReadBar.Margin = side ? new Thickness(0, 0, SidePanel.Width + (SideSplitter.IsVisible ? SideSplitter.Width : 0), 0) : default;
+        ApplySideMargin();
         if (_pNav is not null) _pNav.ZIndex = bottom > 0 ? 50 : 0;
         MainArea.Margin = new Thickness(0, -top, 0, -bottom);
         if (Math.Abs(top - _glassTop) < 0.5 && Math.Abs(bottom - _glassBottom) < 0.5) return;

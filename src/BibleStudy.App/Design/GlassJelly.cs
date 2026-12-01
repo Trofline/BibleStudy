@@ -3,112 +3,92 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Threading;
 
 namespace BibleStudy.App;
 
 /// <summary>
-/// The rubber of the Glassy Look: holds a piece of glass and lets it behave like a soft drop, as the iOS 26 controls do.
-/// The glass leans a little toward the pointer, stretches in the direction it moves and squashes across it, swells when the pointer
-/// comes in and wobbles back into shape when it leaves (an underdamped spring, so it overshoots a few times and settles).
+/// Holds a piece of glass of the Glassy Look. Only the glass of the bars at the top (and the bottom bar of the phone) moves, and only a breath:
+/// it leans a pixel or two toward the pointer and gets a touch larger while the pointer is over it, then eases back (a spring that is
+/// nearly critically damped, so it settles without wobbling). The cards and pills of the panels (<see cref="Wobbly"/> false) stand still,
+/// so nothing sways when a page is scrolled under the pointer.
+/// The frames come from the screen (RequestAnimationFrame), not from a timer: a timer of its own beats against the refresh rate and stutters.
 /// Pressing and dragging is done by the glass itself (LiquidGlassInteractiveSurface: it grows under the finger and follows it).
 /// </summary>
 sealed class GlassJelly : Decorator
 {
-    // the springs: stiff enough to follow the hand, loose enough to wobble (damping ratio well under 1)
-    const double Stiffness = 320, Damping = 0.32;
-    const double Lean = 0.08, MaxLean = 6;           // how far it leans toward the pointer (DIP)
-    const double Stretch = 0.00012, MaxStretch = 0.1;  // stretch per DIP/s of pointer speed
+    const double Stiffness = 260, Damping = 0.86;
+    const double Lean = 0.03, MaxLean = 1.5;   // how far it leans toward the pointer (DIP)
+    const double Swell = 0.012;                 // how much larger it gets while the pointer is over it
 
-    readonly DispatcherTimer _timer;
-    DateTime _last;
-    Point _lastPointer; DateTime _lastPointerTime;
-    // spring state: lean x/y, stretch x/y, swell (each value + velocity + target)
-    double _lx, _vlx, _tlx, _ly, _vly, _tly, _sx, _vsx, _tsx, _sy, _vsy, _tsy, _sw, _vsw, _tsw;
+    TopLevel? _top;
+    bool _running;
+    TimeSpan? _last;
+    double _lx, _vlx, _tlx, _ly, _vly, _tly, _sw, _vsw, _tsw;
 
     public static bool Enabled { get; set; } = true;
+
+    /// <summary>Whether this piece of glass follows the pointer at all (only the bars do).</summary>
+    public bool Wobbly { get; init; }
 
     public GlassJelly()
     {
         RenderTransformOrigin = RelativePoint.Center;
-        _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
-        _timer.Tick += (_, _) => Step();
         AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel, true);
-        AddHandler(PointerEnteredEvent, (_, _) => Kick(0.05), RoutingStrategies.Direct, true);
-        AddHandler(PointerExitedEvent, (_, _) => { _tlx = _tly = _tsx = _tsy = _tsw = 0; Start(); }, RoutingStrategies.Direct, true);
-    }
-
-    /// <summary>A swell that springs back: the drop puffs up a little and wobbles.</summary>
-    void Kick(double amount)
-    {
-        if (!Enabled) return;
-        _vsw += amount * 28;
-        Start();
+        AddHandler(PointerEnteredEvent, (_, _) => { if (Wobbly && Enabled) { _tsw = Swell; Start(); } }, RoutingStrategies.Direct, true);
+        AddHandler(PointerExitedEvent, (_, _) => { _tlx = _tly = _tsw = 0; if (_lx != 0 || _ly != 0 || _sw != 0) Start(); }, RoutingStrategies.Direct, true);
     }
 
     void OnMoved(object? sender, PointerEventArgs e)
     {
-        if (!Enabled || Bounds.Width <= 0) return;
+        if (!Wobbly || !Enabled || Bounds.Width <= 0 || e.Pointer.Type == PointerType.Touch) return;
         var p = e.GetPosition(this);
-        var now = DateTime.UtcNow;
-        var dt = Math.Max(0.008, (now - _lastPointerTime).TotalSeconds);
-        var fresh = (now - _lastPointerTime).TotalMilliseconds > 250;
-        var vx = fresh ? 0 : (p.X - _lastPointer.X) / dt;
-        var vy = fresh ? 0 : (p.Y - _lastPointer.Y) / dt;
-        _lastPointer = p; _lastPointerTime = now;
-        var c = new Point(Bounds.Width / 2, Bounds.Height / 2);
-        _tlx = Math.Clamp((p.X - c.X) * Lean, -MaxLean, MaxLean);
-        _tly = Math.Clamp((p.Y - c.Y) * Lean * 1.4, -MaxLean * 0.6, MaxLean * 0.6);
-        // stretch along the motion, the spring pulls it back while the pointer rests
-        _vsx += Math.Clamp(Math.Abs(vx) * Stretch, 0, MaxStretch) * 18 - Math.Clamp(Math.Abs(vy) * Stretch, 0, MaxStretch) * 6;
-        _vsy += Math.Clamp(Math.Abs(vy) * Stretch, 0, MaxStretch) * 18 - Math.Clamp(Math.Abs(vx) * Stretch, 0, MaxStretch) * 6;
+        _tlx = Math.Clamp((p.X - Bounds.Width / 2) * Lean, -MaxLean, MaxLean);
+        _tly = Math.Clamp((p.Y - Bounds.Height / 2) * Lean, -MaxLean * 0.5, MaxLean * 0.5);
+        _tsw = Swell;
         Start();
     }
 
     void Start()
     {
-        if (_timer.IsEnabled) return;
-        _last = DateTime.UtcNow;
-        _timer.Start();
+        if (_running) return;
+        _top ??= TopLevel.GetTopLevel(this);
+        if (_top is null) return;
+        _running = true;
+        _last = null;
+        _top.RequestAnimationFrame(Frame);
     }
 
     static bool Spring(ref double x, ref double v, double target, double dt)
     {
-        var k = Stiffness / Math.Max(0.05, Motion.SlowMo * Motion.SlowMo);
-        var c = 2 * Damping * Math.Sqrt(k);
-        var a = -k * (x - target) - c * v;
+        var k = Stiffness / Math.Max(1, Motion.SlowMo * Motion.SlowMo);
+        var a = -k * (x - target) - 2 * Damping * Math.Sqrt(k) * v;
         v += a * dt; x += v * dt;
-        return Math.Abs(x - target) > 0.0004 || Math.Abs(v) > 0.004;
+        return Math.Abs(x - target) > 0.002 || Math.Abs(v) > 0.01;
     }
 
-    void Step()
+    void Frame(TimeSpan now)
     {
-        var now = DateTime.UtcNow;
-        var dt = Math.Clamp((now - _last).TotalSeconds, 0, 0.034);
+        var dt = _last is { } l ? Math.Clamp((now - l).TotalSeconds, 0.001, 0.05) : 1 / 60.0;
         _last = now;
         var moving = false;
-        // small steps keep the spring stable on a slow frame
-        for (var i = 0; i < 4; i++)
+        var steps = (int)Math.Ceiling(dt / 0.004);
+        for (var i = 0; i < steps; i++)
         {
-            var h = dt / 4;
-            moving = Spring(ref _lx, ref _vlx, _tlx, h) | Spring(ref _ly, ref _vly, _tly, h) | Spring(ref _sx, ref _vsx, _tsx, h)
-                   | Spring(ref _sy, ref _vsy, _tsy, h) | Spring(ref _sw, ref _vsw, _tsw, h);
+            var h = dt / steps;
+            moving = Spring(ref _lx, ref _vlx, _tlx, h) | Spring(ref _ly, ref _vly, _tly, h) | Spring(ref _sw, ref _vsw, _tsw, h);
         }
-        var sx = 1 + Math.Clamp(_sx + _sw, -0.12, 0.12);
-        var sy = 1 + Math.Clamp(_sy + _sw, -0.12, 0.12);
-        RenderTransform = new MatrixTransform(Matrix.CreateScale(sx, sy) * Matrix.CreateTranslation(_lx, _ly));
-        if (!moving && _tlx == 0 && _tly == 0)
-        {
-            RenderTransform = null;
-            _timer.Stop();
-        }
-        else if (!moving) _timer.Stop();
+        if (!moving) { _lx = _tlx; _ly = _tly; _sw = _tsw; _vlx = _vly = _vsw = 0; }
+        var rest = _lx == 0 && _ly == 0 && _sw == 0;
+        RenderTransform = rest ? null : new MatrixTransform(Matrix.CreateScale(1 + _sw, 1 + _sw) * Matrix.CreateTranslation(_lx, _ly));
+        if (moving && _top is not null && TopLevel.GetTopLevel(this) is not null) _top.RequestAnimationFrame(Frame);
+        else _running = false;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        _timer.Stop();
+        _tlx = _tly = _tsw = _lx = _ly = _sw = _vlx = _vly = _vsw = 0;
+        _top = null;
         RenderTransform = null;
     }
 }

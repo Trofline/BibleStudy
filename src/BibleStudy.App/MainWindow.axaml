@@ -163,16 +163,8 @@
                         </Button>
                     </StackPanel>
                 </StackPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <Border Classes="pill"><StackPanel Orientation="Horizontal">
-                        <Button x:Name="FontMinusBtn" Classes="tool" Width="32" Content="A−" FontSize="13" FontWeight="SemiBold" ToolTip.Tip="Schrift kleiner (Strg+−)" />
-                        <Button x:Name="FontPlusBtn" Classes="tool" Width="32" Content="A+" FontSize="15" FontWeight="SemiBold" ToolTip.Tip="Schrift größer (Strg++)" />
-                    </StackPanel></Border>
-                </StackPanel>
-                <Button x:Name="ReadMoreBtn" DockPanel.Dock="Right" Classes="tool" Margin="0,0,10,0" IsVisible="False" VerticalAlignment="Center" ToolTip.Tip="Mehr">
-                    <local:Icon Data="M5 12h.01 M12 12h.01 M19 12h.01" />
-                </Button>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0" VerticalAlignment="Center">
+                <!-- the tools sit right after "Gelesen" (no longer at the far right): with the Glassy Look the whole row floats over the text -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" Margin="10,0,0,0" VerticalAlignment="Center">
                     <!-- the text itself: cross references, other views, columns, word study -->
                     <Border Classes="pill"><StackPanel Orientation="Horizontal">
                         <Button x:Name="ViewBtn" Classes="toolx" ToolTip.Tip="Querverweise: im Text zeigen, Graph neben dem Text, welche und wie viele">
@@ -232,6 +224,15 @@
                             <StackPanel Orientation="Horizontal" Spacing="6"><local:Icon Data="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" IconSize="17" VerticalAlignment="Center" /><TextBlock Text="Merken" VerticalAlignment="Center" /></StackPanel>
                         </Button>
                     </StackPanel>
+                </StackPanel>
+                <Button x:Name="ReadMoreBtn" DockPanel.Dock="Left" Classes="tool" Margin="6,0,0,0" IsVisible="False" VerticalAlignment="Center" ToolTip.Tip="Mehr">
+                    <local:Icon Data="M5 12h.01 M12 12h.01 M19 12h.01" />
+                </Button>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" Margin="6,0,0,0" VerticalAlignment="Center">
+                    <Border Classes="pill"><StackPanel Orientation="Horizontal">
+                        <Button x:Name="FontMinusBtn" Classes="tool" Width="32" Content="A−" FontSize="13" FontWeight="SemiBold" ToolTip.Tip="Schrift kleiner (Strg+−)" />
+                        <Button x:Name="FontPlusBtn" Classes="tool" Width="32" Content="A+" FontSize="15" FontWeight="SemiBold" ToolTip.Tip="Schrift größer (Strg++)" />
+                    </StackPanel></Border>
                 </StackPanel>
                 <Border />
             </DockPanel>
