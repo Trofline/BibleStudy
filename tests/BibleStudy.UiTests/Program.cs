@@ -29,9 +29,20 @@ var fails = 0;
 void Check(string name, bool ok, string detail = "") { Console.WriteLine((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  -> " + detail)); if (!ok) fails++; }
 
 Environment.SetEnvironmentVariable("BIBLESTUDY_NOAUTOLOAD", "1");
+// the Glassy Look (on by default) is drawn on the CPU here, seconds per frame: off unless asked for with BIBLESTUDY_GLASS=1
+if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") is null) Environment.SetEnvironmentVariable("BIBLESTUDY_GLASS", "0");
 Environment.SetEnvironmentVariable("BIBLESTUDY_BACKUPDIR", Path.Combine(Path.GetTempPath(), "bs_test_backup")); Environment.SetEnvironmentVariable("BIBLESTUDY_EXPORTDIR", Path.Combine(Path.GetTempPath(), "bs_test_export"));
 MainWindow.NoShell = true;   // never open Explorer or a browser on the screen of whoever runs this
 var win = new MainWindow { Width = 1600, Height = 1000 };
+// with the Glassy Look (BIBLESTUDY_GLASS=1) every frame is drawn on the CPU here and one mouse move takes seconds:
+// long enough for a tooltip to come up between moving to a button and pressing it, and take the press (a real screen is fast)
+if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1")
+{
+    ToolTip.TipProperty.Changed.AddClassHandler<Control>((c, _) => ToolTip.SetServiceEnabled(c, false));
+    foreach (var c in win.GetLogicalDescendants().OfType<Control>().Where(c => ToolTip.GetTip(c) is not null)) ToolTip.SetServiceEnabled(c, false);
+    // and the question about the tours of the first start, which comes later than usual then and would take the place of other windows
+    ((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).TabToursAsked = true;
+}
 win.Show();
 void Pump(int n = 6) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
 Pump(20);
