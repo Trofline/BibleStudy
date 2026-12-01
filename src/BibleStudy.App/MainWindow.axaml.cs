@@ -1036,7 +1036,10 @@ public partial class MainWindow : AppWindow
                 return;
             }
             if (!_verseBoxes.TryGetValue(verse, out var box)) return;
-            if (box.TranslatePoint(new Point(0, 0), ReaderPanel) is { } p) ReaderScroll.Offset = new Vector(0, Math.Max(0, p.Y + ReaderPanel.Margin.Top - 70));
+            // (room above it for the line before and the glass bar that floats over the text; the first verse shows the chapter from its top,
+            // with its number and heading, instead of cutting them off)
+            if (box.TranslatePoint(new Point(0, 0), ReaderPanel) is { } p)
+                ReaderScroll.Offset = new Vector(0, verse <= 1 ? 0 : Math.Max(0, p.Y + ReaderPanel.Margin.Top - 70 - _glassTop));
         }, Avalonia.Threading.DispatcherPriority.Background);
     }
 

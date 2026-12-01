@@ -20,7 +20,7 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    readonly Button _calcBtn = new() { Margin = new(0, 0, 8, 4) };
+    readonly Button _calcBtn = new() { Margin = new(0, 0, 8, 4), Classes = { "seg" } };   // as the buttons beside it (it stood out as the only plain one)
 
     void InitCalculator()
     {

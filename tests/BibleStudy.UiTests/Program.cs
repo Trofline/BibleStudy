@@ -489,6 +489,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var signRun = TbOf(5).Inlines!.OfType<Avalonia.Controls.Documents.Run>().First(r => r.Text == "° ");
     foreach (var stale in openPopups.ToList()) stale.IsOpen = false;   // a window left open by an earlier step would take the click
     Settle(200);
+    Call("ScrollToVerse", 5); Settle(300);   // the reader is low here: verse 1 shows the chapter from its top, verse 5 may lie below
     ClickRun(TbOf(5), signRun); Settle(300);
     var shownPop = OpenPopup()?.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList() ?? [];
     Check("a click on the sign says which mark", shownPop.Any(t => t is not null && t.Contains("Gibtsnicht")), string.Join("|", shownPop));

@@ -111,7 +111,8 @@ public partial class MainWindow
             await Task.Run(() => PruneAutoBackups(folder));
             ShowBackupState();
             if (manual) AutoBackupInfo.Text += "  " + path;
-            else StatusText.Text = L("Automatische Sicherung gespeichert: {0}", path);
+            // only the name of the file in the bar at the bottom (the whole path ran across it; the folder is in the settings under Sicherung)
+            else StatusText.Text = L("Automatische Sicherung gespeichert: {0}", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
