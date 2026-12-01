@@ -138,6 +138,7 @@ public partial class MainWindow
 
     void InitStrongSearch()
     {
+        StrongGrid.SizeChanged += (_, e) => { if (e.HeightChanged) LayoutStrong(); };
         StrongSearchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await SearchStrongAsync(); };
         StrongList.SelectionChanged += async (_, _) =>
         {
@@ -156,15 +157,31 @@ public partial class MainWindow
             StrongList.ItemsSource = _strongResults.Select(e => new Entry(default, L("{0}  {1}  ({2})\n{3}", e.Id, e.Lemma, e.Translit, Shorten((e.Definition.Length > 0 ? e.Definition : e.KjvUsage).Trim(), 90)))).ToList();
             StrongInfo.Text = _strongResults.Count == 0 ? L("Nichts gefunden.") : L("{0} Treffer{1} · Treffer anklicken für Details", _strongResults.Count, (_strongResults.Count >= 60 ? L(" (erste 60)") : ""));
             StrongDetail.Children.Clear();
+            LayoutStrong();
             if (_strongResults.Count == 1) await ShowStrongDetailAsync(_strongResults[0]);
         }
         catch (Exception ex) { StrongInfo.Text = L("Wörterbuch nicht verfügbar: ") + ex.Message; }
+    }
+
+    /// <summary>Without an open entry the hit list gets all the room. With one, the list shrinks to what it needs
+    /// (a few rows at most, then it scrolls) and the dictionary entries below get the rest of the height.</summary>
+    void LayoutStrong()
+    {
+        var detail = StrongDetail.Children.Count > 0;
+        var rows = StrongGrid.RowDefinitions;
+        rows[1].Height = detail ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+        rows[2].Height = detail ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        // a few rows, but never more than a third of the tab, so a low window still shows the entry
+        var third = StrongGrid.Bounds.Height > 0 ? StrongGrid.Bounds.Height / 3 : double.PositiveInfinity;
+        StrongList.MaxHeight = detail ? Math.Max(60, Math.Min(AppPlatform.IsMobile ? 130 : 190, third)) : double.PositiveInfinity;
     }
 
     async Task ShowStrongDetailAsync(StrongsEntry e)
     {
         StrongDetail.Children.Clear();
         StrongDetail.Children.Add(StudyCard(e));
+        LayoutStrong();
+        StrongDetailScroll.Offset = default;
         var stepTask = StepCardAsync(e.Id);
         var padded = BibleStudy.Core.WordAnalyzer.Normalize(e.Id) is { } normal ? $"{normal[0]}{int.Parse(normal[1..]):D4}" : e.Id;   // "H1254a" too
         var occurrences = new Button { Content = L("Alle Vorkommen"), Margin = new(0, 0, 8, 0) };

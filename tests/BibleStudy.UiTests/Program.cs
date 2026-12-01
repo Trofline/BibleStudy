@@ -1225,6 +1225,23 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("api: list_vaults", vaults.Status == 200 && vaults.Body.Contains("\"vaults\""), vaults.Body);
 }
 
+// ---- Strong dictionary: an open entry gets the room, the hit list only what it needs -------------------------------
+{
+    win.Height = 1000; Call("SetPanelOpen", true); C<TabControl>("SideTabs").SelectedIndex = 9; Pump(10);
+    var strongList = C<ListBox>("StrongList"); var strongDetail = C<StackPanel>("StrongDetail"); var strongScroll = C<ScrollViewer>("StrongDetailScroll");
+    strongList.ItemsSource = Enumerable.Range(1, 30).Select(i => "Treffer " + i).ToList();
+    strongDetail.Children.Clear(); Call("LayoutStrong"); Pump(10);
+    Check("strong: without an entry the hit list fills the tab", strongList.Bounds.Height > strongScroll.Bounds.Height + 100, $"list {strongList.Bounds.Height}, detail {strongScroll.Bounds.Height}");
+    for (var i = 0; i < 12; i++) strongDetail.Children.Add(new TextBlock { Text = "Eintrag " + i, Height = 60 });
+    Call("LayoutStrong"); Pump(10);
+    Shot(win, "strong-detail");
+    Check("strong: with an entry the dictionary area is the larger one", strongScroll.Bounds.Height > strongList.Bounds.Height * 1.5 && strongList.Bounds.Height <= 191, $"list {strongList.Bounds.Height}, detail {strongScroll.Bounds.Height}");
+    win.Height = 560; Pump(10);
+    Check("strong: a low window shrinks the list and still shows the entry", strongList.Bounds.Height < 190 && strongScroll.Bounds.Height > 20, $"list {strongList.Bounds.Height}, detail {strongScroll.Bounds.Height}");
+    win.Height = 1000; Pump(4);
+    strongDetail.Children.Clear(); strongList.ItemsSource = null; Call("LayoutStrong");
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
