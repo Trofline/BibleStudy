@@ -82,8 +82,8 @@ public partial class MainWindow
     /// <summary>The head of the panel: what it is, in one sentence, and the three promises it keeps.</summary>
     void CollabHero(string subtitle)
     {
-        CollabPanel.Children.Add(PanelHero(L("Zusammen studieren"), subtitle, IcoUsers));
-        CollabPanel.Children.Add(FeatureChips((IcoShield, L("Verschlüsselt")), (IcoUsers, L("Ohne Konto")), (IcoStar, L("Kostenlos"))));
+        // "ohne Konto und kostenlos" says the line below the title once; the lock sits beside the title
+        CollabPanel.Children.Add(PanelHero(L("Zusammen studieren"), subtitle, IcoUsers, FeatureChips((IcoShield, L("Verschlüsselt")))));
     }
 
     /// <summary>The group with the lasting id of this person (made once).</summary>
@@ -122,7 +122,7 @@ public partial class MainWindow
 
     void BuildCollabStart()
     {
-        CollabHero(L("Studiere die Bibel mit einer anderen Person, von Programm zu Programm: verschlüsselt, ohne Konto und kostenlos."));
+        CollabHero(L("Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos."));
 
         // the name first: the others see it
         var name = new TextBox { PlaceholderText = L("Dein Name (wird der anderen Person gezeigt)"), Text = _settings.CollabName, MaxLength = 40 };

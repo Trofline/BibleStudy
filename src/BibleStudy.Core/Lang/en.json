@@ -3859,7 +3859,6 @@
   "Raum erstellen": "Create a room",
   "Raum wird erstellt …": "Creating the room …",
   "Schicke diesen Raum-Code den anderen:": "Send this room code to the others:",
-  "Studiere die Bibel mit einer anderen Person, von Programm zu Programm: verschlüsselt, ohne Konto und kostenlos.": "Study the Bible with another person, from app to app: encrypted, without an account and free.",
   "Verbinde …": "Connecting …",
   "Warte auf die anderen … ({0})": "Waiting for the others … ({0})",
   "Die Update-Datei ist beschädigt.": "The update file is damaged.",
@@ -4176,8 +4175,6 @@
   "Du bekommst einen Code zum Weitergeben.": "You get a code to pass on.",
   "Du hast einen Code bekommen.": "You received a code.",
   "Keine Personen, Orte oder auffälligen Wörter in diesem Vers.": "No people, places or notable words in this verse.",
-  "Kostenlos": "Free",
-  "Ohne Konto": "No account",
   "Personen, Orte, Schlüsselwörter": "People, places, key words",
   "RAUM-CODE": "ROOM CODE",
   "Reagieren": "React",
@@ -4204,5 +4201,10 @@
   "Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr.": "The AI looks things up in the Bibles, original texts and cross-references of this program and can highlight, add notes and more for you.",
   "Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.": "The local model answers without tools. It gets the verse you clicked.",
   "Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument.": "Ask your local Claude a question about the Bible; it looks things up with the tools of this program. The pen at the top right opens another conversation, the arrow next to it saves it as a document.",
-  "Weitere Gespräche": "More conversations"
+  "Weitere Gespräche": "More conversations",
+  "Glassy Look: Leisten aus flüssigem Glas wie in iOS (Lichtbrechung, Spiegelung, Farbsäume)": "Glassy Look: bars of liquid glass as in iOS (refraction, reflections, color fringes)",
+  "Glas-Effekt des Glassy Look": "Glass effect of the Glassy Look",
+  "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Buttons, bars, cards and menus turn into glass, through which the content below shines refracted, and buttons are drawn to the mouse like a magnet. Needs a little more computing power.",
+  "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Study the Bible with another person, from app to app, without an account and free.",
+  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Study connected directly with another person: chat, share verses and documents, read along in the Bible place. Without an account and free of charge."
 }
