@@ -4199,5 +4199,8 @@
   "Noch keine To-dos": "Aún no hay tareas",
   "Noch keine Anliegen": "Aún no hay peticiones",
   "Noch keine Verse zum Auswendiglernen": "Aún no hay versículos para memorizar",
-  "Noch keine Bibelstunde": "Aún no hay estudio bíblico"
+  "Noch keine Bibelstunde": "Aún no hay estudio bíblico",
+  "Glassy Look: Leisten aus flüssigem Glas wie in iOS (Lichtbrechung, Spiegelung, Farbsäume)": "Aspecto de cristal: barras de cristal líquido como en iOS (refracción, reflejos, bordes de color)",
+  "Die Knöpfe oben und die Leseleiste werden zu Glas, durch das der Text darunter gebrochen durchscheint. Braucht etwas mehr Rechenleistung.": "Los botones de arriba y la barra de lectura se convierten en cristal, a través del cual el texto de abajo se ve refractado. Necesita algo más de potencia de cálculo.",
+  "Glas-Effekt des Glassy Look": "Efecto de cristal del aspecto de cristal"
 }

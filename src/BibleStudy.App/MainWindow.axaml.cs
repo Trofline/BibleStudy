@@ -1045,6 +1045,8 @@ public partial class MainWindow : AppWindow
         ReaderScroll.VerticalScrollBarVisibility = _independent ? Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
         var reserve = _pathGutterWidth;   // the margin for the arrows of the reading paths
         ReaderPanel.Margin = _singleColumn && _phone ? new(reserve, 12, 0, 24) : _singleColumn ? new(reserve, 36, 0, 80) : _independent ? new(Math.Max(24, reserve), 12, 24, 16) : new(32 + reserve, 28, 32, 80);
+        // the Glassy Look lets the text run under the floating glass bars: the first and last lines start clear of them
+        if (_glassTop > 0 || _glassBottom > 0) ReaderPanel.Margin = ReaderPanel.Margin + new Thickness(0, _glassTop, 0, _glassBottom);
         ReaderPanel.Height = _independent ? Math.Max(240, ReaderScroll.Bounds.Height - 28) : double.NaN;
         if (_indepGrid is not null) _indepGrid.Height = Math.Max(160, ReaderPanel.Height - 70);
         ReaderPanel.Width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth)) : double.NaN;
