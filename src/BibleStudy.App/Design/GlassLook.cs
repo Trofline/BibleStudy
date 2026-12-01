@@ -96,15 +96,15 @@ public partial class MainWindow
         }
     }
 
-    LiquidGlassSurface NewGlass(double radius, double blur = 1.2)
+    LiquidGlassSurface NewGlass(double radius, double blur = 0.6)
     {
         var g = new LiquidGlassInteractiveSurface
         {
             CornerRadius = new CornerRadius(radius),
             // the iOS look: the whole rim is a lens that bends and pulls in what is behind it (the bend reaches almost to the middle
             // of a pill), splits it into red, green and blue at the edge, a clear body with only a breath of blur, a bright rim
-            RefractionHeight = radius * 0.95,
-            RefractionAmount = radius * 2.6,
+            RefractionHeight = radius * 0.55,
+            RefractionAmount = radius * 1.7,
             DepthEffect = true,
             ChromaticAberration = true,
             BlurRadius = blur,
@@ -130,7 +130,7 @@ public partial class MainWindow
     void Tint(LiquidGlassSurface g)
     {
         var dark = ActualThemeVariant == ThemeVariant.Dark;
-        g.SurfaceColor = dark ? Color.FromArgb(56, 24, 22, 20) : Color.FromArgb(58, 255, 255, 255);
+        g.SurfaceColor = dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;
         g.ShadowColor = dark ? Color.FromArgb(90, 0, 0, 0) : Color.FromArgb(34, 60, 42, 16);
     }
