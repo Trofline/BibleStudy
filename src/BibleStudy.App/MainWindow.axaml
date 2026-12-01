@@ -785,6 +785,15 @@
                                 <CheckBox x:Name="AnimationsCheck" Content="Animationen (Seitenleiste, Reiter, Kapitel gleiten sanft ein)" />
                                 <CheckBox x:Name="GlassLookCheck" Content="Glassy Look: Leisten aus flüssigem Glas wie in iOS (Lichtbrechung, Spiegelung, Farbsäume)" ToolTip.Tip="Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung." />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="Aufbau der Leseseite" VerticalAlignment="Center" />
+                                    <Border Classes="pill"><ComboBox x:Name="ReadLayoutBox" MinWidth="220" SelectedIndex="0" ToolTip.Tip="Wie die Seite um den Text aufgebaut ist. Klassisch: Leisten oben, Seitenleiste rechts. Bühne: der Text allein in der Mitte, ein großer Kapitelanfang, die Werkzeuge als Dock unten und eine Karte am angeklickten Vers. Studio: links das Buch mit Kapiteln und Abschnitten, die Versnummern in eigener Spalte. Randspalte: Notizen und Verweise am Rand neben ihrem Vers wie in einer Studienbibel.">
+                                        <ComboBoxItem Content="Klassisch" />
+                                        <ComboBoxItem Content="Bühne" />
+                                        <ComboBoxItem Content="Studio" />
+                                        <ComboBoxItem Content="Randspalte" />
+                                    </ComboBox></Border>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
                                     <TextBlock Text="Stärke der Animationen" VerticalAlignment="Center" />
                                     <Border Classes="pill"><ComboBox x:Name="AnimLevelBox" Width="150" SelectedIndex="1">
                                         <ComboBoxItem Content="Dezent" />

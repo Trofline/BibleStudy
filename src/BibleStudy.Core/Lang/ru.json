@@ -4205,5 +4205,20 @@
   "Glas-Effekt des Glassy Look": "Эффект стекла для стеклянного вида",
   "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Кнопки, панели, карточки и меню становятся стеклом, сквозь которое содержимое под ними просвечивает с преломлением, а кнопки притягиваются к мыши, как магнит. Требует чуть больше вычислительной мощности.",
   "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Изучай Библию вместе с другим человеком, от программы к программе, без учётной записи и бесплатно.",
-  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Изучение Библии в прямом соединении с другим человеком: чат, обмен стихами и документами, чтение на одном месте. Без учётной записи и бесплатно."
+  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Изучение Библии в прямом соединении с другим человеком: чат, обмен стихами и документами, чтение на одном месте. Без учётной записи и бесплатно.",
+  "1 Kapitel": "1 глава",
+  "1 Notiz": "1 заметка",
+  "Abschnitte": "Разделы",
+  "Arbeitsbereiche": "Рабочие области",
+  "Bühne": "Сцена",
+  "Diese Übersetzung hat keine Überschriften.": "В этом переводе нет заголовков.",
+  "Kapitel {0}": "Глава {0}",
+  "Aufbau der Leseseite": "Компоновка страницы чтения",
+  "Randspalte": "Поля",
+  "Studio": "Студия",
+  "Vers {0}–{1}": "Стихи {0}–{1}",
+  "Verweise": "Ссылки",
+  "{0} Min. Lesezeit": "{0} мин чтения",
+  "{0} · Kapitel {1}": "{0} · ГЛАВА {1}",
+  "Wie die Seite um den Text aufgebaut ist. Klassisch: Leisten oben, Seitenleiste rechts. Bühne: der Text allein in der Mitte, ein großer Kapitelanfang, die Werkzeuge als Dock unten und eine Karte am angeklickten Vers. Studio: links das Buch mit Kapiteln und Abschnitten, die Versnummern in eigener Spalte. Randspalte: Notizen und Verweise am Rand neben ihrem Vers wie in einer Studienbibel.": "Как устроена страница вокруг текста. Классический: панели сверху, боковая панель справа. Сцена: только текст в центре, крупное начало главы, инструменты в доке внизу и карточка у выбранного стиха. Студия: слева книга с главами и разделами, номера стихов в отдельной колонке. Поля: заметки и ссылки на полях рядом со своим стихом, как в учебной Библии."
 }

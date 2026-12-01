@@ -95,11 +95,11 @@ public partial class MainWindow
             // (above the bar's own resource color, which comes back after every theme change otherwise)
             _readBarClear?.Dispose(); _readBarClear = null;
             if (want) _readBarClear = ReadBar.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
-            ReadBar.BorderThickness = want ? new Thickness(0) : new Thickness(0, 0, 0, 1);
         }
         if (want && !Styles.Contains(PopupsInside)) Styles.Add(PopupsInside);
         else if (!want) Styles.Remove(PopupsInside);
         _glassOn = want;
+        StyleReadBar();
         Classes.Set("glass", want);
         GlassMagnet.On = want && _settings.Animations;
         ApplyPhoneGlass();
@@ -255,12 +255,12 @@ public partial class MainWindow
         double top = 0, bottom = 0;
         if (_glassOn)
         {
-            if (!_phone && ReadBar.IsVisible && !_settings.SplitView && !_settings.FocusMode && !ParallelBar.IsVisible && !ParallelHeader.IsVisible)
+            if (!_phone && ReadBar.IsVisible && !_readBarFloating && !_settings.SplitView && !_settings.FocusMode && !ParallelBar.IsVisible && !ParallelHeader.IsVisible)
                 top = ReadBar.Bounds.Height;
             if (_phone && _pNav is { IsVisible: true } nav && !AudioBar.IsVisible && !QueueBar.IsVisible && !FocusBar.IsVisible)
                 bottom = nav.Bounds.Height + nav.Margin.Top + nav.Margin.Bottom;
         }
-        ReadBar.ZIndex = top > 0 ? 50 : 0;
+        ReadBar.ZIndex = _readBarFloating ? 60 : top > 0 ? 50 : 0;
         if (_pNav is not null) _pNav.ZIndex = bottom > 0 ? 50 : 0;
         MainArea.Margin = new Thickness(0, -top, 0, -bottom);
         if (Math.Abs(top - _glassTop) < 0.5 && Math.Abs(bottom - _glassBottom) < 0.5) return;

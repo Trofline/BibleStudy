@@ -135,6 +135,33 @@ var iVerse6 = order.First(x => x.c == F<System.Collections.IDictionary>("_verseB
 Check("heading in front of verse 6", iHead == iVerse6 - 1, $"{iHead} vs {iVerse6}");
 Shot(win, "imported-headings");
 
+// the layouts of reading: each one draws the whole chapter, puts its own head over it and gives the bars back when Klassisch comes again
+{
+    var layoutBox = C<ComboBox>("ReadLayoutBox");
+    var readBar = C<Border>("ReadBar");
+    var rootDock = readBar.Parent;
+    Check("layout: Klassisch is the default", layoutBox.SelectedIndex == 0, layoutBox.SelectedIndex.ToString());
+    int Verses() => F<System.Collections.IDictionary>("_verseBoxes").Count;
+    var before = Verses();
+    layoutBox.SelectedIndex = 1; Settle(900);
+    Check("layout Bühne: the reading bar floats as a dock over the text", readBar.Parent == C<Grid>("LeftArea"), readBar.Parent?.GetType().Name ?? "-");
+    Check("layout Bühne: the whole chapter is shown", Verses() == before, $"{Verses()} vs {before}");
+    Check("layout Bühne: the opening shows the chapter large", panel.Children[0] is StackPanel sp0 && sp0.Children.OfType<TextBlock>().Any(t => t.FontSize > 100), panel.Children[0].GetType().Name);
+    typeof(MainWindow).GetMethod("SelectVerse", All)!.Invoke(win, [3]); Settle(600);
+    Check("layout Bühne: a clicked verse gets its card", typeof(MainWindow).GetField("_verseCard", All)!.GetValue(win) is Border { Parent: not null });
+    layoutBox.SelectedIndex = 2; Settle(900);
+    Check("layout Studio: the bar is back in its place", readBar.Parent == rootDock);
+    Check("layout Studio: the book pane is on the left", typeof(MainWindow).GetField("_studioSide", All)!.GetValue(win) is Border { IsVisible: true });
+    Check("layout Studio: the whole chapter is shown", Verses() == before, $"{Verses()} vs {before}");
+    layoutBox.SelectedIndex = 3; Settle(900);
+    Check("layout Randspalte: the book pane goes", typeof(MainWindow).GetField("_studioSide", All)!.GetValue(win) is not Border { IsVisible: true });
+    Check("layout Randspalte: the whole chapter is shown", Verses() == before, $"{Verses()} vs {before}");
+    layoutBox.SelectedIndex = 0; Settle(900);
+    Check("layout Klassisch again: chapter number and verses as before", Verses() == before && readBar.Parent == rootDock, $"{Verses()} vs {before}");
+    var headsAgain = panel.Children.OfType<Border>().Select(b => b.Child as TextBlock).Where(t => IsHead(t)).Count();
+    Check("layout Klassisch again: the headings are all there", headsAgain == 3, headsAgain.ToString());
+}
+
 // a finger that holds a word and moves on to choose more: a loupe above the thumb shows the text larger, and goes when it lifts
 {
     var tb3 = TbOf(3);

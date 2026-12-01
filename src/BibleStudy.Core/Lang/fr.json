@@ -4205,5 +4205,20 @@
   "Glas-Effekt des Glassy Look": "Effet de verre de l’effet verre",
   "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Les boutons, barres, cartes et menus deviennent du verre, à travers lequel le contenu en dessous transparaît réfracté, et les boutons sont attirés par la souris comme un aimant. Demande un peu plus de puissance de calcul.",
   "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Étudie la Bible avec une autre personne, d’application à application, sans compte et gratuitement.",
-  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Étudier en connexion directe avec une autre personne : discussion, partage de versets et de documents, lecture au même passage. Sans compte et gratuit."
+  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Étudier en connexion directe avec une autre personne : discussion, partage de versets et de documents, lecture au même passage. Sans compte et gratuit.",
+  "1 Kapitel": "1 chapitre",
+  "1 Notiz": "1 note",
+  "Abschnitte": "Sections",
+  "Arbeitsbereiche": "Espaces de travail",
+  "Bühne": "Scène",
+  "Diese Übersetzung hat keine Überschriften.": "Cette traduction n’a pas de titres.",
+  "Kapitel {0}": "Chapitre {0}",
+  "Aufbau der Leseseite": "Disposition de la page de lecture",
+  "Randspalte": "Marge",
+  "Studio": "Studio",
+  "Vers {0}–{1}": "Versets {0}–{1}",
+  "Verweise": "Renvois",
+  "{0} Min. Lesezeit": "{0} min de lecture",
+  "{0} · Kapitel {1}": "{0} · CHAPITRE {1}",
+  "Wie die Seite um den Text aufgebaut ist. Klassisch: Leisten oben, Seitenleiste rechts. Bühne: der Text allein in der Mitte, ein großer Kapitelanfang, die Werkzeuge als Dock unten und eine Karte am angeklickten Vers. Studio: links das Buch mit Kapiteln und Abschnitten, die Versnummern in eigener Spalte. Randspalte: Notizen und Verweise am Rand neben ihrem Vers wie in einer Studienbibel.": "Comment la page autour du texte est organisée. Classique : barres en haut, panneau latéral à droite. Scène : le texte seul au milieu, une grande ouverture de chapitre, les outils en dock en bas et une carte près du verset cliqué. Studio : à gauche le livre avec ses chapitres et sections, les numéros de verset dans une colonne à part. Marge : notes et renvois dans la marge à côté de leur verset, comme dans une Bible d’étude."
 }

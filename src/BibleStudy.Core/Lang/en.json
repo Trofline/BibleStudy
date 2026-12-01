@@ -4205,5 +4205,20 @@
   "Glas-Effekt des Glassy Look": "Glass effect of the Glassy Look",
   "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Buttons, bars, cards and menus turn into glass, through which the content below shines refracted, and buttons are drawn to the mouse like a magnet. Needs a little more computing power.",
   "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Study the Bible with another person, from app to app, without an account and free.",
-  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Study connected directly with another person: chat, share verses and documents, read along in the Bible place. Without an account and free of charge."
+  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Study connected directly with another person: chat, share verses and documents, read along in the Bible place. Without an account and free of charge.",
+  "1 Kapitel": "1 chapter",
+  "1 Notiz": "1 note",
+  "Abschnitte": "Sections",
+  "Arbeitsbereiche": "Work areas",
+  "Bühne": "Stage",
+  "Diese Übersetzung hat keine Überschriften.": "This translation has no headings.",
+  "Kapitel {0}": "Chapter {0}",
+  "Aufbau der Leseseite": "Reading page layout",
+  "Randspalte": "Margin",
+  "Studio": "Studio",
+  "Vers {0}–{1}": "Verses {0}–{1}",
+  "Verweise": "References",
+  "{0} Min. Lesezeit": "{0} min read",
+  "{0} · Kapitel {1}": "{0} · CHAPTER {1}",
+  "Wie die Seite um den Text aufgebaut ist. Klassisch: Leisten oben, Seitenleiste rechts. Bühne: der Text allein in der Mitte, ein großer Kapitelanfang, die Werkzeuge als Dock unten und eine Karte am angeklickten Vers. Studio: links das Buch mit Kapiteln und Abschnitten, die Versnummern in eigener Spalte. Randspalte: Notizen und Verweise am Rand neben ihrem Vers wie in einer Studienbibel.": "How the page around the text is arranged. Classic: bars at the top, side panel on the right. Stage: the text alone in the middle, a large chapter opening, the tools as a dock at the bottom and a card at the clicked verse. Studio: the book with its chapters and sections on the left, the verse numbers in a column of their own. Margin: notes and references in the margin beside their verse, as in a study Bible."
 }

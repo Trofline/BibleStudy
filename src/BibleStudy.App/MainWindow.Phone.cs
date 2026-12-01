@@ -143,6 +143,7 @@ public partial class MainWindow
                 settings.Margin = phone ? new Thickness(8, 10, 0, 8) : new Thickness(16, 14, 4, 12);
             }
             ApplyPhoneShell();
+            if (_rootDock is not null) ApplyReadLayout();
             if (phone && !_rowsWrapped) { _rowsWrapped = true; WrapRows(SettingsStack); }
         }
         if (phone)

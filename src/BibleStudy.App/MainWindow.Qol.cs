@@ -45,6 +45,7 @@ public partial class MainWindow
         AnimationsCheck.IsChecked = _settings.Animations; AnimationsCheck.IsCheckedChanged += (_, _) => { _settings.Animations = AnimationsCheck.IsChecked == true; SaveSettings(); Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations; GlassMagnet.On = _glassOn && _settings.Animations; };
         Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations;
         InitGlassLook();
+        InitReadLayout();
         AnimLevelBox.SelectedIndex = Math.Clamp(_settings.AnimationLevel, 0, 1);
         AnimLevelBox.SelectionChanged += (_, _) => { if (AnimLevelBox.SelectedIndex >= 0) { _settings.AnimationLevel = AnimLevelBox.SelectedIndex; SaveSettings(); } };
         CloseAnimBox.ItemsSource = new[] { L("Weich (wegzoomen)"), L("Unscharf (verschwimmen)"), L("Dezent (nur ausblenden)"), L("Röhrenfernseher"), L("Keine") };

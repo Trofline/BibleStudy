@@ -118,8 +118,8 @@ public partial class MainWindow
 
     void FitReadBar()
     {
-        if (ReadBar.Child is not DockPanel dock || ReadBar.Bounds.Width <= 0) return;
-        var available = ReadBar.Bounds.Width - ReadBar.Padding.Left - ReadBar.Padding.Right;
+        if ((ReadBar.Child as DockPanel ?? _dockCard?.Child as DockPanel) is not { } dock || ReadBar.Bounds.Width <= 0) return;
+        var available = ReadBar.Bounds.Width - ReadBar.Padding.Left - ReadBar.Padding.Right - (_dockCard is null ? 0 : 20);
         bool Fits()
         {
             double sum = 0;

@@ -354,6 +354,9 @@ public sealed class AppSettings
     public bool GlassLook { get; set; } = true;
     /// <summary>Whether the Glassy Look was turned on once as the new default (it came off by default first; whoever had it off then gets it once).</summary>
     public bool GlassLookDefaulted { get; set; }
+
+    /// <summary>How the page around the text is composed: Classic (bars above, side panel right), Stage, Studio or Margin (MainWindow.Layouts).</summary>
+    public string ReadLayout { get; set; } = "Classic";
     /// <summary>How big the animations are when they are on: 0 = subtle, 1 = big (default).</summary>
     public int AnimationLevel { get; set; } = 1;
     public string CloseAnimation { get; set; } = "";   // "" (by the strength of the animations) | soft | blur | fade | tube | none

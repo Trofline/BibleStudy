@@ -4205,5 +4205,20 @@
   "Glas-Effekt des Glassy Look": "Efecto de cristal del aspecto de cristal",
   "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Los botones, barras, tarjetas y menús se convierten en cristal, a través del cual el contenido de abajo se ve refractado, y los botones se acercan al ratón como un imán. Necesita algo más de potencia de cálculo.",
   "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Estudia la Biblia con otra persona, de programa a programa, sin cuenta y gratis.",
-  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Estudiar conectado directamente con otra persona: chat, compartir versículos y documentos, leer junto en el mismo lugar de la Biblia. Sin cuenta y gratis."
+  "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Estudiar conectado directamente con otra persona: chat, compartir versículos y documentos, leer junto en el mismo lugar de la Biblia. Sin cuenta y gratis.",
+  "1 Kapitel": "1 capítulo",
+  "1 Notiz": "1 nota",
+  "Abschnitte": "Secciones",
+  "Arbeitsbereiche": "Áreas de trabajo",
+  "Bühne": "Escenario",
+  "Diese Übersetzung hat keine Überschriften.": "Esta traducción no tiene títulos.",
+  "Kapitel {0}": "Capítulo {0}",
+  "Aufbau der Leseseite": "Disposición de la página de lectura",
+  "Randspalte": "Margen",
+  "Studio": "Estudio",
+  "Vers {0}–{1}": "Versículos {0}–{1}",
+  "Verweise": "Referencias",
+  "{0} Min. Lesezeit": "{0} min de lectura",
+  "{0} · Kapitel {1}": "{0} · CAPÍTULO {1}",
+  "Wie die Seite um den Text aufgebaut ist. Klassisch: Leisten oben, Seitenleiste rechts. Bühne: der Text allein in der Mitte, ein großer Kapitelanfang, die Werkzeuge als Dock unten und eine Karte am angeklickten Vers. Studio: links das Buch mit Kapiteln und Abschnitten, die Versnummern in eigener Spalte. Randspalte: Notizen und Verweise am Rand neben ihrem Vers wie in einer Studienbibel.": "Cómo se organiza la página alrededor del texto. Clásico: barras arriba, panel lateral a la derecha. Escenario: el texto solo en el centro, un gran inicio de capítulo, las herramientas como dock abajo y una tarjeta junto al versículo pulsado. Estudio: a la izquierda el libro con capítulos y secciones, los números de versículo en una columna propia. Margen: notas y referencias en el margen junto a su versículo, como en una Biblia de estudio."
 }

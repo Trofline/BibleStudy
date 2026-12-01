@@ -528,6 +528,7 @@ public partial class MainWindow : AppWindow
             kicker.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
             var numeral = new TextBlock { Text = _settings.ChapterHeading && !_independent ? ch.Number.ToString() : $"{b.CommonName} {ch.Number}", FontSize = _settings.ChapterHeading && !_independent ? 64 : 26, FontFamily = UiSerif, FontWeight = FontWeight.SemiBold, Margin = new(8, 0, 0, 14) };
             numeral.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+            _chapterKicker = kicker; _chapterNumeral = numeral;
             if (_settings.ChapterHeading && !_independent) ReaderPanel.Children.Add(kicker);
             ReaderPanel.Children.Add(numeral);
             if (StudiedHint(_curBook, _curChapter) is { } studied) ReaderPanel.Children.Add(studied);
@@ -552,6 +553,7 @@ public partial class MainWindow : AppWindow
             Paint();
             ApplyWordMarks();
             UpdatePathMargin();
+            DecorateChapter();
             ShowThread(_threadOn && cols.Count == 1);
             void KeepPlace() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
@@ -722,11 +724,12 @@ public partial class MainWindow : AppWindow
             tb.Inlines!.Add(run);
             pos += run.Text!.Length;
         }
-        var numSize = _settings.VerseNumbers == "Normal" ? size * 0.8 : 14;
+        var numbers = StudioGutter && d.Col == 0 ? "Hidden" : _settings.VerseNumbers;   // (the studio shows them in a column of their own)
+        var numSize = numbers == "Normal" ? size * 0.8 : 14;
         var star = (d.Foreign ? ColState(d.Col)?.Bookmarks.Contains(number) == true : _chapterBookmarks.Contains(number)) ? "★" : "";   // on the Lesezeichen
         var voice = (d.Foreign ? ColState(d.Col)?.Voice.Contains(number) == true : d.Col == 0 && _chapterVoice.Contains(number)) ? "♪" : "";   // a spoken note
         var hasNote = d.HasNote || (d.Foreign && ColState(d.Col)?.Notes.Contains(number) == true);
-        var num = new Run(_settings.VerseNumbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : number + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
+        var num = new Run(numbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : number + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = numbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
         num.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsVerseNumber"));
         Add(num);
         if (UnplacedMarks(d, rawText) is { Count: > 0 } unplaced)
@@ -1016,6 +1019,7 @@ public partial class MainWindow : AppWindow
             box.BorderBrush = selected ? new SolidColorBrush(ink, 0.55) : whole is { } c2 ? new SolidColorBrush(c2) : Brushes.Transparent;
         }
         PaintForeign();   // the columns with a passage of their own
+        LayoutSelectionCleared();
         if (CollabOpen) { CollabSendSelection(); CollabSendChapterMarks(); if (_peopleChapter != $"{_curBook} {_curChapter}") { _peopleChapter = $"{_curBook} {_curChapter}"; ShowPeople(); } Avalonia.Threading.Dispatcher.UIThread.Post(RenderPeerLayer, Avalonia.Threading.DispatcherPriority.Background); }
     }
 
@@ -1053,7 +1057,12 @@ public partial class MainWindow : AppWindow
         if (_glassTop > 0 || _glassBottom > 0) ReaderPanel.Margin = ReaderPanel.Margin + new Thickness(0, _glassTop, 0, _glassBottom);
         ReaderPanel.Height = _independent ? Math.Max(240, ReaderScroll.Bounds.Height - 28) : double.NaN;
         if (_indepGrid is not null) _indepGrid.Height = Math.Max(160, ReaderPanel.Height - 70);
-        ReaderPanel.Width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth)) : double.NaN;
+        // the layouts of reading: the stage keeps the column narrower and leaves room for its dock, the margin keeps room beside the text
+        var margin = MarginColumnOn ? MarginWidth : 0;
+        if (margin > 0) ReaderPanel.Margin += new Thickness(0, 0, margin, 0);
+        if (_readBarFloating) ReaderPanel.Margin += new Thickness(0, 0, 0, 40);
+        var widest = IsLayout("Stage") ? Math.Min(_settings.ReaderWidth, 720) : margin > 0 ? Math.Min(_settings.ReaderWidth, 680) : _settings.ReaderWidth;
+        ReaderPanel.Width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve - margin, 320, widest)) : double.NaN;
     }
 
     /// <summary>A click into empty space (not on a verse, button or scroll bar) takes the selection away again.</summary>
@@ -1095,6 +1104,7 @@ public partial class MainWindow : AppWindow
         if (TabActive(GuideTab)) _ = ShowGuideAsync(r);
         FollowSentence(false);
         LibraryFollowReader();
+        LayoutVerseSelected(n);
     }
 
     /// <summary>Cross references of a verse: outgoing (it points to them), incoming (they point to it) or both.</summary>
