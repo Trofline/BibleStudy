@@ -79,8 +79,9 @@ public partial class MainWindow
         if (want && !_glassOn)
         {
             foreach (var pill in TopBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20, wobbly: true);
-            foreach (var pill in ReadBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20, wobbly: true);
-            Wrap(ReadBtn, 17, wobbly: true);
+            // the reading bar floats over the verses: its glass is frosted and darkened (lightened) enough that its labels stay readable over text
+            foreach (var pill in ReadBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20, wobbly: true, frost: true);
+            Wrap(ReadBtn, 17, wobbly: true, frost: true);
             // and every card, pill and segmented track of the panels (side panel, settings, start page)
             foreach (var w in _glassCandidates)
                 if (w.TryGetTarget(out var c) && c.Parent is Panel && !c.GetLogicalAncestors().OfType<LiquidGlassSurface>().Any())
@@ -119,7 +120,7 @@ public partial class MainWindow
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
-            var glass = NewGlass(30, 2.2);   // clear enough that the text runs through and bends and splits at the rim, a touch of frost so the labels stay readable
+            var glass = NewGlass(30, 9, frost: true);   // clear enough that the text runs through and bends and splits at the rim, a touch of frost so the labels stay readable
             glass.Content = inner;
             _pNav.Child = new GlassJelly { Child = glass, Wobbly = true };
             _pNav.Classes.Add("inglass");
@@ -139,7 +140,8 @@ public partial class MainWindow
         }
     }
 
-    LiquidGlassSurface NewGlass(double radius, double blur = 0.6)
+    /// <summary>A piece of glass; <paramref name="frost"/>: one that lies over text (the reading bar, menus) and must keep its own labels readable.</summary>
+    LiquidGlassSurface NewGlass(double radius, double blur = 0.6, bool frost = false)
     {
         var g = new LiquidGlassInteractiveSurface
         {
@@ -164,24 +166,30 @@ public partial class MainWindow
             ShadowOffset = new Vector(0, 5),
             Padding = new Thickness(0),
             ClipToBounds = false,
+            Tag = frost ? FrostTag : null,
         };
         Tint(g);
         return g;
     }
 
     /// <summary>Light glass lifts what is behind it a little toward white, dark glass a little toward black (so labels stay readable).</summary>
+    const string FrostTag = "frost";
+
     void Tint(LiquidGlassSurface g)
     {
         var dark = ActualThemeVariant == ThemeVariant.Dark;
-        g.SurfaceColor = dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
+        var frost = Equals(g.Tag, FrostTag);
+        // over text the glass needs a ground of its own: the letters behind stay a soft glow, the labels in front stay sharp
+        g.SurfaceColor = frost ? (dark ? Color.FromArgb(178, 22, 21, 20) : Color.FromArgb(185, 252, 250, 246))
+                       : dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;
         g.ShadowColor = dark ? Color.FromArgb(90, 0, 0, 0) : Color.FromArgb(34, 60, 42, 16);
     }
 
-    void Wrap(Control inner, double radius, bool wobbly = false)
+    void Wrap(Control inner, double radius, bool wobbly = false, bool frost = false)
     {
         if (inner.Parent is not Panel parent) return;
-        var glass = NewGlass(radius);
+        var glass = NewGlass(radius, frost ? 9 : 0.6, frost);
         // the glass takes the place of the control (its spot in the panel, its alignment and outer margin); the control sits inside
         // (only the glass of the bars at the top follows the pointer; the cards of the panels stand still)
         var host = new GlassJelly { Child = glass, Wobbly = wobbly };
@@ -230,12 +238,13 @@ public partial class MainWindow
             var radius = card is Border b ? Math.Max(10, b.CornerRadius.TopLeft) : card is TemplatedControl tc ? Math.Max(10, tc.CornerRadius.TopLeft) : 12;
             popup.Child = null;
             // a menu is read, not looked through: frosted much more than a bar, the page behind only a soft glow (as the iOS menus)
-            var glass = NewGlass(radius, 24);
+            var glass = NewGlass(radius, 30, frost: true);
             glass.ShadowRadius = 28; glass.ShadowOffset = new Vector(0, 10);
             glass.Content = card;
             popup.Child = glass;
             // the card loses its own ground (the glass is its ground now), above whatever color its template or code gave it
-            var clear = new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(150, 28, 26, 24) : Color.FromArgb(150, 252, 250, 246));
+            // (dense enough that a menu over text reads like a page of its own: Elias found the lighter one hard to read)
+            var clear = new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(225, 30, 28, 26) : Color.FromArgb(230, 252, 250, 246));
             if (card is Border cb) cb.SetValue(Border.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
             else if (card is TemplatedControl t) t.SetValue(TemplatedControl.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
         });
