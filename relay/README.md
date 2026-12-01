@@ -17,6 +17,10 @@ background (leaves what is new).
 - **Sync boxes store only sealed copies.** The program encrypts each vault and its name with a key made from the pairing code
   (AES-GCM) before it leaves the device; the box is named by a hash of the code. A box holds at most 50 MB and is deleted
   90 days after it was last used.
+- **Recovery codes stay secret too.** A recovery code (32 letters, written down by the person) opens the pairing code again on a new
+  device. The relay keeps the pairing code sealed with a key from the recovery code, in a slot named by a hash of it, so it learns
+  neither code. A new recovery code deletes the old slot; deleting a box (new pairing code after a lost device) or its 90-day expiry
+  deletes the slot with it.
 - **It holds no secrets.** There is no password or key in the app or in this folder. Deploying needs a Cloudflare login on the
   computer that deploys, and nothing of that login ever goes into the app or the repository.
 - **Limits against misuse:** at most five people per room, at most 256 KB per message, people who vanish are removed after about a minute.
@@ -51,6 +55,7 @@ Check it: opening the address in a browser shows `BibleStudy relay: ok`.
 npx wrangler dev                  # starts it on http://127.0.0.1:8787
 node test/relay.test.mjs          # in a second window
 node test/box.test.mjs            # the sync boxes
+node test/recovery.test.mjs       # the recovery codes
 ```
 
 The program's own tests can use the local relay too: `BIBLESTUDY_TEST_RELAY=http://127.0.0.1:8787 dotnet test --filter RelayCloud`.
@@ -61,8 +66,8 @@ See the comment at the top of `src/index.js`. In short: `GET /r/<64 hex letters>
 room and says `hello`, `join`, `left` and `full` in text; binary messages start with the number of the person they are for (0 = all),
 which the relay replaces with the number of the sender.
 
-Sync boxes: `GET /s/<64 hex letters>` lists the files, `GET` / `PUT /s/<box>/f/<device>/<file>` reads or stores one (see the comment
-at the top of `src/index.js`).
+Sync boxes: `GET /s/<64 hex letters>` lists the files, `GET` / `PUT /s/<box>/f/<device>/<file>` reads or stores one, `DELETE /s/<box>`
+deletes the whole box. Recovery codes: `GET` / `PUT /s/<box>/recovery` and `GET` / `PUT /k/<slot>` (see the comment at the top of `src/index.js`).
 
 ## Free plan in numbers (checked November 2026)
 

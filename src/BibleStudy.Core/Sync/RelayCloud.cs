@@ -13,7 +13,7 @@ namespace BibleStudy.Core.Sync;
 /// devices need neither be on at the same time nor in the same network. It works like a cloud folder (<see cref="ICloudFolder"/>), but everything is
 /// sealed here before it leaves the device, with a key made from the pairing code (AES-GCM): the relay sees neither the content nor the names of the
 /// vaults, and the box itself is named by a hash of the code, so the relay never learns the code either.
-/// A box holds at most 50 MB; it is deleted 90 days after it was last used.
+/// A box holds at most 50 MB; it is deleted 90 days after it was last used, together with the recovery code (see <see cref="RecoveryCode"/>).
 /// </summary>
 public sealed class RelayCloudFolder : ICloudFolder
 {
@@ -21,6 +21,7 @@ public sealed class RelayCloudFolder : ICloudFolder
     readonly string _box;
     readonly byte[] _key;
     readonly byte[] _fileKey;
+    readonly byte[] _pairing;
     List<Entry>? _list;
     DateTime _listAt;
     long _used, _quota = long.MaxValue;
@@ -33,6 +34,7 @@ public sealed class RelayCloudFolder : ICloudFolder
     {
         _http = http ?? new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
         Server = HttpAddress(server);
+        _pairing = [.. pairingKey];
         _box = Hex(HMACSHA256.HashData(pairingKey, "biblestudy-cloud-box"u8.ToArray()));
         _key = HMACSHA256.HashData(pairingKey, "biblestudy-cloud-data"u8.ToArray());
         _fileKey = HMACSHA256.HashData(pairingKey, "biblestudy-cloud-file"u8.ToArray());
@@ -153,6 +155,69 @@ public sealed class RelayCloudFolder : ICloudFolder
         {
             throw new IOException(L("Der Server ist gerade nicht erreichbar."), ex);
         }
+    }
+
+    // ---- the recovery code ---------------------------------------------------------------------------------------------------
+
+    /// <summary>When the recovery code of the group was made, and on which device.</summary>
+    public sealed record RecoveryNote(DateTimeOffset Made, string Device);
+
+    /// <summary>
+    /// Makes a new recovery code for this group and gives it back (to be shown once and written down). The relay keeps the pairing code sealed with it;
+    /// the box links to the new slot, and the relay deletes the slot of the old code at that moment, so the old code stops working.
+    /// </summary>
+    public async Task<byte[]> MakeRecoveryAsync(string deviceName)
+    {
+        var code = RecoveryCode.New();
+        var slot = RecoveryCode.Slot(code);
+        var sealedKey = RecoveryCode.Seal(code, _pairing);
+        await Call(() => _http.PutAsync(Server + "/k/" + slot, new ByteArrayContent(sealedKey)), r => Task.FromResult(0));
+        var note = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object> { ["t"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), ["d"] = deviceName });
+        await Call(() =>
+        {
+            var req = new HttpRequestMessage(HttpMethod.Put, BoxUrl + "/recovery") { Content = new ByteArrayContent(Seal(note, Aad("recovery", "", ""))) };
+            req.Headers.Add("x-slot", slot);
+            return _http.SendAsync(req);
+        }, r => Task.FromResult(0));
+        return code;
+    }
+
+    /// <summary>The note of the group's recovery code, or null when there is none (never made, or deleted with the box after 90 days).</summary>
+    public async Task<RecoveryNote?> RecoveryNoteAsync()
+    {
+        var data = await CallOrMissing(() => _http.GetAsync(BoxUrl + "/recovery"));
+        if (data is null || Open(data, Aad("recovery", "", "")) is not { } plain) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(plain);
+            return new RecoveryNote(DateTimeOffset.FromUnixTimeMilliseconds(doc.RootElement.GetProperty("t").GetInt64()), doc.RootElement.GetProperty("d").GetString() ?? "");
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { return null; }
+    }
+
+    /// <summary>Deletes the whole box with its recovery code at once (a new pairing code: the old one, perhaps on a lost device, reaches nothing any more).</summary>
+    public Task DeleteAllAsync() => Call(() => _http.DeleteAsync(BoxUrl), r => Task.FromResult(0));
+
+    /// <summary>The pairing code (16 bytes) that a recovery code opens, or null when the relay has no slot for it (replaced, or gone after 90 days).</summary>
+    public static async Task<byte[]?> RecoverAsync(string server, byte[] code, HttpClient? http = null)
+    {
+        var f = new RelayCloudFolder(server, new byte[16], http);
+        var data = await f.CallOrMissing(() => f._http.GetAsync(f.Server + "/k/" + RecoveryCode.Slot(code)));
+        return data is null ? null : RecoveryCode.Open(code, data) is { Length: 16 } key ? key : null;
+    }
+
+    /// <summary>Like <see cref="Call"/>, but null for "not there" (404).</summary>
+    async Task<byte[]?> CallOrMissing(Func<Task<HttpResponseMessage>> send)
+    {
+        var missing = false;
+        var data = await Call(async () =>
+        {
+            var r = await send();
+            if (r.StatusCode != HttpStatusCode.NotFound) return r;
+            missing = true; r.Dispose();
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([]) };
+        }, r => r.Content.ReadAsByteArrayAsync());
+        return missing ? null : data;
     }
 
     static byte[] Aad(string what, string device, string name) => Encoding.UTF8.GetBytes("biblestudy-cloud1\n" + what + "\n" + device + "\n" + name);

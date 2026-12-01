@@ -12,6 +12,11 @@ class_name = "Room"
 name = "BOXES"
 class_name = "Box"
 
+# the slots of the recovery codes (the pairing code, sealed with the recovery code)
+[[durable_objects.bindings]]
+name = "KEYS"
+class_name = "Key"
+
 # SQLite-backed Durable Objects are part of the free Workers plan
 [[migrations]]
 tag = "v1"
@@ -20,3 +25,7 @@ new_sqlite_classes = ["Room"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Box"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Key"]
