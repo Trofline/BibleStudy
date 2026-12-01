@@ -254,4 +254,72 @@
         <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.leavepill:pressed"><Setter Property="RenderTransform" Value="scale(0.95)" /></Style>
+
+    <!-- the same controls in the Glassy Look: frosted glass with a bright rim at the top (as the buttons of an iOS 26 call), drawn with
+         brushes only, so a scrolling panel full of them stays smooth; while on they keep the full accent -->
+    <Style Selector="Window.glass Button.callbtn Border.callcircle">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#38FFFFFF" />
+                <GradientStop Offset="1" Color="#14FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#66FFFFFF" />
+                <GradientStop Offset="0.5" Color="#1AFFFFFF" />
+                <GradientStop Offset="1" Color="#33FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <Style Selector="Window.glass Button.softpill:not(.on), Window.glass Button.ptt:not(.on)">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#38FFFFFF" />
+                <GradientStop Offset="1" Color="#14FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#66FFFFFF" />
+                <GradientStop Offset="0.5" Color="#1AFFFFFF" />
+                <GradientStop Offset="1" Color="#33FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <Style Selector="Window.glass Button.callbtn Border.callcircle">
+        <Setter Property="BoxShadow" Value="0 6 16 -6 #59000000" />
+    </Style>
+    <Style Selector="Window.glass Button.callbtn:pointerover Border.callcircle">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#52FFFFFF" />
+                <GradientStop Offset="1" Color="#24FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Window.glass Button.callbtn.on Border.callcircle, Window.glass Button.callbtn.on:pointerover Border.callcircle">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="BorderBrush" Value="#59FFFFFF" />
+        <Setter Property="BoxShadow" Value="0 6 18 -4 #73000000" />
+    </Style>
+    <Style Selector="Window.glass Button.callbtn.rec Border.callcircle, Window.glass Button.callbtn.rec:pointerover Border.callcircle">
+        <Setter Property="Background" Value="{DynamicResource BsDanger}" />
+        <Setter Property="BorderBrush" Value="#59FFFFFF" />
+    </Style>
+    <Style Selector="Window.glass Button.ptt:not(.on)">
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Window.glass Button.ptt:not(.on):pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass Button.softpill:not(.on):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#2EFFFFFF" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Window.glass Button.ptt.on, Window.glass Button.softpill.on">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#59FFFFFF" />
+    </Style>
 </Styles>
