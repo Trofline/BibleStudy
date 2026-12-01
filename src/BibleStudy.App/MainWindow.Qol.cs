@@ -42,8 +42,8 @@ public partial class MainWindow
         CommentariesCheck.IsChecked = _settings.ShowCommentaries;
         CommentariesCheck.IsCheckedChanged += (_, _) => { _settings.ShowCommentaries = CommentariesCheck.IsChecked == true; SaveSettings(); ApplyCommentariesSetting(_settings.ShowCommentaries); };
         JesusRedCheck.IsChecked = _settings.JesusRed; JustifyCheck.IsChecked = _settings.Justify;
-        AnimationsCheck.IsChecked = _settings.Animations; AnimationsCheck.IsCheckedChanged += (_, _) => { _settings.Animations = AnimationsCheck.IsChecked == true; SaveSettings(); Classes.Set("noanim", !_settings.Animations); };
-        Classes.Set("noanim", !_settings.Animations);
+        AnimationsCheck.IsChecked = _settings.Animations; AnimationsCheck.IsCheckedChanged += (_, _) => { _settings.Animations = AnimationsCheck.IsChecked == true; SaveSettings(); Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations; };
+        Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations;
         InitGlassLook();
         AnimLevelBox.SelectedIndex = Math.Clamp(_settings.AnimationLevel, 0, 1);
         AnimLevelBox.SelectionChanged += (_, _) => { if (AnimLevelBox.SelectedIndex >= 0) { _settings.AnimationLevel = AnimLevelBox.SelectedIndex; SaveSettings(); } };

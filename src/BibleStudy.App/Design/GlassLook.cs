@@ -18,7 +18,7 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    sealed record GlassWrap(LiquidGlassSurface Glass, Control Inner, Thickness Margin, IDisposable Visible);
+    sealed record GlassWrap(GlassJelly Host, LiquidGlassSurface Glass, Control Inner, Thickness Margin, IDisposable Visible);
 
     readonly List<GlassWrap> _glassWraps = [];
     bool _glassOn, _glassFloatQueued;
@@ -71,48 +71,51 @@ public partial class MainWindow
     void ApplyPhoneGlass()
     {
         if (_pNav is null) return;
-        var wrapped = _pNav.Child is LiquidGlassSurface;
+        var wrapped = _pNav.Child is GlassJelly;
         var want = _glassOn && _phone;
         if (want && !wrapped)
         {
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
-            var glass = NewGlass(30, 7);   // a bar with labels over running text: more frost, as the iOS tab bar
+            var glass = NewGlass(30, 5);   // a bar with labels over running text: a little more frost, as the iOS tab bar
             glass.Content = inner;
-            _pNav.Child = glass;
+            _pNav.Child = new GlassJelly { Child = glass };
             _pNav.ClearValue(Border.BackgroundProperty);
             _pNav.Background = null;
             _pNav.BorderThickness = new Thickness(0);
             _pNav.Margin = new Thickness(14, 0, 14, 10);
         }
-        else if (!want && wrapped && _pNav.Child is LiquidGlassSurface g)
+        else if (!want && wrapped && _pNav.Child is GlassJelly { Child: LiquidGlassSurface g } jelly)
         {
             var inner = (Control)g.Content!;
-            g.Content = null;
+            g.Content = null; jelly.Child = null;
             _pNav.Child = inner;
             _pNav.Margin = _pNavMargin; _pNav.BorderThickness = _pNavBorder;
             _pNav.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         }
     }
 
-    LiquidGlassSurface NewGlass(double radius, double blur = 3.5)
+    LiquidGlassSurface NewGlass(double radius, double blur = 1.2)
     {
-        var g = new LiquidGlassSurface
+        var g = new LiquidGlassInteractiveSurface
         {
             CornerRadius = new CornerRadius(radius),
-            // the iOS look: a lens rim that bends what is behind it, a slight color split at the edge, a little blur and lift
-            RefractionHeight = Math.Min(12, radius * 0.6),
-            RefractionAmount = 26,
+            // the iOS look: the whole rim is a lens that bends and pulls in what is behind it (the bend reaches almost to the middle
+            // of a pill), splits it into red, green and blue at the edge, a clear body with only a breath of blur, a bright rim
+            RefractionHeight = radius * 0.95,
+            RefractionAmount = radius * 2.6,
             DepthEffect = true,
             ChromaticAberration = true,
             BlurRadius = blur,
-            Vibrancy = 1.6,
+            Vibrancy = 1.7,
             HighlightEnabled = true,
-            HighlightWidth = 0.7,
-            HighlightBlurRadius = 0.4,
-            HighlightOpacity = 0.7,
+            HighlightWidth = 1.0,
+            HighlightBlurRadius = 0.5,
+            HighlightOpacity = 0.9,
             HighlightAngle = 55,
+            // pressed it grows and follows the finger like a drop of gel, with a light under the finger (LiquidGlassInteractiveSurface)
+            InteractiveMaxScaleDip = 7,
             ShadowEnabled = true,
             ShadowRadius = 18,
             ShadowOffset = new Vector(0, 5),
@@ -127,7 +130,7 @@ public partial class MainWindow
     void Tint(LiquidGlassSurface g)
     {
         var dark = ActualThemeVariant == ThemeVariant.Dark;
-        g.SurfaceColor = dark ? Color.FromArgb(70, 24, 22, 20) : Color.FromArgb(72, 255, 255, 255);
+        g.SurfaceColor = dark ? Color.FromArgb(56, 24, 22, 20) : Color.FromArgb(58, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;
         g.ShadowColor = dark ? Color.FromArgb(90, 0, 0, 0) : Color.FromArgb(34, 60, 42, 16);
     }
@@ -136,31 +139,32 @@ public partial class MainWindow
     {
         if (inner.Parent is not Panel parent) return;
         var glass = NewGlass(radius);
-        // the glass takes the place of the control (its spot in the panel, its alignment and outer margin); the control sits inside
-        glass.Margin = inner.Margin;
-        glass.HorizontalAlignment = inner.HorizontalAlignment;
-        glass.VerticalAlignment = inner.VerticalAlignment;
-        DockPanel.SetDock(glass, DockPanel.GetDock(inner));
-        Grid.SetColumn(glass, Grid.GetColumn(inner)); Grid.SetRow(glass, Grid.GetRow(inner));
-        Grid.SetColumnSpan(glass, Grid.GetColumnSpan(inner)); Grid.SetRowSpan(glass, Grid.GetRowSpan(inner));
+        // the glass (in its rubber) takes the place of the control (its spot in the panel, its alignment and outer margin); the control sits inside
+        var host = new GlassJelly { Child = glass };
+        host.Margin = inner.Margin;
+        host.HorizontalAlignment = inner.HorizontalAlignment;
+        host.VerticalAlignment = inner.VerticalAlignment;
+        DockPanel.SetDock(host, DockPanel.GetDock(inner));
+        Grid.SetColumn(host, Grid.GetColumn(inner)); Grid.SetRow(host, Grid.GetRow(inner));
+        Grid.SetColumnSpan(host, Grid.GetColumnSpan(inner)); Grid.SetRowSpan(host, Grid.GetRowSpan(inner));
         var index = parent.Children.IndexOf(inner);
         var margin = inner.Margin;
         parent.Children.RemoveAt(index);
         inner.Margin = default;
         glass.Content = inner;
-        parent.Children.Insert(index, glass);
+        parent.Children.Insert(index, host);
         // a pill the bar hid (too narrow) takes its glass with it
-        var visible = inner.GetObservable(IsVisibleProperty).Subscribe(new Avalonia.Reactive.AnonymousObserver<bool>(v => glass.IsVisible = v));
-        _glassWraps.Add(new GlassWrap(glass, inner, margin, visible));
+        var visible = inner.GetObservable(IsVisibleProperty).Subscribe(new Avalonia.Reactive.AnonymousObserver<bool>(v => host.IsVisible = v));
+        _glassWraps.Add(new GlassWrap(host, glass, inner, margin, visible));
     }
 
     void Unwrap(GlassWrap w)
     {
         w.Visible.Dispose();
-        if (w.Glass.Parent is not Panel parent) return;
-        var index = parent.Children.IndexOf(w.Glass);
+        if (w.Host.Parent is not Panel parent) return;
+        var index = parent.Children.IndexOf(w.Host);
         parent.Children.RemoveAt(index);
-        w.Glass.Content = null;
+        w.Glass.Content = null; w.Host.Child = null;
         w.Inner.Margin = w.Margin;
         parent.Children.Insert(index, w.Inner);
     }
