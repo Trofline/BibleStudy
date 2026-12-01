@@ -137,6 +137,14 @@ Shot(win, "imported-headings");
     Call("EndDrag", false);
     Settle(300);
     Check("loupe goes when the finger lifts", loupe is { IsShown: false });
+    // on a computer its key turns it on, then it follows the mouse over the text (no button pressed), and off again
+    win.Focus(); win.KeyPress(Key.Space, RawInputModifiers.Control, PhysicalKey.Space, null); win.KeyRelease(Key.Space, RawInputModifiers.Control, PhysicalKey.Space, null); Pump(4);   // Ctrl+Space, the key of the loupe
+    var over = tb3.TranslatePoint(new Point(tb3.Bounds.Width * 0.5, 8), win)!.Value;
+    win.MouseMove(over); Settle(300);
+    Check("loupe key: it follows the mouse over the text", loupe is { IsShown: true } && typeof(MainWindow).GetField("_drag", All)!.GetValue(win) is null);
+    Shot(win, "loupe-mouse");
+    Call("ToggleHoverLoupe"); Settle(300);
+    Check("loupe key again: it goes", loupe is { IsShown: false });
     Call("ClearTextSelection", true);
     Settle(200);
 }
