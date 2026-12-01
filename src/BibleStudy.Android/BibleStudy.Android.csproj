@@ -60,7 +60,8 @@
   <!-- the program itself, shared with the desktop -->
   <ItemGroup>
     <Compile Include="..\BibleStudy.App\**\*.cs" Exclude="..\BibleStudy.App\bin\**;..\BibleStudy.App\obj\**;..\BibleStudy.App\Program.cs;..\BibleStudy.App\UninstallWindow.cs" LinkBase="App" />
-    <AvaloniaXaml Include="..\BibleStudy.App\**\*.axaml" Exclude="..\BibleStudy.App\bin\**;..\BibleStudy.App\obj\**" LinkBase="App" />
+    <!-- at the same path as in the desktop program: App.axaml loads the styles as avares://BibleStudy.App/Design/… -->
+    <AvaloniaXaml Include="..\BibleStudy.App\**\*.axaml" Exclude="..\BibleStudy.App\bin\**;..\BibleStudy.App\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\BibleStudy.App\Assets\**" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../docs/handbuch/*.md" LogicalName="Handbuch/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../docs/handbook/*.md" LogicalName="Handbook/%(Filename)%(Extension)" />
