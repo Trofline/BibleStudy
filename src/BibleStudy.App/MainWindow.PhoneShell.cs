@@ -416,6 +416,7 @@ public partial class MainWindow
         // the rail of the side panel gives way to the bottom bar and the "More" sheet
         if (RailTrack.Parent?.Parent is Border railBorder) railBorder.IsVisible = !on;
         if (!on) ShowSheet(null);
+        ApplyGlassLook();
         RefreshPhoneShell();
     }
 

@@ -29,7 +29,7 @@ public partial class MainWindow
 
     void BuildCollabConsent()
     {
-        CollabHero(L("Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Verschlüsselt, ohne Konto und kostenlos."));
+        CollabHero(L("Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos."));
         var stack = new StackPanel { Spacing = 12 };
         stack.Children.Add(new TextBlock { Text = L("Bevor du zusammen studierst"), FontWeight = FontWeight.SemiBold, FontSize = 16 });
         stack.Children.Add(new TextBlock { Text = L("Diese Funktion verbindet dein Programm mit dem Programm einer anderen Person. Bitte lies und bestätige:"), TextWrapping = TextWrapping.Wrap, Classes = { "caption" } });
