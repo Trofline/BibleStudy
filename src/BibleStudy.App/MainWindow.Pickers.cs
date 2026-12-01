@@ -116,6 +116,22 @@ public partial class MainWindow
         box.AddHandler(PointerReleasedEvent, (_, _) => { box.Focusable = true; box.Focus(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
+    /// <summary>
+    /// Fills a long list of tiles: what fits into the first view at once, the rest in small portions after the menu is open. Building
+    /// hundreds of tiles before the first frame held a menu back for up to two seconds; nobody sees the tiles far down that early.
+    /// </summary>
+    static void AddLazily(Panel target, List<Func<Control>> makers, Func<bool> alive, int first = 40, int step = 60)
+    {
+        foreach (var m in makers.Take(first)) target.Children.Add(m());
+        void Next(int at)
+        {
+            if (!alive()) return;
+            foreach (var m in makers.Skip(at).Take(step)) target.Children.Add(m());
+            if (at + step < makers.Count) Avalonia.Threading.Dispatcher.UIThread.Post(() => Next(at + step), Avalonia.Threading.DispatcherPriority.Background);
+        }
+        if (makers.Count > first) Avalonia.Threading.Dispatcher.UIThread.Post(() => Next(first), Avalonia.Threading.DispatcherPriority.Background);
+    }
+
     /// <summary>The card of a picker drops in from its button (see <see cref="Dropping"/>).</summary>
     Flyout NewPickerFlyout(Control content) => Dropping(new Flyout { Content = content, Placement = PlacementMode.BottomEdgeAlignedLeft });
 
@@ -246,17 +262,21 @@ public partial class MainWindow
         var search = new TextBox { PlaceholderText = L("Sprache suchen …"), Margin = new(0, 0, 0, 10) };
         TapToType(search);
         var grid = new WrapPanel();
+        var gen = 0;
         void Fill()
         {
             grid.Children.Clear();
+            var makers = new List<Func<Control>>();
+            var my = ++gen;
             var q = SearchQuery.Fold(search.Text?.Trim() ?? "", true);
             var common = new[] { "German", "English", "French", "Spanish", "Italian", "Latin", "Greek", "Hebrew" };
             foreach (var l in langs.OrderBy(l => q.Length == 0 && Array.IndexOf(common, l) is var i and >= 0 ? i : 99).ThenBy(LangLabel, StringComparer.Create(BibleStudy.Core.Loc.Culture, true)))
             {
                 if (q.Length > 0 && !SearchQuery.Fold(l + " " + LangLabel(l), true).Contains(q)) continue;
                 var lang = l;
-                grid.Children.Add(PickerTile(LangLabel(l), l == current, () => { LanguageBox.SelectedItem = lang; flyout!.Hide(); }, 150, null, 38, LangLabel(l) != l ? l : null));
+                makers.Add(() => PickerTile(LangLabel(lang), lang == current, () => { LanguageBox.SelectedItem = lang; flyout!.Hide(); }, 150, null, 38, LangLabel(lang) != lang ? lang : null));
             }
+            AddLazily(grid, makers, () => my == gen);
         }
         search.TextChanged += (_, _) => Fill();
         Fill();
@@ -290,7 +310,9 @@ public partial class MainWindow
             foreach (var t in favs) shelf.Children.Add(ShelfBook(t, current, () => flyout!.Hide(), FillShelf));
         }
         var panel = new WrapPanel { Width = PW(700) };
-        foreach (var t in items)
+        var query = "";
+        var tiles = new List<Func<Control>>();
+        foreach (var t in items) tiles.Add(() =>
         {
             var tr = t;
             var license = t.License.PublicDomain ? L("gemeinfrei") : t.License.Attribution switch { "required" => L("Namensnennung nötig"), "not-required" => L("ohne Namensnennung"), var a => a };
@@ -336,20 +358,23 @@ public partial class MainWindow
             ShowStar();
             star.Click += (_, _) => { ToggleFavoriteTranslation(tr.Id); ShowStar(); FillShelf(); };
             var tile = new Grid { Width = PW(340), Height = 52, Margin = new(0, 0, 6, 6), Children = { b, star, pen }, Tag = SearchQuery.Fold($"{t.Name} {t.ShortName} {t.EnglishName}", true) };
-            panel.Children.Add(tile);
-        }
+            tile.IsVisible = query.Length == 0 || ((string)tile.Tag).Contains(query, StringComparison.Ordinal);
+            return tile;
+        });
+        // the first tiles at once, the rest a moment later (a language with hundreds of translations held the menu back for seconds)
+        AddLazily(panel, tiles, () => panel.IsVisible);
         // the hint belongs here (it used to stand under the books, where it meant nothing)
-        if (!_phone) panel.Children.Add(new TextBlock { Text = L("Rechtsklick auf eine Übersetzung: eigenen Namen vergeben"), Classes = { "caption" }, Margin = new(2, 4, 0, 0), Width = PW(692), TextWrapping = TextWrapping.Wrap });
+        var renameHint = new TextBlock { Text = L("Rechtsklick auf eine Übersetzung: eigenen Namen vergeben"), Classes = { "caption" }, Margin = new(2, 4, 0, 0), Width = PW(692), TextWrapping = TextWrapping.Wrap, IsVisible = !_phone };
         // a language with a hundred translations (English) needs a search, as the books and the languages have one
         var search = new TextBox { PlaceholderText = L("Übersetzung suchen …"), Margin = new(0, 0, 0, 10), Width = PW(692), HorizontalAlignment = HorizontalAlignment.Left };
         TapToType(search);
         search.TextChanged += (_, _) =>
         {
-            var q = SearchQuery.Fold(search.Text?.Trim() ?? "", true);
+            var q = query = SearchQuery.Fold(search.Text?.Trim() ?? "", true);
             foreach (var c in panel.Children.OfType<Grid>()) c.IsVisible = q.Length == 0 || ((string)c.Tag!).Contains(q, StringComparison.Ordinal);
         };
         if (items.Count < 12) search.IsVisible = false;   // a handful of tiles is seen at a glance
-        var all = new StackPanel { Children = { search, panel } };
+        var all = new StackPanel { Children = { search, panel, renameHint } };
 
         void SetAllOpen(bool open)
         {

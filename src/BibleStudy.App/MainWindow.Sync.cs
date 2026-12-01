@@ -312,7 +312,7 @@ public partial class MainWindow
         SyncSteps.IsVisible = !has;   // the three steps only until it is set up
         SyncNowBtn.IsVisible = has; SyncOffBtn.IsVisible = has; SyncAutoCheck.IsVisible = has; SyncNetCheck.IsVisible = has;
         SyncWaitCheck.IsVisible = has && _syncCfg.Auto && !AppPlatform.IsMobile;   // only with the synchronisation switched on, and only a computer is closed
-        SyncChip.IsVisible = has;
+        SyncChip.IsVisible = false;   // it synchronises by itself: the footer shows the chip only while a sync asked for runs
         if (has)
         {
             SyncQrHost.Content = new QrView { Size = 200, Text = SyncCode.ToUrl(_syncCfg.Key!, LanSync.LocalAddresses().Select(a => a + ":" + (_lan?.Port is > 0 and var p ? p : LanSync.DataPort))) };
@@ -335,6 +335,7 @@ public partial class MainWindow
         SyncNowBtn.IsEnabled = false; SyncChip.IsEnabled = false;
         SyncStatus.Text = L("Suche andere Geräte im Netzwerk …");
         SyncChipText.Text = L("Synchronisiere …");
+        SyncChip.IsVisible = true;
         try
         {
             _syncAsked = true;
@@ -349,7 +350,7 @@ public partial class MainWindow
             else if (reports.All(r => r.Error is not null)) { done = L("Nicht erreicht"); StatusText.Text = SyncStatus.Text; }
             else done = "✓ " + L("Synchronisiert");
             SyncChipText.Text = done;
-            DispatcherTimer.RunOnce(() => SyncChipText.Text = L("Synchronisieren"), TimeSpan.FromSeconds(4));
+            DispatcherTimer.RunOnce(() => { SyncChipText.Text = L("Synchronisieren"); SyncChip.IsVisible = false; }, TimeSpan.FromSeconds(4));
         }
         finally { SyncNowBtn.IsEnabled = true; SyncChip.IsEnabled = true; }
     }

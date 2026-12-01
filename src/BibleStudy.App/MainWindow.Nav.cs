@@ -52,7 +52,8 @@ public partial class MainWindow
         NavTab notes = new(2, K("Notizen"), L("Schreibe eine kurze Notiz zum angeklickten Vers. Darunter stehen alle deine Notizen; Klick springt zur Stelle."));
         NavTab explorer = new(ExplorerTab, K("Explorer"), L("Alle Markierungen und Notizen wie im Datei-Explorer: Ordner und Unterordner anlegen, Verse und Ordner per Ziehen einordnen. Doppelklick öffnet."));
         NavTab bookmarks = new(BookmarksTab, K("Merken"), L("Deine gemerkten Verse: einfach eine Liste zum späteren Zurückspringen, ohne Notizen."));
-        return AppPlatform.IsMobile ? [explorer, notes, bookmarks] : [notes, explorer, bookmarks];
+        // on the desktop the explorer is a work area of its own (rail icon "Explorer", a tab with all the room); on a phone it leads the notes
+        return AppPlatform.IsMobile ? [explorer, notes, bookmarks] : [notes, bookmarks];
     }
 
     static NavGroup[] BuildNavGroups() =>
@@ -77,6 +78,13 @@ public partial class MainWindow
         // notes, the explorer of all marks and notes, and the remembered verses: one place for everything of one's own.
         // On a phone the explorer comes first: there it is what one looks for most.
         new(K("Notizen"), "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", NotesTabs()),
+        .. (AppPlatform.IsMobile ? Array.Empty<NavGroup>() :
+        [
+            new(K("Explorer"), "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M7 13h6",
+            [
+                new(ExplorerTab, K("Explorer"), L("Alle Markierungen und Notizen wie im Datei-Explorer: Ordner und Unterordner anlegen, Verse und Ordner per Ziehen einordnen. Doppelklick öffnet.")),
+            ], Windowed: true),
+        ]),
         new(K("Dokumente"), "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8",
         [
             new(KnowledgeTab, K("Schreiben"), L("Eigene Texte und verknüpfte Dateien. Verse wie „Joh 3,16“ und [[Titel]] werden zu Links.")),
@@ -87,10 +95,6 @@ public partial class MainWindow
             new(LiveTab, K("Live"), L("Die Bibelstunde auf den Handys: QR-Code scannen, mitlesen, Handout ansehen, Fragen schicken und abstimmen. Ohne App, im selben WLAN.")),
             new(ArchiveTab, K("Archiv"), L("Welche Stelle wann in der Bibelstunde dran war, mit Notizen und den Fragen des Abends.")),
         ], Windowed: true),
-        new(K("Predigt"), "M4 21h16 M6 21V8l6-5 6 5v13 M12 3v5 M10 21v-5h4v5",
-        [
-            new(SermonTab, K("Predigt-Editor"), L("Predigt vorbereiten: Text, Kernaussage, Gliederung mit Versen, Notizen und Zeitplan; Export als Handout.")),
-        ], Windowed: true),
         new(K("Planen"), "M10 12h11 M10 18h11 M10 6h11 M4 10h2 M4 6h1v4 M6 18H4c0-1 2-2 2-3s-1-1.5-2-1",
         [
             new(6, K("Leseliste"), L("Verse, die du der Reihe nach durchgehen willst.")),
@@ -98,6 +102,8 @@ public partial class MainWindow
             new(PrayerTab, K("Gebete"), L("Deine Gebetsliste: Anliegen mit Datum und Vers, erhörte Gebete abhaken und festhalten.")),
             new(PlanTab, K("Lesepläne"), L("Bibel in einem Jahr und weitere Pläne: jeden Tag ein paar Kapitel, mit Fortschritt und Serie.")),
             new(MemoryTab, K("Auswendig lernen"), L("Bibelverse auswendig lernen: Lücken wachsen mit dem Können, mit Wiederholung.")),
+            // the sermon is planning too: it lives here instead of in a rail entry of its own
+            new(SermonTab, K("Predigt"), L("Predigt vorbereiten: Text, Kernaussage, Gliederung mit Versen, Notizen und Zeitplan; Export als Handout.")),
             new(StatsTab, K("Statistik"), L("Wie viel du gelesen hast: Fortschritt in der Bibel, Serie, die letzten Wochen und was dein Vault enthält.")),
         ], Windowed: true),
         new(K("Zusammen"), "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
@@ -175,12 +181,13 @@ public partial class MainWindow
         AddGlide(RailTrack, Rail, "railthumb");
         AddGlide(SubPillsTrack, SubPills, "segthumb");
         InstallAutoCards();
+        InstallStatusFade();
         foreach (var group in NavGroups.Where(g => !g.Windowed && g.OnRail))
         {
             var g = group;
             var icon = new Icon { Data = Geometry.Parse(g.Icon), IconSize = 22, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
             var label = new TextBlock { Text = L(g.Name), FontSize = 11, FontWeight = FontWeight.Medium, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
-            var button = new Button { Classes = { "rail" }, Tag = g, Content = new StackPanel { Spacing = 4, Children = { icon, label } } };
+            var button = new Button { Classes = { "rail" }, Tag = g, Content = new StackPanel { Spacing = 4, Children = { icon, new Viewbox { Child = label, StretchDirection = StretchDirection.DownOnly, Stretch = Stretch.Uniform } } } };
             ToolTip.SetTip(button, (g.Tabs.Length > 1 ? string.Join(" · ", g.Tabs.Select(t => L(t.Label))) : g.Tabs[0].Hint) + "\n" + L("Aus der Leiste ziehen: eigenes Fenster."));
             // drag a tab out of the side panel = its own window
             Avalonia.Point? dragFrom = null; var dragged = false;
@@ -214,7 +221,7 @@ public partial class MainWindow
             var g = group;
             var icon = new Icon { Data = Geometry.Parse(g.Icon), IconSize = 22, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
             var label = new TextBlock { Text = RailName(g.Name), FontSize = 11, FontWeight = FontWeight.Medium, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
-            var button = new Button { Classes = { "rail" }, Tag = "adv", Content = new StackPanel { Spacing = 4, Children = { icon, label } } };
+            var button = new Button { Classes = { "rail" }, Tag = "adv", Content = new StackPanel { Spacing = 4, Children = { icon, new Viewbox { Child = label, StretchDirection = StretchDirection.DownOnly, Stretch = Stretch.Uniform } } } };
             ToolTip.SetTip(button, label.Text + ": " + (g.Tabs.Length > 1 ? string.Join(" · ", g.Tabs.Select(t => L(t.Label))) : g.Tabs[0].Hint));   // the name too: in a low window only the symbol is left
             // the group is looked up by name at the click: it may have been built anew since (commentaries on or off)
             button.Click += (_, _) => OpenWork(NavGroups.FirstOrDefault(x => x.Name == g.Name) ?? g);
@@ -224,7 +231,7 @@ public partial class MainWindow
         {
             if (e.Source != SideTabs || _revertingTab) return;
             // the list of marks (tab 1) gave way to the explorer, which shows the same marks in their folders
-            if (SideTabs.SelectedIndex == 1) { SideTabs.SelectedIndex = ExplorerTab; return; }
+            if (SideTabs.SelectedIndex == 1) { SideTabs.SelectedIndex = AppPlatform.IsMobile ? ExplorerTab : _lastSideIndex; if (!AppPlatform.IsMobile) RevealSideTab(ExplorerTab); return; }
             // work areas open as their own window; the side panel keeps showing what it showed
             if (GroupOf(SideTabs.SelectedIndex) is { Windowed: true } wg)
             {
@@ -243,7 +250,7 @@ public partial class MainWindow
             SyncNav();
             MaybeTabTour(SideTabs.SelectedIndex);
         };
-        if (SideTabs.SelectedIndex == 1) SideTabs.SelectedIndex = ExplorerTab;
+        if (SideTabs.SelectedIndex == 1) SideTabs.SelectedIndex = AppPlatform.IsMobile ? ExplorerTab : 2;
         if (GroupOf(SideTabs.SelectedIndex) is { Windowed: true }) SideTabs.SelectedIndex = 0;
         _lastSideIndex = SideTabs.SelectedIndex;
         // the remembered tab was selected (InitQol) before the handler above existed: tabs that build their content

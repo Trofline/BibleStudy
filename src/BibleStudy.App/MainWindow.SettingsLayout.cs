@@ -52,6 +52,7 @@ public partial class MainWindow
         foreach (var card in cards)
         {
             var panel = (StackPanel)card.Child!;
+            panel.Spacing = Math.Max(panel.Spacing, 14);   // the rows of a card had too little air between them
             _settingCards.Add(card);
             // what only a computer has, left out on a phone: keyboard shortcuts, windows and layouts, start with Windows and the tray,
             // plugins (programs for a computer), and the AI (the Claude Code app, Ollama and the MCP server run on a computer)
@@ -69,7 +70,7 @@ public partial class MainWindow
         _settingsSearch = new TextBox { PlaceholderText = L("Einstellung suchen, z. B. „Schrift“ oder „Sicherung“"), Margin = new(0, 0, 0, 4) };
         _settingsSearch.TextChanged += (_, _) => ShowSettingsArea(null);
         _settingsNone = new TextBlock { Text = L("Keine Einstellung gefunden."), Classes = { "caption" }, IsVisible = false };
-        _settingsTilesGrid = new UniformGrid { Columns = 2 };
+        _settingsTilesGrid = new UniformGrid { Columns = 2, Margin = new(0, 4, 0, 8) };   // room above and below for a tile that lifts
         for (var a = 0; a < SettingsAreas.Length; a++)
         {
             var area = a;
@@ -100,12 +101,22 @@ public partial class MainWindow
         _settingsResults = new StackPanel { Spacing = 2 };
         _settingsOverview = new StackPanel { Spacing = 8, Children = { _settingsSearch, _settingsNone, _settingsResults, _settingsTilesGrid } };
 
-        var back = new Button { Content = L("← Alle Einstellungen"), Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(8, 4) };
+        var back = new Button { Content = L("← Alle Einstellungen"), Classes = { "tinted" }, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(12, 6), CornerRadius = new(16) };
         back.Click += (_, _) => { if (_settingsSearch is { } s) s.Text = ""; ShowSettingsArea(null); };
         _settingsHeadTitle = new TextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, Margin = new(4, 0, 0, 0), TextWrapping = TextWrapping.Wrap };
         _settingsHead = new StackPanel { Spacing = 4, IsVisible = false, Children = { back, _settingsHeadTitle } };
 
-        SettingsStack.Children.Insert(0, _settingsHead);
+        // the way back stays above the page while it scrolls (it scrolled away with the page: one had to go all the way up to leave an area)
+        if (SettingsScroll.Parent is Grid host)
+        {
+            host.RowDefinitions = new RowDefinitions("Auto,*");
+            foreach (var c in host.Children) Grid.SetRow(c, 1);
+            _settingsHead.Margin = new(8, 0, 16, 10);
+            _settingsHead.MaxWidth = 1240;
+            Grid.SetRow(_settingsHead, 0);
+            host.Children.Add(_settingsHead);
+        }
+        else SettingsStack.Children.Insert(0, _settingsHead);
         SettingsStack.Children.Insert(0, _settingsOverview);
         // two tiles side by side on a phone, up to four on a wide screen
         SettingsScroll.SizeChanged += (_, e) => { if (_settingsTilesGrid is { } g) g.Columns = Math.Clamp((int)(e.NewSize.Width / 230), 2, 4); };

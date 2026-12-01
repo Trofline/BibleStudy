@@ -378,7 +378,7 @@ public partial class MainWindow
     {
         {
             var menu = new MenuFlyout();
-            foreach (var name in new[] { "Bücher", "Dokumente", "Material", "Predigt", "Planen", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
+            foreach (var name in new[] { "Bücher", "Explorer", "Dokumente", "Material", "Planen", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
             {
                 if (NavGroups.FirstOrDefault(x => x.Name == name) is not { } g) continue;
                 var open = _windows.ContainsKey("group:" + name);
@@ -751,6 +751,8 @@ public partial class MainWindow
         OpenLayoutWindows(l);
         if (l.WordStudy is bool study && !_settings.EasyMode) StudyBtn.IsChecked = study;
         if (l.Focus) ToggleFocusMode();
+        // the sermon lives in "Planen" now: the sermon layout opens that area on the sermon
+        if (name == "Predigt" && _windows.TryGetValue("group:Planen", out var plan)) plan.SelectAction?.Invoke(SermonTab);
         SetActiveLayout(name);
     }
 
@@ -834,7 +836,7 @@ public partial class MainWindow
         "Studium" => new() { SideOpen = true, SideWidth = 400, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Studium"], PaneWidths = [0.55, 0.45] },
         "Wortstudie" => new() { SideOpen = true, SideWidth = 430, SideTab = 3, Split = true, Panes = [ReaderPane, "group:Lernen"], PaneWidths = [0.6, 0.4], WordStudy = true },
         "Schreiben" => new() { SideOpen = false, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Dokumente"], WordStudy = false },
-        "Predigt" => new() { SideOpen = true, SideWidth = 380, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Predigt"], WordStudy = false },
+        "Predigt" => new() { SideOpen = true, SideWidth = 380, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Planen"], WordStudy = false },
         "Bibelstunde" => new() { SideOpen = false, Split = true, Panes = [ReaderPane, "group:Material"], PaneWidths = [0.5, 0.5], WordStudy = false },
         "Zusammen" => new() { SideOpen = true, SideWidth = 460, SideTab = CollabTab, Split = false, WordStudy = false },
         "Dashboard" => WithoutWordStudy(DashboardLayout()),

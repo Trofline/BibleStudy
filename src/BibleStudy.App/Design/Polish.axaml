@@ -85,6 +85,12 @@
         <Setter Property="RenderTransform" Value="scale(1)" />
     </Style>
     <Style Selector="ToggleButton:pressed"><Setter Property="RenderTransform" Value="scale(0.95)" /></Style>
+    <!-- a wide header (the "Erledigt" fold of the to-dos and every other Expander) must not shrink on press: 5 % of its width made it jump
+         inward by a finger's breadth; it darkens a little instead, as a wide row of iOS does -->
+    <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:pressed">
+        <Setter Property="RenderTransform" Value="scale(1)" />
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
     <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="BoxShadow" Value="0 1 2 0 #1F000000, 0 4 12 -2 #33000000" />
     </Style>
@@ -158,14 +164,8 @@
     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource BsHover}" />
     </Style>
-    <Style Selector="Window:not(.noanim) ListBoxItem">
-        <Style.Animations>
-            <Animation Duration="0:0:0.26" Easing="0.2,0.8,0.2,1" FillMode="Forward">
-                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="TranslateTransform.Y" Value="6" /></KeyFrame>
-                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /><Setter Property="TranslateTransform.Y" Value="0" /></KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
+    <!-- (list rows no longer fade in one by one: a virtualised list made every row that scrolled into view fade in again, which cost
+         time and read as lag; lists come in as a whole with their page) -->
 
     <!-- drop-down lists: the list itself is a rounded card with a soft shadow -->
     <Style Selector="ComboBox">
@@ -213,6 +213,23 @@
         <Setter Property="BoxShadow" Value="{DynamicResource BsCardShadow}" />
     </Style>
 
+    <!-- a document in the list of "Dokumente": a card of its own that lights up and rises a little under the pointer -->
+    <Style Selector="Border.doccard">
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsSeparator}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource BsCardShadow}" />
+        <Setter Property="RenderTransform" Value="translateY(0px)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="0.2,0.8,0.2,1" />
+                <BrushTransition Property="Background" Duration="0:0:0.16" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.doccard.hot">
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="RenderTransform" Value="translateY(-1px)" />
+    </Style>
     <!-- grouped sections of the work areas (Design/AutoCards.cs): the heading above, the content on a soft card, as iOS groups its lists -->
     <Style Selector="Border.autocard">
         <Setter Property="Background" Value="{DynamicResource BsCard}" />
@@ -229,9 +246,17 @@
     </Style>
     <!-- the settings read as one calm column (as the iOS settings on an iPad), the switches line up at its right edge -->
     <Style Selector="StackPanel#SettingsStack">
-        <Setter Property="MaxWidth" Value="980" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="8,0,12,0" />
+        <Setter Property="MaxWidth" Value="1240" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="8,6,16,16" />
+        <Setter Property="Spacing" Value="16" />
+    </Style>
+    <!-- room to breathe inside the setting cards (they were squeezed) -->
+    <Style Selector="StackPanel#SettingsStack > Border.card">
+        <Setter Property="Padding" Value="22,18" />
+    </Style>
+    <Style Selector="StackPanel#SettingsStack > Border.card > StackPanel">
+        <Setter Property="Spacing" Value="14" />
     </Style>
 
     <!-- start page tiles: lift on hover (shadow grows with them) -->
@@ -268,6 +293,13 @@
     <Style Selector="Button:pressed Border.lift">
         <Setter Property="RenderTransform" Value="translateY(0px) scale(0.98)" />
     </Style>
+    <!-- the settings tiles lift as a whole button: lifting the card inside it cut its top edge off at the button's border -->
+    <Style Selector="Button.tilebtn Border.lift, Button.tilebtn:pointerover Border.lift, Button.tilebtn:pressed Border.lift">
+        <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="Button.tilebtn:pointerover"><Setter Property="RenderTransform" Value="translateY(-3px)" /></Style>
+    <Style Selector="Button.tilebtn:pressed"><Setter Property="RenderTransform" Value="scale(0.98)" /></Style>
+    <Style Selector="Button.tilebtn /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="ClipToBounds" Value="False" /></Style>
 
     <!-- text roles of the design system -->
     <Style Selector="TextBlock.largetitle">

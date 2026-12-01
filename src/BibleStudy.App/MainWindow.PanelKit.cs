@@ -8,6 +8,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Avalonia.Controls.Presenters;
 
 namespace BibleStudy.App;
 
@@ -243,46 +245,63 @@ public partial class MainWindow
     static bool _menuMotionInstalled;
 
     /// <summary>
-    /// Every menu (right click, "…", a flyout) no longer just pops up: the whole card, with its entries in it, fades in and grows from 96 % in one
-    /// single motion on one ease-out curve, as the menus of iOS do. Card and text move together; nothing builds up on its own afterwards
-    /// (two different motions at once read as lag). Off with the setting "Animationen".
+    /// Every menu (right click, "…", a flyout, a drop-down list) opens in one motion: the card grows from 94 % at its top edge and fades in,
+    /// and the text inside fades in softly with it, a little behind, on the same curve. Off with the setting "Animationen".
+    /// The start values are set the moment the popup opens, before its first frame is drawn (the "Loaded" event came only after that
+    /// frame: the menu flashed up and vanished before the motion began), and before the transitions are given (else going to the start
+    /// values was itself animated: the menu faded out and then in again).
     /// </summary>
     void InstallMenuMotion()
     {
         _menuMotion = () => _settings.Animations;
         if (_menuMotionInstalled) return;
         _menuMotionInstalled = true;
-        Control.LoadedEvent.AddClassHandler<MenuFlyoutPresenter>((p, _) => UnfoldMenu(p));
-        Control.LoadedEvent.AddClassHandler<ContextMenu>((p, _) => UnfoldMenu(p));
-        Control.LoadedEvent.AddClassHandler<FlyoutPresenter>((p, _) => UnfoldMenu(p));
+        Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
+        {
+            if (e.NewValue is not true || popup.Child is not Control card) return;
+            if (card is MenuFlyoutPresenter or FlyoutPresenter or Avalonia.Controls.ContextMenu || popup.TemplatedParent is ComboBox or MenuItem) UnfoldMenu(card);
+        });
         // every other window (a question, a dialog) comes up as an iOS alert does: it fades in and grows softly from 96 %
         Control.LoadedEvent.AddClassHandler<Window>((w, _) => { if (w is not MainWindow && w.Content is Control c) Motion.Present(c); });
     }
 
-    static void UnfoldMenu(Control menu)
+    static int _menuMotionRun;
+
+    static void UnfoldMenu(Control card)
     {
         if (!_menuMotion()) return;
+        var run = ++_menuMotionRun;
         var curve = Motion.EaseOut;
-        var duration = Motion.D(200);
-        menu.RenderTransformOrigin = new RelativePoint(0.5, 0, RelativeUnit.Relative);
-        menu.Transitions =
+        // the text: the presenter of the items (a menu, a list) or of the content (a flyout)
+        if (card is TemplatedControl tc) tc.ApplyTemplate();
+        Control? text = card.GetVisualDescendants().OfType<ItemsPresenter>().FirstOrDefault() as Control
+               ?? card.GetVisualDescendants().OfType<ContentPresenter>().FirstOrDefault(p => p.Name == "PART_ContentPresenter");
+        // 1. the start, without any transition (nothing animates towards it)
+        card.Transitions = null;
+        card.RenderTransformOrigin = new RelativePoint(0.5, 0, RelativeUnit.Relative);
+        card.Opacity = 0;
+        card.RenderTransform = TransformOperations.Parse("scale(0.94)");
+        if (text is not null) { text.Transitions = null; text.Opacity = 0; }
+        // 2. then the motion, one curve for all of it
+        card.Transitions =
         [
-            new DoubleTransition { Property = Visual.OpacityProperty, Duration = duration, Easing = curve },
-            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = curve },
+            new DoubleTransition { Property = Visual.OpacityProperty, Duration = Motion.D(180), Easing = curve },
+            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Motion.D(300), Easing = curve },
         ];
-        menu.Opacity = 0;
-        // a uniform scale: the text keeps its shape while the card grows, so card and text are one thing
-        menu.RenderTransform = TransformOperations.Parse("scale(0.96)");
+        if (text is not null)
+            text.Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = Motion.D(300), Delay = Motion.Ms(60), Easing = curve }];
         Dispatcher.UIThread.Post(() =>
         {
-            menu.Opacity = 1;
-            menu.RenderTransform = TransformOperations.Parse("scale(1)");
+            if (run != _menuMotionRun && !card.IsVisible) return;
+            card.Opacity = 1;
+            card.RenderTransform = TransformOperations.Parse("scale(1)");
+            if (text is not null) text.Opacity = 1;
         }, DispatcherPriority.Background);
+        // 3. afterwards everything goes back to the styles (first the transitions, so clearing is not animated)
         DispatcherTimer.RunOnce(() =>
         {
-            menu.ClearValue(Animatable.TransitionsProperty);
-            menu.ClearValue(Visual.RenderTransformProperty);
-            menu.ClearValue(Visual.OpacityProperty);
-        }, Motion.Ms(260));
+            card.Transitions = null; card.ClearValue(Visual.RenderTransformProperty); card.ClearValue(Visual.OpacityProperty);
+            if (text is not null) { text.Transitions = null; text.ClearValue(Visual.OpacityProperty); }
+        }, Motion.Ms(420));
     }
 }

@@ -569,15 +569,15 @@
                 <TabItem ToolTip.Tip="Wissen: Notizen, Dokumente, Verknüpfungen">
                     <TabItem.Header><local:Icon Data="M4 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4z M8 3v18 M12 8h4 M12 12h4" /></TabItem.Header>
                     <Grid x:Name="DocHost">
-                        <DockPanel x:Name="DocListPanel" Margin="16,14,12,12">
-                            <StackPanel x:Name="DocListHead" DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,8">
+                        <DockPanel x:Name="DocListPanel" Margin="22,18,16,12">
+                            <StackPanel x:Name="DocListHead" DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
                                 <DockPanel>
                                     <Button x:Name="DocNewBtn" DockPanel.Dock="Right" Content="＋ Neu ▾" Classes="primary" VerticalAlignment="Center" />
                                     <Button x:Name="DocTrashBtn" DockPanel.Dock="Right" Classes="ghost" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip.Tip="Papierkorb: gelöschte Dokumente, Notizen, Markierungen und Ordner. Sie bleiben 30 Tage und lassen sich zurückholen." />
                                     <Button x:Name="DocFolderBtn" DockPanel.Dock="Right" Content="＋ Ordner" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip.Tip="Neuen Ordner anlegen. Dokumente lassen sich per Ziehen in Ordner und auf Kategorien legen." />
                                     <StackPanel Spacing="2">
-                                        <TextBlock Text="Deine Dokumente" FontSize="18" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="DocSubtitle" Classes="caption" TextWrapping="Wrap" Text="Gedanken, Studien und Predigten – geordnet nach Kategorien." />
+                                        <TextBlock Text="Deine Dokumente" Classes="largetitle" />
+                                        <TextBlock x:Name="DocSubtitle" Classes="subtitle" TextWrapping="Wrap" Text="Gedanken, Studien und Predigten – geordnet nach Kategorien." />
                                     </StackPanel>
                                 </DockPanel>
                                 <TextBox x:Name="DocSearchBox" PlaceholderText="Dokumente durchsuchen (Titel, Text, Tags)" />
@@ -687,7 +687,7 @@
                     <TabItem.Header><local:Icon Data="M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4" /></TabItem.Header>
                     <Grid Margin="16,14,4,12" ColumnDefinitions="*,Auto">
                     <ScrollViewer x:Name="SettingsScroll">
-                        <StackPanel x:Name="SettingsStack" Spacing="12" Margin="0,0,12,0">
+                        <StackPanel x:Name="SettingsStack" Spacing="16">
 
                             <Border Classes="card"><StackPanel Spacing="10">
                                 <TextBlock Classes="eyebrow" Text="DARSTELLUNG" />

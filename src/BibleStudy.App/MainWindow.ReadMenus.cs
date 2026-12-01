@@ -207,30 +207,14 @@ public partial class MainWindow
     // ---- motion ----------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The card of a menu or picker drops in from its button: it fades in, slides down a few pixels and grows to full size on a spring;
-    /// the rows of <paramref name="rows"/> follow one after the other. Nothing moves when the animations are off.
+    /// The card of a menu or picker opens as every menu does: it grows from its top edge and fades in, its text with it (InstallMenuMotion).
+    /// Kept as a hook for the pickers; <paramref name="rows"/> no longer builds up on its own.
     /// </summary>
     Flyout Dropping(Flyout flyout, Panel? rows = null)
     {
-        flyout.Opened += (_, _) =>
-        {
-            if (!_settings.Animations || flyout.Content is not Control content) return;
-            var card = content.FindAncestorOfType<FlyoutPresenter>() ?? content;
-            var above = flyout.Placement is PlacementMode.Top or PlacementMode.TopEdgeAlignedLeft or PlacementMode.TopEdgeAlignedRight;
-            card.RenderTransformOrigin = new RelativePoint(0.5, above ? 1 : 0, RelativeUnit.Relative);
-            card.Transitions = null;
-            card.Opacity = 0;
-            card.RenderTransform = TransformOperations.Parse(above ? "translateY(8px) scale(0.96)" : "translateY(-8px) scale(0.96)");
-            card.Transitions =
-            [
-                new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(170), Easing = new CubicEaseOut() },
-                new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(_settings.AnimationLevel == 0 ? 260 : 420), Easing = new SpringEase() },
-            ];
-            Dispatcher.UIThread.Post(() => { card.Opacity = 1; card.RenderTransform = TransformOperations.Parse("translateY(0px) scale(1)"); }, DispatcherPriority.Background);
-            if (rows is null) return;
-            var i = 0;
-            foreach (var row in rows.Children.Take(10)) AnimateIn(row, 0, -6, 30 + i++ * 22);
-        };
+        // the motion itself is the one of every menu (see InstallMenuMotion): one animation, started before the first frame.
+        // A second one here (on "Opened", after the first frame) made the card flash up, vanish and fade in again, and the rows built up on their own.
+        _ = rows;
         return flyout;
     }
 
