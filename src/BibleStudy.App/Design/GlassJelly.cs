@@ -55,7 +55,7 @@ sealed class GlassJelly : Decorator
         if (_top is null) return;
         _running = true;
         _last = null;
-        _top.RequestAnimationFrame(Frame);
+        Motion.NextFrame(this, Frame);
     }
 
     static bool Spring(ref double x, ref double v, double target, double dt)
@@ -80,7 +80,7 @@ sealed class GlassJelly : Decorator
         if (!moving) { _lx = _tlx; _ly = _tly; _sw = _tsw; _vlx = _vly = _vsw = 0; }
         var rest = _lx == 0 && _ly == 0 && _sw == 0;
         RenderTransform = rest ? null : new MatrixTransform(Matrix.CreateScale(1 + _sw, 1 + _sw) * Matrix.CreateTranslation(_lx, _ly));
-        if (moving && _top is not null && TopLevel.GetTopLevel(this) is not null) _top.RequestAnimationFrame(Frame);
+        if (moving && _top is not null && TopLevel.GetTopLevel(this) is not null) Motion.NextFrame(this, Frame);
         else _running = false;
     }
 

@@ -38,7 +38,7 @@ public partial class MainWindow
         if (force is "1" or "0") _settings.GlassLook = force == "1";
         GlassLookCheck.IsChecked = _settings.GlassLook;
         GlassLookCheck.IsCheckedChanged += (_, _) => { _settings.GlassLook = GlassLookCheck.IsChecked == true; SaveSettings(); ApplyGlassLook(); };
-        ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); };
+        ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); if (_glassOn) ApplyGlassCardStyle(); };
         // whatever changes whether the reading bar or the phone bar can float: work that out again
         foreach (var c in new Control[] { ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar, SidePanel, SideSplitter })
             c.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == BoundsProperty) QueueGlassFloat(); };
@@ -65,6 +65,32 @@ public partial class MainWindow
         return true;
     }
 
+    Styles? _glassCardStyle;
+
+    /// <summary>The look of glass for the cards of the panels: a rim that catches the light at the top left and fades, a soft shadow under it.</summary>
+    void ApplyGlassCardStyle()
+    {
+        if (_glassCardStyle is not null) Styles.Remove(_glassCardStyle);
+        var dark = ActualThemeVariant == ThemeVariant.Dark;
+        IBrush Rim() => new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb((byte)(dark ? 70 : 230), 255, 255, 255), 0),
+                new GradientStop(Color.FromArgb((byte)(dark ? 14 : 70), 255, 255, 255), 0.55),
+                new GradientStop(Color.FromArgb((byte)(dark ? 34 : 140), 255, 255, 255), 1),
+            },
+        };
+        var shadow = BoxShadows.Parse(dark ? "0 6 18 0 #50000000" : "0 6 18 0 #1C3C2A10");
+        _glassCardStyle =
+        [
+            new Style(x => x.OfType<Border>().Class("glasscard")) { Setters = { new Setter(Border.BorderBrushProperty, Rim()), new Setter(Border.BorderThicknessProperty, new Thickness(1)), new Setter(Border.BoxShadowProperty, shadow) } },
+            new Style(x => x.OfType<ToggleButton>().Class("glasscard")) { Setters = { new Setter(TemplatedControl.BorderBrushProperty, Rim()), new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(1)) } },
+        ];
+        Styles.Add(_glassCardStyle);
+    }
+
     static double GlassRadius(Control c) => c switch
     {
         Border { CornerRadius.TopLeft: > 0 } b => Math.Min(b.CornerRadius.TopLeft, 22),
@@ -82,15 +108,20 @@ public partial class MainWindow
             // the reading bar floats over the verses: its glass is frosted and darkened (lightened) enough that its labels stay readable over text
             foreach (var pill in ReadBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20, wobbly: true, frost: true);
             Wrap(ReadBtn, 17, wobbly: true, frost: true);
-            // and every card, pill and segmented track of the panels (side panel, settings, start page)
+            // and every card, pill and segmented track of the panels (side panel, settings, start page): they lie on the plain ground of their
+            // panel, where real glass has nothing to bend, so they get the look of glass (a light rim, a soft lift) without its cost: every piece
+            // of real glass makes the window draw what is behind it again on every change, which pulled the frame rate down to 40 Hz
             foreach (var w in _glassCandidates)
-                if (w.TryGetTarget(out var c) && c.Parent is Panel && !c.GetLogicalAncestors().OfType<LiquidGlassSurface>().Any())
-                    Wrap(c, GlassRadius(c));
+                if (w.TryGetTarget(out var c)) c.Classes.Add("glasscard");
+            ApplyGlassCardStyle();
         }
         else if (!want && _glassOn)
         {
             foreach (var w in _glassWraps.ToList()) Unwrap(w);
             _glassWraps.Clear();
+            foreach (var w in _glassCandidates)
+                if (w.TryGetTarget(out var c)) c.Classes.Remove("glasscard");
+            if (_glassCardStyle is not null) { Styles.Remove(_glassCardStyle); _glassCardStyle = null; }
         }
         if (want != _glassOn)
         {

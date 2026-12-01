@@ -36,7 +36,7 @@ static class FrameProbe
                     $"frames {times.Count} in {(times[^1] - times[0]) / 1000:F2} s = {(times.Count - 1) * 1000 / (times[^1] - times[0]):F1} Hz",
                     $"interval ms: median {d[d.Count / 2]:F2}, p90 {d[(int)(d.Count * 0.9)]:F2}, p99 {d[(int)(d.Count * 0.99)]:F2}, max {d[^1]:F2}",
                     $"ui work ms: median {work.OrderBy(x => x).ElementAtOrDefault(work.Count / 2):F2}, max {(work.Count > 0 ? work.Max() : 0):F2}",
-                    $"glass {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS")}, composition {Environment.GetEnvironmentVariable("BIBLESTUDY_COMPOSITION")}, render {Environment.GetEnvironmentVariable("BIBLESTUDY_RENDER")}",
+                    $"glass {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS")} cap {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCAP")}, composition {Environment.GetEnvironmentVariable("BIBLESTUDY_COMPOSITION")}, render {Environment.GetEnvironmentVariable("BIBLESTUDY_RENDER")}",
                 };
                 File.WriteAllLines(file, lines);
             }

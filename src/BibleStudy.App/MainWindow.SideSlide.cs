@@ -50,7 +50,6 @@ public partial class MainWindow
         _sideClosing = !open;
         var ms = Motion.D(open ? 300 : 240).TotalMilliseconds;
         var start = (TimeSpan?)null;
-        var top = TopLevel.GetTopLevel(this)!;
         void Frame(TimeSpan now)
         {
             if (run != _sideSlideRun) return;
@@ -60,11 +59,20 @@ public partial class MainWindow
             var e = open ? 1 - Math.Pow(1 - t, 3) : t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2;
             _sideSlide = from + (to - from) * e;
             ApplySideMargin();
-            if (t < 1) { top.RequestAnimationFrame(Frame); return; }
+            if (t < 1) { Motion.NextFrame(SidePanel, Frame); return; }
             _sideSlide = 0; _sideClosing = false;
             if (!open) hide();
             ApplySideMargin();
         }
-        top.RequestAnimationFrame(Frame);
+        Motion.NextFrame(SidePanel, Frame);
+        // (if the screen sends no frames, the panel still ends where it should)
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            if (run != _sideSlideRun || (!_sideClosing && _sideSlide == 0)) return;
+            ++_sideSlideRun;
+            _sideSlide = 0; _sideClosing = false;
+            if (!open) hide();
+            ApplySideMargin();
+        }, TimeSpan.FromMilliseconds(ms + 400));
     }
 }

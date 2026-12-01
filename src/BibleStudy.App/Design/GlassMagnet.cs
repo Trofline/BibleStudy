@@ -126,7 +126,7 @@ static class GlassMagnet
         if (_top is null) { Active.Remove(c); return; }
         _running = true;
         _last = null;
-        _top.RequestAnimationFrame(Frame);
+        Motion.NextFrame(c, Frame);
     }
 
     static bool Spring(ref double x, ref double v, double target, double dt)
@@ -170,7 +170,7 @@ static class GlassMagnet
             // (at rest on its target, under the pointer: nothing to draw until the pointer moves again)
             if (!moving) Active.Remove(c);
         }
-        if (Active.Count > 0 && _top is not null) _top.RequestAnimationFrame(Frame);
+        if (Active.Count > 0 && _top is not null) Motion.NextFrame(Active.First(), Frame);
         else _running = false;
     }
 }

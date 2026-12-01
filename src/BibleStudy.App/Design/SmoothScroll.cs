@@ -82,7 +82,7 @@ static class SmoothScroll
             g = new Glide { Viewer = sv, Target = sv.Offset.Y, Set = sv.Offset.Y };
             var first = Running.Count == 0;
             Running[sv] = g;
-            if (first) top.RequestAnimationFrame(now => Frame(top, now));
+            if (first) Motion.NextFrame(sv, now => Frame(top, now));
         }
         g.Target = Math.Clamp(g.Target - delta * Step, 0, max);
     }
@@ -104,6 +104,6 @@ static class SmoothScroll
             sv.Offset = new Vector(sv.Offset.X, y);
             if (y == g.Target) Running.Remove(sv);
         }
-        if (Running.Count > 0) top.RequestAnimationFrame(n => Frame(top, n));
+        if (Running.Count > 0) Motion.NextFrame(Running.Keys.First(), n => Frame(top, n));
     }
 }

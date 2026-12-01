@@ -18,7 +18,9 @@ namespace LiquidGlassAvaloniaUI
     internal static class LiquidGlassBackdropProvider
     {
         // Target capture rate while visuals are being rendered. (Avoids constant polling when idle.)
-        private static readonly long s_minCaptureIntervalTicks = TimeSpan.FromMilliseconds(33).Ticks;
+        // (BibleStudy: BIBLESTUDY_GLASSCAP=<ms> sets it, for measuring on fast monitors)
+        private static readonly long s_minCaptureIntervalTicks = TimeSpan.FromMilliseconds(
+            double.TryParse(Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCAP"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var capMs) && capMs >= 0 ? capMs : 33).Ticks;
 
         private sealed class BackdropState
         {
