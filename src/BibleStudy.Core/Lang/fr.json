@@ -4203,5 +4203,6 @@
   "Enter sendet · Umschalt+Enter neue Zeile": "Entrée envoie · Maj+Entrée nouvelle ligne",
   "Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr.": "L’IA consulte les Bibles, les textes originaux et les renvois de ce programme et peut surligner, créer des notes et plus encore pour toi.",
   "Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.": "Le modèle local répond sans outils. Il reçoit le verset sur lequel tu as cliqué.",
-  "Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument.": "Pose une question sur la Bible à ton Claude local ; il cherche avec les outils de ce programme. Le crayon en haut à droite ouvre une autre conversation, la flèche à côté l’enregistre comme document."
+  "Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument.": "Pose une question sur la Bible à ton Claude local ; il cherche avec les outils de ce programme. Le crayon en haut à droite ouvre une autre conversation, la flèche à côté l’enregistre comme document.",
+  "Weitere Gespräche": "Autres conversations"
 }

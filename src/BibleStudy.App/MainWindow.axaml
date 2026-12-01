@@ -670,11 +670,9 @@
                     <!-- the assistant (MainWindow.Ai.cs): the conversations on top, the messages, and one field to write in, as a messenger -->
                     <Grid RowDefinitions="Auto,*,Auto" Margin="12,10,12,12">
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                                <Border x:Name="AiChatTrack" Classes="pill" HorizontalAlignment="Left" Padding="3">
-                                    <StackPanel x:Name="AiChatBar" Orientation="Horizontal" Spacing="2" />
-                                </Border>
-                            </ScrollViewer>
+                            <Border x:Name="AiChatTrack" Classes="pill" HorizontalAlignment="Left" Padding="3">
+                                <local:ShrinkRow x:Name="AiChatBar" Spacing="2" />
+                            </Border>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0" VerticalAlignment="Center">
                                 <Button x:Name="AiSaveBtn" Classes="tool" ToolTip.Tip="Das ganze Gespräch als Dokument im Vault speichern, zum Beleg. Einzelne Antworten oder markierten Text speicherst du mit Rechtsklick.">
                                     <local:Icon Data="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" />

@@ -4203,5 +4203,6 @@
   "Enter sendet · Umschalt+Enter neue Zeile": "Enter sends · Shift+Enter new line",
   "Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr.": "The AI looks things up in the Bibles, original texts and cross-references of this program and can highlight, add notes and more for you.",
   "Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.": "The local model answers without tools. It gets the verse you clicked.",
-  "Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument.": "Ask your local Claude a question about the Bible; it looks things up with the tools of this program. The pen at the top right opens another conversation, the arrow next to it saves it as a document."
+  "Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument.": "Ask your local Claude a question about the Bible; it looks things up with the tools of this program. The pen at the top right opens another conversation, the arrow next to it saves it as a document.",
+  "Weitere Gespräche": "More conversations"
 }

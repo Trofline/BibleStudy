@@ -451,17 +451,17 @@
     </Style>
 
     <!-- the conversations: segments in a track, the chosen one carries a small ✕ -->
-    <Style Selector="StackPanel#AiChatBar Button.seg">
+    <Style Selector="local|ShrinkRow#AiChatBar Button.seg">
         <Setter Property="Height" Value="28" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="11,0" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusS}" />
         <Setter Property="MaxWidth" Value="190" />
     </Style>
-    <Style Selector="StackPanel#AiChatBar Button.seg.active">
+    <Style Selector="local|ShrinkRow#AiChatBar Button.seg.active">
         <Setter Property="Padding" Value="11,0,4,0" />
     </Style>
-    <Style Selector="StackPanel#AiChatBar Button.seg.active /template/ ContentPresenter#PART_ContentPresenter, StackPanel#AiChatBar Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="local|ShrinkRow#AiChatBar Button.seg.active /template/ ContentPresenter#PART_ContentPresenter, local|ShrinkRow#AiChatBar Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource BsText}" />
     </Style>
     <Style Selector="Button.aichatx">

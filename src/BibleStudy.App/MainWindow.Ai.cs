@@ -60,6 +60,9 @@ public partial class MainWindow
         AiStatus.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) AiStatus.IsVisible = !string.IsNullOrEmpty(AiStatus.Text); };
         AiStatus.IsVisible = false;
         AddGlide(AiChatTrack, AiChatBar, "segthumb");
+        // a narrower or wider panel shows more or fewer conversations
+        var lastWidth = 0.0;
+        if (AiChatTrack.Parent is Control head) head.SizeChanged += (_, e) => { if (Math.Abs(e.NewSize.Width - lastWidth) > 8) { lastWidth = e.NewSize.Width; RebuildChatBar(); } };
 
         AiContextBox.Text = _settings.AiContext;
         AiContextBox.LostFocus += (_, _) => { _settings.AiContext = AiContextBox.Text ?? ""; SaveSettings(); };
@@ -139,29 +142,68 @@ public partial class MainWindow
     void RebuildChatBar()
     {
         AiChatBar.Children.Clear();
-        foreach (var chat in _chats)
+        var tabs = _chats.Select(c => (Chat: c, Tab: ChatTab(c))).ToList();
+        // more conversations than fit: the chosen one and as many others as fit stay, the rest wait behind "+N" (no title is cut off)
+        var room = AiChatTrack.Parent is Grid head ? head.ColumnDefinitions[0].ActualWidth - 8 : 0;
+        // measured in the bar, so their styles (padding, font) count
+        foreach (var t in tabs) AiChatBar.Children.Add(t.Tab);
+        double Want(Control c) { c.Measure(Size.Infinity); return c.DesiredSize.Width + AiChatBar.Spacing; }
+        if (room > 40 && tabs.Sum(t => Want(t.Tab)) > room)
         {
-            var c = chat;
-            var active = c == _chat;
-            var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            if (c.Busy) row.Children.Add(new Avalonia.Controls.Shapes.Ellipse { Classes = { "aibusy" } });
-            row.Children.Add(new TextBlock { Text = c.Title, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = active ? 150 : 96, VerticalAlignment = VerticalAlignment.Center });
-            if (active && (_chats.Count > 1 || !c.HasHint))
+            var hidden = tabs.Where(t => t.Chat != _chat).ToList();
+            var more = new Button { Classes = { "seg" }, Content = "+" + hidden.Count };
+            AiChatBar.Children.Add(more);
+            var used = Want(tabs.First(t => t.Chat == _chat).Tab);
+            var moreWidth = Want(more);
+            AiChatBar.Children.Clear();
+            // the newest others first, as long as they and "+N" fit
+            foreach (var t in hidden.AsEnumerable().Reverse().ToList())
             {
-                var close = new Button { Classes = { "aichatx" }, Content = new Icon { Data = CloseIcon, IconSize = 11 } };
-                ToolTip.SetTip(close, L("Gespräch schließen"));
-                close.Click += (_, e) => { e.Handled = true; CloseChat(c); };
-                row.Children.Add(close);
+                var w = Want(t.Tab);
+                if (used + w + moreWidth > room) break;
+                used += w;
+                hidden.Remove(t);
             }
-            var tab = new Button { Classes = { "seg" }, Content = row };
-            tab.Classes.Set("active", active);
-            ToolTip.SetTip(tab, c.Title);
-            tab.Click += (_, _) => { if (c != _chat) SwitchChat(c); };
-            AiChatBar.Children.Add(tab);
+            tabs = tabs.Where(t => !hidden.Contains(t)).ToList();
+            foreach (var t in tabs) AiChatBar.Children.Add(t.Tab);
+            if (hidden.Count > 0)
+            {
+                more.Content = "+" + hidden.Count;
+                ToolTip.SetTip(more, L("Weitere Gespräche"));
+                var menu = new MenuFlyout();
+                foreach (var (chat, _) in hidden)
+                {
+                    var item = new MenuItem { Header = (chat.Busy ? "● " : "") + chat.Title };
+                    item.Click += (_, _) => SwitchChat(chat);
+                    menu.Items.Add(item);
+                }
+                more.Flyout = menu;
+                AiChatBar.Children.Add(more);
+            }
         }
         UpdateGlide(AiChatBar);
-        // the chosen conversation stays in sight when there are more than fit
-        Dispatcher.UIThread.Post(() => AiChatBar.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active"))?.BringIntoView(), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>One conversation in the bar: its title, a pulsing dot while it answers, and a small ✕ on the chosen one.</summary>
+    Button ChatTab(AiChat c)
+    {
+        var active = c == _chat;
+        var row = new DockPanel { VerticalAlignment = VerticalAlignment.Center };   // the title takes what is left and ends in "…" if it must
+        if (active && (_chats.Count > 1 || !c.HasHint))
+        {
+            var close = new Button { Classes = { "aichatx" }, Content = new Icon { Data = CloseIcon, IconSize = 11 } };
+            ToolTip.SetTip(close, L("Gespräch schließen"));
+            close.Click += (_, e) => { e.Handled = true; CloseChat(c); };
+            DockPanel.SetDock(close, Dock.Right);
+            row.Children.Add(close);
+        }
+        if (c.Busy) { var dot = new Avalonia.Controls.Shapes.Ellipse { Classes = { "aibusy" } }; DockPanel.SetDock(dot, Dock.Left); row.Children.Add(dot); }
+        row.Children.Add(new TextBlock { Text = c.Title, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 150, VerticalAlignment = VerticalAlignment.Center });
+        var tab = new Button { Classes = { "seg" }, Content = row };
+        tab.Classes.Set("active", active);
+        ToolTip.SetTip(tab, c.Title);
+        tab.Click += (_, _) => { if (c != _chat) SwitchChat(c); };
+        return tab;
     }
 
     static readonly Geometry CloseIcon = Geometry.Parse("M18 6L6 18 M6 6l12 12");

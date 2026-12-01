@@ -4203,5 +4203,6 @@
   "Enter sendet · Umschalt+Enter neue Zeile": "Enter отправляет · Shift+Enter новая строка",
   "Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr.": "ИИ ищет в Библиях, оригинальных текстах и перекрёстных ссылках этой программы и может выделять, создавать заметки и многое другое для тебя.",
   "Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.": "Локальная модель отвечает без инструментов. Она получает стих, на который ты нажал.",
-  "Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument.": "Задай своему локальному Claude вопрос о Библии; он ищет с помощью инструментов этой программы. Карандаш вверху справа открывает ещё один разговор, стрелка рядом сохраняет его как документ."
+  "Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument.": "Задай своему локальному Claude вопрос о Библии; он ищет с помощью инструментов этой программы. Карандаш вверху справа открывает ещё один разговор, стрелка рядом сохраняет его как документ.",
+  "Weitere Gespräche": "Другие разговоры"
 }
