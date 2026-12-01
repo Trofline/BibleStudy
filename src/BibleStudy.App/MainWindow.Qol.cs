@@ -42,6 +42,7 @@ public partial class MainWindow
         CommentariesCheck.IsChecked = _settings.ShowCommentaries;
         CommentariesCheck.IsCheckedChanged += (_, _) => { _settings.ShowCommentaries = CommentariesCheck.IsChecked == true; SaveSettings(); ApplyCommentariesSetting(_settings.ShowCommentaries); };
         JesusRedCheck.IsChecked = _settings.JesusRed; JustifyCheck.IsChecked = _settings.Justify;
+        if (!_settings.MotionDefaulted) { _settings.Animations = true; _settings.MotionDefaulted = true; SaveSettings(); }
         AnimationsCheck.IsChecked = _settings.Animations; AnimationsCheck.IsCheckedChanged += (_, _) => { _settings.Animations = AnimationsCheck.IsChecked == true; SaveSettings(); Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations; GlassMagnet.On = _glassOn && _settings.Animations; };
         Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations;
         InitGlassLook();

@@ -48,6 +48,7 @@ public partial class MainWindow
         // only the buttons of the bars at the top move with the pointer, nothing in the panels, menus or pages
         GlassMagnet.Allowed = c => c.GetVisualAncestors().Any(a => a == TopBar || a == ReadBar);
         GlassMagnet.Install();
+        GlassBubble.Enabled = () => _glassOn && _settings.Animations;
         InstallGlassPopups();
         ApplyGlassLook();
     }
@@ -135,7 +136,8 @@ public partial class MainWindow
         var small = BoxShadows.Parse(dark ? "0 2 8 0 #40000000" : "0 2 8 0 #143C2A10");
         static Selector Plain(Selector? x) => x.OfType<Button>().Not(y => y.Class("tool")).Not(y => y.Class("pillbtn")).Not(y => y.Class("primary")).Not(y => y.Class("toolx"))
             .Not(y => y.Class("picker")).Not(y => y.Class("caption")).Not(y => y.Class("rail")).Not(y => y.Class("seg")).Not(y => y.Class("ghost")).Not(y => y.Class("wtab"))
-            .Not(y => y.Class("tinted")).Not(y => y.Class("actiontile")).Not(y => y.Class("aiexample"));
+            .Not(y => y.Class("tinted")).Not(y => y.Class("actiontile")).Not(y => y.Class("aiexample"))
+            .Not(y => y.Class("sectionhead")).Not(y => y.Class("listrow")).Not(y => y.Class("droprow")).Not(y => y.Class("link")).Not(y => y.Class("mini")).Not(y => y.Class("tilebtn"));
         Style S(Func<Selector?, Selector> sel, params (AvaloniaProperty p, object v)[] set)
         {
             var s = new Style(sel);
@@ -187,6 +189,91 @@ public partial class MainWindow
             S(x => x.OfType<Border>().Class("pill").Descendant().OfType<ComboBox>().Template().OfType<Border>().Name("Background"),
                 (Border.BackgroundProperty, Brushes.Transparent), (Border.BorderBrushProperty, Brushes.Transparent)),
         ]);
+        if (!_phone) AddSideIos(styles, dark, Plain, S, A, Mix);
+    }
+
+    /// <summary>
+    /// The side panel as an iOS sidebar: its sheet a grouped ground with a faint wash of the accent, the cards on it grouped inset lists of a
+    /// lighter material (large radius, a hairline that catches the light, a soft lift), and the controls in it as iOS draws them: capsule
+    /// buttons and drop-downs of a tertiary fill without frames, search fields as filled rounded wells, the chosen piece of a segmented
+    /// choice a raised white (dark: grey) capsule. Only looks (fills, radii, frames), no real glass, so it costs nothing per frame.
+    /// </summary>
+    void AddSideIos(Styles styles, bool dark, Func<Selector?, Selector> plain, Func<Func<Selector?, Selector>, (AvaloniaProperty p, object v)[], Style> s,
+        Func<Color, double, Color> a, Func<Color, Color, double, Color> mix)
+    {
+        Color C(string key, Color fallback) => Res(key) is ISolidColorBrush b ? b.Color : fallback;
+        var bg = C("BsBackground", dark ? Color.Parse("#0F1216") : Color.Parse("#F6F1E6"));
+        var surface = C("BsSurface", dark ? Color.Parse("#161A20") : Color.Parse("#FFFCF6"));
+        var accent = C("BsAccent", Colors.Goldenrod);
+        Selector Side(Selector? x) => x.OfType<Border>().Name("SidePanel").Descendant();
+        IBrush Solid(Color c) => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(c);
+        IBrush Hairline() => new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(dark ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(255, 255, 255, 255), 0),
+                new GradientStop(dark ? Color.FromArgb(10, 255, 255, 255) : Color.FromArgb(22, 60, 42, 16), 1),
+            },
+        };
+        // grouped ground: a little darker than the groups in light (as systemGroupedBackground), the surface in dark, the accent faintly at the top
+        var ground = dark ? mix(bg, surface, 0.4) : mix(bg, surface, 0.2);
+        SidePanel.Background = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.8, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(mix(ground, accent, dark ? 0.07 : 0.08), 0),
+                new GradientStop(ground, 0.35),
+                new GradientStop(ground, 1),
+            },
+        };
+        var group = dark ? Color.FromArgb(22, 255, 255, 255) : Color.FromArgb(235, 255, 255, 255);
+        var fill = dark ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(14, 60, 42, 16);
+        var fillHover = dark ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(24, 60, 42, 16);
+        var lift = BoxShadows.Parse(dark ? "0 6 20 0 #38000000" : "0 1 2 0 #0C3C2A10, 0 6 18 0 #0E3C2A10");
+        var cp = (Func<Selector?, Selector> f) => (Selector? x) => f(x).Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter");
+        styles.AddRange(
+        [
+            // the groups: inset lists of a lighter material with a large radius
+            s(x => Side(x).OfType<Border>().Class("card"), [(Border.BackgroundProperty, Solid(group)), (Border.BorderBrushProperty, Hairline()), (Border.BorderThicknessProperty, new Thickness(0.75)), (Border.CornerRadiusProperty, new CornerRadius(20)), (Border.BoxShadowProperty, lift)]),
+            s(x => Side(x).OfType<Border>().Class("section"), [(Border.BackgroundProperty, Solid(group)), (Border.BorderBrushProperty, Hairline()), (Border.BorderThicknessProperty, new Thickness(0.75)), (Border.CornerRadiusProperty, new CornerRadius(20)), (Border.BoxShadowProperty, lift)]),
+            s(x => Side(x).OfType<Border>().Class("glasscard").Not(y => y.Class("pill")).Not(y => y.Class("segtrack")), [(Border.BackgroundProperty, Solid(group)), (Border.BorderBrushProperty, Hairline()), (Border.BorderThicknessProperty, new Thickness(0.75)), (Border.CornerRadiusProperty, new CornerRadius(20)), (Border.BoxShadowProperty, lift)]),
+            // groups inside groups stay flat (no second lift)
+            s(x => Side(x).OfType<Border>().Class("card").Descendant().OfType<Border>().Class("card"), [(Border.BoxShadowProperty, default(BoxShadows)), (Border.BackgroundProperty, Solid(fill))]),
+            // the head of a section and the rows of a list lie flat in their group (as the cells of an iOS list), lit only under the pointer
+            s(x => Side(x).OfType<Button>().Class("sectionhead"), [(Button.BackgroundProperty, Brushes.Transparent), (Button.BorderThicknessProperty, new Thickness(0)), (Button.CornerRadiusProperty, new CornerRadius(20)), (Button.PaddingProperty, new Thickness(14, 11)), (Button.HorizontalAlignmentProperty, Avalonia.Layout.HorizontalAlignment.Stretch), (Button.HorizontalContentAlignmentProperty, Avalonia.Layout.HorizontalAlignment.Stretch)]),
+            s(x => Side(x).OfType<Button>().Class("listrow"), [(Button.BackgroundProperty, Solid(group)), (Button.BorderBrushProperty, Hairline()), (Button.BorderThicknessProperty, new Thickness(0.75)), (Button.CornerRadiusProperty, new CornerRadius(20)), (Button.PaddingProperty, new Thickness(14, 11)), (Button.HorizontalAlignmentProperty, Avalonia.Layout.HorizontalAlignment.Stretch), (Button.HorizontalContentAlignmentProperty, Avalonia.Layout.HorizontalAlignment.Stretch)]),
+            s(x => Side(x).OfType<Button>().Class("listrow").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"), [(Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, lift)]),
+            s(cp(x => Side(x).OfType<Button>().Class("sectionhead").Class(":pointerover")), [(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Solid(fill)), (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(0))]),
+            s(cp(x => Side(x).OfType<Button>().Class("listrow").Class(":pointerover")), [(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Solid(dark ? Color.FromArgb(34, 255, 255, 255) : Colors.White))]),
+            // capsule buttons of a tertiary fill, no frame
+            s(x => plain(Side(x)), [(Button.BackgroundProperty, Solid(fill)), (Button.BorderThicknessProperty, new Thickness(0)), (Button.CornerRadiusProperty, new CornerRadius(100)), (Button.PaddingProperty, new Thickness(14, 7))]),
+            s(cp(x => plain(Side(x))), [(Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, default(BoxShadows))]),
+            s(cp(x => plain(Side(x)).Class(":pointerover")), [(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Solid(fillHover)), (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(0))]),
+            s(x => Side(x).OfType<Button>().Class("tinted"), [(Button.CornerRadiusProperty, new CornerRadius(100)), (Button.BorderThicknessProperty, new Thickness(0)), (Button.BackgroundProperty, Solid(a(accent, dark ? 0.2 : 0.14)))]),
+            s(cp(x => Side(x).OfType<Button>().Class("tinted").Class(":pointerover")), [(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Solid(a(accent, dark ? 0.28 : 0.2)))]),
+            // the pills of the panel (chips, toggles in a row): capsules of the same fill
+            s(x => Side(x).OfType<Border>().Class("pill"), [(Border.BackgroundProperty, Solid(fill)), (Border.BorderThicknessProperty, new Thickness(0)), (Border.CornerRadiusProperty, new CornerRadius(100)), (Border.BoxShadowProperty, default(BoxShadows))]),
+            s(x => Side(x).OfType<ToggleButton>().Class("pillbtn"), [(ToggleButton.CornerRadiusProperty, new CornerRadius(100))]),
+            // search fields: a filled well with round corners, no frame until typed in
+            s(x => Side(x).OfType<TextBox>().Not(y => y.Class("paper")).Not(y => y.Class(":focus")).Template().OfType<Border>().Name("PART_BorderElement"),
+                [(Border.BackgroundProperty, Solid(fill)), (Border.BorderThicknessProperty, new Thickness(0)), (Border.BoxShadowProperty, default(BoxShadows)), (Border.CornerRadiusProperty, new CornerRadius(12))]),
+            s(x => Side(x).OfType<TextBox>().Not(y => y.Class("paper")).Class(":focus").Template().OfType<Border>().Name("PART_BorderElement"), [(Border.CornerRadiusProperty, new CornerRadius(12))]),
+            // drop-downs: capsules of the fill
+            s(x => Side(x).OfType<ComboBox>(), [(ComboBox.CornerRadiusProperty, new CornerRadius(100))]),
+            s(x => Side(x).OfType<ComboBox>().Not(y => y.Class(":pointerover")).Template().OfType<Border>().Name("Background"),
+                [(Border.BackgroundProperty, Solid(fill)), (Border.BorderThicknessProperty, new Thickness(0)), (Border.CornerRadiusProperty, new CornerRadius(100))]),
+            s(x => Side(x).OfType<ComboBox>().Class(":pointerover").Template().OfType<Border>().Name("Background"),
+                [(Border.BackgroundProperty, Solid(fillHover)), (Border.BorderThicknessProperty, new Thickness(0)), (Border.CornerRadiusProperty, new CornerRadius(100))]),
+            // segmented choices: a track of the fill, the chosen piece raised (white in light, grey in dark)
+            s(x => Side(x).OfType<Border>().Class("segtrack"), [(Border.BackgroundProperty, Solid(fill)), (Border.BorderThicknessProperty, new Thickness(0)), (Border.CornerRadiusProperty, new CornerRadius(11)), (Border.BoxShadowProperty, default(BoxShadows))]),
+            s(cp(x => Side(x).OfType<Border>().Class("segtrack").Descendant().OfType<Button>().Class("seg").Class("active")), [(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Solid(dark ? Color.Parse("#5A5E66") : Colors.White)),
+                (Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, BoxShadows.Parse(dark ? "0 2 6 0 #50000000" : "0 1 4 0 #223C2A10")), (Avalonia.Controls.Presenters.ContentPresenter.CornerRadiusProperty, new CornerRadius(9)),
+                (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(0))]),
+            // the large action tiles (Notiz, Dokument, Kopieren …): as the controls of the iOS control center
+            s(cp(x => Side(x).OfType<Button>().Class("actiontile")), [(Avalonia.Controls.Presenters.ContentPresenter.CornerRadiusProperty, new CornerRadius(18)), (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Hairline()), (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(0.75))]),
+        ]);
     }
 
     /// <summary>Turns the side panel and the tab bar into glass, or back.</summary>
@@ -200,6 +287,7 @@ public partial class MainWindow
         {
             SidePanel.BorderThickness = new Thickness(1, 0, 0, 0);
             SidePanel.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+            SidePanel.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
             SidePanel.BoxShadow = default;
         }
         _railClear?.Dispose(); _railClear = null;
@@ -371,7 +459,8 @@ public partial class MainWindow
         var margin = inner.Margin;
         parent.Children.RemoveAt(index);
         inner.Margin = default;
-        glass.Content = inner;
+        // the groups of the bars get the gliding bubble under the button the pointer is over
+        glass.Content = wobbly ? new GlassBubble(inner) : inner;
         parent.Children.Insert(index, host);
         // a pill the bar hid (too narrow) takes its glass with it
         var visible = inner.GetObservable(IsVisibleProperty).Subscribe(new Avalonia.Reactive.AnonymousObserver<bool>(v => host.IsVisible = v));
@@ -384,7 +473,9 @@ public partial class MainWindow
         if (w.Host.Parent is not Panel parent) return;
         var index = parent.Children.IndexOf(w.Host);
         parent.Children.RemoveAt(index);
+        var bubble = w.Glass.Content as GlassBubble;
         w.Glass.Content = null; w.Host.Child = null;
+        bubble?.Release();
         w.Inner.Margin = w.Margin;
         parent.Children.Insert(index, w.Inner);
     }

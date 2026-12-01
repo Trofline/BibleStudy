@@ -354,6 +354,9 @@ public sealed class AppSettings
     public bool GlassLook { get; set; } = true;
     /// <summary>Whether the Glassy Look was turned on once as the new default (it came off by default first; whoever had it off then gets it once).</summary>
     public bool GlassLookDefaulted { get; set; }
+    /// <summary>Whether the animations were turned on once with the new motion (magnet of the bars, soft scrolling, motion blur): whoever had
+    /// them off before gets them once, as they now belong to the look.</summary>
+    public bool MotionDefaulted { get; set; }
     /// <summary>How big the animations are when they are on: 0 = subtle, 1 = big (default).</summary>
     public int AnimationLevel { get; set; } = 1;
     /// <summary>Motion blur while a page scrolls fast: 0 = off, 1 = light (default), 2 = medium, 3 = strong.</summary>

@@ -419,6 +419,10 @@
         <Setter Property="CornerRadius" Value="20" />
         <Setter Property="Padding" Value="4,2" />
     </Style>
+    <!-- under the pointer the gliding bubble (Design/GlassBubble.cs) is the hover ground of the bar buttons, so they do not light up themselves -->
+    <Style Selector="Window.glass:not(.noanim) Border#TopBar Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#TopBar ToggleButton:pointerover:not(:checked) /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar ToggleButton:pointerover:not(:checked) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
     <Style Selector="Window.glass ToggleButton#ReadBtn, Window.glass Border#ReadBar ToggleButton#ReadBtn:not(:checked)">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="CornerRadius" Value="17" />
