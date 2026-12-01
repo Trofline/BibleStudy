@@ -75,7 +75,7 @@ public partial class MainWindow
         ToolTip.SetTip(allVaults, L("Zeigt auch die To-dos der anderen Vaults. Sie lassen sich hier genauso abhaken, ändern und löschen; neue To-dos kommen in den aktiven Vault."));
         allVaults.IsCheckedChanged += (_, _) => SetTodosAllVaults(allVaults.IsChecked == true);
         var body = new StackPanel { Width = 420, Children = { title, allVaults, input, count, new ScrollViewer { Content = list, MaxHeight = Math.Max(200, Bounds.Height - 340), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } } };
-        var flyout = new Flyout { Content = body, Placement = PlacementMode.BottomEdgeAlignedRight };
+        var flyout = Dropping(new Flyout { Content = body, Placement = PlacementMode.BottomEdgeAlignedRight });
         flyout.Closed += (_, _) => { _todoPopupList = null; _todoPopupCount = null; _todoPopupAll = null; _todoEditing = null; _todoAddingTo = null; };
         _todoPopupList = list; _todoPopupCount = count; _todoPopupAll = allVaults;
         RefreshTodos();
@@ -147,7 +147,7 @@ public partial class MainWindow
         panel.Children.Clear();
         if (groups.All(g => g.All.Count == 0))
         {
-            panel.Children.Add(new TextBlock { Text = L("Noch keine To-dos. Schreibe oben eins hinein, z. B. „Römer 8 vergleichen“; auf Wunsch hängt es den angeklickten Vers an und ein Datum."), TextWrapping = TextWrapping.Wrap, Opacity = 0.65, Margin = new(2, 8) });
+            panel.Children.Add(EmptyState.Make(EmptyState.TodoIcon, L("Noch keine To-dos"), L("Noch keine To-dos. Schreibe oben eins hinein, z. B. „Römer 8 vergleichen“; auf Wunsch hängt es den angeklickten Vers an und ein Datum.")));
             return;
         }
         var named = _settings.TodosAllVaults && groups.Count > 1;   // with several vaults each one has a heading
@@ -251,6 +251,28 @@ public partial class MainWindow
         if (index > 0) Item(L("Nach oben"), () => { store.MoveTodo(id, -1); RefreshTodos(); });
         if (index < count - 1) Item(L("Nach unten"), () => { store.MoveTodo(id, 1); RefreshTodos(); });
         if (t.Ref is null && _selected is int sel) Item(L("Angeklickten Vers anhängen"), () => { store.SetTodoRef(id, new VerseRef(_curBook, _curChapter, sel)); RefreshTodos(); });
+        // into another vault: with its sub-tasks, its tick, verse and date
+        var targets = VaultNames().Where(n => n != g.Name && !IsGuestVault(n)).ToList();
+        if (targets.Count > 0)
+        {
+            var move = new MenuItem { Header = child ? L("Als To-do in anderen Vault verschieben") : L("In anderen Vault verschieben") };
+            foreach (var name in targets)
+            {
+                var target = name;
+                var m = new MenuItem { Header = target };
+                m.Click += (_, _) =>
+                {
+                    try
+                    {
+                        if (store.MoveTodoTo(StoreOf(target), id)) StatusText.Text = L("To-do nach „{0}“ verschoben.", target);
+                    }
+                    catch (Exception ex) { ErrorLog.Write(ex); StatusText.Text = L("Verschieben nicht möglich: ") + ex.Message; }
+                    RefreshTodos();
+                };
+                move.Items.Add(m);
+            }
+            menu.Items.Add(move);
+        }
         more.Click += (_, _) => menu.ShowAt(more);
         row.ContextFlyout = menu;
         tools.Children.Add(more);

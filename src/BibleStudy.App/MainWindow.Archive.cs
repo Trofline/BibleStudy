@@ -57,7 +57,7 @@ public partial class MainWindow
         var all = _vault.GetStudies();
         if (all.Count == 0)
         {
-            ArchivePanel.Children.Add(new TextBlock { Text = L("Noch keine Bibelstunde festgehalten. Trage oben die erste ein, oder beende eine Live-Bibelstunde mit „im Archiv festhalten“."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) });
+            ArchivePanel.Children.Add(EmptyState.Make(EmptyState.ArchiveIcon, L("Noch keine Bibelstunde"), L("Noch keine Bibelstunde festgehalten. Trage oben die erste ein, oder beende eine Live-Bibelstunde mit „im Archiv festhalten“.")));
             return;
         }
         var search = new TextBox { PlaceholderText = L("Im Archiv suchen (Titel, Stelle, Notiz) …"), Text = _archiveFilter, Margin = new(0, 10, 0, 0) };

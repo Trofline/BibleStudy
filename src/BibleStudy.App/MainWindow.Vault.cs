@@ -119,7 +119,7 @@ public partial class MainWindow
         _myXrefKey = null;
         _sermonVault = null; if (TabActive(PrayerTab)) BuildPrayerUi(); RefreshLists(); RefreshDocs(); RefreshQueue(); RefreshTodos(); RefreshBookmarks(); RefreshVaultUi();
         if (_windows.TryGetValue("group:Dokumente", out var docs)) docs.SelectAction?.Invoke(docs.Current);
-        if (_windows.TryGetValue("group:Predigt", out var sermon)) sermon.SelectAction?.Invoke(sermon.Current);
+        if (_windows.TryGetValue("group:Planen", out var sermon) && sermon.Current == SermonTab) sermon.SelectAction?.Invoke(sermon.Current);
         if (Home.IsVisible) ShowHome(leaveWork: false);   // "continue" and "keep working" belong to the vault just opened; a settings tab stays open
         _switchingVault = true;   // the chapter that stays on screen was not read in the new vault
         try { await RedrawChapterAsync(); }
@@ -410,7 +410,7 @@ public partial class MainWindow
 
     void ShowColorFlyout()
     {
-        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        var flyout = Dropping(new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight });
         void Pick(string hex) { flyout.Hide(); _ = ApplyColorAsync(hex); }
         var title = new TextBlock
         {

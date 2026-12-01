@@ -23,15 +23,15 @@ public partial class MainWindow
         var soft = _settings.AnimationLevel == 0;
         c.Transitions =
         [
-            new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(soft ? 160 : 220), Easing = new CubicEaseOut() },
-            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(soft ? 300 : 460), Easing = new SpringEase() },
+            new DoubleTransition { Property = OpacityProperty, Duration = Motion.D(soft ? 160 : 220), Easing = new CubicEaseOut() },
+            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = Motion.D(soft ? 300 : 460), Easing = new SpringEase() },
         ];
         if (soft) { dx /= 3; dy /= 3; }
         c.Opacity = 0;
         c.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"translate({dx}px, {dy}px)"));
         void Go() { c.Opacity = 1; c.RenderTransform = TransformOperations.Parse("translate(0px, 0px)"); }
         if (delayMs <= 0) Dispatcher.UIThread.Post(Go, DispatcherPriority.Background);
-        else DispatcherTimer.RunOnce(Go, TimeSpan.FromMilliseconds(delayMs));
+        else DispatcherTimer.RunOnce(Go, Motion.Ms(delayMs));
     }
 
     /// <summary>The way back: the control slides by (dx, dy) and fades, quickly; then <paramref name="done"/> runs (at once when animations are off).</summary>
@@ -41,12 +41,12 @@ public partial class MainWindow
         const int Ms = 180;
         c.Transitions =
         [
-            new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(Ms), Easing = new CubicEaseIn() },
-            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(Ms), Easing = new CubicEaseIn() },
+            new DoubleTransition { Property = OpacityProperty, Duration = Motion.D(Ms), Easing = new CubicEaseIn() },
+            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = Motion.D(Ms), Easing = new CubicEaseIn() },
         ];
         c.Opacity = 0;
         c.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"translate({dx}px, {dy}px)"));
-        DispatcherTimer.RunOnce(done, TimeSpan.FromMilliseconds(Ms + 20));
+        DispatcherTimer.RunOnce(done, Motion.Ms(Ms + 20));
     }
 
     /// <summary>The direction of the last step to another chapter (-1 back, 1 on, 0 a jump): the new chapter comes in from that side.</summary>
@@ -153,7 +153,7 @@ public partial class MainWindow
         var clock = System.Diagnostics.Stopwatch.StartNew();
         while (true)
         {
-            var t = Math.Min(1, clock.Elapsed.TotalMilliseconds / ms);
+            var t = Math.Min(1, clock.Elapsed.TotalMilliseconds / (ms * Motion.SlowMo));
             step(t);
             if (t >= 1) return;
             await Task.Delay(8);

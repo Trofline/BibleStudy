@@ -20,13 +20,20 @@ public partial class MainWindow
 
     // ---- right-click menu on a verse ----------------------------------------------------------------------------------
 
+    /// <summary>
+    /// The menu of a verse, in groups as in iOS: what is done most (the overview, marking) at the top, then one entry each for copying,
+    /// for notes (with remembering the verse) and for the reading path, then "more" and studying. It used to be fifteen entries in a row.
+    /// The menu unfolds from the top with its entries sliding in one after the other (MainWindow.PanelKit).
+    /// </summary>
     void ShowVerseMenu(int verse, Control anchor, WordSpan? word = null)
     {
         var r = new VerseRef(_curBook, _curChapter, verse);
         var menu = new MenuFlyout();
+        static Icon? Sym(string? icon) => icon is null ? null : new Icon { Data = Avalonia.Media.Geometry.Parse(icon), IconSize = 16 };
         MenuItem Make(string text, Action act, bool enabled = true) { var i = new MenuItem { Header = text, IsEnabled = enabled }; i.Click += (_, _) => act(); return i; }
-        void Item(string text, Action act, bool enabled = true) => menu.Items.Add(Make(text, act, enabled));
+        MenuItem MakeI(string text, string icon, Action act, bool enabled = true) { var i = Make(text, act, enabled); i.Icon = Sym(icon); return i; }
         MenuItem Group(string title, params Control[] children) { var g = new MenuItem { Header = SubHeader(title) }; foreach (var c in children) g.Items.Add(c); return g; }
+        MenuItem GroupI(string title, string icon, params Control[] children) { var g = Group(title, children); g.Icon = Sym(icon); return g; }
         void Open(int tab) { SetPanelOpen(true); SideTabs.SelectedIndex = tab; }
 
         // the word under the pointer comes first: pin it, or look it up
@@ -37,52 +44,65 @@ public partial class MainWindow
         }
 
         // what is done with a verse most often stays at the top
-        Item(L("{0} – Vers-Übersicht", Label(r)), () => { Open(GuideTab); _ = ShowGuideAsync(r); });
+        var overview = MakeI(L("{0} – Vers-Übersicht", Label(r)), IcoBook, () => { Open(GuideTab); _ = ShowGuideAsync(r); });
+        overview.FontWeight = Avalonia.Media.FontWeight.SemiBold;
+        menu.Items.Add(overview);
+        menu.Items.Add(MakeI(L("Markieren (Farbe wählen) …"), IcoMark, ShowColorFlyout));
+
+        // copying: everything that puts the verse on the clipboard
         var picked = SelectedText().Length > 0 ? SelectedText() : PickedText(anchor);
-        if (picked.Length > 0) Item(L("Markierten Text kopieren"), async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } cb) await cb.SetTextAsync(picked); });
+        var copy = new List<Control>();
+        if (picked.Length > 0) copy.Add(MakeI(L("Markierten Text kopieren"), IcoCopy, async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } cb) await cb.SetTextAsync(picked); }));
+        copy.Add(MakeI(L("Vers mit Stelle kopieren (Strg+Umschalt+C)"), IcoCopy, () => _ = CopyVerseAsync()));
+        copy.Add(MakeI(L("Nur die Stelle kopieren (Strg+C)"), IcoHash, () => _ = CopyPlaceAsync()));
+        copy.Add(MakeI(L("Link zur Stelle kopieren (öffnet BibleStudy)"), IcoLink, () => _ = CopyLinkAsync()));
+        menu.Items.Add(GroupI(L("Kopieren"), IcoCopy, [.. copy]));
+
+        // notes: writing, speaking, remembering the verse, a heading of one's own, joining marks
         var marked = MarkedTextOf(anchor);
-        Item(L("Nur die Stelle kopieren (Strg+C)"), () => _ = CopyPlaceAsync());
-        Item(L("Link zur Stelle kopieren (öffnet BibleStudy)"), () => _ = CopyLinkAsync());
-        Item(L("Vers mit Stelle kopieren (Strg+Umschalt+C)"), () => _ = CopyVerseAsync());
-        Item(L("Markieren (Farbe wählen) …"), ShowColorFlyout);
-        Item(L("Notiz schreiben"), () => { Open(2); NoteEditor.Focus(); });
-        foreach (var v in VoiceMenuItems(r, anchor, Make, Group)) menu.Items.Add(v);
-        Item(HeadingBefore(verse) is null ? L("Überschrift davor einfügen …") : L("Überschrift davor bearbeiten …"), () => ShowHeadingEditor(r, HeadingBefore(verse), anchor));
-        Item(L("Merken / nicht mehr merken"), ToggleBookmark);
-        foreach (var mergeItem in MarkMergeMenuItems(verse)) menu.Items.Add(mergeItem);
-        if (QuickPathItem(verse) is { } quickPath) menu.Items.Add(quickPath);
-        menu.Items.Add(PathMenu(verse, anchor));
-        if (CommentariesOn) Item(L("Kommentar zu diesem Vers"), () => OpenCommentary(r));
+        var notes = new List<Control> { MakeI(L("Notiz schreiben"), IcoNote, () => { Open(2); NoteEditor.Focus(); }) };
+        foreach (var v in VoiceMenuItems(r, anchor, Make, Group)) { if (v is MenuItem { Icon: null } vi) vi.Icon = Sym(IcoMic); notes.Add(v); }
+        notes.Add(MakeI(L("Merken / nicht mehr merken"), IcoBookmark, ToggleBookmark));
+        notes.Add(MakeI(HeadingBefore(verse) is null ? L("Überschrift davor einfügen …") : L("Überschrift davor bearbeiten …"), IcoHeading, () => ShowHeadingEditor(r, HeadingBefore(verse), anchor)));
+        foreach (var mergeItem in MarkMergeMenuItems(verse)) { mergeItem.Icon ??= Sym(IcoMerge); notes.Add(mergeItem); }
+        if (CommentariesOn) notes.Add(MakeI(L("Kommentar zu diesem Vers"), IcoComment, () => OpenCommentary(r)));
+        menu.Items.Add(GroupI(L("Notizen"), IcoNote, [.. notes]));
+
+        // the reading path stays as it was: the quick way onto the path used last, and the menu of all paths
+        if (QuickPathItem(verse) is { } quickPath) { quickPath.Icon ??= Sym(IcoPath); menu.Items.Add(quickPath); }
+        var paths = PathMenu(verse, anchor);
+        paths.Icon ??= Sym(IcoPath);
+        menu.Items.Add(paths);
         menu.Items.Add(new Separator());
 
         // the rest in two groups
-        menu.Items.Add(Group(L("Mehr mit diesem Vers"),
-            Make(L("Auf dem Beamer zeigen"), () =>
+        menu.Items.Add(GroupI(L("Mehr mit diesem Vers"), IcoGrid,
+            MakeI(L("Auf dem Beamer zeigen"), IcoEye, () =>
             {
                 // the chosen verses when this one is among them, else this verse
                 var chosen = _selVerses.Contains(verse) ? _selVerses.OrderBy(v => v).ToList() : [verse];
                 _ = ProjectVersesAsync(new VerseRef(_curBook, _curChapter, chosen[0]), chosen[^1]);
             }),
-            Make(AppPlatform.IsMobile ? L("Als Bild teilen") : L("Als Bild exportieren"), ExportVerseImage),
-            Make(L("Zum Auswendiglernen"), () => { Memory.Add(MemoryKey(r), DateTime.Now); StatusText.Text = L("{0} zum Auswendiglernen hinzugefügt.", Label(r)); }),
-            Make(L("Zur Leseliste"), () => AddToQueue([r])),
-            Make(L("Zum To-do hinzufügen"), () => { _vault.AddTodo(L("{0} studieren", Label(r)), r); RefreshTodos(); StatusText.Text = L("To-do zu {0} angelegt.", Label(r)); }),
+            MakeI(AppPlatform.IsMobile ? L("Als Bild teilen") : L("Als Bild exportieren"), IcoSend, ExportVerseImage),
+            MakeI(L("Zum Auswendiglernen"), IcoSchool, () => { Memory.Add(MemoryKey(r), DateTime.Now); StatusText.Text = L("{0} zum Auswendiglernen hinzugefügt.", Label(r)); }),
+            MakeI(L("Zur Leseliste"), IcoList, () => AddToQueue([r])),
+            MakeI(L("Zum To-do hinzufügen"), IcoPlus, () => { _vault.AddTodo(L("{0} studieren", Label(r)), r); RefreshTodos(); StatusText.Text = L("To-do zu {0} angelegt.", Label(r)); }),
             new Separator(),
-            Make(L("Neues Dokument aus diesem Vers"), () => { Open(KnowledgeTab); NewDocumentFromVerse(); }),
-            Make(_doc is null ? L("In offenes Dokument einfügen (kein Dokument offen)") : L("In „{0}“ einfügen", Shorten(_doc.Title, 30)),
+            MakeI(L("Neues Dokument aus diesem Vers"), IcoDoc, () => { Open(KnowledgeTab); NewDocumentFromVerse(); }),
+            MakeI(_doc is null ? L("In offenes Dokument einfügen (kein Dokument offen)") : L("In „{0}“ einfügen", Shorten(_doc.Title, 30)), IcoFile,
                 () => { Open(KnowledgeTab); InsertIntoDoc(L("> {0}\n> — {1}\n\n", VerseTextOf(verse).Trim(), Label(r)), null); }, _doc is not null),
             new Separator(),
-            Make(L("Vorlesen"), async () => await ToggleSpeakAsync())));
+            MakeI(L("Vorlesen"), IcoMic, async () => await ToggleSpeakAsync())));
         var study = new List<Control>
         {
-            Make(L("Kapitel-Bericht"), () => _ = ShowChapterReportAsync()),
-            Make(L("Querverweise"), () => Open(4)),
-            Make(L("Eigenen Querverweis setzen …"), () => ShowMyXrefEditor(r, anchor)),
-            Make(L("Grundtext Wort für Wort"), () => { Open(GrundtextTab); _ = ShowGrundtextAsync(r); }),
-            Make(marked.Length > 0 ? L("Wort erklären: {0}", marked) : L("Wort erklären (erst ein Wort im Text markieren)"), () => _ = ExplainWordAsync(marked), marked.Length > 0),
+            MakeI(L("Kapitel-Bericht"), IcoDoc, () => _ = ShowChapterReportAsync()),
+            MakeI(L("Querverweise"), IcoLink, () => Open(4)),
+            MakeI(L("Eigenen Querverweis setzen …"), IcoPlus, () => ShowMyXrefEditor(r, anchor)),
+            MakeI(L("Grundtext Wort für Wort"), IcoLanguages, () => { Open(GrundtextTab); _ = ShowGrundtextAsync(r); }),
+            MakeI(marked.Length > 0 ? L("Wort erklären: {0}", marked) : L("Wort erklären (erst ein Wort im Text markieren)"), IcoInfo, () => _ = ExplainWordAsync(marked), marked.Length > 0),
         };
-        if (TextVariants.IsNewTestament(r.Book)) study.Add(Make(L("Lesarten der griechischen Ausgaben"), () => _ = ShowVariantsAsync(r)));
-        menu.Items.Add(Group(L("Studium"), [.. study]));
+        if (TextVariants.IsNewTestament(r.Book)) study.Add(MakeI(L("Lesarten der griechischen Ausgaben"), IcoSchool, () => _ = ShowVariantsAsync(r)));
+        menu.Items.Add(GroupI(L("Studium"), IcoSchool, [.. study]));
         menu.ShowAt(anchor, showAtPointer: true);
     }
 
@@ -124,106 +144,154 @@ public partial class MainWindow
         catch { /* no key words */ }
     }
 
+    /// <summary>
+    /// The verse overview. Everything it showed is still there, but sorted for the eye: the verse itself on top, the five things done most as
+    /// round buttons, then one folding card per topic with its count in the header. Cards with nothing in them stay closed and quiet, long
+    /// lists show their first entries and "Alle … zeigen".
+    /// </summary>
     async Task ShowGuideAsync(VerseRef r)
     {
         var version = ++_guideVersion;
         GuidePanel.Children.Clear();
         if (r.Book == "" || r.Chapter <= 0 || r.Verse <= 0)   // no verse chosen yet (it showed "0:0")
         {
-            GuidePanel.Children.Add(Muted(AppPlatform.IsMobile ? L("Tippe im Bibeltext auf einen Vers. Hier erscheint dann alles, was du und die Werkzeuge zu diesem Vers haben.") : L("Klicke im Bibeltext einen Vers an. Hier erscheint dann alles, was du und die Werkzeuge zu diesem Vers haben.")));
+            GuidePanel.Children.Add(PanelHero(L("Vers-Übersicht"), AppPlatform.IsMobile ? L("Tippe im Bibeltext auf einen Vers. Hier erscheint dann alles, was du und die Werkzeuge zu diesem Vers haben.") : L("Klicke im Bibeltext einen Vers an. Hier erscheint dann alles, was du und die Werkzeuge zu diesem Vers haben."), IcoBook));
             return;
         }
         var current = TranslationBox.SelectedItem as TranslationInfo;
 
-        GuidePanel.Children.Add(new TextBlock { Text = Label(r), Classes = { "h2" } });
-        var text = r.Book == _curBook && r.Chapter == _curChapter ? VerseTextOf(r.Verse) : "";
-        if (text.Length > 0) GuidePanel.Children.Add(new TextBlock { Text = text.Trim(), TextWrapping = TextWrapping.Wrap, FontFamily = ScriptureFont, FontSize = 18, LineHeight = 28 });
-
-        var actions = new WrapPanel();
-        void Action(string label, Action act, bool primary = false)
+        // the verse: its place as a large title, the text as a quotation with a line in the accent color
+        var title = new DockPanel { Margin = new(0, 2, 0, 0) };
+        if (current is not null)
         {
-            var b = new Button { Content = label, Margin = new(0, 0, 6, 6) };
-            if (primary) b.Classes.Add("primary");
-            b.Click += (_, _) => act();
-            actions.Children.Add(b);
+            var tr = new TextBlock { Text = current.ShortName, Classes = { "caption" }, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+            var trPill = new Border { Padding = new(8, 2), CornerRadius = new(9), Child = tr, VerticalAlignment = VerticalAlignment.Center };
+            trPill.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
+            DockPanel.SetDock(trPill, Dock.Right);
+            title.Children.Add(trPill);
         }
-        Action(L("Notiz"), () => { RevealSideTab(2); NoteEditor.Focus(); }, true);
-        Action(L("Dokument"), () => { SideTabs.SelectedIndex = KnowledgeTab; NewDocumentFromVerse(); });
-        Action(L("Stelle kopieren"), () => _ = CopyPlaceAsync());
-        Action(L("Vers kopieren"), () => _ = CopyVerseAsync());
-        Action(L("Leseliste"), () => AddToQueue([r]));
-        GuidePanel.Children.Add(actions);
+        title.Children.Add(new TextBlock { Text = Label(r), Classes = { "h2" }, TextWrapping = TextWrapping.Wrap });
+        GuidePanel.Children.Add(title);
+        var text = r.Book == _curBook && r.Chapter == _curChapter ? VerseTextOf(r.Verse) : "";
+        if (text.Length > 0)
+        {
+            var bar = new Border { Width = 3, CornerRadius = new(2), Margin = new(0, 2, 12, 2) };
+            bar.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccent"));
+            var quote = new DockPanel { Children = { bar, new TextBlock { Text = text.Trim(), TextWrapping = TextWrapping.Wrap, FontFamily = ScriptureFont, FontSize = 18, LineHeight = 28 } } };
+            DockPanel.SetDock(bar, Dock.Left);
+            GuidePanel.Children.Add(quote);
+        }
+
+        // the five things done most with a verse
+        GuidePanel.Children.Add(new Border
+        {
+            Margin = new(0, 6, -6, 0),
+            Child = ActionRow(
+            [
+                ActionTile(L("Notiz"), IcoNote, () => { RevealSideTab(2); NoteEditor.Focus(); }, primary: true, tip: L("Notiz schreiben")),
+                ActionTile(L("Dokument"), IcoDoc, () => { SideTabs.SelectedIndex = KnowledgeTab; NewDocumentFromVerse(); }, tip: L("Neues Dokument aus diesem Vers")),
+                ActionTile(L("Kopieren"), IcoCopy, () => _ = CopyVerseAsync(), tip: L("Vers kopieren")),
+                ActionTile(L("Stelle"), IcoHash, () => _ = CopyPlaceAsync(), tip: L("Stelle kopieren")),
+                ActionTile(L("Leseliste"), IcoList, () => AddToQueue([r]), tip: L("Zur Leseliste")),
+            ]),
+        });
 
         // what you already have
-        GuidePanel.Children.Add(Eyebrow(L("Deine Notizen und Markierungen")));
-        var mine = new StackPanel { Spacing = 6 };
+        var mine = new StackPanel { Spacing = 8 };
         if (_vault.GetNotes().FirstOrDefault(n => n.Ref == r) is { } note)
-            mine.Children.Add(new TextBlock { Text = "✎ " + note.Text, TextWrapping = TextWrapping.Wrap });
+            mine.Children.Add(new DockPanel { Children = { Docked(new Icon { Data = Geo(IcoNote), IconSize = 14, Margin = new(0, 2, 8, 0), VerticalAlignment = VerticalAlignment.Top }, Dock.Left), new TextBlock { Text = note.Text, TextWrapping = TextWrapping.Wrap } } });
         foreach (var m in _vault.GetMarks(r.Book, r.Chapter).Where(m => m.Covers(r.Verse)))
         {
-            var dot = new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(MarkColor(m.Color)), VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 5, 8, 0) };
+            var dot = new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(MarkColor(m.Color)), VerticalAlignment = VerticalAlignment.Top, Margin = new(2, 5, 10, 0) };
             if (ColorName(m.Color) is { Length: > 0 } meaning) ToolTip.SetTip(dot, meaning);
-            var body = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = (ColorName(m.Color) is { Length: > 0 } nm ? nm + ": " : "") + (m.WholeVerse ? L("Ganzer Vers") : $"„{Shorten(m.Text, 60)}“") + (m.Note.Length > 0 ? " – " + Shorten(m.Note.ReplaceLineEndings(" "), 160) : "") + (m.Tags.Count > 0 ? "  " + string.Join(" ", m.Tags.Select(t => "#" + t)) : "") };
+            var body = new TextBlock { TextWrapping = TextWrapping.Wrap };
+            body.Inlines!.Add(new Avalonia.Controls.Documents.Run((ColorName(m.Color) is { Length: > 0 } nm ? nm + ": " : "") + (m.WholeVerse ? L("Ganzer Vers") : $"„{Shorten(m.Text, 60)}“")) { FontWeight = FontWeight.Medium });
+            if (m.Note.Length > 0) body.Inlines.Add(new Avalonia.Controls.Documents.Run(" – " + Shorten(m.Note.ReplaceLineEndings(" "), 160)));
+            if (m.Tags.Count > 0) body.Inlines.Add(new Avalonia.Controls.Documents.Run("  " + string.Join(" ", m.Tags.Select(t => "#" + t))) { Foreground = Res("BsAccent") });
             var row = new DockPanel { Children = { dot, body } };
             DockPanel.SetDock(dot, Dock.Left);
             mine.Children.Add(row);
         }
         foreach (var n in VoiceNotesOf(r)) mine.Children.Add(VoiceRow(n));
-        if (mine.Children.Count == 0) mine.Children.Add(Muted(L("Noch nichts. Rechtsklick auf einen Vers bietet Markieren, Notiz und Dokument an.")));
-        GuidePanel.Children.Add(mine);
+        var mineCount = mine.Children.Count;
+        if (mineCount == 0) mine.Children.Add(Muted(L("Noch nichts. Rechtsklick auf einen Vers bietet Markieren, Notiz und Dokument an.")));
+        var mineSec = Section(L("Deine Notizen und Markierungen"), IcoNote, mine, open: mineCount > 0, key: mineCount > 0 ? "guide-mine" : "guide-mine-empty");
+        mineSec.SetCount(mineCount);
 
         // everything else you wrote that is about this verse (documents, notes on other verses, prayers, own cross references; ranges count)
         var about = OwnSearch.About(_vault, r).Where(h => !(h.Kind == OwnKind.Note && h.Ref == r) && !(h.Kind == OwnKind.Mark && h.Ref == r)).ToList();
-        GuidePanel.Children.Add(Eyebrow(L("Wo du darüber geschrieben hast ({0})", about.Count)));
-        if (about.Count == 0) GuidePanel.Children.Add(Muted(L("Nichts anderes von dir erwähnt diesen Vers.")));
-        else foreach (var h in about.Take(25)) GuidePanel.Children.Add(OwnRow(h));
-        if (about.Count > 25) GuidePanel.Children.Add(Muted(L("… und {0} weitere. Das Suchfeld oben (Strg+K) findet alles Eigene.", about.Count - 25)));
+        var aboutList = new StackPanel { Spacing = 4 };
+        if (about.Count == 0) aboutList.Children.Add(Muted(L("Nichts anderes von dir erwähnt diesen Vers.")));
+        else
+        {
+            ShowFirst(aboutList, about.Take(25).Select(OwnRow).ToList(), 4);
+            if (about.Count > 25) aboutList.Children.Add(Muted(L("… und {0} weitere. Das Suchfeld oben (Strg+K) findet alles Eigene.", about.Count - 25)));
+        }
+        var aboutSec = Section(L("Wo du darüber geschrieben hast"), IcoDoc, aboutList, open: about.Count > 0, key: about.Count > 0 ? "guide-about" : "guide-about-empty");
+        aboutSec.SetCount(about.Count);
 
+        var sections = new List<KitSection> { mineSec, aboutSec };
         // the note of the chosen commentary on this verse (only with the commentaries turned on)
         if (CommentariesOn)
         {
-            GuidePanel.Children.Add(Eyebrow(L("Kommentar")));
             var comment = new StackPanel { Spacing = 6 };
             comment.Children.Add(Muted(L("Lade …")));
-            GuidePanel.Children.Add(comment);
+            sections.Add(Section(L("Kommentar"), IcoComment, comment, key: "guide-comment"));
             _ = FillGuideCommentaryAsync(r, version, comment);
         }
         // where the verse stands in the papers of the Bible study (the materials folder)
         if (_settings.MaterialsFolder.Length > 0 && Directory.Exists(_settings.MaterialsFolder))
         {
-            GuidePanel.Children.Add(Eyebrow(L("In deinen Materialien")));
             var found = new StackPanel { Spacing = 2 };
             found.Children.Add(Muted(L("Wird gesucht …")));
-            GuidePanel.Children.Add(found);
+            sections.Add(Section(L("In deinen Materialien"), IcoFolder, found, key: "guide-materials"));
             _ = FillGuideMaterialsAsync(r, version, found);
         }
         // other translations
-        GuidePanel.Children.Add(Eyebrow(L("Übersetzungen im Vergleich")));
-        var compare = new StackPanel { Spacing = 8 };
-        GuidePanel.Children.Add(compare);
+        var compare = new StackPanel { Spacing = 10 };
         compare.Children.Add(Muted(L("Lade …")));
-        // cross references
-        GuidePanel.Children.Add(Eyebrow(L("Querverweise")));
-        var starBtn = new Button { Content = L("Als Stern zeigen"), HorizontalAlignment = HorizontalAlignment.Left };
+        var compareSec = Section(L("Übersetzungen im Vergleich"), IcoLanguages, compare, key: "guide-compare");
+        sections.Add(compareSec);
+        // cross references (the star at the right of the header draws them as a star)
+        var starBtn = new Button { Classes = { "mini" }, Content = new Icon { Data = Geo(IcoStar), IconSize = 15 } };
+        ToolTip.SetTip(starBtn, L("Als Stern zeigen"));
         starBtn.Click += async (_, _) => await ShowXrefStarAsync(r);
-        GuidePanel.Children.Add(starBtn);
-        var xrefs = new StackPanel { Spacing = 6 };
-        GuidePanel.Children.Add(xrefs);
+        var xrefs = new StackPanel { Spacing = 10 };
         xrefs.Children.Add(Muted(L("Lade …")));
-        // original text
-        GuidePanel.Children.Add(Eyebrow(L("Grundtext")));
-        var orig = new Button { Content = L("Wort für Wort im Grundtext öffnen"), HorizontalAlignment = HorizontalAlignment.Left };
-        orig.Click += (_, _) => { SideTabs.SelectedIndex = GrundtextTab; _ = ShowGrundtextAsync(r); };
-        GuidePanel.Children.Add(orig);
+        var xrefSec = Section(L("Querverweise"), IcoLink, xrefs, accessory: starBtn, key: "guide-xrefs");
+        sections.Add(xrefSec);
 
-        // people, places and key words of exactly this verse (they fill in when the data is there)
-        GuidePanel.Children.Add(Eyebrow(L("Personen")));
-        var people = new WrapPanel(); GuidePanel.Children.Add(people);
-        GuidePanel.Children.Add(Eyebrow(L("Orte")));
-        var places = new WrapPanel(); GuidePanel.Children.Add(places);
-        GuidePanel.Children.Add(Eyebrow(L("Schlüsselwörter dieses Verses")));
-        var keywords = new WrapPanel(); GuidePanel.Children.Add(keywords);
-        _ = FillGuideEntitiesAsync(r, version, people, places, keywords);
+        // people, places and key words of exactly this verse (they fill in when the data is there; what stays empty is left out)
+        var people = new WrapPanel(); var places = new WrapPanel(); var keywords = new WrapPanel();
+        var inVerse = new StackPanel { Spacing = 4 };
+        var blocks = new (string Title, WrapPanel Panel)[] { (L("Personen"), people), (L("Orte"), places), (L("Schlüsselwörter dieses Verses"), keywords) };
+        foreach (var (t, p) in blocks) { inVerse.Children.Add(new TextBlock { Text = t, Classes = { "caption" }, FontWeight = FontWeight.SemiBold, Margin = new(0, 4, 0, 2) }); inVerse.Children.Add(p); }
+        var entitySec = Section(L("Personen, Orte, Schlüsselwörter"), IcoUsers, inVerse, key: "guide-entities");
+        sections.Add(entitySec);
+
+        foreach (var sec in sections) GuidePanel.Children.Add(sec.Root);
+        // the original text: a row that leads there
+        GuidePanel.Children.Add(Grouped(DisclosureRow(L("Wort für Wort im Grundtext öffnen"), L("Der angeklickte Vers im Original, Wort für Wort mit Bedeutung."), IcoLanguages,
+            () => { SideTabs.SelectedIndex = GrundtextTab; _ = ShowGrundtextAsync(r); })));
+        Stagger(GuidePanel.Children.Skip(2).OfType<Control>(), 30);
+
+        _ = FillEntitiesAsync();
+        async Task FillEntitiesAsync()
+        {
+            await FillGuideEntitiesAsync(r, version, people, places, keywords);
+            if (version != _guideVersion) return;
+            // a block with only its "none" line goes; with all empty one quiet line stays
+            static bool Empty(WrapPanel p) => p.Children.All(c => c is TextBlock);
+            var chips = 0;
+            for (var k = 0; k < blocks.Length; k++)
+            {
+                var empty = Empty(blocks[k].Panel);
+                inVerse.Children[k * 2].IsVisible = inVerse.Children[k * 2 + 1].IsVisible = !empty;
+                if (!empty) chips += blocks[k].Panel.Children.Count;
+            }
+            if (chips == 0) inVerse.Children.Add(Muted(L("Keine Personen, Orte oder auffälligen Wörter in diesem Vers.")));
+            entitySec.SetCount(chips);
+        }
 
         var compareTask = CompareTranslationsAsync(r, current);
         var xrefTask = GuideXrefsAsync(r, current?.Id ?? "");
@@ -236,10 +304,10 @@ public partial class MainWindow
         static string Norm(string w) => new string(w.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
         var baseWords = baseText.Split([' ', ' '], StringSplitOptions.RemoveEmptyEntries).Select(Norm).Where(w => w.Length > 0).ToHashSet();
         var marked = false;
+        var compareRows = new List<Control>();
         foreach (var (name, verseText) in rows)
         {
-            var tb = new TextBlock { TextWrapping = TextWrapping.Wrap };
-            tb.Inlines!.Add(new Avalonia.Controls.Documents.Run(name + "  ") { FontWeight = FontWeight.SemiBold, Foreground = Res("BsAccent") });
+            var tb = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
             var tokens = verseText.Split(' ');
             var same = tokens.Count(t => baseWords.Contains(Norm(t)));
             var comparable = baseWords.Count > 0 && same >= Math.Max(2, tokens.Length / 4);
@@ -248,24 +316,47 @@ public partial class MainWindow
                 var differs = comparable && Norm(tokens[i]).Length > 0 && !baseWords.Contains(Norm(tokens[i]));
                 var run = new Avalonia.Controls.Documents.Run(tokens[i] + (i < tokens.Length - 1 ? " " : ""));
                 if (differs) { run.Foreground = Res("BsAccent"); run.TextDecorations = TextDecorations.Underline; marked = true; }
-                tb.Inlines.Add(run);
+                tb.Inlines!.Add(run);
             }
-            compare.Children.Add(tb);
+            var label = new TextBlock { Text = name, FontSize = 11, FontWeight = FontWeight.Bold, LetterSpacing = 0.6, Foreground = Res("BsAccent") };
+            compareRows.Add(new StackPanel { Spacing = 2, Children = { label, tb } });
         }
+        ShowFirst(compare, compareRows, 3);
+        compareSec.SetCount(rows.Count);
         if (marked && current is not null) compare.Children.Add(Muted(L("Farbig und unterstrichen: Wörter, die in {0} anders lauten.", current.ShortName)));
         if (rows.Count == 0) compare.Children.Add(Muted(L("Keine weitere Übersetzung erreichbar (offline?).")));
         var xr = await xrefTask;
         if (version != _guideVersion) return;
         xrefs.Children.Clear();
+        var xrefRows = new List<Control>();
         foreach (var (x, t) in xr)
         {
             var target = x;
             var head = new Button { Classes = { "ghost" }, Padding = new(0), Content = $"{Label(x.Target)}{(x.EndVerse > x.Target.Verse ? "–" + x.EndVerse : "")}", FontWeight = FontWeight.SemiBold, Foreground = Res("BsAccent") };
             head.Click += (_, _) => FollowXref(target.Target, target.EndVerse);
             AttachHideXrefMenu(head, r, target.Target, target.EndVerse);
-            xrefs.Children.Add(new StackPanel { Children = { head, new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, Opacity = 0.85 } } });
+            xrefRows.Add(new StackPanel { Spacing = 1, Children = { head, new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, Opacity = 0.85, MaxLines = 3, TextTrimming = TextTrimming.WordEllipsis } } });
         }
+        ShowFirst(xrefs, xrefRows, 4);
+        xrefSec.SetCount(xr.Count);
         if (xr.Count == 0) xrefs.Children.Add(Muted(L("Keine Querverweise gefunden.")));
+    }
+
+    /// <summary>Puts the first rows into the panel and a quiet "Alle … zeigen" under them, which brings the rest in (sliding, one after the other).</summary>
+    void ShowFirst(Panel into, List<Control> rows, int first)
+    {
+        foreach (var c in rows.Take(first)) into.Children.Add(c);
+        if (rows.Count <= first) return;
+        var more = new Button { Classes = { "link" }, Content = L("Alle {0} zeigen", rows.Count), HorizontalAlignment = HorizontalAlignment.Left };
+        more.Click += (_, _) =>
+        {
+            var at = into.Children.IndexOf(more);
+            into.Children.Remove(more);
+            var rest = rows.Skip(first).ToList();
+            for (var k = 0; k < rest.Count; k++) into.Children.Insert(at + k, rest[k]);
+            Stagger(rest, 25);
+        };
+        into.Children.Add(more);
     }
 
     /// <summary>Same verse in other translations of the same language (local ones first) plus the KJV.</summary>

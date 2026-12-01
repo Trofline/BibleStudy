@@ -97,6 +97,7 @@ public partial class MainWindow
         SideSplitter.PointerMoved += (_, e) =>
         {
             if (dragFrom is not double from) return;
+            _sideWidthBefore = null; _sideWidthAnim++;   // a width the user makes stays, also after the explorer
             SidePanel.Width = Math.Clamp(startWidth - (e.GetPosition(this).X - from), 300, Math.Max(300, Bounds.Width - 420));
             _settings.SideWidth = SidePanel.Width;
         };
@@ -166,7 +167,7 @@ public partial class MainWindow
 
     void ShowViewFlyout()
     {
-        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        var flyout = Dropping(new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight });
         var inText = new CheckBox { Content = L("Querverweise im Text"), IsChecked = _xrefInText };
         var thread = new CheckBox { Content = L("Graph neben dem Text (eine Spalte)"), IsChecked = _threadOn };
         inText.IsCheckedChanged += async (_, _) =>
@@ -196,7 +197,8 @@ public partial class MainWindow
         var votesHelp = new TextBlock { Text = L("Nur Querverweise mit mindestens so vielen Stimmen im Text zeigen (0 = alle, 100 = nur die wichtigsten). Die Liste im Seitenfeld bleibt vollständig."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, MaxWidth = 300 };
         var sourceHelp = new TextBlock { Text = L("Deine eigenen Querverweise aus allen Vaults zählen im Graph neben dem Text mit, so schwer wie die Zahl darunter. Gilt für das ganze Programm, nicht nur für diesen Vault."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, MaxWidth = 300 };
         votesRow.Children.Add(votesHelp);
-        flyout.Content = new StackPanel { Spacing = 8, Children = { inText, thread, new TextBlock { Text = L("Welche Querverweise:"), Margin = new(0, 6, 0, 0) }, source, sourceHelp, votesRow, weightRow } };
+        var heading = new TextBlock { Text = L("Querverweise"), FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new(0, 0, 0, 2) };
+        flyout.Content = new StackPanel { Spacing = 8, Children = { heading, inText, thread, new TextBlock { Text = L("Welche Querverweise:"), Margin = new(0, 6, 0, 0) }, source, sourceHelp, votesRow, weightRow } };
         flyout.ShowAt(Anchor(ViewBtn));
     }
 

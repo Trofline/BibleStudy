@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -125,7 +125,7 @@ public partial class MainWindow
                 async () => { await EnsureDemoChapterAsync(); SelectVerse(DemoVerse); }),
             new("mark", verse, K("Einen Vers markieren"),
                 K("Mit dem Stift färbst du die gewählten Verse ein. Schneller geht es mit einem Klick auf die Versnummer: Er färbt den ganzen Vers in der Schnellfarbe. Per Tastatur öffnet die Leertaste die Farben, die Pfeiltasten wählen eine und Enter übernimmt sie."),
-                () => _phone ? DemoVerseBox() : MarkBtn, K("Färbe Vers 16 in einer Farbe deiner Wahl ein."),
+                () => _phone ? DemoVerseBox() : MarkMenuBtn, K("Färbe Vers 16 in einer Farbe deiner Wahl ein."),
                 () => DemoMark() is { } now && now != _deepBase.Mark, Prepare: EnsureDemoChapterAsync),
             new("word-mark", verse, K("Nur ein Wort markieren"),
                 K("Du musst nicht immer den ganzen Vers färben. Zieh mit der Maus über ein einzelnes Wort, zum Beispiel „Welt“, und wähl dann mit dem Stift oben eine Farbe (oder drück die Leertaste). Am Handy drückst du lange auf das Wort. Auch so eine Markierung kann eine eigene Notiz bekommen und in einen Ordner kommen."),
@@ -133,7 +133,7 @@ public partial class MainWindow
                 () => OnDemoChapter && _chapterMarks.Any(m => !m.WholeVerse && !_deepBase.MarkIds.Contains(m.Id)), Prepare: EnsureDemoChapterAsync),
             new("bookmark", verse, K("Lesezeichen"),
                 K("„Merken“ (Strg+D) setzt ein Lesezeichen auf den Vers, zum späteren Zurückspringen. Unter „Merken“ in der Leiste rechts findest du alle wieder."),
-                () => BookmarkBtn, Fits: desk),
+                () => MarkMenuBtn, Fits: desk),
             new("note", verse, K("Eine Notiz zum Vers"),
                 K("Rechts unter „Notizen“ schreibst du zum gewählten Vers, was dir auffällt. Bibelstellen wie „Röm 5,8“ werden darunter von selbst zu Links. Notizen werden beim Wechseln automatisch gespeichert. Unter „Markierungen“ daneben stehen alle deine Farben, nach Farben und Ordnern."),
                 () => NoteEditor, Prepare: async () => { await EnsureDemoChapterAsync(); if (_selected != DemoVerse) SelectVerse(DemoVerse); RevealSideTab(2); }),
@@ -247,19 +247,19 @@ public partial class MainWindow
 
             // ---- tabs and windows ----
             new("tabs", tabs, K("Reiter und die Tab-Taste"),
-                K("Was du öffnest (Dokumente, Explorer, Studium …), bekommt oben einen Reiter wie im Browser; „Lesen“ ist immer der erste. Die Tab-Taste springt zwischen „Lesen“ und dem zuletzt offenen Reiter hin und her, Strg+Tab geht der Reihe nach durch alle. Klickst du den kleinen Kreis in einem Reiter an, bekommt er einen Punkt: Haben zwei Reiter einen Punkt, wechselt Tab immer genau zwischen diesen beiden."),
+                K("Was du öffnest (Dokumente, Planen, Studium …), bekommt oben einen Reiter wie im Browser; „Lesen“ ist immer der erste. Die Tab-Taste springt zwischen „Lesen“ und dem zuletzt offenen Reiter hin und her, Strg+Tab geht der Reihe nach durch alle. Klickst du den kleinen Kreis in einem Reiter an, bekommt er einen Punkt: Haben zwei Reiter einen Punkt, wechselt Tab immer genau zwischen diesen beiden."),
                 () => TabStrip, K("Drück die Tab-Taste zweimal."),
                 () => _tabSwitches >= _deepBase.TabSwitches + 2,
                 async () => { SwitchReadTab(); await Task.Delay(700); SwitchReadTab(); },
-                async () => { RevealSideTab(ExplorerTab); await Task.Delay(100); ShowReader(); Focus(); }, desk),
+                async () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); await Task.Delay(100); ShowReader(); Focus(); }, desk),
             new("split", tabs, K("Geteilte Ansicht"),
                 K("Dieser Knopf zeigt bis zu vier Bereiche nebeneinander, z. B. links den Bibeltext und rechts den Explorer oder ein Dokument. Zieh einen Reiter auf die Mitte eines Bereichs, ersetzt er ihn; auf seinen Rand, kommt er als neuer Bereich daneben; aus dem Fenster heraus, wird er ein eigenes Fenster. Die Linien dazwischen lassen sich ziehen. Derselbe Knopf schaltet wieder zurück."),
                 () => SplitTopBtn, K("Schalte die geteilte Ansicht ein, mit dem Bibeltext und einem zweiten Reiter."),
                 () => _settings.SplitView && Panes.Count >= 2,
-                async () => { RevealSideTab(ExplorerTab); await Task.Delay(100); SplitTopBtn.IsChecked = true; },
+                async () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); await Task.Delay(100); SplitTopBtn.IsChecked = true; },
                 () => { if (SplitTopBtn.IsChecked == true) SplitTopBtn.IsChecked = false; ShowReader(); return Task.CompletedTask; }, desk),
             new("sidebar", tabs, K("Die Leiste rechts"),
-                K("Rechts liegt die Seitenleiste: Suchen, Vers, Notizen, Merken, Zusammen und die großen Bereiche. Strg+B blendet sie ein und aus, ihren Rand ziehst du breiter. Ziehst du ein Symbol aus der Leiste heraus, wird es ein eigenes Fenster, z. B. für einen zweiten Bildschirm."),
+                K("Rechts liegt die Seitenleiste: Suchen, Vers, Notizen (mit Explorer und Merken), Zusammen und die großen Bereiche. Strg+B blendet sie ein und aus, ihren Rand ziehst du breiter. Ziehst du ein Symbol aus der Leiste heraus, wird es ein eigenes Fenster, z. B. für einen zweiten Bildschirm."),
                 () => Rail, Prepare: () => { ShowReader(); SetPanelOpen(true); return Task.CompletedTask; }, Fits: desk),
             new("sidebar-width", tabs, K("Leiste breiter oder schmaler"),
                 K("Am linken Rand der Leiste sitzt ein kleiner Griff. Zieh ihn nach links, wird die Leiste breiter, z. B. für lange Notizen oder den Grundtext; nach rechts wird sie schmaler und der Bibeltext bekommt mehr Platz. Die Breite bleibt gespeichert."),

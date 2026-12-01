@@ -192,6 +192,7 @@ public partial class MainWindow
         }
         e.Handled = true;
         UpdateDragSelection(d);
+        if (d.TouchWord) MoveLoupe(p);
     }
 
     /// <summary>Near the upper or lower edge the page scrolls on by itself, so a selection over many verses is possible.</summary>
@@ -206,6 +207,7 @@ public partial class MainWindow
         var max = Math.Max(0, sc.Extent.Height - sc.Viewport.Height);
         sc.Offset = new Vector(sc.Offset.X, Math.Clamp(sc.Offset.Y + dy, 0, max));
         UpdateDragSelection(d);
+        if (d.TouchWord) MoveLoupe(d.Last);   // the text moved under the finger
     }
 
     void OnSelPointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -220,6 +222,7 @@ public partial class MainWindow
         if (_drag is not { } d) return;
         _drag = null;
         d.Timer?.Stop();
+        HideLoupe();
         try { ((IInputElement?)ReaderScroll).Focus(); } catch { /* no focus change needed */ }
         if (d.VerseRange)
         {
@@ -589,7 +592,7 @@ public partial class MainWindow
 
     void ShowQuickColorFlyout()
     {
-        var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        var flyout = Dropping(new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight });
         void Pick(string hex) { _settings.QuickMarkColor = hex; SaveSettings(); UpdateQuickUi(); flyout.Hide(); }
         var title = new TextBlock { Text = L("Farbe fürs Schnellmarkieren"), FontWeight = FontWeight.SemiBold };
         var picker = BuildRgbPicker(Pick, out var custom, out var apply);

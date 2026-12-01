@@ -356,7 +356,8 @@ public partial class MainWindow
             query = ScopeFilter.Extract(query, out var ranges, out var scopeError);
             if (scopeError is not null) { SearchInfo.Text = scopeError; SearchList.ItemsSource = null; _hits = []; return; }
 
-            // 3. full-text / lemma / Strong search
+            // 3. full-text / lemma / Strong search (loading a whole Bible can take a moment: placeholders in the shape of the hits show it)
+            ShowSearchSkeleton(true);
             var corpus = await CorpusForAsync(t);
 
             _currentBookForSearch = _curBook;
@@ -409,7 +410,19 @@ public partial class MainWindow
             ShowSearchStrongs(outcome.Strongs);
         }
         catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + ex.Message; }
-        finally { _searching = false; }
+        finally { _searching = false; ShowSearchSkeleton(false); }
+    }
+
+    Control? _searchSkeleton;
+
+    /// <summary>The breathing placeholders over the list of hits while a search runs (only after a short moment: a fast search shows none).</summary>
+    void ShowSearchSkeleton(bool on)
+    {
+        if (SearchList.Parent is not Panel host) return;
+        if (!on) { if (_searchSkeleton is { } old) host.Children.Remove(old); _searchSkeleton = null; SearchList.Opacity = 1; return; }
+        if (_searchSkeleton is not null) return;
+        var sk = _searchSkeleton = Skeleton.Rows();
+        Avalonia.Threading.DispatcherTimer.RunOnce(() => { if (_searchSkeleton == sk && _searching) { host.Children.Add(sk); SearchList.Opacity = 0; } }, TimeSpan.FromMilliseconds(120));
     }
 
     static bool NeedsTranslatedWords(SearchNode n) => n switch
