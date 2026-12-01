@@ -32,7 +32,7 @@ public partial class MainWindow
     void InitGlassLook()
     {
         // (the variable is for trying the glass in tests and screenshots, as BIBLESTUDY_PHONE is for the phone layout)
-        if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1") { _settings.GlassLook = true; PopupsInWindow = true; }
+        if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1") _settings.GlassLook = true;
         GlassLookCheck.IsChecked = _settings.GlassLook;
         GlassLookCheck.IsCheckedChanged += (_, _) => { _settings.GlassLook = GlassLookCheck.IsChecked == true; SaveSettings(); ApplyGlassLook(); };
         ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); };
@@ -94,6 +94,8 @@ public partial class MainWindow
             if (want) _readBarClear = ReadBar.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
             ReadBar.BorderThickness = want ? new Thickness(0) : new Thickness(0, 0, 0, 1);
         }
+        if (want && !Styles.Contains(PopupsInside)) Styles.Add(PopupsInside);
+        else if (!want) Styles.Remove(PopupsInside);
         _glassOn = want;
         Classes.Set("glass", want);
         GlassMagnet.On = want && _settings.Animations;
@@ -205,9 +207,9 @@ public partial class MainWindow
         parent.Children.Insert(index, w.Inner);
     }
 
-    /// <summary>The popup windows of this program run inside the window while the Glassy Look is on (Program.cs), so menus and drop-down
-    /// lists can be glass over the page too: the card of a menu sits in liquid glass.</summary>
-    public static bool PopupsInWindow { get; set; } = AppPlatform.IsMobile;
+    /// <summary>While the Glassy Look is on, the popups of this window (menus, drop-down lists) run inside it instead of in windows of their own,
+    /// so they can be glass over the page too: the card of a menu sits in liquid glass. (On the phone they are inside anyway.)</summary>
+    static readonly Style PopupsInside = new(x => x.OfType<Popup>()) { Setters = { new Setter(Popup.ShouldUseOverlayLayerProperty, true) } };
     bool _glassPopupsInstalled;
 
     void InstallGlassPopups()
@@ -216,16 +218,18 @@ public partial class MainWindow
         _glassPopupsInstalled = true;
         Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
         {
-            if (e.NewValue is not true || !_glassOn || !PopupsInWindow || popup.Child is not Control card || card is LiquidGlassSurface) return;
-            if (TopLevel.GetTopLevel(popup) != this) return;
+            if (e.NewValue is not true || !_glassOn || !(popup.ShouldUseOverlayLayer || AppPlatform.IsMobile) || popup.Child is not Control card || card is LiquidGlassSurface) return;
+            // (the popup of a flyout is not in the visual tree: its target is)
+            if (TopLevel.GetTopLevel(popup.PlacementTarget ?? popup) != this) return;
             var radius = card is Border b ? Math.Max(10, b.CornerRadius.TopLeft) : card is TemplatedControl tc ? Math.Max(10, tc.CornerRadius.TopLeft) : 12;
             popup.Child = null;
-            var glass = NewGlass(radius, 6);
+            // a menu is read, not looked through: frosted much more than a bar, the page behind only a soft glow (as the iOS menus)
+            var glass = NewGlass(radius, 24);
             glass.ShadowRadius = 28; glass.ShadowOffset = new Vector(0, 10);
             glass.Content = card;
             popup.Child = glass;
             // the card loses its own ground (the glass is its ground now), above whatever color its template or code gave it
-            var clear = new SolidColorBrush(Color.FromArgb(40, 128, 128, 128));
+            var clear = new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(150, 28, 26, 24) : Color.FromArgb(150, 252, 250, 246));
             if (card is Border cb) cb.SetValue(Border.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
             else if (card is TemplatedControl t) t.SetValue(TemplatedControl.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
         });
