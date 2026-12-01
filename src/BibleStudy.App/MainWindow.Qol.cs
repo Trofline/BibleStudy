@@ -52,6 +52,7 @@ public partial class MainWindow
         CloseAnimBox.SelectedIndex = Math.Max(0, Array.IndexOf(CloseStyles, CloseStyle));
         CloseAnimBox.SelectionChanged += (_, _) => { if (CloseAnimBox.SelectedIndex >= 0) { _settings.CloseAnimation = CloseStyles[CloseAnimBox.SelectedIndex]; SaveSettings(); } };
         ScrollBlurBox.ItemsSource = new[] { L("Aus"), L("Leicht"), L("Mittel"), L("Stark") };
+        if (!_settings.ScrollBlurDefaulted) { _settings.ScrollBlur = 1; _settings.ScrollBlurDefaulted = true; SaveSettings(); }
         ScrollBlurBox.SelectedIndex = Math.Clamp(_settings.ScrollBlur, 0, 3);
         ScrollBlurBox.SelectionChanged += (_, _) => { if (ScrollBlurBox.SelectedIndex >= 0) { _settings.ScrollBlur = ScrollBlurBox.SelectedIndex; SaveSettings(); } };
         HeadingCheck.IsChecked = _settings.ChapterHeading; ScrollReadCheck.IsChecked = _settings.ScrollMarksRead;
@@ -278,6 +279,8 @@ public partial class MainWindow
             d["TabItemHeaderForegroundSelected"] = solid; d["TabItemHeaderForegroundSelectedPointerOver"] = solid;
             d["TabItemHeaderBackgroundSelected"] = softBrush; d["TabItemHeaderBackgroundSelectedPointerOver"] = softBrush;
         }
+        // the glass grounds (page wash, side panel) are mixed from the accent: mix them again
+        if (_glassOn) ApplyGlassCardStyle();
         if (persist) SaveSettings();
     }
 

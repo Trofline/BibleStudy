@@ -156,7 +156,8 @@ public partial class MainWindow
             {
                 new GradientStop(bg, 0),
                 new GradientStop(bg, 0.3),
-                new GradientStop(Mix(bg, accent, dark ? 0.11 : 0.15), 1),
+                new GradientStop(Mix(bg, accent, dark ? 0.1 : 0.13), 0.75),
+                new GradientStop(Mix(bg, accent, dark ? 0.2 : 0.24), 1),
             },
         }, Avalonia.Data.BindingPriority.Animation);
         styles.AddRange(
@@ -431,7 +432,8 @@ public partial class MainWindow
         // a menu or drop-down is read, not looked through: nearly solid glass (Elias found the lighter one far too see-through)
         if (Equals(g.Tag, MenuTag))
         {
-            g.SurfaceColor = dark ? Color.FromArgb(236, 26, 25, 24) : Color.FromArgb(240, 252, 250, 246);
+            // (a touch darker again, Elias: the ground of the context menu and the book picker)
+            g.SurfaceColor = dark ? Color.FromArgb(246, 17, 16, 15) : Color.FromArgb(244, 243, 239, 232);
             g.Brightness = 0; g.ShadowColor = dark ? Color.FromArgb(110, 0, 0, 0) : Color.FromArgb(46, 60, 42, 16);
             return;
         }
@@ -485,10 +487,26 @@ public partial class MainWindow
     static readonly Style PopupsInside = new(x => x.OfType<Popup>()) { Setters = { new Setter(Popup.ShouldUseOverlayLayerProperty, true) } };
     bool _glassPopupsInstalled;
 
+    static readonly Dictionary<ComboBox, DateTime> _openDrops = [];
+
     void InstallGlassPopups()
     {
         if (_glassPopupsInstalled) return;
         _glassPopupsInstalled = true;
+        // a drop-down whose page scrolls closes (as on Windows): its list would otherwise stay where it was, over the page, cut off at the
+        // edge of the window, while the box it belongs to scrolls away
+        // the list of a drop-down brings its chosen item into view when it opens; that request travels on through the box to the page
+        // around it, which then jumped by a screen while the list stayed where it was put (Elias: the list over "Ansicht und Bewegung",
+        // cut off at the bottom of the window). The list scrolls itself; the page must not move for it.
+        RequestBringIntoViewEvent.AddClassHandler<ComboBox>((c, e) => { if (e.TargetObject is Visual t && t != c) e.Handled = true; });
+        ComboBox.IsDropDownOpenProperty.Changed.AddClassHandler<ComboBox>((c, e) => { if (e.NewValue is true) _openDrops[c] = DateTime.UtcNow; else _openDrops.Remove(c); });
+        ScrollViewer.ScrollChangedEvent.AddClassHandler<ScrollViewer>((sv, e) =>
+        {
+            if (_openDrops.Count == 0 || Math.Abs(e.OffsetDelta.Y) < 0.5) return;
+            // (not in the first moments: opening may bring the box into view itself)
+            foreach (var (c, at) in _openDrops.ToList())
+                if ((DateTime.UtcNow - at).TotalMilliseconds > 350 && c.GetVisualAncestors().Contains(sv)) c.IsDropDownOpen = false;
+        }, handledEventsToo: true);
         Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
         {
             if (e.NewValue is not true || !_glassOn || !(popup.ShouldUseOverlayLayer || AppPlatform.IsMobile) || popup.Child is not Control card || card is LiquidGlassSurface) return;
@@ -504,7 +522,7 @@ public partial class MainWindow
             popup.Child = glass;
             // the card loses its own ground (the glass is its ground now), above whatever color its template or code gave it
             // (dense enough that a menu over text reads like a page of its own: Elias found the lighter one hard to read)
-            var clear = new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(225, 30, 28, 26) : Color.FromArgb(230, 252, 250, 246));
+            var clear = new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(240, 19, 18, 17) : Color.FromArgb(238, 245, 241, 234));
             if (card is Border cb) cb.SetValue(Border.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
             else if (card is TemplatedControl t) t.SetValue(TemplatedControl.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
         });

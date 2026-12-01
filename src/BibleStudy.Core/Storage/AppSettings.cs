@@ -361,7 +361,9 @@ public sealed class AppSettings
     public int AnimationLevel { get; set; } = 1;
     /// <summary>Motion blur while a page scrolls fast: 0 = off, 1 = light (default), 2 = medium, 3 = strong.</summary>
     public int ScrollBlur { get; set; } = 1;
-    public string CloseAnimation { get; set; } = "";   // "" (by the strength of the animations) | soft | blur | fade | tube | none
+    /// <summary>Whether the motion blur was put on "light" once (the first test builds left it wherever it was tried out).</summary>
+    public bool ScrollBlurDefaulted { get; set; }
+    public string CloseAnimation { get; set; } = "soft";   // soft (default) | blur | fade | tube | none; "" (older settings) = soft
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle
     public bool AutoUpdate { get; set; } = true;
