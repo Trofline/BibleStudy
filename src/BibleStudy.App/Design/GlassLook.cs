@@ -40,7 +40,7 @@ public partial class MainWindow
         GlassLookCheck.IsCheckedChanged += (_, _) => { _settings.GlassLook = GlassLookCheck.IsChecked == true; SaveSettings(); ApplyGlassLook(); };
         ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); if (_glassOn) ApplyGlassCardStyle(); };
         // whatever changes whether the reading bar or the phone bar can float: work that out again
-        foreach (var c in new Control[] { ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar, SidePanel, SideSplitter })
+        foreach (var c in new Control[] { TabBar, ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar, SidePanel, SideSplitter })
             c.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == BoundsProperty) QueueGlassFloat(); };
         // the panels of the program as they come from MainWindow.axaml (taken at the start, before code builds rows and lists of its own:
         // those may be moved or removed by their code, which must find them where it put them)
@@ -86,6 +86,11 @@ public partial class MainWindow
         _glassCardStyle =
         [
             new Style(x => x.OfType<Border>().Class("glasscard")) { Setters = { new Setter(Border.BorderBrushProperty, Rim()), new Setter(Border.BorderThicknessProperty, new Thickness(1)), new Setter(Border.BoxShadowProperty, shadow) } },
+            // the cards that the panels build in code (sections such as "Im selben Netzwerk", the large action tiles such as "Raum erstellen")
+            new Style(x => x.OfType<Border>().Class("section")) { Setters = { new Setter(Border.BorderBrushProperty, Rim()), new Setter(Border.BorderThicknessProperty, new Thickness(1)), new Setter(Border.BoxShadowProperty, shadow) } },
+            new Style(x => x.OfType<Border>().Class("card")) { Setters = { new Setter(Border.BorderBrushProperty, Rim()), new Setter(Border.BorderThicknessProperty, new Thickness(1)), new Setter(Border.BoxShadowProperty, shadow) } },
+            new Style(x => x.OfType<Button>().Class("actiontile").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"))
+                { Setters = { new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Rim()), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(1)), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, shadow) } },
             new Style(x => x.OfType<ToggleButton>().Class("glasscard")) { Setters = { new Setter(TemplatedControl.BorderBrushProperty, Rim()), new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(1)) } },
         ];
         // the work tabs: round pills, the open one a piece of glass (rim and ground) instead of a folder tab
@@ -240,7 +245,7 @@ public partial class MainWindow
     }
 
     /// <summary>Light glass lifts what is behind it a little toward white, dark glass a little toward black (so labels stay readable).</summary>
-    const string FrostTag = "frost";
+    const string FrostTag = "frost", MenuTag = "menu";
 
     void Tint(LiquidGlassSurface g)
     {
@@ -249,6 +254,13 @@ public partial class MainWindow
         // over text the glass has a ground of its own, light at rest (clear glass, the text behind bends at the rim) and denser under the
         // pointer, so the hovered button stands out and its label is easy to read (Elias: clear at rest, darker when the mouse is over it)
         var hover = frost && g.IsPointerOver;
+        // a menu or drop-down is read, not looked through: nearly solid glass (Elias found the lighter one far too see-through)
+        if (Equals(g.Tag, MenuTag))
+        {
+            g.SurfaceColor = dark ? Color.FromArgb(236, 26, 25, 24) : Color.FromArgb(240, 252, 250, 246);
+            g.Brightness = 0; g.ShadowColor = dark ? Color.FromArgb(110, 0, 0, 0) : Color.FromArgb(46, 60, 42, 16);
+            return;
+        }
         g.SurfaceColor = frost ? (hover ? (dark ? Color.FromArgb(205, 18, 17, 16) : Color.FromArgb(210, 248, 245, 240))
                                         : (dark ? Color.FromArgb(118, 22, 21, 20) : Color.FromArgb(128, 252, 250, 246)))
                        : dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
@@ -308,7 +320,8 @@ public partial class MainWindow
             var radius = card is Border b ? Math.Max(10, b.CornerRadius.TopLeft) : card is TemplatedControl tc ? Math.Max(10, tc.CornerRadius.TopLeft) : 12;
             popup.Child = null;
             // a menu is read, not looked through: frosted much more than a bar, the page behind only a soft glow (as the iOS menus)
-            var glass = NewGlass(radius, 30, frost: true);
+            var glass = NewGlass(radius, 30);
+            glass.Tag = MenuTag; Tint(glass);
             glass.ShadowRadius = 28; glass.ShadowOffset = new Vector(0, 10);
             glass.Content = card;
             popup.Child = glass;
@@ -343,10 +356,17 @@ public partial class MainWindow
                 bottom = nav.Bounds.Height + nav.Margin.Top + nav.Margin.Bottom;
         }
         ReadBar.ZIndex = top > 0 ? 50 : 0;
-        // the floating reading bar covers only the reader: the side panel (and its edge) reach up beside it, so the panel has that height too
-        var side = top > 0 && SidePanel.IsVisible;
-        _sideLift = side ? top : 0;
-        ReadBar.Margin = side ? new Thickness(0, 0, SidePanel.Width + SideGap + (SideSplitter.IsVisible ? SideSplitter.Width : 0), 0) : default;
+        // with glass the side panel is a sheet that reaches up to the tab bar: the bars above the reader (tabs, reading bar, parallel
+        // columns) end where it begins, and it takes their height (Elias: the sheet as high as the tabs)
+        var side = _glassOn && !_phone && SidePanel.IsVisible && !_settings.FocusMode;
+        var beside = side ? new Thickness(0, 0, SidePanel.Width + SideGap + (SideSplitter.IsVisible ? SideSplitter.Width : 0), 0) : default;
+        double lift = 0;
+        foreach (var bar in new Control[] { TabBar, ReadBar, ParallelBar })
+        {
+            bar.Margin = beside;
+            if (side && bar.IsVisible) lift += bar.Bounds.Height;
+        }
+        _sideLift = lift;
         ApplySideMargin();
         if (_pNav is not null) _pNav.ZIndex = bottom > 0 ? 50 : 0;
         MainArea.Margin = new Thickness(0, -top, 0, -bottom);
