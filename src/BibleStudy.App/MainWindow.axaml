@@ -326,7 +326,7 @@
         <Border x:Name="SidePanel" DockPanel.Dock="Right" Width="430" Background="{DynamicResource BsSurface}"
                 BorderBrush="{DynamicResource BsBorder}" BorderThickness="1,0,0,0">
             <DockPanel>
-                <Border DockPanel.Dock="Left" Width="76" Background="{DynamicResource BsBackground}" BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,0,1,0">
+                <Border x:Name="RailPane" DockPanel.Dock="Left" Width="76" Background="{DynamicResource BsBackground}" BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,0,1,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Border x:Name="RailTrack" Margin="6,8"><StackPanel x:Name="Rail" Spacing="1" /></Border>
                     </ScrollViewer>

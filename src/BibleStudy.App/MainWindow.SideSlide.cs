@@ -17,7 +17,9 @@ public partial class MainWindow
 
     void ApplySideMargin()
     {
-        SidePanel.Margin = new Thickness(0, -_sideLift, -_sideSlide, 0);
+        // (with the Glassy Look the panel floats as a sheet: a gap around it; closed it slides out by its width and that gap)
+        var gap = SideGap;
+        SidePanel.Margin = new Thickness(0, -_sideLift + gap, gap - _sideSlide, gap);
         SideSplitter.Margin = new Thickness(0, -_sideLift, 0, 0);
     }
 
@@ -33,7 +35,7 @@ public partial class MainWindow
             if (open) show(); else hide();
             return;
         }
-        var width = Math.Max(1, SidePanel.Width is > 0 and var w ? w : SidePanel.Bounds.Width);
+        var width = Math.Max(1, SidePanel.Width is > 0 and var w ? w : SidePanel.Bounds.Width) + SideGap;
         double from, to;
         if (open)
         {

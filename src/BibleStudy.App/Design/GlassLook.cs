@@ -88,8 +88,42 @@ public partial class MainWindow
             new Style(x => x.OfType<Border>().Class("glasscard")) { Setters = { new Setter(Border.BorderBrushProperty, Rim()), new Setter(Border.BorderThicknessProperty, new Thickness(1)), new Setter(Border.BoxShadowProperty, shadow) } },
             new Style(x => x.OfType<ToggleButton>().Class("glasscard")) { Setters = { new Setter(TemplatedControl.BorderBrushProperty, Rim()), new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(1)) } },
         ];
+        // the work tabs: round pills, the open one a piece of glass (rim and ground) instead of a folder tab
+        var ground = Res("BsSurface") ?? Brushes.Transparent;
+        _glassCardStyle.Add(new Style(x => x.OfType<Button>().Class("wtab")) { Setters = { new Setter(Button.CornerRadiusProperty, new CornerRadius(15)), new Setter(Button.HeightProperty, 30.0), new Setter(Button.MarginProperty, new Thickness(0, 0, 4, 0)) } });
+        _glassCardStyle.Add(new Style(x => x.OfType<Button>().Class("wtab").Class("active").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"))
+            { Setters = { new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Rim()), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(1)), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, ground) } });
         Styles.Add(_glassCardStyle);
+        // the side panel: a sheet of glass that floats beside the text (rounded, a light rim, a shadow), its rail part of the sheet
+        SidePanel.BorderBrush = Rim();
+        SidePanel.BoxShadow = BoxShadows.Parse(dark ? "0 10 30 0 #60000000" : "0 10 30 0 #223C2A10");
     }
+
+    /// <summary>Turns the side panel and the tab bar into glass, or back.</summary>
+    void ApplyGlassChrome(bool on)
+    {
+        var sheet = on && !_phone;
+        SidePanel.CornerRadius = sheet ? new CornerRadius(20) : default;
+        SidePanel.ClipToBounds = sheet;
+        if (sheet) SidePanel.BorderThickness = new Thickness(1);
+        else
+        {
+            SidePanel.BorderThickness = new Thickness(1, 0, 0, 0);
+            SidePanel.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+            SidePanel.BoxShadow = default;
+        }
+        _railClear?.Dispose(); _railClear = null;
+        if (sheet) _railClear = RailPane.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
+        // the tab bar has no ground of its own: one surface with the page, the tabs are the glass on it
+        _tabBarClear?.Dispose(); _tabBarClear = null;
+        if (on) _tabBarClear = TabBar.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
+        TabBar.BorderThickness = on ? new Thickness(0) : new Thickness(0, 0, 0, 1);
+        TabBar.Padding = on ? new Thickness(16, 5, 16, 3) : new Thickness(16, 6, 16, 0);
+        ApplySideMargin();
+    }
+
+    IDisposable? _railClear, _tabBarClear;
+    double SideGap => _glassOn && !_phone ? 8 : 0;
 
     static double GlassRadius(Control c) => c switch
     {
@@ -135,6 +169,7 @@ public partial class MainWindow
         else if (!want) Styles.Remove(PopupsInside);
         _glassOn = want;
         Classes.Set("glass", want);
+        ApplyGlassChrome(want);
         GlassMagnet.On = want && _settings.Animations;
         ApplyPhoneGlass();
         QueueGlassFloat();
@@ -151,7 +186,7 @@ public partial class MainWindow
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
-            var glass = NewGlass(30, 9, frost: true);   // clear enough that the text runs through and bends and splits at the rim, a touch of frost so the labels stay readable
+            var glass = NewGlass(30, 3, frost: true);   // clear enough that the text runs through and bends and splits at the rim, a touch of frost so the labels stay readable
             glass.Content = inner;
             _pNav.Child = new GlassJelly { Child = glass, Wobbly = true };
             _pNav.Classes.Add("inglass");
@@ -191,7 +226,7 @@ public partial class MainWindow
             HighlightOpacity = 0.9,
             HighlightAngle = 55,
             // pressed it grows and follows the finger like a drop of gel, with a light under the finger (LiquidGlassInteractiveSurface)
-            InteractiveMaxScaleDip = 7,
+            InteractiveMaxScaleDip = 1.5,   // (it grew by 7 DIP and looked bloated, Elias)
             ShadowEnabled = true,
             ShadowRadius = 18,
             ShadowOffset = new Vector(0, 5),
@@ -200,6 +235,7 @@ public partial class MainWindow
             Tag = frost ? FrostTag : null,
         };
         Tint(g);
+        if (frost) { g.PointerEntered += (_, _) => Tint(g); g.PointerExited += (_, _) => Tint(g); }
         return g;
     }
 
@@ -210,8 +246,11 @@ public partial class MainWindow
     {
         var dark = ActualThemeVariant == ThemeVariant.Dark;
         var frost = Equals(g.Tag, FrostTag);
-        // over text the glass needs a ground of its own: the letters behind stay a soft glow, the labels in front stay sharp
-        g.SurfaceColor = frost ? (dark ? Color.FromArgb(178, 22, 21, 20) : Color.FromArgb(185, 252, 250, 246))
+        // over text the glass has a ground of its own, light at rest (clear glass, the text behind bends at the rim) and denser under the
+        // pointer, so the hovered button stands out and its label is easy to read (Elias: clear at rest, darker when the mouse is over it)
+        var hover = frost && g.IsPointerOver;
+        g.SurfaceColor = frost ? (hover ? (dark ? Color.FromArgb(205, 18, 17, 16) : Color.FromArgb(210, 248, 245, 240))
+                                        : (dark ? Color.FromArgb(118, 22, 21, 20) : Color.FromArgb(128, 252, 250, 246)))
                        : dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;
         g.ShadowColor = dark ? Color.FromArgb(90, 0, 0, 0) : Color.FromArgb(34, 60, 42, 16);
@@ -220,7 +259,7 @@ public partial class MainWindow
     void Wrap(Control inner, double radius, bool wobbly = false, bool frost = false)
     {
         if (inner.Parent is not Panel parent) return;
-        var glass = NewGlass(radius, frost ? 9 : 0.6, frost);
+        var glass = NewGlass(radius, frost ? 3 : 0.6, frost);
         // the glass takes the place of the control (its spot in the panel, its alignment and outer margin); the control sits inside
         // (only the glass of the bars at the top follows the pointer; the cards of the panels stand still)
         var host = new GlassJelly { Child = glass, Wobbly = wobbly };
@@ -307,7 +346,7 @@ public partial class MainWindow
         // the floating reading bar covers only the reader: the side panel (and its edge) reach up beside it, so the panel has that height too
         var side = top > 0 && SidePanel.IsVisible;
         _sideLift = side ? top : 0;
-        ReadBar.Margin = side ? new Thickness(0, 0, SidePanel.Width + (SideSplitter.IsVisible ? SideSplitter.Width : 0), 0) : default;
+        ReadBar.Margin = side ? new Thickness(0, 0, SidePanel.Width + SideGap + (SideSplitter.IsVisible ? SideSplitter.Width : 0), 0) : default;
         ApplySideMargin();
         if (_pNav is not null) _pNav.ZIndex = bottom > 0 ? 50 : 0;
         MainArea.Margin = new Thickness(0, -top, 0, -bottom);

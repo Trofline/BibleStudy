@@ -530,6 +530,7 @@ public partial class MainWindow : AppWindow
             numeral.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
             if (_settings.ChapterHeading && !_independent) ReaderPanel.Children.Add(kicker);
             ReaderPanel.Children.Add(numeral);
+            if (!_independent) ReaderPanel.Children.Add(ChapterMeta(ch));
             if (StudiedHint(_curBook, _curChapter) is { } studied) ReaderPanel.Children.Add(studied);
             if (cols.Count > 1 && !_independent) BuildStickyHeader(cols);
             var notes = cols.Select(c => c.C?.Footnotes?.OrderBy(f => f.NoteId).Select((f, i) => (f.NoteId, Letter: NoteLetter(i), f.Text))
