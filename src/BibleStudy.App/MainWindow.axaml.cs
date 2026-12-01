@@ -202,6 +202,7 @@ public partial class MainWindow : AppWindow
         InitNav();
         InitPickers();
         InitKeys();
+        InitHoverLoupe();
         InitWindows();
         InitShell();
         InitClock();

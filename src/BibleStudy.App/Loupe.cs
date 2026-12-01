@@ -12,8 +12,8 @@ namespace BibleStudy.App;
 public sealed class Loupe : Control
 {
     public const double W = 168, H = 62, Zoom = 1.4;
-    /// <summary>From the finger to the middle of the loupe: the thumb covers the text right above the spot it touches.</summary>
-    const double Lift = 88;
+    /// <summary>From the finger (or the mouse pointer) to the middle of the loupe: a thumb covers the text right above the spot it touches, a pointer much less.</summary>
+    public double Lift { get; set; } = 88;
 
     readonly VisualBrush _content = new() { Stretch = Stretch.Fill, TileMode = TileMode.None };
     Visual? _source;

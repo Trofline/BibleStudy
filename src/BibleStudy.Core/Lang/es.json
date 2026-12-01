@@ -4169,5 +4169,8 @@
   "Dieses SWORD-Modul ist mit {0} gepackt. BibleStudy liest nur SWORD-Module, die mit ZIP gepackt sind (die meisten von CrossWire).": "Este módulo SWORD está comprimido con {0}. BibleStudy solo lee módulos SWORD comprimidos con ZIP (la mayoría de los de CrossWire).",
   "Die .conf-Datei dieses SWORD-Moduls nennt keinen DataPath.": "El archivo .conf de este módulo SWORD no indica ningún DataPath.",
   "Die Verszählung „{0}“ dieses SWORD-Moduls kennt BibleStudy nicht.": "BibleStudy no conoce la numeración de versículos «{0}» de este módulo SWORD.",
-  "Die Dateien des SWORD-Moduls „{0}“ fehlen im Paket.": "Faltan en el paquete los archivos del módulo SWORD «{0}»."
+  "Die Dateien des SWORD-Moduls „{0}“ fehlen im Paket.": "Faltan en el paquete los archivos del módulo SWORD «{0}».",
+  "Lupe am Mauszeiger ein/aus": "Lupa en el puntero del ratón sí/no",
+  "Lupe an · mit der Maus über den Text fahren": "Lupa activada · mueve el ratón sobre el texto",
+  "Lupe aus": "Lupa desactivada"
 }

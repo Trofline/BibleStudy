@@ -45,6 +45,7 @@ public partial class MainWindow
             new("closetab", L("Aktuellen Reiter schließen"), "Ctrl+W", () => Sync(CloseActiveTab), true),
             new("tabnext", L("Nächster Reiter"), "Ctrl+Tab", () => Sync(() => CycleTab(false))),
             new("tabprev", L("Voriger Reiter"), "Ctrl+Shift+Tab", () => Sync(() => CycleTab(true))),
+            new("loupe", L("Lupe am Mauszeiger ein/aus"), "Ctrl+L", () => Sync(ToggleHoverLoupe), true),
         ];
         // a shortcut of the whole system (it also works from the tray and behind other programs): the combination is chosen here like the others
         if (OperatingSystem.IsWindows()) _keyActions.Add(new("bringforward", L("BibleStudy von überall nach vorn holen (ganz Windows, auch aus dem Infobereich)"), "Ctrl+Alt+B", () => Sync(BringForward), true));
