@@ -4216,19 +4216,19 @@
   "Hier geht auch ein Wiederherstellungscode (32 Zeichen): Dann kommen deine Daten vom Server zurück.": "Здесь можно ввести и код восстановления (32 символа): тогда твои данные вернутся с сервера.",
   "Ich habe ihn aufgeschrieben": "Я его записал(а)",
   "Kopiert": "Скопировано",
-  "Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet. Alles auf dem Server wird 90 Tage nach der letzten Synchronisation automatisch gelöscht, der Wiederherstellungscode mit.": "С кодом восстановления ты вернёшь свои данные с сервера, даже если потеряны все устройства. Если потеряно только одно устройство, создай новый код сопряжения: тогда потерянное устройство больше не получит доступ к твоим данным в интернете. Всё на сервере автоматически удаляется через 90 дней после последней синхронизации, вместе с кодом восстановления.",
+  "Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet.": "С кодом восстановления ты вернёшь свои данные с сервера, даже если потеряны все устройства. Если потеряно только одно устройство, создай новый код сопряжения: тогда потерянное устройство больше не получит доступ к твоим данным в интернете.",
   "Neuen Code erzeugen": "Создать новый код",
   "Neuen Kopplungscode erzeugen": "Создать новый код сопряжения",
   "Neuen Wiederherstellungscode erzeugen": "Создать новый код восстановления",
   "Neuen Wiederherstellungscode erzeugen?": "Создать новый код восстановления?",
   "Neuer Kopplungscode: {0}. Gib ihn auf deinen anderen Geräten bei „Code von einem anderen Gerät“ ein.": "Новый код сопряжения: {0}. Введи его на других устройствах в поле «Код с другого устройства».",
   "Noch kein Wiederherstellungscode.": "Кода восстановления пока нет.",
-  "Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig, und 90 Tage ohne Synchronisation löschen die Daten auf dem Server samt Code.": "Запиши этот код и храни его в надёжном месте, например на бумаге. Если все твои устройства пропали, введи его на новом устройстве в поле «Код с другого устройства», и твои данные вернутся с сервера.\n\nКто знает этот код, может читать твои данные. Он показывается только сейчас. Новый код делает этот недействительным, а через 90 дней без синхронизации данные на сервере удаляются вместе с кодом.",
+  "Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig.": "Запиши этот код и храни его в надёжном месте, например на бумаге. Если все твои устройства пропали, введи его на новом устройстве в поле «Код с другого устройства», и твои данные вернутся с сервера.\n\nКто знает этот код, может читать твои данные. Он показывается только сейчас. Новый код делает этот недействительным.",
   "Wiederhergestellt": "Восстановлено",
   "Wiederhergestellt. Deine Daten kommen jetzt vom Server.": "Восстановлено. Твои данные загружаются с сервера.",
   "Wiederherstellung": "Восстановление",
   "Wiederherstellungscode": "Код восстановления",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Код восстановления создан {0} на «{1}».",
   "Wiederherstellungscode erzeugen": "Создать код восстановления",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt, oder die Daten wurden nach 90 Tagen ohne Synchronisation gelöscht.": "Для этого кода восстановления на сервере ничего нет. Возможно, с тех пор был создан новый, или данные удалены после 90 дней без синхронизации."
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Для этого кода восстановления на сервере ничего нет. Возможно, с тех пор был создан новый."
 }

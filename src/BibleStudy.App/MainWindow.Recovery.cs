@@ -102,7 +102,7 @@ public partial class MainWindow
             var key = await RelayCloudFolder.RecoverAsync(CollabServer, code);
             if (key is null)
             {
-                SyncStatus.Text = L("Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt, oder die Daten wurden nach 90 Tagen ohne Synchronisation gelöscht.");
+                SyncStatus.Text = L("Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.");
                 return;
             }
             if (!_syncCfg.Net) { _syncCfg.Net = true; SyncNetCheck.IsChecked = true; }
@@ -125,7 +125,7 @@ public partial class MainWindow
         var done = new Button { Content = L("Ich habe ihn aufgeschrieben") };
         done.Classes.Add("primary");
         done.Click += (_, _) => win.Close();
-        var text = L("Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig, und 90 Tage ohne Synchronisation löschen die Daten auf dem Server samt Code.");
+        var text = L("Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig.");
         if (rekeyed) text = L("Neuer Kopplungscode: {0}. Gib ihn auf deinen anderen Geräten bei „Code von einem anderen Gerät“ ein.", SyncCode.Pretty(_syncCfg.Key!)) + "\n\n" + text;
         win.Content = new StackPanel
         {

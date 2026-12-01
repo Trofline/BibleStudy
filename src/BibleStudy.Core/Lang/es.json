@@ -4216,19 +4216,19 @@
   "Hier geht auch ein Wiederherstellungscode (32 Zeichen): Dann kommen deine Daten vom Server zurück.": "Aquí también sirve un código de recuperación (32 caracteres): tus datos vuelven desde el servidor.",
   "Ich habe ihn aufgeschrieben": "Ya lo he apuntado",
   "Kopiert": "Copiado",
-  "Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet. Alles auf dem Server wird 90 Tage nach der letzten Synchronisation automatisch gelöscht, der Wiederherstellungscode mit.": "Con un código de recuperación recuperas tus datos del servidor, aunque hayas perdido todos tus dispositivos. Si solo perdiste uno, crea un nuevo código de emparejamiento: así el dispositivo perdido ya no accede a tus datos en internet. Todo lo que hay en el servidor se borra automáticamente 90 días después de la última sincronización, también el código de recuperación.",
+  "Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet.": "Con un código de recuperación recuperas tus datos del servidor, aunque hayas perdido todos tus dispositivos. Si solo perdiste uno, crea un nuevo código de emparejamiento: así el dispositivo perdido ya no accede a tus datos en internet.",
   "Neuen Code erzeugen": "Crear nuevo código",
   "Neuen Kopplungscode erzeugen": "Crear nuevo código de emparejamiento",
   "Neuen Wiederherstellungscode erzeugen": "Crear nuevo código de recuperación",
   "Neuen Wiederherstellungscode erzeugen?": "¿Crear un nuevo código de recuperación?",
   "Neuer Kopplungscode: {0}. Gib ihn auf deinen anderen Geräten bei „Code von einem anderen Gerät“ ein.": "Nuevo código de emparejamiento: {0}. Introdúcelo en tus otros dispositivos en «Código de otro dispositivo».",
   "Noch kein Wiederherstellungscode.": "Aún no hay código de recuperación.",
-  "Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig, und 90 Tage ohne Synchronisation löschen die Daten auf dem Server samt Code.": "Apunta este código y guárdalo en un lugar seguro, por ejemplo en papel. Si pierdes todos tus dispositivos, introdúcelo en uno nuevo en «Código de otro dispositivo» y tus datos volverán desde el servidor.\n\nQuien tenga el código puede leer tus datos. Solo se muestra ahora. Un código nuevo invalida este, y 90 días sin sincronizar borran los datos del servidor junto con el código.",
+  "Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig.": "Apunta este código y guárdalo en un lugar seguro, por ejemplo en papel. Si pierdes todos tus dispositivos, introdúcelo en uno nuevo en «Código de otro dispositivo» y tus datos volverán desde el servidor.\n\nQuien tenga el código puede leer tus datos. Solo se muestra ahora. Un código nuevo invalida este.",
   "Wiederhergestellt": "Restaurado",
   "Wiederhergestellt. Deine Daten kommen jetzt vom Server.": "Restaurado. Tus datos llegan ahora desde el servidor.",
   "Wiederherstellung": "Recuperación",
   "Wiederherstellungscode": "Código de recuperación",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Código de recuperación creado el {0} en «{1}».",
   "Wiederherstellungscode erzeugen": "Crear código de recuperación",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt, oder die Daten wurden nach 90 Tagen ohne Synchronisation gelöscht.": "No hay nada en el servidor para este código de recuperación. Quizá se creó uno nuevo entretanto, o los datos se borraron tras 90 días sin sincronizar."
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "No hay nada en el servidor para este código de recuperación. Quizá se creó uno nuevo entretanto."
 }

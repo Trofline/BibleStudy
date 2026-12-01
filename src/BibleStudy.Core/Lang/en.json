@@ -4216,19 +4216,19 @@
   "Hier geht auch ein Wiederherstellungscode (32 Zeichen): Dann kommen deine Daten vom Server zurück.": "A recovery code (32 characters) works here too: your data then comes back from the server.",
   "Ich habe ihn aufgeschrieben": "I've written it down",
   "Kopiert": "Copied",
-  "Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet. Alles auf dem Server wird 90 Tage nach der letzten Synchronisation automatisch gelöscht, der Wiederherstellungscode mit.": "With a recovery code you get your data back from the server, even if all your devices are lost. If only one device is lost, create a new pairing code: the lost device can then no longer reach your data on the internet. Everything on the server is deleted automatically 90 days after the last sync, including the recovery code.",
+  "Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet.": "With a recovery code you get your data back from the server, even if all your devices are lost. If only one device is lost, create a new pairing code: the lost device can then no longer reach your data on the internet.",
   "Neuen Code erzeugen": "Create new code",
   "Neuen Kopplungscode erzeugen": "Create new pairing code",
   "Neuen Wiederherstellungscode erzeugen": "Create new recovery code",
   "Neuen Wiederherstellungscode erzeugen?": "Create a new recovery code?",
   "Neuer Kopplungscode: {0}. Gib ihn auf deinen anderen Geräten bei „Code von einem anderen Gerät“ ein.": "New pairing code: {0}. Enter it on your other devices under “Code from another device”.",
   "Noch kein Wiederherstellungscode.": "No recovery code yet.",
-  "Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig, und 90 Tage ohne Synchronisation löschen die Daten auf dem Server samt Code.": "Write this code down and keep it somewhere safe, for example on paper. If all your devices are gone, enter it on a new device under “Code from another device”, and your data comes back from the server.\n\nAnyone who has the code can read your data. It is shown only now. A new code makes this one invalid, and 90 days without a sync delete the data on the server together with the code.",
+  "Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig.": "Write this code down and keep it somewhere safe, for example on paper. If all your devices are gone, enter it on a new device under “Code from another device”, and your data comes back from the server.\n\nAnyone who has the code can read your data. It is shown only now. A new code makes this one invalid.",
   "Wiederhergestellt": "Restored",
   "Wiederhergestellt. Deine Daten kommen jetzt vom Server.": "Restored. Your data is now coming from the server.",
   "Wiederherstellung": "Recovery",
   "Wiederherstellungscode": "Recovery code",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Recovery code created on {0} on “{1}”.",
   "Wiederherstellungscode erzeugen": "Create recovery code",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt, oder die Daten wurden nach 90 Tagen ohne Synchronisation gelöscht.": "There is nothing on the server for this recovery code. Perhaps a new one has been created since, or the data was deleted after 90 days without a sync."
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "There is nothing on the server for this recovery code. Perhaps a new one has been created since."
 }
