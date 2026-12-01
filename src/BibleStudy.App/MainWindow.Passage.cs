@@ -25,10 +25,13 @@ public partial class MainWindow
     /// for notes (with remembering the verse) and for the reading path, then "more" and studying. It used to be fifteen entries in a row.
     /// The menu unfolds from the top with its entries sliding in one after the other (MainWindow.PanelKit).
     /// </summary>
+    /// <summary>The verse menu shown last (the UI tests look whether it is open).</summary>
+    MenuFlyout? _verseMenu;
+
     void ShowVerseMenu(int verse, Control anchor, WordSpan? word = null)
     {
         var r = new VerseRef(_curBook, _curChapter, verse);
-        var menu = new MenuFlyout();
+        var menu = _verseMenu = new MenuFlyout();
         static Icon? Sym(string? icon) => icon is null ? null : new Icon { Data = Avalonia.Media.Geometry.Parse(icon), IconSize = 16 };
         MenuItem Make(string text, Action act, bool enabled = true) { var i = new MenuItem { Header = text, IsEnabled = enabled }; i.Click += (_, _) => act(); return i; }
         MenuItem MakeI(string text, string icon, Action act, bool enabled = true) { var i = Make(text, act, enabled); i.Icon = Sym(icon); return i; }

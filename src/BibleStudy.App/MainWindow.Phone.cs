@@ -228,12 +228,22 @@ public partial class MainWindow
         {
             Cancel();
             if (Math.Abs(ReaderScroll.Offset.Y - offset.Y) > 8) return;   // the page was scrolled
-            if (TryStartVerseDrag(start, pointer, verse, box)) return;
-            if (TryStartWordDrag(start, pointer, verse, box)) return;
-            if (!_selVerses.Contains(verse)) SelectVerse(verse);
-            ShowVerseMenu(verse, box);
+            OnLongPress(verse, box, start, pointer);
         };
         timer.Start();
+    }
+
+    /// <summary>
+    /// What a finger resting on a verse does. Inside several chosen verses the text opens the verse menu for all of them at once
+    /// (sharing them as one picture, the beamer …); the number still lets the finger choose anew. Elsewhere: the number chooses verses, a word is selected.
+    /// </summary>
+    void OnLongPress(int verse, Border box, Point start, Avalonia.Input.IPointer pointer)
+    {
+        if (TryStartVerseDrag(start, pointer, verse, box)) return;
+        if (_selVerses.Count > 1 && _selVerses.Contains(verse)) { ShowVerseMenu(verse, box); return; }
+        if (TryStartWordDrag(start, pointer, verse, box)) return;
+        if (!_selVerses.Contains(verse)) SelectVerse(verse);
+        ShowVerseMenu(verse, box);
     }
 
     /// <summary>
@@ -252,7 +262,7 @@ public partial class MainWindow
         var onNumber = p.X < 0 || (p.Y < firstWord.Bottom && p.X < firstWord.X + 6);
         if (!onNumber) return false;
         ClearTextSelection(true);
-        if (!_selVerses.Contains(verse) || _selVerses.Count > 1) SelectVerse(verse);
+        if (!_selVerses.Contains(verse)) SelectVerse(verse);   // several chosen verses stay chosen: lifting at once opens the menu for all of them
         _drag = new DragState { Anchor = cref, Start = at, Last = at, Cells = ColCells(cref), Scroller = ScrollerOf(cref), VerseRange = true, Verse = verse, Box = box };
         pointer.Capture(ReaderScroll);   // the finger now chooses verses; the page does not scroll under it
         return true;
