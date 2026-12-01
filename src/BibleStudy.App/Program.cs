@@ -20,10 +20,21 @@ class Program
         if (DeltaFinish.Run()) Environment.Exit(0);   // a quick update waited for the program to end
     }
 
+    /// <summary>How Windows puts the frames on the screen. BIBLESTUDY_COMPOSITION / BIBLESTUDY_RENDER pick one by hand (to compare frame rates
+    /// on fast monitors); otherwise Avalonia's own order.</summary>
+    static Win32PlatformOptions Win32Options()
+    {
+        var o = new Win32PlatformOptions();
+        if (Enum.TryParse<Win32CompositionMode>(Environment.GetEnvironmentVariable("BIBLESTUDY_COMPOSITION"), true, out var c)) o.CompositionMode = [c];
+        if (Enum.TryParse<Win32RenderingMode>(Environment.GetEnvironmentVariable("BIBLESTUDY_RENDER"), true, out var r)) o.RenderingMode = [r];
+        return o;
+    }
+
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .With(Win32Options())
 #if DEBUG
             .WithDeveloperTools()
 #endif
