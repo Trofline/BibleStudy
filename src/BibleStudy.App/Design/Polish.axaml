@@ -415,4 +415,11 @@
     <Style Selector="Window.glass ToggleButton#ReadBtn:checked /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="#22B07A2E" />
     </Style>
+    <!-- the phone's bottom bar in glass: the chosen place is a soft tinted capsule, as in the iOS 26 tab bar -->
+    <Style Selector="Border.inglass Button.rail">
+        <Setter Property="CornerRadius" Value="24" />
+    </Style>
+    <Style Selector="Border.inglass Button.rail.active /template/ ContentPresenter#PART_ContentPresenter, Border.inglass Button.rail.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#2EB07A2E" />
+    </Style>
 </Styles>

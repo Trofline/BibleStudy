@@ -22,7 +22,7 @@ public partial class MainWindow
 
     readonly List<GlassWrap> _glassWraps = [];
     bool _glassOn, _glassFloatQueued;
-    IDisposable? _readBarClear;
+    IDisposable? _readBarClear, _pNavClear;
     double _glassTop, _glassBottom;
     // what the floating phone bar had before (its own frame and color)
     Thickness _pNavMargin; IBrush? _pNavBackground; Thickness _pNavBorder;
@@ -78,11 +78,12 @@ public partial class MainWindow
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
-            var glass = NewGlass(30, 5);   // a bar with labels over running text: a little more frost, as the iOS tab bar
+            var glass = NewGlass(30, 2.2);   // clear enough that the text runs through and bends and splits at the rim, a touch of frost so the labels stay readable
             glass.Content = inner;
             _pNav.Child = new GlassJelly { Child = glass };
-            _pNav.ClearValue(Border.BackgroundProperty);
-            _pNav.Background = null;
+            _pNav.Classes.Add("inglass");
+            // (above its own resource color, which a theme change would bring back otherwise)
+            _pNavClear = _pNav.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
             _pNav.BorderThickness = new Thickness(0);
             _pNav.Margin = new Thickness(14, 0, 14, 10);
         }
@@ -91,8 +92,9 @@ public partial class MainWindow
             var inner = (Control)g.Content!;
             g.Content = null; jelly.Child = null;
             _pNav.Child = inner;
+            _pNav.Classes.Remove("inglass");
             _pNav.Margin = _pNavMargin; _pNav.BorderThickness = _pNavBorder;
-            _pNav.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
+            _pNavClear?.Dispose(); _pNavClear = null;
         }
     }
 
