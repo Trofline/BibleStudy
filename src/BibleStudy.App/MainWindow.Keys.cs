@@ -45,6 +45,7 @@ public partial class MainWindow
             new("closetab", L("Aktuellen Reiter schließen"), "Ctrl+W", () => Sync(CloseActiveTab), true),
             new("tabnext", L("Nächster Reiter"), "Ctrl+Tab", () => Sync(() => CycleTab(false))),
             new("tabprev", L("Voriger Reiter"), "Ctrl+Shift+Tab", () => Sync(() => CycleTab(true))),
+            new("loupe", L("Lupe am Mauszeiger ein/aus"), "Ctrl+Space", () => Sync(ToggleHoverLoupe)),
         ];
         // a shortcut of the whole system (it also works from the tray and behind other programs): the combination is chosen here like the others
         if (OperatingSystem.IsWindows()) _keyActions.Add(new("bringforward", L("BibleStudy von überall nach vorn holen (ganz Windows, auch aus dem Infobereich)"), "Ctrl+Alt+B", () => Sync(BringForward), true));
@@ -56,7 +57,7 @@ public partial class MainWindow
     string GestureOf(KeyAction a) => _settings.KeyBindings.TryGetValue(a.Id, out var g) ? g : a.Default;
 
     static string Pretty(string gesture) => gesture.Replace("Ctrl", L("Strg")).Replace("Shift", L("Umschalt")).Replace("Left", "←").Replace("Right", "→").Replace("Home", L("Pos1"))
-        .Replace("Plus", "+").Replace("Minus", "−").Replace("D0", "0").Replace("Up", "↑").Replace("Down", "↓");
+        .Replace("Plus", "+").Replace("Minus", "−").Replace("D0", "0").Replace("Up", "↑").Replace("Down", "↓").Replace("Space", L("Leertaste"));
 
     /// <summary>"Ctrl+Shift+K" style text of a key event; null for modifier keys alone.</summary>
     static string? GestureText(KeyEventArgs e)
