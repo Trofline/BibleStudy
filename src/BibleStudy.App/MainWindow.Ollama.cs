@@ -11,7 +11,7 @@ public partial class MainWindow
     OllamaClient? _ollama;
 
     /// <summary>The engines in the order of the entries in AiEngineBox.</summary>
-    static readonly string[] EngineOrder = [AgentCli.Claude, AgentCli.Ollama, AgentCli.Gemini, AgentCli.Codex];
+    static readonly string[] EngineOrder = [AgentCli.Claude, AgentCli.Ollama, AgentCli.Gemini, AgentCli.Codex, AgentCli.Api];
 
     void InitOllama()
     {
