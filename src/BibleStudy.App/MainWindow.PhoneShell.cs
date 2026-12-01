@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -140,7 +140,7 @@ public partial class MainWindow
             ("read", L("Lesen"), "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z", () => { ShowSheet(null); ShowReader(); }),
             ("search", L("Suche"), "M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0z M21 21l-4.3-4.3", () => PhoneGoto("Suchen")),
             ("tools", L("Werkzeuge"), "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z", ShowToolsSheet),
-            ("marks", L("Merken"), "M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z", () => PhoneGoto("Merken")),
+            ("marks", L("Notizen"), "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M7 13h6", () => PhoneGoto("Notizen")),
             ("more", L("Mehr"), "M4 6h16 M4 12h16 M4 18h16", ShowMoreSheet),
         };
         var grid = new UniformGrid { Rows = 1, Columns = items.Length };
@@ -362,14 +362,14 @@ public partial class MainWindow
     void ShowMoreSheet()
     {
         var areas = Rail.Children.OfType<Button>()
-            .Where(b => b.IsVisible && (b.Tag is NavGroup g ? g.Name != K("Suchen") && g.Name != K("Merken") : b.Tag is "adv"))
+            .Where(b => b.IsVisible && (b.Tag is NavGroup g ? g.Name != K("Suchen") && g.Name != K("Notizen") : b.Tag is "adv"))
             .Select(b =>
             {
                 var icon = b.GetLogicalDescendants().OfType<Icon>().FirstOrDefault()?.Data;
                 var label = b.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? "";
                 return (Control)SheetTile(label, icon, () => { ShowSheet(null); Dispatcher.UIThread.Post(() => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Background); });
             }).ToList();
-        Control[] app = [HomeBtn, LangBtn, VaultTopBtn, ModeTopBtn, MarksTopBtn, ThemeBtn, TodoTopBtn, FeedbackTopBtn];
+        Control[] app = [HomeBtn, LangBtn, VaultTopBtn, MarksTopBtn, ThemeBtn, TodoTopBtn, FeedbackTopBtn];
         var status = new TextBlock
         {
             Text = string.Join("  ·  ", new[] { StatusText.Text, VersionChipText.Text, UpdateChipText.Text }.Where(s => !string.IsNullOrWhiteSpace(s))),
@@ -390,6 +390,8 @@ public partial class MainWindow
         if (btn is null) return;
         if (SidePanel.IsVisible && btn.Classes.Contains("active")) { SetPanelOpen(false); return; }
         btn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        // on the phone the notes open on the explorer: all marks and notes in their folders, what one looks for there most
+        if (groupName == "Notizen" && SideTabs.SelectedIndex != ExplorerTab) SideTabs.SelectedIndex = ExplorerTab;
     }
 
     // ---- state ------------------------------------------------------------------------------------------------------------
@@ -412,7 +414,7 @@ public partial class MainWindow
             b.IsHitTestVisible = !on;
         }
         // the rail of the side panel gives way to the bottom bar and the "More" sheet
-        if (Rail.Parent?.Parent is Border railBorder) railBorder.IsVisible = !on;
+        if (RailTrack.Parent?.Parent is Border railBorder) railBorder.IsVisible = !on;
         if (!on) ShowSheet(null);
         RefreshPhoneShell();
     }
@@ -448,7 +450,7 @@ public partial class MainWindow
         // side panel, the settings). It said "Lesen" on nearly every screen.
         var sideGroup = SidePanel.IsVisible ? NavGroups.FirstOrDefault(g => g.Tabs.Any(t => t.Index == SideTabs.SelectedIndex)) : null;
         var inSearch = sideGroup?.Name == K("Suchen");
-        var inMarks = sideGroup?.Name == K("Merken");
+        var inMarks = sideGroup?.Name == K("Notizen");
         var elsewhere = (SidePanel.IsVisible && !inSearch && !inMarks) || (!SidePanel.IsVisible && _activeWork is not null);
         void Mark(string key, bool active) { if (_navBtns.TryGetValue(key, out var b) && b.Classes.Contains("active") != active) b.Classes.Set("active", active); }
         Mark("read", !SidePanel.IsVisible && _activeWork is null);
@@ -571,11 +573,11 @@ public partial class MainWindow
         // the short descriptions under the tabs of the side panel: on a phone the room belongs to the content
         SubHint.IsVisible = false;
         // the tabs of a group in the side panel ("Übersicht, Grundtext, Wort, Querverweise, Vorkommen"): one row that scrolls sideways, not two
-        if (SubPills.Parent is StackPanel subNav && subNav.Children.IndexOf(SubPills) is var at and >= 0)
+        if (SubPillsTrack.Parent is StackPanel subNav && subNav.Children.IndexOf(SubPillsTrack) is var at and >= 0)
         {
             subNav.Children.RemoveAt(at);
             subNav.Margin = new Thickness(8, 6, 8, 0);
-            subNav.Children.Insert(at, new ScrollViewer { Content = SubPills, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
+            subNav.Children.Insert(at, new ScrollViewer { Content = SubPillsTrack, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
         }
         // the title of the documents and its two buttons do not fit in one row: the buttons go below it
         if (DocNewBtn.Parent is DockPanel docHead)

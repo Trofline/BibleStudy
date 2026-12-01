@@ -187,6 +187,23 @@ public partial class MainWindow
         ScrollViewer.ScrollChangedEvent.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
         Visual.BoundsProperty.Changed.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
         Visual.IsVisibleProperty.Changed.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
+        // The arrows lie in the adorner layer, above everything: hiding a page that holds the row (the start page when the app opens on the
+        // last passage, a closed sheet or panel) changes nothing on the row itself, and its arrow stayed over the text for good.
+        // Any control shown or hidden checks the arrows again (once, after the change).
+        Visual.IsVisibleProperty.Changed.AddClassHandler<Visual>((v, _) => { if (v is not ScrollViewer) RecheckScrollHintsSoon(); });
+    }
+
+    static bool _hintRecheckPosted;
+
+    static void RecheckScrollHintsSoon()
+    {
+        if (_hintRecheckPosted) return;
+        _hintRecheckPosted = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _hintRecheckPosted = false;
+            foreach (var (sv, _) in Hints) UpdateScrollHint(sv);
+        }, DispatcherPriority.Background);
     }
 
     static void UpdateScrollHint(ScrollViewer sv)
@@ -196,7 +213,7 @@ public partial class MainWindow
         var sideways = sv.Viewport.Width > 0 && sv.HorizontalScrollBarVisibility != ScrollBarVisibility.Disabled && room > 2
             && !(sv.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled && sv.Extent.Height > sv.Viewport.Height + 2);
         Hints.TryGetValue(sv, out var hint);
-        if (!sideways || !sv.IsEffectivelyVisible) { hint?.Show(false, false); return; }
+        if (!sideways || !sv.IsEffectivelyVisible || TopLevel.GetTopLevel(sv) is null) { hint?.Show(false, false); return; }
         if (hint is null)
         {
             if (AdornerLayer.GetAdornerLayer(sv) is null) return;

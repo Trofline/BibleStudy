@@ -19,7 +19,7 @@ public partial class MainWindow
         _topSpill =
         [
             new(KeysTopBtn, () => !_settings.EasyMode && !AppPlatform.IsMobile), new(LayoutTopBtn, () => !AppPlatform.IsMobile), new(SplitTopBtn, () => !_settings.EasyMode), new(MarksTopBtn, () => true), new(FeedbackTopBtn, () => !_settings.EasyMode),
-            new(TodoTopBtn, () => !_settings.EasyMode), new(ThemeBtn, () => true), new(ModeTopBtn, () => true), new(VaultTopBtn, () => true),
+            new(TodoTopBtn, () => !_settings.EasyMode), new(ThemeBtn, () => true), new(VaultTopBtn, () => true),
             new(LangBtn, () => true, ((Panel)LangBtn.Parent!).Children.OfType<Avalonia.Controls.Shapes.Rectangle>().First()),
             new(LogoImage, () => true, null, Silent: true),
         ];

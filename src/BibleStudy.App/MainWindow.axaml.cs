@@ -95,7 +95,7 @@ public partial class MainWindow : AppWindow
         _settingsPath = Path.Combine(_root, "settings.json");
         _settings = AppSettings.Load(_settingsPath);
         TakeResume();
-        CommentariesOn = _settings.ShowCommentaries; CompactLook = _settings.CompactLook; NavGroups = MakeNavGroups();
+        CommentariesOn = _settings.ShowCommentaries; CompactLook = false; _settings.CompactLook = false;   // the old look is gone: everyone gets the new one NavGroups = MakeNavGroups();
         DeleteGuestVaults(_root);   // a guest import left over from a crash
         RemoveGuestBibles();
         _readStore = new ReadStore(Path.Combine(_root, "read.db"));

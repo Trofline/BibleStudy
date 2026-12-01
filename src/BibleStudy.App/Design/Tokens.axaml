@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!--
+        The design system of BibleStudy (docs/design-system.md explains it). One place for every measure, so all areas look like one program.
+        Follows the iOS Human Interface Guidelines: an 4-point grid, a small set of radii that grow with the size of the thing,
+        the iOS type scale, soft layered shadows instead of hard frames, and motion by springs and an ease-out curve.
+        The colors live in App.axaml (per light/dark); the motion values in code live in Design/Motion.cs and must match these.
+    -->
+
+    <!-- spacing: the 4-point grid -->
+    <x:Double x:Key="Space1">4</x:Double>
+    <x:Double x:Key="Space2">8</x:Double>
+    <x:Double x:Key="Space3">12</x:Double>
+    <x:Double x:Key="Space4">16</x:Double>
+    <x:Double x:Key="Space5">20</x:Double>
+    <x:Double x:Key="Space6">24</x:Double>
+    <x:Double x:Key="Space8">32</x:Double>
+    <x:Double x:Key="Space10">40</x:Double>
+    <Thickness x:Key="PagePadding">32,24,32,32</Thickness>
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <Thickness x:Key="RowPadding">14,11</Thickness>
+
+    <!-- radii: small things are a little round, big things rounder (concentric: inner radius = outer radius - padding) -->
+    <CornerRadius x:Key="RadiusXS">6</CornerRadius>
+    <CornerRadius x:Key="RadiusS">8</CornerRadius>
+    <CornerRadius x:Key="RadiusM">12</CornerRadius>
+    <CornerRadius x:Key="RadiusL">16</CornerRadius>
+    <CornerRadius x:Key="RadiusXL">22</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+
+    <!-- type: the iOS scale (a little smaller on the desktop, where the eye is closer) -->
+    <x:Double x:Key="TypeLargeTitle">32</x:Double>
+    <x:Double x:Key="TypeTitle1">26</x:Double>
+    <x:Double x:Key="TypeTitle2">21</x:Double>
+    <x:Double x:Key="TypeTitle3">18</x:Double>
+    <x:Double x:Key="TypeHeadline">15</x:Double>
+    <x:Double x:Key="TypeBody">14</x:Double>
+    <x:Double x:Key="TypeCallout">13.5</x:Double>
+    <x:Double x:Key="TypeSubhead">13</x:Double>
+    <x:Double x:Key="TypeFootnote">12</x:Double>
+    <x:Double x:Key="TypeCaption">11</x:Double>
+
+    <!-- elevation: soft, two-layer shadows (a close dark one for the edge, a wide faint one for the depth) -->
+    <BoxShadows x:Key="Elevation1">0 1 2 0 #14000000, 0 1 1 0 #0A000000</BoxShadows>
+    <BoxShadows x:Key="Elevation2">0 2 6 0 #18000000, 0 8 24 -4 #1F000000</BoxShadows>
+    <BoxShadows x:Key="Elevation3">0 4 12 0 #22000000, 0 18 48 -8 #33000000</BoxShadows>
+
+    <!-- motion: durations (an ease-out curve or a spring carries them; see Design/Motion.cs) -->
+    <sys:TimeSpan x:Key="MotionInstant">0:0:0.10</sys:TimeSpan>
+    <sys:TimeSpan x:Key="MotionFast">0:0:0.16</sys:TimeSpan>
+    <sys:TimeSpan x:Key="MotionBase">0:0:0.24</sys:TimeSpan>
+    <sys:TimeSpan x:Key="MotionSlow">0:0:0.38</sys:TimeSpan>
+</ResourceDictionary>

@@ -1,0 +1,144 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The look of the side panels (MainWindow.PanelKit): soft grouped cards, round actions, rows with a chevron, an iOS-like segmented
+         control for the views of a section. Kept in its own file so the general styles in App.axaml stay as they are. -->
+
+    <!-- a section: a soft card, no hard frame (the background sets it apart, as in iOS) -->
+    <Style Selector="Border.section">
+        <Setter Property="Background" Value="{DynamicResource BsSurface2}" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Button.sectionhead">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.sectionhead:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.sectionhead:pressed"><Setter Property="RenderTransform" Value="scale(0.985)" /></Style>
+
+    <!-- round actions with a label under the symbol -->
+    <Style Selector="Button.actiontile">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="2,11,2,9" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Background" Value="{DynamicResource BsSurface2}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.actiontile TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.actiontile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+    </Style>
+    <Style Selector="Button.actiontile.primarytile">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+    </Style>
+    <Style Selector="Button.actiontile.primarytile TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+    </Style>
+    <Style Selector="Button.actiontile.primarytile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+        <Setter Property="Opacity" Value="0.9" />
+    </Style>
+    <Style Selector="Button.actiontile:pressed"><Setter Property="RenderTransform" Value="scale(0.93)" /></Style>
+
+    <!-- a row of a list that leads somewhere -->
+    <Style Selector="Button.listrow">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.listrow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.listrow:pressed"><Setter Property="RenderTransform" Value="scale(0.985)" /></Style>
+
+    <!-- a small round tool in a section header (e.g. "Als Stern zeigen") -->
+    <Style Selector="Button.mini">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+    </Style>
+    <Style Selector="Button.mini:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+    </Style>
+
+    <!-- a text button in the accent color ("Alle 12 zeigen") -->
+    <Style Selector="Button.link">
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Opacity" Value="0.75" />
+    </Style>
+
+    <!-- the views of a section as one segmented control: a soft track, the chosen view lifted out as a white pill -->
+    <Style Selector="Border.segtrack">
+        <Setter Property="Background" Value="{DynamicResource BsSurface2}" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.segtrack Button.seg">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="13,0" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.segtrack Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Border.segtrack Button.seg.active">
+        <Setter Property="Effect" Value="drop-shadow(0 1 3 #26000000)" />
+    </Style>
+    <Style Selector="Border.segtrack Button.seg.active /template/ ContentPresenter#PART_ContentPresenter, Border.segtrack Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+
+    <!-- the rail: the chosen section stands out more clearly, its symbol in the accent color -->
+    <Style Selector="Button.rail.active TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- folding areas look like the sections -->
+    <Style Selector="Expander">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+</Styles>

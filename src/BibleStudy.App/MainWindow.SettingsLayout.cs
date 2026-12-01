@@ -52,6 +52,7 @@ public partial class MainWindow
         foreach (var card in cards)
         {
             var panel = (StackPanel)card.Child!;
+            panel.Spacing = Math.Max(panel.Spacing, 14);   // the rows of a card had too little air between them
             _settingCards.Add(card);
             // what only a computer has, left out on a phone: keyboard shortcuts, windows and layouts, start with Windows and the tray,
             // plugins (programs for a computer), and the AI (the Claude Code app, Ollama and the MCP server run on a computer)
@@ -69,7 +70,7 @@ public partial class MainWindow
         _settingsSearch = new TextBox { PlaceholderText = L("Einstellung suchen, z. B. „Schrift“ oder „Sicherung“"), Margin = new(0, 0, 0, 4) };
         _settingsSearch.TextChanged += (_, _) => ShowSettingsArea(null);
         _settingsNone = new TextBlock { Text = L("Keine Einstellung gefunden."), Classes = { "caption" }, IsVisible = false };
-        _settingsTilesGrid = new UniformGrid { Columns = 2 };
+        _settingsTilesGrid = new UniformGrid { Columns = 2, Margin = new(0, 4, 0, 8) };   // room above and below for a tile that lifts
         for (var a = 0; a < SettingsAreas.Length; a++)
         {
             var area = a;
@@ -79,17 +80,17 @@ public partial class MainWindow
                 Spacing = 4,
                 Children =
                 {
-                    TileIcon(icon),
+                    TileIcon(icon, AreaColors[a % AreaColors.Length]),
                     new TextBlock { Text = L(name), FontWeight = FontWeight.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 0) },
                     new TextBlock { Text = L(hint), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 },
             };
             var tile = new Button
             {
-                Classes = { "ghost" }, Padding = new(0), Margin = new(4),
+                Classes = { "ghost", "tilebtn" }, Padding = new(0), Margin = new(4),
                 HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
-                Content = new Border { Classes = { "card" }, Child = content, MinHeight = 104 },
+                Content = new Border { Classes = { "card", "lift" }, Child = content, MinHeight = 112 },
             };
             tile.Click += (_, _) => ShowSettingsArea(area);
             // an area whose cards are all for a computer only does not show on a phone
@@ -100,23 +101,51 @@ public partial class MainWindow
         _settingsResults = new StackPanel { Spacing = 2 };
         _settingsOverview = new StackPanel { Spacing = 8, Children = { _settingsSearch, _settingsNone, _settingsResults, _settingsTilesGrid } };
 
-        var back = new Button { Content = L("← Alle Einstellungen"), Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(8, 4) };
+        var back = new Button { Content = L("← Alle Einstellungen"), Classes = { "tinted" }, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(12, 6), CornerRadius = new(16) };
         back.Click += (_, _) => { if (_settingsSearch is { } s) s.Text = ""; ShowSettingsArea(null); };
         _settingsHeadTitle = new TextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, Margin = new(4, 0, 0, 0), TextWrapping = TextWrapping.Wrap };
         _settingsHead = new StackPanel { Spacing = 4, IsVisible = false, Children = { back, _settingsHeadTitle } };
 
-        SettingsStack.Children.Insert(0, _settingsHead);
+        // the way back stays above the page while it scrolls (it scrolled away with the page: one had to go all the way up to leave an area)
+        if (SettingsScroll.Parent is Grid host)
+        {
+            host.RowDefinitions = new RowDefinitions("Auto,*");
+            foreach (var c in host.Children) Grid.SetRow(c, 1);
+            _settingsHead.Margin = new(8, 0, 16, 10);
+            _settingsHead.MaxWidth = 1240;
+            Grid.SetRow(_settingsHead, 0);
+            host.Children.Add(_settingsHead);
+        }
+        else SettingsStack.Children.Insert(0, _settingsHead);
         SettingsStack.Children.Insert(0, _settingsOverview);
         // two tiles side by side on a phone, up to four on a wide screen
         SettingsScroll.SizeChanged += (_, e) => { if (_settingsTilesGrid is { } g) g.Columns = Math.Clamp((int)(e.NewSize.Width / 230), 2, 4); };
         ShowSettingsArea(null);
     }
 
-    Icon TileIcon(string data)
+    /// <summary>The colors of the areas, as the iOS settings give every area its own colored square (system colors of iOS).</summary>
+    static readonly Color[] AreaColors =
+    [
+        Color.Parse("#FF9F0A"), Color.Parse("#0A84FF"), Color.Parse("#30B158"), Color.Parse("#5E5CE6"), Color.Parse("#BF5AF2"), Color.Parse("#AC8E68"), Color.Parse("#FF453A"),
+        Color.Parse("#32ADE6"), Color.Parse("#8E8E93"), Color.Parse("#64D2FF"), Color.Parse("#FF375F"), Color.Parse("#34C759"), Color.Parse("#007AFF"), Color.Parse("#FF9500"),
+    ];
+
+    /// <summary>The symbol of an area: white on a rounded colored square with a soft sheen (as the icons of the iOS settings).</summary>
+    static Control TileIcon(string data, Color color)
     {
-        var icon = new Icon { Data = Geometry.Parse(data), IconSize = 22, HorizontalAlignment = HorizontalAlignment.Left };
-        icon.Bind(Avalonia.Controls.Documents.TextElement.ForegroundProperty, this.GetResourceObservable("BsAccent"));
-        return icon;
+        var icon = new Icon { Data = Geometry.Parse(data), IconSize = 19, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        Avalonia.Controls.Documents.TextElement.SetForeground(icon, Brushes.White);
+        return new Border
+        {
+            Width = 36, Height = 36, CornerRadius = new(10), HorizontalAlignment = HorizontalAlignment.Left, Child = icon,
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Lighter(color), 0), new GradientStop(color, 1) },
+            },
+            BoxShadow = BoxShadows.Parse("0 1 2 0 #33000000"),
+        };
+        static Color Lighter(Color c) => Color.FromRgb((byte)(c.R + (255 - c.R) * 0.18), (byte)(c.G + (255 - c.G) * 0.18), (byte)(c.B + (255 - c.B) * 0.18));
     }
 
     int? _settingsArea;
@@ -153,6 +182,12 @@ public partial class MainWindow
                 if (i < _settingCards.Count) { SettingsStack.Children.Remove(_settingCards[i]); SettingsStack.Children.Insert(at++, _settingCards[i]); }
         }
         _settingsNone!.IsVisible = searching && shown == 0;
+        // the overview: the tiles come in one after the other; an area: its cards rise into place
+        if (!searching && SettingsScroll.IsEffectivelyVisible)
+        {
+            if (area is null) Motion.Stagger(_settingTiles.Where(t => t.IsVisible), stepMs: 22, dy: 14, fromScale: 0.97);
+            else Motion.Stagger(SettingsAreas[area.Value].Cards.Where(i => i < _settingCards.Count).Select(i => (Control)_settingCards[i]).Prepend(_settingsHead), stepMs: 45, dy: 18);
+        }
         _settingsResults!.IsVisible = searching;
         SettingsScroll.Offset = default;
     }

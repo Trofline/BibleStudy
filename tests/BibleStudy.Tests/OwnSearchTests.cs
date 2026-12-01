@@ -19,6 +19,31 @@ public class OwnSearchTests : IDisposable
     static readonly VerseRef Joh316 = new("JHN", 3, 16);
 
     [Fact]
+    public void A_todo_moves_with_its_subtasks_into_another_vault()
+    {
+        var other = new VaultStore(Path.Combine(_dir, "other.db"), "O");
+        other.AddTodo("schon da", null);
+        _v.AddTodo("Römer 8 vergleichen", Joh316, null, new DateOnly(2026, 12, 24));
+        var task = _v.GetTodos().Single();
+        _v.AddTodo("Teil eins", null, task.Id);
+        _v.AddTodo("bleibt", null);
+        _v.SetTodoDone(_v.GetTodos().Single(t => t.Text == "Teil eins").Id, true);
+
+        Assert.True(_v.MoveTodoTo(other, task.Id));
+
+        Assert.Equal(["bleibt"], _v.GetTodos().Select(t => t.Text));
+        var moved = other.GetTodos();
+        Assert.Equal(["schon da", "Römer 8 vergleichen", "Teil eins"], moved.Select(t => t.Text));   // at the end of the list there
+        var top = moved.Single(t => t.Text == "Römer 8 vergleichen");
+        Assert.Equal(Joh316, top.Ref);
+        Assert.Equal(new DateOnly(2026, 12, 24), top.Due);
+        var kid = moved.Single(t => t.Text == "Teil eins");
+        Assert.Equal(top.Id, kid.ParentId);
+        Assert.True(kid.Done);
+        Assert.False(_v.MoveTodoTo(_v, _v.GetTodos()[0].Id));   // not into itself
+    }
+
+    [Fact]
     public void LastPosition_BelongsToItsVault()
     {
         Assert.Null(_v.GetLastPosition());   // a new vault has no "continue" place

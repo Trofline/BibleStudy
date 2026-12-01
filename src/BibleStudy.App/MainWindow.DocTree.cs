@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
 using BibleStudy.Core.Storage;
 
 namespace BibleStudy.App;
@@ -66,20 +67,15 @@ public partial class MainWindow
             catch { continue; }
             if (docs.Count == 0) continue;
             shown += docs.Count;
-            DocTree.Children.Add(new TextBlock { Text = "◆ " + name + "   ·   " + docs.Count, FontWeight = FontWeight.SemiBold, Margin = new(4, 14, 0, 4) });
+            // the heading of another vault, as the heading of a group in iOS: small, quiet, above its cards
+            DocTree.Children.Add(new TextBlock { Text = name + "  ·  " + docs.Count, Classes = { "eyebrow" }, Margin = new(6, 18, 0, 6) });
             foreach (var d in docs)
             {
                 var vault = name; var doc = d;
-                var row = new Border
-                {
-                    Padding = new(10, 7, 8, 7), CornerRadius = new(8), Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand),
-                    Child = new StackPanel { Spacing = 2, Children = {
+                var row = DocCard(new StackPanel { Spacing = 2, Children = {
                         new TextBlock { Text = d.Title.Length > 0 ? d.Title : L("(ohne Titel)"), FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                        new TextBlock { Text = Shorten(PlainPreview(d.Body), 100), Classes = { "caption" }, TextTrimming = TextTrimming.CharacterEllipsis } } },
-                };
+                        new TextBlock { Text = Shorten(PlainPreview(d.Body), 100), Classes = { "caption" }, TextTrimming = TextTrimming.CharacterEllipsis } } }, null, 0);
                 ToolTip.SetTip(row, L("Wechselt in den Vault „{0}“ und öffnet das Dokument.", vault));
-                row.PointerEntered += (_, _) => row.Background = Res("BsSurface2") ?? Brushes.Transparent;
-                row.PointerExited += (_, _) => row.Background = Brushes.Transparent;
                 // a tap that lifts where it went down (a finger: the list scrolls and takes the finger, so the row itself never heard it lift)
                 row.OnPress(async (_, e) =>
                 {
@@ -132,7 +128,17 @@ public partial class MainWindow
             var open = !_closedDocFolders.Contains(id);
             DocTree.Children.Add(FolderHeader(id, name, inFolder.Count, open, depth));
             if (!open) continue;
-            if (inFolder.Count == 0 && !IsPhone) DocTree.Children.Add(new TextBlock { Text = L("leer – hierher ziehen"), Classes = { "caption" }, Margin = new(30, 0, 0, 4), Opacity = 0.7 });
+            if (inFolder.Count == 0 && !IsPhone)
+            {
+                // an empty folder: a soft dropzone instead of a loose line of text
+                var zone = new Border
+                {
+                    Margin = new(depth * 16 + 34, 2, 0, 6), Padding = new(12, 7), CornerRadius = new(10), BorderThickness = new(1), HorizontalAlignment = HorizontalAlignment.Left,
+                    BorderBrush = Res("BsSeparator"), Background = Res("BsFill"),
+                    Child = new TextBlock { Text = L("leer – hierher ziehen"), Classes = { "caption" } },
+                };
+                DocTree.Children.Add(zone);
+            }
             foreach (var d in inFolder) DocTree.Children.Add(DocRow(d, 16));
         }
     }
@@ -155,18 +161,23 @@ public partial class MainWindow
 
     Control FolderHeader(long id, string name, int count, bool open, int depth = 0)
     {
+        var chevron = new Icon { Data = Geo(IcoChevron), IconSize = 13, Opacity = 0.55, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = RelativePoint.Center,
+            RenderTransform = TransformOperations.Parse(open ? "rotate(90deg)" : "rotate(0deg)") };
+        var countText = new TextBlock { Text = count.ToString(), FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        countText.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
+        var countPill = new Border { Padding = new(7, 1), CornerRadius = new(9), Child = countText, VerticalAlignment = VerticalAlignment.Center, Background = Res("BsFill") };
         var line = new StackPanel
         {
-            Orientation = Orientation.Horizontal, Spacing = 8,
+            Orientation = Orientation.Horizontal, Spacing = 10,
             Children =
             {
-                new TextBlock { Text = open ? "▾" : "▸", Width = 12, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 },
-                FolderGlyph(),
-                new TextBlock { Text = name, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
-                new TextBlock { Text = count.ToString(), Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center },
+                chevron,
+                IconBadge(IcoFolder, 26),
+                new TextBlock { Text = name, FontWeight = FontWeight.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center },
+                countPill,
             },
         };
-        var box = new Border { Padding = new(8, 8), CornerRadius = new(8), Background = Brushes.Transparent, Child = line, Cursor = new Cursor(StandardCursorType.Hand), Margin = new(depth * 16, 4, 0, 0) };
+        var box = new Border { Padding = new(8, 7), CornerRadius = new(10), Background = Brushes.Transparent, Child = line, Cursor = new Cursor(StandardCursorType.Hand), Margin = new(depth * 16, 6, 0, 2) };
         // on the lift of a tap (a finger: the list scrolls and takes the finger, so the release never came to this row)
         box.OnPress((_, e) =>
         {
@@ -226,12 +237,34 @@ public partial class MainWindow
         var shown = d.Tags.Where(t => !IsCategoryTag(t)).ToList();
         if (shown.Count > 0) stack.Children.Add(new TextBlock { Text = string.Join("  ", shown.Select(t => "#" + t)), Classes = { "caption" }, Opacity = 0.75, TextTrimming = TextTrimming.CharacterEllipsis });
 
-        var row = new Border { Padding = new(10, 7, 8, 7), CornerRadius = new(8), Background = Brushes.Transparent, Margin = new(indent, 0, 0, 0), Child = stack, Cursor = new Cursor(StandardCursorType.Hand) };
-        row.PointerEntered += (_, _) => { if (!_dragging) row.Background = Res("BsSurface2") ?? Brushes.Transparent; };
-        row.PointerExited += (_, _) => { if (!_dragging) row.Background = Brushes.Transparent; };
+        var row = DocCard(stack, cat is null ? null : Color.Parse(CategoryColors[Math.Clamp(cat.Color, 0, CategoryColors.Length - 1)].Hex), indent);
         ToolTip.SetTip(row, L("Klicken zum Öffnen, ziehen zum Einordnen"));
         MakeDragSource(row, d, () => OpenDocument(d));
         row.ContextMenu = DocRowMenu(d, row);
+        return row;
+    }
+
+    /// <summary>
+    /// A document as a card of its own (as the rows of a grouped list in iOS): a page symbol on a square tinted in the color of its
+    /// category, the title and a line of it beside, a soft shadow; it lights up under the pointer.
+    /// </summary>
+    Border DocCard(Control content, Color? tint, double indent)
+    {
+        var page = new Icon { Data = Geo(IcoDoc), IconSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var badge = new Border { Width = 34, Height = 34, CornerRadius = new(10), Child = page, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 12, 0) };
+        if (tint is Color c) { badge.Background = new SolidColorBrush(c, 0.18); page.SetValue(Avalonia.Controls.Documents.TextElement.ForegroundProperty, new SolidColorBrush(c)); }
+        else { badge.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccentSoft")); page.Bind(Avalonia.Controls.Documents.TextElement.ForegroundProperty, this.GetResourceObservable("BsAccent")); }
+        var grid = new Grid { ColumnDefinitions = new("Auto,*"), Children = { badge } };
+        Grid.SetColumn(content, 1);
+        content.VerticalAlignment = VerticalAlignment.Center;
+        grid.Children.Add(content);
+        var row = new Border
+        {
+            Classes = { "doccard" }, Padding = new(12, 10, 12, 10), CornerRadius = new(14), Margin = new(indent, 0, 0, 6), Child = grid,
+            Cursor = new Cursor(StandardCursorType.Hand), BorderThickness = new(1),
+        };
+        row.PointerEntered += (_, _) => { if (!_dragging) row.Classes.Add("hot"); };
+        row.PointerExited += (_, _) => row.Classes.Remove("hot");
         return row;
     }
 

@@ -51,7 +51,7 @@ public partial class MainWindow
             PrayerPanel.Children.Add(print);
         }
         PrayerPanel.Children.Add(new TextBlock { Text = L("OFFEN ({0})", open.Count), Classes = { "eyebrow" }, Margin = new(0, 10, 0, 0) });
-        if (open.Count == 0) PrayerPanel.Children.Add(new TextBlock { Text = L("Noch keine Anliegen. Schreibe oben das erste auf; Strg+Enter fügt es hinzu."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+        if (open.Count == 0) PrayerPanel.Children.Add(EmptyState.Make(EmptyState.PrayerIcon, L("Noch keine Anliegen"), L("Noch keine Anliegen. Schreibe oben das erste auf; Strg+Enter fügt es hinzu.")));
         foreach (var p in open) PrayerPanel.Children.Add(PrayerCard(p));
         Stagger(PrayerPanel.Children.OfType<Border>());
 

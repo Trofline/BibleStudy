@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
@@ -115,13 +115,28 @@ public partial class MainWindow
         var panel = new DockPanel();
         // on a phone the tabs are one row that scrolls sideways (they took two rows), and the sentence under them goes: the area itself
         // says the same in its heading, and the room belongs to the content
-        Control pillRow = pills;
+        // the views as one segmented control (a soft track, the chosen one lifted out)
+        Control pillRow = new Border { Classes = { "segtrack" }, Child = pills, Margin = pills.Margin };
+        pills.Margin = default;
         if (IsPhone)
         {
-            pills.Margin = new(8, 6, 8, 2);
-            pillRow = new ScrollViewer { Content = pills, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            pillRow.Margin = new(8, 6, 8, 2);
+            pillRow = new ScrollViewer { Content = pillRow, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
         }
-        if (items.Count > 1) { DockPanel.SetDock(pillRow, Dock.Top); panel.Children.Add(pillRow); DockPanel.SetDock(hint, Dock.Top); panel.Children.Add(hint); }
+        // the desktop gets a large title over the area (as iOS does): what it is in big letters, what it does in one line under it;
+        // the views of the area follow as a segmented control whose pill slides to the chosen view
+        var large = !IsPhone && !side && group is not null && LargeTitleAreas.Contains(group.Name);
+        if (large)
+        {
+            hint.Classes.Remove("caption"); hint.Classes.Add("subtitle"); hint.Margin = default; hint.MaxWidth = 760; hint.HorizontalAlignment = HorizontalAlignment.Left;
+            var head = new StackPanel { Classes = { "workhead" }, Children = { new TextBlock { Text = title, Classes = { "largetitle" } }, hint } };
+            DockPanel.SetDock(head, Dock.Top); panel.Children.Add(head);
+            if (pillRow is Border pb) pb.Margin = new(22, 8, 24, 6);
+            if (items.Count > 1) { DockPanel.SetDock(pillRow, Dock.Top); panel.Children.Add(pillRow); }
+        }
+        else if (items.Count > 1) { DockPanel.SetDock(pillRow, Dock.Top); panel.Children.Add(pillRow); DockPanel.SetDock(hint, Dock.Top); panel.Children.Add(hint); }
+        if (pillRow is Border glideTrack) AddGlide(glideTrack, pills, "segthumb");
+        else if (pillRow is ScrollViewer { Content: Border inner }) AddGlide(inner, pills, "segthumb");
         host.ClipToBounds = true;   // content taller than the room must not be drawn over the bars below it
         if (IsPhone) foreach (var it in items) HideTopEyebrow(it.Item2);
         panel.Children.Add(host);
@@ -132,11 +147,19 @@ public partial class MainWindow
         void Select(int index)
         {
             if (!indices.Contains(index)) return;   // a tab of another work area would leave this one empty
+            var changed = d.Current != index && d.Current != 0;
             d.Current = index;
-            for (var k = 0; k < items.Count; k++) items[k].Item3.IsVisible = indices[k] == index;
+            for (var k = 0; k < items.Count; k++)
+            {
+                items[k].Item3.IsVisible = indices[k] == index;
+                if (changed && indices[k] == index) AnimateIn(items[k].Item3, 0, 14);   // the new view rises softly into place
+            }
             foreach (var b in pills.Children.OfType<Button>()) b.Classes.Set("active", (int)b.Tag! == index);
+            UpdateGlide(pills);
             hint.Text = group?.Tabs.FirstOrDefault(t => t.Index == index)?.Hint ?? "";
             pillRow.IsVisible = hint.IsVisible = !(index == MaterialsTab && _settings.MaterialsCompact);   // the materials can fold their heading away
+            if (large && hint.Parent is Control headBox) headBox.IsVisible = pillRow.IsVisible;
+            if (items.Count < 2) pillRow.IsVisible = false;
             if (IsPhone) hint.IsVisible = false;
             TabShown(index);
             if (d.Win is null && _activeWork == key) SideForSettings();
@@ -164,6 +187,9 @@ public partial class MainWindow
         Select(indices.Contains(startIndex) ? startIndex : indices[0]);
         return d;
     }
+
+    /// <summary>The work areas that carry a large title on the desktop (editors and the explorer keep all their room for the content).</summary>
+    static readonly HashSet<string> LargeTitleAreas = ["Planen", "Studium", "Lernen", "Mehr", "Hilfe", "Material"];
 
     /// <summary>
     /// On a phone the heading in capitals at the top of an area ("LESEPLÄNE", "ARCHIV DER BIBELSTUNDEN") only repeats the tab that is
@@ -352,7 +378,7 @@ public partial class MainWindow
     {
         {
             var menu = new MenuFlyout();
-            foreach (var name in new[] { "Bücher", "Dokumente", "Material", "Predigt", "Planen", "Markierung", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
+            foreach (var name in new[] { "Bücher", "Explorer", "Dokumente", "Material", "Planen", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
             {
                 if (NavGroups.FirstOrDefault(x => x.Name == name) is not { } g) continue;
                 var open = _windows.ContainsKey("group:" + name);
@@ -725,6 +751,8 @@ public partial class MainWindow
         OpenLayoutWindows(l);
         if (l.WordStudy is bool study && !_settings.EasyMode) StudyBtn.IsChecked = study;
         if (l.Focus) ToggleFocusMode();
+        // the sermon lives in "Planen" now: the sermon layout opens that area on the sermon
+        if (name == "Predigt" && _windows.TryGetValue("group:Planen", out var plan)) plan.SelectAction?.Invoke(SermonTab);
         SetActiveLayout(name);
     }
 
@@ -808,7 +836,7 @@ public partial class MainWindow
         "Studium" => new() { SideOpen = true, SideWidth = 400, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Studium"], PaneWidths = [0.55, 0.45] },
         "Wortstudie" => new() { SideOpen = true, SideWidth = 430, SideTab = 3, Split = true, Panes = [ReaderPane, "group:Lernen"], PaneWidths = [0.6, 0.4], WordStudy = true },
         "Schreiben" => new() { SideOpen = false, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Dokumente"], WordStudy = false },
-        "Predigt" => new() { SideOpen = true, SideWidth = 380, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Predigt"], WordStudy = false },
+        "Predigt" => new() { SideOpen = true, SideWidth = 380, SideTab = GuideTab, Split = true, Panes = [ReaderPane, "group:Planen"], WordStudy = false },
         "Bibelstunde" => new() { SideOpen = false, Split = true, Panes = [ReaderPane, "group:Material"], PaneWidths = [0.5, 0.5], WordStudy = false },
         "Zusammen" => new() { SideOpen = true, SideWidth = 460, SideTab = CollabTab, Split = false, WordStudy = false },
         "Dashboard" => WithoutWordStudy(DashboardLayout()),

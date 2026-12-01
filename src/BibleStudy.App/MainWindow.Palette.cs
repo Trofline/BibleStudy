@@ -120,7 +120,7 @@ public partial class MainWindow
         yield return C(L("Auswendig lernen"), () => Work("Planen", MemoryTab));
         yield return C(L("Gemeinsam studieren"), () => Side(CollabTab));
         yield return C(L("Verweis-Netz AT ↔ NT"), async () => { await ShowGraphAsync(); GraphPane.ShowOtNt(); });
-        yield return C(L("Predigt-Editor"), () => Work("Predigt", SermonTab));
+        yield return C(L("Predigt-Editor"), () => Work("Planen", SermonTab));
         yield return C(L("Analyse"), () => Side(AnalysisTab));
         yield return C(L("Vers-Übersicht öffnen"), () => Side(GuideTab));
         yield return C(L("Wissensgraph"), () => { ShowKnowledgeGraph(); return Task.CompletedTask; });

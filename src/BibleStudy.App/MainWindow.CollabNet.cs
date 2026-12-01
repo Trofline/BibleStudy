@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using Avalonia.Controls;
@@ -62,7 +62,7 @@ public partial class MainWindow
     }
 
     /// <summary>The card "In the same network": friends, the people seen, a field for an address, and the own address.</summary>
-    Control BuildNetCard()
+    Control BuildNetCard(bool bare = false)
     {
         Detach(_netList); Detach(_netAsk); Detach(_netInfo); Detach(_friendsBox);
         var address = new TextBox { PlaceholderText = L("Adresse der anderen Person, z. B. 10.147.20.5"), MaxLength = 100 };
@@ -89,7 +89,6 @@ public partial class MainWindow
             Spacing = 8,
             Children =
             {
-                new TextBlock { Text = L("Im selben Netzwerk"), FontWeight = FontWeight.SemiBold },
                 new TextBlock { Text = L("Ohne Codes: Seid ihr im selben WLAN oder im selben ZeroTier- oder Tailscale-Netzwerk, seht ihr euch hier mit Namen. Tippe auf den Namen, die andere Person nimmt an. Beide müssen diese Seite geöffnet haben."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 _netAsk,
                 _friendsBox,
@@ -111,9 +110,10 @@ public partial class MainWindow
                 },
             },
         };
+        if (!bare) stack.Children.Insert(0, new TextBlock { Text = L("Im selben Netzwerk"), FontWeight = FontWeight.SemiBold });
         EnsureNet();
         RefreshFriends();
-        return Card(stack);
+        return bare ? stack : Card(stack);
     }
 
     void RefreshNeighbors()

@@ -53,7 +53,7 @@ public partial class MainWindow
         MemoryPanel.Children.Add(_memoryArea);
 
         // the list of verses
-        if (ids.Count == 0) MemoryPanel.Children.Add(new TextBlock { Text = L("Noch keine Verse. Klicke im Text einen Vers an und füge ihn hinzu."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+        if (ids.Count == 0) MemoryPanel.Children.Add(EmptyState.Make(EmptyState.BrainIcon, L("Noch keine Verse zum Auswendiglernen"), L("Noch keine Verse. Klicke im Text einen Vers an und füge ihn hinzu.")));
         foreach (var id in ids.OrderBy(i => Memory.Get(i)!.Due))
         {
             if (MemoryRef(id) is not { } r) continue;

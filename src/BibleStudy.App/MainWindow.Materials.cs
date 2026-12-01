@@ -227,6 +227,7 @@ public partial class MainWindow
             parent.Items.Add(new TreeViewItem { Header = TreeRow(new TextBlock { Text = FileGlyph(f) }, Path.GetFileName(f), !MaterialReader.CanShow(f)), Tag = f });
         }
         SortTree(_matTree);
+        Stagger(_matTree.Items.OfType<Control>());   // the files come in from top to bottom, as every list of the program does
         if (files.Count == 0) _matTree.Items.Add(new TreeViewItem { Header = new TextBlock { Text = L("In diesem Ordner liegen keine Dokumente."), Classes = { "caption" } }, IsEnabled = false });
     }
 
@@ -346,14 +347,13 @@ public partial class MainWindow
         _matActions.Children.Clear(); _matRefs.Children.Clear(); _matInfo.Text = "";
         _matPageBox.IsVisible = false;
         _matView.Children.Clear();
-        _matView.Children.Add(new TextBlock { Text = L("Materialien"), Classes = { "h2" }, Margin = new(0, 20, 0, 4) });
-        _matView.Children.Add(new TextBlock
-        {
-            Text = _settings.MaterialsFolder.Length == 0
+        // as every empty place of the program: a symbol on a soft square, a title and one sentence, coming in softly
+        var empty = EmptyState.Make(EmptyState.DocIcon, L("Materialien"),
+            _settings.MaterialsFolder.Length == 0
                 ? L("Wähle links den Ordner, in dem die Unterlagen der Bibelstunde liegen. Seine Dateien erscheinen als Baum; ein Klick öffnet eine Datei hier im Programm. Mit Tab wechselst du zwischen den geöffneten Dateien.")
-                : L("Klicke links eine Datei an. Word, PDF, PowerPoint, OpenDocument, RTF, Text, Markdown, Webseiten und Bilder öffnen sich hier; andere Dateien mit ihrem eigenen Programm."),
-            TextWrapping = TextWrapping.Wrap, Classes = { "caption" },
-        });
+                : L("Klicke links eine Datei an. Word, PDF, PowerPoint, OpenDocument, RTF, Text, Markdown, Webseiten und Bilder öffnen sich hier; andere Dateien mit ihrem eigenen Programm."));
+        empty.Margin = new(0, 40, 0, 0);
+        _matView.Children.Add(empty);
     }
 
     async Task ShowMaterialAsync(string path)
@@ -416,6 +416,7 @@ public partial class MainWindow
         }
 
         _matView.Children.Clear();
+        AnimateIn(_matView, 0, 14);   // the opened file rises softly into place
         _matScroll.Offset = default;
         _matBlocks.Clear(); _pdfPageMarks.Clear(); _pdfNextPage = 0; _pdfMore = null;
         _matSelected = null;

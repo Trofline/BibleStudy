@@ -6,6 +6,9 @@
 
     <Application.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://BibleStudy.App/Design/Tokens.axaml" />
+            </ResourceDictionary.MergedDictionaries>
             <Color x:Key="SystemAccentColor">#8A4F0F</Color>
             <Color x:Key="SystemAccentColorLight1">#A0651C</Color>
             <Color x:Key="SystemAccentColorLight2">#B87A30</Color>
@@ -29,6 +32,15 @@
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#A0651C" />
                     <SolidColorBrush x:Key="BsJesus" Color="#A8281F" />
                     <SolidColorBrush x:Key="BsAccentFg" Color="#FFFCF6" />
+                    <SolidColorBrush x:Key="BsSeparator" Color="#1F3C2A10" />
+                    <SolidColorBrush x:Key="BsCard" Color="#FFFDF8" />
+                    <SolidColorBrush x:Key="BsCardInner" Color="#F3EDE0" />
+                    <SolidColorBrush x:Key="BsFill" Color="#14785A28" />
+                    <SolidColorBrush x:Key="BsSwitchOff" Color="#2E785A28" />
+                    <BoxShadows x:Key="BsCardShadow">0 1 2 0 #0F3C2A10, 0 4 14 -6 #1A3C2A10</BoxShadows>
+                    <BoxShadows x:Key="BsLiftShadow">0 2 6 0 #1A3C2A10, 0 14 32 -8 #333C2A10</BoxShadows>
+                    <SolidColorBrush x:Key="BsSuccess" Color="#2F8A4C" />
+                    <SolidColorBrush x:Key="BsDanger" Color="#C23A2B" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#F0DFBF" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#F0DFBF" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselectedPointerOver" Color="#E8DFCB" />
@@ -73,6 +85,15 @@
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#D9A94F" />
                     <SolidColorBrush x:Key="BsJesus" Color="#FF9A8F" />
                     <SolidColorBrush x:Key="BsAccentFg" Color="#161A20" />
+                    <SolidColorBrush x:Key="BsSeparator" Color="#24FFFFFF" />
+                    <SolidColorBrush x:Key="BsCard" Color="#1C2129" />
+                    <SolidColorBrush x:Key="BsCardInner" Color="#151920" />
+                    <SolidColorBrush x:Key="BsFill" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="BsSwitchOff" Color="#3DFFFFFF" />
+                    <BoxShadows x:Key="BsCardShadow">0 1 2 0 #40000000</BoxShadows>
+                    <BoxShadows x:Key="BsLiftShadow">0 2 6 0 #55000000, 0 16 36 -8 #80000000</BoxShadows>
+                    <SolidColorBrush x:Key="BsSuccess" Color="#5CC07A" />
+                    <SolidColorBrush x:Key="BsDanger" Color="#FF6B5E" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#3A3120" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#3A3120" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselectedPointerOver" Color="#2A323D" />
@@ -245,6 +266,23 @@
             <Setter Property="MaxHeight" Value="900" />
             <Setter Property="Padding" Value="14" />
             <Setter Property="CornerRadius" Value="14" />
+        </Style>
+
+        <!-- The menu cards of the reading bar (Ansichten, Anhören, Markieren): a little rounder, the rows give way under the finger -->
+        <Style Selector="FlyoutPresenter.drop">
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+        <Style Selector="Button.droprow">
+            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.droprow:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.97)" />
         </Style>
 
         <!-- Labelled tool in the reading toolbar -->
@@ -499,5 +537,9 @@
         <Style Selector="Window.noanim Button, Window.noanim Border.tile, Window.noanim Border.verse">
             <Setter Property="Transitions" Value="{x:Null}" />
         </Style>
+        <!-- the side panels: sections, actions, rows, segmented control (MainWindow.PanelKit) -->
+        <StyleInclude Source="avares://BibleStudy.App/PanelStyles.axaml" />
+        <!-- the design system: one finish for every control (Design/Polish.axaml, measures in Design/Tokens.axaml) -->
+        <StyleInclude Source="avares://BibleStudy.App/Design/Polish.axaml" />
     </Application.Styles>
 </Application>

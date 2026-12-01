@@ -236,7 +236,7 @@ public partial class MainWindow
         unshare.Click += (_, _) => { room.SetHandout(null); _liveHandoutDoc = 0; BuildLiveUi(); };
         LivePanel.Children.Add(docBox);
         LivePanel.Children.Add(new WrapPanel { ItemSpacing = 6, Children = { share, unshare } });
-        if (docs.Count == 0) LivePanel.Children.Add(new TextBlock { Text = L("Noch keine Dokumente. Schreibe eines unter Dokumente → Schreiben."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+        if (docs.Count == 0) LivePanel.Children.Add(EmptyState.Make(EmptyState.DocIcon, L("Noch keine Dokumente"), L("Noch keine Dokumente. Schreibe eines unter Dokumente → Schreiben.")));
 
         // poll and questions change while the room is open
         _liveDynamic = new StackPanel { Spacing = 8 };
