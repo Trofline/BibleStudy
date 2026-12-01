@@ -383,4 +383,43 @@
     <Style Selector="Window.noanim ListBoxItem, Window.noanim StackPanel.emptystate, Window.noanim ToolTip, Window.noanim Border.skeleton">
         <Setter Property="Opacity" Value="1" />
     </Style>
+    <!-- the reading bar: its groups float as small white cards over the paper (a hairline edge and a soft shadow), as the iOS toolbars -->
+    <Style Selector="Border#ReadBar Border.pill">
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource BsCardShadow}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsSeparator}" />
+        <Setter Property="BorderThickness" Value="0.5" />
+    </Style>
+    <Style Selector="Border#ReadBar ToggleButton#ReadBtn:not(:checked)">
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+    </Style>
+    <Style Selector="Border#ReadBar ToggleButton#ReadBtn:not(:checked) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{DynamicResource BsCardShadow}" />
+    </Style>
+
+    <!-- Glassy Look (Design/GlassLook.cs): the pills of the bars sit inside liquid glass, so they lose their own ground and become capsules -->
+    <Style Selector="Window.glass Border#TopBar Border.pill, Window.glass Border#ReadBar Border.pill">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BoxShadow" Value="none" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="4,2" />
+    </Style>
+    <Style Selector="Window.glass ToggleButton#ReadBtn, Window.glass Border#ReadBar ToggleButton#ReadBtn:not(:checked)">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="17" />
+    </Style>
+    <Style Selector="Window.glass Border#ReadBar ToggleButton#ReadBtn:not(:checked) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="Window.glass ToggleButton#ReadBtn:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#22B07A2E" />
+    </Style>
+    <!-- the phone's bottom bar in glass: the chosen place is a soft tinted capsule, as in the iOS 26 tab bar -->
+    <Style Selector="Border.inglass Button.rail">
+        <Setter Property="CornerRadius" Value="24" />
+    </Style>
+    <Style Selector="Border.inglass Button.rail.active /template/ ContentPresenter#PART_ContentPresenter, Border.inglass Button.rail.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#2EB07A2E" />
+    </Style>
 </Styles>

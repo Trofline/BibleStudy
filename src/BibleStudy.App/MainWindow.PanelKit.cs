@@ -171,14 +171,26 @@ public partial class MainWindow
     }
 
     /// <summary>The large title of a panel with a symbol and one quiet sentence under it.</summary>
-    Control PanelHero(string title, string subtitle, string icon)
+    Control PanelHero(string title, string subtitle, string icon, Control? beside = null)
     {
         var glyph = new Icon { Data = Geo(icon), IconSize = 26, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         glyph.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsAccentFg"));
         var badge = new Border { Width = 52, Height = 52, CornerRadius = new(16), Child = glyph, VerticalAlignment = VerticalAlignment.Top };
         badge.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccent"));
         var texts = new StackPanel { Spacing = 3, Margin = new(14, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        texts.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap });
+        var head = new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap };
+        if (beside is null) texts.Children.Add(head);
+        else
+        {
+            // a short label beside the title (as "Verschlüsselt" beside "Zusammen studieren"), not as a row below;
+            // the line under the title keeps the whole width
+            var line = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            beside.VerticalAlignment = VerticalAlignment.Top;
+            beside.Margin = new(10, 5, 0, 0);
+            Grid.SetColumn(beside, 1);
+            line.Children.Add(head); line.Children.Add(beside);
+            texts.Children.Add(line);
+        }
         texts.Children.Add(new TextBlock { Text = subtitle, Classes = { "caption" }, FontSize = 12.5, TextWrapping = TextWrapping.Wrap });
         var row = new DockPanel { Margin = new(0, 4, 0, 6) };
         DockPanel.SetDock(badge, Dock.Left);
@@ -258,7 +270,9 @@ public partial class MainWindow
         _menuMotionInstalled = true;
         Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
         {
-            if (e.NewValue is not true || popup.Child is not Control card) return;
+            // (a menu of the Glassy Look sits in glass: its card is the content of the glass)
+            var child = popup.Child is LiquidGlassAvaloniaUI.LiquidGlassSurface { Content: Control inGlass } ? inGlass : popup.Child;
+            if (e.NewValue is not true || child is not Control card) return;
             if (card is MenuFlyoutPresenter or FlyoutPresenter or Avalonia.Controls.ContextMenu || popup.TemplatedParent is ComboBox or MenuItem) UnfoldMenu(card);
         });
         // every other window (a question, a dialog) comes up as an iOS alert does: it fades in and grows softly from 96 %
