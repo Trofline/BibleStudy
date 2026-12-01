@@ -96,10 +96,12 @@ public partial class MainWindow
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
         AddUserMessage(chat, text);
+        AddAnswerHead(chat, string.IsNullOrWhiteSpace(_settings.OllamaModel) ? "Ollama" : _settings.OllamaModel);
         chat.History.Add(new OllamaMessage("user", text));
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
-        SetChatStatus(chat, L("Das lokale Modell antwortet …"));
-        AiSendBtn.Content = L("Stopp");
+        chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
+        SetChatStatus(chat, "");
+        UpdateSendButton();
         RebuildChatBar();
         chat.Cts = new CancellationTokenSource();
         try
@@ -107,6 +109,7 @@ public partial class MainWindow
             var messages = new[] { new OllamaMessage("system", OllamaSystemPrompt()) }.Concat(chat.History).ToList();
             var answer = await _ollama.ChatAsync(_settings.OllamaModel, messages, piece => Dispatcher.UIThread.Post(() =>
             {
+                StopTyping(chat);
                 chat.Current ??= AddAssistantText(chat);
                 chat.Current.Append(piece); chat.Streamed = true;
                 if (chat == _chat) AiScroll.ScrollToEnd();
@@ -118,8 +121,8 @@ public partial class MainWindow
         catch (Exception ex) { SetChatStatus(chat, L("Fehler: ") + ex.Message); }
         finally
         {
-            chat.Busy = false; FinishAnswer(chat);
-            if (chat == _chat) AiSendBtn.Content = L("Senden");
+            chat.Busy = false; StopTyping(chat); FinishAnswer(chat);
+            if (chat == _chat) UpdateSendButton();
             RebuildChatBar();
         }
     }

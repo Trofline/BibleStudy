@@ -667,19 +667,35 @@
                 </TabItem>
                 <TabItem ToolTip.Tip="KI-Assistent (Claude)">
                     <TabItem.Header><local:Icon Data="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 3v4 M17 5h4 M5 17v4 M3 19h4" /></TabItem.Header>
-                    <Grid RowDefinitions="Auto,*,Auto" Margin="16,14,12,12">
-                        <StackPanel Margin="0,0,0,8" Spacing="6">
-                            <WrapPanel x:Name="AiChatBar" />
-                            <WrapPanel>
-                                <Button x:Name="AiSaveBtn" Content="Gespräch speichern" FontSize="12" Padding="10,4" Margin="0,0,6,0" VerticalAlignment="Center" ToolTip.Tip="Das ganze Gespräch als Dokument im Vault speichern, zum Beleg. Einzelne Antworten oder markierten Text speicherst du mit Rechtsklick." />
-                                <Button x:Name="AiNewBtn" Content="＋ Neues Gespräch" FontSize="12" Padding="10,4" VerticalAlignment="Center" />
-                            </WrapPanel>
-                        </StackPanel>
+                    <!-- the assistant (MainWindow.Ai.cs): the conversations on top, the messages, and one field to write in, as a messenger -->
+                    <Grid RowDefinitions="Auto,*,Auto" Margin="12,10,12,12">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                                <Border x:Name="AiChatTrack" Classes="pill" HorizontalAlignment="Left" Padding="3">
+                                    <StackPanel x:Name="AiChatBar" Orientation="Horizontal" Spacing="2" />
+                                </Border>
+                            </ScrollViewer>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <Button x:Name="AiSaveBtn" Classes="tool" ToolTip.Tip="Das ganze Gespräch als Dokument im Vault speichern, zum Beleg. Einzelne Antworten oder markierten Text speicherst du mit Rechtsklick.">
+                                    <local:Icon Data="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" />
+                                </Button>
+                                <Button x:Name="AiNewBtn" Classes="tool" ToolTip.Tip="Neues Gespräch">
+                                    <local:Icon Data="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
                         <ScrollViewer x:Name="AiScroll" Grid.Row="1" />
-                        <StackPanel Grid.Row="2" Spacing="6" Margin="0,8,0,0">
-                            <TextBlock x:Name="AiStatus" Classes="caption" TextWrapping="Wrap" />
-                            <TextBox x:Name="AiInput" AcceptsReturn="True" TextWrapping="Wrap" Height="76" PlaceholderText="Frage oder Auftrag … (Enter sendet, Umschalt+Enter neue Zeile)" />
-                            <Button x:Name="AiSendBtn" Content="Senden" Classes="primary" HorizontalAlignment="Right" />
+                        <StackPanel Grid.Row="2" Spacing="6" Margin="0,10,0,0">
+                            <TextBlock x:Name="AiStatus" Classes="caption" TextWrapping="Wrap" Margin="6,0" />
+                            <Border Classes="aicomposer">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox x:Name="AiInput" Classes="aiinput" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Frage oder Auftrag …" />
+                                    <Button x:Name="AiSendBtn" Grid.Column="1" Classes="aisend idle" ToolTip.Tip="Senden">
+                                        <local:Icon x:Name="AiSendIcon" IconSize="16" Data="M12 19V5 M5 12l7-7 7 7" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="caption" HorizontalAlignment="Center" Opacity="0.8" Text="Enter sendet · Umschalt+Enter neue Zeile" />
                         </StackPanel>
                     </Grid>
                 </TabItem>
