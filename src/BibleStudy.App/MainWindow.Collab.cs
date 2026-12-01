@@ -305,35 +305,51 @@ public partial class MainWindow
 
     void BuildCollabConnected()
     {
-        // the state of the connection: who is here, leave, the room code to pass on
-        var dot = new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = LiveBrush, VerticalAlignment = VerticalAlignment.Center };
-        var status = new TextBlock { Text = _people.Count > 0 ? L("Verbunden mit {0}", PeopleNames) : L("Verbunden"), FontSize = 15, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new(8, 0, 8, 0) };
-        var leave = new Button { Content = L("Trennen"), Classes = { "tool" }, Width = double.NaN, Padding = new(12, 0), Foreground = new SolidColorBrush(Color.Parse("#D9534F")) };
+        // the state of the connection: who is here (their faces), leave, the room code to pass on
+        var status = new TextBlock { Text = _people.Count > 0 ? L("Verbunden mit {0}", PeopleNames) : L("Verbunden"), FontSize = 15.5, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        var sealedChip = FeatureChips((IcoShield, L("Verschlüsselt")));
+        ToolTip.SetTip(sealedChip, L("Ende-zu-Ende-verschlüsselt: Was ihr sendet, könnt nur ihr lesen. Kein Server kann mitlesen oder etwas davon speichern."));
+        var texts = new StackPanel { Spacing = 6, Margin = new(12, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, Children = { status, sealedChip } };
+        var leave = new Button
+        {
+            Classes = { "leavepill" }, VerticalAlignment = VerticalAlignment.Top,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new Icon { Data = LeaveShape, IconSize = 14, VerticalAlignment = VerticalAlignment.Center }, new TextBlock { Text = L("Trennen"), VerticalAlignment = VerticalAlignment.Center } } },
+        };
+        Avalonia.Automation.AutomationProperties.SetName(leave, L("Trennen"));
         leave.Click += (_, _) => { DisconnectAll(); BuildCollabUi(); };
-        var top = new DockPanel();
-        DockPanel.SetDock(dot, Dock.Left); DockPanel.SetDock(leave, Dock.Right);
-        top.Children.Add(dot); top.Children.Add(leave); top.Children.Add(status);
-        var head = new StackPanel { Spacing = 10, Children = { top, EncryptionNote(L("Ende-zu-Ende-verschlüsselt: Was ihr sendet, könnt nur ihr lesen. Kein Server kann mitlesen oder etwas davon speichern.")) } };
+        var top = new Grid { ColumnDefinitions = new("Auto,*,Auto") };
+        var faces = FaceStack();
+        faces.VerticalAlignment = VerticalAlignment.Top;
+        faces.Margin = new(0, 2, 0, 0);
+        top.Children.Add(faces);
+        Grid.SetColumn(texts, 1); top.Children.Add(texts);
+        Grid.SetColumn(leave, 2); top.Children.Add(leave);
+        var head = new StackPanel { Spacing = 12, Children = { top } };
         if (_group?.Links.OfType<RelayLink>().FirstOrDefault() is { } room)
         {
-            var code = new TextBlock { Text = room.Code, FontSize = 22, FontWeight = FontWeight.Bold, LetterSpacing = 2, FontFamily = new FontFamily("Consolas, Menlo, monospace"), VerticalAlignment = VerticalAlignment.Center };
-            var copy = new Button { Classes = { "mini" }, Content = new Icon { Data = Geo(IcoCopy), IconSize = 15 }, VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 0, 0) };
+            // the code as a ticket: large letters to read out, a capsule to copy it
+            var code = new TextBlock { Text = room.Code, FontSize = 24, FontWeight = FontWeight.Bold, LetterSpacing = 3, FontFamily = new FontFamily("Consolas, Menlo, monospace"), VerticalAlignment = VerticalAlignment.Center };
+            var copy = SoftPill(Geo(IcoCopy), L("Kopieren"));
+            copy.VerticalAlignment = VerticalAlignment.Center;
             ToolTip.SetTip(copy, L("Code kopieren"));
-            copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) { await clipboard.SetTextAsync(room.Code); copy.Content = "✓"; } };
-            var codeBox = new Border { Padding = new(14, 8), CornerRadius = new(12), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { code, copy } }, HorizontalAlignment = HorizontalAlignment.Left };
+            copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) { await clipboard.SetTextAsync(room.Code); SetPill(copy, CheckShape, L("Kopiert ✓").TrimEnd(' ', '✓'), true); } };
+            var codeTexts = new StackPanel { Spacing = 2, Children = { new TextBlock { Text = L("RAUM-CODE"), Classes = { "eyebrow" } }, code } };
+            var ticket = new Grid { ColumnDefinitions = new("*,Auto") };
+            ticket.Children.Add(codeTexts);
+            Grid.SetColumn(copy, 1); ticket.Children.Add(copy);
+            var codeBox = new Border { Padding = new(14, 10, 12, 10), CornerRadius = new(12), Child = ticket };
             codeBox.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
             head.Children.Add(new StackPanel
             {
-                Spacing = 4,
+                Spacing = 6,
                 Children =
                 {
-                    new TextBlock { Text = L("RAUM-CODE"), Classes = { "eyebrow" } },
                     codeBox,
                     new TextBlock { Text = L("Mit diesem Code können bis zu {0} Personen in den Raum kommen.", RelayLink.MaxPeople), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 },
             });
         }
-        CollabPanel.Children.Add(new Border { Classes = { "section" }, Padding = new(14, 12), Child = head });
+        CollabPanel.Children.Add(new Border { Classes = { "section" }, Padding = new(14, 14), Child = head });
 
         // the people in the room
         Detach(_peopleBox);
@@ -397,25 +413,33 @@ public partial class MainWindow
             if (SameTextAs(p)) line.Add(L("gleicher Bibeltext"));
             if (p.Reading is { } r) line.Add(L("liest gerade vor: {0}", $"{BookName(r.Book)} {r.Chapter},{r.Verse}"));
             if (p.Sel is { Words.Length: > 0 } s) line.Add($"»{Shorten(s.Words, 60)}«");
-            var row = new StackPanel { Spacing = 2 };
-            var name = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-            name.Children.Add(new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(p.Ink), VerticalAlignment = VerticalAlignment.Center });
-            name.Children.Add(new TextBlock { Text = p.Name.Length > 0 ? p.Name : "?", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            // a card per person: face, name with small labels, where they read; actions as capsules, the volume as a quiet slider
+            var name = new WrapPanel { ItemSpacing = 6, LineSpacing = 4, VerticalAlignment = VerticalAlignment.Center };
+            name.Children.Add(new TextBlock { Text = p.Name.Length > 0 ? p.Name : "?", FontSize = 14, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
             name.Children.Add(SpeakerMark(p.Id, p.Ink));
-            row.Children.Add(name);
-            if (line.Count > 0) row.Children.Add(new TextBlock { Text = string.Join(" · ", line), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
-            var buttons = new WrapPanel();
+            if (p.Leads) name.Children.Add(Tag(IcoCrown, L("leitet")));
+            line.Remove(L("leitet"));
+            var texts = new StackPanel { Spacing = 2, Margin = new(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { name } };
+            if (line.Count > 0) texts.Children.Add(new TextBlock { Text = string.Join(" · ", line), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+            var headRow = new DockPanel();
+            var face = Face(p.Name, p.Ink, 36);
+            face.VerticalAlignment = VerticalAlignment.Top;
+            DockPanel.SetDock(face, Dock.Left);
+            headRow.Children.Add(face);
+            headRow.Children.Add(texts);
+            var row = new StackPanel { Spacing = 8, Children = { headRow } };
+            var buttons = new WrapPanel { ItemSpacing = 6, LineSpacing = 6 };
             if (p.Place is { } place)
             {
-                var go = new Button { Content = L("Hingehen"), Classes = { "tool" }, Width = double.NaN, Padding = new(8, 0), Margin = new(0, 0, 6, 4) };
+                var go = SoftPill(Geo(IcoArrow), L("Hingehen"));
                 go.Click += async (_, _) => await FollowAsync(person.Reading is { } rr ? (rr.Book, rr.Chapter, rr.Verse) : place);
                 buttons.Children.Add(go);
             }
             if (p.Marks is { } mk && mk.Book == _curBook && mk.Chapter == _curChapter && mk.Items.Count > 0)
             {
-                var take = new Button { Content = L("Markierungen übernehmen ({0})", mk.Items.Count), Classes = { "tool" }, Width = double.NaN, Padding = new(8, 0), Margin = new(0, 0, 6, 4) };
+                var take = SoftPill(Geo(IcoMark), L("Markierungen übernehmen ({0})", mk.Items.Count));
                 ToolTip.SetTip(take, L("Die Markierungen dieser Person in diesem Kapitel kommen zu deinen (nur neue)."));
-                take.Click += (_, _) => { TakeLiveMarks(person); take.IsEnabled = false; take.Content = L("Übernommen ✓"); };
+                take.Click += (_, _) => { TakeLiveMarks(person); take.IsEnabled = false; SetPill(take, CheckShape, L("Übernommen ✓").TrimEnd(' ', '✓'), false); };
                 buttons.Children.Add(take);
             }
             // a friend only counts when both keep the same secret: someone who was removed on the other side (or never got the secret) can ask again
@@ -423,26 +447,32 @@ public partial class MainWindow
             var mutual = known is not null && (p.FriendChecks is null || p.FriendChecks.Contains(FriendCheck(known.Token)));
             if (mutual)
             {
-                var badge = new TextBlock { Text = L("Freund ✓"), Classes = { "caption" }, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new(2, 0, 0, 0) };
+                var badge = Tag(IcoStar, L("Freund ✓").TrimEnd(' ', '✓'));
                 ToolTip.SetTip(badge, L("Ihr habt euch gegenseitig als Freunde gemerkt."));
                 name.Children.Add(badge);
             }
             else if (CanBefriend(p) is { } direct)
             {
-                var friend = new Button { Content = known is null ? L("Als Freund merken") : L("Freundschaft erneuern"), Classes = { "tool" }, Width = double.NaN, Padding = new(8, 0), Margin = new(0, 0, 6, 4) };
+                var friend = SoftPill(Geo(IcoStar), known is null ? L("Als Freund merken") : L("Freundschaft erneuern"));
                 ToolTip.SetTip(friend, known is null ? L("Beim nächsten Mal genügt ein Tipp zum Verbinden, auf Wunsch ohne Nachfrage.")
                     : L("{0} hat dich nicht (mehr) als Freund gemerkt. Ein Tipp macht euch wieder gegenseitig zu Freunden.", p.Name));
-                friend.Click += (_, _) => { MakeFriend(person, direct); friend.IsEnabled = false; friend.Content = L("Freund ✓"); };
+                friend.Click += (_, _) => { MakeFriend(person, direct); friend.IsEnabled = false; SetPill(friend, CheckShape, L("Freund ✓").TrimEnd(' ', '✓'), true); };
                 buttons.Children.Add(friend);
             }
             else if (known is null && p.Via is RelayLink)
-                row.Children.Add(new TextBlock { Text = L("Als Freund merken geht nur, solange ihr zu zweit im Raum seid."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+                texts.Children.Add(new TextBlock { Text = L("Als Freund merken geht nur, solange ihr zu zweit im Raum seid."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+            if (buttons.Children.Count > 0) row.Children.Add(buttons);
             // how loud this person plays here (only a computer plays a call)
             if (!AppPlatform.IsMobile) row.Children.Add(PersonVolume(person));
-            if (p.Via is NetLink nl && nl.PeerId == p.Id) row.Children.Add(new TextBlock { Text = L("Prüfzahl: {0}", nl.CheckCode), Classes = { "caption" } });
-            else if (p.Via is RelayLink rl) row.Children.Add(new TextBlock { Text = L("Prüfzahl: {0}", rl.CheckCode), Classes = { "caption" } });
-            if (buttons.Children.Count > 0) row.Children.Add(buttons);
-            _peopleBox.Children.Add(new Border { BorderBrush = new SolidColorBrush(p.Ink, 0.5), BorderThickness = new(3, 0, 0, 0), Padding = new(8, 2, 0, 2), Child = row });
+            var check = p.Via is NetLink nl && nl.PeerId == p.Id ? nl.CheckCode : p.Via is RelayLink rl ? rl.CheckCode : null;
+            if (check is not null)
+            {
+                var checkText = new TextBlock { Text = L("Prüfzahl: {0}", check), Classes = { "caption" }, FontSize = 11, Opacity = 0.8 };
+                row.Children.Add(checkText);
+            }
+            var card = new Border { Padding = new(12, 12, 12, 10), CornerRadius = new(12), Child = row };
+            card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
+            _peopleBox.Children.Add(card);
         }
     }
 

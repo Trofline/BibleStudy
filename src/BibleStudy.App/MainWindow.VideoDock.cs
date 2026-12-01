@@ -43,7 +43,7 @@ public partial class MainWindow
     /// <summary>The panel's switch for the field (all pictures).</summary>
     Button PinButton()
     {
-        var pin = new Button { Margin = new(0, 0, 8, 6) };
+        var pin = SoftPill(PinShape, L("Video festhalten"));
         ToolTip.SetTip(pin, L("Zeigt die Bilder in einem kleinen Feld über dem Text, damit du sie beim Lesen immer siehst: die der anderen und deins. Mit der Nadel an einem Bild hältst du nur dieses fest. Das Feld lässt sich an der Leiste verschieben, verkleinern, vergrößern oder als eigenes Fenster lösen."));
         pin.Click += (_, _) => ToggleDock();
         KeepLast(_pinButtons, pin);
@@ -53,7 +53,7 @@ public partial class MainWindow
 
     void RefreshPinButtons()
     {
-        foreach (var b in _pinButtons) { b.Content = _dockWanted ? L("Video nicht festhalten") : L("Video festhalten"); b.Classes.Set("primary", _dockWanted); }
+        foreach (var b in _pinButtons) SetPill(b, PinShape, _dockWanted ? L("Video nicht festhalten") : L("Video festhalten"), _dockWanted);
         foreach (var t in _tiles.Values)
             if (t.Tile.Child is Grid g && g.Children.OfType<Button>().FirstOrDefault() is { } tp) tp.Opacity = _dockWanted && _dockOnly == t.Tile.Tag as string ? 1 : 0.75;
     }
