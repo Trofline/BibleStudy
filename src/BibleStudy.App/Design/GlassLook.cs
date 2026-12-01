@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -29,14 +31,41 @@ public partial class MainWindow
 
     void InitGlassLook()
     {
+        // (the variable is for trying the glass in tests and screenshots, as BIBLESTUDY_PHONE is for the phone layout)
+        if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1") { _settings.GlassLook = true; PopupsInWindow = true; }
         GlassLookCheck.IsChecked = _settings.GlassLook;
         GlassLookCheck.IsCheckedChanged += (_, _) => { _settings.GlassLook = GlassLookCheck.IsChecked == true; SaveSettings(); ApplyGlassLook(); };
         ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); };
         // whatever changes whether the reading bar or the phone bar can float: work that out again
         foreach (var c in new Control[] { ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar })
             c.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == BoundsProperty) QueueGlassFloat(); };
+        // the panels of the program as they come from MainWindow.axaml (taken at the start, before code builds rows and lists of its own:
+        // those may be moved or removed by their code, which must find them where it put them)
+        _glassCandidates = this.GetLogicalDescendants().OfType<Control>().Where(IsGlassCandidate).Select(c => new WeakReference<Control>(c)).ToList();
+        GlassMagnet.Install();
+        InstallGlassPopups();
         ApplyGlassLook();
     }
+
+    List<WeakReference<Control>> _glassCandidates = [];
+
+    /// <summary>Cards, pills, segmented tracks and labelled toggles of the static layout (not inside lists, not named: code works with those).</summary>
+    static bool IsGlassCandidate(Control c)
+    {
+        var kind = c is Border b && (b.Classes.Contains("card") || b.Classes.Contains("pill") || b.Classes.Contains("segtrack"))
+                || c is ToggleButton t && t.Classes.Contains("pillbtn");
+        if (!kind || !string.IsNullOrEmpty(c.Name) || c.Parent is not Panel) return false;
+        for (var x = c.Parent as Control; x is not null; x = x.Parent as Control)
+            if (x is ItemsControl and not TabControl and not Menu) return false;
+        return true;
+    }
+
+    static double GlassRadius(Control c) => c switch
+    {
+        Border { CornerRadius.TopLeft: > 0 } b => Math.Min(b.CornerRadius.TopLeft, 22),
+        ToggleButton => 17,
+        _ => 14,
+    };
 
     /// <summary>Turns the glass on or off (after the setting, after the phone layout came or went).</summary>
     void ApplyGlassLook()
@@ -47,6 +76,10 @@ public partial class MainWindow
             foreach (var pill in TopBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20);
             foreach (var pill in ReadBar.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("pill")).ToList()) Wrap(pill, 20);
             Wrap(ReadBtn, 17);
+            // and every card, pill and segmented track of the panels (side panel, settings, start page)
+            foreach (var w in _glassCandidates)
+                if (w.TryGetTarget(out var c) && c.Parent is Panel && !c.GetLogicalAncestors().OfType<LiquidGlassSurface>().Any())
+                    Wrap(c, GlassRadius(c));
         }
         else if (!want && _glassOn)
         {
@@ -63,6 +96,7 @@ public partial class MainWindow
         }
         _glassOn = want;
         Classes.Set("glass", want);
+        GlassMagnet.On = want && _settings.Animations;
         ApplyPhoneGlass();
         QueueGlassFloat();
     }
@@ -169,6 +203,32 @@ public partial class MainWindow
         w.Glass.Content = null; w.Host.Child = null;
         w.Inner.Margin = w.Margin;
         parent.Children.Insert(index, w.Inner);
+    }
+
+    /// <summary>The popup windows of this program run inside the window while the Glassy Look is on (Program.cs), so menus and drop-down
+    /// lists can be glass over the page too: the card of a menu sits in liquid glass.</summary>
+    public static bool PopupsInWindow { get; set; } = AppPlatform.IsMobile;
+    bool _glassPopupsInstalled;
+
+    void InstallGlassPopups()
+    {
+        if (_glassPopupsInstalled) return;
+        _glassPopupsInstalled = true;
+        Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
+        {
+            if (e.NewValue is not true || !_glassOn || !PopupsInWindow || popup.Child is not Control card || card is LiquidGlassSurface) return;
+            if (TopLevel.GetTopLevel(popup) != this) return;
+            var radius = card is Border b ? Math.Max(10, b.CornerRadius.TopLeft) : card is TemplatedControl tc ? Math.Max(10, tc.CornerRadius.TopLeft) : 12;
+            popup.Child = null;
+            var glass = NewGlass(radius, 6);
+            glass.ShadowRadius = 28; glass.ShadowOffset = new Vector(0, 10);
+            glass.Content = card;
+            popup.Child = glass;
+            // the card loses its own ground (the glass is its ground now), above whatever color its template or code gave it
+            var clear = new SolidColorBrush(Color.FromArgb(40, 128, 128, 128));
+            if (card is Border cb) cb.SetValue(Border.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
+            else if (card is TemplatedControl t) t.SetValue(TemplatedControl.BackgroundProperty, clear, Avalonia.Data.BindingPriority.Animation);
+        });
     }
 
     void QueueGlassFloat()

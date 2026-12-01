@@ -28,5 +28,15 @@ class Program
             .WithDeveloperTools()
 #endif
             .WithInterFont()
+            // the Glassy Look: popups (menus, drop-down lists) run inside the window, so they can be glass over the page (read before start)
+            .With(new Win32PlatformOptions { OverlayPopups = MainWindow.PopupsInWindow = GlassAtStart() })
+            .With(new X11PlatformOptions { OverlayPopups = MainWindow.PopupsInWindow })
+            .With(new AvaloniaNativePlatformOptions { OverlayPopups = MainWindow.PopupsInWindow })
             .LogToTrace();
+
+    static bool GlassAtStart()
+    {
+        try { return BibleStudy.Core.Storage.AppSettings.Load(System.IO.Path.Combine(BibleStudy.Core.AppPaths.Root, "settings.json")).GlassLook; }
+        catch { return false; }
+    }
 }

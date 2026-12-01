@@ -258,7 +258,9 @@ public partial class MainWindow
         _menuMotionInstalled = true;
         Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
         {
-            if (e.NewValue is not true || popup.Child is not Control card) return;
+            // (a menu of the Glassy Look sits in glass: its card is the content of the glass)
+            var child = popup.Child is LiquidGlassAvaloniaUI.LiquidGlassSurface { Content: Control inGlass } ? inGlass : popup.Child;
+            if (e.NewValue is not true || child is not Control card) return;
             if (card is MenuFlyoutPresenter or FlyoutPresenter or Avalonia.Controls.ContextMenu || popup.TemplatedParent is ComboBox or MenuItem) UnfoldMenu(card);
         });
         // every other window (a question, a dialog) comes up as an iOS alert does: it fades in and grows softly from 96 %
