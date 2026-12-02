@@ -232,7 +232,8 @@ public partial class MainWindow
         var group = dark ? Color.FromArgb(22, 255, 255, 255) : Color.FromArgb(235, 255, 255, 255);
         var fill = dark ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(14, 60, 42, 16);
         var fillHover = dark ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(24, 60, 42, 16);
-        var lift = BoxShadows.Parse(dark ? "0 6 20 0 #38000000" : "0 1 2 0 #0C3C2A10, 0 6 18 0 #0E3C2A10");
+        // a lift that stays inside the gaps (a wide soft shadow is cut square by the edge of the scrolling list); dark iOS lifts by lightness, not by shadow
+        var lift = dark ? default : BoxShadows.Parse("0 1 3 0 #103C2A10");
         var cp = (Func<Selector?, Selector> f) => (Selector? x) => f(x).Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter");
         styles.AddRange(
         [
@@ -273,7 +274,8 @@ public partial class MainWindow
                 (Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, BoxShadows.Parse(dark ? "0 2 6 0 #50000000" : "0 1 4 0 #223C2A10")), (Avalonia.Controls.Presenters.ContentPresenter.CornerRadiusProperty, new CornerRadius(9)),
                 (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(0))]),
             // the large action tiles (Notiz, Dokument, Kopieren …): as the controls of the iOS control center
-            s(cp(x => Side(x).OfType<Button>().Class("actiontile")), [(Avalonia.Controls.Presenters.ContentPresenter.CornerRadiusProperty, new CornerRadius(18)), (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Hairline()), (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(0.75))]),
+            s(cp(x => Side(x).OfType<Button>().Class("actiontile")), [(Avalonia.Controls.Presenters.ContentPresenter.CornerRadiusProperty, new CornerRadius(18)), (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Hairline()), (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(0.75)),
+                (Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, default(BoxShadows))]),
         ]);
     }
 

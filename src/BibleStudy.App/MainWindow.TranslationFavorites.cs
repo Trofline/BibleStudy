@@ -74,28 +74,43 @@ public partial class MainWindow
         var height = Math.Round(width * 1.36);
         var (cover, spine) = CoverColors[StableHash(t.Id) % CoverColors.Length];
         var tiny = width < 40;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        // gold foil: light where it catches the light, deeper below (a flat yellow reads as print, this as stamped metal)
+        var foil = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.35, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.Parse("#FBEBB8"), 0), new GradientStop(CoverGold, 0.45), new GradientStop(Color.Parse("#B8913F"), 1) },
+        };
         var gold = new SolidColorBrush(CoverGold);
         var label = tiny ? new string(t.ShortName.Where(char.IsLetterOrDigit).Take(width < 30 ? 2 : 3).ToArray()) : t.ShortName;
         if (label.Length == 0) label = "✝";
         var fontSize = tiny ? Math.Max(8, width * 0.3) : Math.Clamp(width * 0.84 / Math.Max(3, label.Length), 9, width * 0.24);
 
-        var title = new TextBlock
+        // stamped into the leather: the letters a hair lower and darker behind them, as the foil sits in a pressed groove
+        Control Stamped(string text, double size, FontWeight weight, double spacing, double opacity = 1)
         {
-            Text = label, FontFamily = UiSerif, FontWeight = FontWeight.Bold, FontSize = fontSize, Foreground = gold,
-            TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis, LetterSpacing = tiny ? 0 : 0.6,
-        };
+            TextBlock T(IBrush brush) => new()
+            {
+                Text = text, FontFamily = UiSerif, FontWeight = weight, FontSize = size, Foreground = brush, LetterSpacing = spacing,
+                TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            };
+            var groove = T(new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)));
+            groove.RenderTransform = new TranslateTransform(0, Math.Max(0.6, size * 0.06));
+            return new Grid { Opacity = opacity, Children = { groove, T(foil) } };
+        }
+        var title = Stamped(label, fontSize, FontWeight.Bold, tiny ? 0 : 0.6);
         Control face;
         if (tiny) face = title;
         else
         {
             // a frame of gold lines with a small cross above the title, as on the cover of a Bible
-            Control Rule() => new Border { Height = 1, Width = width * 0.34, Background = gold, Opacity = 0.75, HorizontalAlignment = HorizontalAlignment.Center };
-            var cross = new TextBlock { Text = "✝", FontSize = Math.Max(8, width * 0.13), Foreground = gold, Opacity = 0.85, HorizontalAlignment = HorizontalAlignment.Center };
-            var lang = new TextBlock { Text = t.Language.ToUpperInvariant(), FontSize = Math.Max(7, width * 0.09), Foreground = gold, Opacity = 0.7, LetterSpacing = 1.2, HorizontalAlignment = HorizontalAlignment.Center };
+            Control Rule() => new Border { Height = 1, Width = width * 0.34, Background = foil, Opacity = 0.8, HorizontalAlignment = HorizontalAlignment.Center };
+            var cross = Stamped("✝", Math.Max(8, width * 0.13), FontWeight.Normal, 0, 0.9);
+            var lang = Stamped(t.Language.ToUpperInvariant(), Math.Max(7, width * 0.09), FontWeight.Normal, 1.2, 0.75);
             face = new Border
             {
-                BorderBrush = gold, BorderThickness = new(1), CornerRadius = new(2), Margin = new(width * 0.06), Opacity = 0.95,
+                BorderBrush = foil, BorderThickness = new(1), CornerRadius = new(2), Margin = new(width * 0.07, width * 0.08, width * 0.07, width * 0.08), Opacity = 0.9,
                 Child = new Grid
                 {
                     RowDefinitions = new("*,Auto,*"),
@@ -109,42 +124,145 @@ public partial class MainWindow
             };
         }
         static Control Row(Control c, int row) { Grid.SetRow(c, row); return c; }
-
-        var spineWidth = Math.Max(3, width * 0.11);
-        var coverBorder = new Border
+        static Control Col(Control c, int col) { Grid.SetColumn(c, col); return c; }
+        static IBrush Across(params (Color c, double at)[] stops)
         {
-            CornerRadius = new(2, 5, 5, 2), Margin = new(0, 0, Math.Max(2, width * 0.05), 0),
-            Background = new LinearGradientBrush
+            var b = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative) };
+            foreach (var (c, at) in stops) b.GradientStops.Add(new GradientStop(c, at));
+            return b;
+        }
+        static Color A(Color c, byte a) => Color.FromArgb(a, c.R, c.G, c.B);
+
+        var edge = Math.Max(2, width * 0.06);          // the pages showing at the fore-edge
+        var spineWidth = Math.Max(3, width * 0.12);
+        var radius = new CornerRadius(Math.Max(1.5, width * 0.03), Math.Max(3, width * 0.08), Math.Max(3, width * 0.08), Math.Max(1.5, width * 0.03));
+
+        // the block of pages behind the cover: gilt edges (as on most Bibles) with the fine lines of the leaves
+        var pages = new Border
+        {
+            CornerRadius = new(0, radius.TopRight * 0.7, radius.BottomRight * 0.7, 0), Margin = new(spineWidth, height * 0.025, 0, height * 0.025),
+            Background = Across((Color.Parse("#8E6A28"), 0), (Color.Parse("#E9CF86"), 0.45), (Color.Parse("#F8E7B0"), 0.6), (Color.Parse("#A47C33"), 1)),
+            Child = tiny ? null : new Border
             {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Lighten(cover, 0.12), 0), new GradientStop(cover, 0.55), new GradientStop(spine, 1) },
-            },
-            BoxShadow = selected ? BoxShadows.Parse($"0 0 0 2 {ToHex(CoverGold)}") : BoxShadows.Parse("0 2 6 0 #50000000"),
-            Child = new Grid
-            {
-                ColumnDefinitions = new($"{spineWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)},*"),
-                Children =
+                Background = new LinearGradientBrush
                 {
-                    // the spine with a light crease where the cover bends
-                    new Border { CornerRadius = new(2, 0, 0, 2), Background = new SolidColorBrush(spine), BorderBrush = new SolidColorBrush(Lighten(spine, 0.25)), BorderThickness = new(0, 0, 1, 0) },
-                    Col(face, 1),
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(0, 2, RelativeUnit.Absolute), SpreadMethod = GradientSpreadMethod.Repeat,
+                    GradientStops = { new GradientStop(Color.FromArgb(0, 0, 0, 0), 0), new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.5), new GradientStop(Color.FromArgb(34, 60, 40, 0), 0.5), new GradientStop(Color.FromArgb(34, 60, 40, 0), 1) },
                 },
             },
         };
-        static Control Col(Control c, int col) { Grid.SetColumn(c, col); return c; }
-        // the block of pages: a cream edge behind the cover with thin lines
-        var pages = new Border
+
+        // the leather: light from the upper left, the grain of the hide over it, a soft rounded edge (bevel) all round
+        var leather = new Border
         {
-            CornerRadius = new(0, 3, 3, 0), Margin = new(spineWidth, Math.Max(2, height * 0.03), 0, Math.Max(2, height * 0.03)),
+            CornerRadius = radius,
             Background = new LinearGradientBrush
             {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Color.Parse("#D9CCB0"), 0), new GradientStop(Color.Parse("#F3EBD8"), 0.6), new GradientStop(Color.Parse("#CDBF9F"), 1) },
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Lighten(cover, 0.16), 0), new GradientStop(cover, 0.5), new GradientStop(Mix(cover, spine, 0.8), 1) },
             },
         };
-        var book = new Grid { Width = width, Height = height, Children = { pages, coverBorder } };
+        var grain = new Border { CornerRadius = radius, Background = LeatherGrain(), Opacity = tiny ? 0.45 : 1 };
+        var bevel = new Border
+        {
+            CornerRadius = radius, BorderThickness = new(tiny ? 0.75 : 1.2),
+            BorderBrush = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.FromArgb(110, 255, 240, 220), 0), new GradientStop(Color.FromArgb(25, 255, 240, 220), 0.45), new GradientStop(Color.FromArgb(90, 0, 0, 0), 1) },
+            },
+        };
+        // the spine bends round: dark at the very edge, a highlight where it turns toward the eye, then the groove of the hinge
+        var spineShade = new Border
+        {
+            Width = spineWidth, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new(radius.TopLeft, 0, 0, radius.BottomLeft),
+            Background = Across((A(Colors.Black, 110), 0), (A(Colors.White, 34), 0.35), (A(Colors.White, 8), 0.62), (A(Colors.Black, 80), 0.86), (A(Colors.White, 40), 1)),
+        };
+        // raised bands across the spine (the cords the leaves are sewn on)
+        var bands = new Grid { Width = spineWidth, HorizontalAlignment = HorizontalAlignment.Left, IsVisible = !tiny };
+        foreach (var at in new[] { 0.14, 0.3, 0.7, 0.86 })
+            bands.Children.Add(new Border
+            {
+                Height = Math.Max(1.5, height * 0.018), VerticalAlignment = VerticalAlignment.Top, Margin = new(0, height * at, 0, 0),
+                Background = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                    GradientStops = { new GradientStop(A(Colors.White, 60), 0), new GradientStop(A(Colors.Black, 90), 1) },
+                },
+            });
+        // a ribbon marker hanging out at the foot
+        Control? ribbon = tiny ? null : new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse(string.Format(inv, "M0,0 L{0},0 L{0},{1} L{2},{3} L0,{1} Z", width * 0.07, height * 0.07, width * 0.035, height * 0.05)),
+            Fill = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.Parse("#8E1B22"), 0), new GradientStop(Color.Parse("#C8343C"), 0.5), new GradientStop(Color.Parse("#7A151B"), 1) },
+            },
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new(spineWidth + width * 0.12, 0, 0, -height * 0.065),
+        };
+
+        var board = new Grid
+        {
+            Margin = new(0, 0, edge, 0),
+            Children = { leather, grain, Col(face, 0), spineShade, bands, bevel },
+        };
+        face.Margin = new Thickness(face.Margin.Left + spineWidth, face.Margin.Top, face.Margin.Right, face.Margin.Bottom);
+        var shadow = new Border
+        {
+            CornerRadius = radius, Margin = new(0, 0, edge * 0.3, 0),
+            BoxShadow = selected
+                ? BoxShadows.Parse($"0 0 0 2 {ToHex(CoverGold)}, 0 3 8 0 #60000000")
+                : BoxShadows.Parse(tiny ? "0 1 3 0 #50000000" : "0 1 1 0 #40000000, 0 4 10 -1 #55000000"),
+            Background = new SolidColorBrush(spine),
+        };
+        var book = new Grid { Width = width, Height = height, Children = { shadow, pages, board } };
+        if (ribbon is not null) book.Children.Insert(1, ribbon);
         ToolTip.SetTip(book, t.Name);
         return book;
+    }
+
+    static ImageBrush? _leatherGrain;
+
+    /// <summary>The grain of leather as a small tile repeated over the cover: fine pores, lighter and darker by a few shades.</summary>
+    static ImageBrush LeatherGrain()
+    {
+        if (_leatherGrain is not null) return _leatherGrain;
+        const int n = 96;
+        var bmp = new Avalonia.Media.Imaging.WriteableBitmap(new PixelSize(n, n), new Vector(192, 192), Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Premul);
+        var rng = new Random(11);
+        // a fine pebbled hide: many small soft bumps (each lit from above, dark below), and single pores; wrapped round so the tile has no seam
+        var field = new double[n * n];
+        for (var i = 0; i < 420; i++)
+        {
+            double cx = rng.NextDouble() * n, cy = rng.NextDouble() * n, r = 1.2 + rng.NextDouble() * 1.6;
+            var reach = (int)Math.Ceiling(r * 2.5);
+            for (var oy = -reach; oy <= reach; oy++)
+                for (var ox = -reach; ox <= reach; ox++)
+                {
+                    var x = (((int)cx + ox) % n + n) % n; var y = (((int)cy + oy) % n + n) % n;
+                    double dx = (int)cx + ox - cx, dy = (int)cy + oy - cy;
+                    var bump = Math.Exp(-(dx * dx + dy * dy) / (r * r));
+                    field[y * n + x] += bump * (-dy / r);   // the slope toward the light: top of a bump light, bottom dark
+                }
+        }
+        var px = new byte[n * n * 4];
+        for (var i = 0; i < n * n; i++)
+        {
+            var v = field[i] * 0.8 + (rng.NextDouble() - 0.5) * 0.35;
+            if (rng.NextDouble() < 0.012) v -= 1.0;   // a pore
+            var a = (byte)Math.Clamp(Math.Abs(v) * (v > 0 ? 16 : 30), 0, 42);
+            var c = v > 0 ? a : (byte)0;   // premultiplied: white = a, black = 0
+            px[i * 4] = c; px[i * 4 + 1] = c; px[i * 4 + 2] = c; px[i * 4 + 3] = a;
+        }
+        using (var fb = bmp.Lock())
+            for (var y = 0; y < n; y++) System.Runtime.InteropServices.Marshal.Copy(px, y * n * 4, fb.Address + y * fb.RowBytes, n * 4);
+        return _leatherGrain = new ImageBrush(bmp)
+        {
+            TileMode = TileMode.Tile, Stretch = Stretch.None,
+            DestinationRect = new RelativeRect(0, 0, n / 2.0, n / 2.0, RelativeUnit.Absolute),
+        };
     }
 
     static Color Lighten(Color c, double k) =>

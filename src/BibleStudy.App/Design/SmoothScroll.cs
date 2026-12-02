@@ -73,7 +73,10 @@ static class SmoothScroll
         return m is not null && m.DeclaringType != typeof(InputElement);
     });
 
-    static void Turn(TopLevel top, ScrollViewer sv, double delta)
+    /// <summary>For the frame probe: each glide step (the time it was computed for, the offset).</summary>
+    public static Action<TimeSpan, double>? Trace;
+
+    internal static void Turn(TopLevel top, ScrollViewer sv, double delta)
     {
         var max = Math.Max(0, sv.Extent.Height - sv.Viewport.Height);
         if (!Running.TryGetValue(sv, out var g) || Math.Abs(sv.Offset.Y - g.Set) > 1)
@@ -87,15 +90,19 @@ static class SmoothScroll
         g.Target = Math.Clamp(g.Target - delta * Step, 0, max);
     }
 
-    static void Frame(TopLevel top, TimeSpan now)
+    static void Frame(TopLevel top, TimeSpan _)
     {
         foreach (var g in Running.Values.ToList())
         {
             var sv = g.Viewer;
             // moved by something else (a jump, a search hit, the keyboard) or gone: that wins
             if (Math.Abs(sv.Offset.Y - g.Set) > 1 || TopLevel.GetTopLevel(sv) is null) { Running.Remove(sv); continue; }
-            var dt = g.Last is { } l ? Math.Clamp((now - l).TotalSeconds, 0.001, 0.05) : 1 / 60.0;
-            g.Last = now;
+            // computed for the refresh of the screen this frame will be shown in, so every shown step has the same size (see FrameClock);
+            // a second frame drawn for the same refresh shows the same place
+            var at = FrameClock.Present();
+            var dt = g.Last is { } l ? Math.Min((at - l).TotalSeconds, 0.05) : 1 / 60.0;
+            if (dt <= 0) continue;
+            g.Last = at;
             var max = Math.Max(0, sv.Extent.Height - sv.Viewport.Height);
             g.Target = Math.Min(g.Target, max);
             // a spring, not an easing toward the target: the speed carries over from notch to notch, so fast turning of the wheel is one
@@ -113,6 +120,7 @@ static class SmoothScroll
             y = Math.Clamp(y, 0, max);
             g.Set = y; g.Speed = v;
             sv.Offset = new Vector(sv.Offset.X, y);
+            Trace?.Invoke(at, y);
             if (y == g.Target) Running.Remove(sv);
         }
         if (Running.Count > 0) Motion.NextFrame(Running.Keys.First(), n => Frame(top, n));
