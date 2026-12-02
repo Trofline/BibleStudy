@@ -1,0 +1,39 @@
+name: winget update
+
+# When a full release is published (not a pre-release), this opens the pull request for the new version at microsoft/winget-pkgs
+# by itself: version, installer URL and SHA256 come from the release, the texts from the version already in winget.
+# It only works once Trofline.BibleStudy is in winget at all (the first "New package" pull request has to be merged by Microsoft).
+# Needs once (Elias): a fork of microsoft/winget-pkgs under the account Trofline, and a classic token with the scope "public_repo"
+# as the repository secret WINGET_TOKEN (Settings -> Secrets and variables -> Actions). Without the secret the job does nothing.
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to send to winget, e.g. v2.0.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    runs-on: windows-latest
+    steps:
+      - name: Check for the token
+        id: token
+        shell: pwsh
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if ($env:WINGET_TOKEN) { "ok=true" >> $env:GITHUB_OUTPUT } else { Write-Host "::notice::WINGET_TOKEN is not set: no winget pull request was opened." }
+      - name: Pull request to microsoft/winget-pkgs
+        if: steps.token.outputs.ok == 'true'
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: Trofline.BibleStudy
+          installers-regex: '^BibleStudy-Setup-[0-9.]+\.exe$'
+          release-tag: ${{ inputs.tag || github.event.release.tag_name }}
+          fork-user: Trofline
+          token: ${{ secrets.WINGET_TOKEN }}
