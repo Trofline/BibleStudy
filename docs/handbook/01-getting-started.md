@@ -126,4 +126,4 @@ The interface is available in German, English, Spanish, French, and Russian. The
 
 ## 1.9 When Something Doesn't Work
 
-See [Chapter 17](17-troubleshooting.md). You can report a bug via the feedback icon at the top; nothing is sent until you submit the ticket on GitHub yourself.
+See [Chapter 17](17-troubleshooting.md). You can report a bug via the feedback icon at the top: a small form sends it, no account needed. Only what you write there is sent, plus the program version and system.

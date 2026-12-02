@@ -39,12 +39,15 @@ The program writes files **atomically**: first a temporary file is created, whic
 
 ## 15.4 Privacy
 
-- **No account, no sign-in, no telemetry.** The program only contacts GitHub to check for updates.
+The full privacy policy is at [trofline.github.io/BibleStudy/privacy.html](https://trofline.github.io/BibleStudy/privacy.html). In short:
+
+- **No account, no sign-in, no telemetry, no analytics.** For updates the program only asks GitHub.
 - The program contains no Bible texts; it downloads them from their original sources when you need them. The same goes for the audio Bible (eBible.org): a chapter is only downloaded when you want to hear it.
-- Your notes, documents and highlights never leave your computer unless you deliberately send them (Study together, export).
-- **AI:** With Claude Code, your question goes to Anthropic (through your own sign-in). With **Ollama**, everything stays local.
-- **Feedback:** A ticket is public on GitHub. Nothing is sent until you submit it there yourself.
-- **Study together:** The other person sees your internet address. Only what you both send is transmitted.
+- Your notes, documents and highlights stay on your devices unless you send them yourself (sync, Study together, export).
+- **Syncing over the internet** (on by default, *Settings → Sync devices*): each device leaves a copy of its vaults on the BibleStudy server at Cloudflare, **encrypted on the device** with your pairing code. The server cannot read it; it is used **only for syncing**. At most 50 MB; deleted 90 days after the last use, or at once with *Delete my data from the server*. A **recovery code** brings your data back to a new device if all are lost; whoever has it (or the pairing code) can read your synced data, so keep it private.
+- **AI:** With Claude Code, Gemini CLI or Codex your question goes to that provider through your own sign-in; with your **own API key** it goes directly from your device to Anthropic, Google or OpenAI. With **Ollama**, everything stays local.
+- **Feedback:** A report from the form becomes a **public** ticket on GitHub, with program version and system (and the last error only if you tick it). No name or e-mail is sent.
+- **Study together:** In the same network the other person sees your internet address. With a room code the relay passes on only end-to-end encrypted messages and stores nothing.
 
 ## 15.5 Uninstalling
 

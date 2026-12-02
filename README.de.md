@@ -40,7 +40,7 @@ Läuft offline. Kein Konto. Keine Werbung. Quelloffen.</p>
   </tr>
 </table>
 
-Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest)**. PC und Handy können sich [gegenseitig synchronisieren](#geräte-synchronisieren), ohne Konto und ohne Server.
+Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest)**. PC und Handy können sich [gegenseitig synchronisieren](#geräte-synchronisieren), ohne Konto.
 
 ## 🖼️ So sieht es aus
 
@@ -90,7 +90,7 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 | 🎓 **Lernen** | Griechisches und hebräisches Alphabet, Vokabeltrainer, Verse auswendig lernen |
 | 🗺️ **Entdecken** | Zeitleiste mit Karte, Reisen, Stammbaum |
 | 🔄 **Synchronisieren und teilen** | PC und Handy synchronisieren, mit anderen zusammen studieren (verschlüsselt, ohne Konto), Sicherungen |
-| 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI-Anbindung (Claude Code, Gemini CLI, ChatGPT über Codex) und eine lokale HTTP-API |
+| 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI (Claude Code, Gemini CLI, ChatGPT über Codex oder ein eigener API-Schlüssel von Claude, Gemini oder ChatGPT, auch am Handy) und eine lokale HTTP-API |
 
 <details>
 <summary><b>Alle Funktionen im Detail</b></summary>
@@ -108,11 +108,11 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 - **Predigt-Editor** mit Gliederung, Versen, Zeitplan, Handout-Export; Folien als Vollbild-Show; Drucken / PDF
 - **Bibelstunde:** Materialordner (Word, PDF, PowerPoint, OpenDocument, Markdown …) mit anklickbaren Bibelstellen, Vers-Vorschau beim Darüberfahren, Suche über alle Dateien, Markierungen und Notizen, ohne die Dateien zu verändern; geteilte Ansicht; Handouts in acht Designs; Beamer-Ansicht; Uhr, Timer und Ablauf für den Abend
 - **Reiter wie im Explorer**, Layouts (Desktops), frei belegbare Tastenkürzel
-- **Mehrsprachig:** Oberfläche auf Deutsch, Englisch, Spanisch, Französisch und Russisch (KI-erstellte Übersetzungen, Korrekturen willkommen; weitere Sprachen als JSON-Datei im Ordner `lang` ergänzbar)
+- **Mehrsprachig:** Oberfläche auf Englisch, Deutsch, Spanisch, Französisch und Russisch; eine neue Installation startet in der Sprache des Systems, sonst auf Englisch (KI-erstellte Übersetzungen, Korrekturen willkommen; weitere Sprachen als JSON-Datei im Ordner `lang` ergänzbar)
 - **Zusammen studieren:** mit bis zu fünf Personen (verschlüsselt, kein Konto, kostenlos): Chat, Verse und Dokumente teilen, der Stelle der anderen folgen, am Computer miteinander sprechen und sich sehen. Im selben Netzwerk finden sich die Programme über den Namen; über verschiedene Netzwerke trefft ihr euch in einem Raum mit kurzem Raum-Code, über einen kleinen Vermittler-Server, der nur Ende-zu-Ende-verschlüsselte Nachrichten weiterreicht (siehe Handbuch)
-- **Geräte synchronisieren:** PC, Android und iPhone halten sich gegenseitig auf dem Stand, im selben WLAN oder über einen Cloud-Ordner (OneDrive, Google Drive, Dropbox …)
+- **Geräte synchronisieren:** PC, Android und iPhone halten sich gegenseitig auf dem Stand, im selben WLAN, unterwegs über einen Ende-zu-Ende-verschlüsselten Briefkasten auf dem BibleStudy-Server (nur für die Synchronisation, gelöscht nach 90 Tagen ohne Nutzung) oder über einen Cloud-Ordner (OneDrive, Google Drive, Dropbox …); ein Wiederherstellungscode holt alles zurück, wenn ein Gerät verloren geht
 - **Sicherungen:** von Hand oder geplant, in einen Ordner deiner Wahl
-- **KI-Anbindung (optional):** MCP-Server, damit Claude Code, Gemini CLI oder Codex (ChatGPT) das Programm bedienen können
+- **KI (optional):** ein KI-Fenster, das Fragen mit den Bibel-Werkzeugen des Programms beantwortet, am PC über Claude Code, Gemini CLI oder Codex oder mit einem eigenen API-Schlüssel von Claude, Gemini oder ChatGPT (auch am Handy; der Schlüssel bleibt im Schlüsselspeicher des Systems); dazu ein MCP-Server, damit diese Programme BibleStudy bedienen können
 - **API:** lokale HTTP-Schnittstelle mit OpenAPI-Beschreibung, damit eigene Programme BibleStudy lesen und steuern können
 - **Plugins:** zusätzliche Übersetzungen, Befehle und Zugriff auf das Programm (siehe [PLUGINS.md](PLUGINS.md)). Fertige Plugins liegen im Ordner [`plugins`](plugins) und in jedem Release, zum Beispiel **Strong-Nummern ergänzen** (fügt Übersetzungen ohne Strong-Nummern eine *geschätzte* Nummerierung hinzu; keine Garantie, bitte prüfen)
 
@@ -125,7 +125,7 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 
 **Jedes Problem zählt, auch wenn es nur dich betrifft.** Dein gekauftes Buch lässt sich nicht gut importieren, auf deinem Gerät sieht etwas falsch aus, du hast eine Idee oder kommst einfach nicht weiter: Ich kümmere mich selbst um jede Person und helfe dir persönlich, bis alles klappt. Keine Frage ist zu klein, und niemand bekommt „das betrifft ja nur dich“ zu hören.
 
-**So erreichst du mich:** im Programm unter **Einstellungen → Feedback** („Fehler melden“, „Idee vorschlagen“, „Feedback geben“) oder direkt als [Issue auf GitHub](https://github.com/Trofline/BibleStudy/issues). Schreiben kannst du auf Deutsch oder Englisch.
+**So erreichst du mich:** im Programm unter **Einstellungen → Feedback** („Fehler melden“, „Idee vorschlagen“, „Feedback geben“; ohne Konto) oder direkt als [Issue auf GitHub](https://github.com/Trofline/BibleStudy/issues). Schreiben kannst du auf Deutsch oder Englisch.
 
 ---
 
@@ -311,19 +311,19 @@ BibleStudy **sagt dir Bescheid**, wenn eine neue Version da ist (eine kleine Mel
 - **SideStore meldet, die Pairing-Datei fehlt:** iloader mit angeschlossenem iPhone erneut öffnen, unten auf **Manage Pairing File** klicken und sie für SideStore einsetzen.
 - **Widgets:** BibleStudy bringt einen Knopf für den Sperrbildschirm (unter der Uhr, startet die App) und ein Widget „Vers des Tages“ mit der heutigen Lesung aus dem Leseplan mit (iOS 17 oder neuer). Sie stecken in einer Erweiterung, die bei einer kostenlosen Apple-ID **als eigene App mitzählt**: SideStore + BibleStudy + Widgets sind dann alle 3 Plätze. Welchen Knopf du tippst, wenn SideStore beim Installieren danach fragt, steht in [Schritt ⑤](#installation-auf-dem-iphone). Brauchst du den Platz, wähle dort **Remove App Extensions**. Das Widget füllt sich, sobald du BibleStudy einmal geöffnet hast.
 - **Grenzen:** Eine kostenlose Apple-ID erlaubt höchstens 3 selbst signierte Apps gleichzeitig (SideStore zählt mit). Nach langem Ausschalten oder einem großen iOS-Update kann einmal manuelles Erneuern nötig sein. Apple könnte die Methode irgendwann einschränken. SideStore ändert sich ab und zu: Sieht ein Schritt anders aus, gilt [docs.sidestore.io](https://docs.sidestore.io).
-- **Nur am PC:** Claude Code, Ollama und der MCP-Server. Die Live-Bibelstunde läuft nur bei geöffneter App.
+- **Nur am PC:** Claude Code, Ollama und der MCP-Server (die KI läuft am Handy mit eigenem API-Schlüssel). Die Live-Bibelstunde läuft nur bei geöffneter App.
 
 </details>
 
 ### Geräte synchronisieren
 
-Einmal eingerichtet, halten sich PC, Android und iPhone gegenseitig auf dem Stand: Markierungen, Notizen, Dokumente, Aufgaben, Lesefortschritt, Pläne, Auswendiglernen und mehr. **Kein Konto, kein Server.**
+Einmal eingerichtet, halten sich PC, Android und iPhone gegenseitig auf dem Stand: Markierungen, Notizen, Dokumente, Aufgaben, Lesefortschritt, Pläne, Auswendiglernen und mehr. **Kein Konto nötig.**
 
 1. Am PC: **Einstellungen** → **Geräte synchronisieren** → **Synchronisation einrichten**. Ein QR-Code erscheint.
 2. Mit der Kamera des Handys scannen. BibleStudy öffnet sich und koppelt.
 3. Eine kleine grüne Meldung **„Verbunden mit …“** bestätigt es, danach **„Synchronisiert mit …“**, sobald alles übertragen ist. Koppeln musst du nie wieder.
 
-Im selben WLAN synchronisieren sich die Geräte alle paar Sekunden von selbst. Erscheint **„Synchronisiert mit …“**, kannst du die App auf dem Handy schließen. Für unterwegs wählst du in denselben Einstellungen einen **Cloud-Ordner** (OneDrive, Google Drive, Dropbox …). Mehr dazu: [Handbuch, Kapitel 19.3](docs/handbuch/19-handy.md).
+Im selben WLAN synchronisieren sich die Geräte alle paar Sekunden von selbst. Erscheint **„Synchronisiert mit …“**, kannst du die App auf dem Handy schließen. Unterwegs synchronisieren sie über das Internet durch einen **Ende-zu-Ende-verschlüsselten Briefkasten** auf dem BibleStudy-Server: Nur deine Geräte können ihn lesen, er dient nur der Synchronisation und wird 90 Tage nach der letzten Nutzung gelöscht (oder sofort mit **Meine Daten vom Server löschen**). Du kannst das ausschalten und stattdessen einen **Cloud-Ordner** (OneDrive, Google Drive, Dropbox …) wählen. Schreib dir den angebotenen **Wiederherstellungscode** auf: Damit kommen deine Daten auf ein neues Gerät zurück, auch wenn alle verloren sind. Mehr dazu: [Handbuch, Kapitel 19.3](docs/handbuch/19-handy.md) und die [Datenschutzerklärung](https://trofline.github.io/BibleStudy/privacy.html#de).
 
 ---
 

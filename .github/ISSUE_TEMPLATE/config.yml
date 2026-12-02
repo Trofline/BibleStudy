@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Handbook
+    url: https://github.com/Trofline/BibleStudy/blob/main/docs/handbook/README.md
+    about: How to use BibleStudy, step by step.
+  - name: Privacy policy
+    url: https://trofline.github.io/BibleStudy/privacy.html
+    about: What data BibleStudy handles and why.

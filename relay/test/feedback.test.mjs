@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { checkReport } from "../src/index.js";
 
 const ok = checkReport({ kind: "bug", title: "  Absturz   beim\nTeilen ", body: "Ich tippe auf Teilen.\r\nDann stürzt es ab. @Trofline", version: "1.9.40", os: "Android 15", log: "System.Exception: ```boom```" });
-assert.equal(ok.title, "Fehler: Absturz beim Teilen");
+assert.equal(ok.title, "Bug: Absturz beim Teilen");
 assert.deepEqual(ok.labels, ["bug"]);
 assert.ok(ok.body.startsWith("Ich tippe auf Teilen.\nDann stürzt es ab."), "line ends are plain");
 assert.ok(!/@Trofline/.test(ok.body) && ok.body.includes("@​Trofline"), "a name is not pinged");

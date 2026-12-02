@@ -81,7 +81,7 @@ public partial class App : Application
             var args = Environment.GetCommandLineArgs();
             if (LinkInbox.FromArgs(args) is { } link) OfferPassage(link);   // started by a click on biblestudy://Joh3,16
             var path = Path.Combine(AppPaths.Root, "settings.json");
-            try { Loc.Use(AppSettings.Load(path).Language); } catch { Loc.Use(null); }
+            try { Loc.Use(File.Exists(path) ? AppSettings.Load(path).Language : Loc.FromSystem()); } catch { Loc.Use(null); }
             if (args.Contains("--uninstall")) desktop.MainWindow = new UninstallWindow(args);
             else
             {
@@ -109,6 +109,7 @@ public partial class App : Application
                     return;
                 }
                 catch { st = new(); }
+                if (st.Language is null && !File.Exists(path)) st.Language = Loc.FromSystem();   // first start: the system's language, else English
 
                 if (st.TermsAccepted.StartsWith(TermsWindow.Version + "|", StringComparison.Ordinal)) StartMain(desktop, st);
                 else
@@ -155,6 +156,7 @@ public partial class App : Application
         var path = Path.Combine(AppPaths.Root, "settings.json");
         AppSettings st;
         try { st = AppSettings.Load(path); } catch { st = new(); }
+        if (st.Language is null && !File.Exists(path)) st.Language = Loc.FromSystem();   // first start: the system's language, else English
         try { Loc.Use(st.Language); } catch { Loc.Use(null); }
         if (st.TermsAccepted.StartsWith(TermsWindow.Version + "|", StringComparison.Ordinal)) { StartMobileMain(host); return; }
         var terms = new TermsWindow { IsRootView = true };

@@ -1,0 +1,38 @@
+name: Report a bug
+description: Something does not work or looks wrong.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! You can also report from inside the app (Settings → Feedback), no GitHub account needed. English or German is fine.
+        This page is public: please do not write anything personal.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I reproduce it?
+      placeholder: |
+        1.
+        2.
+  - type: input
+    id: version
+    attributes:
+      label: BibleStudy version and device
+      placeholder: "e.g. 2.0.0 · Windows 11 / Android 15 / iPhone iOS 18"
+  - type: textarea
+    id: log
+    attributes:
+      label: Last error (optional)
+      description: Settings → Feedback → Show last error
+      render: text

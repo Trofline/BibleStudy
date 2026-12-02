@@ -44,7 +44,7 @@ This works with **SideStore**. It signs the app with your own free Apple ID and 
 
 ## 19.3 Syncing devices (PC, Android, iPhone)
 
-Settings → **Sync devices**: your vaults are kept in step between your own devices, **with no account and no server**.
+Settings → **Sync devices**: your vaults are kept in step between your own devices, **with no account**. On the same Wi-Fi the devices talk directly; on the go (on by default) they go through an **encrypted mailbox on the BibleStudy server** that only your devices can read, so the phone gets your latest marks even when the PC is off. Details and how to delete it: [Chapter 15.4](15-backup-privacy.md#154-privacy).
 
 1. On the first device (best the PC) choose **Set up syncing**. It shows a **QR code** and a code of 26 characters.
 2. On the second device open BibleStudy once, then scan the QR code with the **camera app** (BibleStudy opens and pairs). Or click **Copy code** on the PC, send the link to the phone and paste it under **Code from another device**.

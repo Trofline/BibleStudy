@@ -110,7 +110,7 @@ Open plugin folder, **Reload**, allow plugins, guide for authors (see [Chapter 1
 
 ## 13.12 Feedback and Windows search
 
-*Report a bug …*, *Suggest an idea …*, and *Give feedback …* open a prepared **public ticket** on GitHub (you need an account there for this). Version and system are already in the text, your data never is, and nothing is sent before you submit it there yourself. *View ideas and bugs …* shows all tickets. *Show last error* shows what the program logged most recently.
+*Report a bug …*, *Suggest an idea …*, and *Give feedback …* open a small form (also via the feedback icon at the top of the bar). **No account needed:** *Send* posts it directly as a **public ticket** on GitHub, with the program version and system and, only if you tick it, the last error from the log; nothing else. So please write nothing personal into it. *Use GitHub instead …* opens the same ticket prefilled on GitHub instead (for that you need a GitHub account). *View ideas and bugs …* shows all tickets. *Show last error* shows what the program logged most recently.
 
 *Add to the Start menu (Windows search)* makes sure Windows can find BibleStudy through its search.
 

@@ -40,7 +40,7 @@ Works offline. No account. No ads. Open source.</p>
   </tr>
 </table>
 
-All files are in the **[latest release](https://github.com/Trofline/BibleStudy/releases/latest)**. Your PC and your phone can [sync with each other](#sync-your-devices), with no account and no server.
+All files are in the **[latest release](https://github.com/Trofline/BibleStudy/releases/latest)**. Your PC and your phone can [sync with each other](#sync-your-devices), with no account.
 
 ## 🖼️ What it looks like
 
@@ -88,7 +88,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 | 🎓 **Learn** | Greek and Hebrew alphabets, vocabulary trainer, verses by heart |
 | 🗺️ **Explore** | Timeline with map, journeys, family tree |
 | 🔄 **Sync and share** | Sync PC and phone, study together with others (encrypted, no account), backups |
-| 🧩 **Extend** | Plugins, five languages (English, German, Spanish, French, Russian), optional AI integration (Claude Code, Gemini CLI, ChatGPT via Codex) and a local HTTP API |
+| 🧩 **Extend** | Plugins, five languages (English, German, Spanish, French, Russian), optional AI (Claude Code, Gemini CLI, ChatGPT via Codex, or your own API key from Claude, Gemini or ChatGPT, also on the phone) and a local HTTP API |
 
 <details>
 <summary><b>The full feature list</b></summary>
@@ -105,11 +105,11 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 - **Sermon editor** with outline, verses, time plan, handout, slides and print/PDF export
 - **Bible study:** materials folder (Word, PDF, PowerPoint, OpenDocument, Markdown …) with clickable references, a verse preview when you rest the mouse on one, search across all files, marks and notes without changing the files; split view; handouts in eight looks; projector view; clock, timer and a program for the evening
 - **Tabs like in a file explorer**, layouts (including a dashboard), custom keyboard shortcuts, animations
-- **Multilingual:** English, German, Spanish, French and Russian (AI-made translations, corrections welcome; more languages can be added as a JSON file in the `lang` folder)
+- **Multilingual:** English, German, Spanish, French and Russian; a new installation starts in your system language, otherwise in English (AI-made translations, corrections welcome; more languages can be added as a JSON file in the `lang` folder)
 - **Study together:** study with up to five people (encrypted, no account, free): chat, share verses and documents, follow each other's place, talk and see each other on the computer. In the same network the programs find each other by name; across networks you meet in a room with a short room code, through a small relay server that only passes on end-to-end encrypted messages (see the handbook)
-- **Sync your devices:** PC, Android and iPhone keep each other up to date in the same Wi-Fi, or through a cloud folder (OneDrive, Google Drive, Dropbox …)
+- **Sync your devices:** PC, Android and iPhone keep each other up to date in the same Wi-Fi, on the go through an end-to-end encrypted mailbox on the BibleStudy server (only for syncing, deleted after 90 days without use), or through a cloud folder (OneDrive, Google Drive, Dropbox …); a recovery code brings everything back if a device is lost
 - **Backups:** manual or scheduled, to a folder of your choice
-- **AI integration (optional):** MCP server so that Claude Code, Gemini CLI or Codex (ChatGPT) can operate the program
+- **AI (optional):** an AI window that answers questions with the program's Bible tools, through Claude Code, Gemini CLI or Codex on the PC, or with your own API key from Claude, Gemini or ChatGPT (also on the phone; the key stays in your system's key store); plus an MCP server so these programs can operate BibleStudy
 - **API:** local HTTP interface with an OpenAPI description, so your own programs can read and control BibleStudy
 - **Plugins:** extra translations, commands and program access (see [PLUGINS.md](PLUGINS.md)). Ready-made plugins are in the [`plugins`](plugins) folder and in each release, for example **Strong-Nummern ergänzen** (adds an *estimated* Strong's numbering to translations that have none; no guarantee, please check)
 
@@ -122,7 +122,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 
 **Every problem counts, even if it only happens to you.** Your bought book does not import well, something looks wrong on your device, you have an idea, or you simply do not get on: I look after every person myself and help you personally until it works. No question is too small, and nobody is told "that only affects you".
 
-**How to reach me:** in the program under **Settings → Feedback** ("Report a bug", "Suggest an idea", "Give feedback"), or directly as an [issue on GitHub](https://github.com/Trofline/BibleStudy/issues). Writing in German or English is fine.
+**How to reach me:** in the program under **Settings → Feedback** ("Report a bug", "Suggest an idea", "Give feedback"; no account needed), or directly as an [issue on GitHub](https://github.com/Trofline/BibleStudy/issues). Writing in German or English is fine.
 
 ---
 
@@ -306,19 +306,19 @@ BibleStudy **tells you** when a new version is out (a small notice in the app). 
 - **SideStore says the pairing file is missing:** open iloader again with the iPhone connected, click **Manage Pairing File** at the bottom and place it for SideStore.
 - **Widgets:** BibleStudy comes with a lock-screen button (under the clock, starts the app) and a "Verse of the day" widget with today's reading from your plan (iOS 17 or later). They live in an extension that **counts as an app of its own** with a free Apple ID: SideStore + BibleStudy + widgets take all 3 slots. Which button to tap when SideStore asks about them during installation: see [step ⑤](#install-on-iphone). If you need the slot, choose **Remove App Extensions** there. The widget fills once you have opened BibleStudy.
 - **Limits:** a free Apple ID allows at most 3 self-signed apps at once (SideStore counts as one). After a long time switched off or a big iOS update a manual refresh may be needed once. Apple may restrict this method one day. SideStore changes now and then: if a step looks different, [docs.sidestore.io](https://docs.sidestore.io) is the reference.
-- **PC only:** Claude Code, Ollama and the MCP server. The live Bible study runs only while the app is open.
+- **PC only:** Claude Code, Ollama and the MCP server (the AI works on the phone with your own API key). The live Bible study runs only while the app is open.
 
 </details>
 
 ### Sync your devices
 
-Once set up, PC, Android and iPhone keep each other up to date: marks, notes, documents, tasks, reading progress, plans, verses by heart and more. **No account, no server.**
+Once set up, PC, Android and iPhone keep each other up to date: marks, notes, documents, tasks, reading progress, plans, verses by heart and more. **No account needed.**
 
 1. On the PC: **Settings** → **Sync devices** → **Set up syncing**. A QR code appears.
 2. Scan it with the phone's camera. BibleStudy opens and pairs.
 3. A small green notice **"Connected to …"** confirms it, then **"Synced with …"** once everything is transferred. You never pair again.
 
-In the same Wi-Fi the devices sync by themselves every few seconds. When **"Synced with …"** appears, you can close the app on the phone. Away from home, pick a **cloud folder** (OneDrive, Google Drive, Dropbox …) in the same settings. Details: [handbook, chapter 19.3](docs/handbook/19-phone.md).
+In the same Wi-Fi the devices sync by themselves every few seconds. When **"Synced with …"** appears, you can close the app on the phone. Away from home they sync over the internet through an **end-to-end encrypted mailbox** on the BibleStudy server: only your devices can read it, it is used only for syncing and is deleted 90 days after the last use (or at once with **Delete my data from the server**). You can switch it off and pick a **cloud folder** (OneDrive, Google Drive, Dropbox …) instead. Write down the **recovery code** it offers: with it your data comes back to a new device even if all are lost. Details: [handbook, chapter 19.3](docs/handbook/19-phone.md) and the [privacy policy](https://trofline.github.io/BibleStudy/privacy.html).
 
 ---
 

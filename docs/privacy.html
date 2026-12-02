@@ -16,77 +16,107 @@
 </head>
 <body><main>
 
-<h1>BibleStudy – Privacy policy</h1>
-<p class="muted">Last updated: 19 November 2026 · Publisher: Trofline</p>
+<p class="muted"><a href="#en">English</a> · <a href="#de">Deutsch</a></p>
 
-<p>BibleStudy is a free Bible study program for Windows, Linux, macOS, Android and iPhone. This page says what data it handles.</p>
+<h1 id="en">BibleStudy – Privacy policy</h1>
+<p class="muted">Last updated: 2 December 2026 · Publisher: Trofline</p>
+
+<p>BibleStudy is a free Bible study program for Windows, Linux, macOS, Android and iPhone. This page says what data it handles, where it goes and why.</p>
 
 <h2>In short</h2>
 <ul>
-  <li>No account, no sign-in, no advertising, <strong>no telemetry, no analytics</strong>.</li>
-  <li>The publisher collects <strong>no personal data</strong> and runs no server that receives your data.</li>
-  <li>Your notes, highlights, documents and settings are stored <strong>only on your device</strong>.</li>
+  <li>No account, no sign-in, no advertising, <strong>no telemetry, no analytics, no tracking</strong>.</li>
+  <li>Your notes, highlights, documents and settings are stored <strong>on your own devices</strong>.</li>
+  <li>For syncing your own devices over the internet, an <strong>end-to-end encrypted</strong> copy of your data is kept on the BibleStudy server. It is used <strong>only for syncing</strong>; nobody, the publisher included, can read it, and it is never analyzed, sold or shared.</li>
+  <li>Nothing is sent anywhere else unless you send it yourself (feedback, AI with your own key, studying together, export).</li>
 </ul>
 
 <h2>What stays on your device</h2>
-<p>Everything you create (highlights, notes, bookmarks, documents, sermons, reading progress, settings) is saved in files on your own device. It leaves the device only when you send it yourself: export, backup to a folder of your choice, synchronising your own devices, or studying together with another person.</p>
+<p>Everything you create (highlights, notes, bookmarks, documents, sermons, reading progress, settings) is saved in files on your own device. It leaves the device only when you send it yourself: export, backup to a folder of your choice, syncing your own devices, or studying together with another person. API keys for the AI are kept only in the secure key store of your system (Windows DPAPI, Android Keystore, iOS Keychain); they are never synced, backed up or logged.</p>
 
-<h2>Connections the program makes</h2>
-<p>The program contains no Bible texts. It downloads what you ask for from public sources. Only the request itself (the file you want) reaches these servers, together with your internet address, as with any web request:</p>
+<h2>The BibleStudy server</h2>
+<p>The developers run one small server (the “relay”) on Cloudflare Workers, <code>biblestudy-relay.troflineblack.workers.dev</code>. Like any website it sees your internet address while you are connected; it does not log it. Its source code is public in the <a href="https://github.com/Trofline/BibleStudy/tree/main/relay">relay folder of the repository</a>. It has three jobs:</p>
+
+<h3>1. Syncing your own devices</h3>
+<p>Your devices sync directly in the same network, through a cloud folder you choose, or (on by default, can be switched off in <em>Settings → Sync</em>) through a mailbox on the relay, so your phone gets your latest highlights and notes even when your PC is off.</p>
 <ul>
-  <li><strong>GitHub</strong> (github.com, api.github.com, raw.githubusercontent.com, trofline.github.io): update information, data files of the program and, only when you open it, the public feedback form. The Microsoft Store version does not look for updates itself; the Store brings them.</li>
-  <li><strong>Bible and data sources</strong> when you choose to download a translation or data set, for example ebible.org, bible.helloao.org, bereanbible.com, openbible.info, historicalchristian.faith, naturalearthdata.com, openthesaurus.de.</li>
-  <li><strong>Optional tools you switch on yourself:</strong> Ollama (ollama.com, huggingface.co) to download a local AI model that then runs on your computer; ffmpeg (gyan.dev) for audio; Claude Code through your own sign-in, in which case your questions go to Anthropic under Anthropic's privacy policy.</li>
+  <li><strong>What is stored:</strong> one copy of each of your vaults per device, plus a short note on when and on which device a recovery code was made. Everything is encrypted <strong>on your device</strong> with your pairing code before it is sent, file names included. The mailbox address is derived from the pairing code by a one-way hash, so the server learns neither the code nor whose data it is.</li>
+  <li><strong>Purpose:</strong> only to bring your data to your other devices and back to you after a loss. It is not analyzed, not used for anything else and not given to anyone.</li>
+  <li><strong>Size and deletion:</strong> a mailbox holds at most 50 MB. It is <strong>deleted automatically 90 days after it was last used</strong>. “Delete my data from the server” deletes it at once (<em>Settings → Sync</em>); so does “Device lost: create a new pairing code”, which starts a new, empty mailbox.</li>
+  <li><strong>Recovery code:</strong> if you create one, the pairing code is stored again, sealed with a key made from the recovery code. The server stores only this sealed value under a hash of the recovery code; it can read neither. It is deleted together with the mailbox. Whoever has your recovery code or pairing code can read your synced data, so keep them private.</li>
 </ul>
 
-<h2>Studying together and synchronising</h2>
-<p>When you study together in the same network, the others see your internet address, and only what you send is transmitted. Across networks (with a room code) the connection runs through a small relay server of the developers at Cloudflare: it sees your internet address, like any website, but it only passes on end-to-end encrypted messages, cannot read them and stores nothing. Synchronising between your own devices goes directly in the same network, through a folder you choose, or (unless you switch it off) through a mailbox on the same server: each device leaves a copy of its vaults there, encrypted with your pairing code before it leaves the device, so the server can read neither the content nor the names. A mailbox holds at most 50 MB and is deleted 90 days after it was last used.</p>
+<h3>2. Studying together across networks</h3>
+<p>With a room code, the relay passes end-to-end encrypted messages (chat, verses, documents, camera and microphone if you switch them on) between up to five people. It cannot read them and stores nothing. In the same network the connection is direct, and the other people see your internet address.</p>
 
-<h2>Feedback</h2>
-<p>A feedback ticket is public on GitHub. Nothing is sent until you submit it there yourself.</p>
+<h3>3. Feedback without a GitHub account</h3>
+<p>When you send a bug report, idea or feedback from the app, the relay posts it as a <strong>public issue</strong> on <a href="https://github.com/Trofline/BibleStudy/issues">github.com/Trofline/BibleStudy/issues</a>. It contains your title and text, the program version and the operating system, and, only if you tick the box, the last error from the program’s log. No name, e-mail or address is sent; please do not write anything personal into it. To prevent misuse, the relay keeps a one-way hash of your internet address for one hour (at most 5 reports per hour). Alternatively you can open the report on GitHub with your own account.</p>
+
+<h2>Other connections</h2>
+<p>The program contains no Bible texts. It downloads what you ask for from public sources. Only the request itself reaches these servers, together with your internet address, as with any web request:</p>
+<ul>
+  <li><strong>GitHub</strong> (github.com, api.github.com, raw.githubusercontent.com, trofline.github.io): update information and data files of the program. The Microsoft Store version does not look for updates itself; the Store brings them.</li>
+  <li><strong>Bible and data sources</strong> when you choose to download a translation or data set, for example ebible.org, bible.helloao.org, bereanbible.com, openbible.info, historicalchristian.faith, naturalearthdata.com, openthesaurus.de.</li>
+  <li><strong>AI with your own API key</strong> (optional): your question and the Bible passages or notes the AI looks up for it go directly from your device to the provider you chose (Anthropic, Google or OpenAI), under that provider’s privacy policy and billed to your own account. The BibleStudy server is not involved.</li>
+  <li><strong>Other optional tools you switch on yourself:</strong> Claude Code through your own sign-in (questions go to Anthropic); Ollama (ollama.com, huggingface.co) to download a local AI model that then runs on your computer; ffmpeg (gyan.dev) for audio.</li>
+</ul>
 
 <h2>Children</h2>
 <p>The program does not ask anyone, children included, for personal data.</p>
 
 <h2>Your rights and contact</h2>
-<p>Because the publisher holds no data about you, there is nothing to look up or delete on the publisher's side. Data on your device can be exported or deleted in the program at any time. Questions: open an issue at <a href="https://github.com/Trofline/BibleStudy/issues">github.com/Trofline/BibleStudy/issues</a>.</p>
+<p>The publisher holds no readable data about you: synced data is encrypted with a code only your devices know, and feedback issues are public and can be deleted on request. You can delete your sync mailbox at any time in the program (<em>Settings → Sync → Delete my data from the server</em>), and it disappears by itself after 90 days without use. Data on your device can be exported or deleted in the program at any time. Questions or deletion requests: open an issue at <a href="https://github.com/Trofline/BibleStudy/issues">github.com/Trofline/BibleStudy/issues</a>.</p>
 
 <hr>
 
-<h1>BibleStudy – Datenschutzerklärung</h1>
-<p class="muted">Stand: 19. November 2026 · Herausgeber: Trofline</p>
+<h1 id="de">BibleStudy – Datenschutzerklärung</h1>
+<p class="muted">Stand: 2. Dezember 2026 · Herausgeber: Trofline</p>
 
-<p>BibleStudy ist ein kostenloses Bibelstudienprogramm für Windows, Linux, macOS, Android und iPhone. Diese Seite sagt, mit welchen Daten es umgeht.</p>
+<p>BibleStudy ist ein kostenloses Bibelstudienprogramm für Windows, Linux, macOS, Android und iPhone. Diese Seite sagt, mit welchen Daten es umgeht, wohin sie gehen und wozu.</p>
 
 <h2>Kurz gesagt</h2>
 <ul>
-  <li>Kein Konto, keine Anmeldung, keine Werbung, <strong>keine Telemetrie, keine Nutzungsanalyse</strong>.</li>
-  <li>Der Herausgeber erhebt <strong>keine personenbezogenen Daten</strong> und betreibt keinen Server, der Daten von dir empfängt.</li>
-  <li>Notizen, Markierungen, Dokumente und Einstellungen liegen <strong>nur auf deinem Gerät</strong>.</li>
+  <li>Kein Konto, keine Anmeldung, keine Werbung, <strong>keine Telemetrie, keine Nutzungsanalyse, kein Tracking</strong>.</li>
+  <li>Notizen, Markierungen, Dokumente und Einstellungen liegen <strong>auf deinen eigenen Geräten</strong>.</li>
+  <li>Für das Synchronisieren deiner eigenen Geräte über das Internet liegt eine <strong>Ende-zu-Ende-verschlüsselte</strong> Kopie deiner Daten auf dem BibleStudy-Server. Sie dient <strong>nur der Synchronisation</strong>; niemand, auch der Herausgeber nicht, kann sie lesen, und sie wird weder ausgewertet noch verkauft noch weitergegeben.</li>
+  <li>Sonst wird nichts verschickt, außer du schickst es selbst (Feedback, KI mit eigenem Schlüssel, zusammen studieren, Export).</li>
 </ul>
 
 <h2>Was auf deinem Gerät bleibt</h2>
-<p>Alles, was du erstellst (Markierungen, Notizen, Lesezeichen, Dokumente, Predigten, Lesefortschritt, Einstellungen), liegt in Dateien auf deinem eigenen Gerät. Es verlässt das Gerät nur, wenn du es selbst weitergibst: Export, Sicherung in einen Ordner deiner Wahl, Synchronisieren deiner eigenen Geräte oder gemeinsames Studieren mit einer anderen Person.</p>
+<p>Alles, was du erstellst (Markierungen, Notizen, Lesezeichen, Dokumente, Predigten, Lesefortschritt, Einstellungen), liegt in Dateien auf deinem eigenen Gerät. Es verlässt das Gerät nur, wenn du es selbst weitergibst: Export, Sicherung in einen Ordner deiner Wahl, Synchronisieren deiner eigenen Geräte oder gemeinsames Studieren mit einer anderen Person. API-Schlüssel für die KI liegen nur im sicheren Schlüsselspeicher deines Systems (Windows DPAPI, Android Keystore, iOS-Schlüsselbund); sie werden nie synchronisiert, gesichert oder protokolliert.</p>
 
-<h2>Verbindungen des Programms</h2>
-<p>Das Programm enthält keine Bibeltexte. Es lädt, was du verlangst, aus öffentlichen Quellen. Bei diesen Servern kommt nur die Anfrage selbst an (die Datei, die du willst), mit deiner Internetadresse wie bei jedem Webaufruf:</p>
+<h2>Der BibleStudy-Server</h2>
+<p>Die Entwickler betreiben einen kleinen Server (den „Relay“) bei Cloudflare Workers, <code>biblestudy-relay.troflineblack.workers.dev</code>. Wie jede Webseite sieht er deine Internetadresse, solange du verbunden bist; er protokolliert sie nicht. Sein Quellcode ist öffentlich im <a href="https://github.com/Trofline/BibleStudy/tree/main/relay">Ordner relay des Repositorys</a>. Er hat drei Aufgaben:</p>
+
+<h3>1. Synchronisieren deiner eigenen Geräte</h3>
+<p>Deine Geräte synchronisieren sich im selben Netzwerk direkt, über einen Cloud-Ordner deiner Wahl oder (standardmäßig an, abschaltbar unter <em>Einstellungen → Synchronisieren</em>) über einen Briefkasten auf dem Relay, damit dein Handy deine neuesten Markierungen und Notizen auch dann bekommt, wenn der PC aus ist.</p>
 <ul>
-  <li><strong>GitHub</strong> (github.com, api.github.com, raw.githubusercontent.com, trofline.github.io): Update-Informationen, Datendateien des Programms und, nur wenn du es öffnest, das öffentliche Feedback-Formular. Die Version aus dem Microsoft Store sucht nicht selbst nach Updates, die kommen über den Store.</li>
-  <li><strong>Bibel- und Datenquellen</strong>, wenn du eine Übersetzung oder einen Datensatz herunterlädst, zum Beispiel ebible.org, bible.helloao.org, bereanbible.com, openbible.info, historicalchristian.faith, naturalearthdata.com, openthesaurus.de.</li>
-  <li><strong>Optionale Werkzeuge, die du selbst einschaltest:</strong> Ollama (ollama.com, huggingface.co), um ein lokales KI-Modell herunterzuladen, das dann auf deinem Computer läuft; ffmpeg (gyan.dev) für Audio; Claude Code über deine eigene Anmeldung, dann gehen deine Fragen an Anthropic, es gilt deren Datenschutzerklärung.</li>
+  <li><strong>Was gespeichert wird:</strong> je Gerät eine Kopie jedes deiner Vaults, dazu eine kurze Notiz, wann und auf welchem Gerät ein Wiederherstellungscode erzeugt wurde. Alles wird <strong>auf deinem Gerät</strong> mit deinem Kopplungscode verschlüsselt, bevor es verschickt wird, auch die Dateinamen. Die Adresse des Briefkastens entsteht aus dem Kopplungscode über einen Einweg-Hash, der Server erfährt also weder den Code noch, wem die Daten gehören.</li>
+  <li><strong>Zweck:</strong> nur, deine Daten zu deinen anderen Geräten zu bringen und sie dir nach einem Verlust zurückzugeben. Sie werden nicht ausgewertet, für nichts anderes verwendet und an niemanden weitergegeben.</li>
+  <li><strong>Größe und Löschung:</strong> Ein Briefkasten fasst höchstens 50 MB. Er wird <strong>90 Tage nach der letzten Nutzung automatisch gelöscht</strong>. „Meine Daten vom Server löschen“ löscht ihn sofort (<em>Einstellungen → Synchronisieren</em>), ebenso „Gerät verloren: neuen Kopplungscode erzeugen“, das mit einem neuen, leeren Briefkasten weitermacht.</li>
+  <li><strong>Wiederherstellungscode:</strong> Wenn du einen erzeugst, wird der Kopplungscode noch einmal abgelegt, versiegelt mit einem Schlüssel aus dem Wiederherstellungscode. Der Server speichert nur diesen versiegelten Wert unter einem Hash des Wiederherstellungscodes und kann beides nicht lesen. Er wird zusammen mit dem Briefkasten gelöscht. Wer deinen Wiederherstellungs- oder Kopplungscode hat, kann deine synchronisierten Daten lesen; gib sie also nicht weiter.</li>
 </ul>
 
-<h2>Zusammen studieren und Synchronisieren</h2>
-<p>Beim gemeinsamen Studieren im selben Netzwerk sehen die anderen deine Internetadresse, übertragen wird nur, was du sendest. Über verschiedene Netzwerke (mit Raum-Code) läuft die Verbindung über einen kleinen Vermittler-Server der Entwickler bei Cloudflare: Er sieht deine Internetadresse, wie jede Webseite, reicht aber nur Ende-zu-Ende-verschlüsselte Nachrichten weiter, kann sie nicht lesen und speichert nichts. Das Synchronisieren zwischen deinen eigenen Geräten läuft im selben Netzwerk direkt, über einen Ordner deiner Wahl oder (wenn du es nicht ausschaltest) über einen Briefkasten auf demselben Server: Jedes Gerät legt dort eine Kopie seiner Vaults ab, die schon auf dem Gerät mit deinem Kopplungscode verschlüsselt wird, sodass der Server weder Inhalt noch Namen lesen kann. Ein Briefkasten fasst höchstens 50 MB und wird 90 Tage nach der letzten Nutzung gelöscht.</p>
+<h3>2. Zusammen studieren über verschiedene Netzwerke</h3>
+<p>Mit einem Raum-Code reicht der Relay Ende-zu-Ende-verschlüsselte Nachrichten (Chat, Verse, Dokumente, Kamera und Mikrofon, wenn du sie einschaltest) zwischen bis zu fünf Personen weiter. Er kann sie nicht lesen und speichert nichts. Im selben Netzwerk läuft die Verbindung direkt, und die anderen sehen deine Internetadresse.</p>
 
-<h2>Feedback</h2>
-<p>Ein Feedback-Ticket ist auf GitHub öffentlich. Es wird erst gesendet, wenn du es dort selbst abschickst.</p>
+<h3>3. Feedback ohne GitHub-Konto</h3>
+<p>Wenn du aus der App einen Fehler, eine Idee oder Feedback sendest, stellt der Relay es als <strong>öffentliches Issue</strong> auf <a href="https://github.com/Trofline/BibleStudy/issues">github.com/Trofline/BibleStudy/issues</a>. Darin stehen dein Titel und Text, die Programmversion und das Betriebssystem und, nur wenn du das Häkchen setzt, der letzte Fehler aus dem Protokoll des Programms. Kein Name, keine E-Mail, keine Adresse wird mitgeschickt; schreib bitte nichts Persönliches hinein. Gegen Missbrauch hält der Relay einen Einweg-Hash deiner Internetadresse für eine Stunde (höchstens 5 Meldungen pro Stunde). Alternativ kannst du die Meldung mit deinem eigenen Konto auf GitHub öffnen.</p>
+
+<h2>Weitere Verbindungen</h2>
+<p>Das Programm enthält keine Bibeltexte. Es lädt, was du verlangst, aus öffentlichen Quellen. Bei diesen Servern kommt nur die Anfrage selbst an, mit deiner Internetadresse wie bei jedem Webaufruf:</p>
+<ul>
+  <li><strong>GitHub</strong> (github.com, api.github.com, raw.githubusercontent.com, trofline.github.io): Update-Informationen und Datendateien des Programms. Die Version aus dem Microsoft Store sucht nicht selbst nach Updates, die kommen über den Store.</li>
+  <li><strong>Bibel- und Datenquellen</strong>, wenn du eine Übersetzung oder einen Datensatz herunterlädst, zum Beispiel ebible.org, bible.helloao.org, bereanbible.com, openbible.info, historicalchristian.faith, naturalearthdata.com, openthesaurus.de.</li>
+  <li><strong>KI mit eigenem API-Schlüssel</strong> (optional): Deine Frage und die Bibelstellen oder Notizen, die die KI dafür nachschlägt, gehen direkt von deinem Gerät an den gewählten Anbieter (Anthropic, Google oder OpenAI); es gilt dessen Datenschutzerklärung, abgerechnet wird über dein eigenes Konto. Der BibleStudy-Server ist nicht beteiligt.</li>
+  <li><strong>Weitere optionale Werkzeuge, die du selbst einschaltest:</strong> Claude Code über deine eigene Anmeldung (Fragen gehen an Anthropic); Ollama (ollama.com, huggingface.co), um ein lokales KI-Modell herunterzuladen, das dann auf deinem Computer läuft; ffmpeg (gyan.dev) für Audio.</li>
+</ul>
 
 <h2>Kinder</h2>
 <p>Das Programm verlangt von niemandem personenbezogene Daten, auch nicht von Kindern.</p>
 
 <h2>Deine Rechte und Kontakt</h2>
-<p>Weil der Herausgeber keine Daten über dich hat, gibt es bei ihm nichts nachzusehen oder zu löschen. Daten auf deinem Gerät kannst du im Programm jederzeit exportieren oder löschen. Fragen: ein Issue unter <a href="https://github.com/Trofline/BibleStudy/issues">github.com/Trofline/BibleStudy/issues</a>.</p>
+<p>Der Herausgeber hat keine lesbaren Daten über dich: Synchronisierte Daten sind mit einem Code verschlüsselt, den nur deine Geräte kennen, und Feedback-Issues sind öffentlich und werden auf Wunsch gelöscht. Deinen Sync-Briefkasten kannst du im Programm jederzeit löschen (<em>Einstellungen → Synchronisieren → Meine Daten vom Server löschen</em>), und nach 90 Tagen ohne Nutzung verschwindet er von selbst. Daten auf deinem Gerät kannst du im Programm jederzeit exportieren oder löschen. Fragen oder Löschwünsche: ein Issue unter <a href="https://github.com/Trofline/BibleStudy/issues">github.com/Trofline/BibleStudy/issues</a>.</p>
 
 </main></body>
 </html>

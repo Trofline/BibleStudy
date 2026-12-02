@@ -80,5 +80,13 @@ public class LanguageSwitchTests
         }
         finally { Loc.Use("de"); }
     }
-}
 
+    [Theory]
+    [InlineData("de-AT", "de")]
+    [InlineData("es-MX", "es")]
+    [InlineData("en-GB", "en")]
+    [InlineData("pt-BR", "en")]   // not shipped: English
+    [InlineData("ja-JP", "en")]
+    public void A_new_installation_starts_in_the_system_language_or_English(string culture, string code) =>
+        Assert.Equal(code, Loc.FromSystem(System.Globalization.CultureInfo.GetCultureInfo(culture)));
+}

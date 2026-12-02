@@ -19,6 +19,29 @@ public partial class MainWindow
     {
         RecoveryNewBtn.Click += async (_, _) => await NewRecoveryAsync();
         RekeyBtn.Click += async (_, _) => await RekeyAsync();
+        DropServerBtn.Click += async (_, _) => await DropServerAsync();
+    }
+
+    /// <summary>
+    /// Deletes everything of this sync group on the relay (the box with its recovery code) and stops syncing this device over the internet.
+    /// The data on the devices stays, and they still sync in the same network.
+    /// </summary>
+    async Task DropServerAsync()
+    {
+        if (RecoveryFolder() is not { } folder) return;
+        if (await AskAsync(L("Daten vom Server löschen?"),
+                L("BibleStudy löscht sofort alles, was deine Geräte auf dem Server abgelegt haben, auch den Wiederherstellungscode, und synchronisiert dieses Gerät nicht mehr über das Internet. Deine Daten auf deinen Geräten bleiben, und im selben WLAN synchronisiert ihr euch weiter.\n\nSchalte das Internet auch auf deinen anderen Geräten aus, sonst legen sie ihre Kopie wieder ab."),
+                L("Löschen"), L("Abbrechen")) != 0)
+            return;
+        DropServerBtn.IsEnabled = false;
+        try
+        {
+            SyncNetCheck.IsChecked = false;   // first stop putting copies there
+            await folder.DeleteAllAsync();
+            SyncStatus.Text = L("Vom Server gelöscht.");
+        }
+        catch (IOException ex) { SyncStatus.Text = ex.Message; }
+        finally { DropServerBtn.IsEnabled = true; }
     }
 
     RelayCloudFolder? RecoveryFolder() => _syncCfg.KeyBytes is { } key ? new RelayCloudFolder(CollabServer, key) : null;
