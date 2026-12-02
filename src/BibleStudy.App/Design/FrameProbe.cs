@@ -15,7 +15,7 @@ namespace BibleStudy.App;
 /// </summary>
 static class FrameProbe
 {
-    public static void Start(TopLevel top, ScrollViewer reader)
+    public static void Start(TopLevel top, ScrollViewer reader, Func<Task>? longChapter = null, Func<Task>? back = null)
     {
         var file = Environment.GetEnvironmentVariable("BIBLESTUDY_FPSLOG");
         if (string.IsNullOrEmpty(file)) return;
@@ -24,6 +24,9 @@ static class FrameProbe
             $"glass {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS")} cap {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCAP")}, composition {Environment.GetEnvironmentVariable("BIBLESTUDY_COMPOSITION")}, render {Environment.GetEnvironmentVariable("BIBLESTUDY_RENDER")}, scale {top.RenderScaling}",
         };
         void Save() { try { File.WriteAllLines(file, lines); } catch { } }
+        void End() { Save(); if (back is not null) _ = back(); }
+        // a long chapter first (a short one has nothing to scroll)
+        if (longChapter is not null) DispatcherTimer.RunOnce(() => _ = longChapter(), TimeSpan.FromSeconds(5));
         DispatcherTimer.RunOnce(() => Steps(top, reader, lines, () =>
         {
             Save();
@@ -36,8 +39,8 @@ static class FrameProbe
                     var side = top.GetVisualDescendants().OfType<ScrollViewer>()
                         .FirstOrDefault(s => s.IsEffectivelyVisible && s.Extent.Height - s.Viewport.Height > 400
                             && s.GetVisualAncestors().OfType<Control>().Any(a => a.Name == "SidePanel"));
-                    if (side is null) { lines.Add("side panel: nothing to scroll"); Save(); return; }
-                    Wheel(top, side, "side panel", true, lines, Save);
+                    if (side is null) { lines.Add("side panel: nothing to scroll"); End(); return; }
+                    Wheel(top, side, "side panel", true, lines, End);
                 });
             });
         }), TimeSpan.FromSeconds(8));
@@ -61,6 +64,7 @@ static class FrameProbe
             if ((now - first.Value).TotalSeconds < 4) { Motion.NextFrame(reader, Frame); return; }
             var d = times.Zip(times.Skip(1), (a, b) => b - a).OrderBy(x => x).ToList();
             var (period, _, _) = FrameClock.Timing();
+            lines.Add($"reader: extent {reader.Extent.Height:F0} px, viewport {reader.Viewport.Height:F0} px");
             lines.Add($"steps: frames {times.Count} in {(times[^1] - times[0]) / 1000:F2} s = {(times.Count - 1) * 1000 / (times[^1] - times[0]):F1} Hz, screen {(period > 0 ? Stopwatch.Frequency / (double)period : 0):F1} Hz");
             lines.Add($"  interval ms: median {d[d.Count / 2]:F2}, p90 {d[(int)(d.Count * 0.9)]:F2}, p99 {d[(int)(d.Count * 0.99)]:F2}, max {d[^1]:F2}");
             lines.Add($"  ui work ms: median {work.OrderBy(x => x).ElementAtOrDefault(work.Count / 2):F2}, max {(work.Count > 0 ? work.Max() : 0):F2}");

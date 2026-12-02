@@ -179,7 +179,11 @@ public partial class MainWindow
         Motion.Enabled = () => _settings.Animations;
         // the mouse wheel glides instead of jumping (desktop, with animations on)
         SmoothScroll.Install(this, () => _settings.Animations && !_phone);
-        FrameProbe.Start(this, ReaderScroll);
+        // the probe reads a long chapter and goes back to the place that was open (the last place read stays as it was)
+        (string Book, int Chapter)? was = null;
+        FrameProbe.Start(this, ReaderScroll,
+            () => { if (BookBox.SelectedItem is BibleStudy.Core.Models.BookInfo b) was = (b.Id, (int)(ChapterBox.Value ?? 1)); return GoToAsync("PSA", 119); },
+            () => was is { } w ? GoToAsync(w.Book, w.Chapter) : Task.CompletedTask);
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");
         AddGlide(SubPillsTrack, SubPills, "segthumb");
