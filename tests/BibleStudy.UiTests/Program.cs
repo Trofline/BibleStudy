@@ -933,6 +933,35 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("holding a number and moving down chooses the verses in between", F<HashSet<int>>("_selVerses").SetEquals([3, 4, 5, 6]), string.Join(",", F<HashSet<int>>("_selVerses")));
     Call("ChooseVerseRange", 3, 2); Settle(100);
     Check("moving back up chooses upwards from the first verse", F<HashSet<int>>("_selVerses").SetEquals([2, 3]));
+    // several verses chosen on the phone: the verse menu (sharing them as one picture …) is still reachable and works on all of them
+    {
+        Call("ChooseVerseRange", 3, 5); Settle(100);
+        bool MenuOpen() => typeof(MainWindow).GetField("_verseMenu", All)!.GetValue(win) is Avalonia.Controls.MenuFlyout { IsOpen: true };
+        void CloseMenu() { (typeof(MainWindow).GetField("_verseMenu", All)!.GetValue(win) as Avalonia.Controls.MenuFlyout)?.Hide(); Settle(100); }
+        var vbx = F<System.Collections.IDictionary>("_verseBoxes");
+        var tb4m = TbOf(4);
+        var onText4 = tb4m.TranslatePoint(new Point(tb4m.Bounds.Width * 0.5, 8), win)!.Value;
+        var finger2 = new Avalonia.Input.Pointer(Avalonia.Input.Pointer.GetNextFreeId(), PointerType.Touch, true);
+        typeof(MainWindow).GetMethod("OnLongPress", All)!.Invoke(win, [4, vbx[4], onText4, (IPointer)finger2]); Settle(300);
+        Check("long press on the text of a chosen verse opens the verse menu", MenuOpen());
+        Check("... and the verses stay chosen", F<HashSet<int>>("_selVerses").SetEquals([3, 4, 5]), string.Join(",", F<HashSet<int>>("_selVerses")));
+        CloseMenu();
+        // the number of a chosen verse: lifting at once opens the menu, the choice stays
+        var onNumber4 = tb4m.TranslatePoint(new Point(-4, 8), win)!.Value;
+        var started2 = (bool)typeof(MainWindow).GetMethod("TryStartVerseDrag", All)!.Invoke(win, [onNumber4, (IPointer)finger2, 4, vbx[4]])!;
+        Call("EndDrag", true); Settle(300);
+        Check("long press on the number of a chosen verse, lifted at once: menu for all of them", started2 && MenuOpen() && F<HashSet<int>>("_selVerses").SetEquals([3, 4, 5]), $"started {started2}, sel {string.Join(",", F<HashSet<int>>("_selVerses"))}");
+        CloseMenu();
+        // the colors after choosing have a button for the menu
+        Call("ShowSelectionPopup", (int?)3); Settle(200);
+        var selPop = typeof(MainWindow).GetField("_selPopup", All)!.GetValue(win) as Avalonia.Controls.Primitives.Popup;
+        var menuBtn = (selPop?.Child as Border)?.Child is WrapPanel wp ? wp.Children.OfType<Button>().FirstOrDefault(b => ToolTip.GetTip(b) is string t && t.StartsWith("Menü")) : null;
+        Check("the colors of several verses have a menu button", menuBtn is not null);
+        menuBtn?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(300);
+        Check("... which opens the verse menu", MenuOpen());
+        CloseMenu();
+        Call("ChooseVerseRange", 3, 3); Call("SelectVerse", 3);
+    }
     Call("ChooseVerseRange", 3, 7); Settle(100);
     RunTask("ApplyColorAsync", "#6FA8F2"); Settle(300);
     var made = vr.GetMarks("GEN", 1).Where(m => m.WholeVerse).ToList();

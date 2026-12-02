@@ -4286,5 +4286,6 @@
   "Wiederherstellungscode": "Código de recuperación",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Código de recuperación creado el {0} en «{1}».",
   "Wiederherstellungscode erzeugen": "Crear código de recuperación",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "No hay nada en el servidor para este código de recuperación. Quizá se creó uno nuevo entretanto."
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "No hay nada en el servidor para este código de recuperación. Quizá se creó uno nuevo entretanto.",
+  "Menü für die gewählten Verse (teilen, kopieren …)": "Menú para los versículos elegidos (compartir, copiar …)"
 }

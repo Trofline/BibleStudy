@@ -4286,5 +4286,6 @@
   "Wiederherstellungscode": "Код восстановления",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Код восстановления создан {0} на «{1}».",
   "Wiederherstellungscode erzeugen": "Создать код восстановления",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Для этого кода восстановления на сервере ничего нет. Возможно, с тех пор был создан новый."
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Для этого кода восстановления на сервере ничего нет. Возможно, с тех пор был создан новый.",
+  "Menü für die gewählten Verse (teilen, kopieren …)": "Меню для выбранных стихов (поделиться, копировать …)"
 }
