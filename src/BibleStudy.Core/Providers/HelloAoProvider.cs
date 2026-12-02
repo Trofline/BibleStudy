@@ -160,14 +160,33 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
             var tags = Tags(tagged, number);
             var segs = new List<Segment>();
             var index = 0;
+            var lineEnded = false;
+            // lines of poetry (BSB and others) come as parts of their own without a space between them: "righteousness" + "for …"
+            void Gap(string next)
+            {
+                var last = segs.LastOrDefault(x => x.Text.Length > 0)?.Text;
+                if (last is not null && !char.IsWhiteSpace(last[^1]) && next.Length > 0 && !char.IsWhiteSpace(next[0])) segs.Add(new Segment(" ", false));
+            }
             foreach (var part in item.GetProperty("content").EnumerateArray())
             {
                 var partIndex = index++;
                 var partTags = tags.Where(t => t.Index == partIndex).ToList();
-                if (part.ValueKind == JsonValueKind.String) segs.AddRange(Split(part.GetString()!, false, partTags));
+                if (part.ValueKind == JsonValueKind.String)
+                {
+                    var str = part.GetString()!;
+                    if (lineEnded) Gap(str);
+                    segs.AddRange(Split(str, false, partTags));
+                    lineEnded = false;
+                }
                 else if (part.TryGetProperty("noteId", out var note)) segs.Add(new Segment("", false, null, note.GetInt32()));
+                else if (part.TryGetProperty("lineBreak", out var _lb)) lineEnded = true;
                 else if (part.TryGetProperty("text", out var tx))
-                    segs.AddRange(Split(tx.GetString()!, part.TryGetProperty("wordsOfJesus", out var w) && w.ValueKind == JsonValueKind.True, partTags));
+                {
+                    var str = tx.GetString()!;
+                    if (lineEnded || part.TryGetProperty("poem", out var _p1)) Gap(str);
+                    segs.AddRange(Split(str, part.TryGetProperty("wordsOfJesus", out var w) && w.ValueKind == JsonValueKind.True, partTags));
+                    lineEnded = part.TryGetProperty("poem", out var _p2);
+                }
             }
             verses.Add(new Verse(number, segs));
         }

@@ -129,7 +129,7 @@ public partial class MainWindow
         if (large)
         {
             hint.Classes.Remove("caption"); hint.Classes.Add("subtitle"); hint.Margin = default; hint.MaxWidth = 760; hint.HorizontalAlignment = HorizontalAlignment.Left;
-            var head = new StackPanel { Classes = { "workhead" }, Children = { new TextBlock { Text = title, Classes = { "largetitle" } }, hint } };
+            var head = new StackPanel { Classes = { "workhead" }, Children = { new TextBlock { Text = L(title), Classes = { "largetitle" } }, hint } };
             DockPanel.SetDock(head, Dock.Top); panel.Children.Add(head);
             if (pillRow is Border pb) pb.Margin = new(22, 8, 24, 6);
             if (items.Count > 1) { DockPanel.SetDock(pillRow, Dock.Top); panel.Children.Add(pillRow); }
