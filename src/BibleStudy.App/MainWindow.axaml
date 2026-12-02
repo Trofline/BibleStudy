@@ -1039,6 +1039,15 @@
                                 </StackPanel>
                                 <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
                                 <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" ToolTip.Tip="Jedes Gerät legt eine Kopie seiner Vaults auf dem BibleStudy-Server ab, verschlüsselt mit eurem Kopplungscode: Der Server kann nichts davon lesen. So bekommt das Handy den neuesten Stand auch unterwegs, und die Geräte müssen nicht gleichzeitig an sein. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird die Kopie gelöscht." />
+                                <StackPanel x:Name="RecoveryPanel" Spacing="6" IsVisible="False" Margin="0,4,0,4">
+                                    <TextBlock Text="Wiederherstellung" FontWeight="SemiBold" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet." />
+                                    <TextBlock x:Name="RecoveryText" Classes="caption" TextWrapping="Wrap" />
+                                    <WrapPanel>
+                                        <Button x:Name="RecoveryNewBtn" Content="Wiederherstellungscode erzeugen" Margin="0,0,6,6" />
+                                        <Button x:Name="RekeyBtn" Content="Gerät verloren: neuen Kopplungscode erzeugen" Margin="0,0,6,6" />
+                                    </WrapPanel>
+                                </StackPanel>
                                 <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen mit übertragen" ToolTip.Tip="Eine Übersetzung, die du selbst importiert hast, kommt ganz auf deine anderen Geräte (mit Strong-Nummern, Fußnoten und Überschriften), wenn sie dort fehlt. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
                                 <CheckBox x:Name="SyncWaitCheck" Content="Beim Schließen auf das Handy warten, wenn es den neuesten Stand noch nicht hat" ToolTip.Tip="Das Programm bleibt dann kurz offen und erinnert dich, BibleStudy auf dem Handy zu öffnen. „Jetzt schließen“ beendet es sofort." />
                                 <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
@@ -1049,6 +1058,7 @@
                                 </WrapPanel>
                                 <TextBlock Text="Code von einem anderen Gerät" FontWeight="SemiBold" Margin="0,6,0,0" />
                                 <TextBox x:Name="SyncCodeBox" PlaceholderText="ABCD-EFGH-IJKL-MNOP-QRST-UV" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Hier geht auch ein Wiederherstellungscode (32 Zeichen): Dann kommen deine Daten vom Server zurück." />
                                 <Button x:Name="SyncJoinBtn" Content="Mit Code koppeln" HorizontalAlignment="Left" />
                                 <TextBlock Text="Über einen Cloud-Ordner (die Geräte müssen nicht gleichzeitig an sein)" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Wähle auf allen Geräten denselben Ordner, den Google Drive, OneDrive, iCloud Drive oder Dropbox synchronisiert (am PC den Ordner der jeweiligen App, am Handy in der Dateien-App). Jedes Gerät legt dort eine Kopie seiner Vaults ab und übernimmt die der anderen, sobald es offen ist. Zusammengeführt wird wie im WLAN: Es geht nichts verloren. Die Kopien liegen unverschlüsselt in deinem Cloud-Speicher." />

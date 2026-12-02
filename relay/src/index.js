@@ -19,7 +19,16 @@
 //   GET /s/<box>                  the list: {"files":[{"d":device,"f":file,"m":sealed name,"s":size,"t":time in ms}],"used":bytes,"quota":bytes}
 //   GET /s/<box>/f/<device>/<file>  one file
 //   PUT /s/<box>/f/<device>/<file>  stores one file (replaces it), the sealed name in the header x-meta; 413 when the box would be over its quota
-// A box holds at most 50 MB and is deleted 90 days after it was last used.
+//   DELETE /s/<box>               deletes the box with all it holds (a new pairing code after a device was lost)
+//   GET /s/<box>/recovery          the sealed note of the recovery code (when and on which device it was made); 404 when there is none
+//   PUT /s/<box>/recovery          sets it, the slot of the recovery code in the header x-slot (64 hex letters); the slot set before is deleted
+// A box holds at most 50 MB and is deleted 90 days after it was last used, together with the slot of its recovery code.
+//
+// The slots of the recovery codes: a person writes the recovery code down; on a new device it opens the pairing code again, sealed with a key
+// made from the recovery code. <slot> is made from the recovery code (64 hex letters), so the relay learns neither code.
+//   GET /k/<slot>                  the sealed pairing code; 404 when the slot is not there (replaced, or gone after 90 days)
+//   PUT /k/<slot>                  stores it (at most 256 bytes); only once: 409 when the slot is already there
+// A slot lives as long as the box that links to it (see above); only that box can delete it.
 //
 // Feedback without a GitHub account (see MainWindow.Feedback.cs in the program):
 //   POST /feedback  {"kind":"bug"|"idea"|"feedback","title":…,"body":…,"version":…,"os":…,"log":…(optional)}
@@ -40,6 +49,8 @@ export default {
     if (url.pathname === "/feedback") return feedback(request, env);
     const s = url.pathname.match(/^\/s\/([0-9a-f]{64})(\/|$)/);
     if (s) return env.BOXES.get(env.BOXES.idFromName(s[1])).fetch(request);
+    const k = url.pathname.match(/^\/k\/([0-9a-f]{64})$/);
+    if (k) return env.KEYS.get(env.KEYS.idFromName(k[1])).fetch(request);
     const m = url.pathname.match(/^\/r\/([0-9a-f]{64})$/);
     if (!m) return new Response("not found\n", { status: 404 });
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket\n", { status: 426 });
@@ -130,18 +141,35 @@ const BOX_KEEP = 90 * 24 * 3600 * 1000;
 const CHUNK = 1024 * 1024;   // a value in the storage of a Durable Object may be 2 MB at most
 const MAX_META = 1024;
 
+const MAX_NOTE = 1024;
+const MAX_SEALED_KEY = 256;
+
 export class Box {
-  constructor(state) {
+  constructor(state, env) {
     this.state = state;
+    this.env = env;
     this.sql = state.storage.sql;
+    this.tables();
+  }
+
+  /** Also after everything was deleted: the same object may get the next request at once. */
+  tables() {
     this.sql.exec("CREATE TABLE IF NOT EXISTS files(dev TEXT, id TEXT, meta TEXT, size INTEGER, t INTEGER, PRIMARY KEY(dev, id))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS chunks(dev TEXT, id TEXT, n INTEGER, data BLOB, PRIMARY KEY(dev, id, n))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS recovery(one INTEGER PRIMARY KEY CHECK(one = 1), slot TEXT, note BLOB)");
   }
 
   async fetch(request) {
     const url = new URL(request.url);
     const f = url.pathname.match(/^\/s\/[0-9a-f]{64}\/f\/([0-9A-Za-z]{8,64})\/([0-9a-f]{32})$/);
-    if (request.method === "GET" && /^\/s\/[0-9a-f]{64}\/?$/.test(url.pathname)) return this.list();
+    const whole = /^\/s\/[0-9a-f]{64}\/?$/.test(url.pathname);
+    if (request.method === "GET" && whole) return this.list();
+    if (request.method === "DELETE" && whole) return this.drop();
+    if (/^\/s\/[0-9a-f]{64}\/recovery$/.test(url.pathname)) {
+      if (request.method === "GET") return this.getRecovery();
+      if (request.method === "PUT") return this.putRecovery(request);
+      return new Response("method not allowed\n", { status: 405 });
+    }
     if (!f) return new Response("not found\n", { status: 404 });
     const [, dev, id] = f;
     if (request.method === "GET") return this.get(dev, id);
@@ -153,11 +181,52 @@ export class Box {
     return this.sql.exec("SELECT COALESCE(SUM(size), 0) AS u FROM files").one().u;
   }
 
-  /** The box stays while it is used; 90 days after the last use it goes with all it holds. */
+  /** The box stays while it is used; 90 days after the last use it goes with all it holds (the slot of its recovery code too). */
   async keep() {
     const now = Date.now();
     const at = await this.state.storage.getAlarm();
-    if (at === null || at < now + BOX_KEEP - 24 * 3600 * 1000) await this.state.storage.setAlarm(now + BOX_KEEP);
+    if (at === null || at < now + BOX_KEEP - 24 * 3600 * 1000) {
+      await this.state.storage.setAlarm(now + BOX_KEEP);
+      const slot = this.slot();
+      if (slot) await this.tellSlot(slot, "touch");   // at most once a day: the slot lives as long as the box
+    }
+  }
+
+  slot() {
+    return this.sql.exec("SELECT slot FROM recovery").toArray()[0]?.slot ?? null;
+  }
+
+  async tellSlot(slot, what) {
+    try { await this.env.KEYS.get(this.env.KEYS.idFromName(slot)).fetch("https://keys/" + what); } catch { }
+  }
+
+  getRecovery() {
+    const row = this.sql.exec("SELECT note FROM recovery").toArray()[0];
+    if (!row) return new Response("not found\n", { status: 404 });
+    return new Response(new Uint8Array(row.note), { headers: { "content-type": "application/octet-stream" } });
+  }
+
+  async putRecovery(request) {
+    const slot = request.headers.get("x-slot") ?? "";
+    if (!/^[0-9a-f]{64}$/.test(slot)) return new Response("bad slot\n", { status: 400 });
+    const note = new Uint8Array(await request.arrayBuffer());
+    if (note.byteLength < 1 || note.byteLength > MAX_NOTE) return new Response("bad note\n", { status: 400 });
+    const old = this.slot();
+    this.sql.exec("INSERT OR REPLACE INTO recovery(one, slot, note) VALUES(1, ?, ?)", slot, note);
+    if (old && old !== slot) await this.tellSlot(old, "drop");   // the old recovery code is no longer valid
+    await this.tellSlot(slot, "touch");
+    await this.keep();
+    return Response.json({ ok: true });
+  }
+
+  /** The whole box goes at once (a new pairing code: the old one, perhaps on a lost device, should reach nothing any more). */
+  async drop() {
+    const slot = this.slot();
+    if (slot) await this.tellSlot(slot, "drop");
+    await this.state.storage.deleteAlarm();
+    await this.state.storage.deleteAll();
+    this.tables();
+    return Response.json({ ok: true });
   }
 
   async list() {
@@ -200,7 +269,53 @@ export class Box {
   }
 
   async alarm() {
+    const slot = this.slot();
+    if (slot) await this.tellSlot(slot, "drop");
     await this.state.storage.deleteAll();
+    this.tables();
+  }
+}
+
+/** The slot of one recovery code: the pairing code, sealed with a key from the recovery code. */
+export class Key {
+  constructor(state) {
+    this.state = state;
+    this.sql = state.storage.sql;
+    this.tables();
+  }
+
+  tables() {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS sealed(one INTEGER PRIMARY KEY CHECK(one = 1), data BLOB)");
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    // what the box of the group tells (the worker passes only /k/<slot> on, so nobody from outside can ask for this)
+    if (url.pathname === "/touch") { if (this.data()) await this.state.storage.setAlarm(Date.now() + BOX_KEEP); return new Response("ok"); }
+    if (url.pathname === "/drop") { await this.state.storage.deleteAlarm(); await this.state.storage.deleteAll(); this.tables(); return new Response("ok"); }
+    if (request.method === "GET") {
+      const data = this.data();
+      if (!data) return new Response("not found\n", { status: 404 });
+      return new Response(new Uint8Array(data), { headers: { "content-type": "application/octet-stream" } });
+    }
+    if (request.method === "PUT") {
+      if (this.data()) return new Response("already there\n", { status: 409 });
+      const body = new Uint8Array(await request.arrayBuffer());
+      if (body.byteLength < 1 || body.byteLength > MAX_SEALED_KEY) return new Response("bad size\n", { status: 400 });
+      this.sql.exec("INSERT INTO sealed(one, data) VALUES(1, ?)", body);
+      await this.state.storage.setAlarm(Date.now() + BOX_KEEP);   // a slot no box links to goes after 90 days by itself
+      return Response.json({ ok: true });
+    }
+    return new Response("method not allowed\n", { status: 405 });
+  }
+
+  data() {
+    return this.sql.exec("SELECT data FROM sealed").toArray()[0]?.data ?? null;
+  }
+
+  async alarm() {
+    await this.state.storage.deleteAll();
+    this.tables();
   }
 }
 

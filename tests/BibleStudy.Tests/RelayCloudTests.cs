@@ -24,16 +24,45 @@ public class RelayCloudTests : IDisposable
     sealed class FakeRelay : HttpMessageHandler
     {
         public readonly Dictionary<string, (string Meta, byte[] Data, long T)> Files = [];
+        public readonly Dictionary<string, byte[]> Slots = [];                       // the recovery codes: slot → sealed pairing code
+        public readonly Dictionary<string, (string Slot, byte[] Note)> Recovery = [];  // box → its slot and note
         public long Quota = 50L * 1024 * 1024;
         public int Requests;
+
+        static HttpResponseMessage Status(HttpStatusCode code, byte[]? data = null) => new(code) { Content = data is null ? new StringContent("{}") : new ByteArrayContent(data) };
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Requests++;
             var path = request.RequestUri!.AbsolutePath;
-            var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);   // s, box[, f, dev, id]
-            Assert.Equal("s", parts[0]);
+            var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);   // s, box[, f, dev, id]  or  k, slot  or  s, box, recovery
             Assert.Matches("^[0-9a-f]{64}$", parts[1]);
+            if (parts[0] == "k")
+            {
+                if (request.Method == HttpMethod.Get) return Slots.TryGetValue(parts[1], out var k) ? Status(HttpStatusCode.OK, k) : Status(HttpStatusCode.NotFound);
+                Assert.Equal(HttpMethod.Put, request.Method);
+                if (Slots.ContainsKey(parts[1])) return Status(HttpStatusCode.Conflict);
+                var sealedKey = await request.Content!.ReadAsByteArrayAsync(ct);
+                Assert.InRange(sealedKey.Length, 1, 256);
+                Slots[parts[1]] = sealedKey;
+                return Status(HttpStatusCode.OK);
+            }
+            Assert.Equal("s", parts[0]);
+            if (parts.Length == 2 && request.Method == HttpMethod.Delete)
+            {
+                foreach (var k in Files.Keys.Where(k => k.StartsWith(parts[1] + "/")).ToList()) Files.Remove(k);
+                if (Recovery.Remove(parts[1], out var gone)) Slots.Remove(gone.Slot);
+                return Status(HttpStatusCode.OK);
+            }
+            if (parts.Length == 3 && parts[2] == "recovery")
+            {
+                if (request.Method == HttpMethod.Get) return Recovery.TryGetValue(parts[1], out var rec) ? Status(HttpStatusCode.OK, rec.Note) : Status(HttpStatusCode.NotFound);
+                var slot = request.Headers.GetValues("x-slot").Single();
+                Assert.Matches("^[0-9a-f]{64}$", slot);
+                if (Recovery.TryGetValue(parts[1], out var old) && old.Slot != slot) Slots.Remove(old.Slot);
+                Recovery[parts[1]] = (slot, await request.Content!.ReadAsByteArrayAsync(ct));
+                return Status(HttpStatusCode.OK);
+            }
             long Used(string? except = null) => Files.Where(f => f.Key.StartsWith(parts[1] + "/") && f.Key != except).Sum(f => (long)f.Value.Data.Length);
             if (parts.Length == 2 && request.Method == HttpMethod.Get)
             {
@@ -185,5 +214,82 @@ public class RelayCloudTests : IDisposable
         Assert.True(new SyncConfig().Net);
         new SyncConfig { Net = false }.Save(path);
         Assert.False(SyncConfig.Load(path).Net);
+    }
+
+    // ---- the recovery code ---------------------------------------------------------------------------------------------------
+
+    HttpClient Http() => RealRelay is null ? new HttpClient(_relay) : new HttpClient();
+    string Server => RealRelay ?? "wss://relay.example";
+
+    [Fact]
+    public async Task A_recovery_code_brings_everything_back_to_a_new_device()
+    {
+        var key = SyncCode.NewKey();
+        var pc = new Device(Path.Combine(_dir, "pc"), "PC", key, Folder(key));
+        pc.Vault().SetNote(R(1), "nicht verlieren");
+        Assert.Null((await pc.Sync.NetRoundAsync())!.Error);
+        Assert.Null(await Folder(key).RecoveryNoteAsync());
+        var code = await Folder(key).MakeRecoveryAsync("PC");
+        var note = await Folder(key).RecoveryNoteAsync();
+        Assert.Equal("PC", note!.Device);
+
+        // all devices are gone; on a new one, only the code written on paper is left
+        var typed = RecoveryCode.Pretty(code).ToLowerInvariant().Replace("-", " ");
+        var found = await RelayCloudFolder.RecoverAsync(Server, RecoveryCode.Parse(typed)!, Http());
+        Assert.Equal(key, SyncCode.Encode(found!));
+        var fresh = new Device(Path.Combine(_dir, "neu"), "Neues Handy", key, Folder(key));
+        Assert.Null((await fresh.Sync.NetRoundAsync())!.Error);
+        Assert.Equal("nicht verlieren", fresh.Vault().GetNotes().Single().Text);
+    }
+
+    [Fact]
+    public async Task A_new_recovery_code_makes_the_old_one_invalid()
+    {
+        var key = SyncCode.NewKey();
+        var first = await Folder(key).MakeRecoveryAsync("PC");
+        var second = await Folder(key).MakeRecoveryAsync("Handy");
+        Assert.Null(await RelayCloudFolder.RecoverAsync(Server, first, Http()));
+        Assert.Equal(SyncCode.Decode(key), await RelayCloudFolder.RecoverAsync(Server, second, Http()));
+        Assert.Equal("Handy", (await Folder(key).RecoveryNoteAsync())!.Device);
+        Assert.Null(await RelayCloudFolder.RecoverAsync(Server, RecoveryCode.New(), Http()));   // a code that was never made
+    }
+
+    [Fact]
+    public async Task A_new_pairing_code_deletes_the_old_box_and_its_recovery_code()
+    {
+        var key = SyncCode.NewKey();
+        var pc = new Device(Path.Combine(_dir, "pc"), "PC", key, Folder(key));
+        pc.Vault().SetNote(R(1), "eins");
+        await pc.Sync.NetRoundAsync();
+        var code = await Folder(key).MakeRecoveryAsync("PC");
+
+        await Folder(key).DeleteAllAsync();   // "device lost"
+        Assert.Empty(await Folder(key).DevicesAsync());
+        Assert.Null(await Folder(key).RecoveryNoteAsync());
+        Assert.Null(await RelayCloudFolder.RecoverAsync(Server, code, Http()));
+    }
+
+    [Fact]
+    public async Task The_relay_learns_neither_the_recovery_code_nor_the_pairing_code()
+    {
+        if (RealRelay is not null) return;
+        var key = SyncCode.NewKey();
+        var code = await Folder(key).MakeRecoveryAsync("Mein Arbeitszimmer");
+        var everything = string.Join("|", _relay.Slots.Select(s => s.Key + Convert.ToHexString(s.Value)))
+            + string.Join("|", _relay.Recovery.Select(r => r.Key + r.Value.Slot + Convert.ToHexString(r.Value.Note) + Encoding.Latin1.GetString(r.Value.Note)));
+        foreach (var secret in new[] { key, SyncCode.Encode(code), Convert.ToHexString(code), Convert.ToHexString(SyncCode.Decode(key)!), "Arbeitszimmer" })
+            Assert.DoesNotContain(secret, everything, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void A_recovery_code_is_never_taken_for_a_pairing_code()
+    {
+        var code = RecoveryCode.New();
+        var pretty = RecoveryCode.Pretty(code);
+        Assert.Equal(39, pretty.Length);   // 32 letters in groups of four
+        Assert.Equal(code, RecoveryCode.Parse(pretty));
+        Assert.Null(SyncCode.Parse(pretty));
+        Assert.Null(RecoveryCode.Parse(SyncCode.Pretty(SyncCode.NewKey())));
+        Assert.Null(RecoveryCode.Parse("kein Code"));
     }
 }

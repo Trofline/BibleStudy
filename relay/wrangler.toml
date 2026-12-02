@@ -17,6 +17,11 @@ class_name = "Box"
 name = "GATES"
 class_name = "Gate"
 
+# the slots of the recovery codes (the pairing code, sealed with the recovery code)
+[[durable_objects.bindings]]
+name = "KEYS"
+class_name = "Key"
+
 # Feedback without a GitHub account opens issues here. The token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
 [vars]
 GITHUB_REPO = "Trofline/BibleStudy"
@@ -33,3 +38,7 @@ new_sqlite_classes = ["Box"]
 [[migrations]]
 tag = "v3"
 new_sqlite_classes = ["Gate"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["Key"]
