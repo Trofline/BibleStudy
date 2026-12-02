@@ -70,7 +70,7 @@ sealed class UninstallWindow : Window
         foreach (var file in Directory.EnumerateFiles(_dataDir, "*", SearchOption.AllDirectories))
         {
             var rel = Path.GetRelativePath(_dataDir, file);
-            if (rel.StartsWith("cache") || rel.StartsWith("arc-cache")) continue;
+            if (rel.StartsWith("cache") || rel.StartsWith("arc-cache") || rel.StartsWith(ApiKeyStore.Folder)) continue;   // the API keys stay out
             using var src = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var dst = zip.CreateEntry(rel, CompressionLevel.Optimal).Open();
             src.CopyTo(dst);

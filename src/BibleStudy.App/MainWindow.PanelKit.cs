@@ -276,7 +276,8 @@ public partial class MainWindow
             if (card is MenuFlyoutPresenter or FlyoutPresenter or Avalonia.Controls.ContextMenu || popup.TemplatedParent is ComboBox or MenuItem) UnfoldMenu(card);
         });
         // every other window (a question, a dialog) comes up as an iOS alert does: it fades in and grows softly from 96 %
-        Control.LoadedEvent.AddClassHandler<Window>((w, _) => { if (w is not MainWindow && w.Content is Control c) Motion.Present(c); });
+        // (on a phone MainWindow is no Window at all, so the test goes through object: a direct pattern does not compile there)
+        Control.LoadedEvent.AddClassHandler<Window>((w, _) => { if ((object)w is not MainWindow && w.Content is Control c) Motion.Present(c); });
     }
 
     static int _menuMotionRun;

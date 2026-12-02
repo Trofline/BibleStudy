@@ -1062,7 +1062,7 @@
 
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="KI UND MCP" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Das KI-Fenster nutzt ein KI-Programm, das auf deinem Computer installiert ist, mit deiner eigenen Anmeldung: Claude Code (Claude-Konto), Gemini CLI (Google-Konto) oder Codex (ChatGPT-Konto). Kein API-Schlüssel, keine API-Kosten durch das Programm. Die KI sieht nur die Bibel-Werkzeuge dieses Programms." />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" x:Name="AiCliIntro" Text="Das KI-Fenster nutzt ein KI-Programm, das auf deinem Computer installiert ist, mit deiner eigenen Anmeldung: Claude Code (Claude-Konto), Gemini CLI (Google-Konto) oder Codex (ChatGPT-Konto). Kein API-Schlüssel, keine API-Kosten durch das Programm. Wer will, trägt stattdessen unten einen eigenen API-Schlüssel ein (so läuft die KI auch auf dem Handy). Die KI sieht nur die Bibel-Werkzeuge dieses Programms." />
                                 <TextBlock x:Name="AiCliInfo" Classes="caption" TextWrapping="Wrap" />
                                 <TextBlock Text="Anweisung für die KI (frei änderbar, wird jedem Gespräch vorangestellt)" TextWrapping="Wrap" />
                                 <TextBox x:Name="AiContextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="240" />
@@ -1075,7 +1075,25 @@
                                     <ComboBoxItem Content="Ollama (lokale KI, alles bleibt auf deinem Computer)" />
                                     <ComboBoxItem Content="Gemini CLI (mit Bibel-Werkzeugen, Google-Konto)" />
                                     <ComboBoxItem Content="ChatGPT über Codex (mit Bibel-Werkzeugen, ChatGPT-Konto)" />
+                                    <ComboBoxItem Content="Eigener API-Schlüssel (Claude, Gemini oder ChatGPT, mit Bibel-Werkzeugen)" />
                                 </ComboBox></Border>
+                                <StackPanel x:Name="AiApiPanel" Spacing="8">
+                                    <TextBlock Text="Eigener API-Schlüssel" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                    <TextBlock x:Name="AiApiIntro" Classes="caption" TextWrapping="Wrap" Text="Mit einem eigenen API-Schlüssel läuft die KI auch auf dem Handy, mit denselben Bibel-Werkzeugen. Abgerechnet wird beim Anbieter nach Nutzung, meist wenige Cent pro Frage; Gemini hat ein kostenloses Kontingent. Der Schlüssel bleibt verschlüsselt auf diesem Gerät (Schlüsselbund des Systems) und geht nur an den Anbieter, nie in Sicherungen, Synchronisation oder Fehlerberichte." />
+                                    <Border Classes="pill"><ComboBox x:Name="AiApiProviderBox" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Claude (Anthropic)" />
+                                        <ComboBoxItem Content="Gemini (Google, mit kostenlosem Kontingent)" />
+                                        <ComboBoxItem Content="ChatGPT (OpenAI)" />
+                                    </ComboBox></Border>
+                                    <TextBox x:Name="AiApiKeyBox" PasswordChar="•" PlaceholderText="API-Schlüssel einfügen" />
+                                    <WrapPanel>
+                                        <Button x:Name="AiApiKeySaveBtn" Content="Schlüssel speichern und prüfen" Margin="0,0,6,6" />
+                                        <Button x:Name="AiApiKeyRemoveBtn" Content="Schlüssel entfernen" Margin="0,0,6,6" />
+                                        <Button x:Name="AiApiKeyPageBtn" Content="Schlüssel beim Anbieter holen" Margin="0,0,6,6" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="AiApiInfo" Classes="caption" TextWrapping="Wrap" />
+                                    <TextBox x:Name="AiApiModelBox" />
+                                </StackPanel>
                                 <TextBox x:Name="OllamaModelBox" PlaceholderText="Ollama-Modell, z. B. llama3.1" />
                                 <Button x:Name="OllamaCheckBtn" Content="Ollama suchen" HorizontalAlignment="Left" />
                                 <TextBlock x:Name="OllamaInfo" Classes="caption" TextWrapping="Wrap" />

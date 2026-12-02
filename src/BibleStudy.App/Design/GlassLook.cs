@@ -223,7 +223,7 @@ public partial class MainWindow
         {
             if (e.NewValue is not true || !_glassOn || !(popup.ShouldUseOverlayLayer || AppPlatform.IsMobile) || popup.Child is not Control card || card is LiquidGlassSurface) return;
             // (the popup of a flyout is not in the visual tree: its target is)
-            if (TopLevel.GetTopLevel(popup.PlacementTarget ?? popup) != this) return;
+            if (TopLevel.GetTopLevel(popup.PlacementTarget ?? popup) != TopLevel.GetTopLevel(this)) return;   // on a phone this program is a view inside the TopLevel, not one itself
             var radius = card is Border b ? Math.Max(10, b.CornerRadius.TopLeft) : card is TemplatedControl tc ? Math.Max(10, tc.CornerRadius.TopLeft) : 12;
             popup.Child = null;
             // a menu is read, not looked through: frosted much more than a bar, the page behind only a soft glow (as the iOS menus)

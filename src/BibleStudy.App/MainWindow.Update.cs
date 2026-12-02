@@ -19,7 +19,7 @@ public partial class MainWindow
     Updater? _updater;
     bool _updating;
 
-    static readonly string[] CacheFolders = ["cache", "arc-cache", "tools"];   // what can be loaded again (FFmpeg is in "tools") does not go into a backup
+    static readonly string[] CacheFolders = ["cache", "arc-cache", "tools", ApiKeyStore.Folder];   // what can be loaded again (FFmpeg is in "tools") and the protected API keys do not go into a backup
 
     void InitUpdate()
     {

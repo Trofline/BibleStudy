@@ -27,6 +27,8 @@ public partial class MainWindow
         public string Draft = "";
         public readonly StackPanel Messages = new() { Spacing = 12, Margin = new(2, 2, 10, 8) };
         public readonly List<BibleStudy.Core.OllamaMessage> History = [];
+        /// <summary>The conversation with the own API key, in the form of its provider.</summary>
+        public BibleStudy.Core.Ai.AiApiConversation? Api;
     }
 
     readonly List<AiChat> _chats = [];
@@ -78,6 +80,7 @@ public partial class MainWindow
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) await clipboard.SetTextAsync(McpCommandBox.Text);
         };
         InitApiInfo();
+        InitAiApi();
         NewChat();
     }
 
@@ -213,7 +216,7 @@ public partial class MainWindow
     static readonly Geometry AskIcon = Geometry.Parse("M7 17L17 7 M8 7h9v9");
 
     /// <summary>The name of the AI that answers now (the setting can change between two questions).</summary>
-    string AiEngineName() => AgentCli.DisplayName(_settings.AiEngine is AgentCli.Gemini or AgentCli.Codex or AgentCli.Ollama ? _settings.AiEngine : AgentCli.Claude);
+    string AiEngineName() => UsesApi() ? BibleStudy.Core.Ai.AiApi.DisplayName(ApiProvider) : AgentCli.DisplayName(_settings.AiEngine is AgentCli.Gemini or AgentCli.Codex or AgentCli.Ollama ? _settings.AiEngine : AgentCli.Claude);
 
     /// <summary>
     /// An empty conversation: a short welcome (as the empty states of the design system) and the examples as cards that ask at once.
@@ -237,9 +240,20 @@ public partial class MainWindow
             card.Click += async (_, _) => { if (_chat.Busy) return; AiInput.Text = example; await AiSendOrStopAsync(); };
             examples.Children.Add(card);
         }
-        var ollama = _settings.AiEngine == AgentCli.Ollama;
-        var welcome = EmptyState.Make(SparklePath, L("Frag {0} zur Bibel", AiEngineName()),
-            ollama ? L("Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.")
+        var api = UsesApi();
+        var ollama = !api && _settings.AiEngine == AgentCli.Ollama;
+        var noKey = api && !ApiKeyStore.Has(ApiProvider);
+        if (noKey)
+        {
+            // without a key there is nothing to ask yet: the way to one instead of the examples
+            examples.Children.Clear();
+            var setup = new Button { Classes = { "aiexample" }, Content = new TextBlock { Text = L("API-Schlüssel eintragen"), FontSize = 13, TextWrapping = TextWrapping.Wrap } };
+            setup.Click += (_, _) => ShowSetting(AiApiPanel);
+            examples.Children.Add(setup);
+        }
+        var welcome = EmptyState.Make(SparklePath, noKey ? L("KI mit eigenem Schlüssel") : L("Frag {0} zur Bibel", AiEngineName()),
+            noKey ? L("Trage in den Einstellungen einen eigenen API-Schlüssel von Claude, Gemini oder ChatGPT ein. Abgerechnet wird beim Anbieter nach Nutzung; Gemini hat ein kostenloses Kontingent.")
+            : ollama ? L("Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.")
                    : L("Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr."),
             examples);
         examples.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -312,13 +326,13 @@ public partial class MainWindow
         var chat = _chat;
         if (chat.Busy) { chat.Cts?.Cancel(); return; }
         var text = AiInput.Text?.Trim();
-        if (AppPlatform.IsMobile && !string.IsNullOrEmpty(text)) { AiStatus.Text = L("Die KI-Programme (Claude Code, Gemini, ChatGPT, Ollama) gibt es nur am PC. Auf dem Handy ist die KI noch nicht verfügbar."); return; }
+        if (UsesApi()) { if (!string.IsNullOrEmpty(text)) await AiSendApiAsync(chat, text); return; }
         if (_settings.AiEngine == AgentCli.Ollama && !string.IsNullOrEmpty(text)) { await AiSendOllamaAsync(chat, text); return; }
         if (string.IsNullOrEmpty(text)) return;
         var engine = _settings.AiEngine is AgentCli.Gemini or AgentCli.Codex ? _settings.AiEngine : AgentCli.Claude;
         var name = AgentCli.DisplayName(engine);
         var exe = AgentCli.FindExecutable(engine);
-        if (exe is null) { AiStatus.Text = L("{0} wurde nicht gefunden (siehe Einstellungen → KI).", name); return; }
+        if (exe is null) { AiStatus.Text = L("{0} wurde nicht gefunden (siehe Einstellungen → KI). Dort kannst du auch einen eigenen API-Schlüssel eintragen.", name); return; }
         if (!File.Exists(McpExe)) { AiStatus.Text = L("Der MCP-Server fehlt: ") + McpExe; return; }
         if (_control is null || _control.Port == 0) { AiStatus.Text = L("Die lokale Steuer-Schnittstelle läuft nicht."); return; }
 
