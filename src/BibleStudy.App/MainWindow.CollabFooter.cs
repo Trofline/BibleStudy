@@ -65,6 +65,7 @@ public partial class MainWindow
         CollabChips.Children.Add(_micChip);
         CollabChips.Children.Add(_camChip);
         CollabChips.Children.Add(_roomChip);
+        InitScreenChip();
         _footTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
         _footTimer.Tick += (_, _) => TickCollabFooter();
         _footTimer.Start();
@@ -90,6 +91,7 @@ public partial class MainWindow
 
         // the room
         var up = DateTime.UtcNow - _roomSince.Value;
+        TickScreenChip();
         _roomText!.Text = up.TotalHours >= 1 ? $"{(int)up.TotalHours}:{up.Minutes:00}:{up.Seconds:00}" : $"{up.Minutes}:{up.Seconds:00}";
 
         // the microphone: the bars follow the own voice while the others hear it

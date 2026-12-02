@@ -242,7 +242,8 @@ public partial class MainWindow
         if (on == _screenOn) return;
         if (!on)
         {
-            _screen?.Dispose(); _screen = null; _screenOn = false;
+            _screen?.Dispose(); _screen = null; _screenOn = false; _sharedScreen = null;
+            HideShareMarks();
             CollabSend(new { t = "vs", off = true });
             _mediaInfo.Text = "";
             RefreshScreenButton();
@@ -250,14 +251,17 @@ public partial class MainWindow
         }
         if (Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return; }
         if (!await Task.Run(Ffmpeg.CanH264)) { _mediaInfo.Text = L("Dieses FFmpeg kann kein H.264. Lade FFmpeg im Download-Manager unter „Kamera und Ton“ neu herunter."); return; }
+        // first the choice: which screen (with a picture of each), nothing goes out before
+        if (await PickScreenAsync() is not { } pick) return;
         _screenOn = true;   // while it starts: a second tap does not start it twice
         RefreshScreenButton();
         try
         {
-            var s = await MediaIO.StartScreenAsync(OnOwnScreenUnit);
+            var s = await MediaIO.StartScreenAsync(OnOwnScreenUnit, pick.Source, OnScreenEnded);
             if (!_screenOn) { s.Dispose(); return; }   // switched off (or left) while it started
-            _screen = s;
-            _mediaInfo.Text = L("Du teilst deinen Bildschirm. Die anderen sehen alles, was darauf ist.");
+            _screen = s; _sharedScreen = pick.Source; _sharedName = pick.Name;
+            _mediaInfo.Text = SharingText();
+            ShowShareMarks();
         }
         catch (Exception ex) { _screenOn = false; _mediaInfo.Text = L("Der Bildschirm ließ sich nicht teilen: {0}", ex.Message); }
         RefreshScreenButton();

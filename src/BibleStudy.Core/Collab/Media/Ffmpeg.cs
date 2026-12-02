@@ -175,20 +175,19 @@ public static partial class Ffmpeg
     }
 
     /// <summary>
-    /// The whole screen as a video stream (H.264, like the camera): Windows through "gdigrab", the Mac through the first "Capture screen" of
-    /// AVFoundation, Linux through X11 (the screen of $DISPLAY). Text on a screen needs sharpness more than smoothness, so it goes with few
-    /// pictures a second; still pictures cost the video stream almost nothing.
+    /// A screen as a video stream (H.264, like the camera): Windows through "gdigrab", the Mac through a "Capture screen" of AVFoundation,
+    /// Linux through X11 (the screen of $DISPLAY). <paramref name="source"/> picks one screen of several; without it the whole desktop is
+    /// read (on the Mac the first screen). Text on a screen needs sharpness more than smoothness, so it goes with few pictures a second;
+    /// still pictures cost the video stream almost nothing.
     /// </summary>
-    public static async Task<Process> StartScreenAsync(int maxWidth = 1920, int fps = 10, int kbps = 2000)
+    public static async Task<Process> StartScreenAsync(ScreenSource? source = null, int maxWidth = 1920, int fps = 10, int kbps = 2000)
     {
         var exe = Find() ?? throw new FileNotFoundException("ffmpeg");
         var inv = CultureInfo.InvariantCulture;
         var rate = fps.ToString(inv);
         var args = new List<string> { "-hide_banner", "-loglevel", "error", "-fflags", "nobuffer", "-flags", "low_delay" };
         if (Fake) args.AddRange(["-re", "-f", "lavfi", "-i", $"testsrc=size=1280x720:rate={rate}"]);
-        else if (OperatingSystem.IsWindows()) args.AddRange(["-f", "gdigrab", "-framerate", rate, "-draw_mouse", "1", "-i", "desktop"]);
-        else if (OperatingSystem.IsMacOS()) args.AddRange(["-f", "avfoundation", "-framerate", rate, "-capture_cursor", "1", "-i", await MacScreenAsync(exe) + ":none"]);
-        else args.AddRange(["-f", "x11grab", "-framerate", rate, "-draw_mouse", "1", "-i", Environment.GetEnvironmentVariable("DISPLAY") is { Length: > 0 } d ? d : ":0"]);
+        else args.AddRange(ScreenSource.Input(source, rate, OperatingSystem.IsMacOS() && source?.Device is null ? await MacScreenAsync(exe) : null, Environment.GetEnvironmentVariable("DISPLAY")));
         var scale = $"scale='trunc(min({maxWidth},iw)/2)*2':-2";
         args.AddRange(["-an", "-vf", $"fps={rate},{scale},format=yuv420p",
             "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-profile:v", "main",
@@ -196,6 +195,42 @@ public static partial class Ffmpeg
             "-bsf:v", "h264_metadata=aud=insert", "-f", "h264", "-flush_packets", "1", "-"]);
         return Process.Start(Info(exe, args))!;
     }
+
+    /// <summary>One still picture of a screen as JPEG, <paramref name="width"/> pixels wide (for the choice before sharing), or null when it
+    /// cannot be read.</summary>
+    public static async Task<byte[]?> ScreenPictureAsync(ScreenSource? source, int width = 360, CancellationToken token = default)
+    {
+        if (Find() is not { } exe) return null;
+        var args = new List<string> { "-hide_banner", "-loglevel", "error" };
+        if (Fake) args.AddRange(["-f", "lavfi", "-i", "testsrc=size=1280x720:rate=1"]);
+        else args.AddRange(ScreenSource.Input(source, "5", OperatingSystem.IsMacOS() && source?.Device is null ? await MacScreenAsync(exe) : null, Environment.GetEnvironmentVariable("DISPLAY")));
+        args.AddRange(["-frames:v", "1", "-vf", $"scale={width.ToString(CultureInfo.InvariantCulture)}:-2", "-q:v", "4", "-f", "image2pipe", "-c:v", "mjpeg", "-"]);
+        try
+        {
+            using var p = Process.Start(Info(exe, args))!;
+            _ = p.StandardError.ReadToEndAsync(token);
+            using var ms = new MemoryStream();
+            var copy = p.StandardOutput.BaseStream.CopyToAsync(ms, token);
+            if (await Task.WhenAny(copy, Task.Delay(8000, token)) != copy) { try { p.Kill(); } catch { } return null; }
+            await p.WaitForExitAsync(token);
+            return ms.Length > 0 ? ms.ToArray() : null;
+        }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>The Mac's screens as AVFoundation numbers them ("[3] Capture screen 0", after the cameras), in their order.</summary>
+    public static async Task<List<string>> MacScreensAsync()
+    {
+        if (Find() is not { } exe) return [];
+        using var p = Process.Start(Info(exe, ["-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""]))!;
+        var err = await p.StandardError.ReadToEndAsync();
+        await p.WaitForExitAsync();
+        return ScreenIndices(err);
+    }
+
+    /// <summary>The indices of all "Capture screen" entries in a list of AVFoundation devices.</summary>
+    public static List<string> ScreenIndices(string text) =>
+        AvfLine().Matches(text).Where(m => m.Groups["name"].Value.Trim().StartsWith("Capture screen", StringComparison.OrdinalIgnoreCase)).Select(m => m.Groups["i"].Value).ToList();
 
     /// <summary>The number AVFoundation gives the first screen ("[3] Capture screen 0"): it comes after the cameras.</summary>
     static async Task<string> MacScreenAsync(string exe)

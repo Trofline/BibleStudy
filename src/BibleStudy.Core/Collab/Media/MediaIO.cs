@@ -50,12 +50,15 @@ public static class MediaIO
         }
     }
 
-    /// <summary>Shares the screen: <paramref name="onPicture"/> gets every H.264 access unit (on a background thread). Dispose stops it.</summary>
-    public static async Task<IDisposable> StartScreenAsync(Action<byte[]> onPicture, int maxWidth = 1920, int fps = 10, int kbps = 2000)
+    /// <summary>Shares a screen (<paramref name="source"/>, or the whole desktop): <paramref name="onPicture"/> gets every H.264 access unit
+    /// (on a background thread), <paramref name="onEnded"/> is called when FFmpeg stops by itself (a screen unplugged, an error). Dispose stops it.</summary>
+    public static async Task<IDisposable> StartScreenAsync(Action<byte[]> onPicture, ScreenSource? source = null, Action? onEnded = null, int maxWidth = 1920, int fps = 10, int kbps = 2000)
     {
         var s = new H264Splitter();
-        var p = await Ffmpeg.StartScreenAsync(maxWidth, fps, kbps);
-        return new FfmpegReader(p, 256 * 1024, bytes => { foreach (var f in s.Push(bytes)) onPicture(f); }, exact: false);
+        var p = await Ffmpeg.StartScreenAsync(source, maxWidth, fps, kbps);
+        var reader = new FfmpegReader(p, 256 * 1024, bytes => { foreach (var f in s.Push(bytes)) onPicture(f); }, exact: false);
+        if (onEnded is not null) _ = p.WaitForExitAsync().ContinueWith(_ => { if (!reader.Stopped) onEnded(); }, TaskScheduler.Default);
+        return reader;
     }
 
     /// <summary>A decoder for the H.264 pictures of one person on this computer (through FFmpeg), or null when there is no FFmpeg.</summary>
@@ -147,6 +150,9 @@ public static class MediaIO
                 catch (Exception) { /* the end of the stream, a stopped process: the reading is over */ }
             }) { IsBackground = true, Name = "ffmpeg-in" }.Start();
         }
+
+        /// <summary>True once <see cref="Dispose"/> was called (an end after that was wanted).</summary>
+        public bool Stopped => _cts.IsCancellationRequested;
 
         public void Dispose() { _cts.Cancel(); try { if (!_p.HasExited) _p.Kill(); } catch { } _p.Dispose(); }
     }
