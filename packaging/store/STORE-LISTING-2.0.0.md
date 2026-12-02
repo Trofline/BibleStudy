@@ -108,11 +108,11 @@ Upload in this order from `packaging/store/screenshots/` and paste the caption i
 |---|---|
 | store-01-reading-light.png | Read with word study: tap a word for its meaning and every place it occurs |
 | store-02-reading-dark.png | The new glass design, in light and dark |
-| store-03-original-text.png | Greek and Hebrew word by word, with grammar and dictionary |
+| store-03-original-greek.png | Greek and Hebrew word by word, with grammar and dictionary |
 | store-04-search.png | Exact search across the whole Bible |
 | store-05-graph.png | See how Scripture connects: cross references at a glance |
-| store-06-notes.png | Highlights and notes that stay on your computer |
-| store-07-together.png | Study together: video, voice, screen sharing and chat, end-to-end encrypted |
+| store-06-notes-highlights.png | Highlights and notes that stay on your computer |
+| store-07-study-together.png | Study together with video, voice and chat: end-to-end encrypted, no account |
 | store-08-ai.png | Optional AI with your own key, or a local model |
 
 ### Search terms (max. 7, each up to 30 characters)
@@ -205,11 +205,11 @@ BibleStudy 2.0
 |---|---|
 | store-01-reading-light.png | Lesen mit Wortstudie: ein Klick auf ein Wort zeigt Bedeutung und alle Vorkommen |
 | store-02-reading-dark.png | Das neue Glas-Design, hell und dunkel |
-| store-03-original-text.png | Griechisch und Hebräisch Wort für Wort, mit Grammatik und Wörterbuch |
+| store-03-original-greek.png | Griechisch und Hebräisch Wort für Wort, mit Grammatik und Wörterbuch |
 | store-04-search.png | Genaue Suche in der ganzen Bibel |
 | store-05-graph.png | Sehen, wie die Schrift zusammenhängt: Querverweise auf einen Blick |
-| store-06-notes.png | Markierungen und Notizen, die auf deinem Computer bleiben |
-| store-07-together.png | Zusammen studieren: Video, Sprache, Bildschirm teilen und Chat, Ende-zu-Ende-verschlüsselt |
+| store-06-notes-highlights.png | Markierungen und Notizen, die auf deinem Computer bleiben |
+| store-07-study-together.png | Zusammen studieren mit Video, Sprache und Chat: Ende-zu-Ende-verschlüsselt, ohne Konto |
 | store-08-ai.png | Freiwillige KI mit eigenem Schlüssel oder lokalem Modell |
 
 ### Suchbegriffe
