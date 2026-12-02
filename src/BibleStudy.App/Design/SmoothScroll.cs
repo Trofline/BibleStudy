@@ -31,6 +31,7 @@ static class SmoothScroll
     }
 
     static readonly Dictionary<ScrollViewer, Glide> Running = [];
+    static double _step = 1 / 120.0;   // running average of the time between frames (s)
     static readonly ConcurrentDictionary<Type, bool> OwnWheel = new();
 
     /// <summary>Hooks the wheel of a window; <paramref name="enabled"/> is asked at every turn (animations on, not the phone).</summary>
@@ -100,9 +101,15 @@ static class SmoothScroll
             // computed for the refresh of the screen this frame will be shown in, so every shown step has the same size (see FrameClock);
             // a second frame drawn for the same refresh shows the same place
             var at = FrameClock.Present();
-            var dt = g.Last is { } l ? Math.Min((at - l).TotalSeconds, 0.05) : 1 / 60.0;
-            if (dt <= 0) continue;
+            var real = g.Last is { } l ? Math.Min((at - l).TotalSeconds, 0.05) : _step;
+            if (real <= 0) continue;
             g.Last = at;
+            // the step of time is the running average of the frame times, not the time of this one frame: when a frame comes one refresh
+            // late (measured on a 280 Hz screen: frames 3.6 and 7.1 ms apart, mixed), a step for the real time doubles and the next one
+            // halves, and the text visibly stutters; with the average every frame moves the same amount (Elias: the probe that moves 4 px
+            // every frame looked "extremely smooth", the wheel did not). The glide still ends at its place, only its pace follows the average.
+            _step += (Math.Clamp(real, 0.002, 0.034) - _step) * 0.12;
+            var dt = _step;
             var max = Math.Max(0, sv.Extent.Height - sv.Viewport.Height);
             g.Target = Math.Min(g.Target, max);
             // a spring, not an easing toward the target: the speed carries over from notch to notch, so fast turning of the wheel is one
