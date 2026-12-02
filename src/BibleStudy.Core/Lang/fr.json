@@ -4286,5 +4286,7 @@
   "Wiederherstellungscode": "Code de récupération",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Code de récupération créé le {0} sur « {1} ».",
   "Wiederherstellungscode erzeugen": "Créer un code de récupération",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Il n'y a rien sur le serveur pour ce code de récupération. Peut-être qu'un nouveau a été créé depuis."
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Il n'y a rien sur le serveur pour ce code de récupération. Peut-être qu'un nouveau a été créé depuis.",
+  "Weitere Tabs rechts": "Plus d’onglets à droite",
+  "Weitere Tabs links": "Plus d’onglets à gauche"
 }
