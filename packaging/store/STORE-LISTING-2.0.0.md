@@ -222,14 +222,14 @@ Copyright (c) 2026 Trofline und Mitwirkende. Quelloffen unter der MIT-Lizenz.
 
 ## Privacy: what to declare (Partner Center and the privacy policy)
 
-Partner Center asks only *"Does this product access, collect or transmit personal information?"* → **Yes**, with the privacy policy URL. The policy (docs/privacy.html) must say the following; the 2.0 docs update covers it. Facts, checked in the code (relay/src/index.js, Core/Sync, Core/Ai):
+Partner Center asks only *"Does this product access, collect or transmit personal information?"* → **Yes**, with the privacy policy URL. The policy (docs/privacy.html, updated for 2.0 in PR #74) says the following. Facts, checked in the code (relay/src/index.js, Core/Sync, Core/Ai):
 
 | Feature | What is sent, where, why | Stored? |
 |---|---|---|
-| Sync between your own devices over the internet (on by default, can be turned off) | A copy of your vaults, **encrypted on the device** with your pairing code, to a mailbox on the developer's relay at Cloudflare. Only purpose: syncing your PC and phone. | At most 50 MB per mailbox; deleted 90 days after the last use, together with its recovery-code slot. "I lost a device" deletes it at once. The server cannot read content or names. |
+| Sync between your own devices over the internet (on by default, can be turned off) | A copy of your vaults, **encrypted on the device** with your pairing code, to a mailbox on the developer's relay at Cloudflare. Only purpose: syncing your PC and phone. | At most 50 MB per mailbox; deleted 90 days after the last use, together with its recovery-code slot. "Delete my data from the server" (and "I lost a device") delete it at once. The server cannot read content or names. |
 | Recovery code | The pairing code, sealed with your recovery code, in a slot on the same relay | Same as the mailbox |
 | Study together with a room code | End-to-end encrypted messages, audio, video and screen through the same relay | Nothing stored; passed on only |
-| Feedback form | Your text, kind (bug/idea/feedback), app version and OS, through the relay to GitHub | **Published as a public GitHub issue.** The relay keeps only a hashed IP for rate limiting (5 per hour). |
+| Feedback form | Your text, kind (bug/idea/feedback), app version and OS, through the relay to GitHub | **Published as a public GitHub issue.** The relay keeps only a hash of the IP address, for one hour, to limit abuse (5 reports per hour). |
 | AI with your own key (optional) | Your question and the Bible passages it needs, **directly** to the provider you chose (Anthropic, Google or OpenAI) under that provider's privacy policy | The key stays in Windows' protected storage (DPAPI), never in settings, sync, backups or logs |
 | Downloads of Bibles and data | The request itself to the public source (ebible.org, GitHub, …) | No |
 
