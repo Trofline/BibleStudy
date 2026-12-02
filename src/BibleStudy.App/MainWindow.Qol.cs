@@ -51,10 +51,6 @@ public partial class MainWindow
         CloseAnimBox.ItemsSource = new[] { L("Weich (wegzoomen)"), L("Unscharf (verschwimmen)"), L("Dezent (nur ausblenden)"), L("Röhrenfernseher"), L("Keine") };
         CloseAnimBox.SelectedIndex = Math.Max(0, Array.IndexOf(CloseStyles, CloseStyle));
         CloseAnimBox.SelectionChanged += (_, _) => { if (CloseAnimBox.SelectedIndex >= 0) { _settings.CloseAnimation = CloseStyles[CloseAnimBox.SelectedIndex]; SaveSettings(); } };
-        ScrollBlurBox.ItemsSource = new[] { L("Aus"), L("Leicht"), L("Mittel"), L("Stark") };
-        if (!_settings.ScrollBlurDefaulted) { _settings.ScrollBlur = 1; _settings.ScrollBlurDefaulted = true; SaveSettings(); }
-        ScrollBlurBox.SelectedIndex = Math.Clamp(_settings.ScrollBlur, 0, 3);
-        ScrollBlurBox.SelectionChanged += (_, _) => { if (ScrollBlurBox.SelectedIndex >= 0) { _settings.ScrollBlur = ScrollBlurBox.SelectedIndex; SaveSettings(); } };
         HeadingCheck.IsChecked = _settings.ChapterHeading; ScrollReadCheck.IsChecked = _settings.ScrollMarksRead;
         LineLabel.Text = L("Zeilenabstand: {0:0.0}", _settings.LineSpacing); WidthLabel.Text = L("Textbreite: {0}", _settings.ReaderWidth);
         SpeakLabel.Text = L("Vorlesen: Geschwindigkeit {0:+0;-0;normal}", _settings.SpeakRate);

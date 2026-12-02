@@ -80,7 +80,7 @@ public partial class MainWindow
                 Spacing = 4,
                 Children =
                 {
-                    TileIcon(icon, AreaColors[a % AreaColors.Length]),
+                    TileIcon(icon, BookGradient(SettingsAreas.Length <= 1 ? 0 : (double)a / (SettingsAreas.Length - 1))),
                     new TextBlock { Text = L(name), FontWeight = FontWeight.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 0) },
                     new TextBlock { Text = L(hint), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 },
@@ -123,13 +123,8 @@ public partial class MainWindow
         ShowSettingsArea(null);
     }
 
-    /// <summary>The colors of the areas, as the iOS settings give every area its own colored square (system colors of iOS).</summary>
-    static readonly Color[] AreaColors =
-    [
-        Color.Parse("#FF9F0A"), Color.Parse("#0A84FF"), Color.Parse("#30B158"), Color.Parse("#5E5CE6"), Color.Parse("#BF5AF2"), Color.Parse("#AC8E68"), Color.Parse("#FF453A"),
-        Color.Parse("#32ADE6"), Color.Parse("#8E8E93"), Color.Parse("#64D2FF"), Color.Parse("#FF375F"), Color.Parse("#34C759"), Color.Parse("#007AFF"), Color.Parse("#FF9500"),
-    ];
-
+    // (the colors of the areas run along the tiles as the colors of the books do in the book picker, gold to green: Elias found
+    // a color of its own for every area scattered)
     /// <summary>The symbol of an area: white on a rounded colored square with a soft sheen (as the icons of the iOS settings).</summary>
     static Control TileIcon(string data, Color color)
     {

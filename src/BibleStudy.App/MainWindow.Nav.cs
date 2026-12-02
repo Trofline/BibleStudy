@@ -179,7 +179,6 @@ public partial class MainWindow
         Motion.Enabled = () => _settings.Animations;
         // the mouse wheel glides instead of jumping (desktop, with animations on)
         SmoothScroll.Install(this, () => _settings.Animations && !_phone);
-        ScrollBlur.Install(() => _settings.Animations && !_phone ? Math.Clamp(_settings.ScrollBlur, 0, 3) switch { 1 => 2.5, 2 => 5, 3 => 9, _ => 0 } : 0);
         FrameProbe.Start(this, ReaderScroll);
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");

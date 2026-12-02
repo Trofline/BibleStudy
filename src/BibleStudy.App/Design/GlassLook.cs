@@ -148,8 +148,8 @@ public partial class MainWindow
         // to show through them and read as glass (from below: at the top the page meets the tab bar without an edge)
         var bg = C("BsBackground", dark ? Color.Parse("#111418") : Color.Parse("#F5F1E8"));
         var accent = C("BsAccent", Colors.Goldenrod);
-        _workGround?.Dispose();
-        _workGround = WorkHost.SetValue(Panel.BackgroundProperty, new LinearGradientBrush
+        // (drawn with a little noise, so the faint run shows no steps: Dither)
+        Dither.Ground(WorkHost, new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0.3, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.7, 1, RelativeUnit.Relative),
             GradientStops =
@@ -159,7 +159,7 @@ public partial class MainWindow
                 new GradientStop(Mix(bg, accent, dark ? 0.1 : 0.13), 0.75),
                 new GradientStop(Mix(bg, accent, dark ? 0.2 : 0.24), 1),
             },
-        }, Avalonia.Data.BindingPriority.Animation);
+        }, b => { _workGround?.Dispose(); _workGround = WorkHost.SetValue(Panel.BackgroundProperty, b, Avalonia.Data.BindingPriority.Animation); });
         styles.AddRange(
         [
             // cards (the settings tiles are cards inside a button) and sections: a pane with a sheen
@@ -219,7 +219,7 @@ public partial class MainWindow
         };
         // grouped ground: a little darker than the groups in light (as systemGroupedBackground), the surface in dark, the accent faintly at the top
         var ground = dark ? mix(bg, surface, 0.4) : mix(bg, surface, 0.2);
-        SidePanel.Background = new LinearGradientBrush
+        Dither.Ground(SidePanel, new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.8, 1, RelativeUnit.Relative),
             GradientStops =
@@ -228,7 +228,7 @@ public partial class MainWindow
                 new GradientStop(ground, 0.35),
                 new GradientStop(ground, 1),
             },
-        };
+        }, b => SidePanel.Background = b);
         var group = dark ? Color.FromArgb(22, 255, 255, 255) : Color.FromArgb(235, 255, 255, 255);
         var fill = dark ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(14, 60, 42, 16);
         var fillHover = dark ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(24, 60, 42, 16);
@@ -288,6 +288,7 @@ public partial class MainWindow
         {
             SidePanel.BorderThickness = new Thickness(1, 0, 0, 0);
             SidePanel.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+            Dither.Stop(SidePanel);
             SidePanel.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
             SidePanel.BoxShadow = default;
         }
@@ -295,7 +296,7 @@ public partial class MainWindow
         if (sheet) _railClear = RailPane.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
         // the tab bar has no ground of its own: one surface with the page, the tabs are the glass on it
         _tabBarClear?.Dispose(); _tabBarClear = null;
-        if (!on) { _workGround?.Dispose(); _workGround = null; }
+        if (!on) { Dither.Stop(WorkHost); _workGround?.Dispose(); _workGround = null; }
         if (on) _tabBarClear = TabBar.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
         TabBar.BorderThickness = on ? new Thickness(0) : new Thickness(0, 0, 0, 1);
         TabBar.Padding = on ? new Thickness(16, 5, 16, 3) : new Thickness(16, 6, 16, 0);

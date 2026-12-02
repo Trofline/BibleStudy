@@ -21,12 +21,12 @@ namespace BibleStudy.App;
 static class SmoothScroll
 {
     const double Step = 50;        // DIP per notch, as Avalonia's own step
-    const double Tau = 0.045;      // time constant of the glide (s): 95 % there after ~0.14 s
+    const double Omega = 30;       // stiffness of the glide (1/s): a critically damped spring, there after ~0.18 s
 
     sealed class Glide
     {
         public required ScrollViewer Viewer;
-        public double Target, Set;
+        public double Target, Set, Speed;
         public TimeSpan? Last;
     }
 
@@ -98,9 +98,20 @@ static class SmoothScroll
             g.Last = now;
             var max = Math.Max(0, sv.Extent.Height - sv.Viewport.Height);
             g.Target = Math.Min(g.Target, max);
-            var y = g.Set + (g.Target - g.Set) * (1 - Math.Exp(-dt / (Tau * Motion.SlowMo)));
-            if (Math.Abs(g.Target - y) < 0.5) y = g.Target;
-            g.Set = y;
+            // a spring, not an easing toward the target: the speed carries over from notch to notch, so fast turning of the wheel is one
+            // even run instead of a burst at each notch that slows down before the next (that pulsing read as a low frame rate)
+            var w = Omega / Motion.SlowMo;
+            var y = g.Set; var v = g.Speed;
+            var steps = (int)Math.Ceiling(dt / 0.002);
+            for (var i = 0; i < steps; i++)
+            {
+                var h = dt / steps;
+                v += (-w * w * (y - g.Target) - 2 * w * v) * h;
+                y += v * h;
+            }
+            if (Math.Abs(g.Target - y) < 0.3 && Math.Abs(v) < 8) { y = g.Target; v = 0; }
+            y = Math.Clamp(y, 0, max);
+            g.Set = y; g.Speed = v;
             sv.Offset = new Vector(sv.Offset.X, y);
             if (y == g.Target) Running.Remove(sv);
         }
