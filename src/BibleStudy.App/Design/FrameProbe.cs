@@ -21,7 +21,7 @@ static class FrameProbe
         if (string.IsNullOrEmpty(file)) return;
         var lines = new List<string>
         {
-            $"glass {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS")} cap {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCAP")}, composition {Environment.GetEnvironmentVariable("BIBLESTUDY_COMPOSITION")}, render {Environment.GetEnvironmentVariable("BIBLESTUDY_RENDER")}, scale {top.RenderScaling}",
+            $"glass {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS")} cap {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCAP")}, composition {Environment.GetEnvironmentVariable("BIBLESTUDY_COMPOSITION")}, render {Environment.GetEnvironmentVariable("BIBLESTUDY_RENDER")}, scale {top.RenderScaling}, graphics {Graphics()}",
         };
         void Save() { try { File.WriteAllLines(file, lines); } catch { } }
         void End() { Save(); if (back is not null) _ = back(); }
@@ -44,6 +44,18 @@ static class FrameProbe
                 });
             });
         }), TimeSpan.FromSeconds(8));
+    }
+
+    static string Graphics()
+    {
+        try
+        {
+            const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var loc = typeof(AvaloniaLocator).GetProperty("Current", any)?.GetValue(null);
+            var g = loc?.GetType().GetMethod("GetService", any, [typeof(Type)])?.Invoke(loc, [typeof(Avalonia.Platform.IPlatformGraphics)]);
+            return g is null ? "none (software)" : g.GetType().FullName ?? "?";
+        }
+        catch (Exception e) { return "? " + e.GetType().Name; }
     }
 
     /// <summary>One step of 4 px per frame for 4 s: how many frames the window draws.</summary>
