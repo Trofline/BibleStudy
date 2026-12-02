@@ -10,6 +10,20 @@ namespace LiquidGlassAvaloniaUI
 {
     internal static class LiquidGlassVisualRenderer
     {
+        /// <summary>BibleStudy: draws only <paramref name="part"/> (window coordinates) of the area <paramref name="clipRect"/> covers.</summary>
+        public static void Render(DrawingContext context, Visual visual, Rect clipRect, ISet<Visual>? excludedRoots, Rect part)
+        {
+            Rect inTarget = part.Intersect(clipRect).Translate(-clipRect.Position);
+            if (inTarget.Width <= 0 || inTarget.Height <= 0)
+                return;
+            // the clip in the pixels of the target, pushed before any transform
+            using (context.PushClip(inTarget))
+            using (context.PushTransform(Matrix.CreateTranslation(-clipRect.Position.X, -clipRect.Position.Y)))
+            {
+                Render(context, visual, new Rect(visual.Bounds.Size), Matrix.Identity, part.Intersect(clipRect), excludedRoots);
+            }
+        }
+
         public static void Render(DrawingContext context, Visual visual, Rect clipRect, ISet<Visual>? excludedRoots)
         {
             if (clipRect.Width <= 0 || clipRect.Height <= 0)

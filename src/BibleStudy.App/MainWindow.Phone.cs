@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace BibleStudy.App;
 
@@ -329,25 +330,69 @@ public partial class MainWindow
         UpdateReadBar();
     }
 
-    /// <summary>The tab row scrolls sideways; a small arrow at the right edge shows that there is more (it is not to be seen otherwise).</summary>
+    /// <summary>
+    /// The tab row scrolls sideways. When the tabs do not fit, an arrow stands at the edge where more of them are hidden (right, and left
+    /// once the row was moved); a click on it moves the row on by most of its width. With room for all tabs there is no arrow.
+    /// </summary>
     Control MakeTabScroller()
     {
         var scroll = new ScrollViewer { Content = TabStrip, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        NoScrollHint(scroll);   // it has its own arrow
-        var more = new Border { Width = 26, HorizontalAlignment = HorizontalAlignment.Right, IsHitTestVisible = false, IsVisible = false, Child = new Icon { Data = Geometry.Parse("M9 6l6 6-6 6"), IconSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
-        more.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
-        void Update() => more.IsVisible = scroll.Extent.Width > scroll.Viewport.Width + 2 && scroll.Offset.X < scroll.Extent.Width - scroll.Viewport.Width - 2;
+        NoScrollHint(scroll);   // it has its own arrows
+        double Max() => Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width);
+        // the glide goes frame by frame (a timer of 15 ms ran at 66 steps a second on a 280 Hz screen); a newer click or the wheel takes over
+        var glide = 0;
+        void ScrollTo(double x)
+        {
+            x = Math.Clamp(x, 0, Max());
+            var mine = ++glide;
+            if (!Motion.Enabled()) { scroll.Offset = new Vector(x, 0); return; }
+            var from = scroll.Offset.X; var length = Motion.D(260).TotalMilliseconds; TimeSpan? start = null;
+            void Frame(TimeSpan now)
+            {
+                if (mine != glide) return;
+                start ??= now;
+                var t = Math.Min(1, (now - start.Value).TotalMilliseconds / length);
+                scroll.Offset = new Vector(from + (x - from) * (1 - Math.Pow(1 - t, 3)), 0);
+                if (t < 1) Motion.NextFrame(scroll, Frame);
+            }
+            Motion.NextFrame(scroll, Frame);
+        }
+        Button Arrow(bool right)
+        {
+            var b = new Button
+            {
+                Width = 28, Padding = new(0), CornerRadius = new(8), IsVisible = false, Focusable = false,
+                HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Stretch,
+                Margin = new(0, 0, 0, 6), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+                Content = new Icon { Data = Geometry.Parse(right ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"), IconSize = 16 },
+            };
+            b.Classes.Add("tool");
+            b.Bind(Button.BackgroundProperty, this.GetResourceObservable("BsSurface"));
+            ToolTip.SetTip(b, right ? L("Weitere Tabs rechts") : L("Weitere Tabs links"));
+            // the row moves on by most of what is to be seen, so the tab cut at the edge comes fully into view
+            b.Click += (_, _) => ScrollTo(scroll.Offset.X + (right ? 1 : -1) * Math.Max(80, scroll.Viewport.Width * 0.7));
+            return b;
+        }
+        var left = Arrow(false);
+        var right = Arrow(true);
+        void Update()
+        {
+            var overflow = scroll.Extent.Width > scroll.Viewport.Width + 2;
+            left.IsVisible = overflow && scroll.Offset.X > 2;
+            right.IsVisible = overflow && scroll.Offset.X < Max() - 2;
+        }
         scroll.ScrollChanged += (_, _) => Update();
         scroll.PropertyChanged += (_, e) => { if (e.Property == Visual.BoundsProperty) Update(); };
         // the mouse wheel moves the row sideways (it has nothing to scroll up and down)
         scroll.AddHandler(PointerWheelChangedEvent, (object? _, PointerWheelEventArgs e) =>
         {
             if (scroll.Extent.Width <= scroll.Viewport.Width + 1) return;
+            glide++;
             var step = (Math.Abs(e.Delta.Y) > Math.Abs(e.Delta.X) ? e.Delta.Y : e.Delta.X) * 60;
-            scroll.Offset = new Vector(Math.Clamp(scroll.Offset.X - step, 0, scroll.Extent.Width - scroll.Viewport.Width), 0);
+            scroll.Offset = new Vector(Math.Clamp(scroll.Offset.X - step, 0, Max()), 0);
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
-        return new Grid { Children = { scroll, more } };
+        return new Grid { Children = { scroll, left, right } };
     }
 
     /// <summary>Two areas side by side need a wide screen: on a phone the split view and the parallel translations turn it across (the phone may go back by itself when they end).</summary>

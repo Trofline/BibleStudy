@@ -554,6 +554,8 @@ public partial class MainWindow
                 bottom = nav.Bounds.Height + nav.Margin.Top + nav.Margin.Bottom;
         }
         ReadBar.ZIndex = top > 0 ? 50 : 0;
+        // the scroll bar of the text runs up under the floating bar: its last button (word study) keeps clear of it
+        ReadBar.Padding = new Thickness(16, 7, top > 0 ? 30 : 16, 7);
         // with glass the side panel is a sheet that reaches up to the tab bar: the bars above the reader (tabs, reading bar, parallel
         // columns) end where it begins, and it takes their height (Elias: the sheet as high as the tabs)
         var side = _glassOn && !_phone && SidePanel.IsVisible && !_settings.FocusMode;
