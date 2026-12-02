@@ -12,6 +12,8 @@ namespace BibleStudy.App;
 public static class AgentCli
 {
     public const string Claude = "claude", Gemini = "gemini", Codex = "codex", Ollama = "ollama";
+    /// <summary>Not a program: the user's own API key answers (see MainWindow.AiApi).</summary>
+    public const string Api = "api";
 
     /// <summary>The name shown to the user.</summary>
     public static string DisplayName(string engine) => engine switch

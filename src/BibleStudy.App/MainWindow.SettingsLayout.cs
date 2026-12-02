@@ -55,8 +55,8 @@ public partial class MainWindow
             panel.Spacing = Math.Max(panel.Spacing, 14);   // the rows of a card had too little air between them
             _settingCards.Add(card);
             // what only a computer has, left out on a phone: keyboard shortcuts, windows and layouts, start with Windows and the tray,
-            // plugins (programs for a computer), and the AI (the Claude Code app, Ollama and the MCP server run on a computer)
-            if (AppPlatform.IsMobile && panel.GetLogicalDescendants().Any(d => d == KeysPanel || d == LayoutNameBox || d == StartWithWindowsCheck || d == PluginsList || d == AiContextBox))
+            // plugins (programs for a computer). The AI card stays: on a phone it shows only the own API key and the instruction (see InitAiApi)
+            if (AppPlatform.IsMobile && panel.GetLogicalDescendants().Any(d => d == KeysPanel || d == LayoutNameBox || d == StartWithWindowsCheck || d == PluginsList))
             {
                 card.IsVisible = false; _platformHidden.Add(card); continue;
             }

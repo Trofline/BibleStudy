@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -68,7 +68,7 @@ public partial class MainWindow
             StatsTab => [S(K("Statistik"), K("Wie viel der Bibel du gelesen hast, deine Serie, die letzten Wochen und was dein Vault enthält. Alles wird auf deinem Gerät berechnet."))],
             CollabTab => [S(K("Zusammen studieren"), K("Verbinde dich direkt mit einer anderen Person: Im selben WLAN seht ihr euch mit Namen, ein Tippen genügt. Sonst tauscht ihr einen Einladungscode aus.")),
                   S(K("Weit voneinander entfernt"), K("Tretet beide demselben kostenlosen ZeroTier- oder Tailscale-Netzwerk bei, dann klappt es wie im selben WLAN. Verbunden könnt ihr chatten, Verse und Dokumente teilen und der Stelle der anderen Person folgen."))],
-            AiTab => [S(K("KI-Assistent"), K("Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. „＋ Neues Gespräch“ öffnet ein weiteres Gespräch."))],
+            AiTab => [S(K("KI-Assistent"), K("Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument."))],
             PericopeTab => [S(K("Perikope"), K("Ein Abschnitt in Bildern: Wortarten, Verbformen, Schlüsselwörter und wo sie vorkommen, der Rhythmus der Verse und wie die Sätze verbunden sind.")),
                   S(K("Abschnitt wählen"), K("Oben wählst du den Abschnitt; ein paar Sätze darunter sagen, was auffällt."))],
             SentenceTab => [S(K("Satzdiagramm"), K("Der Satz des angeklickten Verses als Satzdiagramm: Subjekt, Verb und Objekt auf der Linie, alles andere darunter. Für lange Sätze gibt es ein eigenes Fenster."))],

@@ -49,4 +49,4 @@ Der Programmcode steht unter der **MIT-Lizenz**. Es gibt **keine Gewährleistung
 
 ## 18.4 Zum Handbuch
 
-Dieses Handbuch wächst mit dem Programm. Fehlt dir etwas oder stimmt etwas nicht mehr, melde es als Ticket auf GitHub oder schlage die Änderung als Pull Request vor. Die Kapitel liegen als Markdown-Dateien im Ordner `docs/handbuch` und sind im Programm unter *Mehr → Dokumentation* zu lesen.
+Dieses Handbuch wächst mit dem Programm. Fehlt dir etwas oder stimmt etwas nicht mehr, melde es über das Feedback-Symbol oben (ohne Konto) oder schlage die Änderung als Pull Request vor. Die Kapitel liegen als Markdown-Dateien im Ordner `docs/handbuch` und sind im Programm unter *Mehr → Dokumentation* zu lesen.

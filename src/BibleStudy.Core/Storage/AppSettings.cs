@@ -198,6 +198,10 @@ public sealed class AppSettings
     public string AiModel { get; set; } = "";
     /// <summary>"claude" (Claude Code, with the Bible tools) or "ollama" (a local model, nothing leaves the computer).</summary>
     public string AiEngine { get; set; } = "claude";
+    /// <summary>With the user's own API key (engine "api", and always on a phone): which provider answers (anthropic, gemini, openai).</summary>
+    public string AiApiProvider { get; set; } = "anthropic";
+    /// <summary>The model for the API (empty = the current default of the provider). The key itself is never stored here (see ApiKeyStore).</summary>
+    public string AiApiModel { get; set; } = "";
     public string OllamaModel { get; set; } = "";
     /// <summary>Start Ollama in the background when it is needed (and end it with the program).</summary>
     public bool OllamaAutoStart { get; set; } = true;

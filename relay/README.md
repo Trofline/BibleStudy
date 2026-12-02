@@ -8,6 +8,9 @@ of each vault in a box, so phone and PC get each other's state even when they ar
 The program looks there when it starts or comes to the front (takes over what the others left) and when it closes or goes to the
 background (leaves what is new).
 
+It also takes **feedback without a GitHub account**: the program's form (bug, idea, feedback) sends the report to `POST /feedback`,
+and the relay opens the issue on GitHub. See *Feedback: set up once* below.
+
 ## Why it is safe
 
 - **It cannot read anything.** Every program seals its messages end to end (ECDH key agreement mixed with the room code, AES-GCM).
@@ -17,8 +20,16 @@ background (leaves what is new).
 - **Sync boxes store only sealed copies.** The program encrypts each vault and its name with a key made from the pairing code
   (AES-GCM) before it leaves the device; the box is named by a hash of the code. A box holds at most 50 MB and is deleted
   90 days after it was last used.
+- **Recovery codes stay secret too.** A recovery code (32 letters, written down by the person) opens the pairing code again on a new
+  device. The relay keeps the pairing code sealed with a key from the recovery code, in a slot named by a hash of it, so it learns
+  neither code. A new recovery code deletes the old slot; deleting a box (new pairing code after a lost device) or its 90-day expiry
+  deletes the slot with it.
 - **It holds no secrets.** There is no password or key in the app or in this folder. Deploying needs a Cloudflare login on the
   computer that deploys, and nothing of that login ever goes into the app or the repository.
+- **The GitHub token stays in Cloudflare.** For feedback the relay needs a token that may open issues. It is a Worker *secret*
+  (`wrangler secret put`), so it is neither in the app nor in this folder nor in the repository, and nobody can read it back out.
+  The token can only open issues in this one repository; a report can never change code. `@names` in a report are defused so
+  nobody gets pinged, and at most 5 reports an hour come from one address (kept only as a hash, for an hour), 40 a day in all.
 - **Limits against misuse:** at most five people per room, at most 256 KB per message, people who vanish are removed after about a minute.
 - **No bill by surprise:** on the free Workers plan, Cloudflare simply refuses requests for the rest of the day once the daily limit is
   reached. There is no credit card on the free plan.
@@ -45,13 +56,30 @@ anyone else can enter their own under *Study together → Own relay server (opti
 
 Check it: opening the address in a browser shows `BibleStudy relay: ok`.
 
+## Feedback: set up once
+
+Without a token the relay answers `503` and the program offers the prefilled GitHub page instead, so nothing breaks before this is done.
+
+1. On GitHub: *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
+   Repository access: *Only select repositories* → `BibleStudy`. Permissions: *Issues: Read and write* (nothing else).
+   Choose an expiry date and note it, a new token is needed then (step 2 again).
+2. In `relay/`:  `npx wrangler secret put GITHUB_TOKEN`  and paste the token when asked (it is not shown and not saved anywhere else).
+3. `npx wrangler deploy`
+4. The labels `bug`, `enhancement` and `feedback` should exist in the repository (GitHub leaves a missing label off).
+
+Never put the token into a file, a commit, the app or a chat.
+
 ## Test locally
 
 ```
 npx wrangler dev                  # starts it on http://127.0.0.1:8787
 node test/relay.test.mjs          # in a second window
 node test/box.test.mjs            # the sync boxes
+node test/recovery.test.mjs       # the recovery codes
+node test/feedback.test.mjs http://127.0.0.1:8787   # feedback (without a token it must answer 503)
 ```
+
+For a local test with a token, put `GITHUB_TOKEN=…` into `relay/.dev.vars` (ignored by git) and delete it afterwards.
 
 The program's own tests can use the local relay too: `BIBLESTUDY_TEST_RELAY=http://127.0.0.1:8787 dotnet test --filter RelayCloud`.
 
@@ -61,8 +89,8 @@ See the comment at the top of `src/index.js`. In short: `GET /r/<64 hex letters>
 room and says `hello`, `join`, `left` and `full` in text; binary messages start with the number of the person they are for (0 = all),
 which the relay replaces with the number of the sender.
 
-Sync boxes: `GET /s/<64 hex letters>` lists the files, `GET` / `PUT /s/<box>/f/<device>/<file>` reads or stores one (see the comment
-at the top of `src/index.js`).
+Sync boxes: `GET /s/<64 hex letters>` lists the files, `GET` / `PUT /s/<box>/f/<device>/<file>` reads or stores one, `DELETE /s/<box>`
+deletes the whole box. Recovery codes: `GET` / `PUT /s/<box>/recovery` and `GET` / `PUT /k/<slot>` (see the comment at the top of `src/index.js`).
 
 ## Free plan in numbers (checked November 2026)
 

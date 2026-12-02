@@ -668,19 +668,33 @@
                 </TabItem>
                 <TabItem ToolTip.Tip="KI-Assistent (Claude)">
                     <TabItem.Header><local:Icon Data="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 3v4 M17 5h4 M5 17v4 M3 19h4" /></TabItem.Header>
-                    <Grid RowDefinitions="Auto,*,Auto" Margin="16,14,12,12">
-                        <StackPanel Margin="0,0,0,8" Spacing="6">
-                            <WrapPanel x:Name="AiChatBar" />
-                            <WrapPanel>
-                                <Button x:Name="AiSaveBtn" Content="Gespräch speichern" FontSize="12" Padding="10,4" Margin="0,0,6,0" VerticalAlignment="Center" ToolTip.Tip="Das ganze Gespräch als Dokument im Vault speichern, zum Beleg. Einzelne Antworten oder markierten Text speicherst du mit Rechtsklick." />
-                                <Button x:Name="AiNewBtn" Content="＋ Neues Gespräch" FontSize="12" Padding="10,4" VerticalAlignment="Center" />
-                            </WrapPanel>
-                        </StackPanel>
+                    <!-- the assistant (MainWindow.Ai.cs): the conversations on top, the messages, and one field to write in, as a messenger -->
+                    <Grid RowDefinitions="Auto,*,Auto" Margin="12,10,12,12">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                            <Border x:Name="AiChatTrack" Classes="pill" HorizontalAlignment="Left" Padding="3">
+                                <local:ShrinkRow x:Name="AiChatBar" Spacing="2" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <Button x:Name="AiSaveBtn" Classes="tool" ToolTip.Tip="Das ganze Gespräch als Dokument im Vault speichern, zum Beleg. Einzelne Antworten oder markierten Text speicherst du mit Rechtsklick.">
+                                    <local:Icon Data="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" />
+                                </Button>
+                                <Button x:Name="AiNewBtn" Classes="tool" ToolTip.Tip="Neues Gespräch">
+                                    <local:Icon Data="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
                         <ScrollViewer x:Name="AiScroll" Grid.Row="1" />
-                        <StackPanel Grid.Row="2" Spacing="6" Margin="0,8,0,0">
-                            <TextBlock x:Name="AiStatus" Classes="caption" TextWrapping="Wrap" />
-                            <TextBox x:Name="AiInput" AcceptsReturn="True" TextWrapping="Wrap" Height="76" PlaceholderText="Frage oder Auftrag … (Enter sendet, Umschalt+Enter neue Zeile)" />
-                            <Button x:Name="AiSendBtn" Content="Senden" Classes="primary" HorizontalAlignment="Right" />
+                        <StackPanel Grid.Row="2" Spacing="6" Margin="0,10,0,0">
+                            <TextBlock x:Name="AiStatus" Classes="caption" TextWrapping="Wrap" Margin="6,0" />
+                            <Border Classes="aicomposer">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox x:Name="AiInput" Classes="aiinput" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Frage oder Auftrag …" />
+                                    <Button x:Name="AiSendBtn" Grid.Column="1" Classes="aisend idle" ToolTip.Tip="Senden">
+                                        <local:Icon x:Name="AiSendIcon" IconSize="16" Data="M12 19V5 M5 12l7-7 7 7" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="caption" HorizontalAlignment="Center" Opacity="0.8" Text="Enter sendet · Umschalt+Enter neue Zeile" />
                         </StackPanel>
                     </Grid>
                 </TabItem>
@@ -1026,6 +1040,15 @@
                                 </StackPanel>
                                 <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
                                 <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" ToolTip.Tip="Jedes Gerät legt eine Kopie seiner Vaults auf dem BibleStudy-Server ab, verschlüsselt mit eurem Kopplungscode: Der Server kann nichts davon lesen. So bekommt das Handy den neuesten Stand auch unterwegs, und die Geräte müssen nicht gleichzeitig an sein. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird die Kopie gelöscht." />
+                                <StackPanel x:Name="RecoveryPanel" Spacing="6" IsVisible="False" Margin="0,4,0,4">
+                                    <TextBlock Text="Wiederherstellung" FontWeight="SemiBold" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet." />
+                                    <TextBlock x:Name="RecoveryText" Classes="caption" TextWrapping="Wrap" />
+                                    <WrapPanel>
+                                        <Button x:Name="RecoveryNewBtn" Content="Wiederherstellungscode erzeugen" Margin="0,0,6,6" />
+                                        <Button x:Name="RekeyBtn" Content="Gerät verloren: neuen Kopplungscode erzeugen" Margin="0,0,6,6" />
+                                    </WrapPanel>
+                                </StackPanel>
                                 <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen mit übertragen" ToolTip.Tip="Eine Übersetzung, die du selbst importiert hast, kommt ganz auf deine anderen Geräte (mit Strong-Nummern, Fußnoten und Überschriften), wenn sie dort fehlt. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
                                 <CheckBox x:Name="SyncWaitCheck" Content="Beim Schließen auf das Handy warten, wenn es den neuesten Stand noch nicht hat" ToolTip.Tip="Das Programm bleibt dann kurz offen und erinnert dich, BibleStudy auf dem Handy zu öffnen. „Jetzt schließen“ beendet es sofort." />
                                 <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
@@ -1036,6 +1059,7 @@
                                 </WrapPanel>
                                 <TextBlock Text="Code von einem anderen Gerät" FontWeight="SemiBold" Margin="0,6,0,0" />
                                 <TextBox x:Name="SyncCodeBox" PlaceholderText="ABCD-EFGH-IJKL-MNOP-QRST-UV" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Hier geht auch ein Wiederherstellungscode (32 Zeichen): Dann kommen deine Daten vom Server zurück." />
                                 <Button x:Name="SyncJoinBtn" Content="Mit Code koppeln" HorizontalAlignment="Left" />
                                 <TextBlock Text="Über einen Cloud-Ordner (die Geräte müssen nicht gleichzeitig an sein)" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Wähle auf allen Geräten denselben Ordner, den Google Drive, OneDrive, iCloud Drive oder Dropbox synchronisiert (am PC den Ordner der jeweiligen App, am Handy in der Dateien-App). Jedes Gerät legt dort eine Kopie seiner Vaults ab und übernimmt die der anderen, sobald es offen ist. Zusammengeführt wird wie im WLAN: Es geht nichts verloren. Die Kopien liegen unverschlüsselt in deinem Cloud-Speicher." />
@@ -1049,7 +1073,7 @@
 
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="KI UND MCP" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Das KI-Fenster nutzt ein KI-Programm, das auf deinem Computer installiert ist, mit deiner eigenen Anmeldung: Claude Code (Claude-Konto), Gemini CLI (Google-Konto) oder Codex (ChatGPT-Konto). Kein API-Schlüssel, keine API-Kosten durch das Programm. Die KI sieht nur die Bibel-Werkzeuge dieses Programms." />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" x:Name="AiCliIntro" Text="Das KI-Fenster nutzt ein KI-Programm, das auf deinem Computer installiert ist, mit deiner eigenen Anmeldung: Claude Code (Claude-Konto), Gemini CLI (Google-Konto) oder Codex (ChatGPT-Konto). Kein API-Schlüssel, keine API-Kosten durch das Programm. Wer will, trägt stattdessen unten einen eigenen API-Schlüssel ein (so läuft die KI auch auf dem Handy). Die KI sieht nur die Bibel-Werkzeuge dieses Programms." />
                                 <TextBlock x:Name="AiCliInfo" Classes="caption" TextWrapping="Wrap" />
                                 <TextBlock Text="Anweisung für die KI (frei änderbar, wird jedem Gespräch vorangestellt)" TextWrapping="Wrap" />
                                 <TextBox x:Name="AiContextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="240" />
@@ -1062,7 +1086,25 @@
                                     <ComboBoxItem Content="Ollama (lokale KI, alles bleibt auf deinem Computer)" />
                                     <ComboBoxItem Content="Gemini CLI (mit Bibel-Werkzeugen, Google-Konto)" />
                                     <ComboBoxItem Content="ChatGPT über Codex (mit Bibel-Werkzeugen, ChatGPT-Konto)" />
+                                    <ComboBoxItem Content="Eigener API-Schlüssel (Claude, Gemini oder ChatGPT, mit Bibel-Werkzeugen)" />
                                 </ComboBox></Border>
+                                <StackPanel x:Name="AiApiPanel" Spacing="8">
+                                    <TextBlock Text="Eigener API-Schlüssel" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                    <TextBlock x:Name="AiApiIntro" Classes="caption" TextWrapping="Wrap" Text="Mit einem eigenen API-Schlüssel läuft die KI auch auf dem Handy, mit denselben Bibel-Werkzeugen. Abgerechnet wird beim Anbieter nach Nutzung, meist wenige Cent pro Frage; Gemini hat ein kostenloses Kontingent. Der Schlüssel bleibt verschlüsselt auf diesem Gerät (Schlüsselbund des Systems) und geht nur an den Anbieter, nie in Sicherungen, Synchronisation oder Fehlerberichte." />
+                                    <Border Classes="pill"><ComboBox x:Name="AiApiProviderBox" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Claude (Anthropic)" />
+                                        <ComboBoxItem Content="Gemini (Google, mit kostenlosem Kontingent)" />
+                                        <ComboBoxItem Content="ChatGPT (OpenAI)" />
+                                    </ComboBox></Border>
+                                    <TextBox x:Name="AiApiKeyBox" PasswordChar="•" PlaceholderText="API-Schlüssel einfügen" />
+                                    <WrapPanel>
+                                        <Button x:Name="AiApiKeySaveBtn" Content="Schlüssel speichern und prüfen" Margin="0,0,6,6" />
+                                        <Button x:Name="AiApiKeyRemoveBtn" Content="Schlüssel entfernen" Margin="0,0,6,6" />
+                                        <Button x:Name="AiApiKeyPageBtn" Content="Schlüssel beim Anbieter holen" Margin="0,0,6,6" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="AiApiInfo" Classes="caption" TextWrapping="Wrap" />
+                                    <TextBox x:Name="AiApiModelBox" />
+                                </StackPanel>
                                 <TextBox x:Name="OllamaModelBox" PlaceholderText="Ollama-Modell, z. B. llama3.1" />
                                 <Button x:Name="OllamaCheckBtn" Content="Ollama suchen" HorizontalAlignment="Left" />
                                 <TextBlock x:Name="OllamaInfo" Classes="caption" TextWrapping="Wrap" />
@@ -1173,7 +1215,7 @@
                             <TextBlock TextWrapping="Wrap" Text="„Ansichten“ → „Graph“ zeigt mehrere Darstellungen: Netzwerk (ein Kapitel und seine Verweise, per Doppelklick erweiterbar), Bogen (die ganze Bibel), AT ↔ NT (Verweise zwischen den Testamenten), Kreis (alle Bücher im Kreis mit Bändern), Autoren (die Bibelschreiber nach traditioneller Zuschreibung), Wort-Netz (Wörter, die oft in denselben Versen stehen), Personen-Netz (wer in denselben Kapiteln vorkommt) und Themen-Netz (verwandte Wörter eines Themas). In den Netzen kannst du Knoten ziehen, mit dem Mausrad zoomen, einen Knoten anklicken (Nachbarn leuchten) und doppelklicken, um mehr davon zu laden. Auf der Karte zeigt „Reiseweg zeigen“ die Orte, die bei einer Person genannt werden, in der Reihenfolge der Bibel." />
                             <TextBlock TextWrapping="Wrap" Text="In Wort-, Personen- und Themen-Netz kannst du mehrere Begriffe mit + verbinden, z. B. „Tag + Herr“ oder „Petrus + Johannes“: Das Netz zeigt dann nur, was zu allen zusammen passt (Verse bzw. Kapitel, in denen alle vorkommen)." />
                             <TextBlock FontWeight="SemiBold" Text="Fehler, Ideen, Rückmeldung" />
-                            <TextBlock TextWrapping="Wrap" Text="Unter Einstellungen → „Feedback und Windows-Suche“ öffnen „Fehler melden“, „Idee vorschlagen“ und „Feedback geben“ ein vorbereitetes Ticket auf GitHub (Version und System stehen schon drin, nichts wird ohne dein Absenden gesendet). Dort siehst du auch alle Ideen und Fehler anderer. „Im Startmenü eintragen“ sorgt dafür, dass Windows BibleStudy über die Suche findet." />
+                            <TextBlock TextWrapping="Wrap" Text="Unter Einstellungen → „Feedback und Windows-Suche“ (oder mit dem Feedback-Symbol oben in der Leiste) öffnen „Fehler melden“, „Idee vorschlagen“ und „Feedback geben“ ein kleines Formular. Du brauchst dafür kein Konto: „Senden“ schickt die Meldung direkt ab, mit Programmversion und System, sonst nichts. Sie erscheint öffentlich unter „Ideen und Fehler ansehen“, wo du auch die Ideen und Fehler anderer siehst. Wer ein GitHub-Konto hat, kann die Meldung mit „Lieber auf GitHub …“ auch dort vorausgefüllt öffnen. „Im Startmenü eintragen“ sorgt dafür, dass Windows BibleStudy über die Suche findet." />
                             <TextBlock FontWeight="SemiBold" Text="Wortstudie und Analyse" />
                             <TextBlock TextWrapping="Wrap" Text="Den Schalter „Wortstudie“ einschalten (Übersetzungen mit Strong-Nummern, z. B. KJV), dann Wörter anklicken: Grundtextwort, Bedeutung (in deiner Sprache), alle Vorkommen. Der Reiter „Analyse“ zeigt Verteilung über die Bücher, verwandte Wörter, Häufigkeiten und Begleitwörter. Im Neuen Testament gibt es Morphologie und Syntax (Wortart, Zeit, Fall …) und eine Grammatiksuche, z. B. alle Aorist-Passiv-Partizipien." />
                             <TextBlock FontWeight="SemiBold" Text="Dokumente schreiben" />

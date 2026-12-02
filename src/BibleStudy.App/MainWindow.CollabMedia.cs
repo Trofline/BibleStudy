@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -37,6 +38,12 @@ public partial class MainWindow
         Ffmpeg.ToolsDir = FfmpegDownload.Dir(_root);
         _mixer.Volume = Math.Clamp(_settings.CollabVolume, 0, 200) / 100.0;
         if (_mediaTimer is not null) return;
+        // the lines and the pictures take no room while they have nothing to show
+        void HideEmpty(TextBlock t) => t.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) t.IsVisible = !string.IsNullOrEmpty(t.Text); };
+        HideEmpty(_speaking); HideEmpty(_mediaInfo);
+        _speaking.IsVisible = !string.IsNullOrEmpty(_speaking.Text); _mediaInfo.IsVisible = !string.IsNullOrEmpty(_mediaInfo.Text);
+        _videoTiles.IsVisible = _videoTiles.Children.Count > 0;
+        _videoTiles.Children.CollectionChanged += (_, _) => _videoTiles.IsVisible = _videoTiles.Children.Count > 0;
         _mediaTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _mediaTimer.Tick += (_, _) => UpdateSpeaking();
         _mediaTimer.Start();
@@ -51,55 +58,83 @@ public partial class MainWindow
         if (AppPlatform.IsMobile)   // the phone shows the others' cameras and screens and plays voice messages; its own microphone and camera come later
         {
             var pinPhone = PinButton();
-            return new StackPanel { Spacing = 6, Children = { _speaking, _videoTiles, new WrapPanel { Children = { pinPhone } }, _mediaInfo } };
+            return new StackPanel { Spacing = 8, Children = { _speaking, _videoTiles, new WrapPanel { Children = { pinPhone } }, _mediaInfo } };
         }
-        var ptt = new Button { Content = L("Gedrückt halten zum Sprechen"), Classes = { "primary" }, Margin = new(0, 0, 8, 6) };
+        // talking while held: a wide capsule, the quickest way to say something
+        var ptt = new Button
+        {
+            Classes = { "ptt" },
+            Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = 8,
+                Children = { new Icon { Data = MicShape, IconSize = 17, VerticalAlignment = VerticalAlignment.Center }, new TextBlock { Text = L("Gedrückt halten zum Sprechen"), VerticalAlignment = VerticalAlignment.Center } },
+            },
+        };
+        Avalonia.Automation.AutomationProperties.SetName(ptt, L("Gedrückt halten zum Sprechen"));
         ToolTip.SetTip(ptt, L("Solange du drückst, hören dich die anderen (Leertaste geht auch, wenn der Knopf gewählt ist)."));
-        ptt.AddHandler(PointerPressedEvent, (_, e) => { e.Pointer.Capture(ptt); SetPtt(true); }, handledEventsToo: true);
-        ptt.AddHandler(PointerReleasedEvent, (_, _) => SetPtt(false), handledEventsToo: true);
-        ptt.AddHandler(PointerCaptureLostEvent, (_, _) => SetPtt(false), handledEventsToo: true);
-        ptt.KeyDown += (_, e) => { if (e.Key == Key.Space) { SetPtt(true); e.Handled = true; } };
-        ptt.KeyUp += (_, e) => { if (e.Key == Key.Space) { SetPtt(false); e.Handled = true; } };
+        void Hold(bool on) { ptt.Classes.Set("on", on); SetPtt(on); }
+        ptt.AddHandler(PointerPressedEvent, (_, e) => { e.Pointer.Capture(ptt); Hold(true); }, handledEventsToo: true);
+        ptt.AddHandler(PointerReleasedEvent, (_, _) => Hold(false), handledEventsToo: true);
+        ptt.AddHandler(PointerCaptureLostEvent, (_, _) => Hold(false), handledEventsToo: true);
+        ptt.KeyDown += (_, e) => { if (e.Key == Key.Space) { Hold(true); e.Handled = true; } };
+        ptt.KeyUp += (_, e) => { if (e.Key == Key.Space) { Hold(false); e.Handled = true; } };
 
-        // switches as plain buttons: colored while on, so the state is seen at a glance
-        static void Mark(Button b, bool on) => b.Classes.Set("primary", on);
-        var call = _callBtn = new Button { Margin = new(0, 0, 8, 6) };
+        // the four switches as round buttons with their name under them, filled while on (as in a FaceTime call)
+        var call = _callBtn = CallButton(MicShape, L("Mikrofon"));
         ToolTip.SetTip(call, L("Wie ein Anruf: Die anderen hören dich, bis du es wieder ausschaltest. Mit Kopfhörern gibt es kein Echo."));
         call.Click += (_, _) => PanelCallClick();
 
-        var voice = new Button { Margin = new(0, 0, 8, 6) };
+        var cam = _camBtn = CallButton(CamShape, L("Kamera"));
+        cam.Click += async (_, _) => { cam.IsEnabled = false; await PanelCameraClickAsync(); cam.IsEnabled = true; };
+        RefreshMediaButtons();
+
+        var screen = _screenBtn = CallButton(ScreenShape, L("Bildschirm"));
+        ToolTip.SetTip(screen, L("Zeigt den anderen deinen ganzen Bildschirm, zum Beispiel ein Dokument oder eine Seite im Browser. Schließe vorher, was niemand sehen soll."));
+        screen.Click += async (_, _) => { screen.IsEnabled = false; await SetScreenAsync(!_screenOn); screen.IsEnabled = true; };
+        RefreshScreenButton();
+
+        var voice = CallButton(WaveShape, L("Sprachnachricht"));
         ToolTip.SetTip(voice, L("Antippen zum Aufnehmen, noch einmal zum Senden (höchstens 2 Minuten)."));
         voice.Click += async (_, _) => await ToggleVoiceMessageAsync();
         KeepLast(_voiceButtons, (voice, false));
         RefreshVoiceButtons();
 
-        var screen = _screenBtn = new Button { Margin = new(0, 0, 8, 6) };
-        ToolTip.SetTip(screen, L("Zeigt den anderen deinen ganzen Bildschirm, zum Beispiel ein Dokument oder eine Seite im Browser. Schließe vorher, was niemand sehen soll."));
-        screen.Click += async (_, _) => { screen.IsEnabled = false; await SetScreenAsync(!_screenOn); screen.IsEnabled = true; };
-        RefreshScreenButton();
+        var controls = new Avalonia.Controls.Primitives.UniformGrid { Columns = 4, Margin = new(0, 4, 0, 2), Children = { call, cam, screen, voice } };
 
-        var cam = _camBtn = new Button { Margin = new(0, 0, 8, 6) };
-        cam.Click += async (_, _) => { cam.IsEnabled = false; await PanelCameraClickAsync(); cam.IsEnabled = true; };
-        RefreshMediaButtons();
-
+        // the pictures: hold them over the text while reading, or show them large
         var pin = PinButton();
-        var big = new Button { Content = L("Videos groß"), Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), Margin = new(0, 0, 8, 6) };
+        var big = SoftPill(ExpandShape, L("Videos groß"));
         big.Click += (_, _) => ShowBigVideo();
-        var hear = new CheckBox { Content = L("Die anderen hören"), IsChecked = _settings.CollabHear };
-        hear.IsCheckedChanged += (_, _) => { _settings.CollabHear = hear.IsChecked == true; SaveSettings(); if (!_settings.CollabHear) _mixer.ClearAll(); };
-        var volumes = BuildVolumeBox();
+        var pictures = new WrapPanel { ItemSpacing = 6, LineSpacing = 6, Children = { pin, big } };
 
-        var devices = new StackPanel { Spacing = 6, Margin = new(0, 6, 0, 0) };
-        var expander = new Expander { Header = L("Mikrofon und Kamera wählen"), Content = devices };
-        expander.Expanding += async (_, _) => await FillDevicesAsync(devices);
+        // what one hears, and how loud: one grouped card
+        var hear = SwitchRow(IcoSpeaker, L("Die anderen hören"), null, _settings.CollabHear, on => { _settings.CollabHear = on; SaveSettings(); if (!on) _mixer.ClearAll(); });
+        var volumes = BuildVolumeBox();
+        volumes.Margin = new(12, 8, 12, 10);
+
+        // the devices, folded away (as a row that opens below itself)
+        var devices = new StackPanel { Spacing = 6, Margin = new(12, 0, 12, 12), IsVisible = false };
+        var chevron = new Icon { Data = Geo(IcoChevron), IconSize = 14, Opacity = 0.5, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = RelativePoint.Center };
+        var devHead = new Grid { ColumnDefinitions = new("Auto,*,Auto"), Margin = new(12, 9) };
+        devHead.Children.Add(IconBadge(IcoSliders, 26));
+        var devTitle = new TextBlock { Text = L("Mikrofon und Kamera wählen"), FontWeight = FontWeight.Medium, VerticalAlignment = VerticalAlignment.Center, Margin = new(10, 0, 8, 0), TextWrapping = TextWrapping.Wrap };
+        Grid.SetColumn(devTitle, 1); devHead.Children.Add(devTitle);
+        Grid.SetColumn(chevron, 2); devHead.Children.Add(chevron);
+        var devRow = new Button { Classes = { "listrow" }, Padding = new(0), Content = devHead };
+        devRow.Click += async (_, _) =>
+        {
+            devices.IsVisible = !devices.IsVisible;
+            chevron.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse(devices.IsVisible ? "rotate(90deg)" : "rotate(0deg)");
+            if (devices.IsVisible) await FillDevicesAsync(devices);
+        };
 
         return Section(L("Sprechen und Kamera"), IcoMic, new StackPanel
         {
-            Spacing = 6,
+            Spacing = 10,
             Children =
             {
-                new WrapPanel { Children = { ptt, call, voice, cam, screen, pin, big } },
-                hear, volumes, _speaking, _mediaInfo, _videoTiles, expander,
+                controls, ptt, _speaking, _mediaInfo, _videoTiles, pictures,
+                Grouped(hear, volumes, new StackPanel { Children = { devRow, devices } }),
                 new TextBlock { Text = L("Mit Kopfhörern klingt es am besten. Nichts wird aufgezeichnet, außer einer Sprachnachricht, die du selbst sendest."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
             },
         }, open: _callMic || _micMuted || _camOn || _camPaused || _screenOn || _tiles.Count > 0, key: "collab-media").Root;
