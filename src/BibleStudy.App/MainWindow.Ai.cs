@@ -25,7 +25,7 @@ public partial class MainWindow
         public Control? Typing;
         public string Status = "";
         public string Draft = "";
-        public readonly StackPanel Messages = new() { Spacing = 10, Margin = new(0, 0, 8, 0) };
+        public readonly StackPanel Messages = new() { Spacing = 12, Margin = new(2, 2, 10, 8) };
         public readonly List<BibleStudy.Core.OllamaMessage> History = [];
     }
 
@@ -56,6 +56,13 @@ public partial class MainWindow
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AiNewBtn.Click += (_, _) => NewChat();
         InitAiSave();
+        AiInput.TextChanged += (_, _) => UpdateSendButton();
+        AiStatus.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) AiStatus.IsVisible = !string.IsNullOrEmpty(AiStatus.Text); };
+        AiStatus.IsVisible = false;
+        AddGlide(AiChatTrack, AiChatBar, "segthumb");
+        // a narrower or wider panel shows more or fewer conversations
+        var lastWidth = 0.0;
+        if (AiChatTrack.Parent is Control head) head.SizeChanged += (_, e) => { if (Math.Abs(e.NewSize.Width - lastWidth) > 8) { lastWidth = e.NewSize.Width; RebuildChatBar(); } };
 
         AiContextBox.Text = _settings.AiContext;
         AiContextBox.LostFocus += (_, _) => { _settings.AiContext = AiContextBox.Text ?? ""; SaveSettings(); };
@@ -94,14 +101,29 @@ public partial class MainWindow
 
     void SwitchChat(AiChat chat)
     {
+        var changed = chat != _chat;
         _chat.Draft = AiInput.Text ?? "";
         _chat = chat;
         AiScroll.Content = chat.Messages;
         AiInput.Text = chat.Draft;
         AiStatus.Text = chat.Status;
-        AiSendBtn.Content = chat.Busy ? L("Stopp") : L("Senden");
+        UpdateSendButton();
         RebuildChatBar();
         AiScroll.ScrollToEnd();
+        // the other conversation comes in as one piece (its messages do not each fade in again)
+        if (changed && IsLoaded) Motion.Enter(chat.Messages, 0, 8);
+    }
+
+    static readonly Geometry SendIcon = Geometry.Parse("M12 19V5 M5 12l7-7 7 7"), StopIcon = Geometry.Parse("M8.5 8.5h7v7h-7z");
+
+    /// <summary>The round button in the field: an arrow that sends (faint while there is nothing to send), a square that stops a running answer.</summary>
+    void UpdateSendButton()
+    {
+        var busy = _chat.Busy;
+        AiSendIcon.Data = busy ? StopIcon : SendIcon;
+        AiSendBtn.Classes.Set("busy", busy);
+        AiSendBtn.Classes.Set("idle", !busy && string.IsNullOrWhiteSpace(AiInput.Text));
+        ToolTip.SetTip(AiSendBtn, busy ? L("Stopp") : L("Senden"));
     }
 
     void CloseChat(AiChat chat)
@@ -113,41 +135,118 @@ public partial class MainWindow
         if (chat == _chat) SwitchChat(_chats[^1]); else RebuildChatBar();
     }
 
+    /// <summary>
+    /// The conversations as one segmented control: a lifted pill slides to the chosen one, which carries a small ✕; one that is still
+    /// answering shows a softly pulsing dot.
+    /// </summary>
     void RebuildChatBar()
     {
         AiChatBar.Children.Clear();
-        foreach (var chat in _chats)
+        var tabs = _chats.Select(c => (Chat: c, Tab: ChatTab(c))).ToList();
+        // more conversations than fit: the chosen one and as many others as fit stay, the rest wait behind "+N" (no title is cut off)
+        var room = AiChatTrack.Parent is Grid head ? head.ColumnDefinitions[0].ActualWidth - 8 : 0;
+        // measured in the bar, so their styles (padding, font) count
+        foreach (var t in tabs) AiChatBar.Children.Add(t.Tab);
+        double Want(Control c) { c.Measure(Size.Infinity); return c.DesiredSize.Width + AiChatBar.Spacing; }
+        if (room > 40 && tabs.Sum(t => Want(t.Tab)) > room)
         {
-            var c = chat;
-            var title = new Button { Classes = { "seg" }, Content = (c.Busy ? "● " : "") + c.Title, Padding = new(10, 4), FontSize = 12 };
-            title.Classes.Set("active", c == _chat);
-            title.Click += (_, _) => SwitchChat(c);
-            var close = new Button { Content = "✕", Classes = { "tool" }, Width = 22, Height = 22, FontSize = 10 };
-            ToolTip.SetTip(close, L("Gespräch schließen"));
-            close.Click += (_, _) => CloseChat(c);
-            AiChatBar.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 0, 6, 4), Children = { title, close } });
+            var hidden = tabs.Where(t => t.Chat != _chat).ToList();
+            var more = new Button { Classes = { "seg" }, Content = "+" + hidden.Count };
+            AiChatBar.Children.Add(more);
+            var used = Want(tabs.First(t => t.Chat == _chat).Tab);
+            var moreWidth = Want(more);
+            AiChatBar.Children.Clear();
+            // the newest others first, as long as they and "+N" fit
+            foreach (var t in hidden.AsEnumerable().Reverse().ToList())
+            {
+                var w = Want(t.Tab);
+                if (used + w + moreWidth > room) break;
+                used += w;
+                hidden.Remove(t);
+            }
+            tabs = tabs.Where(t => !hidden.Contains(t)).ToList();
+            foreach (var t in tabs) AiChatBar.Children.Add(t.Tab);
+            if (hidden.Count > 0)
+            {
+                more.Content = "+" + hidden.Count;
+                ToolTip.SetTip(more, L("Weitere Gespräche"));
+                var menu = new MenuFlyout();
+                foreach (var (chat, _) in hidden)
+                {
+                    var item = new MenuItem { Header = (chat.Busy ? "● " : "") + chat.Title };
+                    item.Click += (_, _) => SwitchChat(chat);
+                    menu.Items.Add(item);
+                }
+                more.Flyout = menu;
+                AiChatBar.Children.Add(more);
+            }
         }
+        UpdateGlide(AiChatBar);
     }
 
+    /// <summary>One conversation in the bar: its title, a pulsing dot while it answers, and a small ✕ on the chosen one.</summary>
+    Button ChatTab(AiChat c)
+    {
+        var active = c == _chat;
+        var row = new DockPanel { VerticalAlignment = VerticalAlignment.Center };   // the title takes what is left and ends in "…" if it must
+        if (active && (_chats.Count > 1 || !c.HasHint))
+        {
+            var close = new Button { Classes = { "aichatx" }, Content = new Icon { Data = CloseIcon, IconSize = 11 } };
+            ToolTip.SetTip(close, L("Gespräch schließen"));
+            close.Click += (_, e) => { e.Handled = true; CloseChat(c); };
+            DockPanel.SetDock(close, Dock.Right);
+            row.Children.Add(close);
+        }
+        if (c.Busy) { var dot = new Avalonia.Controls.Shapes.Ellipse { Classes = { "aibusy" } }; DockPanel.SetDock(dot, Dock.Left); row.Children.Add(dot); }
+        row.Children.Add(new TextBlock { Text = c.Title, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 150, VerticalAlignment = VerticalAlignment.Center });
+        var tab = new Button { Classes = { "seg" }, Content = row };
+        tab.Classes.Set("active", active);
+        ToolTip.SetTip(tab, c.Title);
+        tab.Click += (_, _) => { if (c != _chat) SwitchChat(c); };
+        return tab;
+    }
+
+    static readonly Geometry CloseIcon = Geometry.Parse("M18 6L6 18 M6 6l12 12");
+    const string SparklePath = "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 3v4 M17 5h4 M5 17v4 M3 19h4";
+    static readonly Geometry SparkleIcon = Geometry.Parse(SparklePath);
+    static readonly Geometry ToolIcon = Geometry.Parse("M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z");
+    static readonly Geometry AskIcon = Geometry.Parse("M7 17L17 7 M8 7h9v9");
+
+    /// <summary>The name of the AI that answers now (the setting can change between two questions).</summary>
+    string AiEngineName() => AgentCli.DisplayName(_settings.AiEngine is AgentCli.Gemini or AgentCli.Codex or AgentCli.Ollama ? _settings.AiEngine : AgentCli.Claude);
+
+    /// <summary>
+    /// An empty conversation: a short welcome (as the empty states of the design system) and the examples as cards that ask at once.
+    /// All of it is one piece and comes in as one motion.
+    /// </summary>
     void ShowAiHint(AiChat chat)
     {
         chat.HasHint = true;
         // the examples are one text ("Beispiele:" and one line per example); each example becomes a card that asks it at once
         var lines = L("Beispiele:\n• Was sagt Johannes 1:1 im Grundtext, und wie wird λόγος sonst übersetzt?\n• Markiere in Johannes 3:16 das Wort „Liebe“ gelb und lege einen Ordner „Heil“ an.\n• Suche alle Verse zum Thema Sabbat und setze sie in die Warteschlange.")
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var head = new TextBlock { Text = lines[0].TrimEnd(':').ToUpperInvariant(), Classes = { "eyebrow" }, Margin = new(0, 4, 0, 2) };
-        chat.Messages.Children.Add(head);
+        var examples = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
+        examples.Children.Add(new TextBlock { Text = lines[0].TrimEnd(':').ToUpperInvariant(), Classes = { "eyebrow" }, Margin = new(4, 0, 0, 0) });
         foreach (var example in lines.Skip(1).Select(l => l.TrimStart('•', ' ')))
         {
-            var card = new Button
-            {
-                Classes = { "aiexample" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
-                Content = new TextBlock { Text = example, TextWrapping = TextWrapping.Wrap, FontSize = 13 },
-            };
+            var text = new TextBlock { Text = example, TextWrapping = TextWrapping.Wrap, FontSize = 13, LineHeight = 18, VerticalAlignment = VerticalAlignment.Center };
+            var arrow = new Icon { Data = AskIcon, IconSize = 14, Margin = new(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(arrow, 1);
+            var card = new Button { Classes = { "aiexample" }, Content = new Grid { ColumnDefinitions = new("*,Auto"), Children = { text, arrow } } };
             ToolTip.SetTip(card, L("Senden"));
             card.Click += async (_, _) => { if (_chat.Busy) return; AiInput.Text = example; await AiSendOrStopAsync(); };
-            chat.Messages.Children.Add(card);
+            examples.Children.Add(card);
         }
+        var ollama = _settings.AiEngine == AgentCli.Ollama;
+        var welcome = EmptyState.Make(SparklePath, L("Frag {0} zur Bibel", AiEngineName()),
+            ollama ? L("Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.")
+                   : L("Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr."),
+            examples);
+        examples.HorizontalAlignment = HorizontalAlignment.Stretch;
+        examples.Margin = new(0, 18, 0, 0);
+        welcome.HorizontalAlignment = HorizontalAlignment.Stretch;
+        welcome.Margin = new(0, 20, 0, 12);
+        chat.Messages.Children.Add(welcome);
     }
 
     /// <summary>The answer that was streaming is complete: show it formatted, and the next text starts a new block.</summary>
@@ -159,9 +258,10 @@ public partial class MainWindow
 
     AiAnswer AddAssistantText(AiChat chat)
     {
-        var tb = new AiAnswer { TextWrapping = TextWrapping.Wrap, LineHeight = 21 };
+        var tb = new AiAnswer { TextWrapping = TextWrapping.Wrap, LineHeight = 22, FontSize = 14, Margin = new(2, 0, 4, 0) };
         tb.ContextMenu = ChatMenu(chat, tb);
         chat.Messages.Children.Add(tb);
+        Motion.Enter(tb, 0, 6);
         return tb;
     }
 
@@ -169,24 +269,42 @@ public partial class MainWindow
     {
         var userText = new SelectableTextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
         userText.ContextMenu = ChatMenu(chat, userText);
-        var bubble = new Border
-        {
-            Padding = new(12, 8), CornerRadius = new(12), Margin = new(28, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Right,
-            Child = userText,
-        };
-        bubble.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccentSoft"));
-        bubble.CornerRadius = new(16, 16, 6, 16);   // a speech bubble: the corner towards the writer stays small
+        // a speech bubble in the accent (style "aiquestion"): the corner towards the writer stays small
+        var bubble = new Border { Classes = { "aiquestion" }, Child = userText };
         chat.Messages.Children.Add(bubble);
         Motion.Enter(bubble, 12, 6, 0, 0.94);
     }
 
+    /// <summary>Who answers below: a small round symbol and the name, above the dots and the answer (they come in together, as one).</summary>
+    void AddAnswerHead(AiChat chat, string name)
+    {
+        var avatar = new Border { Classes = { "aiavatar" }, Child = new Icon { Data = SparkleIcon, IconSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+        var label = new TextBlock { Text = name, FontSize = 12.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        label.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new(0, 6, 0, -4), Children = { avatar, label } };
+        chat.Messages.Children.Add(head);
+        Motion.Enter(head, 0, 8, 0, 0.9);
+    }
+
+    /// <summary>A tool the assistant used: a small chip. Tools used one after the other sit side by side in one row, not each on its own line.</summary>
     void AddToolNote(AiChat chat, string tool)
     {
-        var text = new TextBlock { Text = "⚙  " + tool.Replace("mcp__biblestudy__", "").Replace('_', ' '), FontSize = 11.5 };
-        text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
-        var chip = new Border { Child = text, Padding = new(8, 2), CornerRadius = new(10), HorizontalAlignment = HorizontalAlignment.Left, BorderThickness = new(1) };
-        chip.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-        chat.Messages.Children.Add(chip);
+        var text = new TextBlock { Text = tool.Replace("mcp__biblestudy__", "").Replace('_', ' '), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center };
+        var chip = new Border
+        {
+            Classes = { "aitool" },
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, Children = { new Icon { Data = ToolIcon, IconSize = 11, VerticalAlignment = VerticalAlignment.Center }, text } },
+        };
+        var items = chat.Messages.Children;
+        var last = items.Count == 0 ? null : items[^1] == chat.Typing && items.Count > 1 ? items[^2] : items[^1];
+        if (last is not WrapPanel { Tag: "aitools" } row)
+        {
+            row = new WrapPanel { Tag = "aitools", Margin = new(0, 0, 0, -6) };
+            var at = chat.Typing is { } dots && items.IndexOf(dots) is >= 0 and var i ? i : items.Count;
+            items.Insert(at, row);
+        }
+        row.Children.Add(chip);
+        Motion.Enter(chip, 0, 4, 0, 0.9);
     }
 
     async Task AiSendOrStopAsync()
@@ -208,12 +326,13 @@ public partial class MainWindow
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
         AddUserMessage(chat, text);
+        AddAnswerHead(chat, name);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
-        SetChatStatus(chat, L("{0} arbeitet …", name));
+        SetChatStatus(chat, "");   // the dots under the name say that it works; the line below only names errors
         // a conversation that was started with another program starts over there (its session belongs to that program)
         if (chat.Engine != engine) { chat.Session = null; chat.Engine = engine; }
-        AiSendBtn.Content = L("Stopp");
+        UpdateSendButton();
         RebuildChatBar();
         chat.Cts = new CancellationTokenSource();
         // every conversation gets its own working folder, so two answers at the same time never share files
@@ -236,7 +355,7 @@ public partial class MainWindow
             chat.Busy = false;
             StopTyping(chat);
             FinishAnswer(chat);
-            if (chat == _chat) AiSendBtn.Content = L("Senden");
+            if (chat == _chat) UpdateSendButton();
             RebuildChatBar();
         }
     }
@@ -267,7 +386,6 @@ public partial class MainWindow
                 FinishAnswer(chat);
                 AddToolNote(chat, t.Name);
                 if (chat.Typing is { } dots) { chat.Messages.Children.Remove(dots); chat.Messages.Children.Add(dots); }   // the dots stay at the foot
-                SetChatStatus(chat, L("{0} nutzt: {1}", AgentCli.DisplayName(chat.Engine), t.Name.Replace("mcp__biblestudy__", "")));
                 break;
             case ClaudeBlockEnd:
                 FinishAnswer(chat);

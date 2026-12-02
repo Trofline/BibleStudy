@@ -1,4 +1,4 @@
-<Styles xmlns="https://github.com/avaloniaui"
+﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:BibleStudy.App">
     <!--
@@ -383,6 +383,177 @@
     <Style Selector="Window.noanim ListBoxItem, Window.noanim StackPanel.emptystate, Window.noanim ToolTip, Window.noanim Border.skeleton">
         <Setter Property="Opacity" Value="1" />
     </Style>
+    <!-- the AI assistant (MainWindow.Ai.cs): a messenger. One field to write in with a round send button, bubbles for the questions,
+         plain text for the answers, small chips for the tools the assistant used, cards for the examples of an empty conversation -->
+    <Style Selector="Border.aicomposer">
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusXL}" />
+        <Setter Property="Padding" Value="6,4,5,5" />
+        <Setter Property="BoxShadow" Value="{DynamicResource BsCardShadow}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.aicomposer:focus-within">
+        <Setter Property="BorderBrush" Value="{DynamicResource BsAccent}" />
+    </Style>
+    <Style Selector="TextBox.aiinput">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="MaxHeight" Value="180" />
+        <Setter Property="Padding" Value="8,9,6,8" />
+        <Setter Property="FontSize" Value="{StaticResource TypeBody}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBox.aiinput /template/ Border#PART_BorderElement, TextBox.aiinput:pointerover /template/ Border#PART_BorderElement, TextBox.aiinput:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="Button.aisend">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.aisend:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+    </Style>
+    <Style Selector="Button.aisend.idle">
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Button.aisend.busy">
+        <Setter Property="Background" Value="{DynamicResource BsText}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsSurface}" />
+    </Style>
+    <Style Selector="Button.aisend.busy:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsText}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsSurface}" />
+    </Style>
+
+    <!-- the conversations: segments in a track, the chosen one carries a small ✕ -->
+    <Style Selector="local|ShrinkRow#AiChatBar Button.seg">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusS}" />
+        <Setter Property="MaxWidth" Value="190" />
+    </Style>
+    <Style Selector="local|ShrinkRow#AiChatBar Button.seg.active">
+        <Setter Property="Padding" Value="11,0,4,0" />
+    </Style>
+    <Style Selector="local|ShrinkRow#AiChatBar Button.seg.active /template/ ContentPresenter#PART_ContentPresenter, local|ShrinkRow#AiChatBar Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.aichatx">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="6,0,0,0" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BsMuted}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.aichatx:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsFill}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Ellipse.aibusy">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{DynamicResource BsAccent}" />
+        <Style.Animations>
+            <Animation Duration="0:0:1.1" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- the messages -->
+    <Style Selector="Border.aiquestion">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="CornerRadius" Value="18,18,6,18" />
+        <Setter Property="Padding" Value="13,8,13,9" />
+        <Setter Property="Margin" Value="40,2,0,2" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.aiquestion SelectableTextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+        <Setter Property="SelectionBrush" Value="#55FFFFFF" />
+        <Setter Property="FontSize" Value="{StaticResource TypeBody}" />
+        <Setter Property="LineHeight" Value="20" />
+    </Style>
+    <Style Selector="Border.aiavatar">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsAccent}" />
+    </Style>
+    <Style Selector="Border.aitool">
+        <Setter Property="Background" Value="{DynamicResource BsFill}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusPill}" />
+        <Setter Property="Padding" Value="8,3,10,3" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsMuted}" />
+    </Style>
+
+    <!-- examples of an empty conversation: a click asks them -->
+    <Style Selector="Button.aiexample">
+        <Setter Property="Padding" Value="14,11,12,11" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.aiexample:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.aiexample:pointerover"><Setter Property="RenderTransform" Value="translateY(-1px)" /></Style>
+    <Style Selector="Button.aiexample:pressed"><Setter Property="RenderTransform" Value="scale(0.98)" /></Style>
+    <Style Selector="Button.aiexample local|Icon">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsMuted}" />
+    </Style>
+    <Style Selector="Button.aiexample:pointerover local|Icon">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsAccent}" />
+    </Style>
+
     <!-- the reading bar: its groups float as small white cards over the paper (a hairline edge and a soft shadow), as the iOS toolbars -->
     <Style Selector="Border#ReadBar Border.pill">
         <Setter Property="Background" Value="{DynamicResource BsCard}" />
