@@ -1,10 +1,7 @@
 using Avalonia;
-using Avalonia.Animation;
-using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Transformation;
 using BibleStudy.Core.Models;
 using BibleStudy.Core.Search;
 
@@ -53,8 +50,6 @@ public partial class MainWindow
         (Color.Parse("#57304F"), Color.Parse("#3C2037")),   // plum
     ];
 
-    static readonly Color CoverGold = Color.Parse("#E6C67E");
-
     static int StableHash(string s)
     {
         unchecked
@@ -66,105 +61,23 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// A small book: spine, leather cover with a gold frame and the abbreviation of the translation embossed on it, the pages showing at the edge.
-    /// Below 40 px wide only the first letters fit.
+    /// A small Bible drawn as a real book (<see cref="BookCover"/>): leather with grain, gilt page edges, the abbreviation of the translation
+    /// stamped in gold, a ribbon marker. Below 40 px wide only the first letters fit.
     /// </summary>
     Control TranslationCover(TranslationInfo t, double width, bool selected = false)
     {
-        var height = Math.Round(width * 1.36);
         var (cover, spine) = CoverColors[StableHash(t.Id) % CoverColors.Length];
-        var tiny = width < 40;
-        var gold = new SolidColorBrush(CoverGold);
-        var label = tiny ? new string(t.ShortName.Where(char.IsLetterOrDigit).Take(width < 30 ? 2 : 3).ToArray()) : t.ShortName;
+        var label = width < 40 ? new string(t.ShortName.Where(char.IsLetterOrDigit).Take(width < 30 ? 2 : 3).ToArray()) : t.ShortName;
         if (label.Length == 0) label = "✝";
-        var fontSize = tiny ? Math.Max(8, width * 0.3) : Math.Clamp(width * 0.84 / Math.Max(3, label.Length), 9, width * 0.24);
-
-        var title = new TextBlock
-        {
-            Text = label, FontFamily = UiSerif, FontWeight = FontWeight.Bold, FontSize = fontSize, Foreground = gold,
-            TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis, LetterSpacing = tiny ? 0 : 0.6,
-        };
-        Control face;
-        if (tiny) face = title;
-        else
-        {
-            // a frame of gold lines with a small cross above the title, as on the cover of a Bible
-            Control Rule() => new Border { Height = 1, Width = width * 0.34, Background = gold, Opacity = 0.75, HorizontalAlignment = HorizontalAlignment.Center };
-            var cross = new TextBlock { Text = "✝", FontSize = Math.Max(8, width * 0.13), Foreground = gold, Opacity = 0.85, HorizontalAlignment = HorizontalAlignment.Center };
-            var lang = new TextBlock { Text = t.Language.ToUpperInvariant(), FontSize = Math.Max(7, width * 0.09), Foreground = gold, Opacity = 0.7, LetterSpacing = 1.2, HorizontalAlignment = HorizontalAlignment.Center };
-            face = new Border
-            {
-                BorderBrush = gold, BorderThickness = new(1), CornerRadius = new(2), Margin = new(width * 0.06), Opacity = 0.95,
-                Child = new Grid
-                {
-                    RowDefinitions = new("*,Auto,*"),
-                    Children =
-                    {
-                        new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 4), Children = { cross, Rule() } },
-                        Row(title, 1),
-                        Row(new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 4, 0, 0), Children = { Rule(), lang } }, 2),
-                    },
-                },
-            };
-        }
-        static Control Row(Control c, int row) { Grid.SetRow(c, row); return c; }
-
-        var spineWidth = Math.Max(3, width * 0.11);
-        var coverBorder = new Border
-        {
-            CornerRadius = new(2, 5, 5, 2), Margin = new(0, 0, Math.Max(2, width * 0.05), 0),
-            Background = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Lighten(cover, 0.12), 0), new GradientStop(cover, 0.55), new GradientStop(spine, 1) },
-            },
-            BoxShadow = selected ? BoxShadows.Parse($"0 0 0 2 {ToHex(CoverGold)}") : BoxShadows.Parse("0 2 6 0 #50000000"),
-            Child = new Grid
-            {
-                ColumnDefinitions = new($"{spineWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)},*"),
-                Children =
-                {
-                    // the spine with a light crease where the cover bends
-                    new Border { CornerRadius = new(2, 0, 0, 2), Background = new SolidColorBrush(spine), BorderBrush = new SolidColorBrush(Lighten(spine, 0.25)), BorderThickness = new(0, 0, 1, 0) },
-                    Col(face, 1),
-                },
-            },
-        };
-        static Control Col(Control c, int col) { Grid.SetColumn(c, col); return c; }
-        // the block of pages: a cream edge behind the cover with thin lines
-        var pages = new Border
-        {
-            CornerRadius = new(0, 3, 3, 0), Margin = new(spineWidth, Math.Max(2, height * 0.03), 0, Math.Max(2, height * 0.03)),
-            Background = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Color.Parse("#D9CCB0"), 0), new GradientStop(Color.Parse("#F3EBD8"), 0.6), new GradientStop(Color.Parse("#CDBF9F"), 1) },
-            },
-        };
-        var book = new Grid { Width = width, Height = height, Children = { pages, coverBorder } };
+        var book = new BookCover(cover, spine, label, t.Language.ToUpperInvariant(), selected, UiSerif, width);
         ToolTip.SetTip(book, t.Name);
         return book;
     }
 
-    static Color Lighten(Color c, double k) =>
-        Color.FromRgb((byte)(c.R + (255 - c.R) * k), (byte)(c.G + (255 - c.G) * k), (byte)(c.B + (255 - c.B) * k));
-
-    static string ToHex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
-
-    /// <summary>A book lifts a little under the mouse and gives way under the finger.</summary>
-    void LiftOnHover(Control c)
-    {
-        if (!_settings.Animations) return;
-        c.Transitions = [new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(160), Easing = new CubicEaseOut() }];
-        c.RenderTransform = TransformOperations.Parse("translateY(0px)");
-        c.PointerEntered += (_, _) => c.RenderTransform = TransformOperations.Parse("translateY(-4px)");
-        c.PointerExited += (_, _) => c.RenderTransform = TransformOperations.Parse("translateY(0px)");
-        c.PointerPressed += (_, _) => c.RenderTransform = TransformOperations.Parse("scale(0.95)");
-        c.PointerCaptureLost += (_, _) => c.RenderTransform = TransformOperations.Parse("translateY(0px)");
-    }
-
     // ---- the shelf at the top of the translation picker ---------------------------------------------------------------
+
+    /// <summary>The width one book takes on the shelf, with its name below (wide enough that "Schlachter 2000" is not broken inside a word).</summary>
+    const double ShelfSlot = 112;
 
     /// <summary>A favourite as a book on the shelf: tap opens it, the menu (right click or holding the finger) takes it off the shelf.</summary>
     Control ShelfBook(TranslationInfo t, string? current, Action close, Action changed)
@@ -173,11 +86,11 @@ public partial class MainWindow
         var name = new TextBlock
         {
             Text = t.Name, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis,
-            TextAlignment = TextAlignment.Center, Width = 88, HorizontalAlignment = HorizontalAlignment.Center,
+            TextAlignment = TextAlignment.Center, Width = ShelfSlot - 16, HorizontalAlignment = HorizontalAlignment.Center,
             FontWeight = selected ? FontWeight.SemiBold : FontWeight.Normal,
         };
         name.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable(selected ? "BsAccent" : "BsText"));
-        var cover = TranslationCover(t, 64, selected);
+        var cover = TranslationCover(t, 72, selected);
         var b = new Button
         {
             Content = new StackPanel { Spacing = 6, Children = { cover, name } },
@@ -191,7 +104,8 @@ public partial class MainWindow
         off.Click += (_, _) => { ToggleFavoriteTranslation(t.Id); changed(); };
         menu.Items.Add(off);
         b.ContextFlyout = menu;
-        LiftOnHover(cover);
+        // the book rises off its shadow while the mouse is on it or on its name
+        if (cover is BookCover book && _settings.Animations) book.RiseOnHover(b);
         return b;
     }
 
