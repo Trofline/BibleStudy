@@ -4286,7 +4286,5 @@
   "Wiederherstellungscode": "Код восстановления",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Код восстановления создан {0} на «{1}».",
   "Wiederherstellungscode erzeugen": "Создать код восстановления",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Для этого кода восстановления на сервере ничего нет. Возможно, с тех пор был создан новый.",
-  "Weitere Tabs rechts": "Ещё вкладки справа",
-  "Weitere Tabs links": "Ещё вкладки слева"
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Для этого кода восстановления на сервере ничего нет. Возможно, с тех пор был создан новый."
 }

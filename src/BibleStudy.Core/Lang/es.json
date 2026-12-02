@@ -4286,7 +4286,5 @@
   "Wiederherstellungscode": "Código de recuperación",
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Código de recuperación creado el {0} en «{1}».",
   "Wiederherstellungscode erzeugen": "Crear código de recuperación",
-  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "No hay nada en el servidor para este código de recuperación. Quizá se creó uno nuevo entretanto.",
-  "Weitere Tabs rechts": "Más pestañas a la derecha",
-  "Weitere Tabs links": "Más pestañas a la izquierda"
+  "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "No hay nada en el servidor para este código de recuperación. Quizá se creó uno nuevo entretanto."
 }

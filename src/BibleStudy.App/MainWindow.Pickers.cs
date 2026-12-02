@@ -295,8 +295,7 @@ public partial class MainWindow
         Flyout? flyout = null;
         var current = (TranslationBox.SelectedItem as TranslationInfo)?.Id;
         // the favourites first, as books on a shelf; the long list waits behind "All translations"
-        // the shelf is as wide as its books (two Bibles do not need a menu 700 wide); the full list makes it wide when it is opened
-        var shelf = new WrapPanel { MaxWidth = PW(700), HorizontalAlignment = HorizontalAlignment.Left };
+        var shelf = new WrapPanel { Width = PW(700) };
         var shelfHead = PickerHeading(L("Deine Übersetzungen"));
         var allBtn = new Button { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 2, 0, 10), CornerRadius = new(10), Padding = new(12, 8) };
         var chevron = new Icon { Data = Geometry.Parse("M6 9l6 6 6-6"), IconSize = 14, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
@@ -310,7 +309,7 @@ public partial class MainWindow
             hint.IsVisible = favs.Count == 0;
             foreach (var t in favs) shelf.Children.Add(ShelfBook(t, current, () => flyout!.Hide(), FillShelf));
         }
-        var panel = new WrapPanel { Width = items.Count > 1 ? PW(700) : PW(346) };
+        var panel = new WrapPanel { Width = PW(700) };
         var query = "";
         var tiles = new List<Func<Control>>();
         foreach (var t in items) tiles.Add(() =>
@@ -365,7 +364,7 @@ public partial class MainWindow
         // the first tiles at once, the rest a moment later (a language with hundreds of translations held the menu back for seconds)
         AddLazily(panel, tiles, () => panel.IsVisible);
         // the hint belongs here (it used to stand under the books, where it meant nothing)
-        var renameHint = new TextBlock { Text = L("Rechtsklick auf eine Übersetzung: eigenen Namen vergeben"), Classes = { "caption" }, Margin = new(2, 4, 0, 0), Width = items.Count > 1 ? PW(692) : PW(340), TextWrapping = TextWrapping.Wrap, IsVisible = !_phone };
+        var renameHint = new TextBlock { Text = L("Rechtsklick auf eine Übersetzung: eigenen Namen vergeben"), Classes = { "caption" }, Margin = new(2, 4, 0, 0), Width = PW(692), TextWrapping = TextWrapping.Wrap, IsVisible = !_phone };
         // a language with a hundred translations (English) needs a search, as the books and the languages have one
         var search = new TextBox { PlaceholderText = L("Übersetzung suchen …"), Margin = new(0, 0, 0, 10), Width = PW(692), HorizontalAlignment = HorizontalAlignment.Left };
         TapToType(search);
@@ -390,7 +389,7 @@ public partial class MainWindow
         if (hasShelf) Stagger(shelf.Children.OfType<Control>());
 
         var body = new StackPanel { Children = { shelfHead, shelf, allBtn, hint, all } };
-        flyout = NewPickerFlyout(new Border { MinWidth = Math.Min(PW(720), 280), MaxWidth = PW(720), Child = new ScrollViewer { Content = body, MaxHeight = Math.Max(300, Bounds.Height - 130), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } });
+        flyout = NewPickerFlyout(new Border { Width = PW(720), Child = new ScrollViewer { Content = body, MaxHeight = Math.Max(300, Bounds.Height - 130), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } });
         flyout.ShowAt(anchor ?? TransBtn);
         if (!hasShelf && search.IsVisible && !_phone) search.Focus();
     }
