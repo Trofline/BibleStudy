@@ -4194,8 +4194,6 @@
   "Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung.": "Кнопки, панели, карточки и меню становятся стеклом, сквозь которое содержимое под ними просвечивает с преломлением, а кнопки притягиваются к мыши, как магнит. Требует чуть больше вычислительной мощности.",
   "Studiere die Bibel mit einer anderen Person, von Programm zu Programm, ohne Konto und kostenlos.": "Изучай Библию вместе с другим человеком, от программы к программе, без учётной записи и бесплатно.",
   "Mit einer anderen Person direkt verbunden studieren: Chat, Verse und Dokumente teilen, die Bibelstelle mitlesen. Ohne Konto und kostenlos.": "Изучение Библии в прямом соединении с другим человеком: чат, обмен стихами и документами, чтение на одном месте. Без учётной записи и бесплатно.",
-  "1 Notiz": "1 заметка",
-  "{0} Min. Lesezeit": "{0} мин чтения",
   "Neues Gespräch": "Новый разговор",
   "Frag {0} zur Bibel": "Спроси {0} о Библии",
   "Frage oder Auftrag …": "Вопрос или задание …",
@@ -4289,6 +4287,9 @@
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Код восстановления создан {0} на «{1}».",
   "Wiederherstellungscode erzeugen": "Создать код восстановления",
   "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "Для этого кода восстановления на сервере ничего нет. Возможно, с тех пор был создан новый.",
+  "Menü für die gewählten Verse (teilen, kopieren …)": "Меню для выбранных стихов (поделиться, копировать …)",
+  "1 Notiz": "1 заметка",
+  "{0} Min. Lesezeit": "{0} мин чтения",
   "Weitere Tabs rechts": "Ещё вкладки справа",
   "Weitere Tabs links": "Ещё вкладки слева"
 }

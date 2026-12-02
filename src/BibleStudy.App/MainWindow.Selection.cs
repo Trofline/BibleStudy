@@ -531,6 +531,16 @@ public partial class MainWindow
         };
         // whole verses chosen: one tap hangs them on the reading path used last
         if (wholeVerse is int pv && QuickPathButton(pv, HideSelectionPopup) is { } quickPath) { colors.Children.Add(quickPath); choices.Add((quickPath, () => quickPath.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)))); }
+        // several whole verses chosen: the verse menu for all of them (share them as one picture, show them on the beamer …) is one tap away,
+        // a finger has no right click for it
+        if (wholeVerse is int mv && _selVerses.Count > 1 && _selVerses.Contains(mv) && _verseBoxes.TryGetValue(mv, out var menuBox))
+        {
+            var menuBtn = new Button { Classes = { "tool" }, Width = 28, Height = 28, Padding = new(0), Margin = new(0, -2, 6, 0), Content = new Icon { Data = Geometry.Parse(IcoList), IconSize = 14 } };
+            ToolTip.SetTip(menuBtn, L("Menü für die gewählten Verse (teilen, kopieren …)"));
+            menuBtn.Click += (_, _) => { HideSelectionPopup(); ShowVerseMenu(mv, menuBox); };
+            colors.Children.Add(menuBtn);
+            choices.Add((menuBtn, () => menuBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))));
+        }
         colors.Children.Add(more);
         choices.Add((more, () => more.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))));
         // the arrow keys walk through the colors, Enter or Space takes one (see VerseKeys); start on the color the verse has, else on the first color

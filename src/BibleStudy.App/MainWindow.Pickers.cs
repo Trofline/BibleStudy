@@ -296,6 +296,7 @@ public partial class MainWindow
         var current = (TranslationBox.SelectedItem as TranslationInfo)?.Id;
         // the favourites first, as books on a shelf; the long list waits behind "All translations"
         var shelf = new WrapPanel { Width = PW(700) };
+        StackPanel? all = null;
         var shelfHead = PickerHeading(L("Deine Übersetzungen"));
         var allBtn = new Button { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 2, 0, 10), CornerRadius = new(10), Padding = new(12, 8) };
         var chevron = new Icon { Data = Geometry.Parse("M6 9l6 6 6-6"), IconSize = 14, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
@@ -308,6 +309,16 @@ public partial class MainWindow
             shelf.IsVisible = shelfHead.IsVisible = allBtn.IsVisible = favs.Count > 0;
             hint.IsVisible = favs.Count == 0;
             foreach (var t in favs) shelf.Children.Add(ShelfBook(t, current, () => flyout!.Hide(), FillShelf));
+            FitWidth();
+        }
+        // the menu is as wide as the books on the shelf need (two books do not get a menu of 700 px); the list of all translations takes the full width
+        Border? frame = null;
+        void FitWidth()
+        {
+            var books = Math.Max(1, shelf.Children.Count) * ShelfSlot;
+            var open = !shelf.IsVisible || all is { IsVisible: true };
+            shelf.Width = Math.Min(PW(700), books);
+            if (frame is not null) frame.Width = open ? PW(720) : Math.Min(PW(720), Math.Max(shelf.Width, 320) + 20);
         }
         var panel = new WrapPanel { Width = PW(700) };
         var query = "";
@@ -374,13 +385,14 @@ public partial class MainWindow
             foreach (var c in panel.Children.OfType<Grid>()) c.IsVisible = q.Length == 0 || ((string)c.Tag!).Contains(q, StringComparison.Ordinal);
         };
         if (items.Count < 12) search.IsVisible = false;   // a handful of tiles is seen at a glance
-        var all = new StackPanel { Children = { search, panel, renameHint } };
+        all = new StackPanel { Children = { search, panel, renameHint } };
 
         void SetAllOpen(bool open)
         {
             all.IsVisible = open;
             chevron.RenderTransform = open ? new RotateTransform(180) : null;
             if (open && all.IsVisible) AnimateIn(all, 0, 8);
+            FitWidth();
         }
         allBtn.Click += (_, _) => SetAllOpen(!all.IsVisible);
         FillShelf();
@@ -389,7 +401,9 @@ public partial class MainWindow
         if (hasShelf) Stagger(shelf.Children.OfType<Control>());
 
         var body = new StackPanel { Children = { shelfHead, shelf, allBtn, hint, all } };
-        flyout = NewPickerFlyout(new Border { Width = PW(720), Child = new ScrollViewer { Content = body, MaxHeight = Math.Max(300, Bounds.Height - 130), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } });
+        frame = new Border { Child = new ScrollViewer { Content = body, MaxHeight = Math.Max(300, Bounds.Height - 130), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
+        FitWidth();
+        flyout = NewPickerFlyout(frame);
         flyout.ShowAt(anchor ?? TransBtn);
         if (!hasShelf && search.IsVisible && !_phone) search.Focus();
     }
