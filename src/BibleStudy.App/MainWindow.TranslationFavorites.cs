@@ -76,6 +76,9 @@ public partial class MainWindow
 
     // ---- the shelf at the top of the translation picker ---------------------------------------------------------------
 
+    /// <summary>The width one book takes on the shelf, with its name below (wide enough that "Schlachter 2000" is not broken inside a word).</summary>
+    const double ShelfSlot = 112;
+
     /// <summary>A favourite as a book on the shelf: tap opens it, the menu (right click or holding the finger) takes it off the shelf.</summary>
     Control ShelfBook(TranslationInfo t, string? current, Action close, Action changed)
     {
@@ -83,7 +86,7 @@ public partial class MainWindow
         var name = new TextBlock
         {
             Text = t.Name, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis,
-            TextAlignment = TextAlignment.Center, Width = 88, HorizontalAlignment = HorizontalAlignment.Center,
+            TextAlignment = TextAlignment.Center, Width = ShelfSlot - 16, HorizontalAlignment = HorizontalAlignment.Center,
             FontWeight = selected ? FontWeight.SemiBold : FontWeight.Normal,
         };
         name.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable(selected ? "BsAccent" : "BsText"));
