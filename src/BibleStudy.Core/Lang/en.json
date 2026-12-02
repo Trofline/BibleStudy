@@ -3192,6 +3192,7 @@
   "{0}: {1} zu {2}": "{0}: {1} to {2}",
   "Gedrückt halten zum Sprechen": "Hold to talk",
   "Solange du drückst, hören dich die anderen (Leertaste geht auch, wenn der Knopf gewählt ist).": "While you hold it, the others hear you (the space bar works too when the button is focused).",
+  "Bildschirm": "Screen",
   "Mikrofon aus": "Microphone off",
   "Mikrofon an (Gespräch)": "Microphone on (call)",
   "Wie ein Anruf: Die anderen hören dich, bis du es wieder ausschaltest. Mit Kopfhörern gibt es kein Echo.": "Like a call: the others hear you until you switch it off again. With headphones there is no echo.",
