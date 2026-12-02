@@ -61,11 +61,12 @@ public partial class MainWindow
         var shown = new TextBlock { Text = $"{value} %", Classes = { "caption" }, MinWidth = 44, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         var slider = new Slider { Minimum = 0, Maximum = max, Value = Math.Clamp(value, 0, max), SmallChange = 5, LargeChange = 25, TickFrequency = 5, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
         slider.ValueChanged += (_, e) => { var v = (int)Math.Round(e.NewValue); shown.Text = $"{v} %"; changed(v); };
-        var name = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, MinWidth = 120, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 8, 0) };
-        var line = new DockPanel();
-        DockPanel.SetDock(name, Dock.Left); DockPanel.SetDock(shown, Dock.Right);
-        line.Children.Add(name); line.Children.Add(shown); line.Children.Add(slider);
-        return line;
+        Avalonia.Automation.AutomationProperties.SetName(slider, label);
+        var name = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 8, 0) };
+        var head = new DockPanel();
+        DockPanel.SetDock(shown, Dock.Right);
+        head.Children.Add(shown); head.Children.Add(name);
+        return new StackPanel { Spacing = 0, Children = { head, slider } };
     }
 
     /// <summary>How loud one person plays (kept by their lasting id, so it stays the next time).</summary>
@@ -74,13 +75,21 @@ public partial class MainWindow
         var v = _settings.CollabPeopleVolume.TryGetValue(p.Id, out var kept) ? Math.Clamp(kept, 0, 200) : 100;
         _mixer.SetGain(p.Id, v / 100.0);
         var id = p.Id;
-        var line = Percent(L("Lautstärke"), v, 200, nv =>
+        // one quiet line: a loudspeaker, the slider, the value (no word needed beside the person's name)
+        var shown = new TextBlock { Text = $"{v} %", Classes = { "caption" }, MinWidth = 40, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        var slider = new Slider { Minimum = 0, Maximum = 200, Value = v, SmallChange = 5, LargeChange = 25, TickFrequency = 5, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center, Margin = new(8, -6, 0, -6) };
+        Avalonia.Automation.AutomationProperties.SetName(slider, L("Lautstärke"));
+        slider.ValueChanged += (_, e) =>
         {
+            var nv = (int)Math.Round(e.NewValue); shown.Text = $"{nv} %";
             if (nv == 100) _settings.CollabPeopleVolume.Remove(id); else _settings.CollabPeopleVolume[id] = nv;
             _mixer.SetGain(id, nv / 100.0);
             SaveSettings();
-        });
-        line.MaxWidth = 360; line.HorizontalAlignment = HorizontalAlignment.Left;
+        };
+        var icon = new Icon { Data = SpeakerShape, IconSize = 15, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
+        var line = new DockPanel();
+        DockPanel.SetDock(icon, Dock.Left); DockPanel.SetDock(shown, Dock.Right);
+        line.Children.Add(icon); line.Children.Add(shown); line.Children.Add(slider);
         ToolTip.SetTip(line, L("Nur wie laut du {0} hörst. Bei 0 % ist die Person für dich stumm.", p.Name));
         return line;
     }
@@ -162,13 +171,13 @@ public partial class MainWindow
         var time = on ? Duration((int)(DateTime.UtcNow - _recStart).TotalSeconds) : "";
         foreach (var (b, small) in _chatVoice is { } cv ? _voiceButtons.Append((cv, true)) : _voiceButtons)
         {
+            if (!small) { SetCall(b, on, on ? L("Senden") + " " + time : L("Sprachnachricht"), on ? L("■ Senden") : L("Sprachnachricht"), on ? StopShape : WaveShape, rec: on); continue; }
             b.Classes.Set("primary", on);
             if (small)
             {
                 var icon = new Icon { Data = MicShape, IconSize = 16, VerticalAlignment = VerticalAlignment.Center };
                 b.Content = on ? new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { new TextBlock { Text = "■", VerticalAlignment = VerticalAlignment.Center }, new TextBlock { Text = time, VerticalAlignment = VerticalAlignment.Center } } } : icon;
             }
-            else b.Content = on ? L("■ Senden") + " " + time : L("Sprachnachricht");
         }
         if (_chatVoiceCancel is { } c) c.IsVisible = on;
     }
@@ -257,8 +266,7 @@ public partial class MainWindow
     void RefreshScreenButton()
     {
         if (_screenBtn is not { } b) return;
-        b.Content = _screenOn ? L("Bildschirm nicht mehr teilen") : L("Bildschirm teilen");
-        b.Classes.Set("primary", _screenOn);
+        SetCall(b, _screenOn, L("Bildschirm"), _screenOn ? L("Bildschirm nicht mehr teilen") : L("Bildschirm teilen"));
     }
 
     /// <summary>A picture of the own screen (on a background thread): only to the others, the own screen needs no preview.</summary>

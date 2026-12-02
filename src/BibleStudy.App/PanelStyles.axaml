@@ -141,4 +141,185 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
 
+    <!-- studying together (MainWindow.CollabLook.cs): the call controls as round buttons with their name under them (as in FaceTime),
+         filled in the accent while on; a wide capsule to talk while held; small tinted capsules for the rest; a red capsule to leave -->
+    <Style Selector="Button.callbtn">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0,2,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.callbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.callbtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.callbtn:pressed"><Setter Property="RenderTransform" Value="scale(0.92)" /></Style>
+    <Style Selector="Button.callbtn Border.callcircle">
+        <Setter Property="Width" Value="50" />
+        <Setter Property="Height" Value="50" />
+        <Setter Property="CornerRadius" Value="25" />
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsText}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.callbtn:pointerover Border.callcircle">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsAccent}" />
+    </Style>
+    <Style Selector="Button.callbtn.on Border.callcircle, Button.callbtn.on:pointerover Border.callcircle">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsAccentFg}" />
+        <Setter Property="BoxShadow" Value="0 4 14 -4 #66000000" />
+    </Style>
+    <Style Selector="Button.callbtn.rec Border.callcircle, Button.callbtn.rec:pointerover Border.callcircle">
+        <Setter Property="Background" Value="{DynamicResource BsDanger}" />
+        <Setter Property="TextElement.Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.callbtn TextBlock.calllabel">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.callbtn.on TextBlock.calllabel, Button.callbtn.rec TextBlock.calllabel">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.ptt">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="14,11" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.ptt:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Opacity" Value="0.88" />
+    </Style>
+    <Style Selector="Button.ptt.on">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.ptt.on /template/ ContentPresenter#PART_ContentPresenter, Button.ptt.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.ptt:pressed"><Setter Property="RenderTransform" Value="scale(0.97)" /></Style>
+
+    <Style Selector="Button.softpill">
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.softpill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
+    </Style>
+    <Style Selector="Button.softpill.on">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+    </Style>
+    <Style Selector="Button.softpill.on /template/ ContentPresenter#PART_ContentPresenter, Button.softpill.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
+    </Style>
+    <Style Selector="Button.softpill:pressed"><Setter Property="RenderTransform" Value="scale(0.95)" /></Style>
+
+    <Style Selector="Button.leavepill">
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="CornerRadius" Value="17" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="#26E5484D" />
+        <Setter Property="Foreground" Value="{DynamicResource BsDanger}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.leavepill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsDanger}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.leavepill:pressed"><Setter Property="RenderTransform" Value="scale(0.95)" /></Style>
+
+    <!-- the same controls in the Glassy Look: frosted glass with a bright rim at the top (as the buttons of an iOS 26 call), drawn with
+         brushes only, so a scrolling panel full of them stays smooth; while on they keep the full accent -->
+    <Style Selector="Window.glass Button.callbtn Border.callcircle">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#38FFFFFF" />
+                <GradientStop Offset="1" Color="#14FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#66FFFFFF" />
+                <GradientStop Offset="0.5" Color="#1AFFFFFF" />
+                <GradientStop Offset="1" Color="#33FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <Style Selector="Window.glass Button.softpill:not(.on), Window.glass Button.ptt:not(.on)">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#38FFFFFF" />
+                <GradientStop Offset="1" Color="#14FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#66FFFFFF" />
+                <GradientStop Offset="0.5" Color="#1AFFFFFF" />
+                <GradientStop Offset="1" Color="#33FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <Style Selector="Window.glass Button.callbtn Border.callcircle">
+        <Setter Property="BoxShadow" Value="0 6 16 -6 #59000000" />
+    </Style>
+    <Style Selector="Window.glass Button.callbtn:pointerover Border.callcircle">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#52FFFFFF" />
+                <GradientStop Offset="1" Color="#24FFFFFF" />
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Window.glass Button.callbtn.on Border.callcircle, Window.glass Button.callbtn.on:pointerover Border.callcircle">
+        <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <Setter Property="BorderBrush" Value="#59FFFFFF" />
+        <Setter Property="BoxShadow" Value="0 6 18 -4 #73000000" />
+    </Style>
+    <Style Selector="Window.glass Button.callbtn.rec Border.callcircle, Window.glass Button.callbtn.rec:pointerover Border.callcircle">
+        <Setter Property="Background" Value="{DynamicResource BsDanger}" />
+        <Setter Property="BorderBrush" Value="#59FFFFFF" />
+    </Style>
+    <Style Selector="Window.glass Button.ptt:not(.on)">
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Window.glass Button.ptt:not(.on):pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass Button.softpill:not(.on):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#2EFFFFFF" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Window.glass Button.ptt.on, Window.glass Button.softpill.on">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#59FFFFFF" />
+    </Style>
 </Styles>

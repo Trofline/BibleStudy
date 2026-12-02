@@ -107,7 +107,13 @@ public partial class MainWindow
             _syncCfg.Save(SyncPath);
             ShowSyncState();
         };
-        SyncJoinBtn.Click += (_, _) => { JoinWithCode(SyncCodeBox.Text ?? ""); };
+        SyncJoinBtn.Click += async (_, _) =>
+        {
+            var text = SyncCodeBox.Text ?? "";
+            if (RecoveryCode.Parse(text) is { } recovery) { SyncCodeBox.Text = ""; await RecoverAsync(recovery); }   // 32 letters: a recovery code
+            else JoinWithCode(text);
+        };
+        InitRecovery();
         CloudChooseBtn.Click += async (_, _) => await ChooseCloudAsync();
         CloudRemoveBtn.Click += (_, _) => StopCloud();
         // the whole pairing link, not only the code: it carries the address of this device, which an iPhone needs (it often does not hear the call-out)
@@ -326,6 +332,7 @@ public partial class MainWindow
             SyncQrHost.Content = null;
             SyncStatus.Text = L("Noch nicht eingerichtet.");
         }
+        ShowRecoveryState();
     }
 
     async Task SyncNowAsync()

@@ -178,8 +178,8 @@ public partial class MainWindow
 
     void RefreshMediaButtons()
     {
-        if (_callBtn is { } call) { call.Content = _callMic || _micMuted ? L("Mikrofon aus") : L("Mikrofon an (Gespräch)"); call.Classes.Set("primary", _callMic || _micMuted); }
-        if (_camBtn is { } cam) { cam.Content = _camOn || _camPaused ? L("Kamera aus") : L("Kamera an"); cam.Classes.Set("primary", _camOn || _camPaused); }
+        if (_callBtn is { } call) { var on = _callMic || _micMuted; SetCall(call, on, L("Mikrofon"), on ? L("Mikrofon aus") : L("Mikrofon an (Gespräch)")); }
+        if (_camBtn is { } cam) { var on = _camOn || _camPaused; SetCall(cam, on, L("Kamera"), on ? L("Kamera aus") : L("Kamera an")); }
         UpdateSpeaking();
     }
 

@@ -19,7 +19,22 @@
 //   GET /s/<box>                  the list: {"files":[{"d":device,"f":file,"m":sealed name,"s":size,"t":time in ms}],"used":bytes,"quota":bytes}
 //   GET /s/<box>/f/<device>/<file>  one file
 //   PUT /s/<box>/f/<device>/<file>  stores one file (replaces it), the sealed name in the header x-meta; 413 when the box would be over its quota
-// A box holds at most 50 MB and is deleted 90 days after it was last used.
+//   DELETE /s/<box>               deletes the box with all it holds (a new pairing code after a device was lost)
+//   GET /s/<box>/recovery          the sealed note of the recovery code (when and on which device it was made); 404 when there is none
+//   PUT /s/<box>/recovery          sets it, the slot of the recovery code in the header x-slot (64 hex letters); the slot set before is deleted
+// A box holds at most 50 MB and is deleted 90 days after it was last used, together with the slot of its recovery code.
+//
+// The slots of the recovery codes: a person writes the recovery code down; on a new device it opens the pairing code again, sealed with a key
+// made from the recovery code. <slot> is made from the recovery code (64 hex letters), so the relay learns neither code.
+//   GET /k/<slot>                  the sealed pairing code; 404 when the slot is not there (replaced, or gone after 90 days)
+//   PUT /k/<slot>                  stores it (at most 256 bytes); only once: 409 when the slot is already there
+// A slot lives as long as the box that links to it (see above); only that box can delete it.
+//
+// Feedback without a GitHub account (see MainWindow.Feedback.cs in the program):
+//   POST /feedback  {"kind":"bug"|"idea"|"feedback","title":…,"body":…,"version":…,"os":…,"log":…(optional)}
+// The relay opens an issue in the repository with the token it keeps as a secret (wrangler secret put GITHUB_TOKEN); the program never
+// sees a token. Answers {"ok":true,"number":…,"url":…}; 400 for a bad report, 429 when too many came (5 an hour from one address,
+// 40 a day in all), 503 when no token is set (then the program offers the GitHub page instead).
 
 const MAX_PEOPLE = 5;
 const MAX_MESSAGE = 256 * 1024;
@@ -31,8 +46,11 @@ export default {
     if (url.pathname === "/" || url.pathname === "/health") {
       return new Response("BibleStudy relay: ok\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
+    if (url.pathname === "/feedback") return feedback(request, env);
     const s = url.pathname.match(/^\/s\/([0-9a-f]{64})(\/|$)/);
     if (s) return env.BOXES.get(env.BOXES.idFromName(s[1])).fetch(request);
+    const k = url.pathname.match(/^\/k\/([0-9a-f]{64})$/);
+    if (k) return env.KEYS.get(env.KEYS.idFromName(k[1])).fetch(request);
     const m = url.pathname.match(/^\/r\/([0-9a-f]{64})$/);
     if (!m) return new Response("not found\n", { status: 404 });
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket\n", { status: 426 });
@@ -123,18 +141,35 @@ const BOX_KEEP = 90 * 24 * 3600 * 1000;
 const CHUNK = 1024 * 1024;   // a value in the storage of a Durable Object may be 2 MB at most
 const MAX_META = 1024;
 
+const MAX_NOTE = 1024;
+const MAX_SEALED_KEY = 256;
+
 export class Box {
-  constructor(state) {
+  constructor(state, env) {
     this.state = state;
+    this.env = env;
     this.sql = state.storage.sql;
+    this.tables();
+  }
+
+  /** Also after everything was deleted: the same object may get the next request at once. */
+  tables() {
     this.sql.exec("CREATE TABLE IF NOT EXISTS files(dev TEXT, id TEXT, meta TEXT, size INTEGER, t INTEGER, PRIMARY KEY(dev, id))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS chunks(dev TEXT, id TEXT, n INTEGER, data BLOB, PRIMARY KEY(dev, id, n))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS recovery(one INTEGER PRIMARY KEY CHECK(one = 1), slot TEXT, note BLOB)");
   }
 
   async fetch(request) {
     const url = new URL(request.url);
     const f = url.pathname.match(/^\/s\/[0-9a-f]{64}\/f\/([0-9A-Za-z]{8,64})\/([0-9a-f]{32})$/);
-    if (request.method === "GET" && /^\/s\/[0-9a-f]{64}\/?$/.test(url.pathname)) return this.list();
+    const whole = /^\/s\/[0-9a-f]{64}\/?$/.test(url.pathname);
+    if (request.method === "GET" && whole) return this.list();
+    if (request.method === "DELETE" && whole) return this.drop();
+    if (/^\/s\/[0-9a-f]{64}\/recovery$/.test(url.pathname)) {
+      if (request.method === "GET") return this.getRecovery();
+      if (request.method === "PUT") return this.putRecovery(request);
+      return new Response("method not allowed\n", { status: 405 });
+    }
     if (!f) return new Response("not found\n", { status: 404 });
     const [, dev, id] = f;
     if (request.method === "GET") return this.get(dev, id);
@@ -146,11 +181,52 @@ export class Box {
     return this.sql.exec("SELECT COALESCE(SUM(size), 0) AS u FROM files").one().u;
   }
 
-  /** The box stays while it is used; 90 days after the last use it goes with all it holds. */
+  /** The box stays while it is used; 90 days after the last use it goes with all it holds (the slot of its recovery code too). */
   async keep() {
     const now = Date.now();
     const at = await this.state.storage.getAlarm();
-    if (at === null || at < now + BOX_KEEP - 24 * 3600 * 1000) await this.state.storage.setAlarm(now + BOX_KEEP);
+    if (at === null || at < now + BOX_KEEP - 24 * 3600 * 1000) {
+      await this.state.storage.setAlarm(now + BOX_KEEP);
+      const slot = this.slot();
+      if (slot) await this.tellSlot(slot, "touch");   // at most once a day: the slot lives as long as the box
+    }
+  }
+
+  slot() {
+    return this.sql.exec("SELECT slot FROM recovery").toArray()[0]?.slot ?? null;
+  }
+
+  async tellSlot(slot, what) {
+    try { await this.env.KEYS.get(this.env.KEYS.idFromName(slot)).fetch("https://keys/" + what); } catch { }
+  }
+
+  getRecovery() {
+    const row = this.sql.exec("SELECT note FROM recovery").toArray()[0];
+    if (!row) return new Response("not found\n", { status: 404 });
+    return new Response(new Uint8Array(row.note), { headers: { "content-type": "application/octet-stream" } });
+  }
+
+  async putRecovery(request) {
+    const slot = request.headers.get("x-slot") ?? "";
+    if (!/^[0-9a-f]{64}$/.test(slot)) return new Response("bad slot\n", { status: 400 });
+    const note = new Uint8Array(await request.arrayBuffer());
+    if (note.byteLength < 1 || note.byteLength > MAX_NOTE) return new Response("bad note\n", { status: 400 });
+    const old = this.slot();
+    this.sql.exec("INSERT OR REPLACE INTO recovery(one, slot, note) VALUES(1, ?, ?)", slot, note);
+    if (old && old !== slot) await this.tellSlot(old, "drop");   // the old recovery code is no longer valid
+    await this.tellSlot(slot, "touch");
+    await this.keep();
+    return Response.json({ ok: true });
+  }
+
+  /** The whole box goes at once (a new pairing code: the old one, perhaps on a lost device, should reach nothing any more). */
+  async drop() {
+    const slot = this.slot();
+    if (slot) await this.tellSlot(slot, "drop");
+    await this.state.storage.deleteAlarm();
+    await this.state.storage.deleteAll();
+    this.tables();
+    return Response.json({ ok: true });
   }
 
   async list() {
@@ -193,10 +269,140 @@ export class Box {
   }
 
   async alarm() {
+    const slot = this.slot();
+    if (slot) await this.tellSlot(slot, "drop");
     await this.state.storage.deleteAll();
+    this.tables();
+  }
+}
+
+/** The slot of one recovery code: the pairing code, sealed with a key from the recovery code. */
+export class Key {
+  constructor(state) {
+    this.state = state;
+    this.sql = state.storage.sql;
+    this.tables();
+  }
+
+  tables() {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS sealed(one INTEGER PRIMARY KEY CHECK(one = 1), data BLOB)");
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    // what the box of the group tells (the worker passes only /k/<slot> on, so nobody from outside can ask for this)
+    if (url.pathname === "/touch") { if (this.data()) await this.state.storage.setAlarm(Date.now() + BOX_KEEP); return new Response("ok"); }
+    if (url.pathname === "/drop") { await this.state.storage.deleteAlarm(); await this.state.storage.deleteAll(); this.tables(); return new Response("ok"); }
+    if (request.method === "GET") {
+      const data = this.data();
+      if (!data) return new Response("not found\n", { status: 404 });
+      return new Response(new Uint8Array(data), { headers: { "content-type": "application/octet-stream" } });
+    }
+    if (request.method === "PUT") {
+      if (this.data()) return new Response("already there\n", { status: 409 });
+      const body = new Uint8Array(await request.arrayBuffer());
+      if (body.byteLength < 1 || body.byteLength > MAX_SEALED_KEY) return new Response("bad size\n", { status: 400 });
+      this.sql.exec("INSERT INTO sealed(one, data) VALUES(1, ?)", body);
+      await this.state.storage.setAlarm(Date.now() + BOX_KEEP);   // a slot no box links to goes after 90 days by itself
+      return Response.json({ ok: true });
+    }
+    return new Response("method not allowed\n", { status: 405 });
+  }
+
+  data() {
+    return this.sql.exec("SELECT data FROM sealed").toArray()[0]?.data ?? null;
+  }
+
+  async alarm() {
+    await this.state.storage.deleteAll();
+    this.tables();
   }
 }
 
 function quotaFull(room) {
   return Response.json({ error: "full", room: Math.max(0, room), quota: BOX_QUOTA }, { status: 413 });
+}
+
+// ---- feedback without a GitHub account -----------------------------------------------------------------------------------
+
+const KINDS = { bug: ["bug", "Fehler"], idea: ["enhancement", "Idee"], feedback: ["feedback", "Feedback"] };
+const PER_ADDRESS = 5, PER_ADDRESS_WINDOW = 3600 * 1000;
+const IN_ALL = 40, IN_ALL_WINDOW = 24 * 3600 * 1000;
+
+async function feedback(request, env) {
+  if (request.method !== "POST") return new Response("method not allowed\n", { status: 405 });
+  if (request.headers.get("x-biblestudy") !== "1") return Response.json({ error: "bad" }, { status: 400 });
+  if (Number(request.headers.get("content-length") ?? "0") > 32 * 1024) return Response.json({ error: "too big" }, { status: 413 });
+  let r;
+  try { r = await request.json(); } catch { return Response.json({ error: "bad" }, { status: 400 }); }
+  const report = checkReport(r);
+  if (typeof report === "string") return Response.json({ error: report }, { status: 400 });
+  if (!env.GITHUB_TOKEN) return Response.json({ error: "not set up" }, { status: 503 });
+
+  // the brake against misuse: the address is only kept as a hash, and only for an hour
+  const ip = request.headers.get("cf-connecting-ip") ?? "local";
+  const who = await sha256("feedback " + ip);
+  if (!await take(env, "ip " + who, PER_ADDRESS, PER_ADDRESS_WINDOW)) return Response.json({ error: "slow down" }, { status: 429 });
+  if (!await take(env, "all", IN_ALL, IN_ALL_WINDOW)) return Response.json({ error: "slow down" }, { status: 429 });
+
+  const repo = env.GITHUB_REPO || "Trofline/BibleStudy";
+  let gh;
+  try {
+    gh = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
+        "user-agent": "biblestudy-relay", "content-type": "application/json",
+      },
+      body: JSON.stringify({ title: report.title, body: report.body, labels: report.labels }),
+    });
+  } catch { return Response.json({ error: "github" }, { status: 502 }); }
+  if (!gh.ok) return Response.json({ error: "github", status: gh.status }, { status: 502 });
+  const issue = await gh.json();
+  return Response.json({ ok: true, number: issue.number, url: issue.html_url });
+}
+
+/** The issue made from what the program sent, or the reason why it is refused. Exported for the tests. */
+export function checkReport(r) {
+  if (!r || typeof r !== "object") return "bad";
+  const kind = KINDS[r.kind];
+  if (!kind) return "kind";
+  const text = (v, max) => typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max) : "";
+  const title = text(r.title, 120).replace(/\s+/g, " ");
+  const body = text(r.body, 8000), version = text(r.version, 40), os = text(r.os, 120), log = text(r.log, 4000);
+  if (title.length < 3) return "title";
+  if (body.length < 5) return "body";
+  // an @name in public text would ping that GitHub user: the zero-width space keeps the text but not the ping
+  const quiet = s => s.replace(/@(?=[A-Za-z0-9-])/g, "@\u200b");
+  let md = quiet(body) + "\n\n---\n" + `BibleStudy ${quiet(version) || "?"} · ${quiet(os) || "?"}` + "\n_Aus der App gesendet, ohne GitHub-Konto._";
+  if (log) md += "\n\n<details><summary>Letzter Fehler im Protokoll</summary>\n\n```\n" + log.replace(/```/g, "ʼʼʼ") + "\n```\n</details>";
+  return { title: `${kind[1]}: ${quiet(title)}`, body: md, labels: [kind[0]] };
+}
+
+async function take(env, name, max, window) {
+  const r = await env.GATES.get(env.GATES.idFromName(name)).fetch("https://gate/", { method: "POST", headers: { "x-max": String(max), "x-window": String(window) } });
+  return r.status === 200;
+}
+
+async function sha256(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Counts the reports of one address (or of all) in a time window; forgets everything once the window is over. */
+export class Gate {
+  constructor(state) { this.state = state; }
+
+  async fetch(request) {
+    const max = Number(request.headers.get("x-max")), window = Number(request.headers.get("x-window"));
+    const now = Date.now();
+    const times = ((await this.state.storage.get("t")) ?? []).filter(t => now - t < window);
+    if (times.length >= max) return new Response("no\n", { status: 429 });
+    times.push(now);
+    await this.state.storage.put("t", times);
+    await this.state.storage.setAlarm(now + window);
+    return new Response("ok\n");
+  }
+
+  async alarm() { await this.state.storage.deleteAll(); }
 }
