@@ -170,6 +170,7 @@ public partial class MainWindow
     /// <summary>Light glass lifts what is behind it a little toward white, dark glass a little toward black (so labels stay readable).</summary>
     void Tint(LiquidGlassSurface g)
     {
+        if (TintPhoneBar(g)) return;   // the bottom bar of the phone: dense like the bars on the computer
         var dark = ActualThemeVariant == ThemeVariant.Dark;
         g.SurfaceColor = dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;
