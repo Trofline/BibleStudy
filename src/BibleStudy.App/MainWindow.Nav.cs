@@ -182,7 +182,7 @@ public partial class MainWindow
         // the probe reads a long chapter and goes back to the place that was open (the last place read stays as it was)
         (string Book, int Chapter)? was = null;
         FrameProbe.Start(this, ReaderScroll,
-            () => { if (BookBox.SelectedItem is BibleStudy.Core.Models.BookInfo b) was = (b.Id, (int)(ChapterBox.Value ?? 1)); return GoToAsync("PSA", 119); },
+            () => { if (_curBook != "") was = (_curBook, _curChapter); return GoToAsync("PSA", 119); },
             () => was is { } w ? GoToAsync(w.Book, w.Chapter) : Task.CompletedTask);
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");

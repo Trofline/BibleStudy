@@ -151,7 +151,18 @@ namespace LiquidGlassAvaloniaUI
             });
         }
 
+        /// <summary>BibleStudy (frame probe): how many captures ran and how long they took, in total.</summary>
+        public static int ProbeCaptures;
+        public static double ProbeCaptureMs;
+
         private static void Capture(TopLevel topLevel, BackdropState state)
+        {
+            long probeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            try { CaptureCore(topLevel, state); }
+            finally { ProbeCaptures++; ProbeCaptureMs += System.Diagnostics.Stopwatch.GetElapsedTime(probeStart).TotalMilliseconds; }
+        }
+
+        private static void CaptureCore(TopLevel topLevel, BackdropState state)
         {
             if (IsCapturing)
             {
