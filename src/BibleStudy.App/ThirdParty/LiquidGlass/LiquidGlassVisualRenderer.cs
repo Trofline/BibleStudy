@@ -82,13 +82,19 @@ namespace LiquidGlassAvaloniaUI
 
                 if (visualBounds.Intersects(clipRect))
                     visual.Render(context);
+                // BibleStudy: a control far outside the area is not walked into (a long chapter has thousands of pieces of text, and every
+                // capture walked all of them for the few under the bar); a margin keeps what reaches a little beyond its box (shadows)
+                else if (visual is Avalonia.Layout.Layoutable && !visualBounds.Inflate(64).Intersects(clipRect))
+                    return;
 
                 IReadOnlyList<Visual> children = GetOrderedChildren(visual);
 
                 if (visual.ClipToBounds)
                 {
+                    // BibleStudy: keep only the part of the area inside this box, in its own coordinates (it took the whole box, so inside a
+                    // scrolling list everything on screen counted as under the glass)
+                    clipRect = totalTransform.TryInvert(out Matrix inverse) ? clipRect.TransformToAABB(inverse).Intersect(rect) : rect;
                     totalTransform = Matrix.Identity;
-                    clipRect = rect;
                 }
 
                 foreach (Visual? child in children)
@@ -109,27 +115,22 @@ namespace LiquidGlassAvaloniaUI
             return context.PushClip(rect);
         }
 
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, PropertyInfo?> s_radiusProps = new();
+
         private static bool TryGetClipToBoundsRadius(Visual visual, out CornerRadius radius)
         {
             radius = default;
 
-            Type type = visual.GetType();
-            PropertyInfo? prop = type.GetProperty("ClipToBoundsRadius", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-
-            if (prop is null)
+            // BibleStudy: looked up once per type (it was a reflection search for every clipping control in every capture)
+            PropertyInfo? prop = s_radiusProps.GetOrAdd(visual.GetType(), static type =>
             {
-                prop = type
-                    .GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
-                    .FirstOrDefault(p => p.Name.EndsWith(".ClipToBoundsRadius", StringComparison.Ordinal));
-            }
+                PropertyInfo? p = type.GetProperty("ClipToBoundsRadius", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                p ??= type.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    .FirstOrDefault(x => x.Name.EndsWith(".ClipToBoundsRadius", StringComparison.Ordinal));
+                return p?.PropertyType == typeof(CornerRadius) ? p : null;
+            });
 
-            if (prop?.PropertyType != typeof(CornerRadius))
-                return false;
-
-            if (prop.GetValue(visual) is not CornerRadius value)
-                return false;
-
-            if (value == default)
+            if (prop?.GetValue(visual) is not CornerRadius value || value == default)
                 return false;
 
             radius = value;
