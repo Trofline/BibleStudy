@@ -12,6 +12,15 @@ class_name = "Room"
 name = "BOXES"
 class_name = "Box"
 
+# the brake against too many feedback reports (one per address, one for all)
+[[durable_objects.bindings]]
+name = "GATES"
+class_name = "Gate"
+
+# Feedback without a GitHub account opens issues here. The token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
+[vars]
+GITHUB_REPO = "Trofline/BibleStudy"
+
 # SQLite-backed Durable Objects are part of the free Workers plan
 [[migrations]]
 tag = "v1"
@@ -20,3 +29,7 @@ new_sqlite_classes = ["Room"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Box"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Gate"]

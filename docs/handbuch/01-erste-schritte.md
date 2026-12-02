@@ -126,4 +126,4 @@ Die Oberfläche gibt es auf Deutsch, Englisch, Spanisch, Französisch und Russis
 
 ## 1.9 Wenn etwas nicht geht
 
-Schau in [Kapitel 17](17-fehlersuche.md). Ein Fehler lässt sich über das Feedback-Symbol oben melden; es wird nichts gesendet, bevor du das Ticket auf GitHub selbst abschickst.
+Schau in [Kapitel 17](17-fehlersuche.md). Ein Fehler lässt sich über das Feedback-Symbol oben melden: Ein kleines Formular schickt ihn ab, ein Konto brauchst du dafür nicht. Gesendet wird nur, was du dort schreibst, dazu Programmversion und System.
