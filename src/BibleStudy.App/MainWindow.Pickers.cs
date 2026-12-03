@@ -165,23 +165,34 @@ public partial class MainWindow
         // a book with several chapters is only entered once a chapter is chosen: picking the book alone must not jump to chapter 1 (that would replace the most recent place)
         if (book.NumberOfChapters > 1) ShowChapterPicker(chapterAnchor ?? ChapterBtn, book, chapter, c => { if (sameBook) ChapterBox.Value = c; else _ = GoToAsync(book.Id, c); });
         else BookBox.SelectedItem = book;
-    });
+    }, goTo: p => _ = GoToAsync(p.Book, p.Chapter, p.FromVerse));
 
     /// <summary>Book grid under any button. <paramref name="reset"/> adds a first tile (for a column that may follow the main text again).</summary>
-    void ShowBookPicker(Control anchor, string? current, Action<BookInfo> pick, (string Label, Action Do)? reset = null)
+    /// <paramref name="goTo"/>: a whole passage typed into the filter („Joh 3,16“, „John 3:16“, „Röm 8“) is offered as the first tile and
+    /// Enter opens it. On a phone this picker (a tap on the title) is the way to a passage, and „Joh 3,16“ only filtered the books to none.
+    void ShowBookPicker(Control anchor, string? current, Action<BookInfo> pick, (string Label, Action Do)? reset = null, Action<PassageRef>? goTo = null)
     {
         if (_books.Count == 0) return;
         Flyout? flyout = null;
         void Choose(BookInfo book) { flyout!.Hide(); Avalonia.Threading.Dispatcher.UIThread.Post(() => pick(book)); }
-        var search = new TextBox { PlaceholderText = L("Tippen zum Filtern, z. B. „Joh“ + Enter"), Margin = new(0, 0, 0, 6) };
+        var search = new TextBox { PlaceholderText = goTo is null ? L("Tippen zum Filtern, z. B. „Joh“ + Enter") : L("Buch oder Stelle, z. B. „Joh“ oder „Joh 3,16“"), Margin = new(0, 0, 0, 6) };
         TapToType(search);
         var tiles = new StackPanel();
         List<BookInfo> shown = [];
+        PassageRef? passage = null;
         void Fill()
         {
             tiles.Children.Clear(); shown.Clear();
             var q = SearchQuery.Fold(search.Text?.Trim() ?? "", true).Replace(" ", "").Replace(".", "");
-            bool Match(BookInfo b) => q.Length == 0 || SearchQuery.Fold(b.CommonName + ShortBook(b) + b.Id, true).Replace(" ", "").Replace(".", "").Contains(q);
+            passage = goTo is not null && PassageParser.Parse(search.Text ?? "", out var single) is [var one] && single && _books.Any(b => b.Id == one.Book) ? one : null;
+            if (passage is { } p)
+            {
+                var label = BookName(p.Book) + " " + p.Chapter + (p.FromVerse is int f ? "," + f + (p.ToVerse is int t && t != f ? "–" + t : "") : "");
+                var open = new Button { Content = L("Öffnen: {0}", label), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, MinHeight = 44, Margin = new(0, 0, 0, 8) };
+                open.Click += (_, _) => GoPassage();
+                tiles.Children.Add(open);
+            }
+            bool Match(BookInfo b) => passage is { } pp ? b.Id == pp.Book : q.Length == 0 || SearchQuery.Fold(b.CommonName + ShortBook(b) + b.Id, true).Replace(" ", "").Replace(".", "").Contains(q);
             foreach (var (title, pred) in new (string, Func<BookInfo, bool>)[]
             {
                 (L("Altes Testament"), b => BookCategories.IsOldTestament(BookCategories.Of(b.Id))),
@@ -202,7 +213,13 @@ public partial class MainWindow
             }
         }
         search.TextChanged += (_, _) => Fill();
-        search.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Enter && shown.Count > 0) { e.Handled = true; Choose(shown[0]); } };
+        void GoPassage() { if (passage is not { } p) return; flyout!.Hide(); Avalonia.Threading.Dispatcher.UIThread.Post(() => goTo!(p)); }
+        search.KeyDown += (_, e) =>
+        {
+            if (e.Key != Avalonia.Input.Key.Enter) return;
+            if (passage is not null) { e.Handled = true; GoPassage(); }
+            else if (shown.Count > 0) { e.Handled = true; Choose(shown[0]); }
+        };
         Fill();
         var panel = new StackPanel { Width = PW(640), Children = { search, tiles } };
         if (reset is { } r)

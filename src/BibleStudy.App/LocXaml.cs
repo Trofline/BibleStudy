@@ -14,7 +14,7 @@ static class LocXaml
 {
     public static void Apply(ILogical root)
     {
-        if (Loc.Code == "de") return;
+        if (Loc.Code == "de" && !Loc.Adapts) return;   // German is the text of the XAML itself; on a phone or a Mac it is still adapted (no keys, ⌘)
         Do(root);
         foreach (var c in root.GetLogicalDescendants()) Do(c);
     }

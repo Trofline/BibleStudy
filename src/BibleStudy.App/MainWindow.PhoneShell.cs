@@ -632,6 +632,10 @@ public partial class MainWindow
         row.Children.Add(scopePill); row.Children.Add(matchPill); row.Children.Add(dots);
         var at = stack.Children.IndexOf(wrap);
         stack.Children[at] = row;
+        // the hint of the desktop ("Wort, „Wendung“, L=Grundform, G3056, Joh 3,16 …") was cut to "Wort …": that a passage can be typed here too was lost
+        SearchBox.PlaceholderText = L("Wort oder Stelle (Joh 3,16)");
+        FullHints.AddOrUpdate(SearchBox, SearchBox.PlaceholderText);
+        FitHint(SearchBox);
         // the found forms, the books with hits, the last searches, the Strong numbers: each one row that is swiped sideways. Over several
         // lines they pushed the hits down to the lower third of the screen (on an iPhone SE ~190 px of hits were left).
         foreach (var chips in new[] { SearchStrongsPanel, SearchHistoryPanel, SearchFormsPanel, SearchBooksPanel }) OneSwipeRow(chips);
