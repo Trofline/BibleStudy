@@ -62,7 +62,20 @@ namespace LiquidGlassAvaloniaUI
 
             using ISkiaSharpApiLease lease = leaseFeature.Lease();
             SKCanvas canvas = lease.SkCanvas;
+            if (LiquidGlassProbe.Off("shadow")) return;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            try
+            {
+                SKRect local = SKRect.Create((float)_operationBounds.X, (float)_operationBounds.Y, (float)_operationBounds.Width, (float)_operationBounds.Height);
+                local.Inflate(4, 4);
+                if (!LiquidGlassLayerCache.Draw(canvas, lease.GrContext, 2, 0, _parameters, new SKSize((float)_controlBounds.Width, (float)_controlBounds.Height), local, (c, _) => RenderShadow(c)))
+                    RenderShadow(canvas);
+            }
+            finally { LiquidGlassProbe.Add(ref LiquidGlassProbe.ShadowMs, ref LiquidGlassProbe.Shadow, t0); }
+        }
 
+        private void RenderShadow(SKCanvas canvas)
+        {
             SKSize size = new((float)_controlBounds.Width, (float)_controlBounds.Height);
             if (size.Width <= 0 || size.Height <= 0)
                 return;

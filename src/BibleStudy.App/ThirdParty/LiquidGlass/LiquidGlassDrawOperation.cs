@@ -24,6 +24,8 @@ namespace LiquidGlassAvaloniaUI
         private readonly LiquidGlassDrawParameters _parameters;
         private readonly LiquidGlassBackdropSnapshot? _backdropSnapshot;
         private readonly LiquidGlassDrawPass _pass;
+        private static long s_nextId;
+        private readonly long _id = System.Threading.Interlocked.Increment(ref s_nextId);
 
         public LiquidGlassDrawOperation(
             Rect bounds,
@@ -68,16 +70,30 @@ namespace LiquidGlassAvaloniaUI
             using ISkiaSharpApiLease lease = leaseFeature.Lease();
             SKCanvas canvas = lease.SkCanvas;
 
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             switch (_pass)
             {
                 case LiquidGlassDrawPass.Lens:
-                    RenderLens(canvas, lease.GrContext);
+                    if (!LiquidGlassProbe.Off("lens"))
+                    {
+                        GRContext? gr = lease.GrContext;
+                        // (only with a snapshot and without a hue tint: the hue blend reads what lies under the glass)
+                        if (_backdropSnapshot is null || _parameters.TintColor.A > 0 || s_lensEffect is null
+                            || !LiquidGlassLayerCache.Draw(canvas, gr, 0, _id, _parameters, new SKSize((float)_bounds.Width, (float)_bounds.Height),
+                                SKRect.Create(-1, -1, (float)_bounds.Width + 2, (float)_bounds.Height + 2), (c, shift) => RenderLens(c, gr, shift)))
+                            RenderLens(canvas, gr);
+                    }
+                    LiquidGlassProbe.Add(ref LiquidGlassProbe.LensMs, ref LiquidGlassProbe.Lens, t0);
                     break;
                 case LiquidGlassDrawPass.InteractiveHighlight:
                     RenderInteractiveHighlight(canvas);
                     break;
                 case LiquidGlassDrawPass.Highlight:
-                    RenderHighlight(canvas);
+                    if (!LiquidGlassProbe.Off("highlight")
+                        && !LiquidGlassLayerCache.Draw(canvas, lease.GrContext, 1, 0, _parameters, new SKSize((float)_bounds.Width, (float)_bounds.Height),
+                            SKRect.Create(-24, -24, (float)_bounds.Width + 48, (float)_bounds.Height + 48), (c, _) => RenderHighlight(c)))
+                        RenderHighlight(canvas);
+                    LiquidGlassProbe.Add(ref LiquidGlassProbe.HighlightMs, ref LiquidGlassProbe.Highlight, t0);
                     break;
             }
         }
@@ -118,7 +134,7 @@ namespace LiquidGlassAvaloniaUI
             }
         }
 
-        private void RenderLens(SKCanvas canvas, GRContext? grContext)
+        private void RenderLens(SKCanvas canvas, GRContext? grContext, SKPointI deviceShift = default)
         {
             if (s_lensEffect is null)
             {
@@ -133,6 +149,9 @@ namespace LiquidGlassAvaloniaUI
             }
 
             SKMatrix currentTransform = canvas.TotalMatrix;
+            // (drawn into a picture of its own by LiquidGlassLayerCache: where it really lies on the screen, to find its backdrop)
+            currentTransform.TransX += deviceShift.X;
+            currentTransform.TransY += deviceShift.Y;
             if (!currentTransform.TryInvert(out SKMatrix currentInvertedTransform))
                 return;
 
@@ -319,7 +338,7 @@ namespace LiquidGlassAvaloniaUI
             float exposureEv = (float)Clamp(parameters.ExposureEv, -8.0, 8.0);
             float opacity = (float)Clamp(parameters.BackdropOpacity, 0.0, 1.0);
 
-            float blurSigmaPx = (float)(Clamp(parameters.BlurRadius, 0.0, 256.0) * snapshot.Scaling);
+            float blurSigmaPx = LiquidGlassProbe.Off("blur") ? 0f : (float)(Clamp(parameters.BlurRadius, 0.0, 256.0) * snapshot.Scaling);
 
             bool isIdentity =
                 Math.Abs(brightness) < 0.0005f
