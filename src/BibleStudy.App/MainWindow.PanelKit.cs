@@ -295,7 +295,7 @@ public partial class MainWindow
         card.Transitions = null;
         card.RenderTransformOrigin = new RelativePoint(0.5, 0, RelativeUnit.Relative);
         card.Opacity = 0;
-        card.RenderTransform = TransformOperations.Parse("scale(0.94)");
+        card.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"scale({Motion.S(0.94)})"));
         if (text is not null) { text.Transitions = null; text.Opacity = 0; }
         // 2. then the motion, one curve for all of it
         card.Transitions =

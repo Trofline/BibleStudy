@@ -135,7 +135,7 @@ public partial class MainWindow
             var t = clock.ElapsedMilliseconds % 1600 / 1600.0;
             var e = 1 - Math.Pow(1 - t, 3);
             ring.Opacity = t < 0.7 ? 1 - e : 0;
-            var s = 0.6 + 0.5 * e;
+            var s = Motion.S(0.6) + Motion.A(0.5) * e;
             ring.RenderTransform = new ScaleTransform(s, s);
         };
         timer.Start();
