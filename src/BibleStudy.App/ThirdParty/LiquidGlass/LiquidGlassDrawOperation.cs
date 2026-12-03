@@ -68,16 +68,19 @@ namespace LiquidGlassAvaloniaUI
             using ISkiaSharpApiLease lease = leaseFeature.Lease();
             SKCanvas canvas = lease.SkCanvas;
 
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             switch (_pass)
             {
                 case LiquidGlassDrawPass.Lens:
-                    RenderLens(canvas, lease.GrContext);
+                    if (!LiquidGlassProbe.Off("lens")) RenderLens(canvas, lease.GrContext);
+                    LiquidGlassProbe.Add(ref LiquidGlassProbe.LensMs, ref LiquidGlassProbe.Lens, t0);
                     break;
                 case LiquidGlassDrawPass.InteractiveHighlight:
                     RenderInteractiveHighlight(canvas);
                     break;
                 case LiquidGlassDrawPass.Highlight:
-                    RenderHighlight(canvas);
+                    if (!LiquidGlassProbe.Off("highlight")) RenderHighlight(canvas);
+                    LiquidGlassProbe.Add(ref LiquidGlassProbe.HighlightMs, ref LiquidGlassProbe.Highlight, t0);
                     break;
             }
         }
@@ -319,7 +322,7 @@ namespace LiquidGlassAvaloniaUI
             float exposureEv = (float)Clamp(parameters.ExposureEv, -8.0, 8.0);
             float opacity = (float)Clamp(parameters.BackdropOpacity, 0.0, 1.0);
 
-            float blurSigmaPx = (float)(Clamp(parameters.BlurRadius, 0.0, 256.0) * snapshot.Scaling);
+            float blurSigmaPx = LiquidGlassProbe.Off("blur") ? 0f : (float)(Clamp(parameters.BlurRadius, 0.0, 256.0) * snapshot.Scaling);
 
             bool isIdentity =
                 Math.Abs(brightness) < 0.0005f
