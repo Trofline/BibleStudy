@@ -51,6 +51,7 @@ public partial class MainWindow
         GlassBubble.Enabled = () => _glassOn && _settings.Animations;
         InstallGlassPopups();
         ApplyGlassLook();
+        StartGlassDiag();
     }
 
     List<WeakReference<Control>> _glassCandidates = [];

@@ -1,0 +1,75 @@
+# Runs the iPhone app in the iOS simulator and takes screenshots, light and dark, so a change to the phone can be seen as it really draws
+# on iOS (Metal, the real Avalonia iOS platform), not only in the headless phone layout on a PC. It also prints the glass diagnostics
+# (BIBLESTUDY_GLASSDIAG): the Liquid Glass of the phone got no picture of its backdrop on the iPhone and nothing showed why.
+# Started by hand (Actions -> "iPhone simulator" -> Run workflow) or for a pull request that touches the app; read-only token,
+# nothing is signed or uploaded except the screenshots as an artifact of the run.
+name: iPhone simulator
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/BibleStudy.App/**"
+      - "src/BibleStudy.iOS/**"
+      - ".github/workflows/ios-sim.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Use the .NET 10 SDK, Xcode 26.6 and the iOS workload
+        run: |
+          SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
+          APP=/Applications/Xcode_26.6.app
+          [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_26.6*.app 2>/dev/null | sort -V | tail -1)
+          [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          echo "Using $APP"; sudo xcode-select -s "$APP/Contents/Developer"; xcodebuild -version
+          SDKS="$APP/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs"
+          if [ ! -e "$SDKS/MacOSX.sdk" ]; then NEW=$(ls -d "$SDKS"/MacOSX*.sdk 2>/dev/null | sort -V | tail -1); [ -n "$NEW" ] && sudo ln -s "$NEW" "$SDKS/MacOSX.sdk"; fi
+          echo '{"microsoft.net.sdk.ios": "26.5.10318/10.0.100"}' > rollback.json
+          dotnet workload install ios --from-rollback-file rollback.json
+      - name: Build for the simulator
+        run: |
+          dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r iossimulator-arm64 \
+            -p:EnableCodeSigning=false -p:UseInterpreter=true -p:MtouchInterpreter=all -v:m
+          APP=$(find src/BibleStudy.iOS/bin/Release -path "*iossimulator-arm64*" -name "*.app" -maxdepth 6 -type d | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
+      - name: Start a simulator
+        run: |
+          xcrun simctl list runtimes
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name']]; print(ids[0])")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"; echo "Device: $DEV"
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+      - name: Run the app, screenshots and glass diagnostics
+        run: |
+          mkdir -p shots
+          for MODE in dark light; do
+            xcrun simctl ui "$DEV" appearance $MODE
+            xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
+            SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 \
+              xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > "shots/console-$MODE.txt" 2>&1 &
+            sleep 60
+            xcrun simctl io "$DEV" screenshot "shots/start-$MODE.png"
+            sleep 10
+            xcrun simctl io "$DEV" screenshot "shots/later-$MODE.png"
+            kill %1 2>/dev/null || true
+          done
+          echo "---- console (dark) ----"; grep -E "glassdiag|Exception|LiquidGlass" shots/console-dark.txt | tail -40 || true
+          DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
+          find "$DATA" -name "glassdiag.log" -o -name "errors.log" | while read f; do echo "---- $f"; tail -40 "$f"; cp "$f" shots/; done
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-simulator
+          path: shots

@@ -165,6 +165,7 @@ namespace LiquidGlassAvaloniaUI
             {
                 // BibleStudy: a capture that fails (seen on the iPhone: the glass never got its backdrop) is written to errors.log once,
                 // so it can be found; the glass then stays dense frosted glass (LiquidGlassDrawOperation.DrawBackdropNotReady)
+                Console.WriteLine("[glassdiag] capture failed: " + ex);
                 if (!s_captureFailureLogged) { s_captureFailureLogged = true; BibleStudy.App.ErrorLog.Write(new InvalidOperationException("Liquid glass: capturing the backdrop failed", ex)); }
             }
             finally { ProbeCaptures++; ProbeCaptureMs += System.Diagnostics.Stopwatch.GetElapsedTime(probeStart).TotalMilliseconds; }
