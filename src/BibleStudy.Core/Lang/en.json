@@ -4321,6 +4321,10 @@
   "Notiz zu einem Vers, den du im Text anklickst": "Note on a verse you click in the text",
   "Notiz zum ganzen Kapitel, das gerade offen ist": "Note on the whole chapter that is open now",
   "Deine Notiz zum ganzen Kapitel: Gliederung, Thema, Gedanken. Bibelstellen wie Joh 3,16 werden darunter zu Links.": "Your note on the whole chapter: outline, theme, thoughts. References like John 3:16 become links below.",
+  "Kamera wählen": "Choose camera",
+  "Vordere Kamera": "Front camera",
+  "Rückkamera": "Back camera",
+  "Ohne Erlaubnis für die Kamera sehen dich die anderen nicht. Du kannst sie in den Einstellungen des iPhones unter BibleStudy geben.": "Without permission for the camera the others cannot see you. You can give it in the iPhone's settings under BibleStudy.",
   "Wort oder Stelle (Joh 3,16)": "Word or passage (John 3:16)",
   "Öffnen: {0}": "Open: {0}",
   "Buch oder Stelle, z. B. „Joh“ oder „Joh 3,16“": "Book or passage, e.g. “John” or “John 3:16”"
