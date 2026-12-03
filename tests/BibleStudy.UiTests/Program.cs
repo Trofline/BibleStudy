@@ -1373,6 +1373,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("ShowSettingsArea", (int?)null); Pump(4);
 }
 
+<<<<<<< HEAD
 // friends only by request: two real windows connected in the network; nothing is kept until the other one accepts
 {
     var winB = new MainWindow { Width = 1200, Height = 900 };
@@ -1432,6 +1433,28 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     On(win, "DisconnectAll"); On(winB, "DisconnectAll"); Pump(10);
     winB.Close(); Pump(6);
     sA.CollabName = keepName; sA.CollabId = keepId; sA.CollabFriends.Clear(); sA.CollabFriends.AddRange(keepFriends);
+=======
+// settings from the other device: all of them come over and show at once; what belongs to this device (the window) stays
+{
+    var st = F<AppSettings>("_settings");
+    var mine = (Dictionary<string, Dictionary<string, string>>)Call("CollectAppData")!;
+    var theirs = mine.ToDictionary(e => e.Key, e => new Dictionary<string, string>(e.Value));
+    theirs["settings"]["Theme"] = "\"Dark\"";
+    theirs["settings"]["FontSize"] = "29";
+    theirs["settings"]["FavoriteTranslations"] = "[\"eng_kjv\",\"own:xyz\"]";
+    theirs["settings"]["ReaderFont"] = "\"Georgia\"";
+    Check("settings sync: the window is not sent", !mine["settings"].ContainsKey("WindowBounds") && !mine["settings"].ContainsKey("CollabId") && mine["settings"].ContainsKey("Accent"));
+    var keepBounds = st.WindowBounds;
+    typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [theirs, mine]); Pump(10);
+    Check("settings sync: the theme shows at once", C<ComboBox>("ThemeBox").SelectedIndex == 2 && st.Theme == "Dark", $"{C<ComboBox>("ThemeBox").SelectedIndex} {st.Theme}");
+    Check("settings sync: font size and font", st.FontSize == 29 && (int)C<Slider>("FontSlider").Value == 29 && st.ReaderFont == "Georgia" && (string?)C<ComboBox>("FontBox").SelectedItem == "Georgia", $"{st.FontSize} {st.ReaderFont}");
+    Check("settings sync: favourite translations", st.FavoriteTranslations.SequenceEqual(["eng_kjv", "own:xyz"]), string.Join(",", st.FavoriteTranslations));
+    Check("settings sync: this device's window stays", Equals(keepBounds, st.WindowBounds));
+    // back as it was for whatever comes after
+    var back = (Dictionary<string, Dictionary<string, string>>)Call("CollectAppData")!;
+    typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [mine, back]); Pump(10);
+    Check("settings sync: and back", st.Theme == mine["settings"]["Theme"].Trim('"') && st.FontSize.ToString() == mine["settings"]["FontSize"], $"{st.Theme} {st.FontSize}");
+>>>>>>> origin/main
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");

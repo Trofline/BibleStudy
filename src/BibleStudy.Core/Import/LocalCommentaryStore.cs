@@ -98,6 +98,27 @@ public sealed class LocalCommentaryStore
         return list;
     }
 
+    /// <summary>A whole commentary as it was read in (for the sync between the own devices); null when there is none of that id.</summary>
+    public ParsedCommentary? Export(string id)
+    {
+        using var con = Open();
+        string? name;
+        using (var q = con.CreateCommand())
+        {
+            q.CommandText = "SELECT name FROM commentaries WHERE id=$i";
+            q.Parameters.AddWithValue("$i", id);
+            name = q.ExecuteScalar() as string;
+        }
+        if (name is null) return null;
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = "SELECT book, chapter, from_verse, to_verse, text FROM entries WHERE commentary=$i ORDER BY ord";
+        cmd.Parameters.AddWithValue("$i", id);
+        using var r = cmd.ExecuteReader();
+        var entries = new List<CommentaryEntry>();
+        while (r.Read()) entries.Add(new CommentaryEntry(r.GetString(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetString(4)));
+        return new ParsedCommentary(name, entries);
+    }
+
     public void Remove(string id)
     {
         using var con = Open();
