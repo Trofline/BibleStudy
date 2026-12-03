@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
 using System.Text.Json;
+using Rx = System.Text.RegularExpressions.Regex;
+using RxO = System.Text.RegularExpressions.RegexOptions;
 
 namespace BibleStudy.Core;
 
@@ -102,11 +104,10 @@ public static class Loc
 
     static readonly bool Mobile = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() || Environment.GetEnvironmentVariable("BIBLESTUDY_PHONE") == "1";   // (the variable: the phone layout tried on a PC)
     static readonly bool Mac = OperatingSystem.IsMacOS();
-    static readonly System.Text.RegularExpressions.Regex KeyHint = new(@"\s*\([^()]*\b(?:Strg|Ctrl|Cmd)\+[^()]*\)", System.Text.RegularExpressions.RegexOptions.Compiled);
-    static readonly System.Text.RegularExpressions.Regex KeyTail = new(@"\s·\s(?:Strg|Ctrl|Cmd)\+.*$", System.Text.RegularExpressions.RegexOptions.Compiled);
-    static readonly System.Text.RegularExpressions.Regex WheelHint = new(@"(?:Strg|Ctrl|Cmd)\s*\+\s*(?:Mausrad|mouse wheel|scroll)[^.]*\.\s*", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-    static readonly System.Text.RegularExpressions.Regex OrKey = new(@"\s(?:oder|or)\s(?:Strg|Ctrl|Cmd)\+\S+?(?=[;,.)]|\s|$)", System.Text.RegularExpressions.RegexOptions.Compiled);
     static readonly Dictionary<string, string> Adapted = [];
+
+    /// <summary>True where the texts are adapted to the device (a phone, a Mac): then German texts go through <see cref="L(string)"/> too.</summary>
+    public static bool Adapts => Mobile || Mac;
 
     /// <summary>
     /// The texts are written for a PC. On a Mac the keys are the ones of a Mac (⌘ instead of Ctrl, ⌥ for Alt, ⇧ for Shift); on a phone, which has no
@@ -119,18 +120,7 @@ public static class Loc
         {
             if (Adapted.TryGetValue(s, out var done)) return done;
             var r = s;
-            if (Mobile)
-            {
-                r = KeyHint.Replace(r, "");
-                r = KeyTail.Replace(r, "");
-                r = WheelHint.Replace(r, "");   // "Strg + Mausrad: zoomen." (a phone zooms with two fingers)
-                r = OrKey.Replace(r, "");       // "… oben oder Strg+D; …"
-                // a phone is tapped, not clicked
-                r = r.Replace("Doppelklick", "Doppeltippen").Replace("Klicken zum", "Tippen zum").Replace("Klicke ", "Tippe ").Replace("klicke ", "tippe ")
-                     .Replace("Ein Klick", "Ein Tippen").Replace("ein Klick", "ein Tippen").Replace("Klick springt", "Tippen springt").Replace("Klick öffnet", "Tippen öffnet")
-                     .Replace("Double-click", "Double-tap").Replace("double-click", "double-tap").Replace("Click ", "Tap ").Replace("click ", "tap ");
-                r = r.Replace("Rechtsklick", "langes Drücken").Replace("Rechtsklick", "langes Drücken").Replace("right-click", "long press").Replace("Right-click", "Long press").Replace("right click", "long press").Replace("Right click", "Long press");
-            }
+            if (Mobile) r = ForPhone(r);
             else
             {
                 r = r.Replace("Strg+Umschalt+", "⌘⇧").Replace("Ctrl+Shift+", "⌘⇧").Replace("Strg+Alt+", "⌘⌥").Replace("Ctrl+Alt+", "⌘⌥")
@@ -139,6 +129,93 @@ public static class Loc
             return Adapted[s] = r;
         }
     }
+
+    // ---- a phone has no keyboard -------------------------------------------------------------------------------------------------------
+
+    const string Mods = @"(?:Strg|Ctrl|Cmd|Alt|Umschalt|Shift|Mayús|Maj|Win)";
+    const string Keys = @"(?:Enter|Intro|Entrée|Esc|Échap|Entf|Supr|Suppr|Del(?=\s(?:deletes|removes|clears))|Umschalt|Shift|Leertaste|[Ss]pace bar|[Tt]ab key|Tab-Taste|[Tt]ecla Tab|[Tt]ouche Tab|[Кк]лавиш\w* Tab|Mit Tab|Tab(?=\s(?:switches|always|cambia|passe|переключает|wechselt))|F[0-9]{1,2}|Pfeiltasten|Pfeiltaste|[Aa]rrow keys|flechas|flèches|стрелки|Стрелки)";
+    // a key combination ("Strg+K", "Ctrl+Shift+F", "Umschalt+↑/↓") or a key alone ("Esc", "Enter"; the English verb "Enter a name" is no key)
+    static readonly Rx Combo = new($@"(?<![\p{{L}}])(?:{Mods}\s?\+\s?)+[^\s,.;:)]+", RxO.Compiled);
+    static readonly Rx KeyWord = new($@"(?<![\p{{L}}\p{{N}}+-])(?:{Keys})(?![\p{{L}}\p{{N}}])(?!\s(?:a|an|the|your|it|above|once|API|first|title|word|topic|person|number|search|the room)\b)", RxO.Compiled);
+    static readonly Rx Bracket = new(@"\s*\(([^()]{1,90})\)", RxO.Compiled);
+    static readonly Rx PlusEnter = new($@"(?<!{Mods})\s*\+\s*(?:Enter|Intro|Entrée)(?![\p{{L}}])", RxO.Compiled);
+    static readonly Rx OrKey = new($@"\s\(?(?:oder|or|o|ou|или)\s(?:press\s|drücke\s)?(?:{Mods}\s?\+\s?)+[^\s,.;)]+\)?(?=[;,.)]|\s|$)", RxO.Compiled);
+    // "… und Enter", "and press Enter", "or the arrow keys": the key goes, the rest of the sentence stays
+    static readonly Rx AndKey = new($@"\s(?:and|und|y|et|и|or|oder|o|ou|или)\s(?:press\s|drücke\s|pulsa\s|appuyez sur\s|нажмите\s|the\s|die\s|las\s|les\s)?(?:{Keys})(?![\p{{L}}\p{{N}}])(?=[\s.,;:)]|$)(?!\s(?:\p{{Ll}}))", RxO.Compiled);
+    static readonly Rx Conjunction = new(@"^\s*(?:and|und|y|et|и|but|aber|pero|mais|но)\s+", RxO.Compiled);
+    static readonly Rx Click = new(@"(?<![\p{L}-])(?:Klick|Klicken|klicken|Click|click|Clicking|clicking)(?![\p{L}-])", RxO.Compiled);
+    static readonly Rx Sentence = new(@"((?<=[.!?;])\s+|\s·\s|\n)", RxO.Compiled);
+
+    static readonly string[] KeyPhrases = ["Mausrad", "mouse wheel", "wheel: zoom", "rueda del ratón", "molette", "колесо мыши", "колёсико", "With the keyboard", "Mit der Tastatur", "Con el teclado", "Au clavier", "С клавиатуры", "С помощью клавиатуры"];
+    static bool HasKey(string s) => Combo.IsMatch(s) || KeyWord.IsMatch(s) || KeyPhrases.Any(s.Contains);
+
+    /// <summary>
+    /// A text written for a PC, as a phone shows it: a phone has no keyboard, so hints about keys go ("Gehe zu … (Strg+K)" → "Gehe zu …",
+    /// "„Joh“ + Enter" → "„Joh“", a sentence or part of a sentence that is only about keys is left out), "right click" becomes "long press"
+    /// and clicking becomes tapping.
+    /// </summary>
+    public static string ForPhone(string s)
+    {
+        if (s.Length == 0) return s;
+        var r = Bracket.Replace(s, m => HasKey(m.Groups[1].Value) ? "" : m.Value);   // "(Strg+K)", "(Enter)", "(Esc bricht ab, Entf löscht)"
+        r = PlusEnter.Replace(r, "");    // "Nummer tippen (1–{0}) + Enter"
+        r = OrKey.Replace(r, "");        // "… oben oder Strg+D; …"
+        r = AndKey.Replace(r, "");       // "Oder tippe „Joh“ und Enter."
+        if (HasKey(r))
+        {
+            // what is left: whole sentences (and parts of them between commas) that speak of keys
+            var parts = Sentence.Split(r);   // sentences at even places, what stood between them at odd places
+            var sb = new System.Text.StringBuilder();
+            var dropped = false;
+            for (var i = 0; i < parts.Length; i += 2)
+            {
+                var sentence = parts[i];
+                if (HasKey(sentence))
+                {
+                    var end = sentence.Length > 0 && ".!?;".Contains(sentence[^1]) ? sentence[^1].ToString() : "";
+                    var clauses = sentence[..^end.Length].Split(", ");
+                    var kept = clauses.Where(c => !HasKey(c)).ToList();
+                    sentence = kept.Count == 0 ? "" : string.Join(", ", kept).TrimEnd() + end;
+                    if (kept.Count > 0 && HasKey(clauses[0]))
+                    {
+                        // the start of the sentence went: "Strg+B blendet sie ein und aus, ziehe am Rand …" → "Ziehe am Rand …"
+                        sentence = Capital(Conjunction.Replace(sentence, ""));
+                    }
+                }
+                if (sentence.Trim().Length == 0)
+                {
+                    dropped = true;
+                    if (sb.Length > 0 && sb[^1] == ';') sb[^1] = '.';   // "… erscheinen die Treffer; Pfeiltasten und Enter wählen. Alles …"
+                    continue;
+                }
+                if (sb.Length > 0)
+                {
+                    sb.Append(parts[i - 1]);
+                    // after a sentence that went, the next one may start with a small letter: "…; arrastra su borde" → "… Arrastra su borde"
+                    if (dropped && sb.ToString().TrimEnd().EndsWith('.')) sentence = Capital(sentence);
+                }
+                dropped = false;
+                sb.Append(sentence);
+            }
+            r = sb.ToString();   // nothing but keys ("Strg+Enter speichert"): nothing is left
+            if (r.Length > 0 && sb[^1] == ';') r = r[..^1] + ".";
+        }
+        // a phone is tapped, not clicked
+        r = r.Replace("Rechtsklick", "langes Drücken").Replace("rechts klicken", "lange drücken").Replace("Doppelklick", "Doppeltippen").Replace("doppelklicken", "doppeltippen")
+             .Replace("Ein Klick", "Ein Tippen").Replace("ein Klick", "ein Tippen").Replace("Klicke ", "Tippe ").Replace("klicke ", "tippe ").Replace("klickst", "tippst")
+             .Replace("anklickbar", "antippbar").Replace("anklicken", "antippen").Replace("angeklickt", "angetippt");
+        r = r.Replace("right-click", "long press").Replace("Right-click", "Long press").Replace("right click", "long press").Replace("Right click", "Long press");
+        r = Click.Replace(r, m => m.Value switch { "Klick" or "Klicken" => "Tippen", "klicken" => "tippen", "Click" => "Tap", "click" => "tap", "Clicking" => "Tapping", "clicking" => "tapping", _ => m.Value });
+        r = r.Replace("Double-click", "Double-tap").Replace("double-click", "double-tap");
+        r = SentenceStart.Replace(r, m => m.Groups[1].Value + "Langes");   // "Rechtsklick: …" at the start of a sentence
+        // the spaces around the text stay: "Notiz zu " + place
+        r = r.Trim();
+        return r.Length == 0 ? r : s[..(s.Length - s.TrimStart().Length)] + r + s[s.TrimEnd().Length..];
+    }
+
+    static readonly Rx SentenceStart = new(@"(^|[.!?]\s+)langes(?= Drücken)", RxO.Compiled);
+
+    static string Capital(string s) => s.Length > 0 ? char.ToUpper(s[0], Culture) + s[1..] : s;
 
     /// <summary>Marks a text that is translated later (at the place where it is shown): returns it unchanged, but the text is registered as a translation key.</summary>
     public static string K(string de) => de;

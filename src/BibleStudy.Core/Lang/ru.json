@@ -4328,5 +4328,8 @@
   "Einstellungen vom anderen Gerät übernommen. Die Sprache wechselt beim nächsten Start.": "Настройки получены с другого устройства. Язык сменится при следующем запуске.",
   "Einstellungen vom anderen Gerät übernommen.": "Настройки получены с другого устройства.",
   "Kommentar „{0}“ vom anderen Gerät übernommen.": "Комментарий «{0}» получен с другого устройства.",
-  "{0} Kommentare vom anderen Gerät übernommen: {1}": "Комментариев получено с другого устройства: {0}: {1}"
+  "{0} Kommentare vom anderen Gerät übernommen: {1}": "Комментариев получено с другого устройства: {0}: {1}",
+  "Wort oder Stelle (Joh 3,16)": "Слово или место (Ин 3:16)",
+  "Öffnen: {0}": "Открыть: {0}",
+  "Buch oder Stelle, z. B. „Joh“ oder „Joh 3,16“": "Книга или место, напр. «Ин» или «Ин 3:16»"
 }
