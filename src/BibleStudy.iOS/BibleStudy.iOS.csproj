@@ -14,9 +14,9 @@
     <RootNamespace>BibleStudy.App</RootNamespace>
     <AssemblyName>BibleStudy.App</AssemblyName>
     <ApplicationId>de.trofline.biblestudy</ApplicationId>
-    <ApplicationVersion>55</ApplicationVersion>
-    <ApplicationDisplayVersion>1.9.34</ApplicationDisplayVersion>
-    <Version>1.9.34</Version>
+    <ApplicationVersion>57</ApplicationVersion>
+    <ApplicationDisplayVersion>1.9.91</ApplicationDisplayVersion>
+    <Version>1.9.91</Version>
     <ApplicationTitle>BibleStudy</ApplicationTitle>
     <Product>BibleStudy</Product>
     <Authors>Trofline</Authors>
