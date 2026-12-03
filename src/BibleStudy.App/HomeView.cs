@@ -197,6 +197,8 @@ public sealed class HomeView : UserControl
             },
             Child = new StackPanel { Spacing = 14, Children = { hero, Bar(total == 0 ? 0 : (double)read / total, accent, 6) } },
         };
+        // the glow drawn with a little noise: a wash this faint over a wide card shows steps (lines) otherwise
+        if (_hero.Background is LinearGradientBrush glow) { var h = _hero; Dither.Ground(h, glow, b => h.Background = b); }
         _hero.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSeparator"));
         _hero.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
         panel.Children.Add(_hero);

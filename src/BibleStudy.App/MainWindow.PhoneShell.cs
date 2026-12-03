@@ -161,6 +161,7 @@ public partial class MainWindow
         var nav = new Border { Child = grid, BorderThickness = new Thickness(0, 1, 0, 0) };
         nav.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         nav.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+        WatchPhoneBarGlass(nav);
         return nav;
     }
 

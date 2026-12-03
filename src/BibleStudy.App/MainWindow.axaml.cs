@@ -530,6 +530,7 @@ public partial class MainWindow : AppWindow
             numeral.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
             if (_settings.ChapterHeading && !_independent) ReaderPanel.Children.Add(kicker);
             ReaderPanel.Children.Add(numeral);
+            if (!_independent) ReaderPanel.Children.Add(ChapterMeta(ch));
             if (StudiedHint(_curBook, _curChapter) is { } studied) ReaderPanel.Children.Add(studied);
             if (cols.Count > 1 && !_independent) BuildStickyHeader(cols);
             var notes = cols.Select(c => c.C?.Footnotes?.OrderBy(f => f.NoteId).Select((f, i) => (f.NoteId, Letter: NoteLetter(i), f.Text))
@@ -547,6 +548,7 @@ public partial class MainWindow : AppWindow
                     AddCell(row, i, ColumnCell(VerseCell(cols[i].C?.Verses.FirstOrDefault(v => v.Number == num), num, cols[i].T, size, i == 0 && noted.Contains(num), notes[i], i), i, cols.Count));
                 var box = MakeVerseBox(XrefChips(num, t.Id) is { } chips ? new StackPanel { Children = { row, chips } } : row, num);
                 _verseBoxes[num] = box;
+                CacheVerse(box);
                 ReaderPanel.Children.Add(box);
             }
             Paint();
@@ -1204,5 +1206,18 @@ public partial class MainWindow : AppWindow
         list.SelectedItem = null;
         if (list == XrefList) { FollowXref(entry.Ref, _xrefs.FirstOrDefault(x => x.Target == entry.Ref)?.EndVerse ?? entry.Ref.Verse); return; }
         await GoToAsync(entry.Ref.Book, entry.Ref.Chapter, entry.Ref.Verse);
+    }
+
+    static readonly bool VerseCacheOn = Environment.GetEnvironmentVariable("BIBLESTUDY_VERSECACHE") != "0";
+
+    /// <summary>
+    /// Each verse is kept as a finished picture on the graphics card: scrolling then only moves the pictures instead of drawing every letter
+    /// of the page again in every frame (measured on a 280 Hz screen: about 10 ms of drawing per frame in a long chapter, so 96 frames a second
+    /// at most). A verse that changes (a mark, the hover, a selection) is drawn again, only that one. BIBLESTUDY_VERSECACHE=0 turns it off.
+    /// </summary>
+    static void CacheVerse(Control box)
+    {
+        if (!VerseCacheOn || AppPlatform.IsMobile) return;
+        box.CacheMode = new BitmapCache { SnapsToDevicePixels = true };
     }
 }

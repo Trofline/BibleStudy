@@ -54,9 +54,9 @@ public partial class MainWindow
             b.Click += (_, _) => hitsFlyout.Hide();
             actions.Children.Add(b);
         }
-        if (AppPlatform.IsMobile)
         {
-            // a phone: "Alle Treffer zur Leseliste" lives in this menu; in a row of its own above the hits it was cut in half on an iPhone SE
+            // "Alle Treffer zur Leseliste" lives in this menu: in a row of its own above the hits it was cut in half (on an iPhone SE, and on the
+            // PC at the foot of the head of the search, behind the row "Verse / Treffer")
             var queue = new Button { Content = L("Alle Treffer zur Leseliste"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Classes = { "seg" } };
             queue.Click += (_, _) => { hitsFlyout.Hide(); SearchQueueBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); };
             actions.Children.Insert(0, queue);

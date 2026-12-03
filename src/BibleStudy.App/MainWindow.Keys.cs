@@ -23,7 +23,7 @@ public partial class MainWindow
         void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         _keyActions =
         [
-            new("quickjump", L("Gehe zu Stelle oder suchen"), "Ctrl+K", () => Sync(() => { QuickJumpBox.Focus(); QuickJumpBox.SelectAll(); }), true),
+            new("quickjump", L("Gehe zu Stelle oder suchen"), "Ctrl+K", () => Sync(() => { QuickJumpBox.Focus(); QuickJumpBox.SelectAll(); if (!_palette.IsOpen) _ = RefreshPaletteAsync(); }), true),
             new("search", L("Suche öffnen"), "Ctrl+F", () => Sync(() => { SetPanelOpen(true); SideTabs.SelectedIndex = 0; SearchBox.Focus(); SearchBox.SelectAll(); }), true),
             new("back", L("Zurück zur vorherigen Stelle"), "Alt+Left", GoBackAsync, true),
             new("forward", L("Vorwärts zur nächsten Stelle"), "Alt+Right", GoForwardAsync, true),
