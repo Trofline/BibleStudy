@@ -67,7 +67,9 @@
 		<string>audio</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>BibleStudy records a spoken note on a verse only when you start a recording.</string>
+	<string>BibleStudy uses the microphone only when you record a spoken note or a voice message, or switch on your microphone while studying together, so the others can hear you.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>BibleStudy uses the camera only when you switch it on while studying together, so the others can see you.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>BibleStudy uses the local network for the live Bible study and to sync your own devices.</string>
 	<key>NSBonjourServices</key>

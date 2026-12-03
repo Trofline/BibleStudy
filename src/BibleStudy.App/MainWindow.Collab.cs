@@ -487,7 +487,7 @@ public partial class MainWindow
                 texts.Children.Add(new TextBlock { Text = L("Eine Freundschaftsanfrage geht nur, solange ihr zu zweit im Raum seid."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
             if (buttons.Children.Count > 0) row.Children.Add(buttons);
             // how loud this person plays here (only a computer plays a call)
-            if (!AppPlatform.IsMobile) row.Children.Add(PersonVolume(person));
+            if (!OperatingSystem.IsAndroid()) row.Children.Add(PersonVolume(person));   // (Android does not play the others' voices yet)
             var check = p.Via is NetLink nl && nl.PeerId == p.Id ? nl.CheckCode : p.Via is RelayLink rl ? rl.CheckCode : null;
             if (check is not null)
             {

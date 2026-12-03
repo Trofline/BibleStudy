@@ -51,7 +51,9 @@ static class VoiceRecorder
             throw new InvalidOperationException(Loc.L("Ohne Erlaubnis für das Mikrofon kann BibleStudy nichts aufnehmen. Du kannst sie in den Einstellungen des Handys unter Apps → BibleStudy → Berechtigungen geben."));
         rec.Source = AndroidMic.Start(rec);
 #elif IOS
-        await IosMic.StartAsync(rec);
+        // in a call the engine of the call records (a second recorder would take the microphone away from it), else a file is recorded
+        if (IosCallAudio.Running) rec.Source = await IosCallAudio.StartMicrophoneAsync(piece => rec.Add(AudioFormat.Down3(piece)));
+        else await IosMic.StartAsync(rec);
 #else
         if (MediaIO.SoundNeedsFfmpeg && Ffmpeg.Find() is null)
             throw new InvalidOperationException(Loc.L("Für das Mikrofon braucht BibleStudy auf diesem System das kostenlose FFmpeg. Lade es im Download-Manager unter „Kamera und Ton“ herunter."));

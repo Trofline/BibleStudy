@@ -22,7 +22,7 @@ public partial class MainWindow
 {
     IDisposable? _mic, _speaker, _camera;
     readonly AudioMixer _mixer = new(AudioFormat.CallFrameSamples);   // plays at 48 kHz
-    bool _callMic, _pttHeld, _camOn;
+    bool _callMic, _pttHeld, _camOn, _micOpening;
     readonly WrapPanel _videoTiles = new();
     readonly Dictionary<string, (Border Tile, Image Image, DateTime Last)> _tiles = [];
     readonly TextBlock _speaking = new() { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
@@ -55,7 +55,7 @@ public partial class MainWindow
     {
         InitMedia();
         Detach(_videoTiles); Detach(_speaking); Detach(_mediaInfo);
-        if (AppPlatform.IsMobile)   // the phone shows the others' cameras and screens and plays voice messages; its own microphone and camera come later
+        if (AppPlatform.IsMobile && !PhoneCalls)   // Android shows the others' cameras and screens and plays voice messages; its own microphone and camera come later
         {
             var pinPhone = PinButton();
             return new StackPanel { Spacing = 8, Children = { _speaking, _videoTiles, new WrapPanel { Children = { pinPhone } }, _mediaInfo } };
@@ -71,7 +71,7 @@ public partial class MainWindow
             },
         };
         Avalonia.Automation.AutomationProperties.SetName(ptt, L("Gedrückt halten zum Sprechen"));
-        ToolTip.SetTip(ptt, L("Solange du drückst, hören dich die anderen (Leertaste geht auch, wenn der Knopf gewählt ist)."));
+        if (!AppPlatform.IsMobile) ToolTip.SetTip(ptt, L("Solange du drückst, hören dich die anderen (Leertaste geht auch, wenn der Knopf gewählt ist)."));   // (a phone has no keyboard, and a tip would cover the finger)
         void Hold(bool on) { ptt.Classes.Set("on", on); SetPtt(on); }
         ptt.AddHandler(PointerPressedEvent, (_, e) => { e.Pointer.Capture(ptt); Hold(true); }, handledEventsToo: true);
         ptt.AddHandler(PointerReleasedEvent, (_, _) => Hold(false), handledEventsToo: true);
@@ -99,13 +99,20 @@ public partial class MainWindow
         KeepLast(_voiceButtons, (voice, false));
         RefreshVoiceButtons();
 
-        var controls = new Avalonia.Controls.Primitives.UniformGrid { Columns = 4, Margin = new(0, 4, 0, 2), Children = { call, cam, screen, voice } };
+        // the phone shares no screen (an iPhone allows that only to a separate screen-recording extension)
+        var controls = AppPlatform.IsMobile
+            ? new Avalonia.Controls.Primitives.UniformGrid { Columns = 3, Margin = new(0, 4, 0, 2), Children = { call, cam, voice } }
+            : new Avalonia.Controls.Primitives.UniformGrid { Columns = 4, Margin = new(0, 4, 0, 2), Children = { call, cam, screen, voice } };
 
-        // the pictures: hold them over the text while reading, or show them large
+        // the pictures: hold them over the text while reading, or show them large (in a window of their own: not on the phone)
         var pin = PinButton();
-        var big = SoftPill(ExpandShape, L("Videos groß"));
-        big.Click += (_, _) => ShowBigVideo();
-        var pictures = new WrapPanel { ItemSpacing = 6, LineSpacing = 6, Children = { pin, big } };
+        var pictures = new WrapPanel { ItemSpacing = 6, LineSpacing = 6, Children = { pin } };
+        if (!AppPlatform.IsMobile)
+        {
+            var big = SoftPill(ExpandShape, L("Videos groß"));
+            big.Click += (_, _) => ShowBigVideo();
+            pictures.Children.Add(big);
+        }
 
         // what one hears, and how loud: one grouped card
         var hear = SwitchRow(IcoSpeaker, L("Die anderen hören"), null, _settings.CollabHear, on => { _settings.CollabHear = on; SaveSettings(); if (!on) _mixer.ClearAll(); });
@@ -117,7 +124,7 @@ public partial class MainWindow
         var chevron = new Icon { Data = Geo(IcoChevron), IconSize = 14, Opacity = 0.5, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = RelativePoint.Center };
         var devHead = new Grid { ColumnDefinitions = new("Auto,*,Auto"), Margin = new(12, 9) };
         devHead.Children.Add(IconBadge(IcoSliders, 26));
-        var devTitle = new TextBlock { Text = L("Mikrofon und Kamera wählen"), FontWeight = FontWeight.Medium, VerticalAlignment = VerticalAlignment.Center, Margin = new(10, 0, 8, 0), TextWrapping = TextWrapping.Wrap };
+        var devTitle = new TextBlock { Text = AppPlatform.IsMobile ? L("Kamera wählen") : L("Mikrofon und Kamera wählen"), FontWeight = FontWeight.Medium, VerticalAlignment = VerticalAlignment.Center, Margin = new(10, 0, 8, 0), TextWrapping = TextWrapping.Wrap };
         Grid.SetColumn(devTitle, 1); devHead.Children.Add(devTitle);
         Grid.SetColumn(chevron, 2); devHead.Children.Add(chevron);
         var devRow = new Button { Classes = { "listrow" }, Padding = new(0), Content = devHead };
@@ -143,10 +150,16 @@ public partial class MainWindow
     async Task FillDevicesAsync(StackPanel to)
     {
         to.Children.Clear();
-        to.Children.Add(new TextBlock { Text = L("Suche Geräte …"), Classes = { "caption" } });
         List<MediaDevice> mics = [], cams = [];
-        try { mics = await MediaIO.MicrophonesAsync(); cams = await MediaIO.CamerasAsync(); } catch (Exception ex) { _mediaInfo.Text = ex.Message; }
-        to.Children.Clear();
+        if (AppPlatform.IsMobile)
+            // the phone: the front or the back camera (the microphone is the phone's own, or the headset's)
+            cams = [new MediaDevice(L("Vordere Kamera"), "", true), new MediaDevice(L("Rückkamera"), BackCamera, true)];
+        else
+        {
+            to.Children.Add(new TextBlock { Text = L("Suche Geräte …"), Classes = { "caption" } });
+            try { mics = await MediaIO.MicrophonesAsync(); cams = await MediaIO.CamerasAsync(); } catch (Exception ex) { _mediaInfo.Text = ex.Message; }
+            to.Children.Clear();
+        }
         ComboBox Box(List<MediaDevice> list, string chosen, Action<string> save)
         {
             var box = new ComboBox { ItemsSource = new[] { L("Standard") }.Concat(list.Select(d => d.Name)).ToList(), HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -154,12 +167,26 @@ public partial class MainWindow
             box.SelectionChanged += (_, _) => { save(box.SelectedIndex <= 0 ? "" : list[box.SelectedIndex - 1].Name); SaveSettings(); };
             return box;
         }
-        to.Children.Add(new TextBlock { Text = L("Mikrofon"), FontWeight = FontWeight.SemiBold });
-        to.Children.Add(Box(mics, _settings.CollabMic, v => _settings.CollabMic = v));
+        if (!AppPlatform.IsMobile)
+        {
+            to.Children.Add(new TextBlock { Text = L("Mikrofon"), FontWeight = FontWeight.SemiBold });
+            to.Children.Add(Box(mics, _settings.CollabMic, v => _settings.CollabMic = v));
+        }
         to.Children.Add(new TextBlock { Text = L("Kamera"), FontWeight = FontWeight.SemiBold });
+        if (AppPlatform.IsMobile)
+        {
+            var side = new ComboBox { ItemsSource = cams.Select(c => c.Name).ToList(), SelectedIndex = _settings.CollabCamera == BackCamera ? 1 : 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+            side.SelectionChanged += async (_, _) =>
+            {
+                _settings.CollabCamera = side.SelectedIndex == 1 ? BackCamera : "";
+                SaveSettings();
+                if (_camOn && _camera is not null) { await SetCameraAsync(false); await SetCameraAsync(true); }   // turns at once
+            };
+            to.Children.Add(side);
+        }
         if (cams.Count > 0)
         {
-            to.Children.Add(Box(cams, _settings.CollabCamera, v => _settings.CollabCamera = v));
+            if (!AppPlatform.IsMobile) to.Children.Add(Box(cams, _settings.CollabCamera, v => _settings.CollabCamera = v));
             var quality = new ComboBox
             {
                 ItemsSource = new[] { L("Bildqualität: niedrig (für langsames Internet)"), L("Bildqualität: mittel"), L("Bildqualität: HD (720p)"), L("Bildqualität: Full HD (1080p)") },
@@ -208,9 +235,23 @@ public partial class MainWindow
         var need = CollabOpen && (_pttHeld || _callMic);
         if (need && _mic is null)
         {
+#if IOS
+            if (_micOpening) return;
+            _micOpening = true;
+            try
+            {
+                var m = await IosCallAudio.StartMicrophoneAsync(OnMicPiece);
+                // asked for the permission meanwhile, or let go of the button: only kept while still needed
+                if (_mic is null && CollabOpen && (_pttHeld || _callMic)) { _mic = m; _mediaInfo.Text = ""; } else m.Dispose();
+            }
+            catch (InvalidOperationException ex) { _mediaInfo.Text = ex.Message; _callMic = false; RefreshMediaButtons(); }
+            catch (Exception ex) { _mediaInfo.Text = L("Das Mikrofon ließ sich nicht öffnen: {0}", ex.Message); }
+            finally { _micOpening = false; }
+#else
             if (MediaIO.SoundNeedsFfmpeg && Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return; }
             try { var device = await PickAsync(false); _mic ??= MediaIO.StartMicrophone(device, OnMicPiece, AudioFormat.CallRate); _mediaInfo.Text = ""; }
             catch (Exception ex) { _mediaInfo.Text = L("Das Mikrofon ließ sich nicht öffnen: {0}", ex.Message); }
+#endif
         }
         else if (!need && _mic is not null) { _mic.Dispose(); _mic = null; _myLevel = 0; }
         UpdateSpeaking();
@@ -234,9 +275,9 @@ public partial class MainWindow
         var play = new Button { Content = L("▶ Abspielen"), Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), HorizontalAlignment = HorizontalAlignment.Left };
         play.Click += (_, _) =>
         {
-            if (AppPlatform.IsMobile)
+            if (OperatingSystem.IsAndroid())
             {
-                // the phone plays files: the message as a WAV file in the temporary folder
+                // Android plays files: the message as a WAV file in the temporary folder
                 var wav = Path.Combine(Path.GetTempPath(), "bs_voice.wav");
                 try { Wav.Write(wav, MuLaw.Decode(mulaw)); (_voicePlayer ??= new AudioPlayer()).Play(wav); } catch (Exception ex) { _mediaInfo.Text = ex.Message; }
             }
@@ -258,8 +299,12 @@ public partial class MainWindow
     bool EnsureSpeaker()
     {
         if (_speaker is not null) return true;
+#if IOS
+        try { _speaker = IosCallAudio.StartSpeaker(_mixer.Next); return true; }
+#else
         if (MediaIO.SoundNeedsFfmpeg && Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return false; }
         try { _speaker = MediaIO.StartSpeaker(_mixer.Next, AudioFormat.CallRate); return true; }
+#endif
         catch (Exception ex) { _mediaInfo.Text = L("Der Lautsprecher ließ sich nicht öffnen: {0}", ex.Message); return false; }
     }
 
@@ -273,20 +318,38 @@ public partial class MainWindow
     {
         if (on == _camOn) return;
         if (!on) { _camera?.Dispose(); _camera = null; _camOn = false; CollabSend(new { t = "vf", off = true }); RemoveTile("me"); return; }
-        if (Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return; }
-        var cam = await PickAsync(true);
-        if (cam is null) { _mediaInfo.Text = L("Keine Kamera gefunden."); return; }
         try
         {
             _camOn = true;   // while it opens: a second tap does not start it twice
             var quality = CameraQuality.Of(_settings.CollabCameraQuality, _settings.CollabCameraFps);
-            var h264 = await Task.Run(Ffmpeg.CanH264);
-            Action<byte[]> onPicture = h264 ? OnOwnVideoUnit : OnOwnJpeg;
-            _camera = await MediaIO.StartCameraAsync(cam, quality, onPicture, h264);
-            if (!_camOn) { _camera.Dispose(); _camera = null; return; }   // switched off (or left) while it opened
+            var camera = await OpenCameraAsync(quality);
+            if (camera is null) { _camOn = false; return; }
+            if (!_camOn) { camera.Dispose(); return; }   // switched off (or left) while it opened
+            _camera = camera;
             _mediaInfo.Text = "";
         }
+        catch (InvalidOperationException ex) when (AppPlatform.IsMobile) { _camOn = false; _mediaInfo.Text = ex.Message; }   // no permission, no camera: said in full
         catch (Exception ex) { _camOn = false; _mediaInfo.Text = L("Die Kamera ließ sich nicht öffnen: {0}", ex.Message); }
+    }
+
+    /// <summary>The setting value of the phone's back camera (empty: the front one, which shows the face).</summary>
+    const string BackCamera = "back";
+
+    /// <summary>The phone's microphone and camera work here (the iPhone; Android still only shows and plays what the others send).</summary>
+    static bool PhoneCalls => !OperatingSystem.IsAndroid();
+
+    /// <summary>Opens the camera as a video stream: the iPhone's own camera and encoder, or FFmpeg on a computer (null with the reason shown).</summary>
+    async Task<IDisposable?> OpenCameraAsync(CameraQuality quality)
+    {
+#if IOS
+        return await IosCamera.StartAsync(_settings.CollabCamera == BackCamera, quality, OnOwnVideoUnit);
+#else
+        if (Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return null; }
+        var cam = await PickAsync(true);
+        if (cam is null) { _mediaInfo.Text = L("Keine Kamera gefunden."); return null; }
+        var h264 = await Task.Run(Ffmpeg.CanH264);
+        return await MediaIO.StartCameraAsync(cam, quality, h264 ? OnOwnVideoUnit : OnOwnJpeg, h264);
+#endif
     }
 
     /// <summary>A picture of the own video stream (on a background thread): to the others, and into the own preview (decoded small, so it shows what the others see).</summary>
@@ -394,7 +457,7 @@ public partial class MainWindow
         {
             case "au":
             {
-                if (AppPlatform.IsMobile || !_settings.CollabHear || !root.TryGetProperty("d", out var d) || d.ValueKind != JsonValueKind.String) return true;
+                if (OperatingSystem.IsAndroid() || !_settings.CollabHear || !root.TryGetProperty("d", out var d) || d.ValueKind != JsonValueKind.String) return true;
                 byte[] data;
                 try { data = Convert.FromBase64String(d.GetString()!); } catch (FormatException) { return true; }
                 if (data.Length is 0 or > 4 * AudioFormat.FrameSamples) return true;
@@ -403,7 +466,7 @@ public partial class MainWindow
             }
             case "a2":
             {
-                if (AppPlatform.IsMobile || !_settings.CollabHear || !root.TryGetProperty("d", out var d) || d.ValueKind != JsonValueKind.String) return true;
+                if (OperatingSystem.IsAndroid() || !_settings.CollabHear || !root.TryGetProperty("d", out var d) || d.ValueKind != JsonValueKind.String) return true;
                 byte[] data;
                 try { data = Convert.FromBase64String(d.GetString()!); } catch (FormatException) { return true; }
                 if (data.Length is < 2 or > 4 * AudioFormat.CallFrameSamples * 2) return true;
