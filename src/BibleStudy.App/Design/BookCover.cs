@@ -42,10 +42,10 @@ public sealed class BookCover : Control
     public void RiseOnHover(Control host)
     {
         Transitions = [new DoubleTransition { Property = LiftProperty, Duration = TimeSpan.FromMilliseconds(180), Easing = new CubicEaseOut() }];
-        host.PointerEntered += (_, _) => Lift = 1;
+        host.PointerEntered += (_, _) => Lift = Motion.Strength;
         host.PointerExited += (_, _) => Lift = 0;
-        host.AddHandler(PointerPressedEvent, (_, _) => Lift = 0.3, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
-        host.AddHandler(PointerReleasedEvent, (_, _) => Lift = host.IsPointerOver ? 1 : 0, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
+        host.AddHandler(PointerPressedEvent, (_, _) => Lift = Motion.A(0.3), RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
+        host.AddHandler(PointerReleasedEvent, (_, _) => Lift = host.IsPointerOver ? Motion.Strength : 0, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
     }
 
     // ---- colours ---------------------------------------------------------------------------------------------------

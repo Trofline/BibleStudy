@@ -272,6 +272,17 @@
     <Style Selector="StackPanel#SettingsStack > Border.card > StackPanel">
         <Setter Property="Spacing" Value="14" />
     </Style>
+    <!-- the headings of the settings stand clearly above the settings themselves (13 px): the name of a card, then its groups -->
+    <Style Selector="StackPanel#SettingsStack Border.card TextBlock.eyebrow">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LetterSpacing" Value="1.4" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="StackPanel#SettingsStack TextBlock.subhead">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
 
     <!-- start page tiles: lift on hover (shadow grows with them) -->
     <Style Selector="Border.tile">

@@ -179,7 +179,7 @@ public partial class MainWindow
                     var (thickness, brush) = _popupLooks[b];
                     b.BorderThickness = on ? new Thickness(3) : thickness;
                     b.BorderBrush = on ? accent : brush;
-                    b.RenderTransform = on ? new ScaleTransform(1.2, 1.2) : null;
+                    b.RenderTransform = on ? new ScaleTransform(Motion.S(1.2), Motion.S(1.2)) : null;
                     break;
                 case Button btn: btn.Classes.Set("active", on); break;
             }

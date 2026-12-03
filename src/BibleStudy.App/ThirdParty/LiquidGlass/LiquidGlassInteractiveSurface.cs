@@ -255,7 +255,11 @@ namespace LiquidGlassAvaloniaUI
             if (Math.Abs(tx) < 0.01 && Math.Abs(ty) < 0.01 && Math.Abs(sx - 1.0) < 0.0005 && Math.Abs(sy - 1.0) < 0.0005)
                 RenderTransform = null;
             else
-                RenderTransform = new MatrixTransform(Matrix.CreateScale(sx, sy) * Matrix.CreateTranslation(tx, ty));
+            {
+                // BibleStudy: "Reduced motion" halves the squash and the drag (BibleStudy.App.Motion.Strength)
+                var k = BibleStudy.App.Motion.Strength;
+                RenderTransform = new MatrixTransform(Matrix.CreateScale(1 + (sx - 1) * k, 1 + (sy - 1) * k) * Matrix.CreateTranslation(tx * k, ty * k));
+            }
         }
 
         internal double GetInteractiveHighlightProgress()

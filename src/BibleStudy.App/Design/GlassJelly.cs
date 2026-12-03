@@ -79,7 +79,7 @@ sealed class GlassJelly : Decorator
         }
         if (!moving) { _lx = _tlx; _ly = _tly; _sw = _tsw; _vlx = _vly = _vsw = 0; }
         var rest = _lx == 0 && _ly == 0 && _sw == 0;
-        RenderTransform = rest ? null : new MatrixTransform(Matrix.CreateScale(1 + _sw, 1 + _sw) * Matrix.CreateTranslation(_lx, _ly));
+        RenderTransform = rest ? null : new MatrixTransform(Matrix.CreateScale(1 + Motion.A(_sw), 1 + Motion.A(_sw)) * Matrix.CreateTranslation(Motion.A(_lx), Motion.A(_ly)));
         if (moving && _top is not null && TopLevel.GetTopLevel(this) is not null) Motion.NextFrame(this, Frame);
         else _running = false;
     }

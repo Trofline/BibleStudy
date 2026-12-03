@@ -364,8 +364,11 @@ public sealed class AppSettings
     /// <summary>Whether the animations were turned on once with the new motion (magnet of the bars, soft scrolling, motion blur): whoever had
     /// them off before gets them once, as they now belong to the look.</summary>
     public bool MotionDefaulted { get; set; }
-    /// <summary>How big the animations are when they are on: 0 = subtle, 1 = big (default).</summary>
-    public int AnimationLevel { get; set; } = 1;
+    /// <summary>"Reduced motion": every animation moves half as far (distances, growing, leaning, wobbling); off by default.</summary>
+    public bool ReducedMotion { get; set; }
+    /// <summary>Older settings only: the former choice "Stärke der Animationen" (0 = subtle, 1 = big). Subtle becomes
+    /// <see cref="ReducedMotion"/> once when the settings are read, then this is cleared.</summary>
+    public int? AnimationLevel { get; set; }
     public string CloseAnimation { get; set; } = "soft";   // soft (default) | blur | fade | tube | none; "" (older settings) = soft
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle

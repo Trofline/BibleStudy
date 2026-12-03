@@ -20,13 +20,12 @@ public partial class MainWindow
     void AnimateIn(Control c, double dx = 0, double dy = 12, int delayMs = 0)
     {
         if (!_settings.Animations) { c.Opacity = 1; c.RenderTransform = null; return; }
-        var soft = _settings.AnimationLevel == 0;
         c.Transitions =
         [
-            new DoubleTransition { Property = OpacityProperty, Duration = Motion.D(soft ? 160 : 220), Easing = new CubicEaseOut() },
-            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = Motion.D(soft ? 300 : 460), Easing = new SpringEase() },
+            new DoubleTransition { Property = OpacityProperty, Duration = Motion.D(220), Easing = new CubicEaseOut() },
+            new TransformOperationsTransition { Property = RenderTransformProperty, Duration = Motion.D(460), Easing = new SpringEase() },
         ];
-        if (soft) { dx /= 3; dy /= 3; }
+        dx = Motion.A(dx); dy = Motion.A(dy);
         c.Opacity = 0;
         c.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"translate({dx}px, {dy}px)"));
         void Go() { c.Opacity = 1; c.RenderTransform = TransformOperations.Parse("translate(0px, 0px)"); }
@@ -39,6 +38,7 @@ public partial class MainWindow
     {
         if (!_settings.Animations) { done(); return; }
         const int Ms = 180;
+        dx = Motion.A(dx); dy = Motion.A(dy);
         c.Transitions =
         [
             new DoubleTransition { Property = OpacityProperty, Duration = Motion.D(Ms), Easing = new CubicEaseIn() },
@@ -106,7 +106,7 @@ public partial class MainWindow
         {
             var move = 1 - Math.Pow(1 - t, 3);          // fast at first, then settling
             var fade = t * t * (3 - 2 * t);             // smooth start and end
-            var scale = 1 - 0.07 * move;
+            var scale = 1 - Motion.A(0.07) * move;
             root.RenderTransform = new ScaleTransform(scale, scale);
             root.Opacity = 1 - fade;
             Opacity = 1 - fade * fade;                   // the window itself goes out a little later
@@ -120,7 +120,7 @@ public partial class MainWindow
         await RunFramesAsync(480, t =>
         {
             var e = t * t * (3 - 2 * t);
-            var scale = 1 + 0.05 * e;
+            var scale = 1 + Motion.A(0.05) * e;
             root.RenderTransform = new ScaleTransform(scale, scale);
             root.Effect = new ImmutableBlurEffect(Math.Round(34 * e));   // whole numbers only: the picture is not made anew for every fraction
             root.Opacity = t < 0.35 ? 1 : 1 - Math.Pow((t - 0.35) / 0.65, 1.5);

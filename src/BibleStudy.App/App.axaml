@@ -525,5 +525,7 @@
         <StyleInclude Source="avares://BibleStudy.App/PanelStyles.axaml" />
         <!-- the design system: one finish for every control (Design/Polish.axaml, measures in Design/Tokens.axaml) -->
         <StyleInclude Source="avares://BibleStudy.App/Design/Polish.axaml" />
+        <!-- "Reduced motion": every press, hover and lift half as far (window class "lessmotion") -->
+        <StyleInclude Source="avares://BibleStudy.App/Design/ReducedMotion.axaml" />
     </Application.Styles>
 </Application>

@@ -1,0 +1,40 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        "Reduced motion" (setting under Aussehen → Ansicht und Bewegung): the window gets the class "lessmotion", and every press, hover and lift
+        of the styles goes half as far (scale(0.95) becomes scale(0.975), translateY(-3px) becomes translateY(-1.5px)). The code does the same
+        through Motion.Strength (Design/Motion.cs). Included after Design/Polish.axaml, so these win; a style that adds a press or hover movement
+        elsewhere needs its half here too.
+    -->
+
+    <!-- every button first, the special ones after it (the later style wins) -->
+    <Style Selector="Window.lessmotion Button:pressed"><Setter Property="RenderTransform" Value="scale(0.975)" /></Style>
+    <Style Selector="Window.lessmotion ToggleButton:pressed"><Setter Property="RenderTransform" Value="scale(0.975)" /></Style>
+
+    <!-- App.axaml -->
+    <Style Selector="Window.lessmotion Button.droprow:pressed"><Setter Property="RenderTransform" Value="scale(0.985)" /></Style>
+    <Style Selector="Window.lessmotion Button.rail:pointerover"><Setter Property="RenderTransform" Value="scale(1.03)" /></Style>
+
+    <!-- PanelStyles.axaml -->
+    <Style Selector="Window.lessmotion Button.sectionhead:pressed"><Setter Property="RenderTransform" Value="scale(0.9925)" /></Style>
+    <Style Selector="Window.lessmotion Button.actiontile:pressed"><Setter Property="RenderTransform" Value="scale(0.965)" /></Style>
+    <Style Selector="Window.lessmotion Button.listrow:pressed"><Setter Property="RenderTransform" Value="scale(0.9925)" /></Style>
+    <Style Selector="Window.lessmotion Button.callbtn:pressed"><Setter Property="RenderTransform" Value="scale(0.96)" /></Style>
+    <Style Selector="Window.lessmotion Button.ptt:pressed"><Setter Property="RenderTransform" Value="scale(0.985)" /></Style>
+    <Style Selector="Window.lessmotion Button.softpill:pressed"><Setter Property="RenderTransform" Value="scale(0.975)" /></Style>
+    <Style Selector="Window.lessmotion Button.leavepill:pressed"><Setter Property="RenderTransform" Value="scale(0.975)" /></Style>
+
+    <!-- Design/Polish.axaml -->
+    <Style Selector="Window.lessmotion Expander /template/ ToggleButton#ExpanderHeader:pressed"><Setter Property="RenderTransform" Value="scale(1)" /></Style>
+    <Style Selector="Window.lessmotion Border.doccard.hot"><Setter Property="RenderTransform" Value="translateY(-0.5px)" /></Style>
+    <Style Selector="Window.lessmotion Border.tile:pointerover"><Setter Property="RenderTransform" Value="translateY(-1px) scale(1.01)" /></Style>
+    <Style Selector="Window.lessmotion Button:pointerover Border.lift"><Setter Property="RenderTransform" Value="translateY(-1.5px)" /></Style>
+    <Style Selector="Window.lessmotion Button:pressed Border.lift"><Setter Property="RenderTransform" Value="translateY(0px) scale(0.99)" /></Style>
+    <Style Selector="Window.lessmotion Button.tilebtn Border.lift, Window.lessmotion Button.tilebtn:pointerover Border.lift, Window.lessmotion Button.tilebtn:pressed Border.lift">
+        <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="Window.lessmotion Button.tilebtn:pointerover"><Setter Property="RenderTransform" Value="translateY(-1.5px)" /></Style>
+    <Style Selector="Window.lessmotion Button.tilebtn:pressed"><Setter Property="RenderTransform" Value="scale(0.99)" /></Style>
+    <Style Selector="Window.lessmotion Button.aiexample:pointerover"><Setter Property="RenderTransform" Value="translateY(-0.5px)" /></Style>
+    <Style Selector="Window.lessmotion Button.aiexample:pressed"><Setter Property="RenderTransform" Value="scale(0.99)" /></Style>
+</Styles>

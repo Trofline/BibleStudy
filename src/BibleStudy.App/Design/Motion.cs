@@ -54,6 +54,21 @@ public static class Motion
     public static Func<bool> Enabled { get; set; } = () => true;
 
     /// <summary>
+    /// How strong every movement is: 1 normally, 0.5 with the setting "Reduced motion" (set by the main window). Distances, growing, shrinking,
+    /// leaning and wobbling are scaled by it; lengths of time are not (a smaller movement in the same time is a calmer one).
+    /// </summary>
+    public static double Strength { get; set; } = 1;
+
+    /// <summary>The strength of the setting "Reduced motion": every animation travels half as far.</summary>
+    public const double Reduced = 0.5;
+
+    /// <summary>A distance (pixels, degrees, a lean) as strong as <see cref="Strength"/> allows.</summary>
+    public static double A(double amount) => amount * Strength;
+
+    /// <summary>A scale (1.12 = 12 % larger, 0.95 = 5 % smaller) as strong as <see cref="Strength"/> allows: the change from 1 is scaled.</summary>
+    public static double S(double scale) => 1 + (scale - 1) * Strength;
+
+    /// <summary>
     /// Lets a thing slide to a new place and size (a selection pill that follows the chosen item). The first time it jumps there, so it does not
     /// fly in from the corner.
     /// </summary>
@@ -82,6 +97,7 @@ public static class Motion
     public static void Pop(Control c, double scale = 1.12)
     {
         if (!Enabled()) return;
+        scale = S(scale);
         c.RenderTransformOrigin = RelativePoint.Center;
         c.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = D(110), Easing = new CubicEaseOut() }];
         c.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"scale({scale})"));
@@ -98,6 +114,7 @@ public static class Motion
     public static void Present(Control c, double from = 0.96, double dy = 8)
     {
         if (!Enabled()) return;
+        from = S(from); dy = A(dy);
         c.RenderTransformOrigin = RelativePoint.Center;
         c.Transitions =
         [
@@ -116,6 +133,7 @@ public static class Motion
     public static void Enter(Control c, double dx = 0, double dy = 12, int delayMs = 0, double fromScale = 1)
     {
         if (!Enabled()) return;
+        dx = A(dx); dy = A(dy); fromScale = S(fromScale);
         c.Transitions =
         [
             new DoubleTransition { Property = Visual.OpacityProperty, Duration = D(220), Easing = new CubicEaseOut() },

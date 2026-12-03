@@ -167,7 +167,7 @@ static class GlassMagnet
                 c.RenderTransformOrigin = RelativePoint.Center;
                 s.Binding = c.Bind(Visual.RenderTransformProperty, s.Feed, BindingPriority.Animation);
             }
-            s.Feed.Push(new MatrixTransform(Matrix.CreateScale(1 + s.Sw, 1 + s.Sw) * Matrix.CreateTranslation(s.Lx, s.Ly)));
+            s.Feed.Push(new MatrixTransform(Matrix.CreateScale(1 + Motion.A(s.Sw), 1 + Motion.A(s.Sw)) * Matrix.CreateTranslation(Motion.A(s.Lx), Motion.A(s.Ly))));
             // (at rest on its target, under the pointer: nothing to draw until the pointer moves again)
             if (!moving) Active.Remove(c);
         }
