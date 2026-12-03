@@ -4309,5 +4309,14 @@
   "Teilen beenden": "Остановить показ",
   "Vorschau wird geladen …": "Загрузка предпросмотра …",
   "Welchen Bildschirm möchtest du teilen?": "Какой экран ты хочешь показать?",
-  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Показывает другим один из твоих экранов, например документ или страницу в браузере. Сначала ты выбираешь, какой."
+  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Показывает другим один из твоих экранов, например документ или страницу в браузере. Сначала ты выбираешь, какой.",
+  "Kapitelnotiz": "Заметка к главе",
+  "Erst ein Kapitel öffnen.": "Сначала откройте главу.",
+  "Notiz zum ganzen Kapitel {0}": "Заметка ко всей главе {0}",
+  "Notiz zum ganzen Kapitel öffnen": "Открыть заметку ко всей главе",
+  "Notiz zum ganzen Kapitel schreiben": "Написать заметку ко всей главе",
+  "{0} · ganzes Kapitel": "{0} · вся глава",
+  "Notiz zu einem Vers, den du im Text anklickst": "Заметка к стиху, который вы выбираете в тексте",
+  "Notiz zum ganzen Kapitel, das gerade offen ist": "Заметка ко всей открытой главе",
+  "Deine Notiz zum ganzen Kapitel: Gliederung, Thema, Gedanken. Bibelstellen wie Joh 3,16 werden darunter zu Links.": "Ваша заметка ко всей главе: план, тема, мысли. Ссылки вроде Ин 3:16 ниже становятся ссылками."
 }

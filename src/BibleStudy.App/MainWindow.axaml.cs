@@ -235,7 +235,8 @@ public partial class MainWindow : AppWindow
     }
 
     string BookName(string id) => _books.FirstOrDefault(b => b.Id == id)?.CommonName ?? id;
-    string Label(VerseRef r) => $"{BookName(r.Book)} {r.Chapter}:{r.Verse}";
+    /// <summary>"Johannes 3:16"; a note on the whole chapter (verse 0) is just "Johannes 3".</summary>
+    string Label(VerseRef r) => r.IsChapter ? $"{BookName(r.Book)} {r.Chapter}" : $"{BookName(r.Book)} {r.Chapter}:{r.Verse}";
 
     /// <summary>The Bible the very first start opens: one in the language the program speaks (a public-domain classic of it).</summary>
     static string FirstBible() => Loc.Code switch { "en" => "eng_kjv", "es" => "spa_r09", "fr" => "fra_lsg", "ru" => "rus_syn", _ => "deu_elbbk" };
@@ -323,6 +324,7 @@ public partial class MainWindow : AppWindow
         ChapterBox.Value = chapter;
         _loading = false;
         ShowReader();
+        if (verse == 0) { await ShowChapterAsync(); EditChapterNote(); return; }   // verse 0 is the note on the whole chapter
         await ShowChapterAsync(verse);
     }
 
@@ -1088,6 +1090,7 @@ public partial class MainWindow : AppWindow
         NoteEditor.Text = _noteLoaded = _vault.GetNote(r)?.Text ?? "";
         _noteRef = r;
         LoadNoteFolderBox(r);
+        ShowNoteScope();
         RefreshNotesTreeIfShown();   // the row of this note is shown as the current one (only when the list is seen: it was rebuilt on every click)
         _ = ShowXrefsAsync(r);
         if (TabActive(GrundtextTab)) _ = ShowGrundtextAsync(r);

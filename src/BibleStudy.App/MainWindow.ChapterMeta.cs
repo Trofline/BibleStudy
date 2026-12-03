@@ -16,7 +16,7 @@ public partial class MainWindow
     {
         var verses = ch.Verses;
         var words = verses.Sum(v => v.Segments.Sum(s => s.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length));
-        var notes = _vault.GetNotes().Count(n => n.Ref.Book == _curBook && n.Ref.Chapter == _curChapter);
+        var notes = _vault.GetNotes().Count(n => n.Ref.Book == _curBook && n.Ref.Chapter == _curChapter && !n.Ref.IsChapter);   // notes on verses; the chapter's own note has its card
         var chips = new WrapPanel();
         chips.Children.Add(MetaChip(L("{0} Verse", verses.Count), IcoList));
         chips.Children.Add(MetaChip(L("{0} Min. Lesezeit", Math.Max(1, (int)Math.Round(words / 200.0))), "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20z M12 6v6l4 2"));
@@ -32,7 +32,11 @@ public partial class MainWindow
                 GradientStops = { new GradientStop(accent, 0), new GradientStop(accent, 0.72), new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1) },
             },
         };
-        return new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(8, 0, 0, 22), Children = { chips, rule } };
+        _chapterNoteChip = ChapterNoteChip();
+        chips.Children.Add(_chapterNoteChip);
+        _chapterNoteCard = new ContentControl();
+        FillChapterNoteCard();
+        return new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(8, 0, 0, 22), Children = { chips, rule, _chapterNoteCard } };
     }
 
     Border MetaChip(string text, string icon)

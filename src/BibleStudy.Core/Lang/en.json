@@ -4309,5 +4309,14 @@
   "Teilen beenden": "Stop sharing",
   "Vorschau wird geladen …": "Loading preview …",
   "Welchen Bildschirm möchtest du teilen?": "Which screen do you want to share?",
-  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Shows the others one of your screens, for example a document or a page in the browser. You choose which one first."
+  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Shows the others one of your screens, for example a document or a page in the browser. You choose which one first.",
+  "Kapitelnotiz": "Chapter note",
+  "Erst ein Kapitel öffnen.": "Open a chapter first.",
+  "Notiz zum ganzen Kapitel {0}": "Note on the whole chapter {0}",
+  "Notiz zum ganzen Kapitel öffnen": "Open the note on the whole chapter",
+  "Notiz zum ganzen Kapitel schreiben": "Write a note on the whole chapter",
+  "{0} · ganzes Kapitel": "{0} · whole chapter",
+  "Notiz zu einem Vers, den du im Text anklickst": "Note on a verse you click in the text",
+  "Notiz zum ganzen Kapitel, das gerade offen ist": "Note on the whole chapter that is open now",
+  "Deine Notiz zum ganzen Kapitel: Gliederung, Thema, Gedanken. Bibelstellen wie Joh 3,16 werden darunter zu Links.": "Your note on the whole chapter: outline, theme, thoughts. References like John 3:16 become links below."
 }

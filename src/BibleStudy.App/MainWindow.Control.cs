@@ -80,7 +80,7 @@ public partial class MainWindow
         return book is null ? (t, null, Err($"Unknown book '{name}' in {t.Id}. Use list_books.")) : (t, book, null);
     }
 
-    static string Ref(VerseRef r) => $"{r.Book} {r.Chapter}:{r.Verse}";
+    static string Ref(VerseRef r) => r.IsChapter ? $"{r.Book} {r.Chapter}" : $"{r.Book} {r.Chapter}:{r.Verse}";
 
     // ---- dispatcher -------------------------------------------------------------------------------------------------
 
