@@ -847,6 +847,12 @@ public partial class MainWindow : AppWindow
         }
         // a marked verse has a colored box: a click on its edge (left of the text, where the verse number sits) lands on the box, not on the text
         var tb = e.Source as SelectableTextBlock;
+        // the text block lets a press through where it draws no letter of its own line, the raised footnote letters too: it lands on the
+        // verse box behind. On a phone (or with a finger) that still means the text; with a mouse only when it is a footnote.
+        if (tb is null && e.Source is Visual behind && behind.GetVisualDescendants().OfType<SelectableTextBlock>()
+                .FirstOrDefault(t => t.Tag is CellInfo && new Rect(t.Bounds.Size).Contains(e.GetPosition(t))) is { Tag: CellInfo under } beneath
+            && (_phone || e.Pointer.Type == PointerType.Touch || NoteAt(beneath, under, e.GetPosition(beneath)) is not null))
+            tb = beneath;
         if (tb is null && e.Source is Border && _cells.FirstOrDefault(c => c.Data.Number == verse && !c.Data.Foreign && c.Data.Col == 0)?.Tb is { } own && e.GetPosition(own).X < own.Bounds.Width)
             tb = own;
         if (tb?.Tag is not CellInfo cell) return;
@@ -854,6 +860,8 @@ public partial class MainWindow : AppWindow
         // on a phone the whole strip left of the text belongs to the number, beside every line of the verse (the number alone is too small for a finger)
         var grip = _phone && cell.Runs.Count > 0 && tb.FlowDirection == FlowDirection.LeftToRight && e.GetPosition(tb).X < 0;
         var span = grip ? null : cell.Spans.FirstOrDefault(s => hit >= s.Start && hit < s.End);
+        // a footnote letter is a few points wide: a finger near it means it (a box of 44 × 44 around it), the text stays as it is drawn
+        if (!grip && span?.Note is null && (_phone || e.Pointer.Type == PointerType.Touch) && NoteNear(tb, cell, e.GetPosition(tb)) is { } near) span = near;
         if (span is not null)
         {
             if (span.Note is not null) ShowFootnote(tb, span);
@@ -883,6 +891,27 @@ public partial class MainWindow : AppWindow
         else if (span?.Note is not null && props.IsLeftButtonPressed && !withKeys) e.Handled = true;   // its little window stays open: no selection starts here
         else if (!foreign && props.IsLeftButtonPressed && !withKeys && e.Pointer.Type != PointerType.Touch) BeginTextSelection(e, tb, cell);   // a finger selects whole verses (tap, long press); dragging over the text is scrolling
         else if (!foreign && props.IsLeftButtonPressed) e.Handled = true;   // Ctrl/Shift choose verses; the built-in selection must not start
+    }
+
+    /// <summary>The footnote (or the sign for marks that cannot be shown) drawn at the point; null when none.</summary>
+    static WordSpan? NoteAt(SelectableTextBlock tb, CellInfo cell, Point p)
+    {
+        var hit = tb.TextLayout.HitTestPoint(p).TextPosition;
+        return cell.Spans.FirstOrDefault(s => s.Note is not null && hit >= s.Start && hit < s.End);
+    }
+
+    /// <summary>The footnote (or the sign for marks that cannot be shown) whose tap box around its letter holds the point; null when none.</summary>
+    static WordSpan? NoteNear(SelectableTextBlock tb, CellInfo cell, Point p)
+    {
+        var notes = cell.Spans.Where(s => s.Note is not null).ToList();
+        if (notes.Count == 0) return null;
+        var boxes = notes.Select(s =>
+        {
+            var r = tb.TextLayout.HitTestTextRange(s.Start, Math.Max(1, s.Word.Length)).Aggregate(default(Rect?), (a, b) => a is { } u ? u.Union(b) : b) ?? default;
+            return (r.X, r.Y, r.Width, r.Height);
+        }).ToList();
+        var i = BibleStudy.Core.TapTargets.Nearest(boxes, p.X, p.Y);
+        return i < 0 ? null : notes[i];
     }
 
     void ShowFootnote(Control anchor, WordSpan span)
