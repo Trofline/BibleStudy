@@ -1,0 +1,79 @@
+# Sets up .NET, Xcode and the iOS workload on a macOS runner and builds the iPhone app (unsigned).
+# Shared by the IPA workflow (ios-ipa.yml) and the iPhone check for pull requests (build.yml), so both build exactly the same way.
+name: Build the iPhone app
+description: Builds src/BibleStudy.iOS unsigned for ios-arm64
+inputs:
+  version:
+    description: "Version number for the app (empty = the one in BibleStudy.iOS.csproj)"
+    required: false
+    default: ""
+  xcode:
+    description: "Xcode to use, e.g. 26.0 (empty = 26.6, else the newest installed)"
+    required: false
+    default: ""
+  fast:
+    description: "true = the program is interpreted instead of compiled ahead of time (much faster to build)"
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: "10.0.x"
+    - name: Use the .NET 10 SDK
+      # the runner image comes with a newer SDK that would be picked first; its iOS tools do not build this .NET 10 app
+      shell: bash
+      run: |
+        SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
+        dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
+        dotnet --version
+
+    - name: Choose Xcode
+      shell: bash
+      env:
+        WANT: ${{ inputs.xcode }}
+      run: |
+        ls -d /Applications/Xcode*
+        # .NET for iOS needs the Xcode it was made for (26.6 for the 26.5.10318 workload installed below)
+        WANT="${WANT:-26.6}"
+        APP=/Applications/Xcode_$WANT.app
+        [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_$WANT*.app 2>/dev/null | sort -V | tail -1)
+        [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+        echo "Using $APP"
+        sudo xcode-select -s "$APP/Contents/Developer"
+        xcodebuild -version
+        # some Xcode copies on the runner lack the plain "MacOSX.sdk" name that the build tools ask for
+        SDKS="$APP/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs"
+        ls -la "$SDKS" || true
+        if [ ! -e "$SDKS/MacOSX.sdk" ]; then
+          NEW=$(ls -d "$SDKS"/MacOSX*.sdk 2>/dev/null | sort -V | tail -1)
+          [ -n "$NEW" ] && sudo ln -s "$NEW" "$SDKS/MacOSX.sdk"
+        fi
+        ls -d "$APP"/Contents/Developer/Platforms/*.platform
+        xcrun -find install_name_tool
+        xcrun --sdk iphoneos -find clang
+        xcrun -sdk "$SDKS/MacOSX.sdk" -find clang || true
+        xcodebuild -sdk "$SDKS/MacOSX.sdk" -find clang || true
+
+    - name: Install the iOS workload
+      shell: bash
+      run: |
+        # the newest workload wants the newest Xcode, which the runner does not have yet: a version made for Xcode 26.6
+        echo '{"microsoft.net.sdk.ios": "26.5.10318/10.0.100"}' > rollback.json
+        dotnet workload install ios --from-rollback-file rollback.json
+        dotnet workload list
+
+    - name: Build the app (unsigned)
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        FASTIN: ${{ inputs.fast }}
+      run: |
+        FAST=""; [ "$FASTIN" = "true" ] && FAST="-p:UseInterpreter=true -p:MtouchInterpreter=all"
+        [ -n "$VERSION" ] || VERSION=$(sed -n 's:.*<ApplicationDisplayVersion>\(.*\)</ApplicationDisplayVersion>.*:\1:p' src/BibleStudy.iOS/BibleStudy.iOS.csproj | head -1)
+        dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r ios-arm64 \
+          -p:EnableCodeSigning=false -p:ApplicationDisplayVersion=$VERSION -p:Version=$VERSION $FAST -v:n
+        APP=$(find src/BibleStudy.iOS/bin/Release -name "*.app" -maxdepth 6 -type d | head -1)
+        echo "App folder: $APP"
+        test -n "$APP"
