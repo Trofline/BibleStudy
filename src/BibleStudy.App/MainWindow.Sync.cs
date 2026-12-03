@@ -374,7 +374,7 @@ public partial class MainWindow
             Greet(r.PeerName);
             if (r.Changed > 0) StatusText.Text = L("Synchronisiert mit {0}: Neues übernommen.", r.PeerName);
             // the end of a round that moved something (or the first one): it is all over, the app on the other device may be closed now
-            if (first || r.Changed + r.Sent + r.Bibles > 0 || _syncAsked) ShowSynced(r.PeerName);
+            if (first || r.Changed + r.Sent + r.Bibles > 0 || _syncAsked || InSyncNotice(r.PeerName)) ShowSynced(r.PeerName);
         }
     }
 
@@ -397,10 +397,37 @@ public partial class MainWindow
     void ShowSynced(string peer)
     {
         _syncAsked = false;
-        // shown a moment after "connected", so both can be read
-        var wait = _noticeShownAt.AddSeconds(1.5) - DateTime.UtcNow;
-        void Show() => Notify(L("Synchronisiert mit {0}", peer), _phone ? L("Alles übertragen. Du kannst die App jetzt schließen.") : L("Alles übertragen."), good: true);
-        if (wait > TimeSpan.Zero) DispatcherTimer.RunOnce(Show, wait); else Show();
+        SyncNotice(peer, synced: true);
+    }
+
+    // ---- one notice for the whole sync ----------------------------------------------------------------------------------
+    // At the start several things come one after the other (the server on the internet, then the PC or the phone in the network; each first
+    // "connected", then "synchronised"). That was three or four notices in a row: now it is one, which is changed in place while it is shown.
+
+    Border? _syncNotice;
+    readonly List<string> _syncNoticePeers = [];
+    readonly HashSet<string> _syncNoticeDone = new(StringComparer.OrdinalIgnoreCase);
+
+    bool InSyncNotice(string peer) => _syncNotice?.Parent is not null && _syncNoticePeers.Contains(peer, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The server on the internet or a cloud folder (no device one has to open).</summary>
+    bool IsSyncServer(string peer) =>
+        string.Equals(peer, _lan?.Net?.Label, StringComparison.OrdinalIgnoreCase) || string.Equals(peer, _lan?.Cloud?.Label, StringComparison.OrdinalIgnoreCase);
+
+    void SyncNotice(string peer, bool synced)
+    {
+        if (_syncNotice?.Parent is null) { _syncNotice = null; _syncNoticePeers.Clear(); _syncNoticeDone.Clear(); }
+        if (!_syncNoticePeers.Contains(peer, StringComparer.OrdinalIgnoreCase)) _syncNoticePeers.Add(peer);
+        if (synced) _syncNoticeDone.Add(peer);
+        var names = string.Join(", ", _syncNoticePeers);
+        var all = _syncNoticePeers.All(_syncNoticeDone.Contains);
+        var title = all ? L("Synchronisiert mit {0}", names) : L("Verbunden mit {0}", names);
+        var text = all ? (_phone ? L("Alles übertragen. Du kannst die App jetzt schließen.") : L("Alles übertragen.")) : "";
+        // on the PC a reminder: the phone is mostly closed while one works here, so it gets the newest state only when it is opened before the PC stops
+        if (!_phone && _syncNoticePeers.Any(p => !IsSyncServer(p)))
+            text = (text + " " + L("Tipp: Bevor du am PC aufhörst, öffne kurz BibleStudy auf dem Handy, damit es den neuesten Stand bekommt.")).Trim();
+        if (_syncNotice is not null && UpdateNotice(_syncNotice, title, text, good: true)) return;
+        _syncNotice = Notify(title, text, good: true);
     }
 
     /// <summary>
@@ -423,8 +450,7 @@ public partial class MainWindow
     {
         if (!_greeted.Add(peer)) return;
         ShowSyncState();
-        // on the PC a reminder: the phone is mostly closed while one works here, so it gets the newest state only when it is opened before the PC stops
-        Notify(L("Verbunden mit {0}", peer), _phone ? "" : L("Tipp: Bevor du am PC aufhörst, öffne kurz BibleStudy auf dem Handy, damit es den neuesten Stand bekommt."), good: true);
+        SyncNotice(peer, synced: false);
     }
 
     /// <summary>Something new arrived in a vault: what is shown is read again (without closing what the person is writing).</summary>

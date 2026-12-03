@@ -20,7 +20,6 @@ public partial class MainWindow
 
     StackPanel? _notices;
     Panel? _noticeHost;
-    DateTime _noticeShownAt;
     readonly Dictionary<Border, IDisposable> _noticeTimers = [];
 
     /// <summary>A notice of the program shown during this run (newest last), for the list in the message center.</summary>
@@ -129,13 +128,42 @@ public partial class MainWindow
         stack.Children.Add(card);
         while (stack.Children.Count > MaxNotices && stack.Children[0] is Border oldest) HideNotice(oldest);
         Dispatcher.UIThread.Post(() => card.Opacity = 1, DispatcherPriority.Background);   // a soft fade in
-        _noticeShownAt = DateTime.UtcNow;
         _noticeTimers[card] = DispatcherTimer.RunOnce(() => HideNotice(card),
             stay ?? TimeSpan.FromSeconds(action is not null ? 30 : text.Length > 60 ? 7 : 4));
 
         _noticeLog.Add(new(DateTime.Now, title, text, color));
         if (_noticeLog.Count > 50) _noticeLog.RemoveAt(0);
         return card;
+    }
+
+    /// <summary>
+    /// Changes a notice that is still shown (title, text, and it stays again from now on), instead of laying a second one on top.
+    /// False when it is gone already (then the caller shows a new one).
+    /// </summary>
+    bool UpdateNotice(Border card, string title, string text, bool good = false)
+    {
+        if (card.Parent is null || card.Child is not DockPanel frame || frame.Children.Count < 2 || frame.Children[1] is not StackPanel body
+            || body.Children.Count == 0 || body.Children[0] is not TextBlock head) return false;
+        var oldTitle = card.Tag as string;
+        var color = good ? NoticeGood : NoticeInfo;
+        head.Text = (good ? "✓  " : "") + title;
+        card.Background = new SolidColorBrush(Color.Parse(color));
+        card.Tag = title;
+        var line = body.Children.Count > 1 ? body.Children[1] as TextBlock : null;
+        if (text.Length == 0) { if (line is not null) body.Children.Remove(line); }
+        else if (line is not null) line.Text = text;
+        else body.Children.Insert(1, new TextBlock { Text = text, FontSize = 12, Foreground = new SolidColorBrush(Color.Parse("#E8FFFFFF")), TextWrapping = TextWrapping.Wrap });
+        // it stays again from now on (not while the mouse rests on it: then it has no timer and goes after the mouse has left)
+        if (_noticeTimers.Remove(card, out var t))
+        {
+            t.Dispose();
+            _noticeTimers[card] = DispatcherTimer.RunOnce(() => HideNotice(card), TimeSpan.FromSeconds(text.Length > 60 ? 7 : 4));
+        }
+        // the message center keeps the last state only
+        var at = _noticeLog.FindLastIndex(e => e.Title == oldTitle);
+        if (at >= 0) _noticeLog.RemoveAt(at);
+        _noticeLog.Add(new(DateTime.Now, title, text, color));
+        return true;
     }
 
     /// <summary>Takes this notice away (null: does nothing, so a caller may keep the result of <see cref="Notify"/> without checking it).</summary>
