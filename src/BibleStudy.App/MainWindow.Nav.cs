@@ -177,6 +177,8 @@ public partial class MainWindow
     {
         InstallMenuMotion();
         Motion.Enabled = () => _settings.Animations;
+        // a focus that only comes back (after a dialog, a context menu, a drop-down) no longer pulls the page to the control (PC and phone)
+        FocusRestoreGuard.Install();
         // the mouse wheel glides instead of jumping (desktop, with animations on)
         // (on the phone this program is a view inside the window, not the window itself: neither applies there)
         if ((object)this is TopLevel top)

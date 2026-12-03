@@ -1338,6 +1338,22 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     strongDetail.Children.Clear(); strongList.ItemsSource = null; Call("LayoutStrong");
 }
 
+// a focus that only comes back (a dialog or context menu closes) must not pull the settings page to the control that had it last
+{
+    var grp = ((System.Collections.IEnumerable)F<object>("NavGroups")).Cast<object>().First(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Mehr");
+    typeof(MainWindow).GetMethods(All).First(m => m.Name == "OpenWork" && m.GetParameters().Length == 2).Invoke(win, [grp, 12]); Pump(10);
+    Call("ShowSettingsArea", (int?)0); Pump(20);
+    var sv = C<ScrollViewer>("SettingsScroll"); var far = C<CheckBox>("AnimationsCheck");
+    far.Focus(); Pump(6);
+    sv.Offset = new Vector(0, 100); Pump(6);
+    var dlg = new Window { Width = 200, Height = 100 }; dlg.Show(win); dlg.Activate(); Pump(6); dlg.Close(); win.Activate(); Pump(10);
+    Check("focus: closing a dialog keeps the page where it was", Math.Abs(sv.Offset.Y - 100) < 2 && far.IsFocused, $"offset {sv.Offset.Y}, focused {far.IsFocused}");
+    sv.Offset = new Vector(0, 0); Pump(4);
+    C<CheckBox>("HeadingCheck").Focus(NavigationMethod.Tab); Pump(6);
+    Check("focus: Tab to a control further down still scrolls to it", sv.Offset.Y > 100, $"offset {sv.Offset.Y}");
+    Call("ShowSettingsArea", (int?)null); Pump(4);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
