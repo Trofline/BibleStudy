@@ -24,12 +24,12 @@ namespace LiquidGlassAvaloniaUI
 
         private static readonly object s_lock = new();
 
-        public static void Reset() { lock (s_lock) { LensMs = HighlightMs = ShadowMs = 0; Lens = Highlight = Shadow = 0; } }
+        public static void Reset() { LiquidGlassLayerCache.Hits = LiquidGlassLayerCache.Misses = 0; lock (s_lock) { LensMs = HighlightMs = ShadowMs = 0; Lens = Highlight = Shadow = 0; } }
 
         public static string Report()
         {
             lock (s_lock)
-                return $"render thread: lens {Lens}x {LensMs / Math.Max(1, Lens):F3} ms, highlight {Highlight}x {HighlightMs / Math.Max(1, Highlight):F3} ms, shadow {Shadow}x {ShadowMs / Math.Max(1, Shadow):F3} ms";
+                return $"cache hits {LiquidGlassLayerCache.Hits}, misses {LiquidGlassLayerCache.Misses}; render thread: lens {Lens}x {LensMs / Math.Max(1, Lens):F3} ms, highlight {Highlight}x {HighlightMs / Math.Max(1, Highlight):F3} ms, shadow {Shadow}x {ShadowMs / Math.Max(1, Shadow):F3} ms";
         }
     }
 }
