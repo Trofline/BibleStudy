@@ -99,7 +99,7 @@ public partial class MainWindow
         var docs = _vault.GetDocuments();
         var noteAt = notes.ToDictionary(n => n.Ref);
         // the file name of a note is its verse ("Römer 8,28"); first come, first named
-        var noteFiles = notes.ToDictionary(n => n.Ref, n => Unique(Dir(n.FolderId), SafeFileName($"{BookName(n.Ref.Book)} {n.Ref.Chapter},{n.Ref.Verse}")));
+        var noteFiles = notes.ToDictionary(n => n.Ref, n => Unique(Dir(n.FolderId), SafeFileName(n.Ref.IsChapter ? $"{BookName(n.Ref.Book)} {n.Ref.Chapter}" : $"{BookName(n.Ref.Book)} {n.Ref.Chapter},{n.Ref.Verse}")));
         var docFiles = docs.OrderBy(d => d.Id).ToDictionary(d => d.Id, d => Unique(Dir(d.FolderId), SafeFileName(d.Title)));
 
         // "Joh 3,16" in a text: a link to the note of that verse, when there is one
@@ -125,7 +125,8 @@ public partial class MainWindow
         foreach (var n in notes)
         {
             if (++i % 25 == 0) StatusText.Text = L("Export: {0} von {1} Notizen …", i, notes.Count);
-            var md = new StringBuilder(Front(("verse", Yaml(Label(n.Ref)))));
+            // a note on the whole chapter has "chapter:" instead of "verse:" in its head (the import reads it back as a chapter note)
+            var md = new StringBuilder(Front((n.Ref.IsChapter ? "chapter" : "verse", Yaml(Label(n.Ref)))));
             md.Append("# ").Append(Label(n.Ref)).Append("\n\n");
             if (await Text(n.Ref, n.Ref.Verse) is { Length: > 0 } verse) md.Append("> ").Append(verse).Append("\n\n");
             md.Append(Linked(DocumentLinks.WithoutNumbers(n.Text).Trim())).Append('\n');

@@ -37,8 +37,17 @@ public sealed record InterlinearWord(int Position, string Language, string Text,
 /// <summary>One entry of Strong's dictionary (original-language word study).</summary>
 public sealed record StrongsEntry(string Id, string Lemma, string Translit, string Pronunciation, string Definition, string KjvUsage, string Derivation);
 
-/// <summary>Location of a verse, independent of translation (USFM book id), so notes follow across translations.</summary>
-public readonly record struct VerseRef(string Book, int Chapter, int Verse);
+/// <summary>
+/// Location of a verse, independent of translation (USFM book id), so notes follow across translations.
+/// Verse 0 stands for the whole chapter: a note on a chapter is kept like a note on a verse (so sync, backup, trash and versions need nothing new).
+/// </summary>
+public readonly record struct VerseRef(string Book, int Chapter, int Verse)
+{
+    /// <summary>The place of a note on the whole chapter (verse 0).</summary>
+    public static VerseRef WholeChapter(string book, int chapter) => new(book, chapter, 0);
+    /// <summary>True for a note on the whole chapter instead of one verse.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool IsChapter => Verse == 0;
+}
 
 /// <summary>Plain verse text for indexing.</summary>
 public sealed record VerseText(string BookId, int Chapter, int Number, string Text);

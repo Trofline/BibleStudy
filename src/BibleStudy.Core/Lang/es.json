@@ -4311,5 +4311,14 @@
   "Teilen beenden": "Dejar de compartir",
   "Vorschau wird geladen …": "Cargando vista previa …",
   "Welchen Bildschirm möchtest du teilen?": "¿Qué pantalla quieres compartir?",
-  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Muestra a los demás una de tus pantallas, por ejemplo un documento o una página del navegador. Antes eliges cuál."
+  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Muestra a los demás una de tus pantallas, por ejemplo un documento o una página del navegador. Antes eliges cuál.",
+  "Kapitelnotiz": "Nota del capítulo",
+  "Erst ein Kapitel öffnen.": "Abre primero un capítulo.",
+  "Notiz zum ganzen Kapitel {0}": "Nota sobre todo el capítulo {0}",
+  "Notiz zum ganzen Kapitel öffnen": "Abrir la nota sobre todo el capítulo",
+  "Notiz zum ganzen Kapitel schreiben": "Escribir una nota sobre todo el capítulo",
+  "{0} · ganzes Kapitel": "{0} · capítulo entero",
+  "Notiz zu einem Vers, den du im Text anklickst": "Nota sobre un versículo que pulsas en el texto",
+  "Notiz zum ganzen Kapitel, das gerade offen ist": "Nota sobre todo el capítulo abierto",
+  "Deine Notiz zum ganzen Kapitel: Gliederung, Thema, Gedanken. Bibelstellen wie Joh 3,16 werden darunter zu Links.": "Tu nota sobre todo el capítulo: esquema, tema, ideas. Las referencias como Juan 3:16 se convierten en enlaces abajo."
 }

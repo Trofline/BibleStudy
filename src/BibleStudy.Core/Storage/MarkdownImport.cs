@@ -24,7 +24,7 @@ public static partial class MarkdownImport
     {
         text = text.TrimStart('﻿').ReplaceLineEndings("\n");
         var tags = new List<string>();
-        string? title = null, verse = null;
+        string? title = null, verse = null, chapter = null;
         if (text.StartsWith("---\n", StringComparison.Ordinal) && FrontEnd(text) is int end)
         {
             var lines = text[4..end].Split('\n');
@@ -40,6 +40,7 @@ public static partial class MarkdownImport
                 }
                 else if (key == "title") title = Unquote(value);
                 else if (key == "verse") verse = Unquote(value);
+                else if (key == "chapter") chapter = Unquote(value);
             }
             text = text[(end + 4)..].TrimStart('\n');
         }
@@ -53,6 +54,8 @@ public static partial class MarkdownImport
 
         VerseRef? at = null;
         if (verse is { Length: > 0 } && DocumentLinks.VerseSpans(verse) is { Count: > 0 } spans) at = spans[0].Ref;
+        // a note on a whole chapter ("chapter: Johannes 3"): read as verse 1 of it, kept as the chapter's note (verse 0)
+        else if (chapter is { Length: > 0 } && DocumentLinks.VerseSpans(chapter.Trim() + ":1") is { Count: > 0 } cs) at = VerseRef.WholeChapter(cs[0].Ref.Book, cs[0].Ref.Chapter);
         if (at is not null && heading is not null)
         {
             // a note of the export: "# Römer 8,28", the verse as a quote, the note, and a list of the notes that mention it

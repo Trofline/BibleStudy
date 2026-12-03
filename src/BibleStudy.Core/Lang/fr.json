@@ -4311,5 +4311,14 @@
   "Teilen beenden": "Arrêter le partage",
   "Vorschau wird geladen …": "Chargement de l’aperçu …",
   "Welchen Bildschirm möchtest du teilen?": "Quel écran veux-tu partager ?",
-  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Montre aux autres un de tes écrans, par exemple un document ou une page du navigateur. Tu choisis d’abord lequel."
+  "Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen.": "Montre aux autres un de tes écrans, par exemple un document ou une page du navigateur. Tu choisis d’abord lequel.",
+  "Kapitelnotiz": "Note du chapitre",
+  "Erst ein Kapitel öffnen.": "Ouvrez d’abord un chapitre.",
+  "Notiz zum ganzen Kapitel {0}": "Note sur tout le chapitre {0}",
+  "Notiz zum ganzen Kapitel öffnen": "Ouvrir la note sur tout le chapitre",
+  "Notiz zum ganzen Kapitel schreiben": "Écrire une note sur tout le chapitre",
+  "{0} · ganzes Kapitel": "{0} · chapitre entier",
+  "Notiz zu einem Vers, den du im Text anklickst": "Note sur un verset que vous cliquez dans le texte",
+  "Notiz zum ganzen Kapitel, das gerade offen ist": "Note sur tout le chapitre ouvert",
+  "Deine Notiz zum ganzen Kapitel: Gliederung, Thema, Gedanken. Bibelstellen wie Joh 3,16 werden darunter zu Links.": "Votre note sur tout le chapitre : plan, thème, réflexions. Les références comme Jean 3:16 deviennent des liens en dessous."
 }

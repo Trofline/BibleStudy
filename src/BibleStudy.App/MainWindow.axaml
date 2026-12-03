@@ -444,6 +444,10 @@
                     <DockPanel x:Name="NotesPanel" Margin="16,14,12,12">
                         <Border Classes="autocard" DockPanel.Dock="Top" Padding="14,12" Margin="0,0,0,10">
                         <StackPanel Spacing="8">
+                            <WrapPanel x:Name="NoteScopeRow">
+                                <Button x:Name="NoteVerseBtn" Classes="seg active" Content="Vers" ToolTip.Tip="Notiz zu einem Vers, den du im Text anklickst" />
+                                <Button x:Name="NoteChapterBtn" Classes="seg" Content="Ganzes Kapitel" ToolTip.Tip="Notiz zum ganzen Kapitel, das gerade offen ist" />
+                            </WrapPanel>
                             <TextBlock x:Name="NoteTarget" FontWeight="SemiBold" Text="Vers anklicken, um eine Notiz zu schreiben" TextWrapping="Wrap" />
                             <TextBox x:Name="NoteEditor" AcceptsReturn="True" TextWrapping="Wrap" Height="96" PlaceholderText="Deine Notiz. Bibelstellen wie Joh 3,16 werden darunter zu Links." />
                             <WrapPanel ItemSpacing="8" LineSpacing="6">
