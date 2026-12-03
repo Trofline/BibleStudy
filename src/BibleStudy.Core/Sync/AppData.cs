@@ -93,6 +93,49 @@ public static class AppData
     }
 
     /// <summary>
+    /// The settings: every setting is there on both devices all the time, so the question is never what was added or deleted, only which value is
+    /// the newer one. The value changed last wins (<paramref name="mineTimes"/>, <paramref name="theirTimes"/>: key → UTC ticks; 0 = not changed
+    /// since this way of syncing, so not known). When neither time is known (both still as they were before), the PC's value wins
+    /// (<paramref name="theirsWinUnknown"/>): the settings are usually made there. This does not use the base on purpose: a value that differs on the
+    /// two devices and that each already saw from the other would otherwise stay different for ever (each side "changed only here").
+    /// The days of the reading plan done on either device are joined.
+    /// </summary>
+    public static Dictionary<string, string> MergeLatest(IReadOnlyDictionary<string, string> mine, IReadOnlyDictionary<string, string> theirs,
+        IReadOnlyDictionary<string, long> mineTimes, IReadOnlyDictionary<string, long> theirTimes, bool? theirsWinUnknown, ISet<string>? joined = null)
+    {
+        var result = new Dictionary<string, string>(mine);
+        foreach (var (key, t) in theirs)
+        {
+            if (!mine.TryGetValue(key, out var m)) { result[key] = t; continue; }
+            if (m == t) continue;
+            if (joined?.Contains(key) == true && Join(m, t) is { } both) { result[key] = both; continue; }
+            var mt = mineTimes.GetValueOrDefault(key); var tt = theirTimes.GetValueOrDefault(key);
+            if (mt != tt) { if (tt > mt) result[key] = t; continue; }
+            // neither known (or the same moment): the PC's value; two of the same kind take one by a rule that does not depend on the side
+            var theirsWin = theirsWinUnknown ?? string.CompareOrdinal(t, m) > 0;
+            if (theirsWin) result[key] = t;
+        }
+        return result;
+    }
+
+    /// <summary>Two JSON lists as one (each item once); null when they are not both lists.</summary>
+    static string? Join(string a, string b)
+    {
+        try
+        {
+            using var x = System.Text.Json.JsonDocument.Parse(a);
+            using var y = System.Text.Json.JsonDocument.Parse(b);
+            if (x.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array || y.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array) return null;
+            var items = new List<string>();
+            foreach (var e in x.RootElement.EnumerateArray().Concat(y.RootElement.EnumerateArray()))
+                if (!items.Contains(e.GetRawText())) items.Add(e.GetRawText());
+            items.Sort(StringComparer.Ordinal);
+            return "[" + string.Join(",", items) + "]";
+        }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>
     /// A value changed on both devices. Lists (the days of the reading plan done, saved searches, favourite translations …) are joined, so nothing
     /// ticked off on either side is lost; anything else takes the value that was changed last. When that is not known (an older version, or a value
     /// set before this version), one of the two by a rule that does not depend on the side, so both devices keep the same and do not drift apart.

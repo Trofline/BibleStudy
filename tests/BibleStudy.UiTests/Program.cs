@@ -1445,6 +1445,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     theirs["settings"]["FontSize"] = "29";
     theirs["settings"]["FavoriteTranslations"] = "[\"eng_kjv\",\"own:xyz\"]";
     theirs["settings"]["ReaderFont"] = "\"Georgia\"";
+    // changed there after anything here (the newer change wins)
+    void Newer(Dictionary<string, Dictionary<string, string>> sets, long ticks) { foreach (var k in new[] { "Theme", "FontSize", "FavoriteTranslations", "ReaderFont" }) sets["@times"]["settings\u001f" + k] = ticks.ToString(); }
+    Newer(theirs, DateTime.UtcNow.AddDays(1).Ticks);
     Check("settings sync: the window is not sent", !mine["settings"].ContainsKey("WindowBounds") && !mine["settings"].ContainsKey("CollabId") && mine["settings"].ContainsKey("Accent"));
     var keepBounds = st.WindowBounds;
     typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [theirs, mine]); Pump(10);
@@ -1454,7 +1457,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("settings sync: this device's window stays", Equals(keepBounds, st.WindowBounds));
     // back as it was for whatever comes after
     var back = (Dictionary<string, Dictionary<string, string>>)Call("CollectAppData")!;
-    typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [mine, back]); Pump(10);
+    var again = mine.ToDictionary(e => e.Key, e => new Dictionary<string, string>(e.Value));
+    Newer(again, DateTime.UtcNow.AddDays(2).Ticks);
+    typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [again, back]); Pump(10);
     Check("settings sync: and back", st.Theme == mine["settings"]["Theme"].Trim('"') && st.FontSize.ToString() == mine["settings"]["FontSize"], $"{st.Theme} {st.FontSize}");
 }
 
