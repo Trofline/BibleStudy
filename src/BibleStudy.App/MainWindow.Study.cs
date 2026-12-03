@@ -47,6 +47,7 @@ public partial class MainWindow
     {
         _grundtextRef = r;
         GrundtextPanel.Children.Clear();
+        ShowGrundtextVerse(null);
         GrundtextCheckBtn.IsVisible = false;
         GrundtextInfo.Text = L("{0} · lade …", Label(r));
         // Hebrew and Greek can be switched: the Old Testament also in the Septuagint, the New also in Hebrew
@@ -61,6 +62,7 @@ public partial class MainWindow
             if (!chapter.TryGetValue(r.Verse, out var words) || words.Count == 0) { GrundtextInfo.Text = L("{0} · keine Grundtextdaten für diesen Vers.", Label(r)); return; }
             var hebrew = words[0].IsHebrew;
             GrundtextPanel.FlowDirection = hebrew ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            ShowGrundtextVerse(words);
             foreach (var w in words) GrundtextPanel.Children.Add(WordCell(w));
             GrundtextInfo.Text = L("{0} · {1}, {2} Wörter. Wort anklicken: Wörterbuch.", Label(r), (hebrew ? L("Hebräisch (von rechts nach links)") : L("Griechisch")), words.Count);
             GrundtextSource.Text = HelloAoProvider.InterlinearAttribution + " · " + StrongsDictionary.Attribution;

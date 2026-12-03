@@ -24,6 +24,8 @@ public partial class MainWindow
     bool _grundtextOtherShown;
     Button? _gtHebrewBtn, _gtGreekBtn;
     Border? _gtSwitch;
+    /// <summary>The whole original verse above the words, in the language it was written in.</summary>
+    Border? _gtVerseCard;
 
     static string NaturalGrundtextLanguage(VerseRef r) => BookCategories.IsNewTestament(BookCategories.Of(r.Book)) ? "grc" : "heb";
 
@@ -72,6 +74,39 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>The whole verse in one piece, above the words: Hebrew from right to left.</summary>
+    Border VerseCard(string verse, bool rightToLeft)
+    {
+        var text = new SelectableTextBlock
+        {
+            Text = verse, FontFamily = UiSerif, FontSize = 24, TextWrapping = TextWrapping.Wrap, LineHeight = 34,
+            FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight, TextAlignment = rightToLeft ? TextAlignment.Right : TextAlignment.Left,
+        };
+        text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+        var card = new Border { Padding = new(14, 10), CornerRadius = new(12), Child = text };
+        card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
+        return card;
+    }
+
+    /// <summary>The original verse above its words, put together from the words (a maqaf joins two Hebrew words without a space).</summary>
+    void ShowGrundtextVerse(IReadOnlyList<InterlinearWord>? words)
+    {
+        if (_gtVerseCard is { Parent: Panel old }) old.Children.Remove(_gtVerseCard);
+        _gtVerseCard = null;
+        if (words is not { Count: > 0 } || GrundtextPanel.Parent is not Panel host) return;
+        var sb = new System.Text.StringBuilder();
+        foreach (var w in words)
+        {
+            var t = w.Text.Trim();
+            if (t.Length == 0) continue;
+            if (sb.Length > 0 && sb[^1] != '\u05BE') sb.Append(' ');
+            sb.Append(t);
+        }
+        var hebrew = words[0].IsHebrew;
+        _gtVerseCard = VerseCard(hebrew ? Heb(sb.ToString()) : sb.ToString(), rightToLeft: hebrew);
+        host.Children.Insert(host.Children.IndexOf(GrundtextPanel), _gtVerseCard);
+    }
+
     /// <summary>The verse in the language it was not written in: the Septuagint for the Old Testament, the Hebrew translation for the New.</summary>
     async Task ShowOtherGrundtextAsync(VerseRef r, string language)
     {
@@ -79,6 +114,7 @@ public partial class MainWindow
         var id = septuagint ? SeptuagintId : HebrewNtId;
         var name = septuagint ? L("Septuaginta") : L("Hebräisches NT");
         GrundtextPanel.FlowDirection = FlowDirection.LeftToRight;
+        ShowGrundtextVerse(null);
         GrundtextDetail.Children.Clear();
         _grundtextOtherShown = true;
         GrundtextCheckBtn.IsVisible = false;
@@ -102,15 +138,7 @@ public partial class MainWindow
             GrundtextInfo.Text = septuagint
                 ? L("{0} · Griechisch: Septuaginta, das griechische Alte Testament. Die Verszählung kann vom hebräischen Text abweichen.", Label(r))
                 : L("{0} · Hebräisch: das Neue Testament, ins Hebräische übersetzt (Salkinson-Ginsburg, 1885). Kein Urtext, aber es zeigt die hebräischen Begriffe hinter dem Griechischen.", Label(r));
-            var text = new SelectableTextBlock
-            {
-                Text = septuagint ? verse.Text : Heb(verse.Text), FontFamily = UiSerif, FontSize = 24, TextWrapping = TextWrapping.Wrap, LineHeight = 34,
-                FlowDirection = septuagint ? FlowDirection.LeftToRight : FlowDirection.RightToLeft, TextAlignment = septuagint ? TextAlignment.Left : TextAlignment.Right,
-            };
-            text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
-            var card = new Border { Padding = new(14, 10), CornerRadius = new(12), Child = text };
-            card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
-            GrundtextDetail.Children.Add(card);
+            GrundtextDetail.Children.Add(VerseCard(septuagint ? verse.Text : Heb(verse.Text), rightToLeft: !septuagint));
         }
         if (septuagint) await AddSeptuagintWordsAsync(r);
     }
