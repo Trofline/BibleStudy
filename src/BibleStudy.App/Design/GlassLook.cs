@@ -370,7 +370,7 @@ public partial class MainWindow
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
-            var glass = NewGlass(30, 3, frost: true);   // dense frosted glass (PhoneBarGlass), its labels always readable
+            var glass = NewGlass(30, 12, frost: true);   // the same glass as the reading bar on the computer: it bends the text at its rim and splits it into colours (Elias: exactly as on the PC)
             // under the finger a bubble of lighter glass glides from tab to tab, as the tab bar of iOS (GlassBubble)
             glass.Content = new GlassBubble(inner);
             _pNav.Child = new GlassJelly { Child = glass, Wobbly = true };
@@ -430,7 +430,6 @@ public partial class MainWindow
 
     void Tint(LiquidGlassSurface g)
     {
-        if (TintPhoneBar(g)) return;   // the bottom bar of the phone: dense like the bars on the computer
         var dark = ActualThemeVariant == ThemeVariant.Dark;
         var frost = Equals(g.Tag, FrostTag);
         // over text the glass has a ground of its own, light at rest (clear glass, the text behind bends at the rim) and denser under the

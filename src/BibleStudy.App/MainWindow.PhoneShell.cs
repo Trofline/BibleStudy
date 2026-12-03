@@ -174,14 +174,13 @@ public partial class MainWindow
         var nav = new Border { Child = grid, BorderThickness = new Thickness(0, 1, 0, 0) };
         nav.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         nav.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-        WatchPhoneBarGlass(nav);
         return nav;
     }
 
     // ---- the sheet that comes up from below ----------------------------------------------------------------------------------
 
     Border? _sheetScrim;
-    static readonly IBrush ScrimBrush = new SolidColorBrush(Color.FromArgb(110, 0, 0, 0));
+    static readonly IBrush ScrimBrush = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0));
 
     Grid BuildSheetLayer()
     {
@@ -203,7 +202,9 @@ public partial class MainWindow
         {
             Child = box, VerticalAlignment = VerticalAlignment.Bottom, CornerRadius = new CornerRadius(20, 20, 0, 0), BorderThickness = new Thickness(0, 1, 0, 0),
         };
-        _sheetBox.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
+        // the ground of the sheet is the darker page colour, its groups sit on it in the bar colour (as the grouped sheets of iOS; Elias found
+        // the lighter ground too bright)
+        _sheetBox.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsBackground"));
         _sheetBox.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
         var layer = new Grid { IsVisible = false, ZIndex = 400 };
         layer.Children.Add(scrim);

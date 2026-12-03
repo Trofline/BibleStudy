@@ -64,10 +64,15 @@ jobs:
             xcrun simctl io "$DEV" screenshot "shots/later-$MODE.png"
             kill %1 2>/dev/null || true
           done
-          echo "---- console (dark) ----"; grep -E "glassdiag|Exception|LiquidGlass" shots/console-dark.txt | tail -40 || true
+          echo "---- console (dark) ----"; tail -c 6000 shots/console-dark.txt || true
           DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
-          find "$DATA" -name "glassdiag.log" -o -name "errors.log" | while read f; do echo "---- $f"; tail -40 "$f"; cp "$f" shots/; done
+          echo "---- data container"; find "$DATA" -maxdepth 5 -type f | sed "s|$DATA||" | head -80
+          find "$DATA" \( -name "glassdiag.log" -o -name "errors.log" \) | while read f; do echo "---- $f"; tail -60 "$f"; cp "$f" shots/; done
+          echo "---- system log"; xcrun simctl spawn "$DEV" log show --last 4m --style compact --predicate 'process CONTAINS "BibleStudy"' 2>/dev/null | grep -iE "glassdiag|exception|error|crash|fault" | tail -60 || true
+          echo "---- crash reports"; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i bible | head; for f in $(ls ~/Library/Logs/DiagnosticReports/*Bible* 2>/dev/null | head -2); do head -c 4000 "$f"; done
           ls -la shots
+          # the screenshots small and in the log too (the artifact store is not always reachable for whoever reads the run)
+          for f in shots/*.png; do sips -Z 700 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; echo "==== IMG ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "==== END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

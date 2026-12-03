@@ -23,17 +23,32 @@ public partial class MainWindow
     {
         var mark = new Icon { Data = icon, IconSize = iconSize, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         Avalonia.Controls.Documents.TextElement.SetForeground(mark, Brushes.White);
-        static Color Lighter(Color c) => Color.FromRgb((byte)(c.R + (255 - c.R) * 0.2), (byte)(c.G + (255 - c.G) * 0.2), (byte)(c.B + (255 - c.B) * 0.2));
         return new Border
         {
-            Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.28), Child = mark,
-            Background = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Lighter(color), 0), new GradientStop(color, 1) },
-            },
+            Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.28), Child = mark, Classes = { "chip" },
+            Background = ChipBrush(color),
             BoxShadow = BoxShadows.Parse("0 1 2 0 #30000000"),
         };
+    }
+
+    static IBrush ChipBrush(Color color)
+    {
+        static Color Lighter(Color c) => Color.FromRgb((byte)(c.R + (255 - c.R) * 0.2), (byte)(c.G + (255 - c.G) * 0.2), (byte)(c.B + (255 - c.B) * 0.2));
+        return new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Lighter(color), 0), new GradientStop(color, 1) },
+        };
+    }
+
+    /// <summary>
+    /// The symbols of a sheet take their colours one after the other along the gradient of the settings tiles, from the top of the sheet to
+    /// its bottom (gold, orange, rose, violet, blue, teal, green), so the colours run in order instead of jumping (Elias: "zu durchmischt").
+    /// </summary>
+    static void PaintInOrder(IEnumerable<Control> parts)
+    {
+        var chips = parts.SelectMany(p => p.GetLogicalDescendants().Prepend(p)).OfType<Border>().Where(b => b.Classes.Contains("chip")).ToList();
+        for (var i = 0; i < chips.Count; i++) chips[i].Background = ChipBrush(Hue(i, chips.Count));
     }
 
     /// <summary>The title of a group, small and quiet above it.</summary>
@@ -46,7 +61,7 @@ public partial class MainWindow
     Border Group(Control content)
     {
         var b = new Border { CornerRadius = new CornerRadius(16), ClipToBounds = true, Child = content, Classes = { "sheetgroup" } };
-        b.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
+        b.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         return b;
     }
 
@@ -69,7 +84,7 @@ public partial class MainWindow
                 Child = new Icon { Data = Geo("M5 12l5 5 9-10"), IconSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
             };
             tick.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccent"));
-            tick.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSurface2"));
+            tick.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSurface"));
             Avalonia.Controls.Documents.TextElement.SetForeground(tick.Child, Brushes.White);
             chip = new Grid { Width = 44, Height = 44, HorizontalAlignment = HorizontalAlignment.Center, Children = { chip, tick } };
             text.FontWeight = FontWeight.SemiBold;
@@ -178,6 +193,7 @@ public partial class MainWindow
         // the device sync, when it is set up: at hand instead of deep in the settings
         if (_syncCfg.Key is not null)
             parts.InsertRange(0, [ListGroup([GroupRow(L("Jetzt synchronisieren"), Geo("M21 12a9 9 0 0 1-15.5 6.2 M3 12a9 9 0 0 1 15.5-6.2 M18 2v4h-4 M6 22v-4h4"), Color.Parse("#4FA6E8"), () => { ShowSheet(null); _ = SyncNowAsync(); }, chevron: false)])]);
+        PaintInOrder(parts);
         ShowSheet(L("Werkzeuge"), [.. parts]);
     }
 
@@ -199,7 +215,6 @@ public partial class MainWindow
 
         bool Shown(Control c) => c.IsVisible || _topHidden.Any(h => h.Item == c);
         var rows = new List<Control>();
-        var gray = Color.Parse("#8E8E93");
         if (Shown(HomeBtn)) rows.Add(GroupRow(L("Startseite"), IconOf(HomeBtn), Color.Parse("#E7A84E"), PressLater(HomeBtn)));
         if (Shown(LangBtn))
             rows.Add(GroupRow(L("Sprache"), Geo("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M2 12h20 M12 2a15 15 0 0 1 0 20 M12 2a15 15 0 0 0 0 20"), Color.Parse("#4FA6E8"), PressLater(LangBtn),
@@ -224,6 +239,7 @@ public partial class MainWindow
         };
         var parts = new List<Control> { SheetGroupTitle(L("Bereiche")), TileGroup(areas), SheetGroupTitle(L("Programm")), ListGroup(rows), new Border { Height = 18 }, ListGroup(help) };
         if (!string.IsNullOrWhiteSpace(status.Text)) parts.Add(status);
+        PaintInOrder(parts);
         ShowSheet(L("Mehr"), [.. parts]);
         // the theme row tells what it switched to
         if (Shown(ThemeBtn)) ThemeRowLive();
