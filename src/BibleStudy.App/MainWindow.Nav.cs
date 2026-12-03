@@ -177,6 +177,8 @@ public partial class MainWindow
     {
         InstallMenuMotion();
         Motion.Enabled = () => _settings.Animations;
+        // a focus that only comes back (after a dialog, a context menu, a drop-down) no longer pulls the page to the control (PC and phone)
+        FocusRestoreGuard.Install();
         // the mouse wheel glides instead of jumping (desktop, with animations on)
         // (on the phone this program is a view inside the window, not the window itself: neither applies there)
         if ((object)this is TopLevel top)
@@ -186,7 +188,8 @@ public partial class MainWindow
             (string Book, int Chapter)? was = null;
             FrameProbe.Start(top, ReaderScroll,
                 () => { if (_curBook != "") was = (_curBook, _curChapter); return GoToAsync("PSA", 119); },
-                () => was is { } w ? GoToAsync(w.Book, w.Chapter) : Task.CompletedTask);
+                () => was is { } w ? GoToAsync(w.Book, w.Chapter) : Task.CompletedTask,
+                SetPanelOpen, () => SidePanel.IsVisible);
         }
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");

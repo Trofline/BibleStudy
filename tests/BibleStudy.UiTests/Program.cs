@@ -135,6 +135,37 @@ var iVerse6 = order.First(x => x.c == F<System.Collections.IDictionary>("_verseB
 Check("heading in front of verse 6", iHead == iVerse6 - 1, $"{iHead} vs {iVerse6}");
 Shot(win, "imported-headings");
 
+// choosing a verse shows at once, while the mouse is still on it, and taking the choice away removes it at once too
+// (each verse is kept as a finished picture for smooth scrolling: its own color change must draw that picture again)
+{
+    var box4 = (Border)F<System.Collections.IDictionary>("_verseBoxes")[4]!;
+    // the 3 px bar on the left of the verse: accent when chosen, nothing otherwise (the hover fill lies under it either way)
+    Avalonia.Media.Color Bar()
+    {
+        Pump(4);
+        using var frame = win.CaptureRenderedFrame();
+        var p = box4.TranslatePoint(new Point(1.5, box4.Bounds.Height / 2), win)!.Value;
+        var scale = frame!.PixelSize.Width / win.Bounds.Width;
+        var x = (int)(p.X * scale); var y = (int)(p.Y * scale);
+        var px = new byte[4];
+        var h = System.Runtime.InteropServices.GCHandle.Alloc(px, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try { frame.CopyPixels(new PixelRect(x, y, 1, 1), h.AddrOfPinnedObject(), 4, 4); } finally { h.Free(); }
+        return Avalonia.Media.Color.FromArgb(px[3], px[2], px[1], px[0]);
+    }
+    static int Diff(Avalonia.Media.Color a, Avalonia.Media.Color b) => Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B);
+    var tb4 = TbOf(4);
+    var inside = tb4.TranslatePoint(new Point(tb4.Bounds.Width * 0.6, 4), win)!.Value;
+    win.MouseMove(inside); Pump(6);
+    var hoverOnly = Bar();
+    win.MouseDown(inside, MouseButton.Left); Pump(2); win.MouseUp(inside, MouseButton.Left); Pump(6);
+    var picked = Bar();
+    Check("a chosen verse shows at once (mouse still on it)", (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) == 4 && Diff(picked, hoverOnly) > 30, $"{hoverOnly} -> {picked}");
+    win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); win.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump(6);
+    var cleared = Bar();
+    Check("taking the choice away clears it at once (mouse still on it)", typeof(MainWindow).GetField("_selected", All)!.GetValue(win) is null && Diff(cleared, hoverOnly) <= 6, $"{picked} -> {cleared}, hover {hoverOnly}");
+    win.MouseMove(new Point(2, 2)); Pump(6);
+}
+
 // a finger that holds a word and moves on to choose more: a loupe above the thumb shows the text larger, and goes when it lifts
 {
     var tb3 = TbOf(3);
@@ -1324,6 +1355,22 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Check("tooltip: under the pointer the number is hit, not its tip", win.InputHitTest(pt) is Visual v && (v == chip || v.GetVisualAncestors().Contains(chip)), $"hit {win.InputHitTest(pt)}");
     }
     ToolTip.SetIsOpen(chip, false); Pump(4);
+}
+
+// a focus that only comes back (a dialog or context menu closes) must not pull the settings page to the control that had it last
+{
+    var grp = ((System.Collections.IEnumerable)F<object>("NavGroups")).Cast<object>().First(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Mehr");
+    typeof(MainWindow).GetMethods(All).First(m => m.Name == "OpenWork" && m.GetParameters().Length == 2).Invoke(win, [grp, 12]); Pump(10);
+    Call("ShowSettingsArea", (int?)0); Pump(20);
+    var sv = C<ScrollViewer>("SettingsScroll"); var far = C<CheckBox>("AnimationsCheck");
+    far.Focus(); Pump(6);
+    sv.Offset = new Vector(0, 100); Pump(6);
+    var dlg = new Window { Width = 200, Height = 100 }; dlg.Show(win); dlg.Activate(); Pump(6); dlg.Close(); win.Activate(); Pump(10);
+    Check("focus: closing a dialog keeps the page where it was", Math.Abs(sv.Offset.Y - 100) < 2 && far.IsFocused, $"offset {sv.Offset.Y}, focused {far.IsFocused}");
+    sv.Offset = new Vector(0, 0); Pump(4);
+    C<CheckBox>("HeadingCheck").Focus(NavigationMethod.Tab); Pump(6);
+    Check("focus: Tab to a control further down still scrolls to it", sv.Offset.Y > 100, $"offset {sv.Offset.Y}");
+    Call("ShowSettingsArea", (int?)null); Pump(4);
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");

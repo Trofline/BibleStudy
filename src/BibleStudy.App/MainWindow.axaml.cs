@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Documents;
@@ -235,7 +235,8 @@ public partial class MainWindow : AppWindow
     }
 
     string BookName(string id) => _books.FirstOrDefault(b => b.Id == id)?.CommonName ?? id;
-    string Label(VerseRef r) => $"{BookName(r.Book)} {r.Chapter}:{r.Verse}";
+    /// <summary>"Johannes 3:16"; a note on the whole chapter (verse 0) is just "Johannes 3".</summary>
+    string Label(VerseRef r) => r.IsChapter ? $"{BookName(r.Book)} {r.Chapter}" : $"{BookName(r.Book)} {r.Chapter}:{r.Verse}";
 
     /// <summary>The Bible the very first start opens: one in the language the program speaks (a public-domain classic of it).</summary>
     static string FirstBible() => Loc.Code switch { "en" => "eng_kjv", "es" => "spa_r09", "fr" => "fra_lsg", "ru" => "rus_syn", _ => "deu_elbbk" };
@@ -323,6 +324,7 @@ public partial class MainWindow : AppWindow
         ChapterBox.Value = chapter;
         _loading = false;
         ShowReader();
+        if (verse == 0) { await ShowChapterAsync(); EditChapterNote(); return; }   // verse 0 is the note on the whole chapter
         await ShowChapterAsync(verse);
     }
 
@@ -548,7 +550,7 @@ public partial class MainWindow : AppWindow
                     AddCell(row, i, ColumnCell(VerseCell(cols[i].C?.Verses.FirstOrDefault(v => v.Number == num), num, cols[i].T, size, i == 0 && noted.Contains(num), notes[i], i), i, cols.Count));
                 var box = MakeVerseBox(XrefChips(num, t.Id) is { } chips ? new StackPanel { Children = { row, chips } } : row, num);
                 _verseBoxes[num] = box;
-                CacheVerse(box);
+                CacheVerse(box.Child!);   // the text only: the fill and bar of the box (hover, selection, marks) stay outside the picture
                 ReaderPanel.Children.Add(box);
             }
             Paint();
@@ -1088,6 +1090,7 @@ public partial class MainWindow : AppWindow
         NoteEditor.Text = _noteLoaded = _vault.GetNote(r)?.Text ?? "";
         _noteRef = r;
         LoadNoteFolderBox(r);
+        ShowNoteScope();
         RefreshNotesTreeIfShown();   // the row of this note is shown as the current one (only when the list is seen: it was rebuilt on every click)
         _ = ShowXrefsAsync(r);
         if (TabActive(GrundtextTab)) _ = ShowGrundtextAsync(r);
@@ -1214,6 +1217,8 @@ public partial class MainWindow : AppWindow
     /// Each verse is kept as a finished picture on the graphics card: scrolling then only moves the pictures instead of drawing every letter
     /// of the page again in every frame (measured on a 280 Hz screen: about 10 ms of drawing per frame in a long chapter, so 96 frames a second
     /// at most). A verse that changes (a mark, the hover, a selection) is drawn again, only that one. BIBLESTUDY_VERSECACHE=0 turns it off.
+    /// Only the content of the verse box is cached, never the box itself: a picture is not drawn again when the cached control changes its
+    /// own background or border (only when something inside it changes), so a chosen verse showed only after the mouse left it.
     /// </summary>
     static void CacheVerse(Control box)
     {

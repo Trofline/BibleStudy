@@ -23,7 +23,7 @@ public partial class MainWindow
     // name, accent in light theme, accent in dark theme
     static readonly (string Name, string Light, string Dark)[] Accents =
     [
-        (K("Messing"), "#8A4F0F", "#E3B65F"), (K("Saphir"), "#2457A6", "#7DB2F2"), (K("Smaragd"), "#1B7A57", "#5BCB9C"),
+        (K("Schiefer"), "#58616E", "#808690"), (K("Messing"), "#8A4F0F", "#E3B65F"), (K("Saphir"), "#2457A6", "#7DB2F2"), (K("Smaragd"), "#1B7A57", "#5BCB9C"),
         (K("Granat"), "#A02F44", "#F0889A"), (K("Amethyst"), "#6A47B8", "#B69CF6"), (K("Graphit"), "#3E4A59", "#B3BDCB"),
     ];
 
@@ -46,8 +46,10 @@ public partial class MainWindow
         AnimationsCheck.IsChecked = _settings.Animations; AnimationsCheck.IsCheckedChanged += (_, _) => { _settings.Animations = AnimationsCheck.IsChecked == true; SaveSettings(); Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations; GlassMagnet.On = _glassOn && _settings.Animations; };
         Classes.Set("noanim", !_settings.Animations); GlassJelly.Enabled = _settings.Animations;
         InitGlassLook();
-        AnimLevelBox.SelectedIndex = Math.Clamp(_settings.AnimationLevel, 0, 1);
-        AnimLevelBox.SelectionChanged += (_, _) => { if (AnimLevelBox.SelectedIndex >= 0) { _settings.AnimationLevel = AnimLevelBox.SelectedIndex; SaveSettings(); } };
+        if (_settings.AnimationLevel is { } level) { if (level == 0) _settings.ReducedMotion = true; _settings.AnimationLevel = null; SaveSettings(); }   // "Dezent" of old
+        ReducedMotionCheck.IsChecked = _settings.ReducedMotion;
+        ReducedMotionCheck.IsCheckedChanged += (_, _) => { _settings.ReducedMotion = ReducedMotionCheck.IsChecked == true; SaveSettings(); ApplyMotionStrength(); };
+        ApplyMotionStrength();
         CloseAnimBox.ItemsSource = new[] { L("Weich (wegzoomen)"), L("Unscharf (verschwimmen)"), L("Dezent (nur ausblenden)"), L("Röhrenfernseher"), L("Keine") };
         CloseAnimBox.SelectedIndex = Math.Max(0, Array.IndexOf(CloseStyles, CloseStyle));
         CloseAnimBox.SelectionChanged += (_, _) => { if (CloseAnimBox.SelectedIndex >= 0) { _settings.CloseAnimation = CloseStyles[CloseAnimBox.SelectedIndex]; SaveSettings(); } };
@@ -113,7 +115,7 @@ public partial class MainWindow
         ResetSettingsBtn.Click += (_, _) =>
         {
             FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; FontBox.SelectedItem = ReaderFonts[0]; VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0; HeadingSizeSlider.Value = 1.1;
-            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; ApplyAccent("Messing"); BuildAccentPanel();
+            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
         };
 
         // reading: mark as read at the end of the chapter
@@ -198,7 +200,7 @@ public partial class MainWindow
                 remove.Click += (_, _) =>
                 {
                     _settings.CustomAccents.Remove(captured);
-                    if (_settings.Accent == captured) ApplyAccent("Messing");
+                    if (_settings.Accent == captured) ApplyAccent(AppSettings.DefaultAccent);
                     SaveSettings(); BuildAccentPanel();
                 };
                 dot.ContextMenu = new ContextMenu { ItemsSource = new[] { remove } };
@@ -342,4 +344,12 @@ public partial class MainWindow
     }
 
     void UpdateTitle(string book, int chapter, string translation) => Title = L("{0} {1} · {2} – BibleStudy", book, chapter, translation);
+
+    /// <summary>The setting "Reduced motion": every movement of the program half as strong (Motion.Strength for code, the window class
+    /// "lessmotion" for the styles in Design/ReducedMotion.axaml).</summary>
+    void ApplyMotionStrength()
+    {
+        Motion.Strength = _settings.ReducedMotion ? Motion.Reduced : 1;
+        Classes.Set("lessmotion", _settings.ReducedMotion);
+    }
 }

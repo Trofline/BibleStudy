@@ -165,7 +165,7 @@ public partial class MainWindow
             // cards (the settings tiles are cards inside a button) and sections: a pane with a sheen
             S(x => x.OfType<Border>().Class("card"), (Border.BackgroundProperty, Pane(card, 0.8))),
             S(x => x.OfType<Border>().Class("section"), (Border.BackgroundProperty, Pane(card, 0.8))),
-            // the pills inside cards (around drop-downs such as "Stärke der Animationen")
+            // the pills inside cards (around drop-downs such as "Schließ-Animation")
             S(x => x.OfType<Border>().Class("card").Descendant().OfType<Border>().Class("pill"),
                 (Border.BackgroundProperty, Pane(inner)), (Border.BorderBrushProperty, rim()), (Border.BorderThicknessProperty, new Thickness(1)), (Border.BoxShadowProperty, small)),
             // plain buttons ("Eigenen Kommentar einlesen …"): a small pane of glass, denser under the pointer

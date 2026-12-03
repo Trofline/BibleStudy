@@ -89,10 +89,11 @@ public partial class MainWindow
         _notesStale = false;
         var all = _vault.GetNotes();
         ShowNoteLinks(backlinks: true);   // a note that was saved or deleted changes what mentions this verse
+        RefreshChapterNoteHeader();       // the chip and card of the chapter's own note under the chapter number
         if (!_exQuiet && _exBuilt && TabActive(ExplorerTab)) RefreshExplorer();
         var query = NotesSearchBox.Text?.Trim() ?? "";
         var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var shown = words.Length == 0 ? all : all.Where(n => NoteMatches(Label(n.Ref), n.Text, words)).ToList();
+        var shown = words.Length == 0 ? all : all.Where(n => NoteMatches(n.Ref.IsChapter ? Label(n.Ref) + " " + L("Kapitelnotiz") : Label(n.Ref), n.Text, words)).ToList();
         var folders = FolderTree(_vault.GetFolders());
         NotesEmpty.IsVisible = all.Count == 0;
         NotesCount.Text = all.Count == 0 ? "" : words.Length > 0 ? L("{0} von {1} Notizen", shown.Count, all.Count) : L("{0} Notizen", all.Count);
@@ -149,7 +150,7 @@ public partial class MainWindow
     Control NoteRow(Note n, List<Folder> folders)
     {
         var text = n.Text.ReplaceLineEndings(" ").Trim();
-        var title = new TextBlock { Text = Label(n.Ref), FontWeight = FontWeight.SemiBold, FontSize = 12.5 };
+        var title = new TextBlock { Text = n.Ref.IsChapter ? L("{0} · ganzes Kapitel", Label(n.Ref)) : Label(n.Ref), FontWeight = FontWeight.SemiBold, FontSize = 12.5 };
         title.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
         var snippet = new TextBlock { Text = Shorten(text, 140), TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12.5, Opacity = 0.9 };
         var row = new Border { Padding = new(8, 5), CornerRadius = new(8), Cursor = new Cursor(StandardCursorType.Hand), Background = Brushes.Transparent, Child = new StackPanel { Children = { title, snippet } } };

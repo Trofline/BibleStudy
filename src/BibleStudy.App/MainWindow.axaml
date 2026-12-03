@@ -444,6 +444,10 @@
                     <DockPanel x:Name="NotesPanel" Margin="16,14,12,12">
                         <Border Classes="autocard" DockPanel.Dock="Top" Padding="14,12" Margin="0,0,0,10">
                         <StackPanel Spacing="8">
+                            <WrapPanel x:Name="NoteScopeRow">
+                                <Button x:Name="NoteVerseBtn" Classes="seg active" Content="Vers" ToolTip.Tip="Notiz zu einem Vers, den du im Text anklickst" />
+                                <Button x:Name="NoteChapterBtn" Classes="seg" Content="Ganzes Kapitel" ToolTip.Tip="Notiz zum ganzen Kapitel, das gerade offen ist" />
+                            </WrapPanel>
                             <TextBlock x:Name="NoteTarget" FontWeight="SemiBold" Text="Vers anklicken, um eine Notiz zu schreiben" TextWrapping="Wrap" />
                             <TextBox x:Name="NoteEditor" AcceptsReturn="True" TextWrapping="Wrap" Height="96" PlaceholderText="Deine Notiz. Bibelstellen wie Joh 3,16 werden darunter zu Links." />
                             <WrapPanel ItemSpacing="8" LineSpacing="6">
@@ -711,7 +715,7 @@
                                     <Border Classes="pill"><ComboBox x:Name="UiLanguageBox" Width="200" /></Border>
                                 </StackPanel>
                                 <TextBlock x:Name="LanguageNote" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Text="Eigene Sprache hinzufügen" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                <TextBlock Classes="subhead" Text="Eigene Sprache hinzufügen" Margin="0,6,0,0" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Deine Sprache fehlt? Speichere die Vorlage mit der Anweisung, lass sie von einer KI übersetzen und importiere das Ergebnis. Fehlende Texte bleiben Deutsch." />
                                 <WrapPanel>
                                     <Button x:Name="LangTemplateBtn" Content="Vorlage und KI-Anweisung speichern" Margin="0,0,8,6" />
@@ -722,7 +726,7 @@
                                 <TextBlock x:Name="LangImportInfo" Classes="caption" TextWrapping="Wrap" />
 
                                 <!-- the card held about 35 settings in one row; the small headings group them -->
-                                <TextBlock Text="Farben" FontWeight="SemiBold" Margin="0,14,0,0" />
+                                <TextBlock Classes="subhead" Text="Farben" Margin="0,14,0,0" />
                                 <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" >
                                     <TextBlock Text="Design" VerticalAlignment="Center" />
                                     <Border Classes="pill" Grid.Column="1" HorizontalAlignment="Left">
@@ -751,7 +755,7 @@
                                 <WrapPanel x:Name="JesusColorPanel" />
                                 <CheckBox x:Name="HighContrastCheck" Content="Hoher Kontrast (Text, Rahmen und Hinweise kräftiger)" />
 
-                                <TextBlock Text="Schrift und Text" FontWeight="SemiBold" Margin="0,14,0,0" />
+                                <TextBlock Classes="subhead" Text="Schrift und Text" Margin="0,14,0,0" />
                                 <TextBlock x:Name="FontLabel" Text="Schriftgröße" Margin="0,4,0,0" />
                                 <Slider x:Name="FontSlider" Classes="setting" Minimum="14" Maximum="40" Value="22" TickFrequency="1" IsSnapToTickEnabled="True" />
                                 <TextBlock x:Name="LineLabel" Text="Zeilenabstand" Margin="0,8,0,0" />
@@ -786,23 +790,17 @@
                                 <TextBlock x:Name="HeadingSizeLabel" Text="Größe der Überschriften" Margin="0,8,0,0" />
                                 <Slider x:Name="HeadingSizeSlider" Classes="setting" Minimum="0.8" Maximum="2" Value="1.1" TickFrequency="0.05" IsSnapToTickEnabled="True" ToolTip.Tip="Wie groß die Überschriften zwischen den Versen im Verhältnis zum Bibeltext sind." />
 
-                                <TextBlock Text="Grundtext" FontWeight="SemiBold" Margin="0,14,0,0" />
+                                <TextBlock Classes="subhead" Text="Grundtext" Margin="0,14,0,0" />
                                 <CheckBox x:Name="HebrewVowelsCheck" Content="Hebräisch: Vokalzeichen anzeigen" />
                                 <CheckBox x:Name="HebrewAccentsCheck" Content="Hebräisch: Akzentzeichen (Kantillation) anzeigen" />
                                 <CheckBox x:Name="TranslateMeaningsCheck" Content="Wortbedeutungen in meine Sprache übersetzen (KI mit deinem Claude, wird gespeichert)" />
 
-                                <TextBlock Text="Ansicht und Bewegung" FontWeight="SemiBold" Margin="0,14,0,0" />
+                                <TextBlock Classes="subhead" Text="Ansicht und Bewegung" Margin="0,14,0,0" />
                                 <CheckBox x:Name="CommentariesCheck" Content="Eigene Kommentare anzeigen (BibleStudy bringt keine mit; du liest eigene Dateien ein)" />
                                 <Button x:Name="CommentaryImportSettingsBtn" Content="Eigenen Kommentar einlesen …" HorizontalAlignment="Left" ToolTip.Tip="Liest einen Kommentar ein, den du besitzt: e-Sword (.cmtx, .cmti), MySword (.cmt.mybible), MyBible (.SQLite3), theWord (.cmt.twm), SWORD (.zip, .conf, .imp), OSIS oder ein Dokument, das du aus Logos oder einem anderen Programm exportiert hast (Word, RTF, PDF, HTML, Markdown, Text). Im Dokument braucht jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile oder steht fett am Anfang des Absatzes. Kopiergeschützte Dateien werden nicht gelesen. Der Kommentar bleibt auf deinem Computer." />
                                 <CheckBox x:Name="AnimationsCheck" Content="Animationen (Seitenleiste, Reiter, Kapitel gleiten sanft ein)" />
+                                <CheckBox x:Name="ReducedMotionCheck" Content="Reduzierte Bewegung (alle Animationen halb so stark)" ToolTip.Tip="Alles bewegt sich nur halb so weit: Einblenden, Vergrößern, Wackeln und der Magnet der Leisten. Die Animationen bleiben an." />
                                 <CheckBox x:Name="GlassLookCheck" Content="Glassy Look: Leisten aus flüssigem Glas wie in iOS (Lichtbrechung, Spiegelung, Farbsäume)" ToolTip.Tip="Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung." />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Stärke der Animationen" VerticalAlignment="Center" />
-                                    <Border Classes="pill"><ComboBox x:Name="AnimLevelBox" Width="150" SelectedIndex="1">
-                                        <ComboBoxItem Content="Dezent" />
-                                        <ComboBoxItem Content="Groß" />
-                                    </ComboBox></Border>
-                                </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <TextBlock Text="Schließ-Animation" VerticalAlignment="Center" />
                                     <Border Classes="pill"><ComboBox x:Name="CloseAnimBox" MinWidth="260" /></Border>
@@ -996,7 +994,7 @@
                                     <Button x:Name="LicensesBtn" Content="Quellen und Lizenzen …" ToolTip.Tip="Woher alle Texte und Daten stammen und unter welcher Lizenz sie stehen" />
                                 </WrapPanel>
                                 <TextBlock x:Name="BackupInfo" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Text="Automatische Sicherung aller Daten (ZIP)" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                <TextBlock Classes="subhead" Text="Automatische Sicherung aller Daten (ZIP)" Margin="0,6,0,0" />
                                 <Border Classes="pill"><ComboBox x:Name="BackupScheduleBox" HorizontalAlignment="Stretch">
                                     <ComboBoxItem Tag="off" Content="Aus" />
                                     <ComboBoxItem Tag="daily" Content="Täglich" />
@@ -1042,7 +1040,7 @@
                                 <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" />
                                 <TextBlock x:Name="SyncNetInfo" Classes="caption" TextWrapping="Wrap" Margin="28,-2,0,4" Text="Jedes Gerät legt dafür eine Kopie seiner Vaults auf dem BibleStudy-Server (bei Cloudflare) ab, schon auf dem Gerät mit eurem Kopplungscode verschlüsselt: Der Server kann nichts davon lesen. Die Kopie dient nur der Synchronisation und wird weder ausgewertet noch weitergegeben. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird sie gelöscht." />
                                 <StackPanel x:Name="RecoveryPanel" Spacing="6" IsVisible="False" Margin="0,4,0,4">
-                                    <TextBlock Text="Wiederherstellung" FontWeight="SemiBold" />
+                                    <TextBlock Classes="subhead" Text="Wiederherstellung" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Text="Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet." />
                                     <TextBlock x:Name="RecoveryText" Classes="caption" TextWrapping="Wrap" />
                                     <WrapPanel>
@@ -1059,11 +1057,11 @@
                                     <Button x:Name="SyncNowBtn" Content="Jetzt synchronisieren" Margin="0,0,6,6" />
                                     <Button x:Name="SyncOffBtn" Content="Synchronisation beenden" Margin="0,0,6,6" />
                                 </WrapPanel>
-                                <TextBlock Text="Code von einem anderen Gerät" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                <TextBlock Classes="subhead" Text="Code von einem anderen Gerät" Margin="0,6,0,0" />
                                 <TextBox x:Name="SyncCodeBox" PlaceholderText="ABCD-EFGH-IJKL-MNOP-QRST-UV" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Hier geht auch ein Wiederherstellungscode (32 Zeichen): Dann kommen deine Daten vom Server zurück." />
                                 <Button x:Name="SyncJoinBtn" Content="Mit Code koppeln" HorizontalAlignment="Left" />
-                                <TextBlock Text="Über einen Cloud-Ordner (die Geräte müssen nicht gleichzeitig an sein)" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                <TextBlock Classes="subhead" Text="Über einen Cloud-Ordner (die Geräte müssen nicht gleichzeitig an sein)" TextWrapping="Wrap" Margin="0,10,0,0" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Wähle auf allen Geräten denselben Ordner, den Google Drive, OneDrive, iCloud Drive oder Dropbox synchronisiert (am PC den Ordner der jeweiligen App, am Handy in der Dateien-App). Jedes Gerät legt dort eine Kopie seiner Vaults ab und übernimmt die der anderen, sobald es offen ist. Zusammengeführt wird wie im WLAN: Es geht nichts verloren. Die Kopien liegen unverschlüsselt in deinem Cloud-Speicher." />
                                 <TextBlock x:Name="CloudFolderText" Classes="caption" TextWrapping="Wrap" />
                                 <WrapPanel>
@@ -1091,7 +1089,7 @@
                                     <ComboBoxItem Content="Eigener API-Schlüssel (Claude, Gemini oder ChatGPT, mit Bibel-Werkzeugen)" />
                                 </ComboBox></Border>
                                 <StackPanel x:Name="AiApiPanel" Spacing="8">
-                                    <TextBlock Text="Eigener API-Schlüssel" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                    <TextBlock Classes="subhead" Text="Eigener API-Schlüssel" Margin="0,6,0,0" />
                                     <TextBlock x:Name="AiApiIntro" Classes="caption" TextWrapping="Wrap" Text="Mit einem eigenen API-Schlüssel läuft die KI auch auf dem Handy, mit denselben Bibel-Werkzeugen. Abgerechnet wird beim Anbieter nach Nutzung, meist wenige Cent pro Frage; Gemini hat ein kostenloses Kontingent. Der Schlüssel bleibt verschlüsselt auf diesem Gerät (Schlüsselbund des Systems) und geht nur an den Anbieter, nie in Sicherungen, Synchronisation oder Fehlerberichte." />
                                     <Border Classes="pill"><ComboBox x:Name="AiApiProviderBox" HorizontalAlignment="Stretch">
                                         <ComboBoxItem Content="Claude (Anthropic)" />

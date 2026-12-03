@@ -288,7 +288,10 @@ public sealed class AppSettings
     public bool Justify { get; set; }
     public bool ScrollMarksRead { get; set; }
     public bool ChapterHeading { get; set; } = true;
-    public string Accent { get; set; } = "Messing";   // a ready-made name or a colour of the user ("#RRGGBB")
+    public string Accent { get; set; } = DefaultAccent;   // a ready-made name or a colour of the user ("#RRGGBB")
+    public const string DefaultAccent = "Schiefer";   // slate #58616E (2.0); before it was "Messing"
+    /// <summary>False in settings from before 2.0: there "Messing" was the default, and it moves to the new default once.</summary>
+    public bool AccentDefaultMoved { get; set; }
     public List<string> CustomAccents { get; set; } = [];
     public int SpeakRate { get; set; }
     public double AudioSpeed { get; set; } = 1;
@@ -361,8 +364,11 @@ public sealed class AppSettings
     /// <summary>Whether the animations were turned on once with the new motion (magnet of the bars, soft scrolling, motion blur): whoever had
     /// them off before gets them once, as they now belong to the look.</summary>
     public bool MotionDefaulted { get; set; }
-    /// <summary>How big the animations are when they are on: 0 = subtle, 1 = big (default).</summary>
-    public int AnimationLevel { get; set; } = 1;
+    /// <summary>"Reduced motion": every animation moves half as far (distances, growing, leaning, wobbling); off by default.</summary>
+    public bool ReducedMotion { get; set; }
+    /// <summary>Older settings only: the former choice "Stärke der Animationen" (0 = subtle, 1 = big). Subtle becomes
+    /// <see cref="ReducedMotion"/> once when the settings are read, then this is cleared.</summary>
+    public int? AnimationLevel { get; set; }
     public string CloseAnimation { get; set; } = "soft";   // soft (default) | blur | fade | tube | none; "" (older settings) = soft
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle
@@ -449,6 +455,11 @@ public sealed class AppSettings
             s = new();
         }
         if (!existed) { s.TourPending = true; s.BackupSchedule = "weekly"; s.BackupAsked = true; }   // new installations back up weekly from the start
+        if (!s.AccentDefaultMoved)
+        {
+            if (s.Accent == "Messing") s.Accent = DefaultAccent;   // the old default: the new default replaces it
+            s.AccentDefaultMoved = true;
+        }
         if (s.AiContext == OldDefaultAiContext || s.AiContext == GermanAiContext) s.AiContext = DefaultAiContext;   // never changed by the user: the new default replaces it
         return s;
     }
