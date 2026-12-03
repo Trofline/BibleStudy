@@ -1387,8 +1387,10 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var incoming = new TaskCompletionSource<BibleStudy.Core.Collab.NetLink>();
     na.Incoming += l => incoming.TrySetResult(l);
     na.Start(0, 47941); nb.Start(0, 47941);
-    var linkB = nb.ConnectAsync(System.Net.IPAddress.Loopback, na.Port, TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
-    var linkA = incoming.Task.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+    // wait while the window's own work goes on (blocking the UI thread would hold the connection's continuations)
+    T Await<T>(Task<T> t) { var t0 = DateTime.Now; while (!t.IsCompleted && (DateTime.Now - t0).TotalSeconds < 20) { Pump(1); Thread.Sleep(20); } return t.GetAwaiter().GetResult(); }
+    var linkB = Await(Task.Run(() => nb.ConnectAsync(System.Net.IPAddress.Loopback, na.Port, TimeSpan.FromSeconds(10))));
+    var linkA = Await(incoming.Task.WaitAsync(TimeSpan.FromSeconds(10)));
     object? On(MainWindow w, string name, params object?[] a) => typeof(MainWindow).GetMethod(name, All)!.Invoke(w, a);
     System.Collections.IDictionary People(MainWindow w) => (System.Collections.IDictionary)typeof(MainWindow).GetField("_people", All)!.GetValue(w)!;
     Dictionary<string, string> Asked(MainWindow w, string name) => (Dictionary<string, string>)typeof(MainWindow).GetField(name, All)!.GetValue(w)!;
