@@ -31,6 +31,41 @@ public class SyncEverythingTests : IDisposable
     }
 
     [Fact]
+    public void Settings_that_differ_without_a_known_change_take_the_PC_value_even_when_each_side_saw_the_other_before()
+    {
+        // 1.9.91: the phone kept yellow, the PC grey (the default); each had the other's value in its base already
+        Dictionary<string, string> phone = new() { ["Accent"] = "\"Messing\"", ["FontSize"] = "22" };
+        Dictionary<string, string> pc = new() { ["Accent"] = "\"Schiefer\"", ["FontSize"] = "22" };
+        Dictionary<string, long> none = [];
+
+        var onPhone = AppData.MergeLatest(phone, pc, none, none, theirsWinUnknown: true);
+        var onPc = AppData.MergeLatest(pc, phone, none, none, theirsWinUnknown: false);
+        Assert.Equal("\"Schiefer\"", onPhone["Accent"]);
+        Assert.Equal("\"Schiefer\"", onPc["Accent"]);
+
+        // then yellow is chosen on the phone: from now on it is known as the newer one and goes to the PC
+        var later = new Dictionary<string, long> { ["Accent"] = 500 };
+        Assert.Equal("\"Messing\"", AppData.MergeLatest(pc, phone, none, later, theirsWinUnknown: false)["Accent"]);
+        Assert.Equal("\"Messing\"", AppData.MergeLatest(phone, pc, later, none, theirsWinUnknown: true)["Accent"]);
+        // a setting changed back on the PC later still wins
+        Assert.Equal("\"Schiefer\"", AppData.MergeLatest(phone, pc, later, new Dictionary<string, long> { ["Accent"] = 900 }, true)["Accent"]);
+    }
+
+    [Fact]
+    public void Two_devices_of_the_same_kind_end_with_the_same_value_and_done_days_are_joined()
+    {
+        Dictionary<string, string> a = new() { ["Theme"] = "\"Dark\"", ["PlanDoneDays"] = "[\"1\",\"2\"]" };
+        Dictionary<string, string> b = new() { ["Theme"] = "\"Light\"", ["PlanDoneDays"] = "[\"1\",\"3\"]" };
+        Dictionary<string, long> none = [];
+        var joined = new HashSet<string> { "PlanDoneDays" };
+        var onA = AppData.MergeLatest(a, b, none, none, null, joined);
+        var onB = AppData.MergeLatest(b, a, none, none, null, joined);
+        Assert.Equal(onA["Theme"], onB["Theme"]);
+        Assert.Equal("[\"1\",\"2\",\"3\"]", onA["PlanDoneDays"]);
+        Assert.Equal(onA["PlanDoneDays"], onB["PlanDoneDays"]);
+    }
+
+    [Fact]
     public void A_setting_changed_on_one_side_only_comes_over_whatever_the_times_say()
     {
         Dictionary<string, string> bas = new() { ["FontSize"] = "22" };

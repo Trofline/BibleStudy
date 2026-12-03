@@ -65,10 +65,8 @@ public partial class MainWindow
 
     static PropertyInfo? SettingProperty(string name) => SharedSettingProperties.FirstOrDefault(p => p.Name == name);
 
-    static readonly AppSettings DefaultSettings = new();
-
     AppDataTimes? _appDataTimes;
-    AppDataTimes AppDataTimes => _appDataTimes ??= new AppDataTimes(Path.Combine(AppPaths.Root, "sync-times.json"));
+    AppDataTimes AppDataTimes => _appDataTimes ??= new AppDataTimes(Path.Combine(AppPaths.Root, "sync-times-2.json"));   // "-2": the times of 1.9.91 guessed a first change from the settings file and are not used
 
     /// <summary>The own languages of the interface (files in the data folder's "lang" folder), at most this big each.</summary>
     const long MaxLanguageFile = 3 * 1024 * 1024;
@@ -103,20 +101,14 @@ public partial class MainWindow
             ["learn"] = Learn.Export(),
             ["lang"] = CollectLanguages(),
         };
-        sets[AppDataTimes.SetName] = AppDataTimes.Touch(sets, FirstSeen);
+        var times = AppDataTimes.Touch(sets);
+        times[DeviceKindKey] = AppPlatform.IsMobile ? "phone" : "desktop";
+        sets[AppDataTimes.SetName] = times;
         return sets;
     }
 
-    /// <summary>
-    /// A value this version sees for the first time: a setting still at its default counts as never changed (the other device's own choice wins
-    /// over it); one that differs was changed when the settings were last saved.
-    /// </summary>
-    long FirstSeen(string set, string key, string value)
-    {
-        if (set != "settings" || SettingProperty(key) is not { } p) return 0;
-        if (JsonSerializer.Serialize(p.GetValue(DefaultSettings), p.PropertyType) == value) return 0;
-        try { return File.GetLastWriteTimeUtc(_settingsPath).Ticks; } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
-    }
+    /// <summary>In the times: what kind of device sent them ("desktop" or "phone"); its settings win when no side knows when a value changed.</summary>
+    const string DeviceKindKey = "@device";
 
     /// <summary>Takes over what another device changed (three ways, as in the vault) and shows it.</summary>
     void MergeAppData(Dictionary<string, Dictionary<string, string>> theirs, Dictionary<string, Dictionary<string, string>>? bas)
@@ -134,7 +126,19 @@ public partial class MainWindow
             return merged;
         }
 
-        var settings = Merged("settings");
+        // the settings by the time of the change (see AppData.MergeLatest); from a version without times as before
+        Dictionary<string, string> settings;
+        if (theirs.GetValueOrDefault(AppDataTimes.SetName) is { } theirTimesSet && theirs.GetValueOrDefault("settings") is { } theirSettings)
+        {
+            var theirKind = theirTimesSet.GetValueOrDefault(DeviceKindKey);
+            bool? theirsWin = theirKind is null ? null : (theirKind == "desktop") == AppPlatform.IsMobile ? theirKind == "desktop" : null;
+            var theirTimes = AppDataTimes.Of(theirs, "settings")!;
+            settings = AppData.MergeLatest(mine["settings"], theirSettings, AppDataTimes.Of(mine, "settings") ?? [], theirTimes, theirsWin,
+                new HashSet<string>(StringComparer.Ordinal) { nameof(AppSettings.PlanDoneDays) });
+            foreach (var (key, value) in settings)
+                if (mine["settings"].GetValueOrDefault(key) != value) AppDataTimes.Adopt("settings", key, value, theirTimes.GetValueOrDefault(key));
+        }
+        else settings = Merged("settings");
         var changed = new List<string>();
         foreach (var (name, json) in settings)
         {
