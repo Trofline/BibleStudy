@@ -42,7 +42,7 @@ You can be as many as you like. Whoever is connected already adds someone under 
 
 ### Friends
 
-For a person in the same network, **Remember as friend** appears, and also in a room where only the two of you are. Afterwards they are listed under **Friends**, and one tap connects you, even when they do not show up in the list (then by the address used last). When you are in different places, both of you tap **Over the internet**: you meet in your own room on the relay, without a room code. That uses exactly as much of the daily limit as a room with a code, and nothing while neither of you has it open. With **Accept automatically** you are no longer asked for this friend. A friend is recognised by a shared secret swapped when remembering, not only by the name.
+For a person in the same network, **Send friend request** appears, and also in a room where only the two of you are. The other person sees the request next to your name and can **accept** or **decline** it; until they answer, you can **withdraw** it. Only once they accept are you friends. Afterwards they are listed under **Friends**, and one tap connects you, even when they do not show up in the list (then by the address used last). When you are in different places, both of you tap **Over the internet**: you meet in your own room on the relay, without a room code. That uses exactly as much of the daily limit as a room with a code, and nothing while neither of you has it open. With **Accept automatically** you are no longer asked for this friend. A friend is recognised by a shared secret swapped when the request is accepted, not only by the name.
 
 ## 10.2 What you can do
 

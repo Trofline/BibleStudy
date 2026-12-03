@@ -1373,6 +1373,69 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("ShowSettingsArea", (int?)null); Pump(4);
 }
 
+// friends only by request: two real windows connected in the network; nothing is kept until the other one accepts
+{
+    var winB = new MainWindow { Width = 1200, Height = 900 };
+    winB.Show(); Pump(20);
+    var fA = typeof(MainWindow).GetField("_settings", All)!;
+    var sA = (AppSettings)fA.GetValue(win)!; var sB = (AppSettings)fA.GetValue(winB)!;
+    var keepName = sA.CollabName; var keepId = sA.CollabId; var keepFriends = sA.CollabFriends.ToList();
+    sA.CollabName = "Anna"; sA.CollabId = "ANNA0001"; sA.CollabFriends.Clear();
+    sB.CollabName = "Ben"; sB.CollabId = "BEN00001"; sB.CollabFriends.Clear();
+    using var na = new BibleStudy.Core.Collab.NetCollab { Name = "Anna", Id = "ANNA0001", Approve = _ => Task.FromResult(true) };
+    using var nb = new BibleStudy.Core.Collab.NetCollab { Name = "Ben", Id = "BEN00001" };
+    var incoming = new TaskCompletionSource<BibleStudy.Core.Collab.NetLink>();
+    na.Incoming += l => incoming.TrySetResult(l);
+    na.Start(0, 47941); nb.Start(0, 47941);
+    // wait while the window's own work goes on (blocking the UI thread would hold the connection's continuations)
+    T Await<T>(Task<T> t) { var t0 = DateTime.Now; while (!t.IsCompleted && (DateTime.Now - t0).TotalSeconds < 20) { Pump(1); Thread.Sleep(20); } return t.GetAwaiter().GetResult(); }
+    var linkB = Await(Task.Run(() => nb.ConnectAsync(System.Net.IPAddress.Loopback, na.Port, TimeSpan.FromSeconds(10))));
+    var linkA = Await(incoming.Task.WaitAsync(TimeSpan.FromSeconds(10)));
+    object? On(MainWindow w, string name, params object?[] a) => typeof(MainWindow).GetMethod(name, All)!.Invoke(w, a);
+    System.Collections.IDictionary People(MainWindow w) => (System.Collections.IDictionary)typeof(MainWindow).GetField("_people", All)!.GetValue(w)!;
+    Dictionary<string, string> Asked(MainWindow w, string name) => (Dictionary<string, string>)typeof(MainWindow).GetField(name, All)!.GetValue(w)!;
+    void SettleFr(Func<bool> until) { var t0 = DateTime.Now; while (!until() && (DateTime.Now - t0).TotalSeconds < 10) { Pump(2); Thread.Sleep(50); } Pump(4); }
+    On(win, "OpenNetLink", linkA); On(winB, "OpenNetLink", linkB);
+    SettleFr(() => People(win).Contains("BEN00001") && People(winB).Contains("ANNA0001"));
+    Check("friends: both see each other", People(win).Contains("BEN00001") && People(winB).Contains("ANNA0001"), $"{People(win).Count}/{People(winB).Count}");
+    var ben = People(win)["BEN00001"]; var anna = People(winB)["ANNA0001"];
+    Check("friends: a direct connection allows a request", On(win, "CanBefriend", ben) is not null);
+
+    // ask, the other declines: nobody is a friend
+    On(win, "AskFriend", ben, On(win, "CanBefriend", ben));
+    SettleFr(() => Asked(winB, "_friendAsking").ContainsKey("ANNA0001"));
+    Check("friends: the request arrives, nobody is a friend yet", Asked(winB, "_friendAsking").ContainsKey("ANNA0001") && sA.CollabFriends.Count == 0 && sB.CollabFriends.Count == 0, $"{sA.CollabFriends.Count}/{sB.CollabFriends.Count}");
+    On(winB, "AnswerFriend", anna, false);
+    SettleFr(() => !Asked(win, "_friendAsked").ContainsKey("BEN00001"));
+    Check("friends: a declined request keeps nothing on both sides", !Asked(win, "_friendAsked").ContainsKey("BEN00001") && sA.CollabFriends.Count == 0 && sB.CollabFriends.Count == 0);
+
+    // ask and take it back: the request is gone on the other side
+    On(win, "AskFriend", ben, On(win, "CanBefriend", ben));
+    SettleFr(() => Asked(winB, "_friendAsking").ContainsKey("ANNA0001"));
+    On(win, "WithdrawFriend", ben);
+    SettleFr(() => !Asked(winB, "_friendAsking").ContainsKey("ANNA0001"));
+    Check("friends: a withdrawn request disappears on the other side", !Asked(winB, "_friendAsking").ContainsKey("ANNA0001") && sB.CollabFriends.Count == 0);
+
+    // ask and accept: both keep the same secret
+    On(win, "AskFriend", ben, On(win, "CanBefriend", ben));
+    SettleFr(() => Asked(winB, "_friendAsking").ContainsKey("ANNA0001"));
+    On(winB, "AnswerFriend", anna, true);
+    SettleFr(() => sA.CollabFriends.Count == 1);
+    Check("friends: accepted, both are friends with the same secret", sA.CollabFriends.Count == 1 && sB.CollabFriends.Count == 1 && sA.CollabFriends[0].Token == sB.CollabFriends[0].Token && sA.CollabFriends[0].Id == "BEN00001" && sB.CollabFriends[0].Id == "ANNA0001",
+        $"{sA.CollabFriends.Count}/{sB.CollabFriends.Count}");
+
+    // both ask at the same moment: friends at once, with one secret
+    sA.CollabFriends.Clear(); sB.CollabFriends.Clear();
+    On(win, "AskFriend", ben, On(win, "CanBefriend", ben)); On(winB, "AskFriend", anna, On(winB, "CanBefriend", anna));
+    SettleFr(() => sA.CollabFriends.Count == 1 && sB.CollabFriends.Count == 1);
+    Check("friends: asking each other at once makes friends with one secret", sA.CollabFriends.Count == 1 && sB.CollabFriends.Count == 1 && sA.CollabFriends[0].Token == sB.CollabFriends[0].Token
+        && Asked(win, "_friendAsking").Count == 0 && Asked(winB, "_friendAsking").Count == 0);
+
+    On(win, "DisconnectAll"); On(winB, "DisconnectAll"); Pump(10);
+    winB.Close(); Pump(6);
+    sA.CollabName = keepName; sA.CollabId = keepId; sA.CollabFriends.Clear(); sA.CollabFriends.AddRange(keepFriends);
+}
+
 // settings from the other device: all of them come over and show at once; what belongs to this device (the window) stays
 {
     var st = F<AppSettings>("_settings");
