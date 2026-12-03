@@ -369,8 +369,9 @@ public partial class MainWindow
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
-            var glass = NewGlass(30, 3, frost: true);   // clear enough that the text runs through and bends and splits at the rim, a touch of frost so the labels stay readable
-            glass.Content = inner;
+            var glass = NewGlass(30, 3, frost: true);   // dense frosted glass (PhoneBarGlass), its labels always readable
+            // under the finger a bubble of lighter glass glides from tab to tab, as the tab bar of iOS (GlassBubble)
+            glass.Content = new GlassBubble(inner);
             _pNav.Child = new GlassJelly { Child = glass, Wobbly = true };
             _pNav.Classes.Add("inglass");
             // (above its own resource color, which a theme change would bring back otherwise)
@@ -380,7 +381,7 @@ public partial class MainWindow
         }
         else if (!want && wrapped && _pNav.Child is GlassJelly { Child: LiquidGlassSurface g } jelly)
         {
-            var inner = (Control)g.Content!;
+            var inner = g.Content is GlassBubble bubble ? bubble.Release() : (Control)g.Content!;
             g.Content = null; jelly.Child = null;
             _pNav.Child = inner;
             _pNav.Classes.Remove("inglass");
@@ -410,6 +411,7 @@ public partial class MainWindow
             HighlightAngle = 55,
             // pressed it grows and follows the finger like a drop of gel, with a light under the finger (LiquidGlassInteractiveSurface)
             InteractiveMaxScaleDip = 1.5,   // (it grew by 7 DIP and looked bloated, Elias)
+            FollowDrag = !AppPlatform.IsMobile,   // (on the phone the bottom bar jumped about when the finger slid along it, Elias)
             ShadowEnabled = true,
             ShadowRadius = 18,
             ShadowOffset = new Vector(0, 5),
@@ -513,10 +515,11 @@ public partial class MainWindow
         }, handledEventsToo: true);
         Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
         {
-            if (e.NewValue is not true || !_glassOn || !(popup.ShouldUseOverlayLayer || AppPlatform.IsMobile) || popup.Child is not Control card || card is LiquidGlassSurface) return;
-            // a tooltip keeps its plain card on the computer (it now runs inside the window too, so that clicks go through it); where it
-            // is glass (phone), the glass lets clicks through as the tip does
-            if (card is ToolTip && !AppPlatform.IsMobile) return;
+            // (not on a phone: there the glass of a menu let the Bible text show through so that a picker could hardly be read, Elias;
+            // its menus and pickers keep their own solid card, as they are with the Glassy Look off)
+            if (e.NewValue is not true || !_glassOn || AppPlatform.IsMobile || !popup.ShouldUseOverlayLayer || popup.Child is not Control card || card is LiquidGlassSurface) return;
+            // a tooltip keeps its plain card (it runs inside the window too, so that clicks go through it)
+            if (card is ToolTip) return;
             // (the popup of a flyout is not in the visual tree: its target is)
             if (TopLevel.GetTopLevel(popup.PlacementTarget ?? popup) != TopLevel.GetTopLevel(this)) return;   // on a phone this program is a view inside the TopLevel, not one itself
             var radius = card is Border b ? Math.Max(10, b.CornerRadius.TopLeft) : card is TemplatedControl tc ? Math.Max(10, tc.CornerRadius.TopLeft) : 12;
@@ -526,7 +529,6 @@ public partial class MainWindow
             glass.Tag = MenuTag; Tint(glass);
             glass.ShadowRadius = 28; glass.ShadowOffset = new Vector(0, 10);
             glass.Content = card;
-            if (card is ToolTip) glass.IsHitTestVisible = false;
             popup.Child = glass;
             // the card loses its own ground (the glass is its ground now), above whatever color its template or code gave it
             // (dense enough that a menu over text reads like a page of its own: Elias found the lighter one hard to read)

@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avalonia.Styling;
 
 namespace BibleStudy.App;
@@ -158,6 +159,18 @@ public partial class MainWindow
             _navBtns[it.Key] = b;
             grid.Children.Add(b);
         }
+        // a finger that slides along the bar and lifts over another tab opens that tab (as the tab bar of iOS); the pressed button holds the
+        // finger and would otherwise do nothing, so the tab under the finger is found by its place
+        grid.AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            if (e.Pointer.Type != Avalonia.Input.PointerType.Touch) return;
+            var p = e.GetPosition(grid);
+            var from = (e.Source as Visual)?.FindAncestorOfType<Button>(true);
+            var under = _navBtns.Values.FirstOrDefault(b => b.TranslatePoint(default, grid) is { } at && p.X >= at.X && p.X < at.X + b.Bounds.Width && p.Y >= at.Y - 24 && p.Y <= at.Y + b.Bounds.Height + 24);
+            if (under is null || under == from) return;
+            e.Handled = true;
+            under.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }, RoutingStrategies.Tunnel, true);
         var nav = new Border { Child = grid, BorderThickness = new Thickness(0, 1, 0, 0) };
         nav.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         nav.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
@@ -225,6 +238,7 @@ public partial class MainWindow
         foreach (var c in content) _sheetBody.Children.Add(c);
         _sheetBox.MaxHeight = Math.Max(260, Bounds.Height * 0.82);
         _sheetLayer.IsVisible = true;
+        if (!wasOpen && _sheetBody.Parent is ScrollViewer sv) sv.Offset = default;   // a new sheet starts at its top (it opened where the last one was scrolled to)
         if (wasOpen) { Stagger(_sheetBody.Children.OfType<Control>(), 25); return; }   // one sheet to the next: only its content moves
         FadeScrim(0, instant: true);
         FadeScrim(1);
@@ -271,29 +285,6 @@ public partial class MainWindow
         c.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
 
-    /// <summary>A tile of a sheet: a symbol above a short label.</summary>
-    Button SheetTile(string label, Geometry? icon, Action press, bool on = false)
-    {
-        var text = new TextBlock { Text = label, FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center };
-        var stack = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
-        if (icon is not null) stack.Children.Add(new Icon { Data = icon, IconSize = 24, HorizontalAlignment = HorizontalAlignment.Center });
-        stack.Children.Add(text);
-        var b = new Button { Classes = { "ghost" }, Height = 72, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(3), Padding = new Thickness(4), HorizontalContentAlignment = HorizontalAlignment.Center, Content = stack };
-        if (on) { b.Background = Res("BsAccentSoft"); b.Foreground = Res("BsAccent"); }
-        Avalonia.Automation.AutomationProperties.SetName(b, label);
-        b.Click += (_, _) => press();
-        return b;
-    }
-
-    /// <summary>A tile for a button of the desktop bars: its symbol, its label and, when it is a switch, whether it is on.</summary>
-    Button TileFor(Control source, string? label = null)
-    {
-        var icon = source.GetLogicalDescendants().OfType<Icon>().FirstOrDefault()?.Data ?? FallbackIcon(source);
-        var on = source is ToggleButton { IsChecked: true };
-        label ??= source == QuickMarkBtn ? L("Schnellmarkieren") : source == ModeTopBtn ? L("Modus") + ": " + ModeTopText.Text : null;
-        return SheetTile(label ?? SpillLabel(source), icon, () => { ShowSheet(null); Dispatcher.UIThread.Post(() => PressButton(source), DispatcherPriority.Background); }, on);
-    }
-
     /// <summary>A symbol for the buttons of the desktop bars that show only a word or a colour dot.</summary>
     Geometry FallbackIcon(Control source) => Geo(
         source == QuickMarkBtn ? "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"
@@ -319,68 +310,6 @@ public partial class MainWindow
         ShowSheet(L("Schriftgröße"), row);
         _sheetReturn = ShowToolsSheet;   // closed again, the tools come back: the font size was one step in them
         if (_sheetScrim is { } s) s.Background = Brushes.Transparent;   // the reading text stays bright behind it
-    }
-
-    static Control Heading(string text) => new TextBlock { Text = text, Classes = { "eyebrow" }, Margin = new Thickness(6, 10, 0, 2) };
-
-    static Control Grid3(IEnumerable<Control> tiles)
-    {
-        var g = new UniformGrid { Columns = 3 };
-        foreach (var t in tiles) g.Children.Add(t);
-        return g;
-    }
-
-    // ---- the two sheets ---------------------------------------------------------------------------------------------------
-
-    /// <summary>What can be done with this chapter: the toolbar of the desktop, with labels.</summary>
-    void ShowToolsSheet()
-    {
-        Control[] tools =
-        [
-            ReadBtn, QuickReportBtn, QuickPericopeBtn, QuickSentenceBtn, QuickStatsBtn, QuickMemoryBtn,
-        ];
-        Control[] views = [ViewBtn, ViewsBtn, ParallelBtn, StudyBtn];
-        Control[] listen = [SpeakBtn, AudioBtn];
-        Control[] mark = [MarkBtn, QuickMarkBtn, BookmarkBtn];
-        var size = new Control[]
-        {
-            SheetTile(L("Schriftgröße"), Geo("M4 7V4h16v3 M9 20h6 M12 4v16"), () => Dispatcher.UIThread.Post(ShowFontBar, DispatcherPriority.Background)),
-        };
-        var parts = new List<Control>
-        {
-            Heading(L("Dieses Kapitel")), Grid3(tools.Select(c => TileFor(c))),
-            Heading(L("Ansicht")), Grid3(views.Select(c => TileFor(c)).Concat(size)),
-            Heading(L("Markieren")), Grid3(mark.Select(c => TileFor(c))),
-            Heading(L("Anhören")), Grid3(listen.Select(c => TileFor(c))),
-        };
-        // the device sync, when it is set up: at hand instead of deep in the settings
-        if (_syncCfg.Key is not null)
-            parts.InsertRange(0, [Grid3([SheetTile(L("Synchronisieren"), Geo("M21 12a9 9 0 0 1-15.5 6.2 M3 12a9 9 0 0 1 15.5-6.2 M18 2v4h-4 M6 22v-4h4"), () => { ShowSheet(null); _ = SyncNowAsync(); })])]);
-        ShowSheet(L("Werkzeuge"), [.. parts]);
-    }
-
-    /// <summary>The areas of the program and what the top bar of the desktop holds.</summary>
-    void ShowMoreSheet()
-    {
-        var areas = Rail.Children.OfType<Button>()
-            .Where(b => b.IsVisible && (b.Tag is NavGroup g ? g.Name != K("Suchen") && g.Name != K("Notizen") : b.Tag is "adv"))
-            .Select(b =>
-            {
-                var icon = b.GetLogicalDescendants().OfType<Icon>().FirstOrDefault()?.Data;
-                var label = b.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? "";
-                return (Control)SheetTile(label, icon, () => { ShowSheet(null); Dispatcher.UIThread.Post(() => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Background); });
-            }).ToList();
-        Control[] app = [HomeBtn, LangBtn, VaultTopBtn, MarksTopBtn, ThemeBtn, TodoTopBtn, FeedbackTopBtn];
-        var status = new TextBlock
-        {
-            Text = string.Join("  ·  ", new[] { StatusText.Text, VersionChipText.Text, UpdateChipText.Text }.Where(s => !string.IsNullOrWhiteSpace(s))),
-            Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 8, 6, 0),
-        };
-        var update = SheetTile(L("Nach Updates suchen"), Geo("M21 12a9 9 0 1 1-3-6.7 M21 4v5h-5"), () => { ShowSheet(null); Dispatcher.UIThread.Post(() => PressButton(VersionChip), DispatcherPriority.Background); });
-        ShowSheet(L("Mehr"),
-            Heading(L("Bereiche")), Grid3(areas),
-            Heading(L("Programm")), Grid3(app.Where(c => c.IsVisible || _topHidden.Any(h => h.Item == c)).Select(c => TileFor(c, c == VaultTopBtn ? L("Vault") + ": " + VaultTopText.Text : c == LangBtn ? L("Sprache") : null)).Append(update)),
-            status);
     }
 
     /// <summary>Opens the side panel on a group (search, collection …); a second press on the open group closes it again.</summary>

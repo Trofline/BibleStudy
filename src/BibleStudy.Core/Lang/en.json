@@ -4340,5 +4340,6 @@
   "Freundschaftsanfrage senden": "Send friend request",
   "{0} hat dich nicht (mehr) als Freund. Eine neue Anfrage, und wenn {0} annimmt, seid ihr wieder Freunde.": "{0} does not (or no longer) have you as a friend. Send a new request, and once {0} accepts you are friends again.",
   "Eine Freundschaftsanfrage geht nur, solange ihr zu zweit im Raum seid.": "You can only send a friend request while the two of you are alone in the room.",
-  "Ihr seid befreundet: Einer hat angefragt, der andere angenommen.": "You are friends: one of you asked and the other accepted."
+  "Ihr seid befreundet: Einer hat angefragt, der andere angenommen.": "You are friends: one of you asked and the other accepted.",
+  "Markierungen aller Vaults": "Highlights from all vaults"
 }

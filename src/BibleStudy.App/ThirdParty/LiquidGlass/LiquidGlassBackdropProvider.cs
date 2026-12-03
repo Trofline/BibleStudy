@@ -152,6 +152,7 @@ namespace LiquidGlassAvaloniaUI
         }
 
         /// <summary>BibleStudy (frame probe): how many captures ran and how long they took, in total.</summary>
+        static bool s_captureFailureLogged;
         public static int ProbeCaptures;
         public static double ProbeCaptureMs;
         public static int ProbeRedraws, ProbeKept;
@@ -160,6 +161,12 @@ namespace LiquidGlassAvaloniaUI
         {
             long probeStart = System.Diagnostics.Stopwatch.GetTimestamp();
             try { CaptureCore(topLevel, state); }
+            catch (Exception ex)
+            {
+                // BibleStudy: a capture that fails (seen on the iPhone: the glass never got its backdrop) is written to errors.log once,
+                // so it can be found; the glass then stays dense frosted glass (LiquidGlassDrawOperation.DrawBackdropNotReady)
+                if (!s_captureFailureLogged) { s_captureFailureLogged = true; BibleStudy.App.ErrorLog.Write(new InvalidOperationException("Liquid glass: capturing the backdrop failed", ex)); }
+            }
             finally { ProbeCaptures++; ProbeCaptureMs += System.Diagnostics.Stopwatch.GetElapsedTime(probeStart).TotalMilliseconds; }
         }
 

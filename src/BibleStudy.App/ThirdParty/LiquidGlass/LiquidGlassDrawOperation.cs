@@ -848,9 +848,16 @@ namespace LiquidGlassAvaloniaUI
             float[] cornerRadii = GetCornerRadii(_parameters.CornerRadius, maxRadius);
             using SKPath path = CreateRoundRectPath(rect, cornerRadii);
 
+            // BibleStudy: without a picture of what lies behind (on the iPhone the capture of the backdrop does not come), the glass was a
+            // faint white film: the bottom bar, menus and pickers let the Bible text show through and could hardly be read (Elias). Then the
+            // glass is drawn as dense frosted glass in its own colour instead, nearly solid, so what lies on it stays readable.
+            Color surface = _parameters.SurfaceColor;
+            SKColor fill = surface.A > 0
+                ? new SKColor(surface.R, surface.G, surface.B, Math.Max(surface.A, (byte)242))
+                : new SKColor(255, 255, 255, 32);
             using SKPaint paint = new()
             {
-                Color = new SKColor(255, 255, 255, 32),
+                Color = fill,
                 IsAntialias = true
             };
 
