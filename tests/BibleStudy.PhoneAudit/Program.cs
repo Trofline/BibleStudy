@@ -119,6 +119,23 @@ foreach (var (w, h) in sizes)
         Pump(4);
     }
 
+    // ---- a Bible of its own: without a network (a test machine, the cloud) the reader stayed empty and every check of the text failed -----
+    try
+    {
+        var local = (BibleStudy.Core.Import.LocalBibleStore)Get("_local")!;
+        var verses = new List<BibleStudy.Core.Import.ParsedVerse>();
+        foreach (var (b, c) in new[] { ("GEN", 1), ("JHN", 1), ("JHN", 3), ("ROM", 8) })
+            for (var v = 1; v <= 30; v++) verses.Add(new(b, c, v, [new Segment($"Das Licht scheint in der Finsternis ({b} {c},{v}).")]));
+        var tid = local.Save(new BibleStudy.Core.Import.ParsedBible("Prüfbibel", "PRÜF", "de", verses, []));
+        Invoke(win, "ReloadTranslationsAsync", tid);
+        if (win.FindControl<ComboBox>("TranslationBox") is { } tbox && (tbox.SelectedItem as TranslationInfo)?.Id != tid)
+            tbox.SelectedItem = tbox.Items.OfType<TranslationInfo>().First(x => x.Id == tid);
+        Settle(600);
+        Invoke(win, "GoToAsync", "JHN", 1, (int?)1);
+        Settle(800);
+    }
+    catch (Exception e) { report.Add($"  ! own Bible: {(e.InnerException ?? e).Message}"); }
+
     // ---- the app filled with data, like after a few weeks of use --------------------------------------------------------
     try
     {
@@ -208,6 +225,48 @@ foreach (var (w, h) in sizes)
         CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("ExplorerTab", All)!.GetValue(null)!); Call("SetExPick", true, null); Screen("explorer_pick");
         Call("SetExPick", false, null);
         CloseAll();
+    }
+
+    // ---- what a person does: a passage and a word searched, as typed on the phone (the field, its keyboard, Enter) ----------------------
+    {
+        void Func(string what, bool ok, string detail) => report.Add($"  FUNC {(ok ? "PASS" : "FAIL")}  {what}  ({detail})");
+        string At() => $"{Get("_curBook")} {Get("_curChapter")}";
+        void Type(TextBox box, string text)
+        {
+            box.Text = "";
+            box.Focus(); Pump(4);
+            win.KeyTextInput(text); Pump(4);
+            win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); win.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Settle(1500);
+        }
+        report.Add($"== {w}x{h}_functions");
+        try
+        {
+            CloseAll(); Call("ShowReader"); Call("GoToAsync", "GEN", 1, (int?)1); Settle(400);
+            // the search tab: a passage opens, and the reader comes to the front
+            Call("PhoneGoto", "Suchen"); Settle(600);
+            var sbox = win.FindControl<TextBox>("SearchBox")!;
+            Type(sbox, "Joh 3,16");
+            Func("Suche: „Joh 3,16“ + Enter schlägt die Stelle auf", At() == "JHN 3" && win.FindControl<Control>("ReaderHost")!.IsEffectivelyVisible && !win.FindControl<Control>("SidePanel")!.IsVisible, $"jetzt {At()}, Suche offen {win.FindControl<Control>("SidePanel")!.IsVisible}");
+            // a word: hits, and a tap on one opens it
+            Call("PhoneGoto", "Suchen"); Settle(600);
+            Type(sbox, "Licht");
+            var hits = ((System.Collections.IEnumerable?)win.FindControl<ListBox>("SearchList")!.ItemsSource)?.Cast<object>().Count() ?? 0;
+            Func("Suche: ein Wort findet Verse", hits > 0, $"{hits} Treffer, „{win.FindControl<TextBlock>("SearchInfo")?.Text}“");
+            // the title at the top: the book picker takes a whole passage too
+            CloseAll(); Call("ShowReader"); Settle(300);
+            Call("ShowBookPicker", pTitle, pTitle); Settle(600);
+            var pickerBox = openPopups.Where(pp => pp.IsOpen).SelectMany(pp => pp.Child?.GetVisualDescendants().OfType<TextBox>() ?? []).FirstOrDefault();
+            if (pickerBox is not null)
+            {
+                pickerBox.Focusable = true;
+                Type(pickerBox, "Röm 8,28");
+                Func("Titel oben: „Röm 8,28“ + Enter öffnet die Stelle", At() == "ROM 8", $"jetzt {At()}");
+            }
+            else Func("Titel oben: Suchfeld in der Buchauswahl gefunden", false, "kein Feld");
+            CloseAll();
+        }
+        catch (Exception e) { report.Add($"  ! functions: {(e.InnerException ?? e).GetType().Name}: {(e.InnerException ?? e).Message}"); }
     }
 
     // ---- a finger: raw touch input as the phone sends it (down, moves, up), measured against what the app does ------------------
@@ -311,15 +370,15 @@ foreach (var (w, h) in sizes)
     Pump(10);
 }
 File.WriteAllLines(Path.Combine(shots, "report.txt"), report);
-Console.WriteLine($"{report.Count} lines, {report.Count(l => l.Contains("TOUCH FAIL"))} touch failures");
-return report.Any(l => l.Contains("TOUCH FAIL")) ? 1 : 0;
+Console.WriteLine($"{report.Count} lines, {report.Count(l => l.Contains("TOUCH FAIL"))} touch failures, {report.Count(l => l.Contains("FUNC FAIL"))} function failures, {report.Count(l => l.TrimStart().StartsWith("KEY"))} key hints");
+return report.Any(l => l.Contains("TOUCH FAIL") || l.Contains("FUNC FAIL")) ? 1 : 0;
 
 static string Safe(string s) => new string(s.Where(char.IsLetterOrDigit).ToArray());
 
 /// <summary>What reaches out of the screen sideways, text cut off without "…", and tap targets smaller than 32 px.</summary>
 static IEnumerable<string> Scan(TopLevel win, double width, double height, bool popup = false)
 {
-    var seen = 0; var small = 0;
+    var seen = 0; var small = 0; var keys = 0;
     foreach (var v in win.GetVisualDescendants().OfType<Control>())
     {
         if (!v.IsEffectivelyVisible || v.Bounds.Width <= 0 || v.Bounds.Height <= 0) continue;
@@ -339,6 +398,9 @@ static IEnumerable<string> Scan(TopLevel win, double width, double height, bool 
         {
             if (seen++ < 60) yield return $"CUT  {What()}  needs {t.DesiredSize.Width:0}, has {t.Bounds.Width:0}";
         }
+        // a phone has no keyboard: no "Strg+K", "(Enter)", "Esc …" in what it shows (texts, hints in empty fields, tips)
+        foreach (var text in new[] { (v as TextBlock)?.Text, (v as TextBox)?.PlaceholderText, (v as ContentControl)?.Content as string, ToolTip.GetTip(v) as string })
+            if (text is { Length: > 0 } && KeyText.IsMatch(text) && keys++ < 30) yield return $"KEY  {What()}  \"{Cut(text)}\"";
         if (v is Button or ToggleButton or CheckBox or ComboBox or TextBox && tl.Y >= 0 && tl.Y + v.Bounds.Height <= height && (v.Bounds.Height < 32 || v.Bounds.Width < 32) && v.IsHitTestVisible
             && !v.GetVisualAncestors().OfType<ScrollBar>().Any() && v is not RepeatButton)
         {
@@ -346,4 +408,9 @@ static IEnumerable<string> Scan(TopLevel win, double width, double height, bool 
         }
     }
     static string Cut(string s) => s.Length > 40 ? s[..40] + "…" : s;
+}
+
+partial class Program
+{
+    internal static readonly System.Text.RegularExpressions.Regex KeyText = new(@"\b(?:Strg|Ctrl|Cmd|Alt|Umschalt|Shift)\s?\+|\(Enter\)|\+ Enter\b|\bEsc\b|\bEnter (?:sendet|zum|sends|to )|Mausrad|mouse wheel");
 }
