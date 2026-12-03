@@ -15,7 +15,7 @@ namespace BibleStudy.App;
 /// </summary>
 static class FrameProbe
 {
-    public static void Start(TopLevel top, ScrollViewer reader, Func<Task>? longChapter = null, Func<Task>? back = null)
+    public static void Start(TopLevel top, ScrollViewer reader, Func<Task>? longChapter = null, Func<Task>? back = null, Action<bool>? panel = null, Func<bool>? panelOpen = null)
     {
         var file = Environment.GetEnvironmentVariable("BIBLESTUDY_FPSLOG");
         if (string.IsNullOrEmpty(file)) return;
@@ -24,7 +24,8 @@ static class FrameProbe
             $"glass {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS")} cap {Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCAP")}, composition {Environment.GetEnvironmentVariable("BIBLESTUDY_COMPOSITION")}, render {Environment.GetEnvironmentVariable("BIBLESTUDY_RENDER")}, scale {top.RenderScaling}, graphics {Graphics()}",
         };
         void Save() { try { File.WriteAllLines(file, lines); } catch { } }
-        void End() { Save(); if (back is not null) _ = back(); }
+        void Finish() { Save(); if (back is not null) _ = back(); }
+        void End() { Save(); if (panel is null) { Finish(); return; } Slide(reader, panel, panelOpen?.Invoke() ?? true, lines, Finish); }
         // a long chapter first (a short one has nothing to scroll)
         if (longChapter is not null) DispatcherTimer.RunOnce(() => _ = longChapter(), TimeSpan.FromSeconds(5));
         DispatcherTimer.RunOnce(() => Steps(top, reader, lines, () =>
@@ -56,6 +57,40 @@ static class FrameProbe
             return g is null ? "none (software)" : g.GetType().FullName ?? "?";
         }
         catch (Exception e) { return "? " + e.GetType().Name; }
+    }
+
+    /// <summary>The side panel closes and opens twice (first reaction in the opposite direction): the frame intervals while it slides.</summary>
+    static void Slide(Control kick, Action<bool> panel, bool wasOpen, List<string> lines, Action done)
+    {
+        var times = new List<double>();
+        var round = 0;
+        void Next()
+        {
+            if (round == 4) { panel(wasOpen); Report(); return; }
+            var open = round % 2 == 0 ? !wasOpen : wasOpen;
+            round++;
+            var started = Stopwatch.GetTimestamp();
+            void Frame(TimeSpan _)
+            {
+                times.Add(Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency);
+                if (Stopwatch.GetElapsedTime(started).TotalMilliseconds < 420) { Motion.NextFrame(kick, Frame); return; }
+                times.Add(double.NaN);
+                DispatcherTimer.RunOnce(Next, TimeSpan.FromMilliseconds(300));
+            }
+            panel(open);
+            Motion.NextFrame(kick, Frame);
+        }
+        void Report()
+        {
+            var d = new List<double>();
+            for (var i = 1; i < times.Count; i++) if (!double.IsNaN(times[i]) && !double.IsNaN(times[i - 1])) d.Add(times[i] - times[i - 1]);
+            d.Sort();
+            if (d.Count == 0) { lines.Add("side slide: no frames"); done(); return; }
+            var span = d.Sum();
+            lines.Add($"side slide (4 slides): frames {d.Count} in {span / 1000:F2} s = {d.Count * 1000 / span:F1} Hz; interval ms median {d[d.Count / 2]:F2}, p90 {d[(int)(d.Count * 0.9)]:F2}, p99 {d[(int)(d.Count * 0.99)]:F2}, max {d[^1]:F2}");
+            done();
+        }
+        Next();
     }
 
     /// <summary>One step of 4 px per frame for 4 s: how many frames the window draws.</summary>
