@@ -162,7 +162,10 @@ public partial class MainWindow
                 _lan.VaultsChanged += names => Dispatcher.UIThread.Post(() => OnSyncChanged(names));
                 _lan.Finished += r => Dispatcher.UIThread.Post(() => ShowSyncResult(r));
                 _lan.Contacted += name => Dispatcher.UIThread.Post(() => Greet(name));
-                _lan.Bibles = new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id); }));
+                // the imported translations and the read-in commentaries (in the network at home and through the mailbox on the internet)
+                _lan.Bibles = new SyncLibrary(
+                    new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id); })),
+                    new LocalCommentaries(_ownCommentaries, id => Dispatcher.UIThread.Post(() => _commentaryIndex.Remove(id))));
                 _lan.BiblesReceived += names => Dispatcher.UIThread.Post(() => OnBiblesReceived(names));
                 AttachNet();
                 _ = AttachCloudAsync();
@@ -383,11 +386,16 @@ public partial class MainWindow
     {
         try
         {
-            await RefreshLocalBibleBoxAsync();
-            await ReloadTranslationsAsync(null);
-            StatusText.Text = names.Count == 1
-                ? L("Übersetzung „{0}“ vom anderen Gerät übernommen.", names[0])
-                : L("{0} Übersetzungen vom anderen Gerät übernommen: {1}", names.Count, string.Join(", ", names));
+            var commentaries = names.Where(n => n.StartsWith(LocalCommentaries.Prefix, StringComparison.Ordinal)).Select(n => n[LocalCommentaries.Prefix.Length..]).ToList();
+            var bibles = names.Where(n => !n.StartsWith(LocalCommentaries.Prefix, StringComparison.Ordinal)).ToList();
+            if (commentaries.Count > 0) { _commentaries = []; LoadCommentaryList(); }
+            if (bibles.Count > 0) { await RefreshLocalBibleBoxAsync(); await ReloadTranslationsAsync(null); }
+            StatusText.Text = bibles.Count == 0
+                ? (commentaries.Count == 1 ? L("Kommentar „{0}“ vom anderen Gerät übernommen.", commentaries[0])
+                    : L("{0} Kommentare vom anderen Gerät übernommen: {1}", commentaries.Count, string.Join(", ", commentaries)))
+                : bibles.Count == 1
+                ? L("Übersetzung „{0}“ vom anderen Gerät übernommen.", bibles[0])
+                : L("{0} Übersetzungen vom anderen Gerät übernommen: {1}", bibles.Count, string.Join(", ", bibles));
         }
         catch (Exception ex) { ErrorLog.Write(ex); }
     }
