@@ -69,8 +69,10 @@ public static class AppData
     /// <summary>
     /// One set, merged in three ways: changed only there → taken over; deleted only there → deleted here; new there → added; changed here → stays.
     /// Without a base (the first time) or when the other side has nothing at all, nothing is deleted.
+    /// A value changed on both sides goes to the side that changed it last (<paramref name="mineTimes"/>, <paramref name="theirTimes"/>: key → UTC ticks).
     /// </summary>
-    public static Dictionary<string, string> Merge(IReadOnlyDictionary<string, string> mine, IReadOnlyDictionary<string, string> theirs, IReadOnlyDictionary<string, string>? bas)
+    public static Dictionary<string, string> Merge(IReadOnlyDictionary<string, string> mine, IReadOnlyDictionary<string, string> theirs, IReadOnlyDictionary<string, string>? bas,
+        IReadOnlyDictionary<string, long>? mineTimes = null, IReadOnlyDictionary<string, long>? theirTimes = null)
     {
         var result = new Dictionary<string, string>(mine);
         foreach (var (key, t) in theirs)
@@ -81,7 +83,8 @@ public static class AppData
             if (m == t) continue;
             if (inBase && m == was) { result[key] = t; continue; }   // changed only there
             if (inBase && t == was) continue;                        // changed only here
-            result[key] = Resolve(m, t);                             // changed on both sides (or new on both): both devices must end the same
+            // changed on both sides (or new on both): both devices must end the same
+            result[key] = Resolve(m, t, mineTimes?.GetValueOrDefault(key) ?? 0, theirTimes?.GetValueOrDefault(key) ?? 0);
         }
         if (bas is not null && theirs.Count > 0)
             foreach (var (key, was) in bas)
@@ -90,10 +93,11 @@ public static class AppData
     }
 
     /// <summary>
-    /// A value changed on both devices. Lists (the days of the reading plan done, saved searches …) are joined, so nothing ticked off on either side is lost;
-    /// anything else takes one of the two by a rule that does not depend on the side, so both devices keep the same and do not drift apart.
+    /// A value changed on both devices. Lists (the days of the reading plan done, saved searches, favourite translations …) are joined, so nothing
+    /// ticked off on either side is lost; anything else takes the value that was changed last. When that is not known (an older version, or a value
+    /// set before this version), one of the two by a rule that does not depend on the side, so both devices keep the same and do not drift apart.
     /// </summary>
-    static string Resolve(string m, string t)
+    static string Resolve(string m, string t, long mTime, long tTime)
     {
         var (first, second) = string.CompareOrdinal(m, t) >= 0 ? (m, t) : (t, m);
         try
@@ -109,6 +113,7 @@ public static class AppData
             }
         }
         catch (System.Text.Json.JsonException) { /* not JSON: one of the two */ }
+        if (mTime != tTime) return mTime > tTime ? m : t;
         return first;
     }
 }

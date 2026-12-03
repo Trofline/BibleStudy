@@ -1038,7 +1038,7 @@
                                 </StackPanel>
                                 <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
                                 <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" />
-                                <TextBlock x:Name="SyncNetInfo" Classes="caption" TextWrapping="Wrap" Margin="28,-2,0,4" Text="Jedes Gerät legt dafür eine Kopie seiner Vaults auf dem BibleStudy-Server (bei Cloudflare) ab, schon auf dem Gerät mit eurem Kopplungscode verschlüsselt: Der Server kann nichts davon lesen. Die Kopie dient nur der Synchronisation und wird weder ausgewertet noch weitergegeben. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird sie gelöscht." />
+                                <TextBlock x:Name="SyncNetInfo" Classes="caption" TextWrapping="Wrap" Margin="28,-2,0,4" Text="Jedes Gerät legt dafür eine Kopie seiner Vaults (mit deinen Einstellungen) und deiner selbst importierten Übersetzungen und Kommentare auf dem BibleStudy-Server (bei Cloudflare) ab, schon auf dem Gerät mit eurem Kopplungscode verschlüsselt: Der Server kann nichts davon lesen. Die Kopie dient nur der Synchronisation und wird weder ausgewertet noch weitergegeben. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird sie gelöscht." />
                                 <StackPanel x:Name="RecoveryPanel" Spacing="6" IsVisible="False" Margin="0,4,0,4">
                                     <TextBlock Classes="subhead" Text="Wiederherstellung" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Text="Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet." />
@@ -1049,7 +1049,7 @@
                                         <Button x:Name="DropServerBtn" Content="Meine Daten vom Server löschen" Margin="0,0,6,6" />
                                     </WrapPanel>
                                 </StackPanel>
-                                <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen mit übertragen" ToolTip.Tip="Eine Übersetzung, die du selbst importiert hast, kommt ganz auf deine anderen Geräte (mit Strong-Nummern, Fußnoten und Überschriften), wenn sie dort fehlt. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
+                                <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen und Kommentare mit übertragen" ToolTip.Tip="Eine Übersetzung oder ein Kommentar, den du selbst importiert hast, kommt ganz auf deine anderen Geräte (Übersetzungen mit Strong-Nummern, Fußnoten und Überschriften), wenn er dort fehlt, im WLAN und über das Internet. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
                                 <CheckBox x:Name="SyncWaitCheck" Content="Beim Schließen auf das Handy warten, wenn es den neuesten Stand noch nicht hat" ToolTip.Tip="Das Programm bleibt dann kurz offen und erinnert dich, BibleStudy auf dem Handy zu öffnen. „Jetzt schließen“ beendet es sofort." />
                                 <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
                                 <WrapPanel>
