@@ -325,7 +325,7 @@ function quotaFull(room) {
 
 // ---- feedback without a GitHub account -----------------------------------------------------------------------------------
 
-const KINDS = { bug: ["bug", "Fehler"], idea: ["enhancement", "Idee"], feedback: ["feedback", "Feedback"] };
+const KINDS = { bug: ["bug", "Bug"], idea: ["enhancement", "Idea"], feedback: ["feedback", "Feedback"] };
 const PER_ADDRESS = 5, PER_ADDRESS_WINDOW = 3600 * 1000;
 const IN_ALL = 40, IN_ALL_WINDOW = 24 * 3600 * 1000;
 
@@ -374,8 +374,8 @@ export function checkReport(r) {
   if (body.length < 5) return "body";
   // an @name in public text would ping that GitHub user: the zero-width space keeps the text but not the ping
   const quiet = s => s.replace(/@(?=[A-Za-z0-9-])/g, "@\u200b");
-  let md = quiet(body) + "\n\n---\n" + `BibleStudy ${quiet(version) || "?"} · ${quiet(os) || "?"}` + "\n_Aus der App gesendet, ohne GitHub-Konto._";
-  if (log) md += "\n\n<details><summary>Letzter Fehler im Protokoll</summary>\n\n```\n" + log.replace(/```/g, "ʼʼʼ") + "\n```\n</details>";
+  let md = quiet(body) + "\n\n---\n" + `BibleStudy ${quiet(version) || "?"} · ${quiet(os) || "?"}` + "\n_Sent from the app, without a GitHub account._";
+  if (log) md += "\n\n<details><summary>Last error in the log</summary>\n\n```\n" + log.replace(/```/g, "ʼʼʼ") + "\n```\n</details>";
   return { title: `${kind[1]}: ${quiet(title)}`, body: md, labels: [kind[0]] };
 }
 

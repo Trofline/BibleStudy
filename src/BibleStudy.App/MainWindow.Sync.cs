@@ -316,7 +316,7 @@ public partial class MainWindow
         SyncPairPanel.IsVisible = has;
         SyncSetupBtn.IsVisible = !has;
         SyncSteps.IsVisible = !has;   // the three steps only until it is set up
-        SyncNowBtn.IsVisible = has; SyncOffBtn.IsVisible = has; SyncAutoCheck.IsVisible = has; SyncNetCheck.IsVisible = has;
+        SyncNowBtn.IsVisible = has; SyncOffBtn.IsVisible = has; SyncAutoCheck.IsVisible = has; SyncNetCheck.IsVisible = has; SyncNetInfo.IsVisible = has;
         SyncWaitCheck.IsVisible = has && _syncCfg.Auto && !AppPlatform.IsMobile;   // only with the synchronisation switched on, and only a computer is closed
         SyncChip.IsVisible = false;   // it synchronises by itself: the footer shows the chip only while a sync asked for runs
         if (has)

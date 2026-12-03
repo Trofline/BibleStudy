@@ -23,6 +23,20 @@ public static class Loc
     /// <summary>The default for new installations; the source text itself is German.</summary>
     public const string DefaultCode = "en";
 
+    /// <summary>
+    /// The language for a new installation: the system's UI language when BibleStudy ships it (so nobody has to look for theirs),
+    /// otherwise English. Chosen once at the very first start and saved; the setup assistant shows it preselected.
+    /// </summary>
+    public static string FromSystem(CultureInfo? culture = null)
+    {
+        try
+        {
+            var code = (culture ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName.ToLowerInvariant();
+            return Languages.Any(l => l.Code == code) ? code : DefaultCode;
+        }
+        catch { return DefaultCode; }
+    }
+
     public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>Texts asked for that had no translation (for tests and the leak scanner).</summary>

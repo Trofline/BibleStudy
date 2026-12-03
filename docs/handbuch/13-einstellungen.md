@@ -110,7 +110,7 @@ Plugin-Ordner öffnen, **Neu einlesen**, Plugins erlauben, Anleitung für Autore
 
 ## 13.12 Feedback und Windows-Suche
 
-*Fehler melden …*, *Idee vorschlagen …*, *Feedback geben …* öffnen ein vorbereitetes **öffentliches Ticket** auf GitHub (dafür brauchst du dort ein Konto). Version und System stehen schon im Text, deine Daten nie, und es wird nichts gesendet, bevor du es dort selbst abschickst. *Ideen und Fehler ansehen …* zeigt alle Tickets. *Letzten Fehler anzeigen* zeigt, was das Programm zuletzt protokolliert hat.
+*Fehler melden …*, *Idee vorschlagen …*, *Feedback geben …* öffnen ein kleines Formular (auch über das Feedback-Symbol oben in der Leiste). **Ohne Konto:** *Senden* stellt es direkt als **öffentliches Ticket** auf GitHub, mit Programmversion und System und, nur wenn du es ankreuzt, dem letzten Fehler aus dem Protokoll; sonst nichts. Schreib also bitte nichts Persönliches hinein. *Lieber auf GitHub …* öffnet dasselbe Ticket stattdessen vorausgefüllt auf GitHub (dafür brauchst du ein GitHub-Konto). *Ideen und Fehler ansehen …* zeigt alle Tickets. *Letzten Fehler anzeigen* zeigt, was das Programm zuletzt protokolliert hat.
 
 *Im Startmenü eintragen (Windows-Suche)* sorgt dafür, dass Windows BibleStudy über seine Suche findet.
 

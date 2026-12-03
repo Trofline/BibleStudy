@@ -38,7 +38,7 @@ public sealed class FamilyView : UserControl
         var bar = new WrapPanel { Margin = new(16, 10, 16, 4) };
         void Add(Control c, double right = 8) { c.Margin = new(0, 0, right, 4); c.VerticalAlignment = VerticalAlignment.Center; bar.Children.Add(c); }
         Add(back); Add(new TextBlock { Text = L("Stammbaum"), FontWeight = FontWeight.SemiBold }, 14); Add(_search, 14);
-        var minus = new Button { Content = "−", Width = 34 }; var plus = new Button { Content = "+", Width = 34 }; var fit = new Button { Content = L("Fit"), Width = double.NaN, Padding = new(10, 0) };
+        var minus = new Button { Content = "−", MinWidth = 34, Padding = new(10, 0) }; var plus = new Button { Content = "+", MinWidth = 34, Padding = new(10, 0) }; var fit = new Button { Content = L("Fit"), Width = double.NaN, Padding = new(10, 0) };
         minus.Click += (_, _) => Zoom(1 / 1.2); plus.Click += (_, _) => Zoom(1.2); fit.Click += (_, _) => Fit();
         Add(minus, 2); Add(plus, 2); Add(fit, 14);
         Add(new TextBlock { Text = L("Generationen davor") }); Add(_up, 12); Add(new TextBlock { Text = L("danach") }); Add(_down);

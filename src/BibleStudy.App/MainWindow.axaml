@@ -1016,7 +1016,7 @@
 
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="GERÄTE SYNCHRONISIEREN" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Synchronisiert deine Vaults zwischen deinen eigenen Geräten (PC und Handy), ohne Konto und ohne Server: Geräte im selben WLAN finden sich von selbst, und eine Änderung ist nach wenigen Sekunden auf dem anderen. Wer etwas geändert hat, gewinnt; haben beide denselben Eintrag geändert, bleibt beides erhalten." />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Synchronisiert deine Vaults zwischen deinen eigenen Geräten (PC und Handy), ohne Konto: Geräte im selben WLAN finden sich von selbst, und eine Änderung ist nach wenigen Sekunden auf dem anderen. Unterwegs geht es verschlüsselt über den BibleStudy-Server (siehe unten). Wer etwas geändert hat, gewinnt; haben beide denselben Eintrag geändert, bleibt beides erhalten." />
                                 <TextBlock x:Name="SyncStatus" TextWrapping="Wrap" />
                                 <StackPanel x:Name="SyncSteps" Spacing="8" Margin="0,2,0,4">
                                     <Grid ColumnDefinitions="Auto,*">
@@ -1039,7 +1039,8 @@
                                     <Button x:Name="SyncCopyBtn" Content="Code kopieren" HorizontalAlignment="Left" ToolTip.Tip="Kopiert den Kopplungs-Link (mit der Adresse dieses Geräts): auf dem anderen Gerät ins Feld unten einfügen" />
                                 </StackPanel>
                                 <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
-                                <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" ToolTip.Tip="Jedes Gerät legt eine Kopie seiner Vaults auf dem BibleStudy-Server ab, verschlüsselt mit eurem Kopplungscode: Der Server kann nichts davon lesen. So bekommt das Handy den neuesten Stand auch unterwegs, und die Geräte müssen nicht gleichzeitig an sein. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird die Kopie gelöscht." />
+                                <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" />
+                                <TextBlock x:Name="SyncNetInfo" Classes="caption" TextWrapping="Wrap" Margin="28,-2,0,4" Text="Jedes Gerät legt dafür eine Kopie seiner Vaults auf dem BibleStudy-Server (bei Cloudflare) ab, schon auf dem Gerät mit eurem Kopplungscode verschlüsselt: Der Server kann nichts davon lesen. Die Kopie dient nur der Synchronisation und wird weder ausgewertet noch weitergegeben. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird sie gelöscht." />
                                 <StackPanel x:Name="RecoveryPanel" Spacing="6" IsVisible="False" Margin="0,4,0,4">
                                     <TextBlock Text="Wiederherstellung" FontWeight="SemiBold" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Text="Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet." />
@@ -1047,6 +1048,7 @@
                                     <WrapPanel>
                                         <Button x:Name="RecoveryNewBtn" Content="Wiederherstellungscode erzeugen" Margin="0,0,6,6" />
                                         <Button x:Name="RekeyBtn" Content="Gerät verloren: neuen Kopplungscode erzeugen" Margin="0,0,6,6" />
+                                        <Button x:Name="DropServerBtn" Content="Meine Daten vom Server löschen" Margin="0,0,6,6" />
                                     </WrapPanel>
                                 </StackPanel>
                                 <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen mit übertragen" ToolTip.Tip="Eine Übersetzung, die du selbst importiert hast, kommt ganz auf deine anderen Geräte (mit Strong-Nummern, Fußnoten und Überschriften), wenn sie dort fehlt. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
@@ -1227,9 +1229,9 @@
                             <TextBlock FontWeight="SemiBold" Text="Predigt, Gebet, Pläne" />
                             <TextBlock TextWrapping="Wrap" Text="Der Predigt-Editor gliedert Abschnitte mit Zeit und exportiert Folien oder Druckfassung. Gebete, Lesepläne und die Leseliste findest du unter „Planen“." />
                             <TextBlock FontWeight="SemiBold" Text="Zusammen studieren" />
-                            <TextBlock TextWrapping="Wrap" Text="Im Reiter „Zusammen“ liefert „Einladung erstellen“ einen Code, den du per Messenger schickst. Die andere Person wählt „Einladung annehmen“, fügt ihn ein und schickt dir ihren Antwortcode zurück, den du einfügst. Dann seid ihr direkt und verschlüsselt verbunden, ohne Server und ohne Konto. Ihr könnt chatten, Verse und Dokumente (als Kopie) teilen, die eigene Bibelstelle mitsenden und der Stelle der anderen Person folgen. Übertragen wird nur, was ihr sendet; die andere Person sieht deine Internetadresse. Beide müssen gleichzeitig online sein; ein VPN oder eine strenge Firewall kann die Verbindung verhindern." />
+                            <TextBlock TextWrapping="Wrap" Text="Im Reiter „Zusammen“ erstellt eine Person einen Raum und schickt den kurzen Raum-Code, zum Beispiel per Messenger; die anderen tippen ihn ein. Bis zu fünf Personen passen in einen Raum, auch an verschiedenen Orten; im selben WLAN verbindet ihr euch direkt. Ihr könnt chatten, Verse und Dokumente (als Kopie) teilen, die eigene Bibelstelle mitsenden, der Stelle der anderen folgen und Kamera und Mikrofon einschalten. Alles ist Ende-zu-Ende-verschlüsselt, ein Konto braucht ihr nicht." />
                             <TextBlock FontWeight="SemiBold" Text="KI-Gespräche" />
-                            <TextBlock TextWrapping="Wrap" Text="Der Reiter „KI“ nutzt dein lokales Claude. Mehrere Gespräche laufen nebeneinander, jedes mit eigenem Verlauf; „＋ Neues Gespräch“ öffnet ein weiteres, das ✕ im Reiter schließt eines." />
+                            <TextBlock TextWrapping="Wrap" Text="Der Reiter „KI“ nutzt am PC dein Claude Code oder einen eigenen API-Schlüssel (Claude, Gemini oder ChatGPT, unter Einstellungen › „KI und MCP“), am Handy immer den Schlüssel. Mehrere Gespräche laufen nebeneinander, jedes mit eigenem Verlauf; „＋ Neues Gespräch“ öffnet ein weiteres, das ✕ im Reiter schließt eines." />
                             <TextBlock FontWeight="SemiBold" Text="Ansicht, Layouts, Sicherung" />
                             <TextBlock TextWrapping="Wrap" Text="Fenster- und Layout-Knöpfe oben speichern und laden Anordnungen (z. B. Dashboard). Das Symbol links in der Seitenleiste lässt sich als eigenes Fenster herausziehen. Unter Einstellungen: Sprache, Design, Offline-Verfügbarkeit, automatische Sicherung und Tastenkürzel." />
                         </StackPanel>

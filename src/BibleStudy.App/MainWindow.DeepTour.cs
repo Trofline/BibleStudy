@@ -299,13 +299,13 @@ public partial class MainWindow
 
             // ---- together and devices ----
             new("collab", together, K("Zusammen studieren"),
-                K("Unter „Zusammen“ verbindest du dich direkt mit einer anderen Person: chatten, Verse und Dokumente teilen und der Bibelstelle der anderen folgen. Am einfachsten im selben WLAN, dort seht ihr euch mit Namen. Seid ihr weit voneinander entfernt, tretet beide demselben kostenlosen ZeroTier- oder Tailscale-Netzwerk bei; dann klappt es wie im selben WLAN. Sonst tauscht ihr einen Einladungscode per Messenger aus."),
+                K("Unter „Zusammen“ studierst du mit bis zu vier anderen: chatten, Verse und Dokumente teilen, der Bibelstelle der anderen folgen, auf Wunsch mit Kamera und Mikrofon. Im selben WLAN seht ihr euch mit Namen. Seid ihr an verschiedenen Orten, erstellt eine Person einen Raum und schickt den kurzen Raum-Code, die anderen tippen ihn ein. Alles ist Ende-zu-Ende-verschlüsselt."),
                 null, Prepare: () => { ShowReader(); RevealSideTab(CollabTab); return Task.CompletedTask; }),
             new("sync", together, K("Handy und PC synchronisieren"),
-                K("Deine Vaults gleichen sich zwischen deinen eigenen Geräten ab, ohne Konto und ohne Server. Unter Einstellungen › „Synchronisieren“ zeigt „Synchronisation einrichten“ einen QR-Code, den du mit dem Handy scannst. Danach finden sich die Geräte im selben WLAN von selbst, und eine Änderung ist nach wenigen Sekunden auf dem anderen."),
+                K("Deine Vaults gleichen sich zwischen deinen eigenen Geräten ab, ohne Konto. Unter Einstellungen › „Synchronisieren“ zeigt „Synchronisation einrichten“ einen QR-Code, den du mit dem Handy scannst. Im selben WLAN ist eine Änderung nach wenigen Sekunden auf dem anderen Gerät; unterwegs geht es verschlüsselt über den BibleStudy-Server. Ein Wiederherstellungscode holt deine Daten zurück, wenn ein Gerät verloren geht."),
                 () => SyncSetupBtn, Prepare: () => OpenSettingAt(SyncSetupBtn)),
             new("ai", together, K("KI-Assistent"),
-                K("Unter „KI“ beantwortet dein lokales Claude Fragen zur Bibel und schlägt dabei mit den Werkzeugen dieses Programms nach. Mehrere Gespräche laufen nebeneinander."),
+                K("Unter „KI“ beantwortet eine KI Fragen zur Bibel und schlägt dabei mit den Werkzeugen dieses Programms nach. Am PC nutzt sie dein Claude Code; mit einem eigenen API-Schlüssel von Claude, Gemini oder ChatGPT geht es auch am Handy. Mehrere Gespräche laufen nebeneinander."),
                 null, Prepare: () => { RevealSideTab(AiTab); return Task.CompletedTask; }, Fits: () => !_phone && NavGroups.Any(g => g.Name == "KI")),
 
             // ---- help ----

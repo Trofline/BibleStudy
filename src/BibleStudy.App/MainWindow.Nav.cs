@@ -29,7 +29,7 @@ public partial class MainWindow
     static string RailName(string group) => group switch { "Mehr" => L("Optionen"), _ => L(group) };
 
     /// <summary>The title of a group as a tab: the settings are "Einstellungen", the materials "Materialien" (the rail has room for "Material" only).</summary>
-    static string GroupTitle(string group) => group switch { "Mehr" => "Einstellungen", "Material" => K("Materialien"), _ => group };
+    static string GroupTitle(string group) => group switch { "Mehr" => K("Einstellungen"), "Material" => K("Materialien"), _ => group };
 
     static NavGroup[] MakeNavGroups()
     {

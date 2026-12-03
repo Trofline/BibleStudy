@@ -39,12 +39,15 @@ Das Programm schreibt Dateien **atomar**: Erst entsteht eine temporäre Datei, d
 
 ## 15.4 Datenschutz
 
-- **Kein Konto, keine Anmeldung, keine Telemetrie.** Das Programm fragt nur bei GitHub nach Updates.
+Die vollständige Datenschutzerklärung steht unter [trofline.github.io/BibleStudy/privacy.html](https://trofline.github.io/BibleStudy/privacy.html#de). Kurz:
+
+- **Kein Konto, keine Anmeldung, keine Telemetrie, keine Nutzungsanalyse.** Für Updates fragt das Programm nur bei GitHub.
 - Das Programm enthält keine Bibeltexte; es lädt sie von ihren Originalquellen, wenn du sie brauchst. Dasselbe gilt für die Hörbibel (eBible.org): Ein Kapitel wird erst geladen, wenn du es hören willst.
-- Deine Notizen, Dokumente und Markierungen verlassen den Computer nicht, außer du sendest sie bewusst (Zusammen studieren, Export).
-- **KI:** Mit Claude Code geht deine Frage an Anthropic (über deine eigene Anmeldung). Mit **Ollama** bleibt alles lokal.
-- **Feedback:** Ein Ticket ist öffentlich auf GitHub. Es wird nichts gesendet, bevor du es dort selbst abschickst.
-- **Zusammen studieren:** Die andere Person sieht deine Internetadresse. Übertragen wird nur, was ihr sendet.
+- Deine Notizen, Dokumente und Markierungen bleiben auf deinen Geräten, außer du sendest sie selbst (Synchronisieren, Zusammen studieren, Export).
+- **Synchronisieren über das Internet** (standardmäßig an, *Einstellungen → Geräte synchronisieren*): Jedes Gerät legt eine Kopie seiner Vaults auf dem BibleStudy-Server bei Cloudflare ab, **schon auf dem Gerät verschlüsselt** mit deinem Kopplungscode. Der Server kann sie nicht lesen; sie dient **nur der Synchronisation**. Höchstens 50 MB; gelöscht 90 Tage nach der letzten Nutzung oder sofort mit *Meine Daten vom Server löschen*. Ein **Wiederherstellungscode** holt deine Daten auf ein neues Gerät, wenn alle verloren sind; wer ihn (oder den Kopplungscode) hat, kann deine synchronisierten Daten lesen, gib ihn also nicht weiter.
+- **KI:** Mit Claude Code, Gemini CLI oder Codex geht deine Frage über deine eigene Anmeldung an diesen Anbieter; mit **eigenem API-Schlüssel** direkt von deinem Gerät an Anthropic, Google oder OpenAI. Mit **Ollama** bleibt alles lokal.
+- **Feedback:** Eine Meldung aus dem Formular wird ein **öffentliches** Ticket auf GitHub, mit Programmversion und System (den letzten Fehler nur, wenn du ihn ankreuzt). Name oder E-Mail werden nicht mitgeschickt.
+- **Zusammen studieren:** Im selben Netzwerk sieht die andere Person deine Internetadresse. Mit Raum-Code reicht der Relay nur Ende-zu-Ende-verschlüsselte Nachrichten weiter und speichert nichts.
 
 ## 15.5 Deinstallieren
 

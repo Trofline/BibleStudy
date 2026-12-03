@@ -44,7 +44,7 @@ Das geht mit **SideStore**. Es signiert die App mit deiner eigenen, kostenlosen 
 
 ## 19.3 Geräte synchronisieren (PC, Android, iPhone)
 
-Einstellungen → **Geräte synchronisieren**: Deine Vaults synchronisieren sich zwischen deinen eigenen Geräten, **ohne Konto und ohne Server**.
+Einstellungen → **Geräte synchronisieren**: Deine Vaults synchronisieren sich zwischen deinen eigenen Geräten, **ohne Konto**. Im selben WLAN reden die Geräte direkt miteinander; unterwegs (standardmäßig an) über einen **verschlüsselten Briefkasten auf dem BibleStudy-Server**, den nur deine Geräte lesen können, damit das Handy deine neuesten Markierungen auch bekommt, wenn der PC aus ist. Mehr dazu und wie du ihn löschst: [Kapitel 15.4](15-sicherung-datenschutz.md#154-datenschutz).
 
 1. Auf dem ersten Gerät (am besten dem PC) **Synchronisation einrichten**. Es zeigt einen **QR-Code** und einen Code mit 26 Zeichen.
 2. Auf dem zweiten Gerät BibleStudy einmal öffnen, dann den QR-Code mit der **Kamera-App** scannen (BibleStudy öffnet sich und koppelt). Oder am PC **Code kopieren**, den Link zum Handy schicken und dort unter **Code von einem anderen Gerät** einfügen.
