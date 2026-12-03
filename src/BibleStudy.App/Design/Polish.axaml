@@ -18,10 +18,24 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <DockPanel Background="{TemplateBinding Background}">
-                        <Border x:Name="Track" DockPanel.Dock="Right" Width="44" Height="26" CornerRadius="13" Margin="14,0,0,0"
-                                VerticalAlignment="Center" Background="{DynamicResource BsSwitchOff}">
-                            <Border x:Name="Knob" Width="22" Height="22" CornerRadius="11" Margin="2" HorizontalAlignment="Left"
-                                    Background="White" BoxShadow="0 2 5 0 #30000000, 0 0 1 0 #2A000000" />
+                        <!-- slim and glassy (Elias found the first ones too fat): a thin track with a light rim, a small glass bead as the knob -->
+                        <Border x:Name="Track" DockPanel.Dock="Right" Width="38" Height="22" CornerRadius="11" Margin="14,0,0,0"
+                                VerticalAlignment="Center" Background="{DynamicResource BsSwitchOff}" BorderThickness="1">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="#40FFFFFF" Offset="0" />
+                                    <GradientStop Color="#0AFFFFFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <Border x:Name="Knob" Width="16" Height="16" CornerRadius="8" Margin="2,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    BorderThickness="0.5" BorderBrush="#33000000" BoxShadow="0 1 4 0 #33000000">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Color="#FFFFFFFF" Offset="0" />
+                                        <GradientStop Color="#FFEDEBE7" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
                         </Border>
                         <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                           Padding="{TemplateBinding Padding}" VerticalAlignment="Center" TextWrapping="Wrap"
@@ -51,16 +65,16 @@
                 <Setter Property="Background" Value="{DynamicResource BsAccent}" />
             </Style>
             <Style Selector="^:checked /template/ Border#Knob">
-                <Setter Property="RenderTransform" Value="translateX(18px)" />
+                <Setter Property="RenderTransform" Value="translateX(16px)" />
             </Style>
             <Style Selector="^:pressed /template/ Border#Knob">
-                <Setter Property="Width" Value="27" />
+                <Setter Property="Width" Value="20" />
             </Style>
             <Style Selector="^:pressed:checked /template/ Border#Knob">
-                <Setter Property="RenderTransform" Value="translateX(13px)" />
+                <Setter Property="RenderTransform" Value="translateX(12px)" />
             </Style>
             <Style Selector="^:indeterminate /template/ Border#Knob">
-                <Setter Property="RenderTransform" Value="translateX(9px)" />
+                <Setter Property="RenderTransform" Value="translateX(8px)" />
             </Style>
             <Style Selector="^:disabled">
                 <Setter Property="Opacity" Value="0.45" />
@@ -575,6 +589,10 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="20" />
         <Setter Property="Padding" Value="4,2" />
+    </Style>
+    <!-- under the pointer the gliding bubble (Design/GlassBubble.cs) is the hover ground of the bar buttons, so they do not light up themselves -->
+    <Style Selector="Window.glass:not(.noanim) Border#TopBar Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#TopBar ToggleButton:pointerover:not(:checked) /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar ToggleButton:pointerover:not(:checked) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Window.glass ToggleButton#ReadBtn, Window.glass Border#ReadBar ToggleButton#ReadBtn:not(:checked)">
         <Setter Property="Background" Value="Transparent" />

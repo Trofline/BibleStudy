@@ -4287,5 +4287,9 @@
   "Wiederherstellungscode erstellt am {0} auf „{1}“.": "Recovery code created on {0} on “{1}”.",
   "Wiederherstellungscode erzeugen": "Create recovery code",
   "Zu diesem Wiederherstellungscode gibt es nichts auf dem Server. Vielleicht wurde inzwischen ein neuer erzeugt.": "There is nothing on the server for this recovery code. Perhaps a new one has been created since.",
-  "Menü für die gewählten Verse (teilen, kopieren …)": "Menu for the chosen verses (share, copy …)"
+  "Menü für die gewählten Verse (teilen, kopieren …)": "Menu for the chosen verses (share, copy …)",
+  "1 Notiz": "1 note",
+  "{0} Min. Lesezeit": "{0} min read",
+  "Weitere Tabs rechts": "More tabs to the right",
+  "Weitere Tabs links": "More tabs to the left"
 }

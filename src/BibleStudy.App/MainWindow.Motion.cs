@@ -75,7 +75,7 @@ public partial class MainWindow
     /// <summary>The chosen way of saying goodbye; "none" when the animations are off.</summary>
     string CloseStyle => !_settings.Animations ? "none"
         : _settings.CloseAnimation is { Length: > 0 } c && CloseStyles.Contains(c) ? c
-        : _settings.AnimationLevel == 0 ? "fade" : "soft";
+        : "soft";
 
     /// <summary>The goodbye, in the variant the user chose in the settings, before the program closes or goes to the tray.</summary>
     async Task PlayCloseAnimationAsync()

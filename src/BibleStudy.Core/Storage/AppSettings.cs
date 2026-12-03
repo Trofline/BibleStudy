@@ -358,9 +358,12 @@ public sealed class AppSettings
     public bool GlassLook { get; set; } = true;
     /// <summary>Whether the Glassy Look was turned on once as the new default (it came off by default first; whoever had it off then gets it once).</summary>
     public bool GlassLookDefaulted { get; set; }
+    /// <summary>Whether the animations were turned on once with the new motion (magnet of the bars, soft scrolling, motion blur): whoever had
+    /// them off before gets them once, as they now belong to the look.</summary>
+    public bool MotionDefaulted { get; set; }
     /// <summary>How big the animations are when they are on: 0 = subtle, 1 = big (default).</summary>
     public int AnimationLevel { get; set; } = 1;
-    public string CloseAnimation { get; set; } = "";   // "" (by the strength of the animations) | soft | blur | fade | tube | none
+    public string CloseAnimation { get; set; } = "soft";   // soft (default) | blur | fade | tube | none; "" (older settings) = soft
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle
     public bool AutoUpdate { get; set; } = true;
