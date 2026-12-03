@@ -9,7 +9,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://BibleStudy.App/Design/Tokens.axaml" />
             </ResourceDictionary.MergedDictionaries>
-            <Color x:Key="SystemAccentColor">#8A4F0F</Color>
+            <Color x:Key="SystemAccentColor">#58616E</Color>
             <Color x:Key="SystemAccentColorLight1">#A0651C</Color>
             <Color x:Key="SystemAccentColorLight2">#B87A30</Color>
             <Color x:Key="SystemAccentColorLight3">#CC9450</Color>
@@ -27,8 +27,8 @@
                     <SolidColorBrush x:Key="BsBorder" Color="#E2D9C5" />
                     <SolidColorBrush x:Key="BsText" Color="#24201A" />
                     <SolidColorBrush x:Key="BsMuted" Color="#6B6354" />
-                    <SolidColorBrush x:Key="BsAccent" Color="#8A4F0F" />
-                    <SolidColorBrush x:Key="BsAccentSoft" Color="#F0DFBF" />
+                    <SolidColorBrush x:Key="BsAccent" Color="#58616E" />
+                    <SolidColorBrush x:Key="BsAccentSoft" Color="#DDDDDA" />
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#A0651C" />
                     <SolidColorBrush x:Key="BsJesus" Color="#A8281F" />
                     <SolidColorBrush x:Key="BsAccentFg" Color="#FFFCF6" />
@@ -41,8 +41,8 @@
                     <BoxShadows x:Key="BsLiftShadow">0 2 6 0 #1A3C2A10, 0 14 32 -8 #333C2A10</BoxShadows>
                     <SolidColorBrush x:Key="BsSuccess" Color="#2F8A4C" />
                     <SolidColorBrush x:Key="BsDanger" Color="#C23A2B" />
-                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#F0DFBF" />
-                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#F0DFBF" />
+                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#DDDDDA" />
+                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#DDDDDA" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselectedPointerOver" Color="#E8DFCB" />
                     <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="Transparent" />
                     <!-- Fluent control overrides -->
@@ -56,8 +56,8 @@
                     <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
                     <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#6B6354" />
                     <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#24201A" />
-                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#8A4F0F" />
-                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#8A4F0F" />
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#58616E" />
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#58616E" />
                     <!-- menus (right click, "…"): the colors of the program instead of the plain system look -->
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFCF6" />
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#E2D9C5" />
@@ -80,8 +80,8 @@
                     <SolidColorBrush x:Key="BsBorder" Color="#262D37" />
                     <SolidColorBrush x:Key="BsText" Color="#ECE7DA" />
                     <SolidColorBrush x:Key="BsMuted" Color="#9AA2AD" />
-                    <SolidColorBrush x:Key="BsAccent" Color="#E3B65F" />
-                    <SolidColorBrush x:Key="BsAccentSoft" Color="#3A3120" />
+                    <SolidColorBrush x:Key="BsAccent" Color="#808690" />
+                    <SolidColorBrush x:Key="BsAccentSoft" Color="#2F333A" />
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#D9A94F" />
                     <SolidColorBrush x:Key="BsJesus" Color="#FF9A8F" />
                     <SolidColorBrush x:Key="BsAccentFg" Color="#161A20" />
@@ -94,8 +94,8 @@
                     <BoxShadows x:Key="BsLiftShadow">0 2 6 0 #55000000, 0 16 36 -8 #80000000</BoxShadows>
                     <SolidColorBrush x:Key="BsSuccess" Color="#5CC07A" />
                     <SolidColorBrush x:Key="BsDanger" Color="#FF6B5E" />
-                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#3A3120" />
-                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#3A3120" />
+                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#2F333A" />
+                    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#2F333A" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselectedPointerOver" Color="#2A323D" />
                     <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="Transparent" />
                     <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
@@ -108,8 +108,8 @@
                     <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="Transparent" />
                     <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#9AA2AD" />
                     <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#ECE7DA" />
-                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#E3B65F" />
-                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#E3B65F" />
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#808690" />
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#808690" />
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#161A20" />
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#262D37" />
                     <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#2A323D" />

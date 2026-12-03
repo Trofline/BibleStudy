@@ -288,7 +288,10 @@ public sealed class AppSettings
     public bool Justify { get; set; }
     public bool ScrollMarksRead { get; set; }
     public bool ChapterHeading { get; set; } = true;
-    public string Accent { get; set; } = "Messing";   // a ready-made name or a colour of the user ("#RRGGBB")
+    public string Accent { get; set; } = DefaultAccent;   // a ready-made name or a colour of the user ("#RRGGBB")
+    public const string DefaultAccent = "Schiefer";   // slate #58616E (2.0); before it was "Messing"
+    /// <summary>False in settings from before 2.0: there "Messing" was the default, and it moves to the new default once.</summary>
+    public bool AccentDefaultMoved { get; set; }
     public List<string> CustomAccents { get; set; } = [];
     public int SpeakRate { get; set; }
     public double AudioSpeed { get; set; } = 1;
@@ -449,6 +452,11 @@ public sealed class AppSettings
             s = new();
         }
         if (!existed) { s.TourPending = true; s.BackupSchedule = "weekly"; s.BackupAsked = true; }   // new installations back up weekly from the start
+        if (!s.AccentDefaultMoved)
+        {
+            if (s.Accent == "Messing") s.Accent = DefaultAccent;   // the old default: the new default replaces it
+            s.AccentDefaultMoved = true;
+        }
         if (s.AiContext == OldDefaultAiContext || s.AiContext == GermanAiContext) s.AiContext = DefaultAiContext;   // never changed by the user: the new default replaces it
         return s;
     }
