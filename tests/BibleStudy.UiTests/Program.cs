@@ -135,6 +135,37 @@ var iVerse6 = order.First(x => x.c == F<System.Collections.IDictionary>("_verseB
 Check("heading in front of verse 6", iHead == iVerse6 - 1, $"{iHead} vs {iVerse6}");
 Shot(win, "imported-headings");
 
+// choosing a verse shows at once, while the mouse is still on it, and taking the choice away removes it at once too
+// (each verse is kept as a finished picture for smooth scrolling: its own color change must draw that picture again)
+{
+    var box4 = (Border)F<System.Collections.IDictionary>("_verseBoxes")[4]!;
+    // the 3 px bar on the left of the verse: accent when chosen, nothing otherwise (the hover fill lies under it either way)
+    Avalonia.Media.Color Bar()
+    {
+        Pump(4);
+        using var frame = win.CaptureRenderedFrame();
+        var p = box4.TranslatePoint(new Point(1.5, box4.Bounds.Height / 2), win)!.Value;
+        var scale = frame!.PixelSize.Width / win.Bounds.Width;
+        var x = (int)(p.X * scale); var y = (int)(p.Y * scale);
+        var px = new byte[4];
+        var h = System.Runtime.InteropServices.GCHandle.Alloc(px, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try { frame.CopyPixels(new PixelRect(x, y, 1, 1), h.AddrOfPinnedObject(), 4, 4); } finally { h.Free(); }
+        return Avalonia.Media.Color.FromArgb(px[3], px[2], px[1], px[0]);
+    }
+    static int Diff(Avalonia.Media.Color a, Avalonia.Media.Color b) => Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B);
+    var tb4 = TbOf(4);
+    var inside = tb4.TranslatePoint(new Point(tb4.Bounds.Width * 0.6, 4), win)!.Value;
+    win.MouseMove(inside); Pump(6);
+    var hoverOnly = Bar();
+    win.MouseDown(inside, MouseButton.Left); Pump(2); win.MouseUp(inside, MouseButton.Left); Pump(6);
+    var picked = Bar();
+    Check("a chosen verse shows at once (mouse still on it)", (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) == 4 && Diff(picked, hoverOnly) > 30, $"{hoverOnly} -> {picked}");
+    win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); win.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump(6);
+    var cleared = Bar();
+    Check("taking the choice away clears it at once (mouse still on it)", typeof(MainWindow).GetField("_selected", All)!.GetValue(win) is null && Diff(cleared, hoverOnly) <= 6, $"{picked} -> {cleared}, hover {hoverOnly}");
+    win.MouseMove(new Point(2, 2)); Pump(6);
+}
+
 // a finger that holds a word and moves on to choose more: a loupe above the thumb shows the text larger, and goes when it lifts
 {
     var tb3 = TbOf(3);

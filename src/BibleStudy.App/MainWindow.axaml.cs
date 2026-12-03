@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Documents;
@@ -550,7 +550,7 @@ public partial class MainWindow : AppWindow
                     AddCell(row, i, ColumnCell(VerseCell(cols[i].C?.Verses.FirstOrDefault(v => v.Number == num), num, cols[i].T, size, i == 0 && noted.Contains(num), notes[i], i), i, cols.Count));
                 var box = MakeVerseBox(XrefChips(num, t.Id) is { } chips ? new StackPanel { Children = { row, chips } } : row, num);
                 _verseBoxes[num] = box;
-                CacheVerse(box);
+                CacheVerse(box.Child!);   // the text only: the fill and bar of the box (hover, selection, marks) stay outside the picture
                 ReaderPanel.Children.Add(box);
             }
             Paint();
@@ -1217,6 +1217,8 @@ public partial class MainWindow : AppWindow
     /// Each verse is kept as a finished picture on the graphics card: scrolling then only moves the pictures instead of drawing every letter
     /// of the page again in every frame (measured on a 280 Hz screen: about 10 ms of drawing per frame in a long chapter, so 96 frames a second
     /// at most). A verse that changes (a mark, the hover, a selection) is drawn again, only that one. BIBLESTUDY_VERSECACHE=0 turns it off.
+    /// Only the content of the verse box is cached, never the box itself: a picture is not drawn again when the cached control changes its
+    /// own background or border (only when something inside it changes), so a chosen verse showed only after the mouse left it.
     /// </summary>
     static void CacheVerse(Control box)
     {
