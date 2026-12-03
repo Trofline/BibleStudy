@@ -151,24 +151,26 @@ public partial class MainWindow
         // measured in the bar, so their styles (padding, font) count
         foreach (var t in tabs) AiChatBar.Children.Add(t.Tab);
         double Want(Control c) { c.Measure(Size.Infinity); return c.DesiredSize.Width + AiChatBar.Spacing; }
-        if (room > 40 && tabs.Sum(t => Want(t.Tab)) > room)
+        var wants = tabs.ToDictionary(t => t.Chat, t => Want(t.Tab));   // all measured while they are in the bar (out of it they lose their styles)
+        if (room > 40 && wants.Values.Sum() > room)
         {
             var hidden = tabs.Where(t => t.Chat != _chat).ToList();
             var more = new Button { Classes = { "seg" }, Content = "+" + hidden.Count };
             AiChatBar.Children.Add(more);
-            var used = Want(tabs.First(t => t.Chat == _chat).Tab);
+            var used = wants[_chat];
             var moreWidth = Want(more);
             AiChatBar.Children.Clear();
             // the newest others first, as long as they and "+N" fit
             foreach (var t in hidden.AsEnumerable().Reverse().ToList())
             {
-                var w = Want(t.Tab);
+                var w = wants[t.Chat];
                 if (used + w + moreWidth > room) break;
                 used += w;
                 hidden.Remove(t);
             }
-            tabs = tabs.Where(t => !hidden.Contains(t)).ToList();
-            foreach (var t in tabs) AiChatBar.Children.Add(t.Tab);
+            // new buttons for the ones that stay (one taken out of the bar and put back can keep the look of a plain button)
+            foreach (var t in tabs.Where(t => !hidden.Contains(t))) AiChatBar.Children.Add(ChatTab(t.Chat));
+            more = new Button { Classes = { "seg" } };
             if (hidden.Count > 0)
             {
                 more.Content = "+" + hidden.Count;
