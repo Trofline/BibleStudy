@@ -154,6 +154,7 @@ namespace LiquidGlassAvaloniaUI
         /// <summary>BibleStudy (frame probe): how many captures ran and how long they took, in total.</summary>
         public static int ProbeCaptures;
         public static double ProbeCaptureMs;
+        public static int ProbeRedraws, ProbeKept;
 
         private static void Capture(TopLevel topLevel, BackdropState state)
         {
@@ -252,7 +253,77 @@ namespace LiquidGlassAvaloniaUI
                 s_captureDepth--;
             }
 
-            InvalidateSubscribers(state);
+            InvalidateChangedSubscribers(topLevel, state);
+        }
+
+        // BibleStudy: what each piece of glass saw in the last snapshot it was drawn with (its place and a hash of the pixels behind it)
+        private static readonly ConditionalWeakTable<Control, StrongBox<ulong>> s_seen = new();
+
+        /// <summary>
+        /// BibleStudy: a new snapshot is taken whenever anything under any glass changes (text scrolling under the reading bar), but only the
+        /// pieces of glass whose own part of it changed need to draw again. The rest keep the picture they drew (the same pixels), so the
+        /// top bar does not run its whole glass pipeline (blur, lens, rim, shadow) in every frame while the reader scrolls.
+        /// BIBLESTUDY_GLASSALL=1 draws every piece again, as before (to compare).
+        /// </summary>
+        private static void InvalidateChangedSubscribers(TopLevel topLevel, BackdropState state)
+        {
+            LiquidGlassBackdropSnapshot? snapshot = System.Threading.Volatile.Read(ref state.Snapshot);
+            if (s_invalidateAll || snapshot is null) { InvalidateSubscribers(state); return; }
+            SKPixmap? pixmap = null;
+            try { pixmap = snapshot.Image.PeekPixels(); } catch { }
+            if (pixmap is null) { InvalidateSubscribers(state); return; }
+            using (pixmap)
+            {
+                double scaling = snapshot.Scaling;
+                for (int i = state.Subscribers.Count - 1; i >= 0; i--)
+                {
+                    if (!state.Subscribers[i].TryGetTarget(out Control? control))
+                    {
+                        state.Subscribers.RemoveAt(i);
+                        continue;
+                    }
+                    ulong hash = TryCalculateControlBackdropBounds(control, topLevel, out Rect bounds)
+                        ? RegionHash(pixmap, bounds, scaling, snapshot.OriginInPixels)
+                        : 0;
+                    StrongBox<ulong> seen = s_seen.GetValue(control, _ => new StrongBox<ulong>(0));
+                    if (hash != 0 && seen.Value == hash)
+                    {
+                        ProbeKept++;
+                        continue;
+                    }
+                    ProbeRedraws++;
+                    seen.Value = hash;
+                    control.InvalidateVisual();
+                    LiquidGlassDiagnostics.RecordSubscriberInvalidation();
+                }
+            }
+        }
+
+        private static readonly bool s_invalidateAll = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSALL") == "1";
+
+        /// <summary>A hash of the snapshot pixels inside <paramref name="bounds"/> (and of the place itself); 0 if it cannot tell.</summary>
+        private static unsafe ulong RegionHash(SKPixmap pixmap, Rect bounds, double scaling, PixelPoint origin)
+        {
+            int left = (int)Math.Floor(bounds.X * scaling) - origin.X, top = (int)Math.Floor(bounds.Y * scaling) - origin.Y;
+            int right = (int)Math.Ceiling(bounds.Right * scaling) - origin.X, bottom = (int)Math.Ceiling(bounds.Bottom * scaling) - origin.Y;
+            ulong h = 14695981039346656037UL;
+            static ulong Mix(ulong h, ulong v) { h ^= v; h *= 0x100000001B3UL; return h ^ (h >> 29); }
+            h = Mix(h, (ulong)(uint)left | ((ulong)(uint)top << 32));
+            h = Mix(h, (ulong)(uint)right | ((ulong)(uint)bottom << 32));
+            h = Mix(h, (ulong)BitConverter.DoubleToInt64Bits(bounds.Width * 1000 + bounds.Height));
+            int x0 = Math.Max(0, left), y0 = Math.Max(0, top), x1 = Math.Min(pixmap.Width, right), y1 = Math.Min(pixmap.Height, bottom);
+            if (x1 <= x0 || y1 <= y0 || pixmap.BytesPerPixel != 4) return h == 0 ? 1 : h;
+            byte* basePtr = (byte*)pixmap.GetPixels();
+            if (basePtr == null) return 0;
+            int rowBytes = pixmap.RowBytes;
+            for (int y = y0; y < y1; y++)
+            {
+                uint* row = (uint*)(basePtr + (long)y * rowBytes) + x0;
+                int n = x1 - x0, k = 0;
+                for (; k + 1 < n; k += 2) h = Mix(h, *(ulong*)(row + k));
+                if (k < n) h = Mix(h, row[k]);
+            }
+            return h == 0 ? 1 : h;
         }
 
         private static void EnsureRendererSubscription(TopLevel topLevel, BackdropState state)
