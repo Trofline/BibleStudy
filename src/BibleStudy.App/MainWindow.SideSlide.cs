@@ -6,7 +6,8 @@ namespace BibleStudy.App;
 /// <summary>
 /// The side panel unfolds instead of popping up: opening, it slides in from the right edge of the window while the reader makes room;
 /// closing, it slides back out to the right and is gone. (Desktop, with animations on; the phone keeps its own sheet.)
-/// The slide is a negative right margin: the panel keeps its width and only part of it lies inside the window, so its content does not squeeze.
+/// The slide only moves the drawn panel (a render transform): the window is laid out once when the slide starts (opening) or ends (closing),
+/// not in every frame. (Sliding by the margin re-laid out the whole reader in each frame and the whole window dropped to about 60 frames a second.)
 /// </summary>
 public partial class MainWindow
 {
@@ -19,9 +20,25 @@ public partial class MainWindow
     {
         // (with the Glassy Look the panel floats as a sheet: a gap around it; closed it slides out by its width and that gap)
         var gap = SideGap;
-        SidePanel.Margin = new Thickness(0, -_sideLift + gap, gap - _sideSlide, gap);
-        SideSplitter.Margin = new Thickness(0, -_sideLift, 0, 0);
+        var m = new Thickness(0, -_sideLift + gap, gap, gap);
+        if (SidePanel.Margin != m) SidePanel.Margin = m;
+        var s = new Thickness(0, -_sideLift, 0, 0);
+        if (SideSplitter.Margin != s) SideSplitter.Margin = s;
+        ApplySideShift();
     }
+
+    readonly Avalonia.Media.TranslateTransform _sideShift = new(), _splitShift = new();
+
+    /// <summary>Moves only the drawing of the panel (and its edge) out to the right; no layout.</summary>
+    void ApplySideShift()
+    {
+        if (!ReferenceEquals(SidePanel.RenderTransform, _sideShift)) SidePanel.RenderTransform = _sideShift;
+        if (!ReferenceEquals(SideSplitter.RenderTransform, _splitShift)) SideSplitter.RenderTransform = _splitShift;
+        var x = Math.Round(_sideSlide * RenderScale()) / RenderScale();
+        _sideShift.X = x; _splitShift.X = x;
+    }
+
+    double RenderScale() => TopLevel.GetTopLevel(this)?.RenderScaling is > 0 and var r ? r : 1;
 
     bool SideSlides => _settings.Animations && !IsPhone && TopLevel.GetTopLevel(this) is not null && IsVisible;
 
@@ -60,7 +77,7 @@ public partial class MainWindow
             // opening eases out (fast, then settles into place), closing eases in and out
             var e = open ? 1 - Math.Pow(1 - t, 3) : t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2;
             _sideSlide = from + (to - from) * e;
-            ApplySideMargin();
+            ApplySideShift();
             if (t < 1) { Motion.NextFrame(SidePanel, Frame); return; }
             _sideSlide = 0; _sideClosing = false;
             if (!open) hide();
