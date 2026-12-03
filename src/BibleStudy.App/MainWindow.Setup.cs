@@ -22,7 +22,7 @@ public partial class MainWindow
         var languages = Loc.Languages.ToList();
         var chosenCode = Loc.Code;
         var title = new TextBlock { Text = L("Willkommen bei BibleStudy"), FontSize = 24, FontWeight = FontWeight.SemiBold };
-        var intro = new TextBlock { Text = L("Drei kurze Schritte. Alles lässt sich später in den Einstellungen ändern, und du kannst jeden Schritt überspringen."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
+        var intro = new TextBlock { Text = L("Vier kurze Schritte. Alles lässt sich später in den Einstellungen ändern, und du kannst jeden Schritt überspringen."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
 
         var langBox = new ComboBox { ItemsSource = languages.Select(l => l.Name).ToList(), SelectedIndex = Math.Max(0, languages.FindIndex(l => l.Code == Loc.Code)), HorizontalAlignment = HorizontalAlignment.Stretch };
         var transBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -49,49 +49,106 @@ public partial class MainWindow
         var go = new Button { Content = L("Los geht’s"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
         var skip = new Button { Content = L("Überspringen"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 8, 0) };
 
-        var stack = new StackPanel { Spacing = 8, Margin = new(24) };
-        stack.Children.Add(title); stack.Children.Add(intro);
+        var colors = AccentChoice();
+        var stack = new StackPanel { Spacing = 8, Margin = new(AppPlatform.IsMobile ? 0 : 24) };
+        if (!AppPlatform.IsMobile) stack.Children.Add(title);
+        stack.Children.Add(intro);
         stack.Children.Add(new TextBlock { Text = L("1. Sprache des Programms"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(langBox); stack.Children.Add(note);
-        stack.Children.Add(new TextBlock { Text = L("2. Übersetzung zum Lesen"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = L("2. Welche Akzentfarbe magst du?"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(colors);
+        stack.Children.Add(new TextBlock { Text = L("3. Übersetzung zum Lesen"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(transBox);
-        stack.Children.Add(new TextBlock { Text = L("3. Daten gleich laden"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = L("4. Daten gleich laden"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(offline); stack.Children.Add(refs); stack.Children.Add(status);
         stack.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { skip, go } });
 
-        var win = new Window { Title = L("Einrichtung"), Width = 560, SizeToContent = SizeToContent.Height, MinWidth = 420, CanResize = false, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = stack };
-        var closing = false;
+        Window? win = null;
+        void Finish()
+        {
+            if (win is not null) { win.Close(); return; }
+            // (the phone: the sheet; an update or the end of the program in the middle of it brings the setup back at the next start)
+            if (!_exiting) { _settings.SetupDone = true; SaveSettings(); }
+            ShowSheet(null);
+            done.TrySetResult();
+        }
+        if (AppPlatform.IsMobile)
+        {
+            ShowSheet(L("Willkommen bei BibleStudy"), stack);
+            _sheetReturn = () => { if (!_exiting) { _settings.SetupDone = true; SaveSettings(); } done.TrySetResult(); };   // closed with a swipe or a tap beside it
+            WireSetup();
+            await done.Task;
+            return;
+        }
+        win = new Window { Title = L("Einrichtung"), Width = 560, SizeToContent = SizeToContent.Height, MinWidth = 420, CanResize = false, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = stack };
         win.Closed += (_, _) =>
         {
             // an update or the end of the program in the middle of it: the setup comes back at the next start
             if (!_exiting) { _settings.SetupDone = true; SaveSettings(); }
             done.TrySetResult();
         };
-        skip.Click += (_, _) => { closing = true; win.Close(); };
-        go.Click += async (_, _) =>
-        {
-            go.IsEnabled = skip.IsEnabled = langBox.IsEnabled = transBox.IsEnabled = false;
-            try
-            {
-                if (transBox.SelectedItem is TranslationInfo t)
-                {
-                    LanguageBox.SelectedItem = t.LanguageName;
-                    TranslationBox.SelectedItem = _all.FirstOrDefault(x => x.Id == t.Id) ?? t;
-                    if (offline.IsChecked == true)
-                    {
-                        var progress = new Progress<(int Done, int Total)>(p => status.Text = L("{0}: {1}/{2} Kapitel geladen …", t.ShortName, p.Done, p.Total));
-                        await OfflineDownloader.DownloadAsync(_provider, t.Id, progress);
-                    }
-                }
-                if (refs.IsChecked == true) { status.Text = L("Querverweise werden geladen …"); await BuildGraphAsync(); }
-            }
-            catch (Exception ex) { status.Text = L("Fehler: ") + ex.Message; await Task.Delay(2500); }
-            _settings.Language = chosenCode; _settings.SetupDone = true; SaveSettings();
-            closing = true; win.Close();
-            if (chosenCode != Loc.Code) Restart();
-        };
+        WireSetup();
         win.Show(this);
         await done.Task;
-        _ = closing;
+
+        void WireSetup()
+        {
+            skip.Click += (_, _) => Finish();
+            go.Click += async (_, _) =>
+            {
+                go.IsEnabled = skip.IsEnabled = langBox.IsEnabled = transBox.IsEnabled = false;
+                try
+                {
+                    if (transBox.SelectedItem is TranslationInfo t)
+                    {
+                        LanguageBox.SelectedItem = t.LanguageName;
+                        TranslationBox.SelectedItem = _all.FirstOrDefault(x => x.Id == t.Id) ?? t;
+                        if (offline.IsChecked == true)
+                        {
+                            var progress = new Progress<(int Done, int Total)>(p => status.Text = L("{0}: {1}/{2} Kapitel geladen …", t.ShortName, p.Done, p.Total));
+                            await OfflineDownloader.DownloadAsync(_provider, t.Id, progress);
+                        }
+                    }
+                    if (refs.IsChecked == true) { status.Text = L("Querverweise werden geladen …"); await BuildGraphAsync(); }
+                }
+                catch (Exception ex) { status.Text = L("Fehler: ") + ex.Message; await Task.Delay(2500); }
+                _settings.Language = chosenCode; _settings.SetupDone = true; SaveSettings();
+                Finish();
+                if (chosenCode != Loc.Code) Restart();
+            };
+        }
+    }
+
+    /// <summary>The ready-made accent colours as large dots with their names; a tap shows the colour in the whole program at once.</summary>
+    Control AccentChoice()
+    {
+        var row = new WrapPanel();
+        void Build()
+        {
+            row.Children.Clear();
+            var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+            foreach (var (name, light, darkHex) in Accents)
+            {
+                var on = name == _settings.Accent;
+                var dot = new Border
+                {
+                    Width = 36, Height = 36, CornerRadius = new(18), HorizontalAlignment = HorizontalAlignment.Center,
+                    Background = new SolidColorBrush(Color.Parse(dark ? darkHex : light)),
+                    BorderThickness = new(on ? 3 : 0), BorderBrush = Res("BsText"),
+                    Child = on ? new TextBlock { Text = "✓", Foreground = Res("BsAccentFg"), FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } : null,
+                };
+                var item = new StackPanel
+                {
+                    Spacing = 4, Width = 66, Margin = new(0, 2, 4, 2), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand), Background = Brushes.Transparent,
+                    Children = { dot, new TextBlock { Text = L(name), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal } },
+                };
+                var captured = name;
+                item.OnPress((_, _) => { ApplyAccent(captured); BuildAccentPanel(); Build(); });
+                row.Children.Add(item);
+            }
+        }
+        Build();
+        ActualThemeVariantChanged += (_, _) => Build();
+        return row;
     }
 }
