@@ -20,3 +20,15 @@ jobs:
         run: dotnet build BibleStudy.slnx -c Release --nologo
       - name: Test (includes the check that every text is translated)
         run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo --no-build
+
+  iphone:
+    # Code that only the phone builds see (#if MOBILE, iOS APIs, XAML linked from BibleStudy.App) used to break only later, in the
+    # "iPhone app (IPA)" run. This builds the iPhone app the same way (fast, interpreted, no widget, nothing signed or uploaded),
+    # so such errors show up in the pull request. Read-only token, like the job above.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ios-build
+        with:
+          fast: "true"
