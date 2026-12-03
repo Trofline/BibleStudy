@@ -1373,7 +1373,6 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("ShowSettingsArea", (int?)null); Pump(4);
 }
 
-<<<<<<< HEAD
 // friends only by request: two real windows connected in the network; nothing is kept until the other one accepts
 {
     var winB = new MainWindow { Width = 1200, Height = 900 };
@@ -1433,7 +1432,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     On(win, "DisconnectAll"); On(winB, "DisconnectAll"); Pump(10);
     winB.Close(); Pump(6);
     sA.CollabName = keepName; sA.CollabId = keepId; sA.CollabFriends.Clear(); sA.CollabFriends.AddRange(keepFriends);
-=======
+}
+
 // settings from the other device: all of them come over and show at once; what belongs to this device (the window) stays
 {
     var st = F<AppSettings>("_settings");
@@ -1454,7 +1454,6 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var back = (Dictionary<string, Dictionary<string, string>>)Call("CollectAppData")!;
     typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [mine, back]); Pump(10);
     Check("settings sync: and back", st.Theme == mine["settings"]["Theme"].Trim('"') && st.FontSize.ToString() == mine["settings"]["FontSize"], $"{st.Theme} {st.FontSize}");
->>>>>>> origin/main
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
