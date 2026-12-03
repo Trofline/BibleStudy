@@ -54,7 +54,11 @@ public partial class MainWindow
     async Task<(ScreenSource Source, string Name)?> PickScreenAsync(List<(ScreenSource Source, string Name)> screens)
     {
         if (screens.Count == 0) return null;
+#if MOBILE
+        PixelRect? here = null;   // a phone shares no screen
+#else
         var here = Screens.ScreenFromWindow(this)?.Bounds;
+#endif
         int chosen = Math.Max(0, screens.FindIndex(s => _sharedScreen is { } now ? s.Source.Number == now.Number : s.Source.Primary));
         var cards = new List<Border>();
         var share = new Button { Content = L("Teilen"), Classes = { "primary" }, Margin = new(6, 0, 0, 0), MinWidth = 96 };
@@ -232,6 +236,7 @@ public partial class MainWindow
 
     // ---- the red frame around the shared screen (Windows) ------------------------------------------------------------------------
 
+#if !MOBILE
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr wnd, int index);
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr wnd, int index, int value);
     [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr wnd, uint affinity);
@@ -292,6 +297,9 @@ public partial class MainWindow
         }
         catch (Exception) { HideShareMarks(); }   // the frame is a help, sharing works without it
     }
+#else
+    void ShowShareMarks() { }
+#endif
 
     void HideShareMarks()
     {
@@ -299,6 +307,7 @@ public partial class MainWindow
         _shareMarks.Clear();
     }
 
+#if !MOBILE
     /// <summary>Hidden from screen captures (Windows 10 2004 and later), not in Alt+Tab, never takes the focus; the frame also lets clicks through.</summary>
     static void Untouchable(Window w, bool clickThrough)
     {
@@ -312,4 +321,5 @@ public partial class MainWindow
         }
         catch (Exception) { }
     }
+#endif
 }
