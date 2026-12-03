@@ -12,6 +12,10 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        // a tooltip never stands in the way of a click (Elias: the tip of the version number covered the number itself, which could
+        // no longer be clicked): every tip is shown inside the window, where it can let the pointer through (a tip in a window of its
+        // own would catch the click), and the tip lets it through (style in Design/Polish.axaml)
+        ToolTip.TipProperty.Changed.AddClassHandler<Control>((c, e) => { if (e.NewValue is not null) ToolTip.SetShouldUseOverlayLayer(c, true); });
         ListenForLinks();
     }
 

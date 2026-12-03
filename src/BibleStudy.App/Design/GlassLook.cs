@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.LogicalTree;
@@ -514,6 +514,9 @@ public partial class MainWindow
         Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, e) =>
         {
             if (e.NewValue is not true || !_glassOn || !(popup.ShouldUseOverlayLayer || AppPlatform.IsMobile) || popup.Child is not Control card || card is LiquidGlassSurface) return;
+            // a tooltip keeps its plain card on the computer (it now runs inside the window too, so that clicks go through it); where it
+            // is glass (phone), the glass lets clicks through as the tip does
+            if (card is ToolTip && !AppPlatform.IsMobile) return;
             // (the popup of a flyout is not in the visual tree: its target is)
             if (TopLevel.GetTopLevel(popup.PlacementTarget ?? popup) != TopLevel.GetTopLevel(this)) return;   // on a phone this program is a view inside the TopLevel, not one itself
             var radius = card is Border b ? Math.Max(10, b.CornerRadius.TopLeft) : card is TemplatedControl tc ? Math.Max(10, tc.CornerRadius.TopLeft) : 12;
@@ -523,6 +526,7 @@ public partial class MainWindow
             glass.Tag = MenuTag; Tint(glass);
             glass.ShadowRadius = 28; glass.ShadowOffset = new Vector(0, 10);
             glass.Content = card;
+            if (card is ToolTip) glass.IsHitTestVisible = false;
             popup.Child = glass;
             // the card loses its own ground (the glass is its ground now), above whatever color its template or code gave it
             // (dense enough that a menu over text reads like a page of its own: Elias found the lighter one hard to read)
