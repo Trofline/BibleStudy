@@ -265,4 +265,25 @@ public class MediaTests
         Assert.Equal("2", Ffmpeg.ScreenIndex(list));
         Assert.Null(Ffmpeg.ScreenIndex("[0] FaceTime HD Camera"));
     }
+
+    [Fact]
+    public void Every_mac_screen_is_listed()
+    {
+        const string list = "[AVFoundation indev @ 0x1] [0] FaceTime HD Camera\n[AVFoundation indev @ 0x1] [1] Capture screen 0\n[AVFoundation indev @ 0x1] [2] Capture screen 1\n";
+        Assert.Equal(["1", "2"], Ffmpeg.ScreenIndices(list));
+    }
+
+    [Fact]
+    public void Only_the_chosen_screen_is_read()
+    {
+        // a screen left of the main one: a negative offset, the size even (H.264 needs it)
+        var left = new ScreenSource(1, -1920, 0, 1921, 1080);
+        var args = string.Join(" ", ScreenSource.Input(left, "10", null, ":0"));
+        if (OperatingSystem.IsWindows())
+            Assert.Contains("-offset_x -1920 -offset_y 0 -video_size 1920x1080 -i desktop", args);
+        else if (OperatingSystem.IsLinux())
+            Assert.Contains("-video_size 1920x1080 -i :0+-1920,0", args);
+        // without a choice: the whole desktop as before
+        Assert.DoesNotContain("-video_size", string.Join(" ", ScreenSource.Input(null, "10", "1", ":0")));
+    }
 }

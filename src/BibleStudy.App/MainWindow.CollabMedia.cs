@@ -89,7 +89,7 @@ public partial class MainWindow
         RefreshMediaButtons();
 
         var screen = _screenBtn = CallButton(ScreenShape, L("Bildschirm"));
-        ToolTip.SetTip(screen, L("Zeigt den anderen deinen ganzen Bildschirm, zum Beispiel ein Dokument oder eine Seite im Browser. Schließe vorher, was niemand sehen soll."));
+        ToolTip.SetTip(screen, L("Zeigt den anderen einen deiner Bildschirme, zum Beispiel ein Dokument oder eine Seite im Browser. Vorher wählst du, welchen."));
         screen.Click += async (_, _) => { screen.IsEnabled = false; await SetScreenAsync(!_screenOn); screen.IsEnabled = true; };
         RefreshScreenButton();
 
@@ -373,7 +373,8 @@ public partial class MainWindow
     {
         _pttHeld = false; _callMic = false; _micMuted = false; _camPaused = false;
         CancelVoiceMessage();
-        _screen?.Dispose(); _screen = null; _screenOn = false;
+        _screen?.Dispose(); _screen = null; _screenOn = false; _sharedScreen = null;
+        HideShareMarks();
         _mic?.Dispose(); _mic = null;
         _camera?.Dispose(); _camera = null; _camOn = false;
         _speaker?.Dispose(); _speaker = null;
