@@ -144,12 +144,22 @@ namespace LiquidGlassAvaloniaUI
 
         private static void ScheduleCaptureOnNextFrame(TopLevel topLevel, BackdropState state)
         {
-            topLevel.RequestAnimationFrame(_ =>
+            // BibleStudy: whichever comes first, the next frame or a short timer. If the platform never runs the frame callback
+            // (suspected on the iPhone, where the glass never got a backdrop), CaptureQueued stayed true for good and no capture ever ran.
+            var done = false;
+            void Run()
             {
+                if (done) return;
+                done = true;
                 state.CaptureQueued = false;
                 Capture(topLevel, state);
-            });
+            }
+            topLevel.RequestAnimationFrame(_ => Run());
+            DispatcherTimer.RunOnce(() => { if (!done) { FrameFallbacks++; Run(); } }, TimeSpan.FromMilliseconds(120));
         }
+
+        /// <summary>BibleStudy: captures that ran from the timer because the frame callback did not come.</summary>
+        public static int FrameFallbacks;
 
         /// <summary>BibleStudy (frame probe): how many captures ran and how long they took, in total.</summary>
         static bool s_captureFailureLogged;

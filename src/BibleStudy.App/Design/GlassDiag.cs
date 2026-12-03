@@ -25,7 +25,7 @@ public partial class MainWindow
                 $"req={d.CaptureQueueRequests} coalesced={d.CaptureQueueCoalesced} started={d.CapturesStarted} published={d.CapturesPublished} " +
                 $"emptyClip={d.CapturesSkippedEmptyClip} noSubs={d.CapturesSkippedNoSubscribers} reentrant={d.CapturesSkippedReentrant} hash={d.CapturesSkippedByHash} " +
                 $"cadence={d.CapturesSkippedByCadence} dirty={d.CapturesSkippedByDirtyRect} invalidations={d.RendererInvalidations} copies={d.FullBitmapCopies} " +
-                $"probeCaptures={LiquidGlassBackdropProvider.ProbeCaptures}");
+                $"probeCaptures={LiquidGlassBackdropProvider.ProbeCaptures} frameFallbacks={LiquidGlassBackdropProvider.FrameFallbacks}");
             Console.WriteLine(line);
             try { File.AppendAllText(Path.Combine(BibleStudy.Core.AppPaths.Root, "glassdiag.log"), line + Environment.NewLine); } catch (IOException) { }
         };
