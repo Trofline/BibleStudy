@@ -284,6 +284,7 @@ public partial class MainWindow
     void RemovePerson(CollabPerson p)
     {
         _people.Remove(p.Id);
+        ForgetFriendRequests(p.Id);
         if (p.Pointer is not null) _peerLayer?.Children.Remove(p.Pointer);
         RemoveTile(p.Id); RemoveTile(ScreenTile(p.Id)); _mixer.Clear(p.Id);
         if (_leaderId == p.Id) _leaderId = null;
@@ -448,19 +449,42 @@ public partial class MainWindow
             if (mutual)
             {
                 var badge = Tag(IcoStar, L("Freund ✓").TrimEnd(' ', '✓'));
-                ToolTip.SetTip(badge, L("Ihr habt euch gegenseitig als Freunde gemerkt."));
+                ToolTip.SetTip(badge, L("Ihr seid befreundet: Einer hat angefragt, der andere angenommen."));
                 name.Children.Add(badge);
             }
             else if (CanBefriend(p) is { } direct)
             {
-                var friend = SoftPill(Geo(IcoStar), known is null ? L("Als Freund merken") : L("Freundschaft erneuern"));
-                ToolTip.SetTip(friend, known is null ? L("Beim nächsten Mal genügt ein Tipp zum Verbinden, auf Wunsch ohne Nachfrage.")
-                    : L("{0} hat dich nicht (mehr) als Freund gemerkt. Ein Tipp macht euch wieder gegenseitig zu Freunden.", p.Name));
-                friend.Click += (_, _) => { MakeFriend(person, direct); friend.IsEnabled = false; SetPill(friend, CheckShape, L("Freund ✓").TrimEnd(' ', '✓'), true); };
-                buttons.Children.Add(friend);
+                if (_friendAsking.ContainsKey(p.Id))
+                {
+                    // their request: friends only once this side says yes
+                    texts.Children.Add(new TextBlock { Text = L("{0} möchte mit dir befreundet sein.", p.Name), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+                    var yes = SoftPill(Geo(IcoStar), L("Annehmen"));
+                    ToolTip.SetTip(yes, L("Beim nächsten Mal genügt ein Tipp zum Verbinden, auf Wunsch ohne Nachfrage."));
+                    yes.Click += (_, _) => AnswerFriend(person, true);
+                    var no = SoftPill(Geo(IcoClose), L("Ablehnen"));
+                    no.Click += (_, _) => AnswerFriend(person, false);
+                    buttons.Children.Add(yes); buttons.Children.Add(no);
+                }
+                else if (_friendAsked.ContainsKey(p.Id))
+                {
+                    // the own request, until the other side answers
+                    name.Children.Add(Tag(IcoStar, L("Anfrage gesendet")));
+                    var back = SoftPill(Geo(IcoClose), L("Anfrage zurückziehen"));
+                    ToolTip.SetTip(back, L("{0} muss die Anfrage annehmen, erst dann seid ihr Freunde.", p.Name));
+                    back.Click += (_, _) => WithdrawFriend(person);
+                    buttons.Children.Add(back);
+                }
+                else
+                {
+                    var friend = SoftPill(Geo(IcoStar), known is null ? L("Freundschaftsanfrage senden") : L("Freundschaft erneuern"));
+                    ToolTip.SetTip(friend, known is null ? L("{0} muss die Anfrage annehmen, erst dann seid ihr Freunde.", p.Name)
+                        : L("{0} hat dich nicht (mehr) als Freund. Eine neue Anfrage, und wenn {0} annimmt, seid ihr wieder Freunde.", p.Name));
+                    friend.Click += (_, _) => AskFriend(person, direct);
+                    buttons.Children.Add(friend);
+                }
             }
             else if (known is null && p.Via is RelayLink)
-                texts.Children.Add(new TextBlock { Text = L("Als Freund merken geht nur, solange ihr zu zweit im Raum seid."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+                texts.Children.Add(new TextBlock { Text = L("Eine Freundschaftsanfrage geht nur, solange ihr zu zweit im Raum seid."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
             if (buttons.Children.Count > 0) row.Children.Add(buttons);
             // how loud this person plays here (only a computer plays a call)
             if (!AppPlatform.IsMobile) row.Children.Add(PersonVolume(person));

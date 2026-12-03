@@ -350,6 +350,8 @@ public partial class MainWindow
             }
             case "friend":
             case "friendok":
+            case "friendno":
+            case "friendcancel":
                 OnFriendMessage(type, Str("token", 64), Int("port"), Str("to", 32));
                 return true;
         }

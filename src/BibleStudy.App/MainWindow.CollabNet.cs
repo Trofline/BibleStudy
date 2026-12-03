@@ -13,7 +13,7 @@ namespace BibleStudy.App;
 /// <summary>
 /// Studying together in the same network (home Wi-Fi, ZeroTier, Tailscale): the apps see each other by name like the sync does, a tap asks the
 /// other person, who accepts or declines. No codes to swap. Only the chosen name is called out, and only once this page was opened.
-/// Friends are remembered (their lasting id, last address and a shared secret): one tap connects, and with auto-accept no question is asked.
+/// Friends are remembered (their lasting id, last address and a shared secret) once one asked and the other accepted: one tap connects, and with auto-accept no question is asked.
 /// </summary>
 public partial class MainWindow
 {
@@ -257,16 +257,52 @@ public partial class MainWindow
 
     string[] MyFriendChecks() => [.. _settings.CollabFriends.Where(f => f.Token.Length > 0).Take(MaxFriendChecks).Select(f => FriendCheck(f.Token))];
 
-    /// <summary>Remembers a person as a friend; both sides keep the same secret, so it cannot be faked by the name. It also makes their own room on the relay.</summary>
-    void MakeFriend(CollabPerson p, ICollabLink link)
+    /// <summary>Friend requests of this meeting, by the other person's id: the secret offered, kept only until the other side answers or leaves.</summary>
+    readonly Dictionary<string, string> _friendAsked = [], _friendAsking = [];
+
+    /// <summary>
+    /// Asks a person to become friends; nothing is kept until they accept. Both sides then keep the same secret, so it cannot be faked by the name,
+    /// and it also makes their own room on the relay.
+    /// </summary>
+    void AskFriend(CollabPerson p, ICollabLink link)
     {
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
-        StoreFriend(p.Id, p.Name, (link as NetLink)?.RemoteAddress?.ToString() ?? "", 0, token);
-        Group().SendTo(link, new { t = "friend", token, port = _net?.Port ?? NetCollab.DataPort, to = p.Id });
-        p.FriendChecks = [FriendCheck(token)];   // the other side keeps it as soon as the message arrives
-        AddCollabLog(L("{0} ist jetzt als Freund gemerkt.", p.Name), system: true);
+        _friendAsked[p.Id] = token;
+        Group().SendTo(link, new { t = "friend", token, port = _net?.Port ?? NetCollab.DataPort, to = p.Id, ask = true });
+        AddCollabLog(L("Freundschaftsanfrage an {0} gesendet.", p.Name), system: true);
         ShowPeople();
     }
+
+    /// <summary>Takes back an own request that is not answered yet.</summary>
+    void WithdrawFriend(CollabPerson p)
+    {
+        if (!_friendAsked.Remove(p.Id)) return;
+        if (CanBefriend(p) is { } link) Group().SendTo(link, new { t = "friendcancel", to = p.Id });
+        AddCollabLog(L("Freundschaftsanfrage an {0} zurückgezogen.", p.Name), system: true);
+        ShowPeople();
+    }
+
+    /// <summary>Answers a request of the other person: yes keeps the secret on both sides, no forgets it.</summary>
+    void AnswerFriend(CollabPerson p, bool yes)
+    {
+        if (!_friendAsking.Remove(p.Id, out var token) || CanBefriend(p) is not { } link) { ShowPeople(); return; }
+        if (yes)
+        {
+            StoreFriend(p.Id, p.Name, (link as NetLink)?.RemoteAddress?.ToString() ?? "", 0, token);
+            (p.FriendChecks ??= []).Add(FriendCheck(token));
+            Group().SendTo(link, new { t = "friendok", token, port = _net?.Port ?? NetCollab.DataPort, to = p.Id });
+            AddCollabLog(L("Du und {0} seid jetzt Freunde.", p.Name), system: true);
+        }
+        else
+        {
+            Group().SendTo(link, new { t = "friendno", to = p.Id });
+            AddCollabLog(L("Freundschaftsanfrage von {0} abgelehnt.", p.Name), system: true);
+        }
+        ShowPeople();
+    }
+
+    /// <summary>Open requests end when the person leaves: the secret travels only while both are connected straight.</summary>
+    void ForgetFriendRequests(string id) { _friendAsked.Remove(id); _friendAsking.Remove(id); }
 
     void StoreFriend(string id, string name, string address, int port, string token)
     {
@@ -279,22 +315,59 @@ public partial class MainWindow
         RefreshFriends();
     }
 
-    /// <summary>The other side of <see cref="MakeFriend"/>: only from a person connected straight to this program (see <see cref="CanBefriend"/>).</summary>
+    /// <summary>
+    /// The other side of <see cref="AskFriend"/>: only from a person connected straight to this program (see <see cref="CanBefriend"/>).
+    /// "friend" is a request (an older version sends it too, having kept the secret already), "friendok" the yes, "friendno" the no,
+    /// "friendcancel" a request taken back.
+    /// </summary>
     void OnFriendMessage(string type, string token, int port, string to)
     {
         if (_from is not { } p || CanBefriend(p) is not { } link) return;
         if (to.Length > 0 && to != _settings.CollabId) return;
         var address = (link as NetLink)?.RemoteAddress?.ToString() ?? "";
-        if (type == "friend")
+        switch (type)
         {
-            if (token.Length is < 16 or > 64) return;
-            StoreFriend(p.Id, p.Name, address, link is NetLink ? port : 0, token);
-            (p.FriendChecks ??= []).Add(FriendCheck(token));
-            Group().SendTo(link, new { t = "friendok", port = _net?.Port ?? NetCollab.DataPort, to = p.Id });
-            AddCollabLog(L("{0} hat dich als Freund gemerkt. Ihr seid jetzt gegenseitig Freunde.", p.Name), system: true);
-            ShowPeople();
+            case "friend":
+            {
+                if (token.Length is < 16 or > 64) return;
+                if (_friendAsked.Remove(p.Id, out var mine))
+                {
+                    // both asked at the same moment: both want it, and both keep the same one of the two secrets
+                    var both = string.CompareOrdinal(mine, token) <= 0 ? mine : token;
+                    StoreFriend(p.Id, p.Name, address, link is NetLink ? port : 0, both);
+                    (p.FriendChecks ??= []).Add(FriendCheck(both));
+                    AddCollabLog(L("Du und {0} seid jetzt Freunde.", p.Name), system: true);
+                    ShowPeople();
+                    return;
+                }
+                _friendAsking[p.Id] = token;
+                AddCollabLog(L("{0} möchte mit dir befreundet sein.", p.Name), system: true);
+                if (SideTabs.SelectedIndex != CollabTab || !SidePanel.IsVisible)
+                    Notify(L("Freundschaftsanfrage"), L("{0} möchte mit dir befreundet sein.", p.Name), true, L("Ansehen"), () => { SetPanelOpen(true); SideTabs.SelectedIndex = CollabTab; }, TimeSpan.FromSeconds(10));
+                ShowPeople();
+                return;
+            }
+            case "friendok":
+            {
+                // the yes to an own request (an older version sends no secret back, and its yes comes on its own)
+                if (_friendAsked.TryGetValue(p.Id, out var mine) && (token.Length == 0 || token == mine))
+                {
+                    _friendAsked.Remove(p.Id);
+                    StoreFriend(p.Id, p.Name, address, link is NetLink ? port : 0, mine);
+                    p.FriendChecks = [.. p.FriendChecks ?? [], FriendCheck(mine)];
+                    AddCollabLog(L("{0} hat deine Anfrage angenommen. Ihr seid jetzt Freunde.", p.Name), system: true);
+                    ShowPeople();
+                }
+                else if (link is NetLink && _settings.CollabFriends.FirstOrDefault(f => f.Id == p.Id) is { } f && port is > 0 and < 65536) { f.Port = port; SaveSettings(); }
+                return;
+            }
+            case "friendno":
+                if (_friendAsked.Remove(p.Id)) { AddCollabLog(L("{0} hat deine Freundschaftsanfrage abgelehnt.", p.Name), system: true); ShowPeople(); }
+                return;
+            case "friendcancel":
+                if (_friendAsking.Remove(p.Id)) { AddCollabLog(L("{0} hat die Freundschaftsanfrage zurückgezogen.", p.Name), system: true); ShowPeople(); }
+                return;
         }
-        else if (link is NetLink && _settings.CollabFriends.FirstOrDefault(f => f.Id == p.Id) is { } f && port is > 0 and < 65536) { f.Port = port; SaveSettings(); }
     }
 
     /// <summary>

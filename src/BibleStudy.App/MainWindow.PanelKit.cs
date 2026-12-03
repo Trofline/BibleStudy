@@ -41,6 +41,7 @@ public partial class MainWindow
     internal const string IcoWifi = "M5 12.55a11 11 0 0 1 14.08 0 M1.42 9a16 16 0 0 1 21.16 0 M8.53 16.11a6 6 0 0 1 6.95 0 M12 20h.01";
     internal const string IcoGlobe = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z";
     internal const string IcoPlus = "M12 5v14 M5 12h14";
+    internal const string IcoClose = "M18 6L6 18 M6 6l12 12";
     internal const string IcoEnter = "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4 M10 17l5-5-5-5 M15 12H3";
     internal const string IcoSend = "M22 2L11 13 M22 2l-7 20-4-9-9-4z";
     internal const string IcoFile = "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M13 2v7h7";
