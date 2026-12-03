@@ -640,8 +640,9 @@ public sealed class LanSync : IDisposable
     async Task<SyncReport?> MailboxRoundAsync(ICloudFolder cloud, string prefix, SemaphoreSlim gate)
     {
         var me = _cfg.DeviceId;
-        int changed = 0, sent = 0;
+        int changed = 0, sent = 0, bibles = 0;
         string? who = null;
+        var bibleFiles = new List<(string Device, CloudFile File)>();
         // the automatic round and "sync now" may come at the same time: one look into the folder at a time (they would write the same files)
         await gate.WaitAsync();
         try
@@ -657,6 +658,7 @@ public sealed class LanSync : IDisposable
                 var devName = name is null || name.Length <= CloudSync.NamePrefix.Length + 4 ? dev[..8] : name[CloudSync.NamePrefix.Length..^4];
                 foreach (var f in files)
                 {
+                    if (IsBibleFile(f.Name)) { bibleFiles.Add((dev, f)); continue; }
                     if (!f.Name.EndsWith(".db", StringComparison.OrdinalIgnoreCase)) continue;
                     var vault = f.Name[..^3];
                     if (!MarkLogic.IsValidVaultName(vault)) continue;
@@ -705,10 +707,12 @@ public sealed class LanSync : IDisposable
                 }
                 finally { TryDelete(file); }
             }
-            if (changed + sent > 0) { _cfg.LastTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture); _cfg.LastPeer = who ?? cloud.Label; }
+            // whole translations and commentaries last: the vaults always come first, and a full mailbox never keeps them out
+            if (ActiveBibles is { } library) bibles = await MailboxBibles(cloud, prefix, library, bibleFiles, files0);
+            if (changed + sent + bibles > 0) { _cfg.LastTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture); _cfg.LastPeer = who ?? cloud.Label; }
             _cfg.Save(_cfgPath);
             ReadStamps();   // what the merge wrote is no change to send again
-            return new SyncReport(who ?? cloud.Label, changed, sent, null);
+            return new SyncReport(who ?? cloud.Label, changed, sent, null, bibles);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException or Microsoft.Data.Sqlite.SqliteException)
         {
@@ -718,6 +722,93 @@ public sealed class LanSync : IDisposable
     }
 
     readonly SemaphoreSlim _cloudGate = new(1, 1), _netGate = new(1, 1);
+
+    // ---- whole translations in the mailbox -----------------------------------------------------------------------------------
+
+    const string BibleFilePrefix = "bible-";
+
+    /// <summary>The space a mailbox on the internet keeps free for the vaults: a translation is not put there when it would leave less.</summary>
+    public const long MailboxRoomForVaults = 15L * 1024 * 1024;
+
+    static bool IsBibleFile(string name) => name.StartsWith(BibleFilePrefix, StringComparison.Ordinal) && name.EndsWith(".bin", StringComparison.Ordinal);
+
+    /// <summary>The file of a translation (or commentary) in the mailbox: named by a hash of its name, so a device sees without loading it whether it has it.</summary>
+    public static string BibleFileName(string name) =>
+        BibleFilePrefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(name)))[..24].ToLowerInvariant() + ".bin";
+
+    /// <summary>Name and packed content in one file (as it goes over the network): the length of the name, the name, the content.</summary>
+    public static byte[] BiblePayload(string name, byte[] packed)
+    {
+        var nameBytes = Encoding.UTF8.GetBytes(name);
+        var payload = new byte[4 + nameBytes.Length + packed.Length];
+        BitConverter.GetBytes(nameBytes.Length).CopyTo(payload, 0);
+        nameBytes.CopyTo(payload, 4);
+        packed.CopyTo(payload, 4 + nameBytes.Length);
+        return payload;
+    }
+
+    public static (string Name, byte[] Packed)? ReadBiblePayload(byte[] payload)
+    {
+        if (payload.Length < 4) return null;
+        var len = BitConverter.ToInt32(payload, 0);
+        if (len <= 0 || len > 4096 || 4 + len > payload.Length) return null;
+        return (Encoding.UTF8.GetString(payload, 4, len), payload[(4 + len)..]);
+    }
+
+    /// <summary>
+    /// The imported translations and commentaries through the mailbox (a cloud folder or the server on the internet): what another device put there
+    /// and this one lacks is taken over (once: one deleted here later does not come back); what only this one has is put there, once for all devices,
+    /// as long as the mailbox keeps room for the vaults. What goes wrong here never stops the round of the vaults.
+    /// </summary>
+    async Task<int> MailboxBibles(ICloudFolder cloud, string prefix, ISyncBibles library, List<(string Device, CloudFile File)> theirs, IReadOnlyList<CloudFile> mineInBox)
+    {
+        var count = 0;
+        var got = new List<string>();
+        try
+        {
+            var mine = library.Names().ToDictionary(BibleFileName, n => n, StringComparer.Ordinal);
+            foreach (var (dev, f) in theirs)
+            {
+                var key = prefix + "bible|" + dev + "|" + f.Name;
+                bool seen; lock (_cfg.Done) seen = _cfg.Done.ContainsKey(key);
+                if (seen) continue;
+                if (mine.ContainsKey(f.Name)) { lock (_cfg.Done) _cfg.Done[key] = "1"; continue; }   // here already
+                var file = TempFile();
+                try
+                {
+                    await cloud.DownloadAsync(dev, f.Name, file);
+                    if (ReadBiblePayload(await File.ReadAllBytesAsync(file)) is { } b && BibleFileName(b.Name) == f.Name
+                        && !library.Names().Contains(b.Name, StringComparer.Ordinal) && await library.ImportAsync(b.Name, b.Packed))
+                    {
+                        count++; got.Add(b.Name); mine[f.Name] = b.Name;
+                    }
+                    lock (_cfg.Done) _cfg.Done[key] = "1";
+                }
+                finally { TryDelete(file); }
+            }
+            var inBox = new HashSet<string>(theirs.Select(t => t.File.Name).Concat(mineInBox.Select(f => f.Name)), StringComparer.Ordinal);
+            foreach (var (fileName, name) in mine)
+            {
+                if (inBox.Contains(fileName) || await library.ExportAsync(name) is not { } packed) continue;
+                var payload = BiblePayload(name, packed);
+                if (cloud is RelayCloudFolder relay && relay.Usage.Used + payload.Length + 64 > relay.Usage.Quota - MailboxRoomForVaults) continue;
+                var file = TempFile();
+                try
+                {
+                    await File.WriteAllBytesAsync(file, payload);
+                    await cloud.UploadAsync(_cfg.DeviceId, fileName, file);
+                    count++;
+                }
+                finally { TryDelete(file); }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException)
+        {
+            // the translations wait for the next round (or go over the network at home)
+        }
+        if (got.Count > 0) BiblesReceived?.Invoke(got);
+        return count;
+    }
 
     bool _cloudGreeted;
 

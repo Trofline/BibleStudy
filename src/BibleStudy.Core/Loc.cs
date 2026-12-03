@@ -73,6 +73,9 @@ public static class Loc
         return all;
     }
 
+    /// <summary>The own languages in the "lang" folder changed (one came from another device): the list of languages is read again when next asked for.</summary>
+    public static void Rediscover() => _languages = null;
+
     static List<Language> Discover() =>
         LoadAll().Select(p => new Language(p.Key, p.Value.GetValueOrDefault("@name", p.Key))).OrderBy(l => l.Code == DefaultCode ? 0 : l.Code == "de" ? 1 : 2).ThenBy(l => l.Name).ToList();
 
