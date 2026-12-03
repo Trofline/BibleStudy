@@ -4320,5 +4320,9 @@
   "{0} · ganzes Kapitel": "{0} · вся глава",
   "Notiz zu einem Vers, den du im Text anklickst": "Заметка к стиху, который вы выбираете в тексте",
   "Notiz zum ganzen Kapitel, das gerade offen ist": "Заметка ко всей открытой главе",
-  "Deine Notiz zum ganzen Kapitel: Gliederung, Thema, Gedanken. Bibelstellen wie Joh 3,16 werden darunter zu Links.": "Ваша заметка ко всей главе: план, тема, мысли. Ссылки вроде Ин 3:16 ниже становятся ссылками."
+  "Deine Notiz zum ganzen Kapitel: Gliederung, Thema, Gedanken. Bibelstellen wie Joh 3,16 werden darunter zu Links.": "Ваша заметка ко всей главе: план, тема, мысли. Ссылки вроде Ин 3:16 ниже становятся ссылками.",
+  "Kamera wählen": "Выбрать камеру",
+  "Vordere Kamera": "Фронтальная камера",
+  "Rückkamera": "Основная камера",
+  "Ohne Erlaubnis für die Kamera sehen dich die anderen nicht. Du kannst sie in den Einstellungen des iPhones unter BibleStudy geben.": "Без разрешения на камеру другие тебя не увидят. Его можно дать в настройках iPhone в разделе BibleStudy."
 }
