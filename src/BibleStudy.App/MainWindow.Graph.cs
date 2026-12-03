@@ -119,9 +119,13 @@ public partial class MainWindow
 
     void SetPanelOpen(bool open)
     {
-        var opening = open && !SidePanel.IsVisible;
-        SidePanel.IsVisible = open; SideSplitter.IsVisible = open && !IsPhone;
-        if (opening) AnimateIn(SidePanel, 48, 0);
+        var opening = open && (!SidePanel.IsVisible || _sideClosing);
+        if (opening || (!open && SidePanel.IsVisible && !_sideClosing))
+            SlideSide(open,
+                show: () => { SidePanel.IsVisible = true; SideSplitter.IsVisible = !IsPhone; if (IsPhone) AnimateIn(SidePanel, 48, 0); },
+                hide: () => { SidePanel.IsVisible = SideSplitter.IsVisible = false; });
+        else if (!open && !_sideClosing) { SidePanel.IsVisible = SideSplitter.IsVisible = false; }
+        else if (open) SideSplitter.IsVisible = !IsPhone;
         if (opening && _notesStale && SideTabs.SelectedIndex == 2) RefreshNotesTree();
         PanelBtn.IsChecked = open;
         _settings.SideOpen = open;

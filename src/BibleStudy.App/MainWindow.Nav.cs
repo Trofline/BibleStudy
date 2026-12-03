@@ -177,6 +177,17 @@ public partial class MainWindow
     {
         InstallMenuMotion();
         Motion.Enabled = () => _settings.Animations;
+        // the mouse wheel glides instead of jumping (desktop, with animations on)
+        // (on the phone this program is a view inside the window, not the window itself: neither applies there)
+        if ((object)this is TopLevel top)
+        {
+            SmoothScroll.Install(top, () => _settings.Animations && !_phone);
+            // the probe reads a long chapter and goes back to the place that was open (the last place read stays as it was)
+            (string Book, int Chapter)? was = null;
+            FrameProbe.Start(top, ReaderScroll,
+                () => { if (_curBook != "") was = (_curBook, _curChapter); return GoToAsync("PSA", 119); },
+                () => was is { } w ? GoToAsync(w.Book, w.Chapter) : Task.CompletedTask);
+        }
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");
         AddGlide(SubPillsTrack, SubPills, "segthumb");

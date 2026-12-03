@@ -45,6 +45,10 @@ public partial class MainWindow
         Deactivated += (_, _) => _palette.IsOpen = false;   // switching to another program also closes it
         QuickJumpBox.TextChanged += (_, _) => _ = RefreshPaletteAsync();
         QuickJumpBox.GotFocus += (_, _) => _ = RefreshPaletteAsync();
+        // a click into the box opens the list again also when the box kept the focus (clicked away on an empty area, which only closed the
+        // list: the focus did not move, so "got focus" did not come again and the suggestions stayed away; Elias)
+        QuickJumpBox.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs _) => { if (!_palette.IsOpen) _ = RefreshPaletteAsync(); },
+            Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         QuickJumpBox.LostFocus += (_, _) => DispatcherTimer.RunOnce(() => { if (!QuickJumpBox.IsFocused && !_paletteList.IsPointerOver) _palette.IsOpen = false; }, TimeSpan.FromMilliseconds(180));
         QuickJumpBox.AddHandler(KeyDownEvent, async (object? _, KeyEventArgs e) =>
         {

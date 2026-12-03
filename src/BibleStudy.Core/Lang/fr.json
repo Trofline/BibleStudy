@@ -4291,5 +4291,9 @@
   "Meine Daten vom Server löschen": "Supprimer mes données du serveur",
   "Daten vom Server löschen?": "Supprimer les données du serveur ?",
   "BibleStudy löscht sofort alles, was deine Geräte auf dem Server abgelegt haben, auch den Wiederherstellungscode, und synchronisiert dieses Gerät nicht mehr über das Internet. Deine Daten auf deinen Geräten bleiben, und im selben WLAN synchronisiert ihr euch weiter.\n\nSchalte das Internet auch auf deinen anderen Geräten aus, sonst legen sie ihre Kopie wieder ab.": "BibleStudy supprime aussitôt tout ce que tes appareils ont déposé sur le serveur, y compris le code de récupération, et ne synchronise plus cet appareil par internet. Les données de tes appareils restent, et vous continuez à vous synchroniser sur le même wifi.\n\nDésactive aussi internet sur tes autres appareils, sinon ils y déposeront de nouveau leur copie.",
-  "Vom Server gelöscht.": "Supprimé du serveur."
+  "Vom Server gelöscht.": "Supprimé du serveur.",
+  "1 Notiz": "1 note",
+  "{0} Min. Lesezeit": "{0} min de lecture",
+  "Weitere Tabs rechts": "Plus d’onglets à droite",
+  "Weitere Tabs links": "Plus d’onglets à gauche"
 }

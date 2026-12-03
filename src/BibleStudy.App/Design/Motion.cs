@@ -33,6 +33,18 @@ public static class Motion
     public static double SlowMo { get; set; } = double.TryParse(Environment.GetEnvironmentVariable("BIBLESTUDY_SLOWMO"), System.Globalization.CultureInfo.InvariantCulture, out var f) && f >= 1 ? f : 1;
 
     /// <summary>A waiting time of an animation in milliseconds, stretched by <see cref="SlowMo"/>.</summary>
+    /// <summary>
+    /// Asks for <paramref name="frame"/> on the next frame of the screen and makes sure that frame comes: a window with nothing to redraw
+    /// does not draw (on Windows), so a request alone can wait until something else changes. <paramref name="kick"/> is redrawn to wake it
+    /// (the control that is about to move: small, and redrawn anyway).
+    /// </summary>
+    public static void NextFrame(Visual kick, Action<TimeSpan> frame)
+    {
+        if (TopLevel.GetTopLevel(kick) is not { } top) return;
+        top.RequestAnimationFrame(frame);
+        kick.InvalidateVisual();
+    }
+
     public static TimeSpan Ms(double ms) => TimeSpan.FromMilliseconds(ms * SlowMo);
 
     /// <summary>The length of an animation in milliseconds, stretched by <see cref="SlowMo"/>.</summary>
