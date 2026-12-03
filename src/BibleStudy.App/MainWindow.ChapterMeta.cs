@@ -26,13 +26,31 @@ public partial class MainWindow
         var rule = new Border
         {
             Height = 3, CornerRadius = new(2), Margin = new(0, 8, 0, 0),
-            Background = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(accent, 0), new GradientStop(accent, 0.72), new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1) },
-            },
+            Background = RuleFade(accent),
         };
         return new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(8, 0, 0, 22), Children = { chips, rule } };
+    }
+
+    /// <summary>
+    /// The line fades out over most of its length: fully opaque only under the first chip, then a long cosine ease down to
+    /// nothing. Many stops so the falloff has no visible knee (a single linear ramp from 72 % on looked like it ended abruptly).
+    /// </summary>
+    static LinearGradientBrush RuleFade(Color accent)
+    {
+        const double fadeFrom = 0.15;
+        const int steps = 16;
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+        };
+        brush.GradientStops.Add(new GradientStop(accent, 0));
+        for (var i = 0; i <= steps; i++)
+        {
+            var u = (double)i / steps;
+            var k = 0.5 * (1 + Math.Cos(Math.PI * u)); // 1 -> 0, flat at both ends
+            brush.GradientStops.Add(new GradientStop(Color.FromArgb((byte)Math.Round(accent.A * k), accent.R, accent.G, accent.B), fadeFrom + (1 - fadeFrom) * u));
+        }
+        return brush;
     }
 
     Border MetaChip(string text, string icon)
