@@ -145,8 +145,9 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusXS}" />
     </Style>
 
-    <!-- tooltips: a small rounded card that fades in -->
+    <!-- tooltips: a small rounded card that fades in; clicks go through it to whatever lies beneath (it only shows, never catches) -->
     <Style Selector="ToolTip">
+        <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusS}" />
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="Background" Value="{DynamicResource BsSurface}" />

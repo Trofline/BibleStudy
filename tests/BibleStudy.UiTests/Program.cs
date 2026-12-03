@@ -1307,6 +1307,25 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     strongDetail.Children.Clear(); strongList.ItemsSource = null; Call("LayoutStrong");
 }
 
+// tooltips let clicks through (Elias: the tip of the version number lay over the number, which could no longer be clicked)
+{
+    var chip = C<Button>("VersionChip");
+    ToolTip.SetServiceEnabled(chip, true);
+    ToolTip.SetIsOpen(chip, true); Pump(10);
+    var tip = win.GetVisualDescendants().OfType<ToolTip>().FirstOrDefault(t => t.IsVisible);
+    Check("tooltip: the tip of the version number is open", tip is { IsVisible: true } && tip.Bounds.Width > 0, $"tip {tip?.Bounds}");
+    if (tip is not null && tip.Bounds.Width > 0)
+    {
+        Check("tooltip: shown inside the window", TopLevel.GetTopLevel(tip) == win, $"{TopLevel.GetTopLevel(tip)}");
+        var at = tip.TranslatePoint(new Point(tip.Bounds.Width / 2, tip.Bounds.Height / 2), win)!.Value;
+        var hit = win.InputHitTest(at) as Visual;
+        Check("tooltip: a click on the tip does not land on the tip", hit is null || !(hit == tip || hit.GetVisualAncestors().Contains(tip) || hit.GetVisualAncestors().Any(a => a is OverlayLayer)), $"hit {hit}");
+        var pt = Center(chip, win);
+        Check("tooltip: under the pointer the number is hit, not its tip", win.InputHitTest(pt) is Visual v && (v == chip || v.GetVisualAncestors().Contains(chip)), $"hit {win.InputHitTest(pt)}");
+    }
+    ToolTip.SetIsOpen(chip, false); Pump(4);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
