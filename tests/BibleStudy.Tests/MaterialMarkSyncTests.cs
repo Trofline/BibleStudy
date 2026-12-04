@@ -154,4 +154,19 @@ public class MaterialMarkSyncTests : IDisposable
         pc.MoveMaterialMark(id, @"D:\anderswo\Römer 8.pdf", 1, 0);   // only found at another path: nothing new
         Assert.Equal(marked, pc.Fingerprint());
     }
+
+    [Fact]
+    public void A_mark_from_Windows_that_kept_the_whole_path_as_its_name_is_found_again()
+    {
+        // before 1.9.92 a phone, Mac or Linux kept "C:\\Bibelkreis\\Römer 8.pdf" as the file name of such a mark
+        var db = Path.Combine(_dir, "phone.db");
+        Vault("phone").AddMaterialMark(PcFile, 1, 0, "Glaube", "#81C784");
+        using (var con = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + db))
+        {
+            con.Open(); using var cmd = con.CreateCommand();
+            cmd.CommandText = "UPDATE material_marks SET name=path"; cmd.ExecuteNonQuery();
+        }
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        Assert.Equal("Glaube", Assert.Single(Vault("phone").GetMaterialMarks(PhoneFile)).Text);
+    }
 }

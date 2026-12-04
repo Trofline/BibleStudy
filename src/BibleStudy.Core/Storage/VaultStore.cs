@@ -48,7 +48,7 @@ public sealed record Heading(long Id, VerseRef Ref, string Text, int Level);
 /// </summary>
 public sealed record MaterialMark(long Id, string Path, int Block, int Start, string Text, string Color, string Note, DateTime Created)
 {
-    public string FileName => System.IO.Path.GetFileName(Path);
+    public string FileName => AnyPath.FileName(Path);   // the mark may have been made on another device
 }
 
 /// <summary>
@@ -413,7 +413,7 @@ public sealed partial class VaultStore : SqliteDb
     public List<MaterialMark> GetMaterialMarks(string path)
     {
         var all = Query("SELECT id,path,block,start_off,text,color,note,created FROM material_marks WHERE name=$n COLLATE NOCASE ORDER BY block,start_off",
-            c => c.Parameters.AddWithValue("$n", System.IO.Path.GetFileName(path)), ReadMaterialMark);
+            c => c.Parameters.AddWithValue("$n", AnyPath.FileName(path)), ReadMaterialMark);
         return all.Where(m => string.Equals(m.Path, path, StringComparison.OrdinalIgnoreCase) || !File.Exists(m.Path)).ToList();
     }
 
@@ -427,7 +427,7 @@ public sealed partial class VaultStore : SqliteDb
     public long AddMaterialMark(string path, int block, int start, string text, string color, string note = "")
     {
         // the same words marked again: the mark there takes the new color (two of them would never be the same on the other devices)
-        var name = System.IO.Path.GetFileName(path);
+        var name = AnyPath.FileName(path);
         if (GetAllMaterialMarks().FirstOrDefault(m => m.Block == block && m.Start == start && m.Text == text && string.Equals(m.FileName, name, StringComparison.OrdinalIgnoreCase)) is { } same)
         {
             UpdateMaterialMark(same.Id, color, note.Length > 0 ? note : same.Note);
@@ -441,7 +441,7 @@ public sealed partial class VaultStore : SqliteDb
     {
         using var con = Open(); using var cmd = con.CreateCommand();
         cmd.CommandText = "INSERT INTO material_marks(path,name,block,start_off,text,color,note,created,changed) VALUES($p,$n,$b,$s,$x,$c,$o,$t,$g); SELECT last_insert_rowid()";
-        cmd.Parameters.AddWithValue("$p", path); cmd.Parameters.AddWithValue("$n", System.IO.Path.GetFileName(path));
+        cmd.Parameters.AddWithValue("$p", path); cmd.Parameters.AddWithValue("$n", AnyPath.FileName(path));
         cmd.Parameters.AddWithValue("$b", block); cmd.Parameters.AddWithValue("$s", start); cmd.Parameters.AddWithValue("$x", text);
         cmd.Parameters.AddWithValue("$c", color); cmd.Parameters.AddWithValue("$o", note); cmd.Parameters.AddWithValue("$t", created); cmd.Parameters.AddWithValue("$g", changed);
         return (long)cmd.ExecuteScalar()!;
@@ -454,11 +454,11 @@ public sealed partial class VaultStore : SqliteDb
     public void MoveMaterialMark(long id, string path, int block, int start)
     {
         // only a new place in the text makes it a new mark for the other devices (a file found at another path is the same mark: a deletion elsewhere still counts)
-        var moved = GetAllMaterialMarks().FirstOrDefault(m => m.Id == id) is { } old && (old.Block != block || old.Start != start || !string.Equals(old.FileName, System.IO.Path.GetFileName(path), StringComparison.OrdinalIgnoreCase));
+        var moved = GetAllMaterialMarks().FirstOrDefault(m => m.Id == id) is { } old && (old.Block != block || old.Start != start || !string.Equals(old.FileName, AnyPath.FileName(path), StringComparison.OrdinalIgnoreCase));
         if (moved) NoteMaterialGone(GetAllMaterialMarks().First(m => m.Id == id));
         Exec($"UPDATE material_marks SET path=$p, name=$n, block=$b, start_off=$s{(moved ? ", created=$t" : "")} WHERE id=$i", c =>
         {
-            c.Parameters.AddWithValue("$p", path); c.Parameters.AddWithValue("$n", System.IO.Path.GetFileName(path));
+            c.Parameters.AddWithValue("$p", path); c.Parameters.AddWithValue("$n", AnyPath.FileName(path));
             c.Parameters.AddWithValue("$b", block); c.Parameters.AddWithValue("$s", start); c.Parameters.AddWithValue("$i", id);
             c.Parameters.AddWithValue("$t", DateTime.UtcNow.ToString("o"));
         });

@@ -14,6 +14,9 @@ public sealed partial class VaultStore
     {
         if (Query("SELECT 1 FROM pragma_table_info('material_marks') WHERE name='changed'", _ => { }, _ => 1).Count == 0)
             Exec("ALTER TABLE material_marks ADD COLUMN changed TEXT");
+        // marks from a Windows PC that came over to a phone, Mac or Linux before 1.9.92 kept the whole path as their name: give them the file name
+        foreach (var (id, path) in Query("SELECT id,path FROM material_marks WHERE name LIKE '%\\%' OR name LIKE '%/%'", _ => { }, r => (r.GetInt64(0), r.GetString(1))))
+            Exec("UPDATE material_marks SET name=$n WHERE id=$i", c => { c.Parameters.AddWithValue("$n", AnyPath.FileName(path)); c.Parameters.AddWithValue("$i", id); });
         Exec("CREATE TABLE IF NOT EXISTS material_gone(key TEXT PRIMARY KEY, deleted TEXT NOT NULL)");
         Exec("DELETE FROM material_gone WHERE deleted < $d", c => c.Parameters.AddWithValue("$d", DateTime.UtcNow.AddDays(-MaterialGoneDays).ToString("o")));
     }
