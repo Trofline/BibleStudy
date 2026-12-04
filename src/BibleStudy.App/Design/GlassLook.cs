@@ -376,7 +376,7 @@ public partial class MainWindow
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
-            var glass = NewGlass(30, 12, frost: true);   // the same glass as the reading bar on the computer: it bends the text at its rim and splits it into colours (Elias: exactly as on the PC)
+            var glass = NewGlass(30, 6, frost: true);   // the same glass as the reading bar on the computer: it bends the text at its rim and splits it into colours (Elias: exactly as on the PC)
             // under the finger a bubble of lighter glass glides from tab to tab, as the tab bar of iOS (GlassBubble)
             glass.Content = new GlassBubble(inner);
             _pNav.Child = new GlassJelly { Child = glass, Wobbly = true };
@@ -449,11 +449,10 @@ public partial class MainWindow
             g.Brightness = 0; g.ShadowColor = dark ? Color.FromArgb(110, 0, 0, 0) : Color.FromArgb(46, 60, 42, 16);
             return;
         }
-        // (on the phone the bars lie over the verses all the time and there is no pointer to make them denser: a denser ground at rest,
-        // in dark more so, where the blurred light text behind turned the glass grey and the labels faint)
+        // (on the phone a touch clearer still than on the PC: the page should show through the bottom bar, Elias)
         var phone = AppPlatform.IsMobile || _phone;
         g.SurfaceColor = frost ? (hover ? (dark ? Color.FromArgb(205, 18, 17, 16) : Color.FromArgb(210, 248, 245, 240))
-                                        : phone ? (dark ? Color.FromArgb(196, 20, 19, 18) : Color.FromArgb(150, 252, 250, 246))
+                                        : phone ? (dark ? Color.FromArgb(88, 22, 21, 20) : Color.FromArgb(96, 252, 250, 246))
                                         : (dark ? Color.FromArgb(118, 22, 21, 20) : Color.FromArgb(128, 252, 250, 246)))
                        : dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;
