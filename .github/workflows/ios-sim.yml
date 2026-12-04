@@ -43,6 +43,9 @@ jobs:
             -p:EnableCodeSigning=false -p:UseInterpreter=true -p:MtouchInterpreter=all -v:m
           APP=$(find src/BibleStudy.iOS/bin/Release -path "*iossimulator-arm64*" -name "*.app" -maxdepth 6 -type d | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
+          # unsigned, the simulator kills the app at once (SIGKILL, Code Signature Invalid): sign it ad hoc, no certificate needed
+          find "$APP" -name "*.dylib" -o -name "*.framework" -maxdepth 3 | while read f; do codesign --force --sign - "$f"; done
+          codesign --force --sign - --timestamp=none "$APP"; codesign -dv "$APP" 2>&1 | head -5
       - name: Start a simulator
         run: |
           xcrun simctl list runtimes
