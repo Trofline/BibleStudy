@@ -449,7 +449,10 @@ public partial class MainWindow
             g.Brightness = 0; g.ShadowColor = dark ? Color.FromArgb(110, 0, 0, 0) : Color.FromArgb(46, 60, 42, 16);
             return;
         }
+        // (on the phone a touch clearer still than on the PC: the page should show through the bottom bar, Elias)
+        var phone = AppPlatform.IsMobile || _phone;
         g.SurfaceColor = frost ? (hover ? (dark ? Color.FromArgb(205, 18, 17, 16) : Color.FromArgb(210, 248, 245, 240))
+                                        : phone ? (dark ? Color.FromArgb(88, 22, 21, 20) : Color.FromArgb(96, 252, 250, 246))
                                         : (dark ? Color.FromArgb(118, 22, 21, 20) : Color.FromArgb(128, 252, 250, 246)))
                        : dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;
