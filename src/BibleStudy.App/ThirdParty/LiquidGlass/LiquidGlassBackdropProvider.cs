@@ -155,11 +155,13 @@ namespace LiquidGlassAvaloniaUI
                 Capture(topLevel, state);
             }
             topLevel.RequestAnimationFrame(_ => Run());
-            DispatcherTimer.RunOnce(() => { if (!done) { FrameFallbacks++; Run(); } }, TimeSpan.FromMilliseconds(120));
+            if (!NoFallback) DispatcherTimer.RunOnce(() => { if (!done) { FrameFallbacks++; Run(); } }, TimeSpan.FromMilliseconds(120));
         }
 
         /// <summary>BibleStudy: captures that ran from the timer because the frame callback did not come.</summary>
         public static int FrameFallbacks;
+        /// <summary>BIBLESTUDY_GLASSNOFALLBACK=1 (for the simulator run): the old behaviour, to see that it is what lost the backdrop.</summary>
+        static readonly bool NoFallback = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSNOFALLBACK") == "1";
 
         /// <summary>BibleStudy (frame probe): how many captures ran and how long they took, in total.</summary>
         static bool s_captureFailureLogged;
