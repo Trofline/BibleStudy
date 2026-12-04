@@ -63,7 +63,7 @@ public partial class MainWindow
         InitLanguageImport();
         InitFeedback(); InitSettingsLayout();
         InitPlugins();
-        InitNotes(); InitChapterNotes();
+        InitNotes(); InitChapterNotes(); InitChapterSwipe();
         InitSources();
         InitHiddenXrefs();
         // once per start, right after the window is up (the check itself runs in the background and never blocks the reader)

@@ -192,6 +192,8 @@ public partial class MainWindow
     bool OnPhoneBack()
     {
         if (_sheetLayer is { IsVisible: true }) { CloseSheet(); return true; }
+        if (_tabTourCard is not null) { CloseTabTour(seen: true); return true; }       // a "Kurz erklärt" card, as its ✕
+        if (_gestureCard is not null) { CloseReadGestures(seen: true); return true; }  // the card on how the reading text is used
         if (SidePanel.IsVisible && _phone) { SetPanelOpen(false); return true; }
         if (_activeWork is not null) { ShowReader(); return true; }
         if (!ReaderHost.IsVisible) { ShowReader(); return true; }
