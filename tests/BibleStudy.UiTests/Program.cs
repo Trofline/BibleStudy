@@ -1250,6 +1250,11 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var lxx = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
     Check("original text: Genesis 1:1 in the Septuagint", lxx.Any(ch => ch is >= '\u0370' and <= '\u03FF' or >= '\u1F00' and <= '\u1FFF'), lxx + " / " + C<TextBlock>("GrundtextInfo").Text);
     Shot(win, "grundtext-septuagint");
+    Check("original text: the chosen language is the marked one", greekBtn.Classes.Contains("active") && !F<Button>("_gtHebrewBtn").Classes.Contains("active"));
+    // Brenton has Daniel only in its Greek form (DAG): Daniel 7:1 still comes, not a 404
+    RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("DAN", 7, 1)); Settle(800);
+    var dan = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
+    Check("original text: Daniel 7:1 in the Septuagint", dan.Any(ch => ch is >= '\u0370' and <= '\u03FF' or >= '\u1F00' and <= '\u1FFF'), dan + " / " + C<TextBlock>("GrundtextInfo").Text);
     RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(400);
     Press2(F<Button>("_gtHebrewBtn")); Wait(() => C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any(), 30); Settle(800);
     var hebNt = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
