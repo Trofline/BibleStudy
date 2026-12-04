@@ -53,18 +53,18 @@ jobs:
           echo "DEV=$DEV" >> "$GITHUB_ENV"; echo "Device: $DEV"
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl install "$DEV" "$APP"
-          # the terms are taken as read (else the app waits on them and the reading view is never seen): settings.json wherever .NET
-          # puts the local application data on iOS
+          # the terms are taken as read (else the app waits on them and the reading view is never seen); the data folder is set
+          # by BIBLESTUDY_DATADIR so it is known here
           DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
-          for d in "Library" "Library/Application Support" ".local/share" "Documents/.local/share"; do
-            mkdir -p "$DATA/$d/BibleStudy"; printf '{"TermsAccepted":"1|2026-01-01","Language":"en"}' > "$DATA/$d/BibleStudy/settings.json"; done
+          mkdir -p "$DATA/Documents/ci"; printf '{"TermsAccepted":"1|2026-01-01","Language":"en"}' > "$DATA/Documents/ci/settings.json"
+          echo "DATADIR=$DATA/Documents/ci" >> "$GITHUB_ENV"
       - name: Run the app, screenshots and glass diagnostics
         run: |
           mkdir -p shots
           for MODE in dark light; do
             xcrun simctl ui "$DEV" appearance $MODE
             xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
-            SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 \
+            SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" \
               xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > "shots/console-$MODE.txt" 2>&1 &
             sleep 60
             xcrun simctl io "$DEV" screenshot "shots/start-$MODE.png"
