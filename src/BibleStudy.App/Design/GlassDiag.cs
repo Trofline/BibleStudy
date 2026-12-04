@@ -14,6 +14,10 @@ public partial class MainWindow
     void StartGlassDiag()
     {
         if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG") != "1") return;
+        // BIBLESTUDY_GLASSDIAG_SHOW=tools|more: a sheet of the phone opens by itself after a while, so the simulator run can show it
+        var show = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG_SHOW");
+        if (_phone && show is "tools" or "more")
+            DispatcherTimer.RunOnce(() => { if (show == "tools") ShowToolsSheet(); else ShowMoreSheet(); }, TimeSpan.FromSeconds(25));
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         timer.Tick += (_, _) =>
         {
