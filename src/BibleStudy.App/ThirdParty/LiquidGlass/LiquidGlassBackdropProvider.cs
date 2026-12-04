@@ -293,8 +293,11 @@ namespace LiquidGlassAvaloniaUI
                     ulong hash = TryCalculateControlBackdropBounds(control, topLevel, out Rect bounds)
                         ? RegionHash(pixmap, bounds, scaling, snapshot.OriginInPixels)
                         : 0;
-                    StrongBox<ulong> seen = s_seen.GetValue(control, _ => new StrongBox<ulong>(0));
-                    if (hash != 0 && seen.Value == hash)
+                    // hash 0: the glass has no place on the screen (hidden, not laid out yet, a sheet that is closed). It is told once and then
+                    // left alone: telling it in every capture made it ask for a frame, which asked for a capture, which told it again, so the
+                    // phone (whose sheets keep glass that is not shown) drew the whole window in every frame while nobody touched it.
+                    StrongBox<ulong> seen = s_seen.GetValue(control, _ => new StrongBox<ulong>(1));
+                    if (seen.Value == hash)
                     {
                         ProbeKept++;
                         continue;
