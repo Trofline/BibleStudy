@@ -23,7 +23,7 @@ public partial class MainWindow
     // name, accent in light theme, accent in dark theme
     static readonly (string Name, string Light, string Dark)[] Accents =
     [
-        (K("Schiefer"), "#58616E", "#808690"), (K("Messing"), "#8A4F0F", "#E3B65F"), (K("Saphir"), "#2457A6", "#7DB2F2"), (K("Smaragd"), "#1B7A57", "#5BCB9C"),
+        (K("Saphir"), "#2457A6", "#7DB2F2"), (K("Schiefer"), "#58616E", "#808690"), (K("Messing"), "#8A4F0F", "#E3B65F"), (K("Smaragd"), "#1B7A57", "#5BCB9C"),
         (K("Granat"), "#A02F44", "#F0889A"), (K("Amethyst"), "#6A47B8", "#B69CF6"), (K("Graphit"), "#3E4A59", "#B3BDCB"),
     ];
 

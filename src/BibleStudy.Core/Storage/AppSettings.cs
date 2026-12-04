@@ -289,7 +289,7 @@ public sealed class AppSettings
     public bool ScrollMarksRead { get; set; }
     public bool ChapterHeading { get; set; } = true;
     public string Accent { get; set; } = DefaultAccent;   // a ready-made name or a colour of the user ("#RRGGBB")
-    public const string DefaultAccent = "Schiefer";   // slate #58616E (2.0); before it was "Messing"
+    public const string DefaultAccent = "Saphir";   // sapphire blue #2457A6; before it was "Schiefer" (slate), and before that "Messing"
     /// <summary>False in settings from before 2.0: there "Messing" was the default, and it moves to the new default once.</summary>
     public bool AccentDefaultMoved { get; set; }
     public List<string> CustomAccents { get; set; } = [];
