@@ -40,8 +40,8 @@ public partial class MainWindow
     {
         Button Segment(string text, string language)
         {
-            var b = new Button { Content = text, Padding = new(14, 6), MinHeight = _phone ? 40 : 32, CornerRadius = new(10), Background = Brushes.Transparent, VerticalContentAlignment = VerticalAlignment.Center };
-            b.Classes.Add("ghost");
+            var b = new Button { Content = text, Classes = { "seg" } };
+            if (_phone) { b.Height = 40; b.CornerRadius = new(20); b.Padding = new(16, 0); }
             b.Click += async (_, _) =>
             {
                 _grundtextChoice = language;
@@ -54,10 +54,11 @@ public partial class MainWindow
         _gtGreekBtn = Segment(L("Griechisch"), "grc");
         ToolTip.SetTip(_gtHebrewBtn, L("Altes Testament: der hebräische Urtext. Neues Testament: die hebräische Übersetzung von Salkinson-Ginsburg."));
         ToolTip.SetTip(_gtGreekBtn, L("Neues Testament: der griechische Urtext. Altes Testament: die Septuaginta, mit dem griechischen Wort für jedes hebräische."));
+        // the same switch as "Vers / Ganzes Kapitel" in the notes: the chosen language filled with the accent color, in every accent and theme
         _gtSwitch = new Border
         {
-            Classes = { "pill" }, HorizontalAlignment = HorizontalAlignment.Left, IsVisible = false,
-            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { _gtHebrewBtn, _gtGreekBtn } },
+            HorizontalAlignment = HorizontalAlignment.Left, IsVisible = false,
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _gtHebrewBtn, _gtGreekBtn } },
         };
         if (GrundtextInfo.Parent is Panel top) top.Children.Insert(0, _gtSwitch);
     }
@@ -66,12 +67,27 @@ public partial class MainWindow
     {
         if (_gtSwitch is null || _gtHebrewBtn is null || _gtGreekBtn is null) return;
         _gtSwitch.IsVisible = true;
-        foreach (var (b, on) in new[] { (_gtHebrewBtn, language == "heb"), (_gtGreekBtn, language == "grc") })
+        _gtHebrewBtn.Classes.Set("active", language == "heb");
+        _gtGreekBtn.Classes.Set("active", language == "grc");
+    }
+
+    /// <summary>Books of the Septuagint and the Hebrew NT, loaded once each.</summary>
+    readonly Dictionary<string, HashSet<string>> _otherGrundtextBooks = [];
+
+    /// <summary>
+    /// The book code the edition uses: Brenton's Septuagint has Daniel and Esther only in their longer Greek form (DAG, ESG, with the
+    /// additions), so DAN and EST are not found there. Null when the edition does not have the book at all.
+    /// </summary>
+    async Task<string?> OtherGrundtextBookAsync(string translation, string book)
+    {
+        if (!_otherGrundtextBooks.TryGetValue(translation, out var books))
         {
-            b.Background = on ? Res("BsAccentSoft") : Brushes.Transparent;
-            b.Foreground = on ? Res("BsAccent") : Res("BsText");
-            b.FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal;
+            try { _otherGrundtextBooks[translation] = books = [.. (await _hello.GetBooksAsync(translation)).Select(b => b.Id)]; }
+            catch (Exception) { return book; }   // without the list: try the book as it is
         }
+        if (books.Contains(book)) return book;
+        var greek = book switch { "DAN" => "DAG", "EST" => "ESG", _ => null };
+        return greek is not null && books.Contains(greek) ? greek : null;
     }
 
     /// <summary>The whole verse in one piece, above the words: Hebrew from right to left.</summary>
@@ -123,7 +139,12 @@ public partial class MainWindow
             : L("Hebräisches Neues Testament: Salkinson-Ginsburg (ebible.org), gemeinfrei");
         Chapter? chapter = null;
         string? error = null;
-        try { chapter = await _provider.GetChapterAsync(id, r.Book, r.Chapter); }
+        try
+        {
+            var book = await OtherGrundtextBookAsync(id, r.Book);
+            if (book is not null) chapter = await _provider.GetChapterAsync(id, book, r.Chapter);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { }   // no such chapter there: said below like a missing verse
         catch (Exception ex) { error = ex.Message; }
         if (_grundtextRef != r) return;   // the user moved on
         var verse = chapter?.Verses.FirstOrDefault(v => v.Number == r.Verse);
