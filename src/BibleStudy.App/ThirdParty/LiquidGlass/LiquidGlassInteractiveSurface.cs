@@ -91,6 +91,9 @@ namespace LiquidGlassAvaloniaUI
             set => SetValue(InteractiveHighlightEnabledProperty, value);
         }
 
+        /// <summary>BibleStudy: whether the pressed glass follows the finger and stretches toward it (off on a phone).</summary>
+        public bool FollowDrag { get; set; } = true;
+
         public double InteractiveMaxScaleDip
         {
             get => GetValue(InteractiveMaxScaleDipProperty);
@@ -230,7 +233,9 @@ namespace LiquidGlassAvaloniaUI
             // Matches LiquidButton.kt layerBlock math (dp converted to px there; DIPs here).
             double scale = Lerp(1.0, 1.0 + maxScale / height, progress);
 
-            Point offset = _position.Value - _startPosition;
+            // BibleStudy: on a phone the finger slides along a bar to reach another button; the whole bar following it (up to its own
+            // height) and stretching made the bottom bar jump about under the finger (Elias). There it only swells a breath where pressed.
+            Point offset = FollowDrag ? _position.Value - _startPosition : default;
 
             double minDim = Math.Min(width, height);
             double maxDim = Math.Max(width, height);

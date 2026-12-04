@@ -1,0 +1,38 @@
+using Avalonia.Controls;
+using Avalonia.Threading;
+using LiquidGlassAvaloniaUI;
+
+namespace BibleStudy.App;
+
+/// <summary>
+/// BIBLESTUDY_GLASSDIAG=1: every two seconds one line on the console about the glass (how often the backdrop was asked for, captured,
+/// published or skipped, and whether the bottom bar of the phone has its picture). Made for the iPhone simulator run, where the glass
+/// never got its backdrop and nothing showed why.
+/// </summary>
+public partial class MainWindow
+{
+    void StartGlassDiag()
+    {
+        if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG") != "1") return;
+        // BIBLESTUDY_GLASSDIAG_SHOW=tools|more: a sheet of the phone opens by itself after a while, so the simulator run can show it
+        var show = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG_SHOW");
+        if (show is "tools" or "more")
+            DispatcherTimer.RunOnce(() => { if (!_phone) return; if (show == "tools") ShowToolsSheet(); else ShowMoreSheet(); }, TimeSpan.FromSeconds(25));
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timer.Tick += (_, _) =>
+        {
+            var d = LiquidGlassDiagnostics.Snapshot;
+            var bar = _pNav?.Child is GlassJelly { Child: LiquidGlassSurface g } ? g : null;
+            var top = bar is null ? null : TopLevel.GetTopLevel(bar);
+            var line = ($"[glassdiag] on={_glassOn} phone={_phone} bar={(bar is null ? "none" : $"{bar.Bounds.Width:0}x{bar.Bounds.Height:0}")} top={top?.GetType().Name} client={top?.ClientSize} scale={top?.RenderScaling} " +
+                $"snapshot={(bar is null ? "-" : LiquidGlassBackdropProvider.TryGetSnapshot(bar) is null ? "NONE" : "ok")} " +
+                $"req={d.CaptureQueueRequests} coalesced={d.CaptureQueueCoalesced} started={d.CapturesStarted} published={d.CapturesPublished} " +
+                $"emptyClip={d.CapturesSkippedEmptyClip} noSubs={d.CapturesSkippedNoSubscribers} reentrant={d.CapturesSkippedReentrant} hash={d.CapturesSkippedByHash} " +
+                $"cadence={d.CapturesSkippedByCadence} dirty={d.CapturesSkippedByDirtyRect} invalidations={d.RendererInvalidations} copies={d.FullBitmapCopies} " +
+                $"probeCaptures={LiquidGlassBackdropProvider.ProbeCaptures}");
+            Console.WriteLine(line);
+            try { File.AppendAllText(Path.Combine(BibleStudy.Core.AppPaths.Root, "glassdiag.log"), line + Environment.NewLine); } catch (IOException) { }
+        };
+        timer.Start();
+    }
+}

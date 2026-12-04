@@ -1,0 +1,91 @@
+# Runs the iPhone app in the iOS simulator and takes screenshots, light and dark, so a change to the phone can be seen as it really draws
+# on iOS (Metal, the real Avalonia iOS platform), not only in the headless phone layout on a PC. It also prints the glass diagnostics
+# (BIBLESTUDY_GLASSDIAG): the Liquid Glass of the phone got no picture of its backdrop on the iPhone and nothing showed why.
+# Started by hand (Actions -> "iPhone simulator" -> Run workflow) or for a pull request that touches the app; read-only token,
+# nothing is signed or uploaded except the screenshots as an artifact of the run.
+name: iPhone simulator
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/BibleStudy.App/**"
+      - "src/BibleStudy.iOS/**"
+      - ".github/workflows/ios-sim.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Use the .NET 10 SDK, Xcode 26.6 and the iOS workload
+        run: |
+          SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
+          APP=/Applications/Xcode_26.6.app
+          [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_26.6*.app 2>/dev/null | sort -V | tail -1)
+          [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          echo "Using $APP"; sudo xcode-select -s "$APP/Contents/Developer"; xcodebuild -version
+          SDKS="$APP/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs"
+          if [ ! -e "$SDKS/MacOSX.sdk" ]; then NEW=$(ls -d "$SDKS"/MacOSX*.sdk 2>/dev/null | sort -V | tail -1); [ -n "$NEW" ] && sudo ln -s "$NEW" "$SDKS/MacOSX.sdk"; fi
+          echo '{"microsoft.net.sdk.ios": "26.5.10318/10.0.100"}' > rollback.json
+          dotnet workload install ios --from-rollback-file rollback.json
+      - name: Build for the simulator
+        run: |
+          dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r iossimulator-arm64 \
+            -p:EnableCodeSigning=false -p:UseInterpreter=true -p:MtouchInterpreter=all -v:m
+          APP=$(find src/BibleStudy.iOS/bin/Release -path "*iossimulator-arm64*" -name "*.app" -maxdepth 6 -type d | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
+          # unsigned, the simulator kills the app at once (SIGKILL, Code Signature Invalid): sign it ad hoc, no certificate needed
+          find "$APP" -name "*.dylib" -o -name "*.framework" -maxdepth 3 | while read f; do codesign --force --sign - "$f"; done
+          codesign --force --sign - --timestamp=none "$APP"; codesign -dv "$APP" 2>&1 | head -5
+      - name: Start a simulator
+        run: |
+          xcrun simctl list runtimes
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name']]; print(ids[0])")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"; echo "Device: $DEV"
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          # the terms are taken as read (else the app waits on them and the reading view is never seen); the data folder is set
+          # by BIBLESTUDY_DATADIR so it is known here
+          DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
+          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          mkdir -p "$DATA/Documents/ci"; printf '{"LastSeenVersion":"'"$VER"'","TermsAccepted":"1|2026-01-01","Language":"en","SourcesNoticeSeen":"1","StartOnHome":false,"BookId":"JHN","Chapter":3,"TourPending":false,"BackupAsked":true,"TabToursAsked":true,"TabToursOff":true,"DeepTourOffered":true,"ReadGesturesSeen":true}' > "$DATA/Documents/ci/settings.json"
+          echo "DATADIR=$DATA/Documents/ci" >> "$GITHUB_ENV"
+      - name: Run the app, screenshots and glass diagnostics
+        run: |
+          mkdir -p shots
+          # each look in dark and light: the reading view, then the Tools and the More sheet (they open by themselves, see GlassDiag.cs)
+          for MODE in dark light; do
+            xcrun simctl ui "$DEV" appearance $MODE
+            for SHOW in read tools more; do
+              xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
+              SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG_SHOW=$SHOW \
+                xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > "shots/console-$MODE-$SHOW.txt" 2>&1 &
+              sleep 40
+              xcrun simctl io "$DEV" screenshot "shots/$SHOW-$MODE.png"
+              kill $! 2>/dev/null || true
+            done
+          done
+          cp shots/console-dark-read.txt shots/console-dark.txt
+          echo "---- console (dark) ----"; tail -c 2500 shots/console-dark.txt || true
+          DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
+          echo "---- data container"; find "$DATA" -maxdepth 5 -type f | sed "s|$DATA||" | head -80
+          find "$DATA" \( -name "glassdiag.log" -o -name "errors.log" \) | while read f; do echo "---- $f"; tail -60 "$f"; cp "$f" shots/; done
+          echo "---- system log"; xcrun simctl spawn "$DEV" log show --last 4m --style compact --predicate 'process CONTAINS "BibleStudy"' 2>/dev/null | grep -iE "glassdiag|exception|error|crash|fault" | tail -60 || true
+          echo "---- crash reports"; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i bible | head; for f in $(ls ~/Library/Logs/DiagnosticReports/*Bible* 2>/dev/null | head -2); do head -c 4000 "$f"; done
+          ls -la shots
+          # the screenshots small and in the log too (the artifact store is not always reachable for whoever reads the run)
+          for f in shots/*.png; do sips -Z 700 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; echo "==== IMG ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "==== END"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-simulator
+          path: shots

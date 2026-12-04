@@ -34,7 +34,7 @@ sealed class GlassJelly : Decorator
     {
         RenderTransformOrigin = RelativePoint.Center;
         AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel, true);
-        AddHandler(PointerEnteredEvent, (_, _) => { if (Wobbly && Enabled) { _tsw = Swell; Start(); } }, RoutingStrategies.Direct, true);
+        AddHandler(PointerEnteredEvent, (_, e) => { if (Wobbly && Enabled && e.Pointer.Type != PointerType.Touch) { _tsw = Swell; Start(); } }, RoutingStrategies.Direct, true);   // (a finger: the bar stays as it is)
         AddHandler(PointerExitedEvent, (_, _) => { _tlx = _tly = _tsw = 0; if (_lx != 0 || _ly != 0 || _sw != 0) Start(); }, RoutingStrategies.Direct, true);
     }
 

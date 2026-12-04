@@ -18,7 +18,8 @@ public static class AppPaths
     /// <summary>True in the Microsoft Store package (it carries "store.flag"): the Store brings the updates, the program does not look for them.</summary>
     public static bool IsStore => File.Exists(Path.Combine(ProgramDir, "store.flag"));
 
-    public static string Root => IsPortable
+    /// <summary>The data folder (the variable BIBLESTUDY_DATADIR moves it, for automated runs such as the iPhone simulator in CI).</summary>
+    public static string Root => Environment.GetEnvironmentVariable("BIBLESTUDY_DATADIR") is { Length: > 0 } dir ? dir : IsPortable
         ? Path.Combine(ProgramDir, "Data")
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BibleStudy");
 

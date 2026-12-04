@@ -35,8 +35,9 @@ sealed class GlassBubble : Grid
         Children.Add(content);
         AddHandler(PointerMovedEvent, (_, e) => Track(e), RoutingStrategies.Tunnel, true);
         AddHandler(PointerExitedEvent, (_, _) => { _over = null; _to = 0; Start(); }, RoutingStrategies.Direct, true);
-        AddHandler(PointerPressedEvent, (_, _) => { _pressed = true; Retint(); }, RoutingStrategies.Tunnel, true);
-        AddHandler(PointerReleasedEvent, (_, _) => { _pressed = false; Retint(); }, RoutingStrategies.Tunnel, true);
+        AddHandler(PointerPressedEvent, (_, e) => { _pressed = true; Retint(); if (e.Pointer.Type == PointerType.Touch && Enabled()) { _touch = true; TrackAt(e.GetPosition(this)); } }, RoutingStrategies.Tunnel, true);
+        AddHandler(PointerReleasedEvent, (_, e) => { _pressed = false; Retint(); if (_touch) EndTouch(); }, RoutingStrategies.Tunnel, true);
+        AddHandler(PointerCaptureLostEvent, (_, _) => { if (_touch) EndTouch(); }, RoutingStrategies.Direct, true);
         ActualThemeVariantChanged += (_, _) => Retint();
         Retint();
     }
@@ -77,8 +78,31 @@ sealed class GlassBubble : Grid
         _bubble.BoxShadow = BoxShadows.Parse(dark ? "0 2 8 0 #40000000" : "0 2 8 0 #183C2A10");
     }
 
+    /// <summary>
+    /// A finger (the bottom bar of the phone, as the tab bar of iOS): the bubble comes up under the pressed button and glides along under
+    /// the finger while it slides over the bar; it goes when the finger lifts. (The pressed button holds the pointer, so the button under
+    /// the finger is found by its place, not by the source of the event.)
+    /// </summary>
+    bool _touch;
+
+    void TrackAt(Point p)
+    {
+        var button = Content.GetVisualDescendants().OfType<Control>()
+            .Where(c => c is Button or ToggleButton && c.IsEffectivelyEnabled && c.IsEffectivelyVisible && c.Bounds.Width > 0)
+            .FirstOrDefault(c => c.TranslatePoint(default, this) is { } at && new Rect(at, c.Bounds.Size).Contains(new Point(p.X, Math.Clamp(p.Y, at.Y + 1, at.Y + c.Bounds.Height - 1))));
+        if (button is null || button.TranslatePoint(default, this) is not { } pos) return;
+        var fresh = _o < 0.05;
+        _over = button;
+        _tx = pos.X; _ty = pos.Y; _tw = button.Bounds.Width; _th = button.Bounds.Height; _to = 1;
+        if (fresh) { _x = _tx + _tw * 0.06; _y = _ty + _th * 0.06; _w = _tw * 0.88; _h = _th * 0.88; _vx = _vy = _vw = _vh = 0; }
+        Start();
+    }
+
+    void EndTouch() { _touch = false; _over = null; _to = 0; Start(); }
+
     void Track(PointerEventArgs e)
     {
+        if (_touch && e.Pointer.Type == PointerType.Touch) { TrackAt(e.GetPosition(this)); return; }
         if (!Enabled() || e.Pointer.Type == PointerType.Touch) return;
         var button = ButtonAt(e.Source as Visual);
         if (button is null || button.TranslatePoint(default, this) is not { } at || button.Bounds.Width <= 0) { _over = null; _to = 0; Start(); return; }
