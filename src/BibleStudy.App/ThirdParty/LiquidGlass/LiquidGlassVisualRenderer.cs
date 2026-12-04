@@ -29,9 +29,12 @@ namespace LiquidGlassAvaloniaUI
             if (clipRect.Width <= 0 || clipRect.Height <= 0)
                 return;
 
+            // BibleStudy: the clip first, in the pixels of the target, then the shift. The other way round the clip lay in window
+            // coordinates at the top left of the window: a glass at the top (all of them on the PC) got its backdrop, the bottom bar of
+            // the phone got an empty picture and showed the text behind it sharp, without blur or tint of the glass.
             Rect targetClip = new(clipRect.Size);
-            using (context.PushTransform(Matrix.CreateTranslation(-clipRect.Position.X, -clipRect.Position.Y)))
             using (context.PushClip(targetClip))
+            using (context.PushTransform(Matrix.CreateTranslation(-clipRect.Position.X, -clipRect.Position.Y)))
             {
                 Render(context, visual, new Rect(visual.Bounds.Size), Matrix.Identity, clipRect, excludedRoots);
             }

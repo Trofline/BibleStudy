@@ -16,8 +16,8 @@ public partial class MainWindow
         if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG") != "1") return;
         // BIBLESTUDY_GLASSDIAG_SHOW=tools|more: a sheet of the phone opens by itself after a while, so the simulator run can show it
         var show = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG_SHOW");
-        if (_phone && show is "tools" or "more")
-            DispatcherTimer.RunOnce(() => { if (show == "tools") ShowToolsSheet(); else ShowMoreSheet(); }, TimeSpan.FromSeconds(25));
+        if (show is "tools" or "more")
+            DispatcherTimer.RunOnce(() => { if (!_phone) return; if (show == "tools") ShowToolsSheet(); else ShowMoreSheet(); }, TimeSpan.FromSeconds(25));
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         timer.Tick += (_, _) =>
         {
@@ -29,7 +29,7 @@ public partial class MainWindow
                 $"req={d.CaptureQueueRequests} coalesced={d.CaptureQueueCoalesced} started={d.CapturesStarted} published={d.CapturesPublished} " +
                 $"emptyClip={d.CapturesSkippedEmptyClip} noSubs={d.CapturesSkippedNoSubscribers} reentrant={d.CapturesSkippedReentrant} hash={d.CapturesSkippedByHash} " +
                 $"cadence={d.CapturesSkippedByCadence} dirty={d.CapturesSkippedByDirtyRect} invalidations={d.RendererInvalidations} copies={d.FullBitmapCopies} " +
-                $"probeCaptures={LiquidGlassBackdropProvider.ProbeCaptures} frameFallbacks={LiquidGlassBackdropProvider.FrameFallbacks}");
+                $"probeCaptures={LiquidGlassBackdropProvider.ProbeCaptures}");
             Console.WriteLine(line);
             try { File.AppendAllText(Path.Combine(BibleStudy.Core.AppPaths.Root, "glassdiag.log"), line + Environment.NewLine); } catch (IOException) { }
         };

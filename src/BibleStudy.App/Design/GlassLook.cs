@@ -38,7 +38,13 @@ public partial class MainWindow
         if (force is "1" or "0") _settings.GlassLook = force == "1";
         GlassLookCheck.IsChecked = _settings.GlassLook;
         GlassLookCheck.IsCheckedChanged += (_, _) => { _settings.GlassLook = GlassLookCheck.IsChecked == true; SaveSettings(); ApplyGlassLook(); };
-        ActualThemeVariantChanged += (_, _) => { foreach (var w in _glassWraps) Tint(w.Glass); if (_glassOn) ApplyGlassCardStyle(); };
+        ActualThemeVariantChanged += (_, _) =>
+        {
+            foreach (var w in _glassWraps) Tint(w.Glass);
+            // the bottom bar of the phone too: it kept the light tint when the app turned dark (a pale grey bar with faint labels)
+            if (_pNav?.Child is GlassJelly { Child: LiquidGlassSurface bar }) Tint(bar);
+            if (_glassOn) ApplyGlassCardStyle();
+        };
         // whatever changes whether the reading bar or the phone bar can float: work that out again
         foreach (var c in new Control[] { TabBar, ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar, SidePanel, SideSplitter })
             c.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == BoundsProperty) QueueGlassFloat(); };
@@ -443,7 +449,11 @@ public partial class MainWindow
             g.Brightness = 0; g.ShadowColor = dark ? Color.FromArgb(110, 0, 0, 0) : Color.FromArgb(46, 60, 42, 16);
             return;
         }
+        // (on the phone the bars lie over the verses all the time and there is no pointer to make them denser: a denser ground at rest,
+        // in dark more so, where the blurred light text behind turned the glass grey and the labels faint)
+        var phone = AppPlatform.IsMobile || _phone;
         g.SurfaceColor = frost ? (hover ? (dark ? Color.FromArgb(205, 18, 17, 16) : Color.FromArgb(210, 248, 245, 240))
+                                        : phone ? (dark ? Color.FromArgb(196, 20, 19, 18) : Color.FromArgb(150, 252, 250, 246))
                                         : (dark ? Color.FromArgb(118, 22, 21, 20) : Color.FromArgb(128, 252, 250, 246)))
                        : dark ? Color.FromArgb(40, 24, 22, 20) : Color.FromArgb(36, 255, 255, 255);
         g.Brightness = dark ? 0.0 : 0.04;

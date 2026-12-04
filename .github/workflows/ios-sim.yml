@@ -56,7 +56,8 @@ jobs:
           # the terms are taken as read (else the app waits on them and the reading view is never seen); the data folder is set
           # by BIBLESTUDY_DATADIR so it is known here
           DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
-          mkdir -p "$DATA/Documents/ci"; printf '{"TermsAccepted":"1|2026-01-01","Language":"en","SourcesNoticeSeen":"1","StartOnHome":false,"BookId":"JHN","Chapter":3,"TourPending":false,"BackupAsked":true,"TabToursAsked":true,"TabToursOff":true,"DeepTourOffered":true,"ReadGesturesSeen":true}' > "$DATA/Documents/ci/settings.json"
+          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          mkdir -p "$DATA/Documents/ci"; printf '{"LastSeenVersion":"'"$VER"'","TermsAccepted":"1|2026-01-01","Language":"en","SourcesNoticeSeen":"1","StartOnHome":false,"BookId":"JHN","Chapter":3,"TourPending":false,"BackupAsked":true,"TabToursAsked":true,"TabToursOff":true,"DeepTourOffered":true,"ReadGesturesSeen":true}' > "$DATA/Documents/ci/settings.json"
           echo "DATADIR=$DATA/Documents/ci" >> "$GITHUB_ENV"
       - name: Run the app, screenshots and glass diagnostics
         run: |
@@ -73,12 +74,6 @@ jobs:
               kill $! 2>/dev/null || true
             done
           done
-          # the same without the timer fallback of the backdrop capture (the old behaviour): does the bar lose its backdrop then?
-          xcrun simctl ui "$DEV" appearance dark; xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
-          SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_GLASSNOFALLBACK=1 \
-            xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > "shots/console-nofallback.txt" 2>&1 &
-          sleep 40; xcrun simctl io "$DEV" screenshot "shots/nofallback-dark.png"; kill $! 2>/dev/null || true
-          echo "---- console (no fallback) ----"; grep glassdiag shots/console-nofallback.txt | tail -3 | cut -c1-400
           cp shots/console-dark-read.txt shots/console-dark.txt
           echo "---- console (dark) ----"; tail -c 2500 shots/console-dark.txt || true
           DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
