@@ -63,7 +63,8 @@ public partial class MainWindow
 
         // notes: writing, speaking, remembering the verse, a heading of one's own, joining marks
         var marked = MarkedTextOf(anchor);
-        var notes = new List<Control> { MakeI(L("Notiz schreiben"), IcoNote, () => { Open(2); NoteEditor.Focus(); }) };
+        // the note of this verse, never the chapter note the editor may be showing
+        var notes = new List<Control> { MakeI(L("Notiz schreiben"), IcoNote, () => { if (_noteRef != r) SelectVerse(verse); Open(2); NoteEditor.Focus(); }) };
         foreach (var v in VoiceMenuItems(r, anchor, Make, Group)) { if (v is MenuItem { Icon: null } vi) vi.Icon = Sym(IcoMic); notes.Add(v); }
         notes.Add(MakeI(L("Merken / nicht mehr merken"), IcoBookmark, ToggleBookmark));
         notes.Add(MakeI(HeadingBefore(verse) is null ? L("Überschrift davor einfügen …") : L("Überschrift davor bearbeiten …"), IcoHeading, () => ShowHeadingEditor(r, HeadingBefore(verse), anchor)));

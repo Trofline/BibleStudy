@@ -239,7 +239,7 @@ public partial class MainWindow : AppWindow
     string Label(VerseRef r) => r.IsChapter ? $"{BookName(r.Book)} {r.Chapter}" : $"{BookName(r.Book)} {r.Chapter}:{r.Verse}";
 
     /// <summary>The Bible the very first start opens: one in the language the program speaks (a public-domain classic of it).</summary>
-    static string FirstBible() => Loc.Code switch { "en" => "eng_kjv", "es" => "spa_r09", "fr" => "fra_lsg", "ru" => "rus_syn", _ => "deu_elbbk" };
+    static string FirstBible(string? code = null) => (code ?? Loc.Code) switch { "en" => "eng_kjv", "es" => "spa_r09", "fr" => "fra_lsg", "ru" => "rus_syn", _ => "deu_elbbk" };
 
     async Task InitAsync()
     {

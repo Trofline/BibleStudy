@@ -32,7 +32,8 @@ public partial class MainWindow
             var list = _all.Where(t => t.LanguageName == wanted).OrderBy(t => t.Name).ToList();
             if (list.Count == 0) list = _all.Where(t => t.LanguageName == "English").OrderBy(t => t.Name).ToList();
             transBox.ItemsSource = list;
-            transBox.SelectedItem = list.FirstOrDefault(t => t.License.PublicDomain) ?? list.FirstOrDefault();
+            // the usual Bible of the language (KJV, Luther …) first; before, the first free one by name came (for English "AAB – Accessible Ancients Bible")
+            transBox.SelectedItem = list.FirstOrDefault(t => t.Id == FirstBible(chosenCode)) ?? list.FirstOrDefault(t => t.License.PublicDomain) ?? list.FirstOrDefault();
         }
         FillTranslations();
         var note = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };

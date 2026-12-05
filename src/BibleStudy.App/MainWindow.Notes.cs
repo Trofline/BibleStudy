@@ -96,7 +96,7 @@ public partial class MainWindow
         var shown = words.Length == 0 ? all : all.Where(n => NoteMatches(n.Ref.IsChapter ? Label(n.Ref) + " " + L("Kapitelnotiz") : Label(n.Ref), n.Text, words)).ToList();
         var folders = FolderTree(_vault.GetFolders());
         NotesEmpty.IsVisible = all.Count == 0;
-        NotesCount.Text = all.Count == 0 ? "" : words.Length > 0 ? L("{0} von {1} Notizen", shown.Count, all.Count) : L("{0} Notizen", all.Count);
+        NotesCount.Text = all.Count == 0 ? "" : words.Length > 0 ? L("{0} von {1} Notizen", shown.Count, all.Count) : all.Count == 1 ? L("1 Notiz") : L("{0} Notizen", all.Count);
         NotesTree.Children.Clear();
 
         // few notes: everything open; many: folders and the book you are reading, until the user decides

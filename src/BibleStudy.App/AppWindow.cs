@@ -77,6 +77,15 @@ public class AppWindow : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        // The back key belongs to the top level of the activity. When Android makes a new activity while the process lives on (the app was
+        // left with the back key and opened again), this view moves to the new top level: without hooking it there too, every back key
+        // ended the app (even with a sheet open).
+        if (TopLevel.GetTopLevel(this) is { } top && top != _backTop)
+        {
+            if (_backTop is not null) _backTop.BackRequested -= OnBackRequested;
+            _backTop = top;
+            top.BackRequested += OnBackRequested;
+        }
         if (_opened) return;
         _opened = true;
         // the content from the XAML goes below a layer for the pages
@@ -86,11 +95,6 @@ public class AppWindow : UserControl
             Pages = new PageLayer();
             Content = new Panel { Children = { body, Pages } };
         }
-        if (TopLevel.GetTopLevel(this) is { } top)
-            top.BackRequested += (_, args) =>
-            {
-                if (Pages?.CloseTop() == true || BackHandler?.Invoke() == true) args.Handled = true;
-            };
         // a text box takes the focus (and the keyboard comes up) only when the finger lifts on it: a swipe over it is a scroll
         AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) =>
         {
@@ -101,6 +105,42 @@ public class AppWindow : UserControl
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Opened?.Invoke(this, EventArgs.Empty);
         Activated?.Invoke(this, EventArgs.Empty);
+    }
+
+    TopLevel? _backTop;
+
+    void OnBackRequested(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        if (CloseTopPopup() || Pages?.CloseTop() == true || BackHandler?.Invoke() == true) args.Handled = true;
+    }
+
+    /// <summary>The popups that are open now (menus, flyouts, drop-downs), the last opened at the end.</summary>
+    static readonly List<Avalonia.Controls.Primitives.Popup> OpenPopups = [];
+
+    static AppWindow()
+    {
+        Avalonia.Controls.Primitives.Popup.IsOpenProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.Popup>((popup, e) =>
+        {
+            OpenPopups.Remove(popup);
+            if (popup.IsOpen) OpenPopups.Add(popup);
+        });
+    }
+
+    /// <summary>
+    /// The back key first closes an open menu (the verse menu of a long press, a drop-down, a flyout): before, it went past it and
+    /// ended the app. Tool tips and other popups that do not close by a tap outside are left alone.
+    /// </summary>
+    static bool CloseTopPopup()
+    {
+        for (var i = OpenPopups.Count - 1; i >= 0; i--)
+        {
+            var popup = OpenPopups[i];
+            if (!popup.IsOpen) { OpenPopups.RemoveAt(i); continue; }
+            if (!popup.IsLightDismissEnabled || popup.Child is ToolTip) continue;
+            popup.Close();
+            return true;
+        }
+        return false;
     }
 
     /// <summary>Called by the activity when Android stops the app: the same as closing the window on a desktop.</summary>

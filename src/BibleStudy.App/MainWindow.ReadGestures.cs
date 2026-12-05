@@ -40,6 +40,8 @@ public partial class MainWindow
         {
             if (!_phone || _settings.ReadGesturesSeen || _gestureCard is not null) return;
             if (_touring || DeepTouring || _tabTourCard is not null || !ReaderHost.IsVisible || Home.IsVisible || SidePanel.IsVisible || _sheetLayer is { IsVisible: true }) return;
+            // shown once is seen: before, only "OK" counted, and a card left by another way (back key, closing the app) came on every start
+            _settings.ReadGesturesSeen = true; SaveSettings();
             ShowReadGestures();
         }, TimeSpan.FromMilliseconds(900));
     }
