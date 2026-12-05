@@ -242,10 +242,34 @@ public partial class App : Application
     public static string? TakePendingWidget() { var t = _pendingWidget; _pendingWidget = null; return t; }
 
     /// <summary>The activity stops (the app goes to the background): save what would be saved when the window closes.</summary>
-    public static Task SaveForBackground() => _main?.SaveForBackground() ?? Task.CompletedTask;
+    public static Task SaveForBackground()
+    {
+        Wake(false);
+        return _main?.SaveForBackground() ?? Task.CompletedTask;
+    }
 
     /// <summary>The app is in front again (after the home screen or another app).</summary>
-    public static void CameToFront() => Avalonia.Threading.Dispatcher.UIThread.Post(() => _main?.SyncSoon());
+    public static void CameToFront()
+    {
+        Wake(true);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _main?.SyncSoon());
+    }
+
+    static System.Threading.Timer? _wake;
+
+    /// <summary>
+    /// On Android a DispatcherTimer of the UI thread did not always tick while nothing else happened there: it waited for the next touch.
+    /// So the verse menu of a long press, a toast going away, the status line fading, the restart after a change of language and the sync
+    /// after a change hung until the finger moved. While the app is in front, the UI thread is woken a few times a second (an empty job at
+    /// the lowest priority), and the timers that are due run.
+    /// </summary>
+    static void Wake(bool on)
+    {
+#if ANDROID
+        if (on) _wake ??= new System.Threading.Timer(_ => Avalonia.Threading.Dispatcher.UIThread.Post(static () => { }, Avalonia.Threading.DispatcherPriority.Background), null, 200, 200);
+        else { _wake?.Dispose(); _wake = null; }
+#endif
+    }
 #endif
 
 #if !MOBILE
