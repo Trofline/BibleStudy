@@ -1025,6 +1025,7 @@ public partial class MainWindow : AppWindow
             // a translation one works with (starred), else a well-known one; before, simply the first by name (in English "AAB")
             trans.SelectedItem = list.FirstOrDefault(x => preset is not null && x.Id == preset.Id)
                 ?? list.FirstOrDefault(x => x.Id != main && _settings.FavoriteTranslations.Contains(x.Id))
+                ?? list.FirstOrDefault(x => x.Id != main && (x.Id.StartsWith("local:") || x.Id.StartsWith("plugin:")))   // one the user brought in (also offline)
                 ?? WellKnownSecond.Select(id => list.FirstOrDefault(x => x.Id != main && x.Id == id)).FirstOrDefault(x => x is not null)
                 ?? list.FirstOrDefault(x => x.Id != main) ?? list.FirstOrDefault();
         };
