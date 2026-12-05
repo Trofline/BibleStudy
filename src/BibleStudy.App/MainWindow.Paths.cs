@@ -92,11 +92,13 @@ public partial class MainWindow
                 if (!s.Covers(book, chapter) || s.From != verse) continue;
                 var path = p; var index = i;
                 var color = PathColor(p);
-                var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new(0, 0, 8, 4) };
+                // a WrapPanel, not a row: on a narrow screen (the phone) the pieces go onto the next line instead of past the edge
+                var bar = new WrapPanel { Margin = new(0, 0, 4, 0) };
                 Border Piece(string text, Action? click, string tip, bool strong = false)
                 {
-                    var label = new TextBlock { Text = text, FontSize = 12, FontWeight = strong ? FontWeight.SemiBold : FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center };
-                    var b = new Border { Child = label, Padding = new(8, 2), CornerRadius = new(10), BorderThickness = new(1), BorderBrush = new SolidColorBrush(color), Background = new SolidColorBrush(color, 0.12) };
+                    // a piece longer than the line itself (a long path name) ends in "…" rather than running off the screen
+                    var label = new TextBlock { Text = text, FontSize = 12, FontWeight = strong ? FontWeight.SemiBold : FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+                    var b = new Border { Child = label, Padding = new(8, 2), Margin = new(0, 0, 4, 4), CornerRadius = new(10), BorderThickness = new(1), BorderBrush = new SolidColorBrush(color), Background = new SolidColorBrush(color, 0.12) };
                     if (click is not null) { b.Cursor = new Cursor(StandardCursorType.Hand); b.OnPress((_, e) => { if (e.GetCurrentPoint(b).Properties.IsLeftButtonPressed) { e.Handled = true; click(); } }); }
                     ToolTip.SetTip(b, tip);
                     return b;
