@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.9.92</Version>
+    <Version>1.9.93</Version>
     <Authors>Trofline</Authors>
     <Product>BibleStudy</Product>
   </PropertyGroup>
