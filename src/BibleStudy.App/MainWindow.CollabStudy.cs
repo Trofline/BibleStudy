@@ -445,10 +445,10 @@ public partial class MainWindow
         var who = t.By == "" ? L("Du führst") : L("{0} führt", _people.TryGetValue(t.By, out var leader) ? leader.Name : "?");
         panel.Children.Add(new TextBlock { Text = $"{who}: „{t.Name}“ · " + L("Schritt {0} von {1}", t.Index + 1, t.Steps.Count), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(new TextBlock { Text = StepText(step, BookName), TextWrapping = TextWrapping.Wrap });
-        var row = new WrapPanel();
+        var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 6 };
         Button Btn(string text, string tip, Action click, bool enabled = true)
         {
-            var b = new Button { Content = text, Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), Margin = new(0, 0, 6, 0), IsEnabled = enabled };
+            var b = new Button { Content = text, Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), IsEnabled = enabled };
             ToolTip.SetTip(b, tip);
             b.Click += (_, _) => click();
             row.Children.Add(b);

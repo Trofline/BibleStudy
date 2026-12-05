@@ -17,7 +17,9 @@ public partial class MainWindow
         var verses = ch.Verses;
         var words = verses.Sum(v => v.Segments.Sum(s => s.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length));
         var notes = _vault.GetNotes().Count(n => n.Ref.Book == _curBook && n.Ref.Chapter == _curChapter && !n.Ref.IsChapter);   // notes on verses; the chapter's own note has its card
-        var chips = new WrapPanel();
+        // ItemSpacing/LineSpacing instead of a right margin per chip: on a phone the chips wrap, and without a line gap the second
+        // row sat right on the first one (the borders touched, it looked as if the boxes ran into each other)
+        var chips = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
         chips.Children.Add(MetaChip(L("{0} Verse", verses.Count), IcoList));
         chips.Children.Add(MetaChip(L("{0} Min. Lesezeit", Math.Max(1, (int)Math.Round(words / 200.0))), "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20z M12 6v6l4 2"));
         if (notes > 0) chips.Children.Add(MetaChip(notes == 1 ? L("1 Notiz") : L("{0} Notizen", notes), IcoNote));
@@ -61,8 +63,8 @@ public partial class MainWindow
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         row.Children.Add(new Icon { Data = Geo(icon), IconSize = 13, VerticalAlignment = VerticalAlignment.Center });
-        row.Children.Add(new TextBlock { Text = text, FontSize = 12.5, FontWeight = FontWeight.Medium, VerticalAlignment = VerticalAlignment.Center });
-        var chip = new Border { Child = row, Padding = new(11, 4), CornerRadius = new(13), Margin = new(0, 0, 8, 0), BorderThickness = new(1) };
+        row.Children.Add(new TextBlock { Text = text, FontSize = 12.5, FontWeight = FontWeight.Medium, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        var chip = new Border { Child = row, Padding = new(11, 4), CornerRadius = new(13), BorderThickness = new(1) };
         chip.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
         chip.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
         return chip;
