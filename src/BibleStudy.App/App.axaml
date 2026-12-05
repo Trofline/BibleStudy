@@ -29,6 +29,7 @@
                     <SolidColorBrush x:Key="BsMuted" Color="#6B6354" />
                     <SolidColorBrush x:Key="BsAccent" Color="#58616E" />
                     <SolidColorBrush x:Key="BsAccentSoft" Color="#DDDDDA" />
+                    <SolidColorBrush x:Key="BsAccentGlass" Color="#2E2457A6" />
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#A0651C" />
                     <SolidColorBrush x:Key="BsJesus" Color="#A8281F" />
                     <SolidColorBrush x:Key="BsAccentFg" Color="#FFFCF6" />
@@ -82,6 +83,7 @@
                     <SolidColorBrush x:Key="BsMuted" Color="#9AA2AD" />
                     <SolidColorBrush x:Key="BsAccent" Color="#808690" />
                     <SolidColorBrush x:Key="BsAccentSoft" Color="#2F333A" />
+                    <SolidColorBrush x:Key="BsAccentGlass" Color="#2E7DB2F2" />
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#D9A94F" />
                     <SolidColorBrush x:Key="BsJesus" Color="#FF9A8F" />
                     <SolidColorBrush x:Key="BsAccentFg" Color="#161A20" />

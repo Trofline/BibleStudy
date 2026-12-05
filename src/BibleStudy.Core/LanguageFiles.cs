@@ -67,7 +67,7 @@ public static partial class LanguageFiles
     /// <summary>"it", "pt-br" … from a file name; null when it does not look like a language code.</summary>
     public static string? CodeFrom(string fileName)
     {
-        var stem = Path.GetFileNameWithoutExtension(fileName).Trim().ToLowerInvariant();
+        var stem = Path.GetFileNameWithoutExtension(fileName.Replace('\\', '/')).Trim().ToLowerInvariant();   // a Windows path read on Linux/macOS too
         return Regex.IsMatch(stem, "^[a-z]{2,3}(-[a-z0-9]{2,4})?$") ? stem : null;
     }
 

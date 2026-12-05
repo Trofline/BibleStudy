@@ -230,7 +230,7 @@ public partial class MainWindow
         left.Children.Add(new TextBlock { Text = (d.IsTemplate ? "◇ " : "") + (d.Title.Length > 0 ? d.Title : L("(ohne Titel)")), FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
         head.Children.Add(left);
 
-        var preview = d.Path is not null ? L("Datei: ") + System.IO.Path.GetFileName(d.Path)
+        var preview = d.Path is not null ? L("Datei: ") + BibleStudy.Core.AnyPath.FileName(d.Path)
             : Shorten(PlainPreview(d.Body), 100);
         var stack = new StackPanel { Spacing = 2, Children = { head } };
         if (preview.Length > 0) stack.Children.Add(new TextBlock { Text = preview, Classes = { "caption" }, TextTrimming = TextTrimming.CharacterEllipsis });
