@@ -266,8 +266,11 @@ public partial class App : Application
     static void Wake(bool on)
     {
 #if ANDROID
-        if (on) _wake ??= new System.Threading.Timer(_ => Avalonia.Threading.Dispatcher.UIThread.Post(static () => { }, Avalonia.Threading.DispatcherPriority.Background), null, 200, 200);
+        // twice a second is enough for a toast or a fading line; the job is a normal one (a background one kept the dispatcher asking
+        // for idle time again and again)
+        if (on) _wake ??= new System.Threading.Timer(_ => Avalonia.Threading.Dispatcher.UIThread.Post(static () => { }), null, 500, 500);
         else { _wake?.Dispose(); _wake = null; }
+        Console.WriteLine(on ? "[wake] on" : "[wake] off");
 #endif
     }
 #endif
