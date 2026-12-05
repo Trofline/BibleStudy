@@ -143,7 +143,7 @@ public partial class MainWindow
         foreach (var d in docs)
         {
             var md = new StringBuilder(Front(("tags", TagList(d.Tags))));
-            if (d.Path is not null) md.Append(L("Verknüpfte Datei:")).Append($" [{Path.GetFileName(d.Path)}](<file:///{d.Path.Replace('\\', '/')}>)\n\n");
+            if (d.Path is not null) md.Append(L("Verknüpfte Datei:")).Append($" [{BibleStudy.Core.AnyPath.FileName(d.Path)}](<file://{(d.Path.StartsWith('/') ? "" : "/")}{d.Path.Replace('\\', '/')}>)\n\n");
             md.Append(Linked(DocumentLinks.WithoutNumbers(d.Body)));
             Write(Path.Combine(Dir(d.FolderId), docFiles[d.Id] + ".md"), md.ToString());
         }

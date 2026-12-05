@@ -21,6 +21,23 @@ jobs:
       - name: Test (includes the check that every text is translated)
         run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo --no-build
 
+  test-unix:
+    # The same tests on Linux and macOS: paths, file names and processes behave differently there (a Windows path made on the PC
+    # was not split into its file name on a Mac, so marks in the materials never showed). Only the tests, the app itself is built above.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo
+
   iphone:
     # Code that only the phone builds see (#if MOBILE, iOS APIs, XAML linked from BibleStudy.App) used to break only later, in the
     # "iPhone app (IPA)" run. This builds the iPhone app the same way (fast, interpreted, no widget, nothing signed or uploaded),
