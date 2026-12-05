@@ -490,7 +490,7 @@ public partial class MainWindow : AppWindow
             var extraCols = _extras.Where(e => e.Translation is not null).ToList();
             var extraTs = extraCols.Select(e => e.Translation!).ToList();
             var primaryTask = _provider.GetChapterAsync(t.Id, b.Id, number);
-            var extraTasks = extraCols.Select(e => TryAsync(_provider.GetChapterAsync(e.Translation!.Id, e.Own?.Book ?? b.Id, e.Own?.Chapter ?? number))).ToList();
+            var extraTasks = extraCols.Select(e => TryAsync(() => _provider.GetChapterAsync(e.Translation!.Id, e.Own?.Book ?? b.Id, e.Own?.Chapter ?? number))).ToList();
             var ch = await primaryTask;
             var cols = new List<(TranslationInfo T, Chapter? C)> { (t, ch) };
             cols.AddRange(extraTs.Zip(await Task.WhenAll(extraTasks), (c, x) => (c, x)));
@@ -591,9 +591,18 @@ public partial class MainWindow : AppWindow
     /// <summary>The server says "required" or "not-required"; the status line says it in the language of the program.</summary>
     static string AttributionText(string a) => a switch { "required" => L("erforderlich"), "not-required" => L("nicht nötig"), "-" or "" => "–", _ => a };
 
-    static async Task<Chapter?> TryAsync(Task<Chapter> task)
+    /// <summary>
+    /// The chapter of a parallel column; a failed first try is tried once more. The very first time a column's translation was fetched it
+    /// came back empty, and the column was left out without a word until the chapter was drawn again.
+    /// </summary>
+    static async Task<Chapter?> TryAsync(Func<Task<Chapter>> load)
     {
-        try { return await task; } catch { return null; }
+        try { return await load(); }
+        catch (Exception)
+        {
+            try { await Task.Delay(1200); return await load(); }
+            catch (Exception ex) { ErrorLog.Write(ex); return null; }
+        }
     }
 
     static Grid NewRow(int columns)
@@ -984,6 +993,8 @@ public partial class MainWindow : AppWindow
         return card;
     }
 
+    static readonly string[] WellKnownSecond = ["ENGWEBP", "BSB", "eng_kjv", "eng_asv", "deu_elbbk", "deu_l12", "spa_r09", "fra_lsg", "rus_syn"];
+
     void AddColumn(TranslationInfo? preset = null)
     {
         if (_extras.Count >= MaxExtras || _langs.Count == 0) return;
@@ -1011,7 +1022,12 @@ public partial class MainWindow : AppWindow
             var list = _all.Where(x => x.LanguageName == (string?)lang.SelectedItem).OrderBy(x => x.Name).ToList();
             var main = (TranslationBox.SelectedItem as TranslationInfo)?.Id;
             trans.ItemsSource = list;
-            trans.SelectedItem = list.FirstOrDefault(x => preset is not null && x.Id == preset.Id) ?? list.FirstOrDefault(x => x.Id != main) ?? list.FirstOrDefault();
+            // a translation one works with (starred), else a well-known one; before, simply the first by name (in English "AAB")
+            trans.SelectedItem = list.FirstOrDefault(x => preset is not null && x.Id == preset.Id)
+                ?? list.FirstOrDefault(x => x.Id != main && _settings.FavoriteTranslations.Contains(x.Id))
+                ?? list.FirstOrDefault(x => x.Id != main && (x.Id.StartsWith("local:") || x.Id.StartsWith("plugin:")))   // one the user brought in (also offline)
+                ?? WellKnownSecond.Select(id => list.FirstOrDefault(x => x.Id != main && x.Id == id)).FirstOrDefault(x => x is not null)
+                ?? list.FirstOrDefault(x => x.Id != main) ?? list.FirstOrDefault();
         };
         trans.SelectionChanged += async (_, _) => await RedrawChapterAsync();
         remove.Click += async (_, _) =>

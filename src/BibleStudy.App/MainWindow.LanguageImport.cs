@@ -67,6 +67,7 @@ public partial class MainWindow
             var targetFile = Path.Combine(target, code + ".json");
             var merged = LanguageFiles.Merge(File.Exists(targetFile) ? await File.ReadAllTextAsync(targetFile) : null, result);
             await File.WriteAllTextAsync(targetFile, LanguageFiles.Serialize(merged), new System.Text.UTF8Encoding(false));
+            Loc.Rediscover();   // the language files are kept read: the new one is read with them again
             LangImportInfo.Text = L("Sprache „{0}“ hinzugefügt: {1} Texte übernommen, {2} noch deutsch, {3} übersprungen (Platzhalter passten nicht). Sie steht nach einem Neustart in der Liste.", result.Name, result.Accepted, result.Untranslated, result.Skipped);
             var choice = await AskAsync(L("Sprache ändern"), L("Die neue Sprache gilt nach einem Neustart des Programms. Jetzt neu starten?"), L("Jetzt neu starten"), L("Später"));
             if (choice == 0) { _settings.Language = code; SaveSettings(); Restart(); }

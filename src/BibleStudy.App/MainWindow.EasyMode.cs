@@ -21,12 +21,18 @@ public partial class MainWindow
     }
 
     /// <summary>The extra shortcuts in the reading bar only where there is room: in the normal-sized window the bar is full with its own buttons (they were cut off).</summary>
+    double _foldWidth = -1;
+
     void UpdateReadQuick()
     {
         var wide = Bounds.Width;
         if (!IsPhone) SidePanel.MaxWidth = Math.Max(300, wide - 460);   // a narrow window keeps room for the text: the panel gives way
         // below about 1000 wide the open panel took half of the window: it folds away by itself and comes back when there is room again
         // (the choice saved in the settings stays the user's)
+        // on a phone only when the width changed (turned): the keyboard coming up for a text box makes the window lower, and that folded
+        // the page away under the finger (the name of a new folder in the explorer opened over the reading text)
+        if (IsPhone && Math.Abs(wide - _foldWidth) < 1) { FitReadBar(); return; }
+        _foldWidth = wide;
         if (wide > 0 && wide < 1000 && SidePanel.IsVisible && !_panelFolded) { _panelFolded = true; var keep = _settings.SideOpen; SetPanelOpen(false); _settings.SideOpen = keep; SaveSettings(); }
         else if (wide >= 1100 && _panelFolded) { _panelFolded = false; if (_settings.SideOpen && !SidePanel.IsVisible) SetPanelOpen(true); }
         FitReadBar();

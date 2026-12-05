@@ -411,22 +411,25 @@ public partial class MainWindow
     void ShowColorFlyout()
     {
         var flyout = Dropping(new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight });
-        void Pick(string hex) { flyout.Hide(); _ = ApplyColorAsync(hex); }
+        // on a phone the choice is a sheet from below: the flyout hung at the mark button, which a phone has not, so it stood in the upper left
+        // corner and its color dots took no tap
+        void Hide() { flyout.Hide(); if (_phone) CloseSheet(); }
+        void Pick(string hex) { Hide(); _ = ApplyColorAsync(hex); }
         var title = new TextBlock
         {
             FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap,
             Text = _sel is { Parts.Count: > 0 } ? L("Auswahl: „{0}“", Shorten(SelectedText())) : _selVerses.Count > 1 ? L("{0} Verse gewählt", _selVerses.Count) : _selected is int v ? L("Ganzer Vers {0}", v) : L("Erst Text auswählen oder einen Vers anklicken"),
         };
         var remove = new Button { Content = L("Markierung entfernen") };
-        remove.Click += (_, _) => { flyout.Hide(); _ = RemoveMarksAsync(); };
+        remove.Click += (_, _) => { Hide(); _ = RemoveMarksAsync(); };
         if (InsideMarkedVerse())   // a sub-mark: one choice, in its own color
         {
             var sub = new Button { Content = L("Untermarkierung"), Classes = { "primary" } };
             sub.Click += (_, _) => Pick(SubMarkColor());
             var normal = new Button { Content = L("Normale Farben …") };
-            normal.Click += (_, _) => { flyout.Hide(); _normalMarking = true; ShowColorFlyout(); };
+            normal.Click += (_, _) => { Hide(); _normalMarking = true; ShowColorFlyout(); };
             flyout.Content = new StackPanel { Spacing = 8, Width = 280, Children = { title, sub, normal, remove } };
-            flyout.ShowAt(Anchor(MarkBtn));
+            ShowColorChoice(flyout);
             return;
         }
         var swatches = ColorChoice(Pick);
@@ -437,7 +440,16 @@ public partial class MainWindow
             Spacing = 8, Width = 280,
             Children = { title, swatches, custom, picker, apply, error, remove },
         };
-        flyout.ShowAt(Anchor(MarkBtn));
+        ShowColorChoice(flyout);
+    }
+
+    void ShowColorChoice(Flyout flyout)
+    {
+        if (!_phone) { flyout.ShowAt(Anchor(MarkBtn)); return; }
+        var content = (Control)flyout.Content!;
+        flyout.Content = null;
+        content.Width = double.NaN;
+        ShowSheet(L("Markieren"), content);
     }
 
     void BuildDefaultColorPanel()

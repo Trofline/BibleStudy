@@ -239,6 +239,7 @@ public partial class MainWindow
         var yes = answer == 0;
         _settings.TabToursAsked = true;
         _settings.TabToursOff = !yes;
+        if (!yes) _settings.ReadGesturesSeen = true;   // "none of it": also not the card on how the reading text is used
         SaveSettings();
         SyncTabToursCheck();
         return yes;

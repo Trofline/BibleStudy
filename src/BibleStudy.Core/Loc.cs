@@ -47,7 +47,18 @@ public static class Loc
     static IReadOnlyList<Language>? _languages;
     public static IReadOnlyList<Language> Languages => _languages ??= Discover();
 
+    // All language files read once: each call read and parsed every file again, and the document categories asked for the texts of every
+    // language for each of their names (about 30 full reads, 4 to 5 seconds on the UI thread at the start of the Android app).
+    static Dictionary<string, Dictionary<string, string>>? _all;
+    static readonly Dictionary<string, IReadOnlyDictionary<string, string>> _texts = [];
+    static readonly object _allLock = new();
+
     static Dictionary<string, Dictionary<string, string>> LoadAll()
+    {
+        lock (_allLock) return _all ??= ReadAll();
+    }
+
+    static Dictionary<string, Dictionary<string, string>> ReadAll()
     {
         var all = new Dictionary<string, Dictionary<string, string>>();
         void Read(string code, string json)
@@ -74,14 +85,26 @@ public static class Loc
     }
 
     /// <summary>The own languages in the "lang" folder changed (one came from another device): the list of languages is read again when next asked for.</summary>
-    public static void Rediscover() => _languages = null;
+    public static void Rediscover()
+    {
+        lock (_allLock) { _all = null; _texts.Clear(); }
+        _languages = null;
+    }
 
     static List<Language> Discover() =>
         LoadAll().Select(p => new Language(p.Key, p.Value.GetValueOrDefault("@name", p.Key))).OrderBy(l => l.Code == DefaultCode ? 0 : l.Code == "de" ? 1 : 2).ThenBy(l => l.Name).ToList();
 
     /// <summary>All translations of one language (without the "@" entries); used by tests and the settings.</summary>
-    public static IReadOnlyDictionary<string, string> Texts(string code) =>
-        LoadAll().TryGetValue(code, out var d) ? d.Where(p => !p.Key.StartsWith('@')).ToDictionary(p => p.Key, p => p.Value) : new Dictionary<string, string>();
+    public static IReadOnlyDictionary<string, string> Texts(string code)
+    {
+        var all = LoadAll();
+        lock (_allLock)
+        {
+            if (_texts.TryGetValue(code, out var known)) return known;
+            IReadOnlyDictionary<string, string> texts = all.TryGetValue(code, out var d) ? d.Where(p => !p.Key.StartsWith('@')).ToDictionary(p => p.Key, p => p.Value) : new Dictionary<string, string>();
+            return _texts[code] = texts;
+        }
+    }
 
     public static void Use(string? code)
     {
@@ -221,5 +244,41 @@ public static class Loc
     public static string K(string de) => de;
 
     /// <summary>Translated text with {0}, {1} … filled in (numbers and dates follow the language).</summary>
-    public static string L(string de, params object?[] args) => string.Format(Culture, L(de), args);
+    public static string L(string de, params object?[] args)
+    {
+        var text = string.Format(Culture, L(de), args);
+        if (!text.Contains('1')) return text;
+        return Code switch
+        {
+            "en" => EnglishOne.Replace(text, m => m.Groups[1].Value + Singular(m.Groups[2].Value)),
+            "de" => GermanOne.Replace(text, m => m.Groups[1].Value + GermanSingular[m.Groups[2].Value]),
+            _ => text,
+        };
+    }
+
+    /// <summary>
+    /// English counts with one thing: the German texts have one form for both (Ordner, Verse …) or were written for many, so English said
+    /// "1 notes", "1 folders", "1 days". A 1 that stands alone (not 11, 2.1 or 1.5) before a plural takes the singular.
+    /// </summary>
+    static readonly Rx EnglishOne = new(@"(?<![\d.,:\-–])(1 )(verses|notes|folders|days|bookmarks|highlights|documents|items|hits|times|words|prayers|passages|occurrences|footnotes|chapters|books|entries|marks|files|minutes|hours|weeks|months|years|translations|devices|results|cards|questions|answers|people|members)\b(?![.,]\d)", RxO.Compiled);
+
+    /// <summary>The same in German ("1 Verse fällig", "vor 1 Tagen"): the texts were written for many.</summary>
+    static readonly Dictionary<string, string> GermanSingular = new()
+    {
+        ["Verse"] = "Vers", ["Versen"] = "Vers", ["Notizen"] = "Notiz", ["Tage"] = "Tag", ["Tagen"] = "Tag", ["Markierungen"] = "Markierung",
+        ["Dokumente"] = "Dokument", ["Einträge"] = "Eintrag", ["Stellen"] = "Stelle", ["Fundstellen"] = "Fundstelle", ["Wörter"] = "Wort",
+        ["Gebete"] = "Gebet", ["Fußnoten"] = "Fußnote", ["Lesezeichen"] = "Lesezeichen", ["Minuten"] = "Minute", ["Stunden"] = "Stunde",
+        ["Wochen"] = "Woche", ["Monate"] = "Monat", ["Monaten"] = "Monat", ["Jahre"] = "Jahr", ["Jahren"] = "Jahr", ["Übersetzungen"] = "Übersetzung",
+        ["Karten"] = "Karte", ["Fragen"] = "Frage", ["Dateien"] = "Datei", ["Bücher"] = "Buch", ["Geräte"] = "Gerät",
+    };
+
+    static readonly Rx GermanOne = new(@"(?<![\d.,:\-–])(1 )(" + string.Join("|", GermanSingular.Keys.OrderByDescending(k => k.Length)) + @")\b(?![.,]\d)", RxO.Compiled);
+
+    static string Singular(string plural) => plural switch
+    {
+        "entries" => "entry",
+        "people" => "person",
+        "verses" => "verse",
+        _ => plural[..^1],
+    };
 }
