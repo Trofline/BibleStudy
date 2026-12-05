@@ -490,7 +490,7 @@ public partial class MainWindow : AppWindow
             var extraCols = _extras.Where(e => e.Translation is not null).ToList();
             var extraTs = extraCols.Select(e => e.Translation!).ToList();
             var primaryTask = _provider.GetChapterAsync(t.Id, b.Id, number);
-            var extraTasks = extraCols.Select(e => TryAsync(_provider.GetChapterAsync(e.Translation!.Id, e.Own?.Book ?? b.Id, e.Own?.Chapter ?? number))).ToList();
+            var extraTasks = extraCols.Select(e => TryAsync(() => _provider.GetChapterAsync(e.Translation!.Id, e.Own?.Book ?? b.Id, e.Own?.Chapter ?? number))).ToList();
             var ch = await primaryTask;
             var cols = new List<(TranslationInfo T, Chapter? C)> { (t, ch) };
             cols.AddRange(extraTs.Zip(await Task.WhenAll(extraTasks), (c, x) => (c, x)));
@@ -591,9 +591,18 @@ public partial class MainWindow : AppWindow
     /// <summary>The server says "required" or "not-required"; the status line says it in the language of the program.</summary>
     static string AttributionText(string a) => a switch { "required" => L("erforderlich"), "not-required" => L("nicht nötig"), "-" or "" => "–", _ => a };
 
-    static async Task<Chapter?> TryAsync(Task<Chapter> task)
+    /// <summary>
+    /// The chapter of a parallel column; a failed first try is tried once more. The very first time a column's translation was fetched it
+    /// came back empty, and the column was left out without a word until the chapter was drawn again.
+    /// </summary>
+    static async Task<Chapter?> TryAsync(Func<Task<Chapter>> load)
     {
-        try { return await task; } catch { return null; }
+        try { return await load(); }
+        catch (Exception)
+        {
+            try { await Task.Delay(1200); return await load(); }
+            catch (Exception ex) { ErrorLog.Write(ex); return null; }
+        }
     }
 
     static Grid NewRow(int columns)

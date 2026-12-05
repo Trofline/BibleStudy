@@ -74,6 +74,9 @@ public class LanguageSwitchTests
             Assert.Equal(Loc.DefaultCode, Loc.Code);
             Loc.Use("de");
             Assert.Equal("Suchen", Loc.L("Suchen"));
+            Assert.Equal("1 Vers fällig", Loc.L("{0} Verse fällig", 1));
+            Assert.Equal("vor 1 Tag", Loc.L("vor {0} Tagen", 1));
+            Assert.Equal("21 Verse fällig", Loc.L("{0} Verse fällig", 21));
             Loc.Use("en");
             Assert.Equal("Search", Loc.L("Suchen"));
             Assert.Equal("1 verse", Loc.L("{0} Verse", 1));         // one is singular in English

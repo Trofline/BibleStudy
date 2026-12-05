@@ -198,14 +198,20 @@ public partial class MainWindow
         if (SidePanel.IsVisible && _phone) { SetPanelOpen(false); return true; }
         if (_activeWork is not null) { ShowReader(); return true; }
         if (!ReaderHost.IsVisible) { ShowReader(); return true; }
-        if (StudyBtn.IsChecked == true) { StudyBtn.IsChecked = false; return true; }   // the word study is turned off before the app goes
+        if (StudyBtn.IsChecked == true) { StudyBtn.IsChecked = false; return true; }
+        if (_selected is not null || _selVerses.Count > 0)   // a chosen verse lets go first, as a tap beside the text does
+        {
+            _selected = null; _selVerses.Clear(); _anchorVerse = null; ClearTextSelection(true); Paint();
+            ThreadPane.SelectedVerse = null;
+            return true;
+        }   // the word study is turned off before the app goes
         return false;
     }
 }
 
 public partial class MainWindow
 {
-    Avalonia.Threading.DispatcherTimer? _longPress;
+    int _longPress;   // the number of the press being timed; a new press or a cancel changes it
 
     /// <summary>
     /// On a touch screen a long press is the right click: the verse menu. The finger may move a little; when it lifts or scrolls the page first,
@@ -213,13 +219,14 @@ public partial class MainWindow
     /// </summary>
     void StartLongPress(int verse, Border box, Avalonia.Input.PointerPressedEventArgs e)
     {
-        _longPress?.Stop();
+        var id = ++_longPress;
         if (e.Pointer.Type != Avalonia.Input.PointerType.Touch) return;
         var start = e.GetPosition(this);
         var offset = ReaderScroll.Offset;
         var pointer = e.Pointer;
-        var timer = _longPress = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TouchTap.HoldMs) };
-        void Cancel() { timer.Stop(); RemoveHandler(PointerReleasedEvent, OnUp); RemoveHandler(PointerMovedEvent, OnMove); }
+        // timed with Task.Delay and posted back, not with a DispatcherTimer: on Android its tick did not come while the finger rested
+        // completely still and nothing else happened on the UI thread, so the verse menu opened only when the finger wobbled a little
+        void Cancel() { if (_longPress == id) _longPress++; RemoveHandler(PointerReleasedEvent, OnUp); RemoveHandler(PointerMovedEvent, OnMove); }
         void OnUp(object? s, Avalonia.Input.PointerReleasedEventArgs a) { if (a.Pointer == pointer) Cancel(); }
         void OnMove(object? s, Avalonia.Input.PointerEventArgs a)
         {
@@ -229,13 +236,13 @@ public partial class MainWindow
         }
         AddHandler(PointerReleasedEvent, OnUp, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerMovedEvent, OnMove, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
-        timer.Tick += (_, _) =>
+        _ = Task.Delay(TouchTap.HoldMs).ContinueWith(_ => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            if (_longPress != id) return;   // lifted, moved or another press began
             Cancel();
             if (Math.Abs(ReaderScroll.Offset.Y - offset.Y) > 8) return;   // the page was scrolled
             OnLongPress(verse, box, start, pointer);
-        };
-        timer.Start();
+        }), TaskScheduler.Default);
     }
 
     /// <summary>

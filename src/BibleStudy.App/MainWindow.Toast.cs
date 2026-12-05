@@ -47,7 +47,8 @@ public partial class MainWindow
         // on a phone the bar of the tabs lies at the bottom edge over the text: the toast stands above it (it was hidden behind it, with its
         // undo and its way to the trash)
         _undoToast.Margin = _phone ? new Thickness(10, 0, 10, Math.Max(64, _pNav?.Bounds.Height ?? 0) + 14) : new Thickness(0, 0, 0, 22);
-        _undoToastText!.MaxWidth = _phone ? Math.Max(110, Bounds.Width - 230) : 460;
+        _undoToast.MaxWidth = _phone ? Math.Max(200, Bounds.Width - 20) : double.PositiveInfinity;   // its ✕ stood beyond the right edge
+        _undoToastText!.MaxWidth = _phone ? Math.Max(90, Bounds.Width - (trash ? 300 : 220)) : 460;
         _undoToastText!.Text = text;
         _undoToastBtn!.Content = button ?? L("Rückgängig");
         _undoToastTrash!.IsVisible = trash;
@@ -85,8 +86,21 @@ public partial class MainWindow
             ChapterBox.Value = _curChapter;
             _loading = false;
         }
+        // another translation that could not be loaded: the picker goes back to the one still shown (its name stood over the old text)
+        var wantedT = TranslationBox.SelectedItem as TranslationInfo;
+        if (wantedT is not null && _diffCols.Count > 0 && _diffCols[0].T.Id != wantedT.Id
+            && (TranslationBox.ItemsSource as IEnumerable<object>)?.OfType<TranslationInfo>().FirstOrDefault(t => t.Id == _diffCols[0].T.Id) is { } shownT)
+        {
+            _quietPickers = true;
+            try { TranslationBox.SelectedItem = shownT; } finally { _quietPickers = false; }
+        }
+        else wantedT = null;
         var name = wanted.Book is { } id ? $"{BookName(id)} {wanted.Chapter}" : "";
         ShowUndoToast(L("{0} konnte nicht geladen werden (keine Verbindung?).", name).Trim(),
-            async () => { if (wanted.Book is { } id) await GoToAsync(id, wanted.Chapter, focusVerse); }, L("Erneut versuchen"));
+            async () =>
+            {
+                if (wantedT is not null) { TranslationBox.SelectedItem = wantedT; return; }   // loads its books and the chapter again
+                if (wanted.Book is { } id) await GoToAsync(id, wanted.Chapter, focusVerse);
+            }, L("Erneut versuchen"));
     }
 }
