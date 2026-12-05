@@ -984,6 +984,8 @@ public partial class MainWindow : AppWindow
         return card;
     }
 
+    static readonly string[] WellKnownSecond = ["ENGWEBP", "BSB", "eng_kjv", "eng_asv", "deu_elbbk", "deu_l12", "spa_r09", "fra_lsg", "rus_syn"];
+
     void AddColumn(TranslationInfo? preset = null)
     {
         if (_extras.Count >= MaxExtras || _langs.Count == 0) return;
@@ -1011,7 +1013,11 @@ public partial class MainWindow : AppWindow
             var list = _all.Where(x => x.LanguageName == (string?)lang.SelectedItem).OrderBy(x => x.Name).ToList();
             var main = (TranslationBox.SelectedItem as TranslationInfo)?.Id;
             trans.ItemsSource = list;
-            trans.SelectedItem = list.FirstOrDefault(x => preset is not null && x.Id == preset.Id) ?? list.FirstOrDefault(x => x.Id != main) ?? list.FirstOrDefault();
+            // a translation one works with (starred), else a well-known one; before, simply the first by name (in English "AAB")
+            trans.SelectedItem = list.FirstOrDefault(x => preset is not null && x.Id == preset.Id)
+                ?? list.FirstOrDefault(x => x.Id != main && _settings.FavoriteTranslations.Contains(x.Id))
+                ?? WellKnownSecond.Select(id => list.FirstOrDefault(x => x.Id != main && x.Id == id)).FirstOrDefault(x => x is not null)
+                ?? list.FirstOrDefault(x => x.Id != main) ?? list.FirstOrDefault();
         };
         trans.SelectionChanged += async (_, _) => await RedrawChapterAsync();
         remove.Click += async (_, _) =>

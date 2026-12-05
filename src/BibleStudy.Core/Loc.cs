@@ -221,5 +221,23 @@ public static class Loc
     public static string K(string de) => de;
 
     /// <summary>Translated text with {0}, {1} … filled in (numbers and dates follow the language).</summary>
-    public static string L(string de, params object?[] args) => string.Format(Culture, L(de), args);
+    public static string L(string de, params object?[] args)
+    {
+        var text = string.Format(Culture, L(de), args);
+        return Code == "en" && text.Contains('1') ? EnglishOne.Replace(text, m => m.Groups[1].Value + Singular(m.Groups[2].Value)) : text;
+    }
+
+    /// <summary>
+    /// English counts with one thing: the German texts have one form for both (Ordner, Verse …) or were written for many, so English said
+    /// "1 notes", "1 folders", "1 days". A 1 that stands alone (not 11, 2.1 or 1.5) before a plural takes the singular.
+    /// </summary>
+    static readonly Rx EnglishOne = new(@"(?<![\d.,:\-–])(1 )(verses|notes|folders|days|bookmarks|highlights|documents|items|hits|times|words|prayers|passages|occurrences|footnotes|chapters|books|entries|marks|files|minutes|hours|weeks|months|years|translations|devices|results|cards|questions|answers|people|members)\b(?![.,]\d)", RxO.Compiled);
+
+    static string Singular(string plural) => plural switch
+    {
+        "entries" => "entry",
+        "people" => "person",
+        "verses" => "verse",
+        _ => plural[..^1],
+    };
 }

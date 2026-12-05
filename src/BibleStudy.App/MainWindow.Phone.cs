@@ -198,6 +198,7 @@ public partial class MainWindow
         if (SidePanel.IsVisible && _phone) { SetPanelOpen(false); return true; }
         if (_activeWork is not null) { ShowReader(); return true; }
         if (!ReaderHost.IsVisible) { ShowReader(); return true; }
+        if (StudyBtn.IsChecked == true) { StudyBtn.IsChecked = false; return true; }   // the word study is turned off before the app goes
         return false;
     }
 }
@@ -413,7 +414,7 @@ public partial class MainWindow
     {
 #if ANDROID
         var wide = Math.Min(Bounds.Width, Bounds.Height) >= 600;   // a tablet is wide enough in both positions
-        BibleStudy.Droid.MainActivity.Landscape(!wide && (_settings.SplitView || _colIds.Count > 1));
+        BibleStudy.Droid.MainActivity.Landscape(!wide && (_settings.SplitView || _extras.Any(e => e.Translation is not null)));
 #endif
     }
 }

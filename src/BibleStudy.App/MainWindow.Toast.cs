@@ -1,3 +1,4 @@
+using Avalonia;
 using BibleStudy.Core.Models;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -43,6 +44,10 @@ public partial class MainWindow
             _undoToast.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
             Grid.SetRowSpan(_undoToast, 2);
         }
+        // on a phone the bar of the tabs lies at the bottom edge over the text: the toast stands above it (it was hidden behind it, with its
+        // undo and its way to the trash)
+        _undoToast.Margin = _phone ? new Thickness(10, 0, 10, Math.Max(64, _pNav?.Bounds.Height ?? 0) + 14) : new Thickness(0, 0, 0, 22);
+        _undoToastText!.MaxWidth = _phone ? Math.Max(110, Bounds.Width - 230) : 460;
         _undoToastText!.Text = text;
         _undoToastBtn!.Content = button ?? L("Rückgängig");
         _undoToastTrash!.IsVisible = trash;

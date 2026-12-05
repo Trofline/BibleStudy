@@ -245,6 +245,7 @@ public partial class MainWindow
             if (_settingSyncCheck) return;
             _settings.ParallelSync = check.IsChecked == true;
             if (_settings.ParallelSync) _settings.ParallelSyncIds.Clear();
+            SaveSettings();   // (it was forgotten at the next start)
             await RedrawChapterAsync();
         };
         var diff = new CheckBox { Content = L("Unterschiede"), IsChecked = _settings.ShowDifferences, VerticalAlignment = VerticalAlignment.Center };
@@ -285,6 +286,7 @@ public partial class MainWindow
             _settingSyncCheck = true;   // the switch only shows the new state; drawing happens once, below
             all.IsChecked = allOn;
             _settingSyncCheck = false;
+            SaveSettings();
             await RedrawChapterAsync();
         };
         panel.Children.Add(apply);
