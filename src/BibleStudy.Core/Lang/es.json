@@ -4377,5 +4377,8 @@
   "{0} Ordner": "{0} carpetas",
   "Dein Handy hat gerade keine Internetverbindung.": "Tu móvil no tiene conexión a internet en este momento.",
   "Dein Mac hat gerade keine Internetverbindung.": "Tu Mac no tiene conexión a internet en este momento.",
-  "Dein PC hat gerade keine Internetverbindung.": "Tu PC no tiene conexión a internet en este momento."
+  "Dein PC hat gerade keine Internetverbindung.": "Tu PC no tiene conexión a internet en este momento.",
+  "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "El servicio no responde en este momento. ¿Está tu móvil conectado a internet?",
+  "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "El servicio no responde en este momento. ¿Está tu Mac conectado a internet?",
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "El servicio no responde en este momento. ¿Está tu PC conectado a internet?"
 }

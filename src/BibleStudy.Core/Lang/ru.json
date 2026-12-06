@@ -4377,5 +4377,8 @@
   "{0} Ordner": "папок {0}",
   "Dein Handy hat gerade keine Internetverbindung.": "На телефоне сейчас нет подключения к интернету.",
   "Dein Mac hat gerade keine Internetverbindung.": "На Mac сейчас нет подключения к интернету.",
-  "Dein PC hat gerade keine Internetverbindung.": "На компьютере сейчас нет подключения к интернету."
+  "Dein PC hat gerade keine Internetverbindung.": "На компьютере сейчас нет подключения к интернету.",
+  "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "Сервис сейчас не отвечает. Телефон подключён к интернету?",
+  "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "Сервис сейчас не отвечает. Mac подключён к интернету?",
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "Сервис сейчас не отвечает. Компьютер подключён к интернету?"
 }
