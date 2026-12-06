@@ -178,7 +178,7 @@ namespace LiquidGlassAvaloniaUI
                 filtered.Image,
                 SKShaderTileMode.Clamp,
                 SKShaderTileMode.Clamp,
-                WithPixelOrigin(currentInvertedTransform, filtered.OriginInPixels));
+                WithPixelOrigin(currentInvertedTransform, filtered));
 
             SKShader? lensInput = (SKShader)backdropShader;
 
@@ -351,7 +351,7 @@ namespace LiquidGlassAvaloniaUI
             if (isIdentity)
             {
                 LiquidGlassDiagnostics.RecordFilterIdentityHit();
-                return new LiquidGlassBackdropSnapshot.FilteredResult(snapshot.Image, snapshot.OriginInPixels);
+                return new LiquidGlassBackdropSnapshot.FilteredResult(snapshot.Image, snapshot.OriginInPixels, default, snapshot.DeviceScale);
             }
 
             SKRectI cropRect = CalculateFilterCrop(snapshot, parameters, currentTransform, localSize);
@@ -380,7 +380,7 @@ namespace LiquidGlassAvaloniaUI
             LiquidGlassDiagnostics.RecordFilterCacheMiss();
 
             LiquidGlassBackdropSnapshot.FilteredResult filtered = CreateFilteredBackdrop(snapshot, cropRect, brightness, contrast, saturation, exposureEv, opacity, blurSigmaPx, grContext)
-                                                                  ?? new LiquidGlassBackdropSnapshot.FilteredResult(snapshot.Image, snapshot.OriginInPixels);
+                                                                  ?? new LiquidGlassBackdropSnapshot.FilteredResult(snapshot.Image, snapshot.OriginInPixels, default, snapshot.DeviceScale);
 
             // Never cache the unfiltered snapshot image (it is owned/disposed separately).
             if (!ReferenceEquals(filtered.Image, snapshot.Image))
@@ -409,9 +409,7 @@ namespace LiquidGlassAvaloniaUI
 
             using SKImage? croppedSource = isFullCrop ? null : source.Subset(cropRect);
             SKImage filterSource = croppedSource ?? source;
-            PixelPoint filteredOrigin = isFullCrop
-                ? snapshot.OriginInPixels
-                : new PixelPoint(snapshot.OriginInPixels.X + cropRect.Left, snapshot.OriginInPixels.Y + cropRect.Top);
+            PixelPoint filteredOffset = isFullCrop ? default : new PixelPoint(cropRect.Left, cropRect.Top);
 
             SKImageFilter? filter = null;
 
@@ -475,7 +473,7 @@ namespace LiquidGlassAvaloniaUI
                 canvas.Flush();
 
                 SKImage? filteredImage = surface.Snapshot();
-                return new LiquidGlassBackdropSnapshot.FilteredResult(filteredImage, filteredOrigin);
+                return new LiquidGlassBackdropSnapshot.FilteredResult(filteredImage, snapshot.OriginInPixels, filteredOffset, snapshot.DeviceScale);
             }
         }
 
@@ -504,10 +502,12 @@ namespace LiquidGlassAvaloniaUI
 
             double margin = CalculateFilterMarginPx(parameters, localSize, snapshot.Scaling);
 
-            int left = (int)Math.Floor(deviceBounds.Left - snapshot.OriginInPixels.X - margin);
-            int top = (int)Math.Floor(deviceBounds.Top - snapshot.OriginInPixels.Y - margin);
-            int right = (int)Math.Ceiling(deviceBounds.Right - snapshot.OriginInPixels.X + margin);
-            int bottom = (int)Math.Ceiling(deviceBounds.Bottom - snapshot.OriginInPixels.Y + margin);
+            // (in the pixels of the snapshot: the margin already is, the bounds are in device pixels)
+            double k = snapshot.DeviceScale;
+            int left = (int)Math.Floor((deviceBounds.Left - snapshot.OriginInPixels.X) / k - margin);
+            int top = (int)Math.Floor((deviceBounds.Top - snapshot.OriginInPixels.Y) / k - margin);
+            int right = (int)Math.Ceiling((deviceBounds.Right - snapshot.OriginInPixels.X) / k + margin);
+            int bottom = (int)Math.Ceiling((deviceBounds.Bottom - snapshot.OriginInPixels.Y) / k + margin);
 
             left = Math.Clamp(left, 0, source.Width);
             top = Math.Clamp(top, 0, source.Height);
@@ -874,17 +874,17 @@ namespace LiquidGlassAvaloniaUI
             return value;
         }
 
-        private static SKMatrix WithPixelOrigin(SKMatrix invertedTransform, PixelPoint originInPixels)
+        private static SKMatrix WithPixelOrigin(SKMatrix invertedTransform, LiquidGlassBackdropSnapshot.FilteredResult image)
         {
-            // localMatrix = invertedTransform * Translate(+originInPixels)
+            // localMatrix = invertedTransform * Translate(+originInPixels) * Scale(deviceScale) * Translate(+offset)
             //
             // We first cancel the current canvas transform (so shader coordinates become device pixels),
-            // then shift into the clipped snapshot's coordinate system.
-            float ox = (float)originInPixels.X;
-            float oy = (float)originInPixels.Y;
-            invertedTransform.TransX = invertedTransform.TransX + invertedTransform.ScaleX * ox + invertedTransform.SkewX * oy;
-            invertedTransform.TransY = invertedTransform.TransY + invertedTransform.SkewY * ox + invertedTransform.ScaleY * oy;
-            return invertedTransform;
+            // then shift into the clipped snapshot's coordinate system. BibleStudy: a snapshot drawn with fewer pixels than the
+            // screen (phones) is stretched back to device pixels, and a cropped image starts at its offset inside the snapshot.
+            SKMatrix toDevice = SKMatrix.CreateTranslation(image.OriginInPixels.X, image.OriginInPixels.Y)
+                .PreConcat(SKMatrix.CreateScale((float)image.DeviceScale, (float)image.DeviceScale))
+                .PreConcat(SKMatrix.CreateTranslation(image.Offset.X, image.Offset.Y));
+            return invertedTransform.PreConcat(toDevice);
         }
     }
 }

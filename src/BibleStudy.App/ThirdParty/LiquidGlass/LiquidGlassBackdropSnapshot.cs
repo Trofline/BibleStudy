@@ -89,15 +89,24 @@ namespace LiquidGlassAvaloniaUI
 
         internal readonly struct FilteredResult
         {
-            public FilteredResult(SKImage image, PixelPoint originInPixels)
+            public FilteredResult(SKImage image, PixelPoint originInPixels, PixelPoint offset = default, double deviceScale = 1.0)
             {
                 Image = image ?? throw new ArgumentNullException(nameof(image));
                 OriginInPixels = originInPixels;
+                Offset = offset;
+                DeviceScale = deviceScale;
             }
 
             public SKImage Image { get; }
 
+            /// <summary>The origin of the snapshot it was made from, in device pixels.</summary>
             public PixelPoint OriginInPixels { get; }
+
+            /// <summary>BibleStudy: where the image starts inside the snapshot, in the pixels of the snapshot (a crop).</summary>
+            public PixelPoint Offset { get; }
+
+            /// <summary>BibleStudy: device pixels per pixel of the image (1, or more when the backdrop was drawn with fewer pixels).</summary>
+            public double DeviceScale { get; }
         }
 
         private int _leases;
@@ -108,12 +117,13 @@ namespace LiquidGlassAvaloniaUI
         private Queue<FilteredKey>? _filteredOrder;
         private const int MaxFilteredEntries = 8;
 
-        public LiquidGlassBackdropSnapshot(SKImage image, PixelPoint originInPixels, PixelSize pixelSize, double scaling)
+        public LiquidGlassBackdropSnapshot(SKImage image, PixelPoint originInPixels, PixelSize pixelSize, double scaling, double deviceScale = 1.0)
         {
             Image = image ?? throw new ArgumentNullException(nameof(image));
             OriginInPixels = originInPixels;
             PixelSize = pixelSize;
             Scaling = scaling;
+            DeviceScale = deviceScale;
         }
 
         public SKImage Image { get; }
@@ -125,7 +135,11 @@ namespace LiquidGlassAvaloniaUI
 
         public PixelSize PixelSize { get; }
 
+        /// <summary>Pixels of the image per point (BibleStudy: may be fewer than the screen has, see <see cref="DeviceScale"/>).</summary>
         public double Scaling { get; }
+
+        /// <summary>BibleStudy: device pixels per pixel of the image: 1 when the backdrop was drawn with every pixel of the screen.</summary>
+        public double DeviceScale { get; }
 
         public bool TryGetFiltered(FilteredKey key, out FilteredResult result)
         {
