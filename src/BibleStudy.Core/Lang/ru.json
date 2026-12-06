@@ -4341,5 +4341,11 @@
   "{0} hat dich nicht (mehr) als Freund. Eine neue Anfrage, und wenn {0} annimmt, seid ihr wieder Freunde.": "У {0} тебя нет (больше) в друзьях. Отправь новый запрос: когда {0} примет его, вы снова будете друзьями.",
   "Eine Freundschaftsanfrage geht nur, solange ihr zu zweit im Raum seid.": "Запрос в друзья можно отправить, только пока вы вдвоём в комнате.",
   "Ihr seid befreundet: Einer hat angefragt, der andere angenommen.": "Вы друзья: один отправил запрос, другой его принял.",
-  "Markierungen aller Vaults": "Выделения из всех хранилищ"
+  "Markierungen aller Vaults": "Выделения из всех хранилищ",
+  "Dein Handy hat gerade keine Internetverbindung.": "На телефоне сейчас нет подключения к интернету.",
+  "Dein Mac hat gerade keine Internetverbindung.": "На Mac сейчас нет подключения к интернету.",
+  "Dein PC hat gerade keine Internetverbindung.": "На компьютере сейчас нет подключения к интернету.",
+  "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "Сервис сейчас не отвечает. Телефон подключён к интернету?",
+  "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "Сервис сейчас не отвечает. Mac подключён к интернету?",
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "Сервис сейчас не отвечает. Компьютер подключён к интернету?"
 }

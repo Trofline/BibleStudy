@@ -70,6 +70,7 @@
   <ItemGroup>
     <Using Include="BibleStudy.Core.Loc" Static="true" />
     <Using Include="BibleStudy.Core.Loc" Alias="Loc" />
+    <Using Include="BibleStudy.Core.NetError" Alias="NetError" />
     <!-- the Android implicit usings (Button, Application …) collide with the Avalonia names -->
     <Using Remove="Android.App" />
     <Using Remove="Android.Widget" />

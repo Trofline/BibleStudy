@@ -189,7 +189,7 @@ public partial class MainWindow
             _sermonLoading = true; BuildSermonUi(); _sermonLoading = false;
             StatusText.Text = L("Predigt „{0}“ geöffnet.", _sermon.Title);
         }
-        catch (Exception ex) { StatusText.Text = L("Predigt nicht lesbar: ") + ex.Message; }
+        catch (Exception ex) { StatusText.Text = L("Predigt nicht lesbar: ") + NetError.Describe(ex); }
     }
 
     string SermonMarkdown()

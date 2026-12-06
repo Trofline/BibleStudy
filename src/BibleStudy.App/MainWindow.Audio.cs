@@ -89,7 +89,7 @@ public partial class MainWindow
         catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
         catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException or UnauthorizedAccessException)
         {
-            AudioTitle.Text = L("Aufnahme konnte nicht geladen werden: {0}", ex.Message);
+            AudioTitle.Text = L("Aufnahme konnte nicht geladen werden: {0}", NetError.Describe(ex));
             StatusText.Text = AudioTitle.Text;
             ShowAudioState();
         }

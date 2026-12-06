@@ -41,7 +41,7 @@ public partial class MainWindow
             if (data.Length == 0) { AddCollabLog(L("„{0}“ ist leer.", file.Name), system: true); return; }
             await SendBlobAsync("file", SafeIncomingFileName(file.Name), data, L("Du hast die Datei „{0}“ gesendet ({1}).", file.Name, SizeText(data.LongLength)));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AddCollabLog(L("Die Datei ließ sich nicht lesen: ") + ex.Message, system: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AddCollabLog(L("Die Datei ließ sich nicht lesen: ") + NetError.Describe(ex), system: true); }
     }
 
     /// <summary>A name that is only a name: no folders, no characters a file system refuses, not empty.</summary>
@@ -80,7 +80,7 @@ public partial class MainWindow
                 save.IsEnabled = decline.IsEnabled = false;
                 info.Text = L("Gespeichert ✓ {0}", target.Name);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { info.Text = L("Speichern fehlgeschlagen: ") + ex.Message; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { info.Text = L("Speichern fehlgeschlagen: ") + NetError.Describe(ex); }
         };
         decline.Click += (_, _) => { held = null; save.IsEnabled = decline.IsEnabled = false; info.Text = L("Abgelehnt."); };
 

@@ -175,7 +175,7 @@ public partial class MainWindow
                 copy.IsEnabled = true; csv.IsEnabled = true;
                 Show();
             }
-            catch (Exception ex) { info.Text = L("Rechnen fehlgeschlagen: ") + ex.Message; }
+            catch (Exception ex) { info.Text = L("Rechnen fehlgeschlagen: ") + NetError.Describe(ex); }
             finally { go.IsEnabled = true; }
         }
 
@@ -195,7 +195,7 @@ public partial class MainWindow
             await using var target = await file.SaveTargetAsync();
         if (target?.Path is not { } path) return;
             try { await File.WriteAllTextAsync(path, CalcCsv(table), new UTF8Encoding(true)); info.Text = L("Gespeichert: {0}", path); }
-            catch (Exception ex) { info.Text = L("Speichern fehlgeschlagen: ") + ex.Message; }
+            catch (Exception ex) { info.Text = L("Speichern fehlgeschlagen: ") + NetError.Describe(ex); }
         };
         barcode.ChapterClicked += async (book, chapter) => { win.Close(); await GoToAsync(book, chapter); };
         list.SelectionChanged += async (_, _) =>

@@ -30,7 +30,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
-            BackupInfo.Text = StatusText.Text = L("Einlesen fehlgeschlagen: ") + ex.Message;
+            BackupInfo.Text = StatusText.Text = L("Einlesen fehlgeschlagen: ") + NetError.Describe(ex);
         }
     }
 }

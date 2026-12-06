@@ -266,7 +266,7 @@ public partial class MainWindow
                     {
                         if (store.MoveTodoTo(StoreOf(target), id)) StatusText.Text = L("To-do nach „{0}“ verschoben.", target);
                     }
-                    catch (Exception ex) { ErrorLog.Write(ex); StatusText.Text = L("Verschieben nicht möglich: ") + ex.Message; }
+                    catch (Exception ex) { ErrorLog.Write(ex); StatusText.Text = L("Verschieben nicht möglich: ") + NetError.Describe(ex); }
                     RefreshTodos();
                 };
                 move.Items.Add(m);

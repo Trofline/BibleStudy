@@ -40,7 +40,7 @@ public partial class MainWindow
             await folder.DeleteAllAsync();
             SyncStatus.Text = L("Vom Server gelöscht.");
         }
-        catch (IOException ex) { SyncStatus.Text = ex.Message; }
+        catch (IOException ex) { SyncStatus.Text = NetError.Describe(ex); }
         finally { DropServerBtn.IsEnabled = true; }
     }
 
@@ -64,7 +64,7 @@ public partial class MainWindow
         catch (IOException ex)
         {
             _recoveryAsked = false;   // tried again the next time
-            RecoveryText.Text = ex.Message;
+            RecoveryText.Text = NetError.Describe(ex);
         }
     }
 
@@ -81,7 +81,7 @@ public partial class MainWindow
             await ShowRecoveryCodeAsync(code, false);
             ShowRecoveryState(true);
         }
-        catch (IOException ex) { RecoveryText.Text = ex.Message; }
+        catch (IOException ex) { RecoveryText.Text = NetError.Describe(ex); }
         finally { RecoveryNewBtn.IsEnabled = true; }
     }
 
@@ -111,7 +111,7 @@ public partial class MainWindow
             await ShowRecoveryCodeAsync(code, true);
             ShowRecoveryState(true);
         }
-        catch (IOException ex) { RecoveryText.Text = ex.Message; }
+        catch (IOException ex) { RecoveryText.Text = NetError.Describe(ex); }
         finally { RekeyBtn.IsEnabled = true; }
     }
 
@@ -135,7 +135,7 @@ public partial class MainWindow
             StatusText.Text = L("Wiederhergestellt. Deine Daten kommen jetzt vom Server.");
             Notify(L("Wiederhergestellt"), L("Deine Daten kommen jetzt vom Server. Das dauert je nach Größe einen Moment."), true);
         }
-        catch (IOException ex) { SyncStatus.Text = ex.Message; }
+        catch (IOException ex) { SyncStatus.Text = NetError.Describe(ex); }
         finally { SyncJoinBtn.IsEnabled = true; }
     }
 

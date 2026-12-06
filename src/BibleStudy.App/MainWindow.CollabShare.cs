@@ -162,7 +162,7 @@ public partial class MainWindow
             if (bytes.LongLength > MaxBlob) { AddCollabLog(L("Dieser Vault ist zu groß zum Senden."), system: true); return; }
             await SendBlobAsync("vault", name, bytes, L("Du hast den Vault „{0}“ gesendet ({1}).", name, SizeText(bytes.LongLength)));
         }
-        catch (Exception ex) { AddCollabLog(L("Fehler: ") + ex.Message, system: true); }
+        catch (Exception ex) { AddCollabLog(L("Fehler: ") + NetError.Describe(ex), system: true); }
         finally { TryDeleteFile(snapshot); TryDeleteFile(zipPath); }
     }
 
@@ -253,7 +253,7 @@ public partial class MainWindow
                 await ImportFromPathAsync(file, asGuest);
                 info.Text = BackupInfo.Text;
             }
-            catch (Exception ex) { info.Text = L("Import fehlgeschlagen: ") + ex.Message; guest.IsEnabled = keep.IsEnabled = true; }
+            catch (Exception ex) { info.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); guest.IsEnabled = keep.IsEnabled = true; }
             finally { TryDeleteFile(file); }
         }
         guest.Click += async (_, _) => await Import(true);

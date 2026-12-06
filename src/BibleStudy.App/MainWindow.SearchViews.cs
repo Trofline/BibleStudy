@@ -181,7 +181,7 @@ public partial class MainWindow
         {
             if (version != _viewVersion) return;
             SearchAltPanel.Children.Clear();
-            SearchAltPanel.Children.Add(new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Fehler: ") + ex.Message });
+            SearchAltPanel.Children.Add(new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Fehler: ") + NetError.Describe(ex) });
         }
     }
 

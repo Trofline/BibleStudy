@@ -409,7 +409,7 @@ public partial class MainWindow
             ShowHits(t);
             ShowSearchStrongs(outcome.Strongs);
         }
-        catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { _searching = false; ShowSearchSkeleton(false); }
     }
 
@@ -451,7 +451,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
         {
-            SearchInfo.Text = L("Der Grundtext ließ sich nicht laden: {0}", ex.Message);
+            SearchInfo.Text = L("Der Grundtext ließ sich nicht laden: {0}", NetError.Describe(ex));
             SearchList.ItemsSource = null; _hits = [];
             return null;
         }

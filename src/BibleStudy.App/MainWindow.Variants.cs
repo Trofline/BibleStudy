@@ -37,6 +37,6 @@ public partial class MainWindow
             body.Children.Add(Muted(L("Quelle: {0}", TextVariants.Attribution)));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
-        { info.Text = L("Die Lesarten konnten nicht geladen werden: {0}", ex.Message); }
+        { info.Text = L("Die Lesarten konnten nicht geladen werden: {0}", NetError.Describe(ex)); }
     }
 }

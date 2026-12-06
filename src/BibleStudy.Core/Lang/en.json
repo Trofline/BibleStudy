@@ -4341,5 +4341,11 @@
   "{0} hat dich nicht (mehr) als Freund. Eine neue Anfrage, und wenn {0} annimmt, seid ihr wieder Freunde.": "{0} does not (or no longer) have you as a friend. Send a new request, and once {0} accepts you are friends again.",
   "Eine Freundschaftsanfrage geht nur, solange ihr zu zweit im Raum seid.": "You can only send a friend request while the two of you are alone in the room.",
   "Ihr seid befreundet: Einer hat angefragt, der andere angenommen.": "You are friends: one of you asked and the other accepted.",
-  "Markierungen aller Vaults": "Highlights from all vaults"
+  "Markierungen aller Vaults": "Highlights from all vaults",
+  "Dein Handy hat gerade keine Internetverbindung.": "Your phone has no internet connection right now.",
+  "Dein Mac hat gerade keine Internetverbindung.": "Your Mac has no internet connection right now.",
+  "Dein PC hat gerade keine Internetverbindung.": "Your PC has no internet connection right now.",
+  "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "The service isn’t answering right now. Is your phone connected to the internet?",
+  "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "The service isn’t answering right now. Is your Mac connected to the internet?",
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "The service isn’t answering right now. Is your PC connected to the internet?"
 }

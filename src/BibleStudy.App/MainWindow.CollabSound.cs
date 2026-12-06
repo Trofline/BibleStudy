@@ -263,7 +263,7 @@ public partial class MainWindow
             _mediaInfo.Text = SharingText();
             ShowShareMarks();
         }
-        catch (Exception ex) { _screenOn = false; _mediaInfo.Text = L("Der Bildschirm ließ sich nicht teilen: {0}", ex.Message); }
+        catch (Exception ex) { _screenOn = false; _mediaInfo.Text = L("Der Bildschirm ließ sich nicht teilen: {0}", NetError.Describe(ex)); }
         RefreshScreenButton();
     }
 

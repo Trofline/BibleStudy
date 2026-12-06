@@ -34,7 +34,7 @@ public partial class MainWindow
     {
         StatusText.Text = L("{0}: {1} …", plugin.Manifest.Name, command.Title);
         try { StatusText.Text = await _plugins.RunCommandAsync(plugin.Manifest.Id, command.Id) is { Length: > 0 } message ? plugin.Manifest.Name + ": " + message : L("{0}: erledigt.", plugin.Manifest.Name); }
-        catch (Exception ex) when (ex is PluginException or OperationCanceledException) { StatusText.Text = L("Das Plugin meldet einen Fehler: {0}", ex.Message); }
+        catch (Exception ex) when (ex is PluginException or OperationCanceledException) { StatusText.Text = L("Das Plugin meldet einen Fehler: {0}", NetError.Describe(ex)); }
     }
 
     void InitPlugins()

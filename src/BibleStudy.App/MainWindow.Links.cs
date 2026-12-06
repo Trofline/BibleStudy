@@ -54,7 +54,7 @@ public partial class MainWindow
             if (passage.Length <= 80) { await QuickJumpAsync(passage); return; }   // a word or a phrase is searched
             StatusText.Text = L("Im geteilten Text wurde keine Bibelstelle gefunden.");
         }
-        catch (Exception ex) { ErrorLog.Write(ex); StatusText.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { ErrorLog.Write(ex); StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
 
     async Task OpenPassagesAsync(IReadOnlyList<PassageRef> passages, bool single, string written)

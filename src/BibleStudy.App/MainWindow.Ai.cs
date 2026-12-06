@@ -365,7 +365,7 @@ public partial class MainWindow
             }
         }
         catch (OperationCanceledException) { SetChatStatus(chat, L("Abgebrochen.")); }
-        catch (Exception ex) { SetChatStatus(chat, L("Fehler: ") + ex.Message); }
+        catch (Exception ex) { SetChatStatus(chat, L("Fehler: ") + NetError.Describe(ex)); }
         finally
         {
             chat.Busy = false;

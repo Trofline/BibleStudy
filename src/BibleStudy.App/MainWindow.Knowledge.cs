@@ -235,7 +235,7 @@ public partial class MainWindow
             && await AskAsync(L("Programm starten?"), L("Die verknüpfte Datei ist ein Programm oder Skript:\n{0}\n\nStarte sie nur, wenn du sie selbst verknüpft hast und ihr vertraust.", path), L("Abbrechen"), L("Starten")) != 1)
             return;
         try { Shell.Open(path); }
-        catch (Exception ex) { DocPathText.Text = L("Öffnen nicht möglich: ") + ex.Message; }
+        catch (Exception ex) { DocPathText.Text = L("Öffnen nicht möglich: ") + NetError.Describe(ex); }
     }
 
     // ---- knowledge graph ----------------------------------------------------------------------------------------------

@@ -593,7 +593,7 @@ public partial class MainWindow
     string RoomFailed(Exception ex) =>
         L("Der Vermittler-Server ist gerade nicht erreichbar. Prüfe die Internetverbindung und versuche es gleich noch einmal.")
         + "\n" + L("Klappt es auch dann nicht, ist vielleicht das Tageslimit des kostenlosen Vermittlers aufgebraucht. Dann verbindet euch bis morgen im selben Netzwerk, an verschiedenen Orten über ein gemeinsames ZeroTier-Netzwerk (siehe Handbuch).")
-        + "\n" + L("Technische Angaben: {0}", ex.Message);
+        + "\n" + L("Technische Angaben: {0}", NetError.Describe(ex));
 
     /// <summary>Waits until the other person is in the room and the key is agreed, and says what happens meanwhile.</summary>
     async Task WaitRoomAsync(RelayLink room, TextBlock info, TimeSpan wait)

@@ -53,7 +53,7 @@ public partial class MainWindow
             else OpenUrl(ErrorLog.Path);
             StatusText.Text = L("Fehlerprotokoll: {0}", ErrorLog.Path);
         }
-        catch (Exception ex) { StatusText.Text = L("Das Fehlerprotokoll ließ sich nicht öffnen: {0}", ex.Message); }
+        catch (Exception ex) { StatusText.Text = L("Das Fehlerprotokoll ließ sich nicht öffnen: {0}", NetError.Describe(ex)); }
     }
 
     /// <summary>The short meaning from the STEPBible lexicon under a word of the original text (Greek with the entry of Abbott-Smith); null when there is none or offline.</summary>

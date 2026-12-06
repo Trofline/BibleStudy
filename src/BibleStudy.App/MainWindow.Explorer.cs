@@ -358,7 +358,7 @@ public partial class MainWindow
         var last = _exUndo[^1];
         _exUndo.RemoveAt(_exUndo.Count - 1);
         try { last.Undo(); }
-        catch (Exception ex) { ExNote(L("Konnte nicht rückgängig gemacht werden: {0}", ex.Message), false); return; }
+        catch (Exception ex) { ExNote(L("Konnte nicht rückgängig gemacht werden: {0}", NetError.Describe(ex)), false); return; }
         _exSel.Clear();
         AfterExplorerChange();
         ExNote(L("Rückgängig gemacht: {0}", last.Text), false);

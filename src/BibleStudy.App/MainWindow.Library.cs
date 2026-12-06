@@ -79,7 +79,7 @@ public partial class MainWindow
             }
             HighlightCommentary();
         }
-        catch (Exception ex) { CommentaryInfo.Text = L("Kommentar nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { CommentaryInfo.Text = L("Kommentar nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     Border CommentaryCard(CommentaryInfo c, CommentaryNote note, int from, int to)
@@ -176,7 +176,7 @@ public partial class MainWindow
             if (string.IsNullOrWhiteSpace(LexSearchBox.Text) && LexPanel.Children.Count == 0)
                 LexPanel.Children.Add(new TextBlock { Text = L("Suche oben nach einer Person oder einem Ort, oder klicke auf einen Namen aus dem aktuellen Kapitel."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
         }
-        catch (Exception ex) { LexInfo.Text = L("Lexikon nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { LexInfo.Text = L("Lexikon nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     async Task LexSearchAsync()
@@ -187,7 +187,7 @@ public partial class MainWindow
         try { _lexIndex ??= await _hello.GetLexiconIndexAsync(); }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or IOException)
         {
-            LexInfo.Text = L("Lexikon nicht verfügbar: ") + ex.Message;
+            LexInfo.Text = L("Lexikon nicht verfügbar: ") + NetError.Describe(ex);
             return;
         }
         var hits = _lexIndex.Where(x => SearchQuery.Fold(x.Name, true).Contains(q))
@@ -241,7 +241,7 @@ public partial class MainWindow
                 if (e.References.Count > 80) LexPanel.Children.Add(new TextBlock { Text = L("… und {0} weitere", e.References.Count - 80), Classes = { "caption" } });
             }
         }
-        catch (Exception ex) { LexPanel.Children.Clear(); LexPanel.Children.Add(new TextBlock { Text = L("Eintrag nicht verfügbar: ") + ex.Message, TextWrapping = TextWrapping.Wrap }); }
+        catch (Exception ex) { LexPanel.Children.Clear(); LexPanel.Children.Add(new TextBlock { Text = L("Eintrag nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap }); }
     }
 
     string ShortBookId(string id) => _books.FirstOrDefault(b => b.Id == id) is { } b ? ShortBook(b) : id;

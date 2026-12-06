@@ -117,7 +117,7 @@ public partial class MainWindow
                     _bdb ??= new BdbLexicon(_http, Path.Combine(_root, "cache"));
                     RootFamily? family;
                     try { family = await _bdb.RootFamilyAsync(strong); }
-                    catch (Exception ex) when (ex is HttpRequestException or IOException or System.Xml.XmlException or TaskCanceledException) { return Fail(L("Das BDB-Lexikon lässt sich nicht laden: {0}", ex.Message)); }
+                    catch (Exception ex) when (ex is HttpRequestException or IOException or System.Xml.XmlException or TaskCanceledException) { return Fail(L("Das BDB-Lexikon lässt sich nicht laden: {0}", NetError.Describe(ex))); }
                     if (family is null) return Fail(L("Zu {0} kennt das BDB-Lexikon keine Wortfamilie (das Wort steht allein).", strong));
                     var members = family.Strongs.ToHashSet();
                     hits = await Task.Run(() => hebrew.Where(w => members.Contains(NormalStrong(w.Strong)))

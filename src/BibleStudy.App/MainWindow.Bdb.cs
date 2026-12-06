@@ -16,7 +16,7 @@ public partial class MainWindow
         BdbEntry? entry;
         try { entry = await _bdb.GetAsync(strongId); }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Xml.XmlException or IOException)
-        { return Muted(L("Das BDB-Lexikon konnte nicht geladen werden: {0}", ex.Message)); }
+        { return Muted(L("Das BDB-Lexikon konnte nicht geladen werden: {0}", NetError.Describe(ex))); }
         if (entry is null || entry.Lines.Count == 0) return null;
 
         var stack = new StackPanel { Spacing = 4 };

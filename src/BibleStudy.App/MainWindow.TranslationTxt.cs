@@ -41,7 +41,7 @@ public partial class MainWindow
             await Task.Run(() => File.WriteAllText(path, BibleTextFile.Write(bible), new UTF8Encoding(false)));
             ImportBibleInfo.Text = L("„{0}“ exportiert: {1} Verse, {2} Fußnoten. Gespeichert: {3}", bible.Name, bible.Verses.Count, bible.Footnotes.Count, path);
         }
-        catch (Exception ex) { ImportBibleInfo.Text = L("Export fehlgeschlagen: ") + ex.Message; }
+        catch (Exception ex) { ImportBibleInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
         finally { ExportBibleTxtBtn.IsEnabled = true; }
     }
 
@@ -72,7 +72,7 @@ public partial class MainWindow
             if (bytes.LongLength > MaxBlob) { AddCollabLog(L("Diese Übersetzung ist zu groß zum Senden."), system: true); return; }
             await SendBlobAsync("bible", bible.Name, bytes, L("Du hast die Übersetzung „{0}“ gesendet ({1}).", bible.Name, SizeText(bytes.LongLength)));
         }
-        catch (Exception ex) { AddCollabLog(L("Fehler: ") + ex.Message, system: true); }
+        catch (Exception ex) { AddCollabLog(L("Fehler: ") + NetError.Describe(ex), system: true); }
     }
 
     /// <summary>Unpacks received text, never more than <see cref="BibleStudy.Core.Sync.LocalBibles.MaxText"/>; null when it is not packed text of this format.</summary>
@@ -103,7 +103,7 @@ public partial class MainWindow
                 if (_lastSavedImportId is not null) take.Content = L("Übernommen ✓");
                 else take.IsEnabled = true;   // not replaced, or it failed: it can be tried again
             }
-            catch (Exception ex) { info.Text = L("Import fehlgeschlagen: ") + ex.Message; take.IsEnabled = true; }
+            catch (Exception ex) { info.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); take.IsEnabled = true; }
         };
         AddCollabItem(Card(new StackPanel
         {

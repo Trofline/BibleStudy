@@ -166,7 +166,7 @@ public partial class MainWindow
                     if (x.Score >= MinCrossScore && InRange(x.Target, x.EndVerse)) pairs.Add((source, x.Target, x.Score));
             }
         }
-        catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + ex.Message; return null; }
+        catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + NetError.Describe(ex); return null; }
         return pairs;
     }
 

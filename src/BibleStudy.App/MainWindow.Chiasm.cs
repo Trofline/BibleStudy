@@ -70,7 +70,7 @@ public partial class MainWindow
                 var forms = await DisplayFormsAsync(t, corpus);
                 foreach (var c in found) results.Children.Add(ChiasmCard(c, byRef, forms, win));
             }
-            catch (Exception ex) { info.Text = L("Suche fehlgeschlagen: ") + ex.Message; }
+            catch (Exception ex) { info.Text = L("Suche fehlgeschlagen: ") + NetError.Describe(ex); }
             finally { go.IsEnabled = true; }
         }
 

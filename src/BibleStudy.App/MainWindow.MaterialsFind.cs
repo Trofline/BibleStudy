@@ -374,7 +374,7 @@ public partial class MainWindow
         {
             if (version != _guideVersion) return;
             into.Children.Clear();
-            into.Children.Add(Muted(ex.Message));
+            into.Children.Add(Muted(NetError.Describe(ex)));
         }
     }
 }

@@ -200,6 +200,6 @@ public partial class MainWindow
             link.Save();
             return L("Eingetragen. Windows findet BibleStudy jetzt über die Suche (nach einigen Sekunden).");
         }
-        catch (Exception ex) { return L("Das ging nicht: {0}", ex.Message); }
+        catch (Exception ex) { return L("Das ging nicht: {0}", NetError.Describe(ex)); }
     }
 }

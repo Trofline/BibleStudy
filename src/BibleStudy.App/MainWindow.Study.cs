@@ -68,7 +68,7 @@ public partial class MainWindow
             GrundtextSource.Text = HelloAoProvider.InterlinearAttribution + " · " + StrongsDictionary.Attribution;
             GrundtextCheckBtn.IsVisible = !AppPlatform.IsMobile;   // Claude Code runs on a computer only
         }
-        catch (Exception ex) { GrundtextInfo.Text = L("Grundtext nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { GrundtextInfo.Text = L("Grundtext nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     Control WordCell(InterlinearWord w)
@@ -115,7 +115,7 @@ public partial class MainWindow
             {
                 if (await _strongs.LookupAsync(w.Strongs) is { } entry) GrundtextDetail.Children.Add(StudyCard(entry));
             }
-            catch (Exception ex) { GrundtextDetail.Children.Add(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + ex.Message, TextWrapping = TextWrapping.Wrap }); }
+            catch (Exception ex) { GrundtextDetail.Children.Add(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap }); }
             var occurrences = new Button { Content = L("Alle Vorkommen"), Margin = new(0, 0, 8, 0) };
             occurrences.Click += async (_, _) => await ShowConcordanceAsync(w.Strongs, $"{w.Strongs}  {w.Text}");
             var deeper = new Button { Content = L("Mit Claude vertiefen"), Classes = { "primary" }, IsVisible = !AppPlatform.IsMobile };
@@ -162,7 +162,7 @@ public partial class MainWindow
             LayoutStrong();
             if (_strongResults.Count == 1) await ShowStrongDetailAsync(_strongResults[0]);
         }
-        catch (Exception ex) { StrongInfo.Text = L("Wörterbuch nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { StrongInfo.Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     /// <summary>Without an open entry the hit list gets all the room. With one, the list shrinks to what it needs
@@ -247,7 +247,7 @@ public partial class MainWindow
             }
             BackupInfo.Text = L("Exportiert nach {0}", path);
         }
-        catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + ex.Message; }
+        catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
         finally { try { File.Delete(snapshot); } catch (IOException) { } }
     }
 
@@ -260,7 +260,7 @@ public partial class MainWindow
         if (files.Count == 0 || await files[0].LocalPathAsync() is not { } path) return;
         (string Text, bool IsGuestWork, bool SameName) look;
         try { look = ImportPreview(path); }
-        catch (Exception ex) { BackupInfo.Text = L("Import fehlgeschlagen: ") + ex.Message; return; }
+        catch (Exception ex) { BackupInfo.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); return; }
         if ((look.IsGuestWork || look.SameName) && !guest)
         {
             var how = await AskAsync(look.IsGuestWork ? L("Gast-Arbeit einmischen?") : L("In vorhandene Vaults einmischen?"),
@@ -298,7 +298,7 @@ public partial class MainWindow
             await SwitchVaultAsync(name);
             BackupInfo.Text = guest ? L("Als Gast importiert: „{0}“. Er verschwindet, wenn du das Programm schließt; deine eigenen Daten bleiben unberührt.", name) : L("Importiert als neuer Vault „{0}“.", name);
         }
-        catch (Exception ex) { BackupInfo.Text = L("Import fehlgeschlagen: ") + ex.Message; }
+        catch (Exception ex) { BackupInfo.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); }
     }
 
     void ApplyImportedSettings(ZipArchive zip)

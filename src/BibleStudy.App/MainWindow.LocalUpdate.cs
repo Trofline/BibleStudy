@@ -68,7 +68,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException or HttpRequestException)
         {
             ErrorLog.Write(ex);
-            UpdateStatus.Text = L("Die Update-Datei ließ sich nicht lesen: ") + ex.Message;
+            UpdateStatus.Text = L("Die Update-Datei ließ sich nicht lesen: ") + NetError.Describe(ex);
         }
         finally
         {

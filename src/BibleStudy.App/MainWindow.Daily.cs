@@ -83,7 +83,7 @@ public partial class MainWindow
             _docSnapshot = state;
             DocPathText.Text = L("Automatisch gespeichert um {0:HH:mm:ss}", DateTime.Now);
         }
-        catch (Exception ex) { DocPathText.Text = L("Automatisches Speichern fehlgeschlagen: ") + ex.Message; }
+        catch (Exception ex) { DocPathText.Text = L("Automatisches Speichern fehlgeschlagen: ") + NetError.Describe(ex); }
     }
 
     /// <summary>A title for a document written without one: its first line of text (without the marks of a heading), else "Untitled".</summary>

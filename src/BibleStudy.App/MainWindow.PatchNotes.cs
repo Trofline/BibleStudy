@@ -83,7 +83,7 @@ public partial class MainWindow
         if (_patchNotes is not null) { _patchNotes.Activate(); return; }
         _updater ??= new Updater(_http);
         try { ShowPatchNotes(await _updater.ListAsync(AppPaths.Version)); }
-        catch (Exception ex) { StatusText.Text = L("Die Patch Notes konnten nicht geladen werden: {0}", ex.Message); }
+        catch (Exception ex) { StatusText.Text = L("Die Patch Notes konnten nicht geladen werden: {0}", NetError.Describe(ex)); }
     }
 
     void ShowPatchNotes(List<ReleaseNote> list, Version? since = null)

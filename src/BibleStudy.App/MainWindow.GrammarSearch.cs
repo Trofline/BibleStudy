@@ -159,7 +159,7 @@ public partial class MainWindow
             }
             if (hits.Count > 60) result.Children.Add(new TextBlock { Text = L(" (erste {0} angezeigt)", 60), Classes = { "caption" } });
         }
-        catch (Exception ex) { status.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { status.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { go.IsEnabled = true; }
     }
 
@@ -200,7 +200,7 @@ public partial class MainWindow
             result.Children.Add(list);
             if (hits.Count > 80) result.Children.Add(new TextBlock { Text = L(" (erste {0} angezeigt)", 80), Classes = { "caption" } });
         }
-        catch (Exception ex) { status.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { status.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { go.IsEnabled = true; }
     }
 }

@@ -268,7 +268,7 @@ public partial class MainWindow
                     box.IsChecked = state[i];
                 }
                 catch (OperationCanceledException) { status.Text = L("Abgebrochen."); box.IsChecked = state[i]; break; }
-                catch (Exception ex) { status.Text = L("Fehler: ") + ex.Message; box.IsChecked = state[i]; failed++; }
+                catch (Exception ex) { status.Text = L("Fehler: ") + NetError.Describe(ex); box.IsChecked = state[i]; failed++; }
             }
             summary.Text = (failed == 0 ? "" : L("{0} mit Fehler. ", failed)) + L("{0} geladen, {1} entfernt.", loaded, removed);
             running = _managerBusy = false; cancel.IsEnabled = false; go.IsEnabled = all.IsEnabled = none.IsEnabled = true;

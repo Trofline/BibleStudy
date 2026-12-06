@@ -91,7 +91,7 @@ public sealed class AiApiClient(HttpClient http)
             using var response = await http.SendAsync(request, ct);
             return response.IsSuccessStatusCode ? null : await ErrorTextAsync(provider, response, ct);
         }
-        catch (HttpRequestException ex) { return L("Keine Verbindung: ") + ex.Message; }
+        catch (HttpRequestException ex) { return NetError.IsNetwork(ex) ? NetError.Describe(ex) : L("Keine Verbindung: ") + ex.Message; }
     }
 
     static HttpRequestMessage Get(string url, params (string Name, string Value)[] headers)
@@ -370,7 +370,7 @@ public sealed class AiApiClient(HttpClient http)
     {
         HttpResponseMessage response;
         try { response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct); }
-        catch (HttpRequestException ex) { throw new AiApiException(L("Keine Verbindung: ") + ex.Message); }
+        catch (HttpRequestException ex) { throw new AiApiException(NetError.IsNetwork(ex) ? NetError.Describe(ex) : L("Keine Verbindung: ") + ex.Message); }
         using (response)
         {
             if (!response.IsSuccessStatusCode) throw new AiApiException(await ErrorTextAsync(provider, response, ct));

@@ -49,7 +49,7 @@ public partial class MainWindow
             LiveMirror(shown.Title, shown.Text, new(first.Book, first.Chapter, first.Verse, Math.Max(end, first.Verse)));
             UpdateProjectorChip();
         }
-        catch (Exception ex) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", ex.Message); }
+        catch (Exception ex) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", NetError.Describe(ex)); }
     }
 
     /// <summary>The verses (first to end) as the projector and the phones show them: a title with reference and translation, and the text.</summary>

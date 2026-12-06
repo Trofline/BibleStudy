@@ -16,7 +16,7 @@ public partial class MainWindow
         IReadOnlyList<LsjEntry> entries;
         try { entries = await _lsj.GetAsync(strongId); }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
-        { return Muted(L("Das LSJ-Lexikon konnte nicht geladen werden: {0}", ex.Message)); }
+        { return Muted(L("Das LSJ-Lexikon konnte nicht geladen werden: {0}", NetError.Describe(ex))); }
         if (entries.Count == 0) return null;
 
         var stack = new StackPanel { Spacing = 4 };

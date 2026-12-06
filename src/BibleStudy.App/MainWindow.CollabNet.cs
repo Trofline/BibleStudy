@@ -39,7 +39,7 @@ public partial class MainWindow
         }
         _net.Name = _settings.CollabName;
         try { _net.Start(); _net.Announce(); }
-        catch (Exception ex) { _netInfo.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { _netInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
         RefreshNeighbors();
     }
 

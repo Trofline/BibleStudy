@@ -118,7 +118,7 @@ public partial class MainWindow
             if (await VersesToShowAsync(first, chosen[^1], CurrentTranslationId) is { } shown)
                 LiveMirror(shown.Title, shown.Text, new(first.Book, first.Chapter, chosen[0], chosen[^1]));
         }
-        catch (Exception ex) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", ex.Message); }
+        catch (Exception ex) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", NetError.Describe(ex)); }
     }
 
     string LiveUrl => _live is { } r && _liveAddress.Length > 0 ? r.UrlFor(_liveAddress) : "";
@@ -228,7 +228,7 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or HttpRequestException or Microsoft.Data.Sqlite.SqliteException)
             {
-                StatusText.Text = L("Das Handout lässt sich nicht senden: {0}", ex.Message);
+                StatusText.Text = L("Das Handout lässt sich nicht senden: {0}", NetError.Describe(ex));
             }
             BuildLiveUi();
         };

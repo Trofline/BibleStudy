@@ -89,7 +89,7 @@ public partial class MainWindow
         {
             if (version != _guideVersion) return;
             into.Children.Clear();
-            into.Children.Add(Muted(L("Kommentar nicht verfügbar: ") + ex.Message));
+            into.Children.Add(Muted(L("Kommentar nicht verfügbar: ") + NetError.Describe(ex)));
         }
     }
 }

@@ -31,7 +31,7 @@ public partial class MainWindow
             marks = _vault.CopyMarksTo(target, items.Where(i => i.Kind == ExKind.Mark).Select(i => i.Id));
             notes = _vault.CopyNotesTo(target, items.Where(i => i.Kind == ExKind.Note && i.Ref is not null).Select(i => i.Ref!.Value));
         }
-        catch (Exception ex) when (ex is IOException or Microsoft.Data.Sqlite.SqliteException) { ExNote(L("Der Vault „{0}“ ließ sich nicht öffnen: {1}", name, ex.Message), false); return; }
+        catch (Exception ex) when (ex is IOException or Microsoft.Data.Sqlite.SqliteException) { ExNote(L("Der Vault „{0}“ ließ sich nicht öffnen: {1}", name, NetError.Describe(ex)), false); return; }
         var count = marks.Count + notes.Count;
         if (count == 0) return;
         var what = count == 1 ? "„" + Shorten(items.First(i => i.Kind == ExKind.Mark ? marks.Contains(i.Id) : notes.Contains(i.Ref!.Value)).Title, 40) + "“" : L("{0} Einträge", count);

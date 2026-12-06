@@ -260,7 +260,7 @@ public sealed class RelayLink : ICollabLink
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { why = ex.Message; }
+        catch (Exception ex) { why = NetError.Describe(ex); }
         End(why);
     }
 
@@ -418,7 +418,7 @@ public sealed class RelayLink : ICollabLink
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { End(ex.Message); }
+        catch (Exception ex) { End(NetError.Describe(ex)); }
     }
 
     async Task SendBatchAsync(byte[] plain)
@@ -443,7 +443,7 @@ public sealed class RelayLink : ICollabLink
         {
             try { await Task.Delay(TimeSpan.FromSeconds(20), ct); await SendFrameAsync("ping"u8.ToArray(), text: true); }
             catch (OperationCanceledException) { return; }
-            catch (Exception ex) { End(ex.Message); return; }
+            catch (Exception ex) { End(NetError.Describe(ex)); return; }
         }
     }
 

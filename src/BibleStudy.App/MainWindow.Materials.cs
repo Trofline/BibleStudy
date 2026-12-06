@@ -666,7 +666,7 @@ public partial class MainWindow
         if (b.Kind == BlockKind.Image && b.ImagePath is { } img)
         {
             try { return new Image { Source = new Bitmap(img), Stretch = Stretch.Uniform, MaxHeight = 1400, HorizontalAlignment = HorizontalAlignment.Center }; }
-            catch (Exception ex) { return new TextBlock { Text = L("Das Bild lässt sich nicht zeigen: {0}", ex.Message), TextWrapping = TextWrapping.Wrap }; }
+            catch (Exception ex) { return new TextBlock { Text = L("Das Bild lässt sich nicht zeigen: {0}", NetError.Describe(ex)), TextWrapping = TextWrapping.Wrap }; }
         }
         if (b.Kind == BlockKind.Page)
             return new Border { BorderThickness = new(0, 1, 0, 0), Margin = new(0, 18, 0, 2), Padding = new(0, 6, 0, 0), BorderBrush = Res("BsBorder"), Child = new TextBlock { Text = b.Text, Classes = { "eyebrow" } } };
@@ -692,7 +692,7 @@ public partial class MainWindow
     void OpenExternally(string path)
     {
         try { Shell.Open(path); }
-        catch (Exception ex) { StatusText.Text = L("Konnte nicht geöffnet werden: {0}", ex.Message); }
+        catch (Exception ex) { StatusText.Text = L("Konnte nicht geöffnet werden: {0}", NetError.Describe(ex)); }
     }
 
     /// <summary>Tab and Shift+Tab switch between the open files while the materials are seen and no text field has the focus.</summary>

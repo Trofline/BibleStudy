@@ -57,7 +57,7 @@ sealed class UninstallWindow : Window
                : L("Deine Daten werden unwiderruflich gelöscht. Es gibt keine Sicherung."),
         (L("Zurück"), StepData), (backup ? L("Sichern und löschen") : L("Endgültig löschen"), () =>
         {
-            if (backup) { try { BackupAll(); } catch (Exception ex) { Show(L("Sicherung fehlgeschlagen"), L("Es wurde nichts gelöscht: ") + ex.Message, ("OK", Close)); return; } }
+            if (backup) { try { BackupAll(); } catch (Exception ex) { Show(L("Sicherung fehlgeschlagen"), L("Es wurde nichts gelöscht: ") + NetError.Describe(ex), ("OK", Close)); return; } }
             Finish(true);
         }));
 

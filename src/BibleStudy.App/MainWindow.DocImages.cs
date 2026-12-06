@@ -48,7 +48,7 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
             {
-                DocInfo.Text = L("Das Bild ließ sich nicht laden: {0}", ex.Message);
+                DocInfo.Text = L("Das Bild ließ sich nicht laden: {0}", NetError.Describe(ex));
             }
         }
         if (text.Length == 0) return;

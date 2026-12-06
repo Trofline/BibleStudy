@@ -44,7 +44,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException or Java.Lang.Exception)
         {
-            UpdateStatus.Text = L("Update fehlgeschlagen: ") + ex.Message;
+            UpdateStatus.Text = L("Update fehlgeschlagen: ") + NetError.Describe(ex);
         }
         finally { _updating = false; }
     }

@@ -58,7 +58,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            VaultInfo.Text = L("Der Vault ließ sich nicht umbenennen: {0}", ex.Message);
+            VaultInfo.Text = L("Der Vault ließ sich nicht umbenennen: {0}", NetError.Describe(ex));
             if (active) await SwitchVaultAsync(old, alreadySaved: true);
         }
     }

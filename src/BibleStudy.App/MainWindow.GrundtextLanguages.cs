@@ -145,7 +145,7 @@ public partial class MainWindow
             if (book is not null) chapter = await _provider.GetChapterAsync(id, book, r.Chapter);
         }
         catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { }   // no such chapter there: said below like a missing verse
-        catch (Exception ex) { error = ex.Message; }
+        catch (Exception ex) { error = NetError.Describe(ex); }
         if (_grundtextRef != r) return;   // the user moved on
         var verse = chapter?.Verses.FirstOrDefault(v => v.Number == r.Verse);
         if (verse is null || verse.Text.Length == 0)

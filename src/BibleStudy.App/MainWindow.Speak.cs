@@ -160,7 +160,7 @@ public partial class MainWindow
             SpeakBtn.IsChecked = true;
             ShowBarMode(true); AudioBar.IsVisible = true;
         }
-        catch (Exception ex) { StatusText.Text = L("Vorlesen nicht möglich: ") + ex.Message; SpeakBtn.IsChecked = false; }
+        catch (Exception ex) { StatusText.Text = L("Vorlesen nicht möglich: ") + NetError.Describe(ex); SpeakBtn.IsChecked = false; }
     }
 
     void OnSpeakCompleted(object? sender, SpeakCompletedEventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
@@ -244,7 +244,7 @@ public partial class MainWindow
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidOperationException or UnauthorizedAccessException)
         {
-            StatusText.Text = L("Vorlesen nicht möglich: ") + ex.Message;
+            StatusText.Text = L("Vorlesen nicht möglich: ") + NetError.Describe(ex);
         }
         finally
         {

@@ -372,7 +372,7 @@ public sealed class NetLink : ICollabLink
                 Received?.Invoke(m);
             }
         }
-        catch (Exception ex) { why = ex.Message; }
+        catch (Exception ex) { why = NetError.Describe(ex); }
         End(why);
     }
 
@@ -382,7 +382,7 @@ public sealed class NetLink : ICollabLink
         {
             try { await Task.Delay(TimeSpan.FromSeconds(15), ct); await SendRaw("", ct); }
             catch (OperationCanceledException) { return; }
-            catch (Exception ex) { End(ex.Message); return; }
+            catch (Exception ex) { End(NetError.Describe(ex)); return; }
         }
     }
 
@@ -390,7 +390,7 @@ public sealed class NetLink : ICollabLink
     {
         if (!IsOpen) return;
         // one after the other, in the order they were sent
-        lock (_queue) _tail = _tail.ContinueWith(async _ => { try { await SendRaw(text, _cts.Token); } catch (Exception ex) { End(ex.Message); } }, TaskScheduler.Default).Unwrap();
+        lock (_queue) _tail = _tail.ContinueWith(async _ => { try { await SendRaw(text, _cts.Token); } catch (Exception ex) { End(NetError.Describe(ex)); } }, TaskScheduler.Default).Unwrap();
     }
 
     void End(string why)

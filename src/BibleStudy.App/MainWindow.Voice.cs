@@ -67,7 +67,7 @@ public partial class MainWindow
             Wav.Write(wav, pcm);
             if (!(_voiceNotePlayer ??= new AudioPlayer()).Play(wav)) StatusText.Text = L("Abspielen nicht möglich: {0}", _voiceNotePlayer.Error ?? "");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Abspielen nicht möglich: {0}", ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Abspielen nicht möglich: {0}", NetError.Describe(ex)); }
     }
 
     async Task DeleteVoiceNoteAsync(VoiceNote n)
@@ -133,7 +133,7 @@ public partial class MainWindow
             Ready(false); taken = null;
             record.IsEnabled = false;
             try { _noteRec = await VoiceRecorder.StartAsync(VaultStore.VoiceMaxSeconds); }
-            catch (Exception ex) { info.Text = ex is InvalidOperationException ? ex.Message : L("Das Mikrofon ließ sich nicht öffnen: {0}", ex.Message); record.IsEnabled = true; return; }
+            catch (Exception ex) { info.Text = ex is InvalidOperationException ? NetError.Describe(ex) : L("Das Mikrofon ließ sich nicht öffnen: {0}", NetError.Describe(ex)); record.IsEnabled = true; return; }
             record.IsEnabled = true;
             record.Content = L("■ Stopp");
             start = DateTime.UtcNow;
