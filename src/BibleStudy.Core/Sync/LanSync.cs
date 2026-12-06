@@ -517,7 +517,7 @@ public sealed class LanSync : IDisposable
         }
         catch (Exception ex) when (ex is IOException or CryptographicException or OperationCanceledException or SocketException or InvalidDataException or ObjectDisposedException or ArgumentException or Microsoft.Data.Sqlite.SqliteException)
         {
-            report = new SyncReport(peer.Name, changed, sent, ex is CryptographicException ? "code" : ex.Message, bibles);
+            report = new SyncReport(peer.Name, changed, sent, ex is CryptographicException ? "code" : NetError.Describe(ex), bibles);
         }
         if (report.Error is null) _failed.TryRemove(peer.Id, out _); else _failed[peer.Id] = DateTime.UtcNow;
         Finished?.Invoke(report);
@@ -716,7 +716,7 @@ public sealed class LanSync : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException or Microsoft.Data.Sqlite.SqliteException)
         {
-            return new SyncReport(cloud.Label, changed, sent, ex.Message);
+            return new SyncReport(cloud.Label, changed, sent, NetError.Describe(ex));
         }
         finally { gate.Release(); }
     }

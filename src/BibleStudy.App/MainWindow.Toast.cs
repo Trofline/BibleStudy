@@ -78,7 +78,7 @@ public partial class MainWindow
     void ChapterFailed(Exception ex, int? focusVerse)
     {
         var wanted = (Book: (BookBox.SelectedItem as BookInfo)?.Id, Chapter: (int)(ChapterBox.Value ?? 1));
-        StatusText.Text = L("Kapitel nicht verfügbar: ") + ex.Message;
+        StatusText.Text = L("Kapitel nicht verfügbar: ") + NetError.Describe(ex);
         if (_curBook != "" && _books.FirstOrDefault(b => b.Id == _curBook) is { } shown && (wanted.Book != _curBook || wanted.Chapter != _curChapter))
         {
             _loading = true;

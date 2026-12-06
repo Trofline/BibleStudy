@@ -95,7 +95,7 @@ public partial class MainWindow
             if (!_periWords.TryGetValue((book, chapter), out words!)) { words = await _syntax.LoadChapterWordsAsync(book, chapter); if (_periWords.Count > 8) _periWords.Clear(); _periWords[(book, chapter)] = words; }
             sentences = await SentencesOfAsync(book, chapter);
         }
-        catch (Exception ex) { if (run == _periRun) _periStatus.Text = L("Syntaxdaten nicht verfügbar: ") + ex.Message; return; }
+        catch (Exception ex) { if (run == _periRun) _periStatus.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex); return; }
         if (run != _periRun || _curBook != book || _curChapter != chapter) return;
         if (words.Count == 0) { _periStatus.Text = L("Für dieses Kapitel gibt es keine Syntaxdaten."); return; }
 

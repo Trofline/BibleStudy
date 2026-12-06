@@ -210,6 +210,6 @@ public partial class MainWindow
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
             Shell.Open(path);
         }
-        catch (Exception ex) { StatusText.Text = L("Handbuch konnte nicht geöffnet werden: {0}", ex.Message); }
+        catch (Exception ex) { StatusText.Text = L("Handbuch konnte nicht geöffnet werden: {0}", NetError.Describe(ex)); }
     }
 }

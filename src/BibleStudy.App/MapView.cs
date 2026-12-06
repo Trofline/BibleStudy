@@ -162,7 +162,7 @@ public sealed class MapView : UserControl
             _hint.Text = ordered.Count == 0 ? L("In den Treffern kommen keine Orte mit Koordinaten vor.")
                 : L("{0} Orte in {1} Treffern · Punktgröße = Zahl der Verse · Ort anklicken: Stellen", ordered.Count, hits.Count);
         }
-        catch (Exception ex) { _hint.Text = L("Karte nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { _hint.Text = L("Karte nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     async Task LoadAsync()
@@ -203,7 +203,7 @@ public sealed class MapView : UserControl
             UpdatePlayButton();
             _hint.Text = places.Count == 0 ? L("Keine Orte mit Koordinaten in diesem Abschnitt.") : L("{0} Orte · Mausrad: zoomen · ziehen: verschieben · Ort anklicken: Stellen", places.Count);
         }
-        catch (Exception ex) { _hint.Text = L("Karte nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { _hint.Text = L("Karte nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     void UpdatePlayButton()

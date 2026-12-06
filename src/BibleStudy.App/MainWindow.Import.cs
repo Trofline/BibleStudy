@@ -30,7 +30,7 @@ public partial class MainWindow
             if (_lastImportReport is null) return;
             var path = Path.Combine(ExportFolder, _lastImportReportName ?? "import-check.md");
             try { Directory.CreateDirectory(ExportFolder); File.WriteAllText(path, _lastImportReport, new System.Text.UTF8Encoding(false)); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ImportBibleInfo.Text = L("Fehler: ") + ex.Message; return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ImportBibleInfo.Text = L("Fehler: ") + NetError.Describe(ex); return; }
             ImportBibleInfo.Text = L("Prüfbericht gespeichert: {0}. Gib ihn zusammen mit der Quelldatei an eine KI und lade die korrigierte USFM-Datei wieder hier hinein.", path);
             if (!NoShell) try { Shell.Open(ExportFolder); } catch { }
         };
@@ -138,7 +138,7 @@ public partial class MainWindow
             catch { ImportCheckBtn.IsVisible = false; ImportAiBtn.IsVisible = false; /* the check is a help, never a reason to fail an import */ }
             return ImportBibleInfo.Text;
         }
-        catch (Exception ex) { ImportBibleInfo.Text = L("Import fehlgeschlagen: ") + ex.Message; return ImportBibleInfo.Text; }
+        catch (Exception ex) { ImportBibleInfo.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); return ImportBibleInfo.Text; }
         finally { _importing = false; ImportBibleBtn.IsEnabled = true; }
     }
 
@@ -162,7 +162,7 @@ public partial class MainWindow
             if (error is not null) { ImportBibleInfo.Text = L("Fehler: ") + error; return; }
             await ApplyAiAnswerAsync(final is { Length: > 0 } ? final : answer.ToString());
         }
-        catch (Exception ex) { ImportBibleInfo.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { ImportBibleInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { ImportAiBtn.IsEnabled = true; }
     }
 

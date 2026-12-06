@@ -157,7 +157,7 @@ public partial class MainWindow
         _learnArea.Children.Clear();
         StrongsEntry? e;
         try { e = await _strongs.LookupAsync(id); }
-        catch (Exception ex) { _learnArea.Children.Add(Card(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + ex.Message, TextWrapping = TextWrapping.Wrap })); return; }
+        catch (Exception ex) { _learnArea.Children.Add(Card(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap })); return; }
         if (e is null) { _queuePos++; await ShowCardAsync(); return; }
 
         var rtl = id[0] == 'H';

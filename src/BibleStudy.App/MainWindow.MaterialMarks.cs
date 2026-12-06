@@ -184,7 +184,7 @@ public partial class MainWindow
             if (s.Length > 700) s = s[..700].TrimEnd() + " …";
             if (s.Length == 0) s = L("Diesen Vers gibt es in der gewählten Übersetzung nicht.");
         }
-        catch (Exception ex) { s = ex.Message; }
+        catch (Exception ex) { s = NetError.Describe(ex); }
         var head = new TextBlock { Text = Label(r) + (end > r.Verse ? "–" + end : ""), FontWeight = FontWeight.SemiBold };
         var text = new TextBlock { Text = s, TextWrapping = TextWrapping.Wrap, FontFamily = ScriptureFont, FontSize = 15, LineHeight = 22 };
         return new StackPanel { Spacing = 4, Width = 440, Children = { head, text, new TextBlock { Text = L("Klicken öffnet die Stelle."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } };

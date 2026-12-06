@@ -307,7 +307,7 @@ public sealed class GraphView : UserControl
             if (expand) _force.Merge(data); else _force.SetData(data, data.Nodes[0].Key);
             _hint.Text = L("{0} Knoten · Knoten anklicken: Details · Doppelklick: mehr davon · Mausrad: zoomen", data.Nodes.Count);
         }
-        catch (Exception ex) { _hint.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { _hint.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
 
     void ShowNetDetail(NetNode? node)

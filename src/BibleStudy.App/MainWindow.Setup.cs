@@ -112,7 +112,7 @@ public partial class MainWindow
                     }
                     if (refs.IsChecked == true) { status.Text = L("Querverweise werden geladen …"); await BuildGraphAsync(); }
                 }
-                catch (Exception ex) { status.Text = L("Fehler: ") + ex.Message; await Task.Delay(2500); }
+                catch (Exception ex) { status.Text = L("Fehler: ") + NetError.Describe(ex); await Task.Delay(2500); }
                 _settings.Language = chosenCode; _settings.SetupDone = true; SaveSettings();
                 Finish();
                 if (chosenCode != Loc.Code) Restart();

@@ -91,7 +91,7 @@ public partial class MainWindow
             if (q.Length == 0) return;
             string? id;
             try { id = WordAnalyzer.Normalize(q) ?? (await _strongs.SearchAsync(q, 1)).FirstOrDefault()?.Id; }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException) { StatusText.Text = L("Wörterbuch nicht verfügbar: ") + ex.Message; return; }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException) { StatusText.Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex); return; }
             if (id is not null) await AnalyzeWordAsync(id);
         };
         AnalysisPanel.Children.Add(box);
@@ -126,7 +126,7 @@ public partial class MainWindow
             status(L("Analyse wird vorbereitet …"));
             _analyzer = await Task.Run(() => new WordAnalyzer(_store.GetAllOccurrences(AnalysisTranslation)));
         }
-        catch (Exception ex) { status(L("Fehler: ") + ex.Message); }
+        catch (Exception ex) { status(L("Fehler: ") + NetError.Describe(ex)); }
         finally { _analyzerLoading = false; }
     }
 

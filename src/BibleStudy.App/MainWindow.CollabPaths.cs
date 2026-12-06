@@ -47,7 +47,7 @@ public partial class MainWindow
     {
         byte[] bytes;
         try { bytes = Encoding.UTF8.GetBytes(ReadingPathFile.Write(_vault, paths, withMarks)); }
-        catch (Exception ex) { AddCollabLog(L("Fehler: ") + ex.Message, system: true); return; }
+        catch (Exception ex) { AddCollabLog(L("Fehler: ") + NetError.Describe(ex), system: true); return; }
         if (bytes.LongLength > MaxSentPathBytes) { AddCollabLog(L("Diese Lesepfade sind zu groß zum Senden. Versuch es mit einem einzelnen Pfad oder ohne Markierungen."), system: true); return; }
         var what = paths.Count == 1 ? paths[0].Name : L("{0} Lesepfade", paths.Count);
         await SendBlobAsync("paths", what, bytes, paths.Count == 1 ? L("Du hast den Lesepfad „{0}“ gesendet.", what) : L("Du hast {0} gesendet.", what));
@@ -78,7 +78,7 @@ public partial class MainWindow
                 await ImportPathsAsync(found, keepChoice: keep);
                 info.Text = keep == 0 ? L("Angenommen ✓") : L("Zum Ansehen geöffnet ✓");
             }
-            catch (Exception ex) { ErrorLog.Write(ex); info.Text = L("Import fehlgeschlagen: ") + ex.Message; accept.IsEnabled = look.IsEnabled = decline.IsEnabled = true; }
+            catch (Exception ex) { ErrorLog.Write(ex); info.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); accept.IsEnabled = look.IsEnabled = decline.IsEnabled = true; }
         }
         accept.Click += async (_, _) => await Take(0);
         look.Click += async (_, _) => await Take(1);

@@ -204,7 +204,7 @@ public partial class MainWindow
                 _w.StatusText.Text = L("Bild gespeichert: {0}", path);
                 try { Shell.Open(path); } catch { /* the path is in the status line */ }
             }
-            catch (Exception ex) { _w.StatusText.Text = L("Fehler: ") + ex.Message; }
+            catch (Exception ex) { _w.StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
         }
     }
 }

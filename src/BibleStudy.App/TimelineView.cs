@@ -116,7 +116,7 @@ public sealed class TimelineView : UserControl
         {
             _hint.Text = L("Zeitleiste wird geladen (einmalig, danach offline) …");
             try { _all = await EventsProvider!(); }
-            catch (Exception ex) { _hint.Text = L("Zeitleiste nicht verfügbar: ") + ex.Message; return; }
+            catch (Exception ex) { _hint.Text = L("Zeitleiste nicht verfügbar: ") + NetError.Describe(ex); return; }
         }
         ApplyEra();
         _hint.Text = L("Ereignis in der Leiste oder in der Liste wählen: Personen, Stellen und Orte erscheinen rechts, die Orte auch auf der Karte.");
@@ -186,7 +186,7 @@ public sealed class TimelineView : UserControl
             if (generation != _generation) return;
             _canvas.SetPlaces(places);
         }
-        catch (Exception ex) { _meta.Text += L(" · Details nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { _meta.Text += L(" · Details nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     /// <summary>Ruler over the time axis; every event is a tick, the chosen one is highlighted.</summary>

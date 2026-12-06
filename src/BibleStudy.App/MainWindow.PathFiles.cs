@@ -83,7 +83,7 @@ public partial class MainWindow
             await File.WriteAllTextAsync(path, text, new System.Text.UTF8Encoding(false));
             StatusText.Text = withMarks ? L("{0} Lesepfade mit ihren Markierungen exportiert: {1}", paths.Count, path) : L("{0} Lesepfade exportiert: {1}", paths.Count, path);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Export fehlgeschlagen: ") + ex.Message; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
     }
 
     // ---- import -------------------------------------------------------------------------------------------------------

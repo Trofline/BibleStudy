@@ -257,7 +257,7 @@ public partial class MainWindow : AppWindow
         }
         catch (Exception ex)
         {
-            StatusText.Text = L("Fehler: ") + ex.Message;
+            StatusText.Text = L("Fehler: ") + NetError.Describe(ex);
             // the very first start without a connection: nothing to read yet, so say so where it is seen and offer to try again
             if (_all.Count == 0) ShowUndoToast(L("Die Bibelübersetzungen konnten nicht geladen werden (keine Verbindung?)."), InitAsync, L("Erneut versuchen"));
         }
@@ -443,7 +443,7 @@ public partial class MainWindow : AppWindow
             await OfflineDownloader.DownloadAsync(_provider, t.Id, progress);
             UpdateOfflineInfo();
         }
-        catch (Exception ex) { OfflineInfo.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { OfflineInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { _building = false; OfflineBtn.IsEnabled = true; }
     }
 
@@ -465,7 +465,7 @@ public partial class MainWindow : AppWindow
             BookBox.SelectedItem = _books.FirstOrDefault(b => b.Id == prev) ?? _books.FirstOrDefault(b => b.Id == "JHN") ?? _books.FirstOrDefault();
             if (_firstBooks) { ChapterBox.Value = Math.Max(1, _settings.Chapter); _firstBooks = false; }
         }
-        catch (Exception ex) { StatusText.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { _loading = false; }
         if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
         if (SideTabs.SelectedIndex == SettingsTab) UpdateOfflineInfo();
@@ -953,7 +953,7 @@ public partial class MainWindow : AppWindow
                 chart.Click += async (_, _) => await ShowWordChartAsync(id, chartWord);
                 StudyPanel.Children.Add(new WrapPanel { Children = { all, chart } });
             }
-            catch (Exception ex) { StudyPanel.Children.Add(new TextBlock { Text = L("{0}: Wörterbuch nicht verfügbar ({1})", id, ex.Message), TextWrapping = TextWrapping.Wrap }); }
+            catch (Exception ex) { StudyPanel.Children.Add(new TextBlock { Text = L("{0}: Wörterbuch nicht verfügbar ({1})", id, NetError.Describe(ex)), TextWrapping = TextWrapping.Wrap }); }
         }
         await AddWordExtrasAsync(span);
         var note = new TextBlock { Text = StrongsDictionary.Attribution + "  " + StepLexicon.Attribution, FontSize = 11, TextWrapping = TextWrapping.Wrap };
@@ -1172,7 +1172,7 @@ public partial class MainWindow : AppWindow
             XrefList.ItemsSource = refs.Zip(texts, (x, text) =>
                 new Entry(x.Target, $"{Label(x.Target)}{(x.EndVerse > x.Target.Verse ? "–" + x.EndVerse : "")}\n{text}")).ToList();
         }
-        catch (Exception ex) { XrefTitle.Text = L("Querverweise nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { XrefTitle.Text = L("Querverweise nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     /// <summary>Verses that point to <paramref name="r"/>, best voted first; null while the link data is not loaded.</summary>

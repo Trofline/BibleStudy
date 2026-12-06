@@ -82,7 +82,7 @@ public partial class MainWindow
                         verses.AddRange(ch.Verses.Where(v => r.Contains(c, v.Number)).Select(v => (c, v.Number, v.Text)));
                     }
             }
-            catch (Exception ex) { verses.Add((0, 0, L("Nicht geladen: {0}", ex.Message))); }
+            catch (Exception ex) { verses.Add((0, 0, L("Nicht geladen: {0}", NetError.Describe(ex)))); }
             columns.Add((g, ranges, verses));
         }
         if (generation != _synopsisGeneration) return;   // another section was chosen meanwhile

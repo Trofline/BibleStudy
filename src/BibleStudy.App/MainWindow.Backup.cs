@@ -75,7 +75,7 @@ public partial class MainWindow
                     _settings.BackupFolder = target; SaveSettings(); ShowBackupState();
                     StatusText.Text = L("Sicherungen gehen jetzt nach: {0}", target);
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Der Ordner ist nicht beschreibbar: {0}", ex.Message); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Der Ordner ist nicht beschreibbar: {0}", NetError.Describe(ex)); }
             };
             menu.Items.Add(item);
         }
@@ -115,9 +115,9 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            AutoBackupInfo.Text = L("Sicherung fehlgeschlagen") + ": " + ex.Message;
+            AutoBackupInfo.Text = L("Sicherung fehlgeschlagen") + ": " + NetError.Describe(ex);
             // an automatic backup that fails (the folder on a stick that is not there) must not fail unseen for months
-            if (!manual) ShowUndoToast(L("Automatische Sicherung fehlgeschlagen: {0}", ex.Message), () => { OpenWork(NavGroups.First(g => g.Name == "Mehr"), SettingsTab); return Task.CompletedTask; }, L("Einstellungen"));
+            if (!manual) ShowUndoToast(L("Automatische Sicherung fehlgeschlagen: {0}", NetError.Describe(ex)), () => { OpenWork(NavGroups.First(g => g.Name == "Mehr"), SettingsTab); return Task.CompletedTask; }, L("Einstellungen"));
         }
         finally { _backingUp = false; BackupNowBtn.IsEnabled = true; }
     }

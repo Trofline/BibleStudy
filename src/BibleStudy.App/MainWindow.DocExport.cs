@@ -70,7 +70,7 @@ public partial class MainWindow
             await File.WriteAllTextAsync(path, html, new UTF8Encoding(false));
             StatusText.Text = linked.Count == 0 ? L("Gespeichert: {0}", path) : L("Gespeichert: {0} (mit {1} verlinkten Dokumenten)", path, linked.Count);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Speichern nicht möglich: ") + ex.Message; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Speichern nicht möglich: ") + NetError.Describe(ex); }
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ public partial class MainWindow
             await WriteDocumentMarkdownAsync(dir, title, body, tags, id, linked);
             StatusText.Text = L("{0} Dokument(e) als Markdown gespeichert in {1}", 1 + (_settings.MarkdownLinked ? linked.Count : 0), dir);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Speichern nicht möglich: ") + ex.Message; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Speichern nicht möglich: ") + NetError.Describe(ex); }
     }
 
 }

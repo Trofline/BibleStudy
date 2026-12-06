@@ -19,7 +19,7 @@ public partial class MainWindow
         try { backup = await Task.Run(() => BackupData("vor-dem-Loeschen")); }   // in the background: the window must not freeze
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            VaultInfo.Text = L("Die Sicherung ließ sich nicht anlegen, deshalb wurde nichts gelöscht: {0}", ex.Message);
+            VaultInfo.Text = L("Die Sicherung ließ sich nicht anlegen, deshalb wurde nichts gelöscht: {0}", NetError.Describe(ex));
             return;
         }
 
@@ -46,7 +46,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {
-            VaultInfo.Text = L("Der Vault ließ sich nicht löschen: {0}", ex.Message);
+            VaultInfo.Text = L("Der Vault ließ sich nicht löschen: {0}", NetError.Describe(ex));
         }
     }
 }

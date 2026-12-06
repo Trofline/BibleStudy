@@ -184,7 +184,7 @@ public partial class MainWindow
         {
             if (generation != tab.Generation) return;
             tab.Body.Children.Clear(); tab.Drawn = "";
-            tab.Body.Children.Add(new TextBlock { Text = L("Kapitel nicht verfügbar: ") + ex.Message, TextWrapping = TextWrapping.Wrap });
+            tab.Body.Children.Add(new TextBlock { Text = L("Kapitel nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap });
             return;
         }
         if (generation != tab.Generation) return;

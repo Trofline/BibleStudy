@@ -64,7 +64,7 @@ public partial class MainWindow
         _sentenceStatus.Text = L("Syntaxdaten werden geladen …");
         List<DSentence> list;
         try { list = await SentencesOfAsync(book, chapter); }
-        catch (Exception ex) { _sentenceStatus.Text = L("Syntaxdaten nicht verfügbar: ") + ex.Message; return; }
+        catch (Exception ex) { _sentenceStatus.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex); return; }
         if (_curBook != book || _curChapter != chapter) return;   // the reader moved on meanwhile
         if (list.Count == 0) { _sentenceViewer.SetSentences([], 0); _sentenceStatus.Text = L("Für dieses Kapitel gibt es keine Syntaxdaten."); return; }
 
@@ -134,7 +134,7 @@ public partial class MainWindow
         try { list = SyntaxProvider.IsAvailable(_curBook) ? await SentencesOfAsync(_curBook, _curChapter) : []; }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or System.Xml.XmlException)
         {
-            StatusText.Text = L("Syntaxdaten nicht verfügbar: ") + ex.Message;
+            StatusText.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex);
             return;
         }
         if (list.Count == 0) { StatusText.Text = L("Für dieses Buch gibt es keine Syntaxdaten."); return; }

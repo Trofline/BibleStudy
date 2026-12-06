@@ -211,8 +211,8 @@ public partial class MainWindow
         try { info = OperatingSystem.IsIOS() ? await _updater.CheckSideStoreAsync(AppPaths.Version) : await _updater.CheckAsync(AppPaths.Version, AppPaths.IsPortable); }
         catch (Exception ex)
         {
-            UpdateStatus.Text = manual ? L("Update-Suche nicht möglich: ") + ex.Message : "";
-            if (tell) Notify(L("Update-Suche nicht möglich"), ex.Message);
+            UpdateStatus.Text = manual ? L("Update-Suche nicht möglich: ") + NetError.Describe(ex) : "";
+            if (tell) Notify(L("Update-Suche nicht möglich"), NetError.Describe(ex));
             return;
         }
         _settings.LastUpdateCheck = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); SaveSettings();
@@ -346,7 +346,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             _updating = false;
-            UpdateStatus.Text = L("Update fehlgeschlagen, deine Daten sind unverändert: ") + ex.Message;
+            UpdateStatus.Text = L("Update fehlgeschlagen, deine Daten sind unverändert: ") + NetError.Describe(ex);
         }
     }
 
@@ -362,7 +362,7 @@ public partial class MainWindow
                 ? new ProcessStartInfo("cmd.exe", $"/c ping 127.0.0.1 -n 3 >nul & start \"\" \"{exe}\" --open-settings") { CreateNoWindow = true, UseShellExecute = false }
                 : new ProcessStartInfo("/bin/sh", $"-c \"sleep 2; exec '{exe.Replace("'", "'\\''")}' --open-settings\"") { UseShellExecute = false });
         }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { UpdateStatus.Text = L("Neustart nicht möglich: ") + ex.Message; return; }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { UpdateStatus.Text = L("Neustart nicht möglich: ") + NetError.Describe(ex); return; }
         _exiting = true; Close();
     }
 
@@ -391,7 +391,7 @@ public partial class MainWindow
         {
             kept = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"BibleStudy-Daten-{DateTime.Now:yyyy-MM-dd_HHmm}");
             try { await Task.Run(() => CopyData(AppPaths.Root, kept)); }
-            catch (Exception ex) { UpdateStatus.Text = L("Die Daten konnten nicht gesichert werden, es wurde nichts gelöscht: ") + ex.Message; return; }
+            catch (Exception ex) { UpdateStatus.Text = L("Die Daten konnten nicht gesichert werden, es wurde nichts gelöscht: ") + NetError.Describe(ex); return; }
         }
         else if (await AskAsync(L("Wirklich alles löschen?"), L("Deine Vaults, Notizen, Dokumente und Einstellungen werden unwiderruflich gelöscht."), L("Doch behalten"), L("Alles löschen")) != 1) return;
 

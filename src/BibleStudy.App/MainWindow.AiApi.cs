@@ -94,7 +94,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         {
-            AiApiInfo.Text = L("Der Schlüssel konnte nicht gespeichert werden: ") + ex.Message;
+            AiApiInfo.Text = L("Der Schlüssel konnte nicht gespeichert werden: ") + NetError.Describe(ex);
         }
         finally { AiApiKeySaveBtn.IsEnabled = true; }
     }
@@ -161,7 +161,7 @@ public partial class MainWindow
         }
         catch (OperationCanceledException) { SetChatStatus(chat, L("Abgebrochen.")); }
         catch (AiApiException ex) { SetChatStatus(chat, ex.Message); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException) { SetChatStatus(chat, L("Fehler: ") + ex.Message); }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException) { SetChatStatus(chat, L("Fehler: ") + NetError.Describe(ex)); }
         finally
         {
             chat.Busy = false; StopTyping(chat); FinishAnswer(chat);

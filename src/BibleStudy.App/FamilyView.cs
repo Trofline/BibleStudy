@@ -86,7 +86,7 @@ public sealed class FamilyView : UserControl
         if (_people.Count == 0 && PeopleProvider is not null)
         {
             _hint.Text = L("Personenverzeichnis wird geladen (einmalig, danach offline) …");
-            try { _people = await PeopleProvider(); } catch (Exception ex) { _hint.Text = L("Nicht verfügbar: ") + ex.Message; return; }
+            try { _people = await PeopleProvider(); } catch (Exception ex) { _hint.Text = L("Nicht verfügbar: ") + NetError.Describe(ex); return; }
         }
         _hint.Text = L("Tippe einen Namen ein. Ein Klick auf einen Kasten setzt die Person in die Mitte. Strg + Mausrad oder − + zoomt.");
         await ShowAsync(personId ?? (_rootId.Length > 0 ? _rootId : "david_994"));

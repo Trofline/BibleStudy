@@ -4374,5 +4374,11 @@
   "Zum Teilen gespeichert": "Enregistré pour le partage",
   "Zum Teilen mit BibleStudy …": "Pour partager avec BibleStudy …",
   "Zum Teilen speichern": "Enregistrer pour le partage",
-  "{0} Ordner": "{0} dossiers"
+  "{0} Ordner": "{0} dossiers",
+  "Dein Handy hat gerade keine Internetverbindung.": "Ton téléphone n’a pas de connexion Internet pour le moment.",
+  "Dein Mac hat gerade keine Internetverbindung.": "Ton Mac n’a pas de connexion Internet pour le moment.",
+  "Dein PC hat gerade keine Internetverbindung.": "Ton PC n’a pas de connexion Internet pour le moment.",
+  "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "Le service ne répond pas pour le moment. Ton téléphone est-il connecté à Internet ?",
+  "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "Le service ne répond pas pour le moment. Ton Mac est-il connecté à Internet ?",
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "Le service ne répond pas pour le moment. Ton PC est-il connecté à Internet ?"
 }

@@ -176,7 +176,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is System.Net.Sockets.SocketException or IOException)
         {
             _lan = null;
-            SyncStatus.Text = L("Die Synchronisation konnte nicht starten: ") + ex.Message;
+            SyncStatus.Text = L("Die Synchronisation konnte nicht starten: ") + NetError.Describe(ex);
         }
     }
 

@@ -97,7 +97,7 @@ public partial class MainWindow
             var ch = await _provider.GetChapterAsync(t.Id, r.Book, r.Chapter);
             text = string.Concat(ch.Verses.FirstOrDefault(x => x.Number == r.Verse)?.Segments.Where(s => s.NoteId is null).Select(s => s.Text) ?? []).Trim();
         }
-        catch (Exception ex) { _memoryArea.Children.Add(Card(new TextBlock { Text = L("Fehler: ") + ex.Message, TextWrapping = TextWrapping.Wrap })); return; }
+        catch (Exception ex) { _memoryArea.Children.Add(Card(new TextBlock { Text = L("Fehler: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap })); return; }
         if (text.Length == 0) { _memoryPos++; await ShowMemoryCardAsync(); return; }
 
         var box = Memory.Get(key)?.Box ?? 0;

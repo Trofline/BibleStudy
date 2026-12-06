@@ -245,6 +245,6 @@ public partial class MainWindow
             else if (on) { StatusText.Text = L("Autostart geht nur mit der fertig gebauten Programmdatei (BibleStudy.exe), nicht beim Start über „dotnet run“."); StartWithWindowsCheck.IsChecked = false; }
             else k?.DeleteValue("BibleStudy", throwOnMissingValue: false);
         }
-        catch (Exception ex) { StatusText.Text = L("Autostart nicht änderbar: ") + ex.Message; }
+        catch (Exception ex) { StatusText.Text = L("Autostart nicht änderbar: ") + NetError.Describe(ex); }
     }
 }

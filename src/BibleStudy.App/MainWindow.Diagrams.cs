@@ -146,7 +146,7 @@ public partial class MainWindow
                 StatusText.Text = L("Bild gespeichert: {0}", path);
                 try { Shell.Open(path); } catch { /* the path is in the status line */ }
             }
-            catch (Exception ex) { StatusText.Text = L("Fehler: ") + ex.Message; }
+            catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
         };
         _syntaxView.Children.Add(new TextBlock { Text = L("Strg + Mausrad: zoomen. Farbe des Rahmens = Satzrolle."), Classes = { "caption" } });
         _syntaxView.Children.Add(new WrapPanel { Children = { save, new Border { Width = 8 }, saveSvg, new Border { Width = 8 }, PopOutButton(() => canvas, () => L("Syntaxbaum") + " · " + Label(new VerseRef(_curBook, _curChapter, _selected ?? 1))) } });
@@ -176,7 +176,7 @@ public partial class MainWindow
         const double k = 1.0;
         Avalonia.Media.Imaging.RenderTargetBitmap bmp;
         try { bmp = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)(w * k), (int)(h * k)), new Vector(96 * k, 96 * k)); bmp.Render(c); }
-        catch (Exception ex) { StatusText.Text = L("Fehler: ") + ex.Message; return; }
+        catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); return; }
         var image = new Image { Source = bmp, Width = w * k, Height = h * k, Stretch = Stretch.Fill, RenderTransformOrigin = RelativePoint.TopLeft };
         RenderOptions.SetBitmapInterpolationMode(image, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
         var host = new Canvas { Background = Res("BsBackground"), ClipToBounds = true, Cursor = new Cursor(StandardCursorType.SizeAll), Children = { image } };
@@ -254,7 +254,7 @@ public partial class MainWindow
             StatusText.Text = L("Bild gespeichert: {0}", path);
             try { Shell.Open(path); } catch { /* the path is in the status line */ }
         }
-        catch (Exception ex) { StatusText.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
 
     // ---- cross reference star ------------------------------------------------------------------------------------------------
@@ -269,7 +269,7 @@ public partial class MainWindow
     {
         IReadOnlyList<CrossRef> refs;
         try { refs = (await _hello.GetCrossReferencesAsync(r.Book, r.Chapter, r.Verse)).Take(14).ToList(); }
-        catch (Exception ex) { StatusText.Text = L("Fehler: ") + ex.Message; return; }
+        catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); return; }
         if (refs.Count == 0) { StatusText.Text = L("Keine Querverweise gefunden."); return; }
 
         const double size = 640, cx = size / 2, cy = size / 2, radius = 235;

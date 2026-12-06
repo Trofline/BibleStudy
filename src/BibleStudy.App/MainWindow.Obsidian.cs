@@ -48,8 +48,8 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            BackupInfo.Text = StatusText.Text = L("Export fehlgeschlagen: ") + ex.Message;
-            if (_exBuilt) ExNote(L("Export fehlgeschlagen: ") + ex.Message, false);
+            BackupInfo.Text = StatusText.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex);
+            if (_exBuilt) ExNote(L("Export fehlgeschlagen: ") + NetError.Describe(ex), false);
         }
     }
 

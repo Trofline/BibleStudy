@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Using Include="BibleStudy.Core.Loc" Static="true" />
+    <Using Include="BibleStudy.Core.NetError" Alias="NetError" />
     <Using Include="BibleStudy.Core.Loc" Alias="Loc" />
   </ItemGroup>
 

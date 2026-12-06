@@ -245,12 +245,12 @@ public partial class MainWindow
                 if (_mic is null && CollabOpen && (_pttHeld || _callMic)) { _mic = m; _mediaInfo.Text = ""; } else m.Dispose();
             }
             catch (InvalidOperationException ex) { _mediaInfo.Text = ex.Message; _callMic = false; RefreshMediaButtons(); }
-            catch (Exception ex) { _mediaInfo.Text = L("Das Mikrofon ließ sich nicht öffnen: {0}", ex.Message); }
+            catch (Exception ex) { _mediaInfo.Text = L("Das Mikrofon ließ sich nicht öffnen: {0}", NetError.Describe(ex)); }
             finally { _micOpening = false; }
 #else
             if (MediaIO.SoundNeedsFfmpeg && Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return; }
             try { var device = await PickAsync(false); _mic ??= MediaIO.StartMicrophone(device, OnMicPiece, AudioFormat.CallRate); _mediaInfo.Text = ""; }
-            catch (Exception ex) { _mediaInfo.Text = L("Das Mikrofon ließ sich nicht öffnen: {0}", ex.Message); }
+            catch (Exception ex) { _mediaInfo.Text = L("Das Mikrofon ließ sich nicht öffnen: {0}", NetError.Describe(ex)); }
 #endif
         }
         else if (!need && _mic is not null) { _mic.Dispose(); _mic = null; _myLevel = 0; }
@@ -305,7 +305,7 @@ public partial class MainWindow
         if (MediaIO.SoundNeedsFfmpeg && Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return false; }
         try { _speaker = MediaIO.StartSpeaker(_mixer.Next, AudioFormat.CallRate); return true; }
 #endif
-        catch (Exception ex) { _mediaInfo.Text = L("Der Lautsprecher ließ sich nicht öffnen: {0}", ex.Message); return false; }
+        catch (Exception ex) { _mediaInfo.Text = L("Der Lautsprecher ließ sich nicht öffnen: {0}", NetError.Describe(ex)); return false; }
     }
 
     const int MaxPicture = 400_000;   // one camera picture (the picture-by-picture way); an HD picture is about 60 to 150 KB
@@ -329,7 +329,7 @@ public partial class MainWindow
             _mediaInfo.Text = "";
         }
         catch (InvalidOperationException ex) when (AppPlatform.IsMobile) { _camOn = false; _mediaInfo.Text = ex.Message; }   // no permission, no camera: said in full
-        catch (Exception ex) { _camOn = false; _mediaInfo.Text = L("Die Kamera ließ sich nicht öffnen: {0}", ex.Message); }
+        catch (Exception ex) { _camOn = false; _mediaInfo.Text = L("Die Kamera ließ sich nicht öffnen: {0}", NetError.Describe(ex)); }
     }
 
     /// <summary>The setting value of the phone's back camera (empty: the front one, which shows the face).</summary>

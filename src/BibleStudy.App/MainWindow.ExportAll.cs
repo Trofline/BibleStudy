@@ -109,7 +109,7 @@ public partial class MainWindow
             }
             BackupInfo.Text = L("Vaults ({0}) exportiert nach {1}", vaults.Count, path);
         }
-        catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + ex.Message; }
+        catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
         finally { foreach (var t in temp) try { File.Delete(t); } catch (IOException) { } }
     }
 
@@ -277,7 +277,7 @@ public partial class MainWindow
             await SwitchVaultAsync(first);
             BackupInfo.Text = L("Eingemischt: {0} Markierungen, {1} Notizen, {2} Dokumente, {3} weitere Einträge. An {4} Stellen unterschieden sich beide, dort ist beides behalten.", total.Marks, total.Notes, total.Documents, total.Others, total.Conflicts);
         }
-        catch (Exception ex) { BackupInfo.Text = L("Import fehlgeschlagen: ") + ex.Message; }
+        catch (Exception ex) { BackupInfo.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); }
         finally
         {
             SqliteConnection.ClearAllPools();

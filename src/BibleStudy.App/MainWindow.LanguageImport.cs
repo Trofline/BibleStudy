@@ -31,7 +31,7 @@ public partial class MainWindow
             LangImportInfo.Text = L("Fehlende Texte gespeichert in: {0}\nNach der Übersetzung als {1}.json speichern und importieren; sie werden zu den vorhandenen hinzugefügt.", dir, Loc.Code);
             try { Shell.Open(dir); } catch { /* the folder is named above */ }
         }
-        catch (Exception ex) { LangImportInfo.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { LangImportInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
 
     async Task SaveLanguageTemplateAsync()
@@ -46,7 +46,7 @@ public partial class MainWindow
             LangImportInfo.Text = L("Vorlage und Anweisung gespeichert in: {0}\nGib beide Dateien einer KI (z. B. Claude), speichere ihre Antwort als Datei mit dem Sprachkürzel, z. B. it.json, und importiere sie hier.", dir);
             try { Shell.Open(dir); } catch { /* the folder is named above */ }
         }
-        catch (Exception ex) { LangImportInfo.Text = L("Fehler: ") + ex.Message; }
+        catch (Exception ex) { LangImportInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
 
     async Task ImportLanguageAsync()
@@ -72,7 +72,7 @@ public partial class MainWindow
             var choice = await AskAsync(L("Sprache ändern"), L("Die neue Sprache gilt nach einem Neustart des Programms. Jetzt neu starten?"), L("Jetzt neu starten"), L("Später"));
             if (choice == 0) { _settings.Language = code; SaveSettings(); Restart(); }
         }
-        catch (FormatException ex) { LangImportInfo.Text = L("Diese Datei ist keine brauchbare Sprachdatei: {0}", ex.Message); }
-        catch (Exception ex) { LangImportInfo.Text = L("Fehler: ") + ex.Message; }
+        catch (FormatException ex) { LangImportInfo.Text = L("Diese Datei ist keine brauchbare Sprachdatei: {0}", NetError.Describe(ex)); }
+        catch (Exception ex) { LangImportInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
 }

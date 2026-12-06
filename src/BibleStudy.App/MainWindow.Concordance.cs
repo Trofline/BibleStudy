@@ -40,7 +40,7 @@ public partial class MainWindow
             }
             ShowConcordance(t);
         }
-        catch (Exception ex) { ConcInfo.Text = L("Konkordanz nicht verfügbar: ") + ex.Message; }
+        catch (Exception ex) { ConcInfo.Text = L("Konkordanz nicht verfügbar: ") + NetError.Describe(ex); }
         finally { _building = false; }
     }
 
