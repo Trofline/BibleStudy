@@ -1468,6 +1468,55 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("settings sync: and back", st.Theme == mine["settings"]["Theme"].Trim('"') && st.FontSize.ToString() == mine["settings"]["FontSize"], $"{st.Theme} {st.FontSize}");
 }
 
+// sharing one folder (with its sub-folders) and taking it in where the user chooses: a sub-folder, into a folder, a new vault
+{
+    var v = F<VaultStore>("_vault");
+    var home = v.Name;
+    var top = v.AddFolder("Share test"); var sub = v.AddFolder("Inner"); v.SetFolderParent(sub, top);
+    var m1 = v.AddMark(Mark.AnyTranslation, new BibleStudy.Core.Models.VerseRef("ROM", 5, 1), -1, -1, "Rom 5:1", "#E5484D", "peace", top, ["grace"]);
+    var m2 = v.AddMark(Mark.AnyTranslation, new BibleStudy.Core.Models.VerseRef("ROM", 5, 2), -1, -1, "Rom 5:2", "#E5484D", "", sub, []);
+    var dir = Path.Combine(Path.GetTempPath(), "bs_ui_share_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+    var pack = Path.Combine(dir, "pack.db");
+    v.ShareInto(new VaultStore(pack, "pack"), [top], [], [], []);
+    var zip = Path.Combine(dir, "share.zip");
+    var manifest = new ShareManifest(1, ShareManifest.FolderKind, "Share test");
+    Call("WriteShareZip", zip, pack, manifest);
+    Check("share: the file says it is a folder", Call("ShareManifestOf", zip) is ShareManifest { IsFolder: true, Name: "Share test" });
+    // the marks are gone here, so the import brings them back (one that is there already is never added twice)
+    v.DeleteMark(m1); v.DeleteMark(m2);
+    var target = v.AddFolder("Target");
+    Call("AfterExplorerChange");
+    var d = Dlg(() => Call("ImportShareAsync", zip, manifest, (long?)target), out var t);
+    var radios = d.GetLogicalDescendants().OfType<RadioButton>().ToList();
+    Check("share: asked from a folder, a sub-folder of it is offered first", radios.Count == 4 && radios[1].IsChecked == true, string.Join(",", radios.Select(r => r.IsChecked)));
+    Shot(d, "share-import-dialog");
+    Press2(Plain(d).First(b => b.Classes.Contains("primary")));
+    Wait(() => ((Task)t!).IsCompleted);
+    var folders = v.GetFolders();
+    var made = folders.FirstOrDefault(f => f.ParentId == target && f.Name == "Share test");
+    Check("share: came in as a sub-folder", made is not null && folders.Any(f => f.ParentId == made.Id && f.Name == "Inner"), string.Join(",", folders.Select(f => f.Name + "<" + f.ParentId)));
+    Check("share: with its marks in their folders", made is not null && v.GetMarks(folderId: made.Id).Count == 1 && v.GetMarks().Count(m => m.Ref.Book == "ROM") == 2);
+
+    // the same file into that folder again: nothing doubles
+    var d2 = Dlg(() => Call("ImportShareAsync", zip, manifest, (long?)made!.Id), out var st2);
+    d2.GetLogicalDescendants().OfType<RadioButton>().ElementAt(2).IsChecked = true; Settle(200);
+    Press2(Plain(d2).First(b => b.Classes.Contains("primary")));
+    Wait(() => ((Task)st2!).IsCompleted);
+    Check("share: into the same folder again, nothing doubles", v.GetMarks().Count(m => m.Ref.Book == "ROM") == 2 && v.GetFolders().Count == folders.Count);
+
+    // as a new vault
+    var d3 = Dlg(() => Call("ImportShareAsync", zip, manifest, null), out var st3);
+    var vaultBox = d3.GetLogicalDescendants().OfType<ComboBox>().First();
+    vaultBox.SelectedIndex = vaultBox.ItemCount - 1; Settle(200);
+    var name = d3.GetLogicalDescendants().OfType<TextBox>().First(b => b.IsVisible);
+    name.Text = "Shared vault";
+    Press2(Plain(d3).First(b => b.Classes.Contains("primary")));
+    Wait(() => ((Task)st3!).IsCompleted);
+    var now = F<VaultStore>("_vault");
+    Check("share: as a new vault", now.Name == "Shared vault" && now.GetMarks().Count == 2 && now.GetFolders().Single().Name == "Inner", $"{now.Name} {now.GetMarks().Count}");
+    RunTask("SwitchVaultAsync", home, false);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

@@ -180,6 +180,7 @@ public partial class MainWindow
             if (_exFolder is long here && !_exFlat) free.Items.Add(FolderPathsMenu(here, listScroll));
             free.Items.Add(MenuAction(L("Lesepfade importieren …"), () => _ = ImportPathsAsync()));
             free.Items.Add(ExportMenu(_exFolder));
+            free.Items.Add(MenuAction(L("Geteilte Datei hier importieren …"), () => _ = PickShareFileAsync(_exFlat ? null : _exFolder)));
             free.Items.Add(MenuAction(L("Ganzen Vault als Markdown-Ordner exportieren …"), () => _ = ExportObsidianAsync()));
             free.Items.Add(MenuAction(L("Markdown-Ordner einlesen …"), () => _ = ImportMarkdownFolderAsync()));
             free.Items.Add(MenuAction(_exUndo.Count > 0 ? L("Rückgängig: {0} (Strg+Z)", _exUndo[^1].Text) : L("Rückgängig (Strg+Z)"), ExUndoLast, _exUndo.Count > 0));
@@ -750,6 +751,7 @@ public partial class MainWindow
             FolderPathsMenu(folder.Id, anchor),
             new Separator(),
             ExportMenu(folder.Id),
+            MenuAction(L("Geteilte Datei hier importieren …"), () => _ = PickShareFileAsync(folder.Id)),
             MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(folder); ExCut(); }),
             MenuAction(L("Hier einfügen (Strg+V)"), () => ExPaste(folder.Id), _exCut is not null && !_exCut.Any(c => c.Kind == ExKind.Folder && Subtree(c.Id).Contains(folder.Id))),
             new Separator(),
@@ -768,7 +770,7 @@ public partial class MainWindow
             return new ContextMenu { Items = { MenuAction(L("Zur Stelle springen"), () => ExOpen(item)), MenuAction(ForeignNote(), () => { }, enabled: false) } };
         var targets = _exSel.Any(s => s.Kind == item.Kind && s.Id == item.Id) && _exSel.Count > 1 ? _exSel.Where(i => !Foreign(i)).ToList() : [item];
         if (item.Kind == ExKind.Doc)
-            return new ContextMenu { Items = { MenuAction(L("Dokument öffnen"), () => ExOpen(item)), MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(item); ExCut(); }), MoveMenu(targets), new Separator(), MenuAction(targets.Count > 1 ? L("{0} Einträge löschen", targets.Count) : L("Dokument löschen"), () => ExDelete(targets)) } };
+            return new ContextMenu { Items = { MenuAction(L("Dokument öffnen"), () => ExOpen(item)), MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(item); ExCut(); }), MoveMenu(targets), ShareMenuItem(targets), new Separator(), MenuAction(targets.Count > 1 ? L("{0} Einträge löschen", targets.Count) : L("Dokument löschen"), () => ExDelete(targets)) } };
         var menu = new ContextMenu
         {
             Items =
@@ -780,6 +782,7 @@ public partial class MainWindow
                 ColorMenu(targets, anchor),
                 TagMenu(targets, anchor),
                 ItemPathMenu(item, targets, anchor),
+                ShareMenuItem(targets),
                 new Separator(),
                 MenuAction(targets.Count > 1 ? L("{0} Einträge löschen", targets.Count) : item.Kind == ExKind.Note ? L("Notiz löschen") : L("Markierung löschen"), () => ExDelete(targets)),
             },

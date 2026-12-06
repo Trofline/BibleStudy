@@ -53,7 +53,7 @@ public partial class MainWindow
             FillItemPathMenu(fly.Items, items.Count == 1 ? items[0] : null, items, _exPickPath);
             fly.ShowAt(_exPickPath);
         };
-        _exPickMore = Action(L("Mehr …"), L("Farbe, Tags, in einen anderen Vault"));
+        _exPickMore = Action(L("Mehr …"), L("Farbe, Tags, in einen anderen Vault, teilen"));
         _exPickMore.Click += (_, _) =>
         {
             var items = _exSel.ToList();
@@ -61,6 +61,7 @@ public partial class MainWindow
             fly.Items.Add(ColorMenu(items, _exPickMore));
             fly.Items.Add(TagMenu(items, _exPickMore));
             fly.Items.Add(OtherVaultMenu(items));
+            fly.Items.Add(ShareMenuItem(items));
             if (IsPhone) { fly.Items.Add(new Separator()); fly.Items.Add(MenuAction(L("Löschen"), () => ExDelete(_exSel.ToList()))); }   // a phone: one button less in the bar
             fly.ShowAt(_exPickMore);
         };
@@ -121,7 +122,7 @@ public partial class MainWindow
         _exPickCount.Text = n == 0 ? L("Nichts gewählt") : n == 1 ? L("1 gewählt") : L("{0} gewählt", n);
         var own = _exSel.Where(i => !Foreign(i)).ToList();
         _exPickMove.IsEnabled = _exPickDelete.IsEnabled = own.Count > 0;
-        _exPickMore.IsEnabled = IsPhone ? own.Count > 0 : own.Any(i => i.Kind == ExKind.Mark);
+        _exPickMore.IsEnabled = own.Count > 0;   // sharing works for folders and documents too
         _exPickPath.IsEnabled = own.Any(i => i.Kind is ExKind.Mark or ExKind.Note);
         _exPickAll.Content = n == _exRows.Count && n > 0 ? L("Keine") : L("Alle");
     }

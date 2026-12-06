@@ -59,6 +59,8 @@ public partial class MainWindow
         var menu = new MenuItem { Header = L("Exportieren") };
         menu.Items.Add(MenuAction(L("Als PDF / Drucken …"), () => _ = ExportFolderAsync(folder, markdown: false)));
         menu.Items.Add(MenuAction(L("Als Markdown-Datei"), () => _ = ExportFolderAsync(folder, markdown: true)));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(MenuAction(L("Zum Teilen mit BibleStudy …"), () => _ = ShareFolderAsync(folder)));
         return menu;
     }
 

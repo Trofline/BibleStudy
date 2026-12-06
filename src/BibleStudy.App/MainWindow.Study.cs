@@ -238,8 +238,7 @@ public partial class MainWindow
                 zip.CreateEntryFromFile(snapshot, "vault.db");
                 // only the settings the import takes over: a vault is shared with other people, the relay password, the name for studying
                 // together, the allowed plugins or the AI instruction must not go along
-                var shared = new AppSettings { CustomColors = _settings.CustomColors, ColorNames = _settings.ColorNames, DefaultColor = _settings.DefaultColor, AutoTagBook = _settings.AutoTagBook, AutoMarkRead = _settings.AutoMarkRead, SubMarkColor = _settings.SubMarkColor, CustomSubColors = _settings.CustomSubColors };
-                using (var s = new StreamWriter(zip.CreateEntry("settings.json").Open())) s.Write(JsonSerializer.Serialize(shared));
+                using (var s = new StreamWriter(zip.CreateEntry("settings.json").Open())) s.Write(SharedSettingsJson());
                 using (var n = new StreamWriter(zip.CreateEntry("name.txt").Open(), new System.Text.UTF8Encoding(false))) n.Write(_vault.Name);   // the import gives the vault its name again
                 var info = zip.CreateEntry("info.txt");
                 using var writer = new StreamWriter(info.Open());
@@ -258,6 +257,7 @@ public partial class MainWindow
             Title = guest ? L("Vault als Gast importieren") : L("Vault importieren"), AllowMultiple = false, FileTypeFilter = [new FilePickerFileType("ZIP-Archiv") { Patterns = ["*.zip"] }],
         });
         if (files.Count == 0 || await files[0].LocalPathAsync() is not { } path) return;
+        if (!guest && ShareManifestOf(path) is { } share) { await ImportShareAsync(path, share); return; }   // a shared folder or a few marks: the user chooses where they go
         (string Text, bool IsGuestWork, bool SameName) look;
         try { look = ImportPreview(path); }
         catch (Exception ex) { BackupInfo.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); return; }
@@ -276,6 +276,7 @@ public partial class MainWindow
 
     internal async Task ImportFromPathAsync(string path, bool guest)
     {
+        if (!guest && ShareManifestOf(path) is { } share) { await ImportShareAsync(path, share); return; }
         try
         {
             using var zip = ZipFile.OpenRead(path);
