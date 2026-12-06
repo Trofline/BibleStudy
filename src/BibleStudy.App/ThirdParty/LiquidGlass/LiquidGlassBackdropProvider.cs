@@ -42,6 +42,12 @@ namespace LiquidGlassAvaloniaUI
 
             public RenderTargetBitmap? ScratchBitmap;
 
+            // BibleStudy: the pixels per point the backdrop is drawn with, and what drawing it cost lately (see CaptureScaling)
+            public double CaptureScaling;
+            public double CaptureScalingFor;
+            public double CaptureCostMs;
+            public int CaptureSamples;
+
             public object? Renderer;
             public EventInfo? SceneInvalidatedEvent;
             public Delegate? SceneInvalidatedDelegate;
@@ -111,6 +117,74 @@ namespace LiquidGlassAvaloniaUI
             state.HasSubscriberOnlyDirtyRect = true;
             state.SubscriberOnlyDirtyTicksUtc = nowTicks;
         }
+
+        /// <summary>
+        /// BibleStudy: the scaling the backdrop is drawn with. The backdrop is drawn on the CPU (a RenderTargetBitmap), on the UI thread, in every
+        /// frame in which anything under the glass moves. A phone has 2.5 to 3.5 screen pixels per point: measured at the size of a Galaxy
+        /// (412 × 915 points, scaling 2.625) one capture of the reading bar took 7 ms while the text scrolled and up to 18 ms while a sheet
+        /// opened, on a fast desktop CPU. A fast phone keeps up, an older one (a friend's Galaxy, two or three years old) dropped every
+        /// animation to a few frames a second.
+        /// So the time of each capture is measured: while it stays within <see cref="CaptureBudgetMs"/>, every pixel is drawn (fast devices
+        /// look as before); when it takes longer, the backdrop is drawn with fewer pixels, step by step (the cost shrinks with the square),
+        /// down to one pixel per point, and goes back up when there is time again. The glass blurs and frosts its backdrop, so the fewer
+        /// pixels hardly show. BIBLESTUDY_GLASSSCALE=&lt;n&gt; fixes the most pixels per point instead (to compare); 0 = always every pixel.
+        /// </summary>
+        private static double CaptureScaling(BackdropState state, double scaling)
+        {
+            if (s_fixedCaptureScaling is { } fixedCap)
+                return fixedCap <= 0 || scaling <= fixedCap ? scaling : fixedCap;
+            if (state.CaptureScaling <= 0 || state.CaptureScalingFor != scaling)
+            {
+                state.CaptureScaling = scaling;
+                state.CaptureScalingFor = scaling;
+                state.CaptureCostMs = 0;
+                state.CaptureSamples = 0;
+            }
+            return state.CaptureScaling;
+        }
+
+        /// <summary>BibleStudy: what a capture may cost on the UI thread before the backdrop is drawn with fewer pixels (a frame at 120 Hz is 8.3 ms).</summary>
+        internal static double CaptureBudgetMs = BibleStudy.App.AppPlatform.IsMobile ? 3.0 : 5.0;
+
+        private const double MinCaptureScaling = 1.0;
+        private const double CaptureScalingStep = 0.8;
+
+        /// <summary>BibleStudy: takes the time of one capture that drew the backdrop and moves the scaling of the next ones (see CaptureScaling).</summary>
+        private static void RecordCaptureCost(BackdropState state, double scaling, double ms)
+        {
+            if (s_fixedCaptureScaling is not null) return;
+            // (a running mean of the last few captures: one slow frame, a garbage collection, does not change anything)
+            state.CaptureCostMs = state.CaptureSamples == 0 ? ms : state.CaptureCostMs * 0.75 + ms * 0.25;
+            state.CaptureSamples++;
+            double current = state.CaptureScaling;
+            if (state.CaptureSamples >= 4 && state.CaptureCostMs > CaptureBudgetMs && current > MinCaptureScaling)
+            {
+                // the pixels needed to fit the budget, at least one step down
+                double fit = current * Math.Sqrt(CaptureBudgetMs / state.CaptureCostMs);
+                SetCaptureScaling(state, Math.Max(MinCaptureScaling, Math.Min(current * CaptureScalingStep, fit)));
+            }
+            else if (state.CaptureSamples >= 60 && state.CaptureCostMs < CaptureBudgetMs * 0.3 && current < scaling)
+            {
+                // a step up costs 1/0.8² = 1.56 times as much: from below 30 % of the budget it stays below it
+                SetCaptureScaling(state, Math.Min(scaling, current / CaptureScalingStep));
+            }
+        }
+
+        private static void SetCaptureScaling(BackdropState state, double value)
+        {
+            state.CaptureScaling = value;
+            state.CaptureCostMs = 0;
+            state.CaptureSamples = 0;
+            Console.WriteLine($"[glassdiag] backdrop drawn at {value:0.00} pixels per point");
+        }
+
+        private static readonly double? s_fixedCaptureScaling =
+            double.TryParse(Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSSCALE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var cs) && cs >= 0
+                ? cs
+                : null;
+
+        /// <summary>BibleStudy (measuring): the pixels per point the backdrop of <paramref name="topLevel"/> is drawn with now (0 = not yet).</summary>
+        public static double CurrentCaptureScaling(TopLevel topLevel) => s_states.TryGetValue(topLevel, out var st) ? st.CaptureScaling : 0;
 
         private static void CleanupSubscribers(BackdropState state)
         {
@@ -200,15 +274,22 @@ namespace LiquidGlassAvaloniaUI
                 return;
             }
 
-            PixelSize pixelSize = clip.PixelRect.Size;
+            // BibleStudy: the backdrop may be drawn with fewer pixels than the screen has (phones, see CaptureScaling); the snapshot then
+            // covers the same place on the screen, each of its pixels standing for deviceScale screen pixels
+            double captureScaling = CaptureScaling(state, scaling);
+            long costStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            double deviceScale = scaling / captureScaling;
+            PixelSize pixelSize = deviceScale == 1.0
+                ? clip.PixelRect.Size
+                : new PixelSize(Math.Max(1, (int)Math.Ceiling(clip.PixelRect.Width / deviceScale)), Math.Max(1, (int)Math.Ceiling(clip.PixelRect.Height / deviceScale)));
             state.LastClipRect = clip.DipRect;
             state.HasLastClipRect = true;
 
             s_captureDepth++;
             try
             {
-                Vector dpi = new(96 * scaling, 96 * scaling);
-                if (state.ScratchBitmap is null || state.ScratchBitmap.PixelSize != pixelSize || !state.SnapshotScaling.Equals(scaling))
+                Vector dpi = new(96 * captureScaling, 96 * captureScaling);
+                if (state.ScratchBitmap is null || state.ScratchBitmap.PixelSize != pixelSize || state.ScratchBitmap.Dpi != dpi || !state.SnapshotScaling.Equals(scaling))
                 {
                     state.ScratchBitmap?.Dispose();
                     state.ScratchBitmap = new RenderTargetBitmap(pixelSize, dpi);
@@ -232,6 +313,7 @@ namespace LiquidGlassAvaloniaUI
                 state.ForcePublishNextCapture = false;
 
                 (SKImage? snapshotImage, ulong hash) = CreateSkImageWithHash(state.ScratchBitmap, isSameConfig && !forcePublish, state.SnapshotHash);
+                RecordCaptureCost(state, scaling, System.Diagnostics.Stopwatch.GetElapsedTime(costStart).TotalMilliseconds);
 
                 if (!forcePublish && isSameConfig && state.SnapshotHash == hash)
                 {
@@ -243,7 +325,7 @@ namespace LiquidGlassAvaloniaUI
                 if (snapshotImage is null)
                     return;
 
-                LiquidGlassBackdropSnapshot snapshot = new(snapshotImage, originInPixels, pixelSize, scaling);
+                LiquidGlassBackdropSnapshot snapshot = new(snapshotImage, originInPixels, pixelSize, captureScaling, deviceScale);
                 state.SnapshotHash = hash;
                 state.SnapshotPixelSize = pixelSize;
                 state.SnapshotOriginInPixels = originInPixels;
@@ -282,7 +364,6 @@ namespace LiquidGlassAvaloniaUI
             if (pixmap is null) { InvalidateSubscribers(state); return; }
             using (pixmap)
             {
-                double scaling = snapshot.Scaling;
                 for (int i = state.Subscribers.Count - 1; i >= 0; i--)
                 {
                     if (!state.Subscribers[i].TryGetTarget(out Control? control))
@@ -291,7 +372,7 @@ namespace LiquidGlassAvaloniaUI
                         continue;
                     }
                     ulong hash = TryCalculateControlBackdropBounds(control, topLevel, out Rect bounds)
-                        ? RegionHash(pixmap, bounds, scaling, snapshot.OriginInPixels)
+                        ? RegionHash(pixmap, bounds, snapshot.Scaling, snapshot.OriginInPixels.X / snapshot.DeviceScale, snapshot.OriginInPixels.Y / snapshot.DeviceScale)
                         : 0;
                     // hash 0: the glass has no place on the screen (hidden, not laid out yet, a sheet that is closed). It is told once and then
                     // left alone: telling it in every capture made it ask for a frame, which asked for a capture, which told it again, so the
@@ -313,10 +394,11 @@ namespace LiquidGlassAvaloniaUI
         private static readonly bool s_invalidateAll = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSALL") == "1";
 
         /// <summary>A hash of the snapshot pixels inside <paramref name="bounds"/> (and of the place itself); 0 if it cannot tell.</summary>
-        private static unsafe ulong RegionHash(SKPixmap pixmap, Rect bounds, double scaling, PixelPoint origin)
+        private static unsafe ulong RegionHash(SKPixmap pixmap, Rect bounds, double scaling, double originX, double originY)
         {
-            int left = (int)Math.Floor(bounds.X * scaling) - origin.X, top = (int)Math.Floor(bounds.Y * scaling) - origin.Y;
-            int right = (int)Math.Ceiling(bounds.Right * scaling) - origin.X, bottom = (int)Math.Ceiling(bounds.Bottom * scaling) - origin.Y;
+            // (in the pixels of the snapshot: scaling is its own, the origin the place of the snapshot on the screen in its pixels)
+            int left = (int)Math.Floor(bounds.X * scaling - originX), top = (int)Math.Floor(bounds.Y * scaling - originY);
+            int right = (int)Math.Ceiling(bounds.Right * scaling - originX), bottom = (int)Math.Ceiling(bounds.Bottom * scaling - originY);
             ulong h = 14695981039346656037UL;
             static ulong Mix(ulong h, ulong v) { h ^= v; h *= 0x100000001B3UL; return h ^ (h >> 29); }
             h = Mix(h, (ulong)(uint)left | ((ulong)(uint)top << 32));

@@ -741,9 +741,11 @@ namespace LiquidGlassAvaloniaUI
                 if (!TryGetBoundsInTopLevelPixels(topLevel, out PixelRect boundsPx))
                     return false;
 
+                // (in the pixels of the snapshot, which may have fewer than the screen: BibleStudy, phones)
+                double k = snapshot.DeviceScale;
                 PixelRect rel = new(
-                    new PixelPoint(boundsPx.X - snapshot.OriginInPixels.X, boundsPx.Y - snapshot.OriginInPixels.Y),
-                    boundsPx.Size);
+                    new PixelPoint((int)((boundsPx.X - snapshot.OriginInPixels.X) / k), (int)((boundsPx.Y - snapshot.OriginInPixels.Y) / k)),
+                    new PixelSize((int)Math.Ceiling(boundsPx.Width / k), (int)Math.Ceiling(boundsPx.Height / k)));
 
                 int imgW = snapshot.Image.Width;
                 int imgH = snapshot.Image.Height;
