@@ -436,7 +436,7 @@ public partial class MainWindow
                 DispatcherTimer.RunOnce(() => { if (_deepIndex == i && DeepTouring) RingDeepAnchor(step); }, TimeSpan.FromMilliseconds(400));
             };
         }
-        var left = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Children = { stepsBtn, pause } };
+        var left = new ButtonRow { VerticalAlignment = VerticalAlignment.Center, Children = { stepsBtn, pause } };
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right };
         if (demo is not null) right.Children.Add(demo);
         right.Children.Add(back); right.Children.Add(next);

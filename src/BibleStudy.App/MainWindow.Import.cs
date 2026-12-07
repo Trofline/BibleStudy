@@ -92,7 +92,7 @@ public partial class MainWindow
                 new TextBlock { Text = L("{0} Verse geändert, {1} neu, {2} fallen weg.", diff.Changed, diff.Added, diff.Removed) + (diff.Changed + diff.Added + diff.Removed > diff.Samples.Count ? " " + L("Unten stehen die ersten {0}.", diff.Samples.Count) : ""), TextWrapping = TextWrapping.Wrap },
             },
         };
-        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0), Children = { ok, cancel } };
+        var buttons = new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0), Children = { ok, cancel } };
         DockPanel.SetDock(head, Dock.Top); DockPanel.SetDock(buttons, Dock.Bottom);
         win.Content = new DockPanel { Margin = new(22), Children = { head, buttons, new ScrollViewer { Content = list } } };
         await ShowModalAsync(win);

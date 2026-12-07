@@ -66,7 +66,7 @@ public partial class MainWindow
                 new TextBlock { Text = L("Vaults exportieren"), FontSize = 18, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 10) },
                 new TextBlock { Text = L("Welche Vaults sollen in die ZIP?"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 10) },
                 new ScrollViewer { MaxHeight = 320, Content = list },
-                new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { ok, cancel } },
+                new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { ok, cancel } },
             },
         };
         await ShowModalAsync(win);
@@ -352,7 +352,7 @@ public partial class MainWindow
         ok.Click += (_, _) => { apply = true; win.Close(); };
         cancel.Click += (_, _) => win.Close();
         var head = new TextBlock { Text = L("Einmischen prüfen"), FontSize = 18, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 12) };
-        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0), Children = { ok, cancel } };
+        var buttons = new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0), Children = { ok, cancel } };
         DockPanel.SetDock(head, Dock.Top); DockPanel.SetDock(buttons, Dock.Bottom);
         win.Content = new DockPanel { Margin = new(22), Children = { head, buttons, new ScrollViewer { Content = list } } };
         await ShowModalAsync(win);

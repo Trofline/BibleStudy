@@ -127,7 +127,7 @@ public partial class MainWindow
         var stack = new StackPanel
         {
             Spacing = 10, Margin = new(20),
-            Children = { new TextBlock { Text = L("Eigene Farbe wählen"), Classes = { "h2" } }, picker, new WrapPanel { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Children = { cancel, save } } },
+            Children = { new TextBlock { Text = L("Eigene Farbe wählen"), Classes = { "h2" } }, picker, new ButtonRow { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Children = { cancel, save } } },
         };
         var win = new Window { Title = L("Eigene Farbe wählen"), Width = 420, SizeToContent = SizeToContent.Height, CanResize = false, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = stack };
         var saved = false;

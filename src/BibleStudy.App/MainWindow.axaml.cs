@@ -945,13 +945,13 @@ public partial class MainWindow : AppWindow
                 var e = await _strongs.LookupAsync(id);
                 StudyPanel.Children.Add(e is null ? new TextBlock { Text = id + L(": kein Eintrag") } : StudyCard(e));
                 if (e is not null && await StepCardAsync(id) is { } step) StudyPanel.Children.Add(step);
-                var all = new Button { Content = L("Alle Vorkommen"), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+                var all = new Button { Content = L("Alle Vorkommen") };
                 var conc = $"{id}  {e?.Lemma}  „{span.Word.Trim()}“";
                 all.Click += async (_, _) => await ShowConcordanceAsync(id, conc);
-                var chart = new Button { Content = L("Vorkommen als Diagramm"), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Margin = new(6, 0, 0, 0) };
+                var chart = new Button { Content = L("Vorkommen als Diagramm") };
                 var chartWord = span.Word;
                 chart.Click += async (_, _) => await ShowWordChartAsync(id, chartWord);
-                StudyPanel.Children.Add(new WrapPanel { Children = { all, chart } });
+                StudyPanel.Children.Add(new ButtonRow { Children = { all, chart } });
             }
             catch (Exception ex) { StudyPanel.Children.Add(new TextBlock { Text = L("{0}: Wörterbuch nicht verfügbar ({1})", id, NetError.Describe(ex)), TextWrapping = TextWrapping.Wrap }); }
         }

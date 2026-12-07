@@ -73,7 +73,7 @@ public partial class MainWindow
                 new TextBlock { Text = L("Griechisch"), FontWeight = FontWeight.SemiBold }, Keys(GreekKeys, false),
                 new TextBlock { Text = L("Hebräisch"), FontWeight = FontWeight.SemiBold, Margin = new(0, 6, 0, 0) }, Keys(HebrewKeys, true),
                 new TextBlock { Text = L("Oder mit lateinischen Buchstaben"), FontWeight = FontWeight.SemiBold, Margin = new(0, 6, 0, 0) },
-                latin, preview, new WrapPanel { Children = { toGreek, toHebrew, back } },
+                latin, preview, new ButtonRow { Children = { toGreek, toHebrew, back } },
                 new TextBlock { Text = L("Hebräisch ohne Vokale; ē und ō stehen für η und ω. Akzente sind bei der Suche egal."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, MaxWidth = 340 },
             },
         };

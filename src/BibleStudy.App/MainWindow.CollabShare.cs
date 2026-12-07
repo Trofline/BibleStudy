@@ -264,7 +264,7 @@ public partial class MainWindow
             Children =
             {
                 new TextBlock { Text = L("{0} sendet den Vault „{1}“ ({2})", PeerWho, name, SizeText(zip.LongLength)), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
-                new WrapPanel { Children = { guest, keep } },
+                new ButtonRow { Children = { guest, keep } },
                 info,
             },
         }));

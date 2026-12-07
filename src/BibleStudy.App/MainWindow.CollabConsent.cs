@@ -57,7 +57,7 @@ public partial class MainWindow
         };
         no.Click += (_, _) => info.Text = L("Ohne Zustimmung bleibt die Funktion aus. Alles andere im Programm funktioniert wie gewohnt.");
         stack.Children.Add(agree);
-        stack.Children.Add(new WrapPanel { Children = { go, no } });
+        stack.Children.Add(new ButtonRow { Children = { go, no } });
         stack.Children.Add(info);
         CollabPanel.Children.Add(new Border { Classes = { "section" }, Padding = new(16, 14), Margin = new(0, 6, 0, 0), Child = stack });
     }

@@ -35,7 +35,7 @@ public partial class MainWindow
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } cb) { await cb.SetTextAsync(md.ToString()); StatusText.Text = L("Bericht kopiert."); }
         };
         var close = new Button { Content = L("Schließen"), Classes = { "primary" } };
-        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0), Children = { copy, close } };
+        var buttons = new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0), Children = { copy, close } };
         var dock = new DockPanel { Margin = new(18) };
         DockPanel.SetDock(buttons, Dock.Bottom);
         var heading = new TextBlock { Text = L("Kapitel-Bericht") + " · " + title, Classes = { "h2" }, Margin = new(0, 0, 0, 6) };

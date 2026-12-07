@@ -233,7 +233,7 @@ public partial class MainWindow
             Children =
             {
                 new TextBlock { Text = L("Eigene Akzentfarbe wählen"), Classes = { "h2" } }, picker, hint,
-                new WrapPanel { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Children = { cancel, save } },
+                new ButtonRow { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Children = { cancel, save } },
             },
         };
         var win = new Window { Title = L("Eigene Akzentfarbe wählen"), Width = 420, SizeToContent = SizeToContent.Height, CanResize = false, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = stack };

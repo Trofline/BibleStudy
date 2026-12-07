@@ -350,8 +350,8 @@ public partial class MainWindow
             new TextBlock { Text = L("Lesepfade"), FontSize = 20, FontWeight = FontWeight.SemiBold },
             new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Verse in der Reihenfolge, in der sie aufeinander aufbauen. Im Text zeigt eine Nummer am Rand den Schritt, ein Pfeil führt zum nächsten Schritt im selben Kapitel; unter dem Vers geht es zum Schritt davor und danach.") },
             empty, pick,
-            new WrapPanel { Children = { rename, recolor, folderBtn, delete } },
-            new WrapPanel { Children = { keepLooked, export, import } },
+            new ButtonRow { Children = { rename, recolor, folderBtn, delete } },
+            new ButtonRow { Children = { keepLooked, export, import } },
             folderText,
             arrows,
         } };

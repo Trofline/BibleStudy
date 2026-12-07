@@ -138,7 +138,7 @@ public partial class MainWindow
                 new TextBlock { Text = existing is null ? L("Überschrift vor {0}", Label(before)) : L("Überschrift bearbeiten"), FontWeight = FontWeight.SemiBold },
                 text, bar,
                 new TextBlock { Text = L("Eigene Überschriften sind keine Notizen: Sie stehen im Text vor dem Vers, so wie in einer gedruckten Bibel."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-                new WrapPanel { Children = { save, delete } },
+                new ButtonRow { Children = { save, delete } },
             },
         };
         fly.ShowAt(anchor);

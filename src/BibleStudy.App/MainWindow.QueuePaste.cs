@@ -66,7 +66,7 @@ public partial class MainWindow
                     new TextBlock { Text = L("Verse in die Leseliste einfügen"), FontWeight = FontWeight.SemiBold },
                     new TextBlock { Text = L("Du kannst eine Liste von Bibelstellen hineinkopieren, auch mit Aufzählungszeichen und dem Text dahinter. Die Stellen werden erkannt und Vers für Vers aufgenommen."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                     box, info,
-                    new WrapPanel { Children = { add, new Border { Width = 6 }, paste } },
+                    new ButtonRow { Children = { add, paste } },
                 },
             },
         };
