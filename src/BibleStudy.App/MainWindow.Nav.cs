@@ -52,8 +52,9 @@ public partial class MainWindow
         NavTab notes = new(2, K("Notizen"), L("Schreibe eine kurze Notiz zum angeklickten Vers. Darunter stehen alle deine Notizen; Klick springt zur Stelle."));
         NavTab explorer = new(ExplorerTab, K("Explorer"), L("Alle Markierungen und Notizen wie im Datei-Explorer: Ordner und Unterordner anlegen, Verse und Ordner per Ziehen einordnen. Doppelklick öffnet."));
         NavTab bookmarks = new(BookmarksTab, K("Merken"), L("Deine gemerkten Verse: einfach eine Liste zum späteren Zurückspringen, ohne Notizen."));
+        NavTab quick = new(QuickTab, K("Quick Editor"), L("Alle Vaults nebeneinander: Ordner und Markierungen schnell umsortieren, auch in einen anderen Vault"));
         // on the desktop the explorer is a work area of its own (rail icon "Explorer", a tab with all the room); on a phone it leads the notes
-        return AppPlatform.IsMobile ? [explorer, notes, bookmarks] : [notes, bookmarks];
+        return AppPlatform.IsMobile ? [explorer, quick, notes, bookmarks] : [notes, bookmarks];
     }
 
     static NavGroup[] BuildNavGroups() =>
@@ -83,6 +84,7 @@ public partial class MainWindow
             new(K("Explorer"), "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M7 13h6",
             [
                 new(ExplorerTab, K("Explorer"), L("Alle Markierungen und Notizen wie im Datei-Explorer: Ordner und Unterordner anlegen, Verse und Ordner per Ziehen einordnen. Doppelklick öffnet.")),
+                new(QuickTab, K("Quick Editor"), L("Alle Vaults nebeneinander: Ordner und Markierungen schnell umsortieren, auch in einen anderen Vault")),
             ], Windowed: true),
         ]),
         new(K("Dokumente"), "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8",
@@ -223,7 +225,7 @@ public partial class MainWindow
                 if (!g.Tabs.Any(t => t.Index == SideTabs.SelectedIndex)) SideTabs.SelectedIndex = g.Tabs[0].Index;
                 SyncNav();
                 // the tab may already be the selected one (nothing changes then), but still be empty
-                if (SideTabs.SelectedIndex is CollabTab or ExplorerTab or BookmarksTab) TabShown(SideTabs.SelectedIndex);
+                if (SideTabs.SelectedIndex is CollabTab or ExplorerTab or BookmarksTab or QuickTab) TabShown(SideTabs.SelectedIndex);
             };
             Rail.Children.Add(button);
         }
@@ -260,7 +262,7 @@ public partial class MainWindow
             else if (SideTabs.SelectedIndex == CollabTab) TabShown(CollabTab);
             else if (SideTabs.SelectedIndex is SentenceTab or PericopeTab) TabShown(SideTabs.SelectedIndex);
             else if (SideTabs.SelectedIndex == 2 && _notesStale) RefreshNotesTree();
-            else if (SideTabs.SelectedIndex is ExplorerTab or BookmarksTab) TabShown(SideTabs.SelectedIndex);   // they build their content on showing
+            else if (SideTabs.SelectedIndex is ExplorerTab or BookmarksTab or QuickTab) TabShown(SideTabs.SelectedIndex);   // they build their content on showing
             SyncNav();
             MaybeTabTour(SideTabs.SelectedIndex);
         };
@@ -273,7 +275,7 @@ public partial class MainWindow
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             if (SideTabs.SelectedIndex == CollabTab && CollabPanel.Children.Count == 0) BuildCollabUi();
-            else if (SideTabs.SelectedIndex is ExplorerTab or BookmarksTab) TabShown(SideTabs.SelectedIndex);
+            else if (SideTabs.SelectedIndex is ExplorerTab or BookmarksTab or QuickTab) TabShown(SideTabs.SelectedIndex);
             else if (SideTabs.SelectedIndex == AnalysisTab && AnalysisPanel.Children.Count == 0) BuildAnalysisUi();
         });
         SyncNav();

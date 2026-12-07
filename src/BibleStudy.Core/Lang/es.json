@@ -4430,9 +4430,6 @@
   "Ordner „{0}“ angelegt. Zieh jetzt etwas hinein.": "Carpeta «{0}» creada. Ahora arrastra algo dentro.",
   "Ordner löschen": "Eliminar carpeta",
   "Ordner löschen (Inhalt bleibt)": "Eliminar carpeta (el contenido se queda)",
-  "Struktur-Editor": "Editor de estructura",
-  "Struktur-Editor …": "Editor de estructura …",
-  "Struktur-Editor: Ordner und Markierungen ordnen": "Editor de estructura: ordenar carpetas y marcas",
   "Suchen …": "Buscar …",
   "Tippe Einträge an, um sie zu wählen, und verschiebe sie dann. Ein Ordner öffnet sich mit dem Pfeil.": "Toca entradas para seleccionarlas y luego muévelas. La flecha abre una carpeta.",
   "Umbenennen (F2)": "Cambiar nombre (F2)",
@@ -4482,5 +4479,14 @@
   "Überschrift 6": "Título 6",
   "z. B. Mehr dazu": "p. ej. Más información",
   "Zeile darunter einfügen": "Insertar fila debajo",
-  "Zeile löschen": "Eliminar fila"
+  "Zeile löschen": "Eliminar fila",
+  "Anzeigen": "Mostrar",
+  "Quick Editor": "Editor rápido",
+  "Quick Editor: Ordner und Markierungen ordnen": "Editor rápido: ordenar carpetas y marcas",
+  "Vaults …": "Vaults …",
+  "Vaults ({0} von {1}) …": "Vaults ({0} de {1}) …",
+  "Wähle mindestens einen Vault.": "Elige al menos un vault.",
+  "Wählen, welche Vaults hier nebeneinander stehen": "Elegir qué vaults se muestran aquí uno al lado del otro",
+  "Welche Vaults willst du nebeneinander sehen?": "¿Qué vaults quieres ver uno al lado del otro?",
+  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "Puedes mover carpetas y marcas entre los vaults elegidos. Cambia la selección más tarde con «Vaults …»."
 }

@@ -87,6 +87,7 @@ public sealed class AppSettings
     public bool TodosAllVaults { get; set; }   // the to-do list shows the to-dos of all vaults, not only of the active one
     /// <summary>Shared vaults: their content shows in every other vault too (to look at; it is changed in the vault itself).</summary>
     public List<string> SharedVaults { get; set; } = [];
+    public List<string> QuickVaults { get; set; } = [];     // the vaults the Quick Editor shows side by side (empty = asked first)
     /// <summary>Per vault: the folder new marks go straight into (chosen with the vault in the top bar).</summary>
     public Dictionary<string, long> MarkTargetFolders { get; set; } = [];
     /// <summary>Reading paths ("vault\u001fid") whose folder got new verses and that were asked once whether they go onto the path.</summary>

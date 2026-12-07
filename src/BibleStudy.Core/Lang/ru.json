@@ -4430,9 +4430,6 @@
   "Ordner „{0}“ angelegt. Zieh jetzt etwas hinein.": "Папка «{0}» создана. Теперь перетащите в неё что-нибудь.",
   "Ordner löschen": "Удалить папку",
   "Ordner löschen (Inhalt bleibt)": "Удалить папку (содержимое останется)",
-  "Struktur-Editor": "Редактор структуры",
-  "Struktur-Editor …": "Редактор структуры …",
-  "Struktur-Editor: Ordner und Markierungen ordnen": "Редактор структуры: упорядочить папки и выделения",
   "Suchen …": "Поиск …",
   "Tippe Einträge an, um sie zu wählen, und verschiebe sie dann. Ein Ordner öffnet sich mit dem Pfeil.": "Коснитесь записей, чтобы выбрать их, затем переместите. Стрелка открывает папку.",
   "Umbenennen (F2)": "Переименовать (F2)",
@@ -4482,5 +4479,14 @@
   "Überschrift 6": "Заголовок 6",
   "z. B. Mehr dazu": "например, Подробнее",
   "Zeile darunter einfügen": "Вставить строку ниже",
-  "Zeile löschen": "Удалить строку"
+  "Zeile löschen": "Удалить строку",
+  "Anzeigen": "Показать",
+  "Quick Editor": "Быстрый редактор",
+  "Quick Editor: Ordner und Markierungen ordnen": "Быстрый редактор: упорядочить папки и выделения",
+  "Vaults …": "Хранилища …",
+  "Vaults ({0} von {1}) …": "Хранилища ({0} из {1}) …",
+  "Wähle mindestens einen Vault.": "Выберите хотя бы одно хранилище.",
+  "Wählen, welche Vaults hier nebeneinander stehen": "Выбрать, какие хранилища показывать рядом",
+  "Welche Vaults willst du nebeneinander sehen?": "Какие хранилища показать рядом?",
+  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "Между выбранными хранилищами можно перемещать папки и выделения. Изменить выбор можно позже через «Хранилища …»."
 }

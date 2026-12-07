@@ -1337,6 +1337,9 @@
                 <TabItem Header="Synopse">
                     <ScrollViewer><StackPanel x:Name="SynopsisPanel" Spacing="8" Margin="16,10,12,16" /></ScrollViewer>
                 </TabItem>
+                <TabItem Header="Quick Editor">
+                    <Panel x:Name="QuickHost" />
+                </TabItem>
             </TabControl>
             </DockPanel>
         </Border>

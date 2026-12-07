@@ -108,9 +108,9 @@ public partial class MainWindow
         ToolTip.SetTip(_exAllVaultsBtn, L("Auch die Einträge der anderen Vaults zeigen (zum Ansehen; ändern geht im jeweiligen Vault)."));
         _exAllVaultsBtn.IsCheckedChanged += (_, _) => SetShowAllVaults(_exAllVaultsBtn.IsChecked == true);
         BuildExplorerPick();
-        var structure = new Button { Content = L("Struktur-Editor"), Margin = new(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var structure = new Button { Content = L("Quick Editor"), Margin = new(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         ToolTip.SetTip(structure, L("Alle Vaults nebeneinander: Ordner und Markierungen schnell umsortieren, auch in einen anderen Vault"));
-        structure.Click += (_, _) => OpenStructureEditor();
+        structure.Click += (_, _) => OpenQuickEditor();
         Control bar;
         var nav = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { _exBackBtn, _exUpBtn } };
         DockPanel.SetDock(nav, Dock.Left);
@@ -131,7 +131,7 @@ public partial class MainWindow
             _exPickBtn.Margin = new(6, 0, 0, 0); _exPickBtn.Height = 34; _exPickBtn.Padding = new(10, 0); _exPickBtn.VerticalContentAlignment = VerticalAlignment.Center;
             // above: back / up, the path, the view and the new folder; below: the search as wide as the screen and "Auswählen"
             // (the search stood between six buttons and showed "Su …")
-            structure.Content = L("Ordnen"); structure.Margin = new(6, 0, 0, 0); structure.Height = 34; structure.Padding = new(10, 0); structure.VerticalContentAlignment = VerticalAlignment.Center;
+            structure.Content = L("Quick Editor"); structure.Margin = new(6, 0, 0, 0); structure.Height = 34; structure.Padding = new(10, 0); structure.VerticalContentAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(newFolder, Dock.Right); DockPanel.SetDock(view, Dock.Right); DockPanel.SetDock(_exPickBtn, Dock.Right); DockPanel.SetDock(structure, Dock.Right);
             pathBox.Margin = new(6, 0, 0, 0);
             _exSearch.Margin = new(0);
@@ -181,7 +181,7 @@ public partial class MainWindow
                 return;
             }
             free.Items.Add(MenuAction(L("Neuer Ordner hier …"), () => newFolder.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))));
-            free.Items.Add(MenuAction(L("Struktur-Editor …"), OpenStructureEditor));
+            free.Items.Add(MenuAction(L("Quick Editor"), OpenQuickEditor));
             free.Items.Add(MenuAction(L("Hier einfügen (Strg+V)"), () => ExPaste(_exFolder), _exCut is not null));
             if (_exFolder is long here && !_exFlat) free.Items.Add(FolderPathsMenu(here, listScroll));
             free.Items.Add(MenuAction(L("Lesepfade importieren …"), () => _ = ImportPathsAsync()));
