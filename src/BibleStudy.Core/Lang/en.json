@@ -2685,6 +2685,7 @@
   "Konnte nicht rückgängig gemacht werden: {0}": "Could not be undone: {0}",
   "Rückgängig gemacht: {0}": "Undone: {0}",
   "Doppelklick oder Enter öffnet · Ziehen oder Strg+X / Strg+V ordnet ein · Pfeiltasten wählen, mit Umschalt mehrere · Entf löscht · Strg+Z macht rückgängig · F2 benennt um": "Double-click or Enter opens · Drag or Ctrl+X / Ctrl+V files it · Arrow keys select, with Shift several · Del deletes · Ctrl+Z undoes · F2 renames",
+  "Mehrere auf einmal: neben den Namen oder auf die freie Fläche klicken, Maustaste gedrückt halten und einen Rahmen aufziehen": "Several at once: click beside the names or on the free space, hold the mouse button and pull a frame",
   "Nach dieser Spalte sortieren": "Sort by this column",
   "Ausschneiden (Strg+X)": "Cut (Ctrl+X)",
   "{0} Einträge löschen": "Delete {0} items",

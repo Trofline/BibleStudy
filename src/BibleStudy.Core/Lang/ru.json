@@ -2685,6 +2685,7 @@
   "Konnte nicht rückgängig gemacht werden: {0}": "Не удалось отменить: {0}",
   "Rückgängig gemacht: {0}": "Отменено: {0}",
   "Doppelklick oder Enter öffnet · Ziehen oder Strg+X / Strg+V ordnet ein · Pfeiltasten wählen, mit Umschalt mehrere · Entf löscht · Strg+Z macht rückgängig · F2 benennt um": "Двойной щелчок или Enter открывает · Перетаскивание или Ctrl+X / Ctrl+V раскладывает · Стрелки выбирают, с Shift несколько · Del удаляет · Ctrl+Z отменяет · F2 переименовывает",
+  "Mehrere auf einmal: neben den Namen oder auf die freie Fläche klicken, Maustaste gedrückt halten und einen Rahmen aufziehen": "Несколько сразу: щёлкните рядом с названиями или на свободном месте, удерживайте кнопку мыши и растяните рамку",
   "Nach dieser Spalte sortieren": "Сортировать по этому столбцу",
   "Ausschneiden (Strg+X)": "Вырезать (Ctrl+X)",
   "{0} Einträge löschen": "Удалить записи: {0}",

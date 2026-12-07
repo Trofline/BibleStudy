@@ -1139,6 +1139,52 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("ShowReader"); Settle(200);
 }
 
+// choosing several with a frame, as on the desktop: hold the mouse beside the names and pull; at the name a row still moves
+{
+    var ve = F<BibleStudy.Core.Storage.VaultStore>("_vault");
+    var folder = ve.AddFolder("Rahmen");
+    var ids = new[] { 1, 2, 3, 4 }.Select(v => ve.AddMark(BibleStudy.Core.Storage.Mark.AnyTranslation, new BibleStudy.Core.Models.VerseRef("GEN", 2, v), -1, -1, "Rahmen " + v, "#81C784", "", folder, [])).ToList();
+    var oldHeight = win.Height; win.Height = 1000;
+    Call("BuildExplorer"); Call("RevealSideTab", 30); Call("ExNavigate", folder); Settle(500);
+    if (typeof(MainWindow).GetField("_tabTourCard", All)!.GetValue(win) is not null) Call("CloseTabTour", true);
+    foreach (var op in openPopups.ToList()) op.IsOpen = false; Settle(300);
+    var list = F<StackPanel>("_exList");
+    List<long> Sel() => ((System.Collections.IEnumerable)F<object>("_exSel")).Cast<object>().Select(r => (long)r.GetType().GetProperty("Id")!.GetValue(r)!).ToList();
+    Point At(int row, double fromRight) { var c = list.Children[row]; var tl = c.TranslatePoint(default, win)!.Value; return new Point(tl.X + c.Bounds.Width - fromRight, tl.Y + c.Bounds.Height / 2); }
+    var band = F<Border>("_exBand");
+    var from = At(0, 30); var to = At(2, 420);
+    win.MouseMove(from); win.MouseDown(from, MouseButton.Left); Pump(2);
+    win.MouseMove(new Point(from.X - 10, from.Y + 10)); Pump(2); win.MouseMove(to); Settle(200);
+    Check("frame: it shows while pulling", band.IsVisible && band.Bounds.Height > 20, band.Bounds.ToString());
+    Check("frame: every row it touches is chosen", Sel().Order().SequenceEqual(ids.Take(3)), string.Join(",", Sel()));
+    Shot(win, "explorer-frame");
+    win.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark; Settle(200); Call("ExShowSelection"); if (typeof(MainWindow).GetField("_tabTourCard", All)!.GetValue(win) is not null) Call("CloseTabTour", true); Settle(200); Shot(win, "explorer-frame-dark"); win.RequestedThemeVariant = null; Settle(200); Call("ExShowSelection");
+    win.MouseUp(to, MouseButton.Left); Settle(200);
+    Check("frame: it goes away, the choice stays", !band.IsVisible && Sel().Count == 3, string.Join(",", Sel()));
+    void Pause() => Settle(900);   // so that the next press is no double click
+    // pulled back up: rows it no longer touches are no longer chosen
+    Pause(); win.MouseMove(from); win.MouseDown(from, MouseButton.Left); Pump(2); win.MouseMove(At(3, 60)); Pump(4); win.MouseMove(At(1, 60)); Settle(200);
+    win.MouseUp(At(1, 60), MouseButton.Left); Settle(200);
+    Check("frame: pulled back, only what it still touches", Sel().Order().SequenceEqual(ids.Take(2)), string.Join(",", Sel()));
+    // with Ctrl the frame adds to what is chosen
+    Pause(); win.MouseMove(At(3, 30)); win.MouseDown(At(3, 30), MouseButton.Left, RawInputModifiers.Control); Pump(2); win.MouseMove(At(3, 80), RawInputModifiers.Control); Pump(4);
+    win.MouseUp(At(3, 80), MouseButton.Left, RawInputModifiers.Control); Settle(200);
+    Check("frame: with Ctrl it adds", Sel().Order().SequenceEqual([ids[0], ids[1], ids[3]]), string.Join(",", Sel()));
+    // a click on the free space below takes the choice away
+    var below = new Point(At(3, 60).X, At(3, 60).Y + 80);
+    Pause(); win.MouseMove(below); win.MouseDown(below, MouseButton.Left); Pump(2); win.MouseUp(below, MouseButton.Left); Settle(200);
+    Check("frame: a click on free space chooses nothing", Sel().Count == 0, string.Join(",", Sel()));
+    // pressed at the name the row is pulled (to move it), no frame
+    var name = list.Children[0].GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "exName");
+    var onName = name.TranslatePoint(new Point(5, name.Bounds.Height / 2), win)!.Value;
+    Pause(); win.MouseMove(onName); win.MouseDown(onName, MouseButton.Left); Pump(2); win.MouseMove(At(2, 60)); Settle(150);
+    Check("frame: at the name a row is pulled, no frame", !band.IsVisible && typeof(MainWindow).GetField("_exDragging", All)!.GetValue(win) is true);
+    win.MouseUp(At(2, 60), MouseButton.Left); Settle(200);
+    foreach (var id in ids) ve.DeleteMark(id);
+    ve.DeleteFolder(folder);
+    win.Height = oldHeight; Call("ShowReader"); Settle(300);
+}
+
 // a reading path in a folder of the explorer: above the list the path with "Lesen", beside it arrows from entry to entry in the order of the path
 {
     var ve = F<BibleStudy.Core.Storage.VaultStore>("_vault");
