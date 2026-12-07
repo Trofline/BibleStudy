@@ -28,6 +28,47 @@ public class ImportTests : IDisposable
         Assert.Contains("Himmel", bible.Footnotes[0].Note.Text);
     }
 
+    [Theory]
+    [InlineData("A. l. infolge der bisherigen G2193+G737 NA Gewöhnung NA an das NA Götzenbild.", "A. l. infolge der bisherigen Gewöhnung an das Götzenbild.")]
+    [InlineData("O. Gesinnung G5427.", "O. Gesinnung.")]
+    [InlineData("A. f. h. durch NA Sidon NA.", "A. f. h. durch Sidon.")]
+    [InlineData("O. &ulcorner;mit ihnen&urcorner; zu Tisch lag.", "O. ⌜mit ihnen⌝ zu Tisch lag.")]
+    [InlineData("W. und über das, was in den Weinbergen an Weinvorräten H214+H3196 war.", "W. und über das, was in den Weinbergen an Weinvorräten war.")]
+    [InlineData("O. &quot;Liebe&quot; <i>agape</i>", "O. \"Liebe\" agape")]
+    [InlineData("TR: und er sprach.", "TR: und er sprach.")]
+    [InlineData("So nach NA; TR liest anders.", "So nach NA; TR liest anders.")]
+    [InlineData("Im Hebr. \"Himmel\" im Plural.", "Im Hebr. \"Himmel\" im Plural.")]
+    public void CsvNote_LosesStrongNumbersAndEditionMarkers(string raw, string clean) => Assert.Equal(clean, BibleImporters.CleanCsvNote(raw));
+
+    [Theory]
+    [InlineData("Or \"love\"; Gk. agape G26.", "Or \"love\"; Gk. agape.")]
+    [InlineData("Some manuscripts add the verse. NA", "Some manuscripts add the verse. NA")]   // other translations: no edition markers taken out
+    [InlineData("\\f + \\fr 1:1 \\ft In the beginning\\f*", "+ 1:1 In the beginning")]
+    public void AnyNote_LosesMarkupLeftovers(string raw, string clean) => Assert.Equal(clean, TextLeftovers.CleanNote(raw, editionMarkers: false));
+
+    [Fact]
+    public void Find_NamesTheLeftovers()
+    {
+        Assert.Equal([TextLeftovers.Kind.Strong, TextLeftovers.Kind.EditionMarker], TextLeftovers.Find("A. l. infolge der bisherigen G2193+G737 NA Gewöhnung", true));
+        Assert.Empty(TextLeftovers.Find("Im Hebr. \"Himmel\" im Plural.", true));
+        Assert.Contains(TextLeftovers.Kind.HtmlTag, TextLeftovers.Find("ein <b>Wort</b>", false));
+        // words in angle brackets are text (Translation for Translators, New Messianic Version), not tags
+        Assert.Empty(TextLeftovers.Find("as numerous as particles of <dust/dirt>?", false));
+        Assert.Equal("Amen. <Written to the Romans>", TextLeftovers.CleanNote("Amen. <Written to the Romans>", false));
+    }
+
+    [Fact]
+    public void CsvOfflineHtml_NoteWithNumberSpansReadsAsText()
+    {
+        const string verse = """
+            <p class="vb-paragraph"><span class="bible-verse"><span class="btn-group btn-verse-button"><button type="button" class="btn" data-reference="1. Kor 8,{0}" data-url="u" data-player-start="0">{0}</button></span> <span class="bible-verse-text">Aber nicht in allen<sup class="footnote" data-footnote="A. l. infolge der &lt;a class=&quot;strong-link&quot;&gt;bisherigen&lt;span class=&quot;strong-no&quot;&gt; G2193+G737&lt;/span&gt;&lt;/a&gt;&lt;span class=&quot;text-variant&quot;&gt;NA&lt;/span&gt; Gewöhnung">b</sup> ist die Erkenntnis.</span></span></p>
+            """;
+        var path = Path.Combine(_dir, "note.html");
+        File.WriteAllText(path, "<html>" + string.Concat(Enumerable.Range(1, 1100).Select(i => string.Format(verse, (i % 30) + 1))) + "</html>");
+        var bible = BibleImporters.ReadCsvOfflineHtml(path);
+        Assert.Equal("A. l. infolge der bisherigen Gewöhnung", bible.Footnotes[0].Note.Text);
+    }
+
     [Fact]
     public void CsvOfflineHtml_KeepsTheParagraphsAVerseGoesOnIn()
     {

@@ -18,9 +18,13 @@ Vorlagen sind fertige Gerüste für Studien: eine Überschrift je Frage, damit e
 
 Der Editor arbeitet wie ein Textprogramm:
 
-- oben das **Absatzformat** (Überschriften, Zitat, Listen),
-- **Fett** (Strg+B) und **Kursiv** (Strg+I),
-- Trennlinie,
+- oben das **Absatzformat** (Überschrift 1 bis 6, Zitat, Listen, Aufgabenliste),
+- **Fett** (Strg+B), **Kursiv** (Strg+I), **Durchgestrichen** (Strg+Umschalt+X), **Textmarker** (Strg+Umschalt+H) und **Code** im Text,
+- **Aufgabenliste** (Strg+Umschalt+C): Zeilen mit einem Kästchen zum Abhaken; in der Lesen-Ansicht hakst du sie direkt ab, und das Dokument merkt es sich,
+- Trennlinie, **Codeblock** (mehrere Zeilen in fester Schriftbreite),
+- **Tabelle:** im Raster die Größe wählen (wie in Word), dann in die Zellen schreiben. Steht die Schreibmarke in einer Tabelle, bietet derselbe Knopf „Zeile darunter einfügen“, „Spalte rechts einfügen“ und das Löschen von Zeile oder Spalte,
+- **Link zu einer Internetseite:** Text und Adresse eingeben; steht die Schreibmarke in einem Link, änderst du ihn,
+- **Fußnote:** setzt eine kleine Zahl an die Schreibmarke und die Anmerkung ganz unten ins Dokument, wo du gleich weiterschreibst,
 - **＋ Vers:** Bibelstelle eintippen und als Zitat oder Link einfügen, oder unten aus den gespeicherten Versen (Markierungen und Lesezeichen) wählen; „Aus allen Vaults“ zeigt auch die der anderen Vaults. Außerdem kannst du eine Markierung aus der Seitenleiste (Reiter Markierungen) mit der Maus ins Dokument ziehen, sie wird dort, wo du loslässt, als Zitat eingefügt,
 - **[[ ]]:** ein anderes Dokument verlinken. Markierst du vorher ein Wort oder tippst oben im Feld einen Text ein (zum Beispiel „klicke hier“), steht dieser Text als Link im Dokument, und ein Klick führt trotzdem zum anderen Dokument (geschrieben als `[[Titel|klicke hier]]`). Steht die Schreibmarke in einem Link, änderst du damit genau diesen Link: seinen Text, oder wohin er führt,
 - Rückgängig.

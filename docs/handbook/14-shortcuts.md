@@ -55,6 +55,7 @@ Several of these shortcuts also work while you're typing in a text field (for ex
 | Ctrl+I | Italic (in the document editor) |
 | Ctrl+0 / Ctrl+1 / Ctrl+2 / Ctrl+3 | Paragraph: normal text / heading 1 / 2 / 3 (in the document editor) |
 | Ctrl+Shift+8 / +7 / +9 | Bulleted list / numbered list / quote (in the document editor) |
+| Ctrl+Shift+C / +X / +H | Task list / strikethrough / highlight (in the document editor) |
 | Ctrl+Shift+− | Divider (in the document editor) |
 | Ctrl+E | Switch between Write and Reading |
 | Ctrl+S | Save immediately |
