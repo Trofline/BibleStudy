@@ -6,7 +6,7 @@ Regeln für die Abarbeitung:
 - Nur vertrauenswürdige Quellen: gemeinfrei oder klar frei lizenziert (CC BY, CC BY-SA, CC0), von bekannten Trägern (z. B. Open Scriptures, STEPBible, Perseus, Clear Bible, eBible.org). Keine Quellen mit „nicht-kommerziell“, Nutzererklärung oder unklarem Ursprung (z. B. CCAT-Septuaginta, NC-Fassungen des LSJ). Lizenz vor dem Einbau prüfen, im Programm unter „Quellen und Lizenzen“ nennen und im Test/der Roadmap festhalten.
 - Nie den Namen des kommerziellen Mitbewerbers in Programm, Repo oder Commits.
 - Alles Sichtbare mit `L("…")` und in en/es/fr/ru übersetzt (`tools/BibleStudy.L10n`).
-- Nach außen Sichtbares (Pull Requests bei winget/Flathub/Scoop, Anträge, Konten) nicht allein tun, sondern vorbereiten und Elias Bescheid geben.
+- Nach außen Sichtbares (Pull Requests bei Flathub/Scoop, Anträge, Konten) nicht allein tun, sondern vorbereiten und Elias Bescheid geben.
 - Was nicht auf echtem Mac/Linux geprüft werden kann, im Release-Text so benennen.
 
 ## Phase 1 · v1.0.21 – Fehler und Kleinkram
@@ -73,7 +73,7 @@ Regeln für die Abarbeitung:
   - Stand: Knopf „Advanced/Easy“ oben in der Leiste; Easy zeigt nur Suche, Notizen, Vers-Übersicht, Einstellungen und Hilfe und blendet einige Knöpfe aus (wird gemerkt)
 
 ## Phase 8 · Verteilung (braucht Elias)
-- [x] winget-Manifest vorbereiten (Pull Request erst nach Rückfrage) (packaging/winget, siehe packaging/VERTEILUNG.md)
+- [x] ~~winget~~ aufgegeben (Maintainer reagierten nicht, siehe packaging/VERTEILUNG.md)
 - [x] Scoop-Bucket und Flathub-Entwurf vorbereitet (packaging/scoop, packaging/flatpak; Flatpak ungetestet)
 - [x] Code-Signierung über SignPath Foundation (Antrag für Open Source – Elias muss ihn stellen) – Vorbereitung in packaging/VERTEILUNG.md, Antrag stellt Elias
 - [x] Microsoft-Store-Signatur/-Paket (Entwicklerkonto nötig)
