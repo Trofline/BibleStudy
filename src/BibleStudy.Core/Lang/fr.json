@@ -4430,9 +4430,6 @@
   "Ordner „{0}“ angelegt. Zieh jetzt etwas hinein.": "Dossier « {0} » créé. Glissez-y maintenant quelque chose.",
   "Ordner löschen": "Supprimer le dossier",
   "Ordner löschen (Inhalt bleibt)": "Supprimer le dossier (le contenu reste)",
-  "Struktur-Editor": "Éditeur de structure",
-  "Struktur-Editor …": "Éditeur de structure …",
-  "Struktur-Editor: Ordner und Markierungen ordnen": "Éditeur de structure : organiser dossiers et surlignages",
   "Suchen …": "Rechercher …",
   "Tippe Einträge an, um sie zu wählen, und verschiebe sie dann. Ein Ordner öffnet sich mit dem Pfeil.": "Touchez des éléments pour les sélectionner, puis déplacez-les. La flèche ouvre un dossier.",
   "Umbenennen (F2)": "Renommer (F2)",
@@ -4482,5 +4479,14 @@
   "Überschrift 6": "Titre 6",
   "z. B. Mehr dazu": "p. ex. En savoir plus",
   "Zeile darunter einfügen": "Insérer une ligne en dessous",
-  "Zeile löschen": "Supprimer la ligne"
+  "Zeile löschen": "Supprimer la ligne",
+  "Anzeigen": "Afficher",
+  "Quick Editor": "Éditeur rapide",
+  "Quick Editor: Ordner und Markierungen ordnen": "Éditeur rapide : organiser dossiers et surlignages",
+  "Vaults …": "Vaults …",
+  "Vaults ({0} von {1}) …": "Vaults ({0} sur {1}) …",
+  "Wähle mindestens einen Vault.": "Choisissez au moins un vault.",
+  "Wählen, welche Vaults hier nebeneinander stehen": "Choisir quels vaults s’affichent ici côte à côte",
+  "Welche Vaults willst du nebeneinander sehen?": "Quels vaults voulez-vous voir côte à côte ?",
+  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "Vous pouvez déplacer dossiers et surlignages entre les vaults choisis. Modifiez le choix plus tard avec « Vaults … »."
 }

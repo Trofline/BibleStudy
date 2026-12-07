@@ -12,14 +12,18 @@ using BibleStudy.Core.Storage;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The structure editor: a window of its own with every vault side by side (on a phone one below the other), each with its folder tree and what lies
-/// in it. Folders, marks, notes and documents are dragged onto a folder or a vault (on a phone: tick them, then "Verschieben nach …"), also into
-/// another vault, a whole folder with everything in it. New folders, renaming and deleting a folder (its content stays) are here as well, and every
-/// step can be taken back. The moving itself lies in the core (VaultStore.MoveInside / MoveToVault), so nothing is lost and a synchronised device
-/// does the same.
+/// The Quick Editor: a tab of its own next to the explorer (on a phone under "Notizen") that shows the vaults the user chose side by side
+/// (on a phone one below the other), each with its folder tree and what lies in it. Folders, marks, notes and documents are dragged onto a
+/// folder or a vault (on a phone: tick them, then "Verschieben"), also into another vault, a whole folder with everything in it. New folders,
+/// renaming and deleting a folder (its content stays) are here as well, and every step can be undone. Which vaults show is asked first and can
+/// be changed at any time ("Vaults …"); with more of them than fit, the columns scroll sideways. The moving itself lies in the core
+/// (VaultStore.MoveInside / MoveToVault), so nothing is lost and a synchronised device does the same.
 /// </summary>
 public partial class MainWindow
 {
+    const int QuickTab = 35;
+    const double QuickColumn = 300;   // the narrowest a vault column gets; with more vaults than fit, the columns scroll sideways
+
     enum SeKind { Folder, Mark, Note, Doc }
 
     /// <summary>One row: what it is, in which vault, and the folder it lies in (null = at the top of the vault).</summary>
@@ -28,16 +32,18 @@ public partial class MainWindow
     /// <summary>A place to drop onto: a folder of a vault, or the vault itself (Folder = null).</summary>
     sealed record SeTarget(Control Control, string Vault, long? Folder, Action<bool> Highlight);
 
-    sealed class StructureEditor
+    sealed class QuickEditor
     {
-        public Window Win = null!;
         public Grid Root = null!;
         public Panel Columns = null!;
+        public ScrollViewer Across = null!;
+        public Control Body = null!;
+        public StackPanel Chooser = null!;
         public Canvas Layer = null!;
         public Border Ghost = null!;
         public TextBlock GhostText = null!, Info = null!;
         public TextBox Search = null!;
-        public Button NewFolder = null!, Rename = null!, Move = null!, Delete = null!, Undo = null!;
+        public Button NewFolder = null!, Rename = null!, Move = null!, Delete = null!, Undo = null!, Vaults = null!;
         public readonly List<SeItem> Sel = [];
         public readonly List<SeTarget> Targets = [];
         public readonly HashSet<(string, long)> Open = [];
@@ -53,22 +59,36 @@ public partial class MainWindow
         public DispatcherTimer? Toast;
     }
 
-    StructureEditor? _se;
+    QuickEditor? _se;
 
-    /// <summary>The vaults that can be sorted here: every one of the user's own (a guest vault of "Zusammen studieren" is only lent).</summary>
-    List<string> SeVaults()
+    /// <summary>The vaults that can be sorted here: every one of the user's own (a guest vault of "Zusammen studieren" is only lent), the open one first.</summary>
+    List<string> SeAllVaults()
     {
         var names = VaultNames().Where(n => !IsGuestVault(n)).ToList();
-        // the open vault first
         names.Remove(_vault.Name);
         names.Insert(0, _vault.Name);
         return names;
     }
 
-    void OpenStructureEditor()
+    /// <summary>The vaults the user chose to see (in the order of <see cref="SeAllVaults"/>); empty = not chosen yet.</summary>
+    List<string> SeVaults()
     {
-        if (_se is { } open) { open.Win.Activate(); return; }
-        var se = _se = new StructureEditor();
+        var all = SeAllVaults();
+        return all.Where(n => _settings.QuickVaults.Contains(n, StringComparer.OrdinalIgnoreCase)).ToList();
+    }
+
+    void OpenQuickEditor() => RevealSideTab(QuickTab);
+
+    /// <summary>The tab became visible: built the first time, filled anew every time (the vaults may have changed meanwhile).</summary>
+    void ShowQuickEditor()
+    {
+        if (_se is null) BuildQuickEditor();
+        SeFill();
+    }
+
+    void BuildQuickEditor()
+    {
+        var se = _se = new QuickEditor();
         foreach (var f in _vault.GetFolders().Where(f => f.ParentId is null)) se.Open.Add((_vault.Name, f.Id));   // the top folders of the open vault are opened
 
         Button Tool(string text, string tip, bool primary = false)
@@ -83,6 +103,7 @@ public partial class MainWindow
         se.Move = Tool(L("Verschieben nach …"), L("Das Gewählte in einen Ordner oder einen anderen Vault verschieben"));
         se.Delete = Tool(L("Ordner löschen"), L("Den Ordner löschen; was darin liegt, rückt eine Ebene höher"));
         se.Undo = Tool(L("Rückgängig"), L("Den letzten Schritt zurücknehmen (Strg+Z)"));
+        se.Vaults = Tool(L("Vaults …"), L("Wählen, welche Vaults hier nebeneinander stehen"));
         se.Search = new TextBox { PlaceholderText = L("Suchen …"), MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
         se.Search.TextChanged += (_, _) => SeFill();
         se.NewFolder.Click += (_, _) => SeNewFolder(se.NewFolder);
@@ -90,34 +111,53 @@ public partial class MainWindow
         se.Move.Click += (_, _) => SeMoveMenu(se.Move);
         se.Delete.Click += (_, _) => SeDeleteFolders();
         se.Undo.Click += (_, _) => SeUndo();
+        se.Vaults.Click += (_, _) => SeChooseVaultsFlyout(se.Vaults);
 
         se.Info = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = IsPhone ? new(12, 4, 12, 6) : new(16, 2, 16, 8) };
         Control bar;
         if (IsPhone)
         {
-            // a phone: the search on top; below it, at the thumb, what can be done with what is ticked
+            // a phone: the search on top with the vaults and the new folder; below, at the thumb, what can be done with what is ticked
             se.NewFolder.Width = 40; se.NewFolder.Height = 34; se.NewFolder.Padding = new(0); se.NewFolder.FontSize = 20;
             se.NewFolder.HorizontalContentAlignment = HorizontalAlignment.Center; se.NewFolder.VerticalContentAlignment = VerticalAlignment.Center;
+            se.Vaults.Content = L("Vaults"); se.Vaults.Height = 34; se.Vaults.Padding = new(10, 0); se.Vaults.VerticalContentAlignment = VerticalAlignment.Center;
             // short words, so the four fit one row at the thumb
             se.Move.Content = L("Verschieben"); se.Delete.Content = L("Löschen"); se.Undo.Content = new Icon { Data = Geometry.Parse("M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11"), IconSize = 16 }; se.Undo.MinWidth = 44;
             var top = new DockPanel { Margin = new(10, 8, 10, 4) };
             DockPanel.SetDock(se.NewFolder, Dock.Right); se.NewFolder.Margin = new(6, 0, 0, 0);
-            top.Children.Add(se.NewFolder); top.Children.Add(se.Search);
+            DockPanel.SetDock(se.Vaults, Dock.Right); se.Vaults.Margin = new(6, 0, 0, 0);
+            top.Children.Add(se.NewFolder); top.Children.Add(se.Vaults); top.Children.Add(se.Search);
             bar = top;
         }
         else
         {
-            var row = new DockPanel { Margin = new(16, 14, 16, 6) };
-            var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { se.NewFolder, se.Rename, se.Move, se.Delete, se.Undo } };
-            DockPanel.SetDock(actions, Dock.Left);
-            se.Search.Margin = new(12, 0, 0, 0); se.Search.MaxWidth = 280; se.Search.HorizontalAlignment = HorizontalAlignment.Right;
-            row.Children.Add(actions); row.Children.Add(se.Search);
+            // a wrap panel: in a narrow work area the buttons go onto a second row instead of being cut off
+            var actions = new WrapPanel { Children = { se.NewFolder, se.Rename, se.Move, se.Delete, se.Undo } };
+            foreach (var b in actions.Children.OfType<Button>()) b.Margin = new(0, 0, 8, 8);
+            var row = new DockPanel { Margin = new(16, 14, 16, 0) };
+            // right: which vaults show, and the search
+            se.Search.Width = 200; se.Search.Margin = new(8, 0, 0, 0);
+            var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new(12, 0, 0, 8), Children = { se.Vaults, se.Search } };
+            DockPanel.SetDock(right, Dock.Right);
+            row.Children.Add(right); row.Children.Add(actions);
             bar = row;
         }
 
-        // the vaults: side by side on a computer (scrolling sideways when there are many), one below the other on a phone
-        se.Columns = IsPhone ? new StackPanel { Spacing = 10, Margin = new(8, 0, 8, 12) } : new Grid { Margin = new(12, 0, 12, 12) };
-        Control body = IsPhone ? new ScrollViewer { Content = se.Columns } : se.Columns;
+        // the vaults: side by side on a computer (scrolling sideways when they do not fit), one below the other on a phone
+        if (IsPhone)
+        {
+            se.Columns = new StackPanel { Spacing = 10, Margin = new(8, 0, 8, 12) };
+            se.Body = new ScrollViewer { Content = se.Columns };
+        }
+        else
+        {
+            se.Columns = new Grid { Margin = new(12, 0, 12, 12), HorizontalAlignment = HorizontalAlignment.Left };
+            se.Across = new ScrollViewer { Content = se.Columns, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            se.Across.SizeChanged += (_, _) => SeFitColumns();
+            se.Body = se.Across;
+        }
+        // the question which vaults to show: in place of the columns, the first time and when none is chosen
+        se.Chooser = new StackPanel { Spacing = 10, Margin = new(16, 8, 16, 16), MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Left, IsVisible = false };
 
         se.GhostText = new TextBlock { FontWeight = FontWeight.SemiBold, MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis };
         se.Ghost = new Border { CornerRadius = new(8), Padding = new(10, 5), BorderThickness = new(1), Child = se.GhostText, IsVisible = false, IsHitTestVisible = false, Opacity = 0.95 };
@@ -137,25 +177,90 @@ public partial class MainWindow
             dock.Children.Add(info);
         }
         else { DockPanel.SetDock(se.Info, Dock.Top); dock.Children.Add(se.Info); }
-        dock.Children.Add(body);
-        se.Root = new Grid { Children = { dock, se.Layer } };
-
-        se.Win = new Window
-        {
-            Title = L("Struktur-Editor"), Width = Math.Clamp(Bounds.Width - 120, 760, 1400), Height = Math.Clamp(Bounds.Height - 100, 560, 900), MinWidth = 520, MinHeight = 420,
-            Background = Res("BsBackground"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = se.Root,
-        };
-        se.Win.KeyDown += (_, e) =>
+        DockPanel.SetDock(se.Chooser, Dock.Top);
+        dock.Children.Add(se.Chooser);
+        dock.Children.Add(se.Body);
+        se.Root = new Grid { Children = { dock, se.Layer }, Background = Brushes.Transparent, Focusable = true };
+        se.Root.KeyDown += (_, e) =>
         {
             if (e.Source is TextBox) return;
             if (e.Key == Key.Z && e.KeyModifiers.HasFlag(Mods.Ctrl)) { SeUndo(); e.Handled = true; }
             else if (e.Key == Key.F2) { SeRename(se.Rename); e.Handled = true; }
             else if (e.Key == Key.Escape && se.Sel.Count > 0) { se.Sel.Clear(); SeFill(); e.Handled = true; }
         };
-        se.Win.Closed += (_, _) => { _se = null; };
+        QuickHost.Children.Add(se.Root);
         SeDragInput();
+    }
+
+    /// <summary>
+    /// The columns share the room; with more vaults than fit at <see cref="QuickColumn"/> each, they keep that width and the row scrolls sideways
+    /// (before, they were cut off at the right edge).
+    /// </summary>
+    void SeFitColumns()
+    {
+        if (_se is not { Columns: Grid grid, Across: { } across }) return;
+        var n = SeVaults().Count;
+        if (n == 0) return;
+        var room = across.Bounds.Width - grid.Margin.Left - grid.Margin.Right;
+        var need = n * QuickColumn + (n - 1) * 12;
+        grid.Width = Math.Max(room, need);
+        grid.Height = Math.Max(0, across.Bounds.Height - grid.Margin.Top - grid.Margin.Bottom - (need > room ? 14 : 0));   // the columns scroll up and down, each by itself
+    }
+
+    /// <summary>Ticks for every vault; returns the panel and a function that gives the ticked ones.</summary>
+    (Control Panel, Func<List<string>> Chosen) SeVaultTicks()
+    {
+        var shown = _settings.QuickVaults;
+        var boxes = new List<(string Name, CheckBox Box)>();
+        var panel = new WrapPanel();
+        foreach (var name in SeAllVaults())
+        {
+            var box = new CheckBox { Content = name, IsChecked = shown.Contains(name, StringComparer.OrdinalIgnoreCase), Margin = new(0, 0, 16, 6) };
+            boxes.Add((name, box));
+            panel.Children.Add(box);
+        }
+        return (panel, () => boxes.Where(b => b.Box.IsChecked == true).Select(b => b.Name).ToList());
+    }
+
+    void SeSetVaults(List<string> names)
+    {
+        _settings.QuickVaults = names;
+        SaveSettings();
+        _se!.Sel.Clear();
         SeFill();
-        se.Win.Show(this);
+    }
+
+    /// <summary>The question in place of the columns: which vaults are to stand side by side.</summary>
+    void SeFillChooser()
+    {
+        var se = _se!;
+        se.Chooser.Children.Clear();
+        var (ticks, chosen) = SeVaultTicks();
+        var show = new Button { Content = L("Anzeigen"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Left };
+        show.Click += (_, _) =>
+        {
+            var names = chosen();
+            if (names.Count == 0) { se.Info.Text = L("Wähle mindestens einen Vault."); return; }
+            SeSetVaults(names);
+        };
+        se.Chooser.Children.Add(new TextBlock { Text = L("Welche Vaults willst du nebeneinander sehen?"), FontWeight = FontWeight.SemiBold, FontSize = 16 });
+        se.Chooser.Children.Add(new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.") });
+        se.Chooser.Children.Add(ticks);
+        se.Chooser.Children.Add(show);
+    }
+
+    void SeChooseVaultsFlyout(Control anchor)
+    {
+        var (ticks, chosen) = SeVaultTicks();
+        var fly = new Flyout();
+        var ok = new Button { Content = L("Anzeigen"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Left };
+        ok.Click += (_, _) => { var names = chosen(); if (names.Count == 0) return; fly.Hide(); SeSetVaults(names); };
+        fly.Content = new StackPanel
+        {
+            Spacing = 10, MaxWidth = 420,
+            Children = { new TextBlock { Text = L("Welche Vaults willst du nebeneinander sehen?"), FontWeight = FontWeight.SemiBold }, new ScrollViewer { Content = ticks, MaxHeight = 360 }, ok },
+        };
+        fly.ShowAt(anchor);
     }
 
     // ---- filling --------------------------------------------------------------------------------------------------------
@@ -182,16 +287,24 @@ public partial class MainWindow
     {
         if (_se is not { } se) return;
         se.Targets.Clear();
+        se.Scrolls.Clear();
         se.Columns.Children.Clear();
         var vaults = SeVaults();
+        // nothing chosen yet (or the chosen vaults are gone): first the question which vaults to show
+        var asking = vaults.Count == 0;
+        if (!IsPhone) se.Vaults.Content = asking ? L("Vaults …") : L("Vaults ({0} von {1}) …", vaults.Count, SeAllVaults().Count);
+        se.Chooser.IsVisible = asking;
+        se.Body.IsVisible = !asking;
+        if (asking) { SeFillChooser(); SeShowSelection(); return; }
         if (se.Columns is Grid grid)
         {
             grid.ColumnDefinitions.Clear();
             for (var i = 0; i < vaults.Count; i++)
             {
                 if (i > 0) grid.ColumnDefinitions.Add(new ColumnDefinition(12, GridUnitType.Pixel));
-                grid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star) { MinWidth = 240 });
+                grid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star) { MinWidth = QuickColumn });
             }
+            SeFitColumns();
         }
         var words = (se.Search.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
         for (var i = 0; i < vaults.Count; i++)
@@ -633,7 +746,7 @@ public partial class MainWindow
             b.Click += (_, _) => { fly.Hide(); SeMoveTo(items, vault, folder); };
             return b;
         }
-        foreach (var vault in SeVaults())
+        foreach (var vault in SeAllVaults())
         {
             List<Folder> folders;
             try { folders = StoreOf(vault).GetFolders(); } catch (Exception ex) when (ex is IOException or Microsoft.Data.Sqlite.SqliteException) { continue; }
@@ -670,7 +783,7 @@ public partial class MainWindow
     {
         var se = _se!;
         var first = se.Sel.FirstOrDefault();
-        var vault = first?.Vault ?? _vault.Name;
+        var vault = first?.Vault ?? SeVaults().FirstOrDefault() ?? _vault.Name;
         long? parent = first is null ? null : first.Kind == SeKind.Folder ? first.Id : first.Folder;
         SeAskNewFolder(anchor, vault, parent);
     }

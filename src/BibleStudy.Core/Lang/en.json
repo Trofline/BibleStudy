@@ -4430,9 +4430,6 @@
   "Ordner „{0}“ angelegt. Zieh jetzt etwas hinein.": "Folder “{0}” created. Now drag something into it.",
   "Ordner löschen": "Delete folder",
   "Ordner löschen (Inhalt bleibt)": "Delete folder (content stays)",
-  "Struktur-Editor": "Structure editor",
-  "Struktur-Editor …": "Structure editor …",
-  "Struktur-Editor: Ordner und Markierungen ordnen": "Structure editor: arrange folders and highlights",
   "Suchen …": "Search …",
   "Tippe Einträge an, um sie zu wählen, und verschiebe sie dann. Ein Ordner öffnet sich mit dem Pfeil.": "Tap entries to select them, then move them. The arrow opens a folder.",
   "Umbenennen (F2)": "Rename (F2)",
@@ -4482,5 +4479,14 @@
   "Überschrift 6": "Heading 6",
   "z. B. Mehr dazu": "e.g. Read more",
   "Zeile darunter einfügen": "Insert row below",
-  "Zeile löschen": "Delete row"
+  "Zeile löschen": "Delete row",
+  "Anzeigen": "Show",
+  "Quick Editor": "Quick Editor",
+  "Quick Editor: Ordner und Markierungen ordnen": "Quick Editor: arrange folders and highlights",
+  "Vaults …": "Vaults …",
+  "Vaults ({0} von {1}) …": "Vaults ({0} of {1}) …",
+  "Wähle mindestens einen Vault.": "Choose at least one vault.",
+  "Wählen, welche Vaults hier nebeneinander stehen": "Choose which vaults stand side by side here",
+  "Welche Vaults willst du nebeneinander sehen?": "Which vaults do you want to see side by side?",
+  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "You can move folders and highlights back and forth between the chosen vaults. Change the choice later with “Vaults …”."
 }
