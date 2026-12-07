@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "1.9.95",
+          "buildVersion": "62",
+          "date": "2026-12-07",
+          "localizedDescription": "## New in 1.9.95\n**Kind of update:** New feature, Mini feature, Improvement, Bug fix\n- **[New feature]** **Structure editor:** a new window shows all your vaults side by side, with folders, highlights, notes and documents. On a PC you simply drag folders and items somewhere else, also into another vault; on a phone you tap them and choose \"Move\". New folder, rename, search and undo (Ctrl+Z) for every step. Nothing gets lost. Find it in the explorer bar (\"Structure editor\", on a phone \"Sort\").\n- **[New feature]** **Documents can do everything Markdown can, by button:** tables (pick the size in a grid like in Word, add or delete rows and columns), task lists to tick off, code, links to web pages, footnotes, strikethrough and highlight. The finished view and the HTML/print export show all of it properly.\n- **[New feature]** **Hebrew New Testament word for word:** in the Original text tab, Hebrew now shows word cards in the NT too, like in the OT: word, transliteration, meaning, Strong's number and grammar; tap to open the dictionary.\n- **[Mini feature]** **Bookmark a whole chapter:** under the chapter number there is \"Bookmark chapter\", also in the Highlight menu, the verse menu and on a phone under Tools. The bookmark list then shows e.g. \"Romans 8 · whole chapter\".\n- **[Mini feature]** **Bookmark several verses:** choose e.g. verses 9–15 and press Bookmark to get one entry \"John 1:9–15\" instead of a single verse.\n- **[Mini feature]** **Reading path grows with its folder:** a reading path made from a folder can add every new highlight or note in that folder to its end, if you want. Turn it on or off in the reading paths window.\n- **[Mini feature]** **PC, choose several verses with the mouse:** hold the mouse button on a verse number and drag down or up. On the very first start on a PC a short card explains how to use the reading text.\n- **[Mini feature]** **Explorer, drag a frame:** press beside the names and drag a frame to choose several items at once, like on the Windows desktop.\n- **[Improvement]** **Clean footnotes:** footnotes no longer contain leftovers such as Strong's numbers, \"NA\" markers or code characters, in every translation (especially the Elberfelder CSV). No re-import needed.\n- **[Bug fix]** For a reading-path step over several verses, the path bar now sits under the last verse.\n- **[Bug fix]** The buttons in the word study no longer overlap and wrap neatly flush left.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v1.9.95/BibleStudy-iOS-1.9.95.ipa",
+          "size": 50902642,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.9.94",
           "buildVersion": "61",
           "date": "2026-12-07",
