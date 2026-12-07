@@ -32,6 +32,8 @@ public partial class MainWindow
         };
         _chapterNoteChip = ChapterNoteChip();
         chips.Children.Add(_chapterNoteChip);
+        _chapterBookmarkChip = ChapterBookmarkChip();
+        chips.Children.Add(_chapterBookmarkChip);
         _chapterNoteCard = new ContentControl();
         FillChapterNoteCard();
         return new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new(8, 0, 0, 22), Children = { chips, rule, _chapterNoteCard } };

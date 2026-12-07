@@ -67,6 +67,7 @@ public partial class MainWindow
         var notes = new List<Control> { MakeI(L("Notiz schreiben"), IcoNote, () => { if (_noteRef != r) SelectVerse(verse); Open(2); NoteEditor.Focus(); }) };
         foreach (var v in VoiceMenuItems(r, anchor, Make, Group)) { if (v is MenuItem { Icon: null } vi) vi.Icon = Sym(IcoMic); notes.Add(v); }
         notes.Add(MakeI(L("Merken / nicht mehr merken"), IcoBookmark, ToggleBookmark));
+        notes.Add(MakeI(_vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel nicht mehr merken") : L("Ganzes Kapitel merken"), IcoBookmark, ToggleChapterBookmark));
         notes.Add(MakeI(HeadingBefore(verse) is null ? L("Überschrift davor einfügen …") : L("Überschrift davor bearbeiten …"), IcoHeading, () => ShowHeadingEditor(r, HeadingBefore(verse), anchor)));
         foreach (var mergeItem in MarkMergeMenuItems(verse)) { mergeItem.Icon ??= Sym(IcoMerge); notes.Add(mergeItem); }
         if (CommentariesOn) notes.Add(MakeI(L("Kommentar zu diesem Vers"), IcoComment, () => OpenCommentary(r)));

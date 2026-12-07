@@ -30,6 +30,8 @@ public sealed record Bookmark(long Id, VerseRef Ref, string Text, string Created
 {
     /// <summary>The last verse of the entry (the first one if it is a single verse).</summary>
     public int Last => End > Ref.Verse ? End : Ref.Verse;
+    /// <summary>A whole chapter to read later: kept on "verse 0", like the note on a whole chapter.</summary>
+    public bool IsChapter => Ref.IsChapter;
     public bool Covers(string book, int chapter, int verse) => Ref.Book == book && Ref.Chapter == chapter && verse >= Ref.Verse && verse <= Last;
 }
 
@@ -578,7 +580,7 @@ public sealed partial class VaultStore : SqliteDb
 
     /// <summary>Every verse of the chapter that is on the Merkliste, also the verses inside a remembered range.</summary>
     public HashSet<int> GetBookmarkedVerses(string book, int chapter) =>
-        ChapterBookmarks(book, chapter).SelectMany(b => Enumerable.Range(b.Ref.Verse, b.Last - b.Ref.Verse + 1)).ToHashSet();
+        ChapterBookmarks(book, chapter).Where(b => !b.IsChapter).SelectMany(b => Enumerable.Range(b.Ref.Verse, b.Last - b.Ref.Verse + 1)).ToHashSet();
 
     /// <summary>
     /// Bookmarks the verse, or removes the entry it belongs to if it is on the Merkliste already (also a range like 9–15 that holds it).
@@ -619,6 +621,26 @@ public sealed partial class VaultStore : SqliteDb
     }
 
     static void Bind(SqliteCommand c, VerseRef v) { c.Parameters.AddWithValue("$b", v.Book); c.Parameters.AddWithValue("$c", v.Chapter); c.Parameters.AddWithValue("$v", v.Verse); }
+
+    /// <summary>Whether the whole chapter is on the Merkliste (to read it later).</summary>
+    public bool IsChapterBookmarked(string book, int chapter) =>
+        Query("SELECT 1 FROM bookmarks WHERE book=$b AND chapter=$c AND verse=0", c => Bind(c, VerseRef.WholeChapter(book, chapter)), _ => 1).Count > 0;
+
+    /// <summary>
+    /// Remembers the whole chapter as one entry, or takes it off again. It lives on "verse 0" of the chapter (like the note on a whole chapter),
+    /// so the sync, the backup and older versions need nothing new; the remembered verses of the chapter stay as they are.
+    /// Returns true if the chapter is remembered now.
+    /// </summary>
+    public bool ToggleChapterBookmark(string book, int chapter, string text)
+    {
+        var r = VerseRef.WholeChapter(book, chapter);
+        if (IsChapterBookmarked(book, chapter)) { Exec("DELETE FROM bookmarks WHERE book=$b AND chapter=$c AND verse=0", c => Bind(c, r)); return false; }
+        Exec("INSERT INTO bookmarks(book,chapter,verse,text,created) VALUES($b,$c,$v,$t,$d)", c =>
+        {
+            Bind(c, r); c.Parameters.AddWithValue("$t", text); c.Parameters.AddWithValue("$d", DateTime.UtcNow.ToString("o"));
+        });
+        return true;
+    }
 
     public void RemoveBookmark(long id) => Exec("DELETE FROM bookmarks WHERE id=$i", c => c.Parameters.AddWithValue("$i", id));
 
