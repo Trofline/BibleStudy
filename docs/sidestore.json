@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "1.9.94",
+          "buildVersion": "61",
+          "date": "2026-12-07",
+          "localizedDescription": "## New in 1.9.94\n**Kind of update:** New feature, Improvement, Bug fix\n- **[New feature]** **Share folders and highlights:** you can now share a single folder (with its sub-folders) or just a few highlights, notes and documents, not only a whole vault. In the explorer: folder menu → *Export → For sharing with BibleStudy …* or right-click on items → *Share …* (on a phone: *Select* → *More …*). When importing you choose where it goes: a new folder, a sub-folder, an existing folder, straight into the vault or a new vault. Nothing is deleted or overwritten.\n- **[Improvement]** **No internet connection:** instead of technical errors such as \"No such host is known\" the app now says, for example, \"Your PC has no internet connection right now\", when checking for updates, syncing, using the AI, studying together and with online sources.\n- **[Improvement]** **Smoother on older phones:** when the glass look is too slow on a device, the app draws the backdrop behind the glass with fewer pixels, so animations and scrolling no longer stutter. Fast devices look exactly as before.\n- **[Bug fix]** **Phone, chapter chips:** the boxes under the chapter number (\"56 verses\", \"1 note\" …) no longer sit on top of each other in the second row; they have a gap now.\n- **[Bug fix]** **Phone, reading paths:** the buttons under a reading-path step no longer run past the edge of the screen; they wrap, and very long path names end in \"…\".\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v1.9.94/BibleStudy-iOS-1.9.94.ipa",
+          "size": 49682711,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.9.93",
           "buildVersion": "60",
           "date": "2026-12-05",
