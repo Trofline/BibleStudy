@@ -104,6 +104,9 @@ public partial class MainWindow
             Key.D8 => () => SetBlock("-"),
             Key.D7 => () => SetBlock("1."),
             Key.D9 => () => SetBlock(">"),
+            Key.C => () => SetBlock(TaskKind),
+            Key.X => () => Wrap("~~"),
+            Key.H => () => Wrap("=="),
             Key.OemMinus or Key.Subtract => InsertRule,
             _ => null,
         };
@@ -113,14 +116,15 @@ public partial class MainWindow
     static readonly HashSet<string> DocEditorGestures =
     [
         "Ctrl+B", "Ctrl+I", "Ctrl+S", "Ctrl+E", "Ctrl+D0", "Ctrl+D1", "Ctrl+D2", "Ctrl+D3", "Ctrl+NumPad0", "Ctrl+NumPad1", "Ctrl+NumPad2", "Ctrl+NumPad3",
-        "Ctrl+Shift+D7", "Ctrl+Shift+D8", "Ctrl+Shift+D9", "Ctrl+Shift+Minus",
+        "Ctrl+Shift+D7", "Ctrl+Shift+D8", "Ctrl+Shift+D9", "Ctrl+Shift+Minus", "Ctrl+Shift+C", "Ctrl+Shift+X", "Ctrl+Shift+H",
     ];
 
     // ---- the bar --------------------------------------------------------------------------------------------------------
 
     static readonly (string Name, string Kind)[] Paragraphs =
     [
-        (L("Text"), ""), (L("Überschrift 1"), "#"), (L("Überschrift 2"), "##"), (L("Überschrift 3"), "###"), (L("Zitat"), ">"), (L("Aufzählung"), "-"), (L("Nummerierung"), "1."),
+        (L("Text"), ""), (L("Überschrift 1"), "#"), (L("Überschrift 2"), "##"), (L("Überschrift 3"), "###"), (L("Überschrift 4"), "####"), (L("Überschrift 5"), "#####"), (L("Überschrift 6"), "######"),
+        (L("Zitat"), ">"), (L("Aufzählung"), "-"), (L("Nummerierung"), "1."), (L("Aufgabenliste"), TaskKind),
     ];
 
     Button RibbonButton(object content, string tip, Action click, double width = 32)
@@ -150,11 +154,19 @@ public partial class MainWindow
 
         DocRibbon.Children.Add(RibbonButton(new TextBlock { Text = "B", FontWeight = FontWeight.Bold }, L("Fett (Strg+B)"), () => Wrap("**")));
         DocRibbon.Children.Add(RibbonButton(new TextBlock { Text = "I", FontStyle = FontStyle.Italic, FontFamily = PageFont, FontSize = 16 }, L("Kursiv (Strg+I)"), () => Wrap("*")));
+        DocRibbon.Children.Add(RibbonButton(new TextBlock { Text = "S", TextDecorations = TextDecorations.Strikethrough }, L("Durchgestrichen (Strg+Umschalt+X)"), () => Wrap("~~")));
+        DocRibbon.Children.Add(RibbonButton(new Border { Background = new SolidColorBrush(Color.Parse("#F5D90A"), 0.55), CornerRadius = new(3), Padding = new(4, 0), Child = new TextBlock { Text = "ab" } }, L("Hervorheben wie mit einem Textmarker (Strg+Umschalt+H)"), () => Wrap("==")));
+        DocRibbon.Children.Add(RibbonButton(new TextBlock { Text = "</>", FontFamily = MonoFont, FontSize = 12 }, L("Code im Text, in fester Schriftbreite"), InsertInlineCode, 38));
         DocRibbon.Children.Add(RibbonSeparator());
         DocRibbon.Children.Add(RibbonButton("•≡", L("Aufzählung (Strg+Umschalt+8)"), () => SetBlock("-")));
         DocRibbon.Children.Add(RibbonButton("1.", L("Nummerierte Liste (Strg+Umschalt+7)"), () => SetBlock("1.")));
+        DocRibbon.Children.Add(RibbonButton("☑", L("Aufgabenliste zum Abhaken (Strg+Umschalt+C)"), () => SetBlock(TaskKind)));
         DocRibbon.Children.Add(RibbonButton("❝", L("Zitat (Strg+Umschalt+9)"), () => SetBlock(">")));
         DocRibbon.Children.Add(RibbonButton("—", L("Trennlinie (Strg+Umschalt+−)"), InsertRule));
+        var table = RibbonButton(new Icon { Data = Geometry.Parse("M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18 M3 15h18 M10 3v18"), IconSize = 15 }, L("Tabelle einfügen oder ändern"), () => { });
+        table.Click += (_, _) => ShowTableMenu(table);
+        DocRibbon.Children.Add(table);
+        DocRibbon.Children.Add(RibbonButton(new TextBlock { Text = "{ }", FontFamily = MonoFont, FontSize = 12 }, L("Codeblock: mehrere Zeilen in fester Schriftbreite"), InsertCodeBlock, 38));
         DocRibbon.Children.Add(RibbonButton(new Icon { Data = Geometry.Parse("M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M21 15l-5-5L5 21"), IconSize = 15 }, L("Bild einfügen"), () => _ = InsertImageAsync()));
         DocRibbon.Children.Add(RibbonSeparator());
         ImageUri = id => _vault.GetImage(id) is { } img ? $"data:{img.Mime};base64,{Convert.ToBase64String(img.Data)}" : null;
@@ -165,6 +177,10 @@ public partial class MainWindow
         var link = RibbonButton("[[ ]]", L("Auf ein anderes Dokument verlinken"), () => { }, 46);
         link.Click += (_, _) => ShowLinkMenu(link);
         DocRibbon.Children.Add(link);
+        var web = RibbonButton(new Icon { Data = Geometry.Parse("M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"), IconSize = 15 }, L("Link zu einer Internetseite"), () => { });
+        web.Click += (_, _) => ShowWebLinkMenu(web);
+        DocRibbon.Children.Add(web);
+        DocRibbon.Children.Add(RibbonButton(new TextBlock { Text = "¹", FontSize = 17, FontWeight = FontWeight.SemiBold }, L("Fußnote: eine Zahl im Text, die Anmerkung steht ganz unten"), InsertFootnote));
         DocRibbon.Children.Add(RibbonSeparator());
         DocRibbon.Children.Add(RibbonButton("↶", L("Rückgängig (Strg+Z)"), () => DocBodyBox.Undo()));
         DocRibbon.Children.Add(RibbonButton("↷", L("Wiederholen (Strg+Y)"), () => DocBodyBox.Redo()));
@@ -344,14 +360,14 @@ public partial class MainWindow
         return (s, e);
     }
 
-    [GeneratedRegex(@"^(?<ind>\s*)(?:(?<h>#{1,3})\s+|(?<q>>)\s?|(?<b>[-*•])\s+|(?<n>\d+)[.)]\s+)")]
+    [GeneratedRegex(@"^(?<ind>\s*)(?:(?<h>#{1,6})\s+|(?<q>>)\s?|(?<t>[-*+•])\s+\[(?<x>[ xX])\](?:\s+|$)|(?<b>[-*+•])\s+|(?<n>\d+)[.)]\s+)")]
     private static partial Regex BlockStart();
 
     static (string Kind, string Text) SplitBlock(string line)
     {
         var m = BlockStart().Match(line);
         if (!m.Success) return ("", line);
-        var kind = m.Groups["h"].Success ? m.Groups["h"].Value : m.Groups["q"].Success ? ">" : m.Groups["b"].Success ? "-" : "1.";
+        var kind = m.Groups["h"].Success ? m.Groups["h"].Value : m.Groups["q"].Success ? ">" : m.Groups["t"].Success ? TaskKind : m.Groups["b"].Success ? "-" : "1.";
         return (kind, line[m.Length..]);
     }
 
@@ -394,7 +410,8 @@ public partial class MainWindow
         static int StarsBefore(string s, int at) { var n = 0; while (at - 1 - n >= 0 && s[at - 1 - n] == '*') n++; return n; }
         static int StarsAfter(string s, int at) { var n = 0; while (at + n < s.Length && s[at + n] == '*') n++; return n; }
         var around = mark == "**" ? StarsBefore(t, from) >= 2 && StarsAfter(t, to) >= 2
-            : StarsBefore(t, from) % 2 == 1 && StarsAfter(t, to) % 2 == 1;   // a single * is italic; ** or *** around it is not
+            : mark == "*" ? StarsBefore(t, from) % 2 == 1 && StarsAfter(t, to) % 2 == 1   // a single * is italic; ** or *** around it is not
+            : from >= mark.Length && to + mark.Length <= t.Length && t[(from - mark.Length)..from] == mark && t[to..(to + mark.Length)] == mark;
         if (around)
         {
             Splice(from - mark.Length, to + mark.Length, sel, from - mark.Length, from - mark.Length + sel.Length);
@@ -425,7 +442,8 @@ public partial class MainWindow
         var m = BlockStart().Match(line);
         if (!m.Success || m.Groups["h"].Success || caret < s + m.Length) return false;   // headings do not continue; inside the marker Enter works as usual
         if (line[m.Length..].Trim().Length == 0) { Splice(s, e, "", s, s); return true; }
-        var next = m.Groups["n"].Success ? $"{(long.TryParse(m.Groups["n"].Value, out var number) ? number + 1 : 1)}. ": m.Groups["q"].Success ? "> " : m.Groups["b"].Value + " ";
+        var next = m.Groups["n"].Success ? $"{(long.TryParse(m.Groups["n"].Value, out var number) ? number + 1 : 1)}. " : m.Groups["q"].Success ? "> "
+            : m.Groups["t"].Success ? m.Groups["t"].Value + " [ ] " : m.Groups["b"].Value + " ";
         Splice(caret, caret, "\n" + m.Groups["ind"].Value + next);
         return true;
     }
@@ -462,44 +480,107 @@ public partial class MainWindow
         else SyncParagraphBox();
     }
 
-    static readonly double[] HeadingSizes = [0, 30, 24, 20];
+    static readonly double[] HeadingSizes = [0, 30, 24, 20, 18, 16.5, 15];
 
     List<Document> _previewDocs = [];
+
+    /// <summary>The footnotes of the finished view by their name, so a click on the small number leads down to its note.</summary>
+    readonly Dictionary<string, Control> _previewNotes = [];
 
     void RenderPreview()
     {
         DocPreview.Children.Clear();
+        _previewNotes.Clear();
         _previewDocs = _vault.GetDocuments();
         var md = Regex.Replace(DocumentLinks.WithoutTitleHeading(DocBodyBox.Text ?? "", DocTitleBox.Text ?? ""), "<!--.*?-->", "", RegexOptions.Singleline).ReplaceLineEndings("\n");
+        var lines = md.Split('\n');
         var para = new List<string>();
-        void Flush() { if (para.Count > 0) { DocPreview.Children.Add(Inline(string.Join("\n", para), 18)); para.Clear(); } }
-        foreach (var raw in md.Split('\n'))
+        var quote = new List<string>();
+        var notes = new List<(string Name, string Text)>();
+        var task = 0;
+        void FlushPara() { if (para.Count > 0) { DocPreview.Children.Add(Inline(string.Join("\n", para), 18)); para.Clear(); } }
+        void FlushQuote()
         {
-            var line = raw.TrimEnd();
+            if (quote.Count == 0) return;
+            var box = new StackPanel { Spacing = 2 };
+            foreach (var q in quote)
+            {
+                var depth = 0; var text = q;
+                while (text.StartsWith('>')) { depth++; text = text[1..].TrimStart(); }
+                var tb = Inline(text, 18, italic: true);
+                // the source line of a quote ("— Joh 3,16") is quieter
+                if (text.StartsWith('—')) tb.Opacity = 0.75;
+                tb.Margin = new((depth) * 14, 0, 0, 0);
+                box.Children.Add(tb);
+            }
+            DocPreview.Children.Add(new Border { BorderThickness = new(3, 0, 0, 0), BorderBrush = Res("BsAccent"), Padding = new(14, 4, 4, 4), Margin = new(8, 2, 0, 2), Child = box });
+            quote.Clear();
+        }
+        void Flush() { FlushPara(); FlushQuote(); }
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var line = lines[i].TrimEnd();
             if (line.Length == 0) { Flush(); continue; }
-            if (Regex.IsMatch(line, @"^\s*([-*_])\1{2,}\s*$")) { Flush(); DocPreview.Children.Add(new Border { Height = 1, Margin = new(0, 8), Opacity = 0.5, Background = Res("BsBorder") }); continue; }
+            if (DocFence().Match(line) is { Success: true } fence)
+            {
+                // a code block: shown as written, nothing in it is formatted
+                Flush();
+                var code = new List<string>();
+                for (i++; i < lines.Length && !lines[i].TrimStart().StartsWith(fence.Groups[1].Value, StringComparison.Ordinal); i++) code.Add(lines[i]);
+                DocPreview.Children.Add(CodeBlock(string.Join("\n", code)));
+                continue;
+            }
+            if (Regex.IsMatch(line, @"^\s*([-*_])\s*(\1\s*){2,}$")) { Flush(); DocPreview.Children.Add(new Border { Height = 1, Margin = new(0, 8), Background = Res("BsBorder") }); continue; }
+            if (i + 1 < lines.Length && line.Contains('|') && TableRule().IsMatch(lines[i + 1].Trim()))
+            {
+                Flush();
+                var rows = new List<string[]> { TableCells(line) };
+                var align = TableCells(lines[i + 1]).Select(c => c.StartsWith(':') && c.EndsWith(':') ? TextAlignment.Center : c.EndsWith(':') ? TextAlignment.Right : TextAlignment.Left).ToArray();
+                for (i += 2; i < lines.Length && lines[i].Trim().Length > 0 && lines[i].Contains('|'); i++) rows.Add(TableCells(lines[i]));
+                i--;
+                DocPreview.Children.Add(PreviewTable(rows, align));
+                continue;
+            }
+            if (FootnoteDef().Match(line) is { Success: true } def)
+            {
+                Flush();
+                var text = def.Groups["t"].Value;
+                for (; i + 1 < lines.Length && lines[i + 1].StartsWith("    ", StringComparison.Ordinal); i++) text += "\n" + lines[i + 1].Trim();
+                notes.Add((def.Groups["n"].Value, text));
+                continue;
+            }
             if (DocImageLine().Match(line) is { Success: true } pic) { Flush(); DocPreview.Children.Add(PictureControl(pic.Groups["id"].Value, pic.Groups["n"].Value)); continue; }
+            if (line.TrimStart().StartsWith('>')) { FlushPara(); quote.Add(line.TrimStart()[1..].TrimStart()); continue; }
+            FlushQuote();
             var m = BlockStart().Match(line);
             if (m.Success && m.Groups["h"].Success)
             {
-                Flush();
+                FlushPara();
                 var level = m.Groups["h"].Length;
                 var h = Inline(line[m.Length..], HeadingSizes[level], bold: true);
                 h.Margin = new(0, level == 1 ? 14 : 10, 0, 2);
+                if (level == 6) h.Opacity = 0.75;
                 DocPreview.Children.Add(h);
             }
-            else if (m.Success && m.Groups["q"].Success)
+            else if (m.Success && m.Groups["t"].Success)
             {
-                Flush();
-                var q = Inline(line[m.Length..], 18, italic: true);
-                var bar = new Border { BorderThickness = new(3, 0, 0, 0), BorderBrush = Res("BsAccent"), Padding = new(14, 4, 4, 4), Margin = new(8, 2, 0, 2), Child = q };
-                // the source line of a quote ("— Joh 3,16") is quieter
-                if (line[m.Length..].TrimStart().StartsWith('—')) q.Opacity = 0.75;
-                DocPreview.Children.Add(bar);
+                FlushPara();
+                var number = task++;
+                var done = m.Groups["x"].Value is "x" or "X";
+                var check = new CheckBox { IsChecked = done, MinWidth = 0, Padding = new(0), Margin = new(0, 3, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+                ToolTip.SetTip(check, L("Abhaken (ändert das Dokument)"));
+                var body = Inline(line[m.Length..], 18);
+                if (done) body.Opacity = 0.6;
+                check.IsCheckedChanged += (_, _) => { body.Opacity = check.IsChecked == true ? 0.6 : 1; ToggleTask(number, check.IsChecked == true); };
+                var grid = new Grid { ColumnDefinitions = new("32,*"), Margin = new(m.Groups["ind"].Length * 8 + 4, 0, 0, 0) };
+                grid.Children.Add(check);
+                Grid.SetColumn(body, 1);
+                grid.Children.Add(body);
+                DocPreview.Children.Add(grid);
             }
             else if (m.Success)
             {
-                Flush();
+                FlushPara();
                 var marker = m.Groups["n"].Success ? m.Groups["n"].Value + "." : "•";
                 var grid = new Grid { ColumnDefinitions = new("28,*"), Margin = new(m.Groups["ind"].Length * 8 + 6, 0, 0, 0) };
                 grid.Children.Add(new TextBlock { Text = marker, FontSize = 18, FontFamily = PageFont, Opacity = 0.7 });
@@ -511,25 +592,134 @@ public partial class MainWindow
             else para.Add(line);
         }
         Flush();
+        if (notes.Count > 0)
+        {
+            // the footnotes at the end, under a short line, as in a book
+            DocPreview.Children.Add(new Border { Height = 1, Width = 160, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 18, 0, 2), Background = Res("BsBorder") });
+            foreach (var (name, text) in notes)
+            {
+                var row = new Grid { ColumnDefinitions = new("Auto,*") };
+                row.Children.Add(new TextBlock { Text = name + ".", FontSize = 14, FontFamily = PageFont, Opacity = 0.7, Margin = new(0, 0, 8, 0), LineHeight = 14 * 1.55 });
+                var body = Inline(text, 14);
+                Grid.SetColumn(body, 1);
+                row.Children.Add(body);
+                _previewNotes.TryAdd(name, row);
+                DocPreview.Children.Add(row);
+            }
+        }
         if (DocPreview.Children.Count == 0) DocPreview.Children.Add(new TextBlock { Text = L("Noch nichts geschrieben."), Classes = { "caption" } });
     }
 
-    [GeneratedRegex(@"\*\*(?<b>.+?)\*\*|(?<![\*\w])\*(?<i>[^\*\s][^\*]*?)\*(?![\*\w])|\[\[(?:#(?<id>\d+):)?(?<l>[^\]|#]+)(?:[|#](?<a>[^\]]*))?\]\]")]
+    /// <summary>A click on a box of the task list ticks it in the text as well (the n-th task line of the document, code blocks left out).</summary>
+    void ToggleTask(int number, bool done)
+    {
+        var t = DocBodyBox.Text ?? "";
+        var pos = 0; var count = 0; string? fence = null;
+        foreach (var raw in t.Split('\n'))
+        {
+            var line = raw.TrimEnd('\r');
+            if (fence is not null) { if (line.TrimStart().StartsWith(fence, StringComparison.Ordinal)) fence = null; }
+            else if (DocFence().Match(line) is { Success: true } f) fence = f.Groups[1].Value;
+            else if (BlockStart().Match(line) is { Success: true } m && m.Groups["t"].Success && count++ == number)
+            {
+                var at = pos + m.Groups["x"].Index;
+                Splice(at, at + 1, done ? "x" : " ");
+                return;
+            }
+            pos += raw.Length + 1;
+        }
+    }
+
+    [GeneratedRegex(@"^\s*(`{3,}|~{3,})")]
+    private static partial Regex DocFence();
+
+    [GeneratedRegex(@"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")]
+    private static partial Regex TableRule();
+
+    [GeneratedRegex(@"^\[\^(?<n>[^\]\s]+)\]:\s?(?<t>.*)$")]
+    private static partial Regex FootnoteDef();
+
+    /// <summary>The cells of a table row; a "\|" stays a sign inside its cell.</summary>
+    static string[] TableCells(string row)
+    {
+        row = row.Trim();
+        if (row.StartsWith('|')) row = row[1..];
+        if (row.EndsWith('|') && !row.EndsWith("\\|", StringComparison.Ordinal)) row = row[..^1];
+        return Regex.Split(row, @"(?<!\\)\|").Select(c => c.Trim().Replace("\\|", "|")).ToArray();
+    }
+
+    static FontFamily MonoFont { get; } = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+
+    Control CodeBlock(string text) => new Border
+    {
+        Background = new SolidColorBrush(Colors.Gray, 0.15), CornerRadius = new(8), Padding = new(14, 10), Margin = new(0, 4),
+        Child = new SelectableTextBlock { Text = text, FontFamily = MonoFont, FontSize = 14.5, TextWrapping = TextWrapping.Wrap, LineHeight = 14.5 * 1.45 },
+    };
+
+    Control PreviewTable(List<string[]> rows, TextAlignment[] align)
+    {
+        var cols = rows.Max(r => r.Length);
+        var grid = new Grid();
+        // a phone is too narrow for a table across its width (words would break in the middle): the columns get what they need,
+        // up to a limit, and the table moves sideways
+        for (var c = 0; c < cols; c++) grid.ColumnDefinitions.Add(IsPhone ? new ColumnDefinition(GridLength.Auto) : new ColumnDefinition(1, GridUnitType.Star));
+        for (var r = 0; r < rows.Count; r++)
+        {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            for (var c = 0; c < cols; c++)
+            {
+                var cell = Inline(c < rows[r].Length ? rows[r][c] : "", 16, bold: r == 0);
+                cell.TextAlignment = c < align.Length ? align[c] : TextAlignment.Left;
+                if (IsPhone) cell.MaxWidth = 220;
+                var box = new Border
+                {
+                    Child = cell, Padding = new(10, 6), BorderBrush = Res("BsBorder"),
+                    BorderThickness = new(c == 0 ? 0 : 1, 0, 0, r == rows.Count - 1 ? 0 : 1),
+                    Background = r == 0 ? new SolidColorBrush(Colors.Gray, 0.14) : r % 2 == 0 ? new SolidColorBrush(Colors.Gray, 0.05) : null,
+                };
+                Grid.SetRow(box, r); Grid.SetColumn(box, c);
+                grid.Children.Add(box);
+            }
+        }
+        var table = new Border { Child = grid, BorderBrush = Res("BsBorder"), BorderThickness = new(1), CornerRadius = new(8), ClipToBounds = true, Margin = new(0, 6) };
+        if (!IsPhone) return table;
+        table.HorizontalAlignment = HorizontalAlignment.Left;
+        return new ScrollViewer { Content = table, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+    }
+
+    // the marks inside a line, in the order they are tried: a sign kept as it is, code, links of all kinds, then the styles
+    [GeneratedRegex(@"\\(?<esc>[\\`*_{}\[\]()#+\-.!|~=>])"
+        + @"|`(?<c>[^`]+)`"
+        + @"|\[\[(?:#(?<id>\d+):)?(?<l>[^\]|#]+)(?:[|#](?<a>[^\]]*))?\]\]"
+        + @"|\[\^(?<fn>[^\]\s]+)\]"
+        + @"|!\[(?<ia>[^\]]*)\]\((?<iu>[^)\s]+)(?:\s+""[^""]*"")?\)"
+        + @"|\[(?<lt>[^\]]+)\]\((?<lu>[^)\s]+)(?:\s+""[^""]*"")?\)"
+        + @"|<(?<au>(?:https?://|mailto:)[^>\s]+)>"
+        + @"|(?<url>https?://[^\s<>()\[\]]*[^\s<>()\[\].,;:!?'""])"
+        + @"|\*\*\*(?<bi>.+?)\*\*\*"
+        + @"|\*\*(?<b>.+?)\*\*|(?<![\w_])__(?<b2>.+?)__(?![\w_])"
+        + @"|(?<![\*\w])\*(?<i>[^\*\s][^\*]*?)\*(?![\*\w])|(?<![\w_])_(?<i2>[^_\s][^_]*?)_(?![\w_])"
+        + @"|~~(?<s>.+?)~~"
+        + @"|==(?<hl>[^=\s](?:.*?[^=\s])?)==")]
     private static partial Regex InlineMarks();
 
-    sealed class InlineBuilder(InlineCollection into)
+    /// <summary>How a piece of text looks: bold, italic, struck through, marked like with a highlighter.</summary>
+    readonly record struct TextStyle(bool Bold, bool Italic, bool Strike = false, bool Mark = false);
+
+    sealed class InlineBuilder(InlineCollection into, double size)
     {
         public InlineCollection Into { get; } = into;
+        public double Size { get; } = size;
         public int Offset;
         public List<(int Start, int End, Action Click)> Links { get; } = [];
     }
 
-    /// <summary>A paragraph as selectable text; verse references and [[links]] are colored runs that react to a click (found by character position).</summary>
+    /// <summary>A paragraph as selectable text; verse references and links are colored runs that react to a click (found by character position).</summary>
     SelectableTextBlock Inline(string text, double size, bool bold = false, bool italic = false)
     {
         var block = new SelectableTextBlock { FontSize = size, FontFamily = PageFont, TextWrapping = TextWrapping.Wrap, LineHeight = size * 1.55, FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal };
-        var builder = new InlineBuilder(block.Inlines!);
-        AddInlines(builder, text, bold, italic);
+        var builder = new InlineBuilder(block.Inlines!, size);
+        AddInlines(builder, text, new TextStyle(bold, italic));
         if (builder.Links.Count == 0) return block;
         Action? LinkAt(PointerEventArgs e)
         {
@@ -547,56 +737,99 @@ public partial class MainWindow
         return block;
     }
 
-    void AddInlines(InlineBuilder b, string text, bool bold, bool italic)
+    void AddInlines(InlineBuilder b, string text, TextStyle st)
     {
         var pos = 0;
         foreach (Match m in InlineMarks().Matches(text))
         {
-            if (m.Index > pos) AddPlain(b, text[pos..m.Index], bold, italic);
-            if (m.Groups["b"].Success) AddInlines(b, m.Groups["b"].Value, true, italic);
-            else if (m.Groups["i"].Success) AddInlines(b, m.Groups["i"].Value, bold, true);
+            if (m.Index > pos) AddPlain(b, text[pos..m.Index], st);
+            pos = m.Index + m.Length;
+            if (m.Groups["esc"].Success) AddRun(b, m.Groups["esc"].Value, st);
+            else if (m.Groups["c"].Success)
+            {
+                b.Into.Add(new Run(m.Groups["c"].Value) { FontFamily = MonoFont, FontSize = b.Size * 0.88, Background = new SolidColorBrush(Colors.Gray, 0.2) });
+                b.Offset += m.Groups["c"].Length;
+            }
+            else if (m.Groups["bi"].Success) AddInlines(b, m.Groups["bi"].Value, st with { Bold = true, Italic = true });
+            else if (m.Groups["b"].Success || m.Groups["b2"].Success) AddInlines(b, m.Groups["b"].Success ? m.Groups["b"].Value : m.Groups["b2"].Value, st with { Bold = true });
+            else if (m.Groups["i"].Success || m.Groups["i2"].Success) AddInlines(b, m.Groups["i"].Success ? m.Groups["i"].Value : m.Groups["i2"].Value, st with { Italic = true });
+            else if (m.Groups["s"].Success) AddInlines(b, m.Groups["s"].Value, st with { Strike = true });
+            else if (m.Groups["hl"].Success) AddInlines(b, m.Groups["hl"].Value, st with { Mark = true });
+            else if (m.Groups["fn"].Success)
+            {
+                var name = m.Groups["fn"].Value;
+                var run = new Run(name) { FontSize = b.Size * 0.62, FontWeight = FontWeight.Bold, Foreground = Res("BsAccent"), BaselineAlignment = BaselineAlignment.Superscript };
+                b.Into.Add(run);
+                b.Links.Add((b.Offset, b.Offset + name.Length, () => { if (_previewNotes.TryGetValue(name, out var note)) note.BringIntoView(); }));
+                b.Offset += name.Length;
+            }
+            else if (m.Groups["lt"].Success || m.Groups["ia"].Success)
+            {
+                var image = m.Groups["ia"].Success;
+                var url = image ? m.Groups["iu"].Value : m.Groups["lu"].Value;
+                var shown = image ? "🖼 " + (m.Groups["ia"].Value.Length > 0 ? m.Groups["ia"].Value : url) : m.Groups["lt"].Value;
+                AddWebLink(b, shown, url, st);
+            }
+            else if (m.Groups["au"].Success || m.Groups["url"].Success)
+            {
+                var url = m.Groups["au"].Success ? m.Groups["au"].Value : m.Groups["url"].Value;
+                AddWebLink(b, url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) ? url[7..] : url, url, st);
+            }
             else
             {
                 // leads by the number of the document; shows the link's own text, or the title the document has now
                 var link = new DocumentLinks.DocLink(long.TryParse(m.Groups["id"].Value, out var number) ? number : null, m.Groups["l"].Value.Trim(), m.Groups["a"].Value.Trim(), 0, 0);
-                AddLink(b, link.Shown(VaultStore.Resolve(_previewDocs, link)?.Title), bold, italic, () =>
+                AddLink(b, link.Shown(VaultStore.Resolve(_previewDocs, link)?.Title), st, () =>
                 {
                     if (VaultStore.Resolve(_vault.GetDocuments(), link) is { } target) OpenDocument(target);
                     else OpenDocument(new Document(0, link.Title, "", null, false, DateTime.Now, []));
                 });
             }
-            pos = m.Index + m.Length;
         }
-        if (pos < text.Length) AddPlain(b, text[pos..], bold, italic);
+        if (pos < text.Length) AddPlain(b, text[pos..], st);
     }
 
-    void AddPlain(InlineBuilder b, string text, bool bold, bool italic)
+    /// <summary>A link to a page on the internet (or an e-mail address); a link inside the document ("#…") or to a file does nothing.</summary>
+    void AddWebLink(InlineBuilder b, string text, string url, TextStyle st)
+    {
+        var web = url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase);
+        if (!web && Regex.IsMatch(url, @"^[\w-]+(\.[\w-]+)+(/\S*)?$")) { url = "https://" + url; web = true; }
+        if (web) AddLink(b, text, st, () => OpenUrl(url));
+        else AddRun(b, text, st);
+    }
+
+    void AddPlain(InlineBuilder b, string text, TextStyle st)
     {
         var pos = 0;
         foreach (var found in DocumentLinks.Spans(text))
         {
             var (index, length, r, end) = (found.Index, found.Length, found.Ref, found.EndInChapter);
-            if (index > pos) AddRun(b, text[pos..index], bold, italic);
+            if (index > pos) AddRun(b, text[pos..index], st);
             var span = text.Substring(index, length);
-            AddLink(b, span, bold, italic, () => _ = GoToRangeAsync(r, end));
+            AddLink(b, span, st, () => _ = GoToRangeAsync(r, end));
             pos = index + length;
         }
-        if (pos < text.Length) AddRun(b, text[pos..], bold, italic);
+        if (pos < text.Length) AddRun(b, text[pos..], st);
     }
 
-    static void AddRun(InlineBuilder b, string text, bool bold, bool italic)
+    static Run StyledRun(string text, TextStyle st) => new(text)
     {
-        b.Into.Add(new Run(text) { FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal, FontStyle = italic ? FontStyle.Italic : FontStyle.Normal });
+        FontWeight = st.Bold ? FontWeight.SemiBold : FontWeight.Normal, FontStyle = st.Italic ? FontStyle.Italic : FontStyle.Normal,
+        TextDecorations = st.Strike ? TextDecorations.Strikethrough : null,
+        Background = st.Mark ? new SolidColorBrush(Color.Parse("#F5D90A"), 0.38) : null,
+    };
+
+    static void AddRun(InlineBuilder b, string text, TextStyle st)
+    {
+        b.Into.Add(StyledRun(text, st));
         b.Offset += text.Length;
     }
 
-    void AddLink(InlineBuilder b, string text, bool bold, bool italic, Action click)
+    void AddLink(InlineBuilder b, string text, TextStyle st, Action click)
     {
-        b.Into.Add(new Run(text)
-        {
-            Foreground = Res("BsAccent"), TextDecorations = TextDecorations.Underline,
-            FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal, FontStyle = italic ? FontStyle.Italic : FontStyle.Normal,
-        });
+        var run = StyledRun(text, st);
+        run.Foreground = Res("BsAccent"); run.TextDecorations = TextDecorations.Underline;
+        b.Into.Add(run);
         b.Links.Add((b.Offset, b.Offset + text.Length, click));
         b.Offset += text.Length;
     }

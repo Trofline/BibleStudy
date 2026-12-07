@@ -18,9 +18,13 @@ Templates are ready-made frameworks for studies: one heading per question, so a 
 
 The editor works like a word processor:
 
-- at the top the **paragraph format** (Headings, Quote, lists),
-- **Bold** (Ctrl+B) and **Italic** (Ctrl+I),
-- Horizontal rule,
+- at the top the **paragraph format** (Heading 1 to 6, Quote, lists, task list),
+- **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Strikethrough** (Ctrl+Shift+X), **Highlight** (Ctrl+Shift+H) and **code** inside the text,
+- **Task list** (Ctrl+Shift+C): lines with a box to tick; in the Read view you tick them right there and the document keeps it,
+- Horizontal rule, **code block** (several lines in a fixed-width font),
+- **Table:** pick the size in the grid (as in Word), then write into the cells. With the cursor inside a table the same button offers "Insert row below", "Insert column to the right" and deleting a row or column,
+- **Link to a web page:** enter the text and the address; with the cursor inside a link you change it,
+- **Footnote:** puts a small number at the cursor and the note at the very end of the document, where you go on writing,
 - **＋ Verse:** type a Bible passage and insert it as a quote or link, or pick one of your saved verses (marks and bookmarks) from the list below; "From all vaults" also shows those of the other vaults. You can also drag a mark from the side panel (Marks tab) into the document with the mouse; it is inserted as a quote where you let go,
 - **[[ ]]:** link to another document. If you select a word first, or type a text in the box at the top (for example "click here"), that text appears as the link in the document and a click still leads to the other document (written as `[[Title|click here]]`). With the cursor inside a link you change that very link: its text, or where it leads,
 - Undo.
