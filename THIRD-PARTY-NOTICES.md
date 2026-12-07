@@ -15,6 +15,7 @@ The license of each translation or commentary is shown in the program next to th
 | [MACULA Greek / Hebrew](https://github.com/Clear-Bible) (Clear Bible, Biblica) | Morphology and syntax trees | CC BY 4.0 |
 | Easton's Bible Dictionary (via Theographic) | Bible dictionary | Public domain (1897) |
 | STEPBible lexicon (Tyndale House, Cambridge) | Strong's dictionary | CC BY 4.0 |
+| [STEPBible TAHOT](https://github.com/STEPBible/STEPBible-Data) (Tyndale House, Cambridge) | Word for word in the Hebrew New Testament: a table of the Old Testament's Hebrew word forms with meaning, Strong's number and grammar, bundled as `src/BibleStudy.Core/Data/hebrew_forms.tsv.gz` (built by `tools/HebrewForms/build_hebrew_forms.py`) | CC BY 4.0 |
 | Commentaries via the Free Use Bible API (Matthew Henry, Jamieson-Fausset-Brown, Keil-Delitzsch, Calvin, Tyndale Open Study Notes …) | Commentaries | Per commentary, shown in the program (mostly public domain; Tyndale notes CC BY-SA 4.0) |
 | [OpenThesaurus](https://www.openthesaurus.de) | German synonyms | CC BY-SA 4.0 / LGPL |
 | Natural Earth | World map outlines | Public domain |

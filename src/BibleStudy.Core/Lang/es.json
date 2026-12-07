@@ -4440,5 +4440,12 @@
   "Verschieben nach …": "Mover a …",
   "Was in keinem Ordner liegt. Hierher ziehen nimmt es aus seinem Ordner.": "Lo que no está en ninguna carpeta. Arrastrar algo aquí lo saca de su carpeta.",
   "Ziehe Ordner, Markierungen und Notizen auf einen Ordner oder einen Vault. Strg+Klick wählt mehrere. Ganze Ordner wandern mit allem, was darin liegt.": "Arrastra carpetas, marcas y notas a una carpeta o a un vault. Ctrl+clic selecciona varias. Las carpetas se mueven con todo su contenido.",
-  "Zurückgenommen: {0}": "Deshecho: {0}"
+  "Zurückgenommen: {0}": "Deshecho: {0}",
+  "Wort für Wort: {0}": "Palabra por palabra: {0}",
+  "Diese Wortform kommt im Alten Testament nicht vor, darum gibt es dazu keine Angaben.": "Esta forma de la palabra no aparece en el Antiguo Testamento, por eso no hay datos sobre ella.",
+  "Wort für Wort ({0} von {1} Wörtern): Bedeutung und Grammatik hat jedes Wort dort, wo es im Alten Testament in derselben Form steht. Das ist automatisch zugeordnet und kann im Einzelfall danebenliegen.": "Palabra por palabra ({0} de {1} palabras): cada palabra toma su significado y gramática de donde el Antiguo Testamento tiene la misma forma. Se asigna automáticamente y a veces puede equivocarse.",
+  "Wort für Wort im hebräischen Neuen Testament": "Palabra por palabra en el Nuevo Testamento hebreo",
+  "Bedeutung, Grammatik und Strong-Nummer für die Wörter des hebräischen Neuen Testaments, übernommen von denselben Wortformen im Alten Testament. Als kleine Tabelle im Programm enthalten.": "Significado, gramática y número Strong de las palabras del Nuevo Testamento hebreo, tomados de las mismas formas en el Antiguo Testamento. Incluido en el programa como una pequeña tabla.",
+  "Forschungsinstitut für Bibelwissenschaft (TAHOT-Daten)": "Instituto de investigación bíblica (datos TAHOT)",
+  "STEPBible TAHOT (Tyndale House)": "STEPBible TAHOT (Tyndale House)"
 }

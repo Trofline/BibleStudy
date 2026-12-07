@@ -4440,5 +4440,12 @@
   "Verschieben nach …": "Déplacer vers …",
   "Was in keinem Ordner liegt. Hierher ziehen nimmt es aus seinem Ordner.": "Ce qui n’est dans aucun dossier. Glisser un élément ici le sort de son dossier.",
   "Ziehe Ordner, Markierungen und Notizen auf einen Ordner oder einen Vault. Strg+Klick wählt mehrere. Ganze Ordner wandern mit allem, was darin liegt.": "Glissez dossiers, surlignages et notes sur un dossier ou un vault. Ctrl+clic en sélectionne plusieurs. Les dossiers entiers se déplacent avec tout leur contenu.",
-  "Zurückgenommen: {0}": "Annulé : {0}"
+  "Zurückgenommen: {0}": "Annulé : {0}",
+  "Wort für Wort: {0}": "Mot à mot : {0}",
+  "Diese Wortform kommt im Alten Testament nicht vor, darum gibt es dazu keine Angaben.": "Cette forme du mot n'apparaît pas dans l'Ancien Testament ; il n'y a donc pas d'informations à son sujet.",
+  "Wort für Wort ({0} von {1} Wörtern): Bedeutung und Grammatik hat jedes Wort dort, wo es im Alten Testament in derselben Form steht. Das ist automatisch zugeordnet und kann im Einzelfall danebenliegen.": "Mot à mot ({0} mots sur {1}) : chaque mot reçoit le sens et la grammaire qu'il a là où l'Ancien Testament emploie la même forme. C'est attribué automatiquement et peut parfois être inexact.",
+  "Wort für Wort im hebräischen Neuen Testament": "Mot à mot dans le Nouveau Testament hébreu",
+  "Bedeutung, Grammatik und Strong-Nummer für die Wörter des hebräischen Neuen Testaments, übernommen von denselben Wortformen im Alten Testament. Als kleine Tabelle im Programm enthalten.": "Sens, grammaire et numéro Strong des mots du Nouveau Testament hébreu, repris des mêmes formes dans l'Ancien Testament. Inclus dans le programme sous forme de petite table.",
+  "Forschungsinstitut für Bibelwissenschaft (TAHOT-Daten)": "Institut de recherche biblique (données TAHOT)",
+  "STEPBible TAHOT (Tyndale House)": "STEPBible TAHOT (Tyndale House)"
 }

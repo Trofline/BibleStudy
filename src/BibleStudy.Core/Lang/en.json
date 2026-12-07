@@ -4440,5 +4440,12 @@
   "Verschieben nach …": "Move to …",
   "Was in keinem Ordner liegt. Hierher ziehen nimmt es aus seinem Ordner.": "What is in no folder. Dragging something here takes it out of its folder.",
   "Ziehe Ordner, Markierungen und Notizen auf einen Ordner oder einen Vault. Strg+Klick wählt mehrere. Ganze Ordner wandern mit allem, was darin liegt.": "Drag folders, highlights and notes onto a folder or a vault. Ctrl+click selects several. Whole folders move with everything in them.",
-  "Zurückgenommen: {0}": "Undone: {0}"
+  "Zurückgenommen: {0}": "Undone: {0}",
+  "Wort für Wort: {0}": "Word for word: {0}",
+  "Diese Wortform kommt im Alten Testament nicht vor, darum gibt es dazu keine Angaben.": "This word form does not occur in the Old Testament, so there is no information for it.",
+  "Wort für Wort ({0} von {1} Wörtern): Bedeutung und Grammatik hat jedes Wort dort, wo es im Alten Testament in derselben Form steht. Das ist automatisch zugeordnet und kann im Einzelfall danebenliegen.": "Word for word ({0} of {1} words): each word takes its meaning and grammar from where the Old Testament has the same form. This is matched automatically and can be off now and then.",
+  "Wort für Wort im hebräischen Neuen Testament": "Word for word in the Hebrew New Testament",
+  "Bedeutung, Grammatik und Strong-Nummer für die Wörter des hebräischen Neuen Testaments, übernommen von denselben Wortformen im Alten Testament. Als kleine Tabelle im Programm enthalten.": "Meaning, grammar and Strong's number for the words of the Hebrew New Testament, taken from the same word forms in the Old Testament. Included in the program as a small table.",
+  "Forschungsinstitut für Bibelwissenschaft (TAHOT-Daten)": "Research institute for biblical studies (TAHOT data)",
+  "STEPBible TAHOT (Tyndale House)": "STEPBible TAHOT (Tyndale House)"
 }

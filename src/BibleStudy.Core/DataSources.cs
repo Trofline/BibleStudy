@@ -5,7 +5,7 @@ public sealed record DataSource(string Name, string Purpose, string Author, stri
 
 /// <summary>
 /// The list for the page "Sources and data" – so everyone can see where each piece of information comes from and what they may do with it.
-/// Nothing here is bundled with the program: it is downloaded when first needed and kept in the cache folder. When a source changes its
+/// Almost nothing here is bundled with the program (only the small table of Hebrew word forms): it is downloaded when first needed and kept in the cache folder. When a source changes its
 /// licence or a new one is added, this list has to be updated together with the code (a test checks that the texts are translated).
 /// </summary>
 public static class DataSources
@@ -24,6 +24,8 @@ public static class DataSources
             "STEPBible, Tyndale House Cambridge", "CC BY 4.0", "https://github.com/STEPBible/STEPBible-Data", L("Liddell-Scott-Jones, Greek-English Lexicon, bearbeitet von Tyndale House (Grundlage: Perseus Digital Library)")),
         new(L("Textkritik (Neues Testament)"), L("Wo die großen griechischen Ausgaben (Nestle-Aland, Tyndale House, SBL, Textus Receptus, Byzantinischer Text u. a.) in einem Vers voneinander abweichen."),
             "STEPBible, Tyndale House Cambridge", "CC BY 4.0", "https://github.com/STEPBible/STEPBible-Data", L("Forschungsinstitut für Bibelwissenschaft (TAGNT-Daten)")),
+        new(L("Wort für Wort im hebräischen Neuen Testament"), L("Bedeutung, Grammatik und Strong-Nummer für die Wörter des hebräischen Neuen Testaments, übernommen von denselben Wortformen im Alten Testament. Als kleine Tabelle im Programm enthalten."),
+            "STEPBible, Tyndale House Cambridge", "CC BY 4.0", "https://github.com/STEPBible/STEPBible-Data", L("Forschungsinstitut für Bibelwissenschaft (TAHOT-Daten)")),
         new(L("Syntax und Morphologie"), L("Syntax und Grammatik des griechischen Neuen Testaments (Nestle 1904) und der hebräischen Bibel (Westminster-Kodex): Satzrollen-Suche, Grundtext-Ansicht."),
             "MACULA Greek / Hebrew, Biblica und Clear Bible", "CC BY 4.0", "https://github.com/Clear-Bible", L("Gemeinnützige Organisationen; Grundlage sind der griechische Text von Nestle (1904) und der Westminster-Kodex")),
         new(L("Interlinear"), L("Wort für Wort: Grundtext, Umschrift und englische Bedeutung."),
