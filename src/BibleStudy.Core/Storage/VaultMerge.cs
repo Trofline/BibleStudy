@@ -230,7 +230,7 @@ public sealed partial class VaultStore
             {
                 foreach (var sql in new[]
                 {
-                    "INSERT OR IGNORE INTO main.bookmarks(book,chapter,verse,text,created) SELECT book,chapter,verse,text,created FROM g.bookmarks",
+                    "INSERT OR IGNORE INTO main.bookmarks(book,chapter,verse,text,created,end_verse) SELECT book,chapter,verse,text,created,end_verse FROM g.bookmarks",   // the other copy was opened as a vault: it has end_verse
                     "INSERT INTO main.queue(book,chapter,verse,label) SELECT book,chapter,verse,label FROM g.queue o WHERE NOT EXISTS(SELECT 1 FROM main.queue m WHERE m.book IS o.book AND m.chapter IS o.chapter AND m.verse IS o.verse)",
                     "INSERT INTO main.headings(book,chapter,verse,text,level,created) SELECT book,chapter,verse,text,level,created FROM g.headings o WHERE NOT EXISTS(SELECT 1 FROM main.headings m WHERE m.book IS o.book AND m.chapter IS o.chapter AND m.verse IS o.verse AND m.text IS o.text)",
                     "INSERT INTO main.my_xrefs(fbook,fchapter,fverse,tbook,tchapter,tverse,tend,note,created) SELECT fbook,fchapter,fverse,tbook,tchapter,tverse,tend,note,created FROM g.my_xrefs o WHERE NOT EXISTS(SELECT 1 FROM main.my_xrefs m WHERE m.fbook IS o.fbook AND m.fchapter IS o.fchapter AND m.fverse IS o.fverse AND m.tbook IS o.tbook AND m.tchapter IS o.tchapter AND m.tverse IS o.tverse)",

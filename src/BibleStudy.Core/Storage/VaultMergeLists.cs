@@ -4,15 +4,17 @@ public sealed partial class VaultStore
 {
     /// <summary>
     /// A plain list of a vault for the three-way merge: <paramref name="Key"/> says which rows are the same entry (an SQL expression over the row "t"),
-    /// <paramref name="Columns"/> are what can change about it.
+    /// <paramref name="Columns"/> are what can change about it. <paramref name="Later"/> is a column that came in a later version: a copy of an older version
+    /// does not have it (or lost it), so its being empty there says nothing; the list is compared all the same, and an empty value there never wins over a filled one.
     /// </summary>
-    sealed record ListSpec(string Table, string Key, string[] Columns);
+    sealed record ListSpec(string Table, string Key, string[] Columns, string? Later = null);
 
     static readonly ListSpec[] Lists =
     [
         // a to-do is its text under its parent task; ticking off, the date and the verse can change
         new("todos", "IFNULL((SELECT p.text FROM todos p WHERE p.id=t.parent_id),'')||char(1)||IFNULL(t.text,'')", ["done", "due", "book", "chapter", "verse"]),
-        new("bookmarks", "t.book||'|'||t.chapter||'|'||IFNULL(t.verse,'')", ["text"]),
+        // a bookmark is its first verse; a range (9–15) keeps its last verse in end_verse, which older versions do not know
+        new("bookmarks", "t.book||'|'||t.chapter||'|'||IFNULL(t.verse,'')", ["text", "end_verse"], Later: "end_verse"),
         new("queue", "t.book||'|'||t.chapter||'|'||IFNULL(t.verse,'')", ["label"]),
         new("prayers", "IFNULL(t.text,'')||char(1)||IFNULL(t.created,'')", ["answered", "note", "book", "chapter", "verse"]),
         new("headings", "t.book||'|'||t.chapter||'|'||IFNULL(t.verse,'')||'|'||t.text", ["level"]),
@@ -25,9 +27,17 @@ public sealed partial class VaultStore
         new("voice_notes", "t.uid", ["title", "book", "chapter", "verse"]),
     ];
 
-    sealed record ListRow(long Id, object?[] Values)
+    sealed record ListRow(long Id, object?[] Values);
+
+    /// <summary>Whether a copy still holds the entry as it was: equal in every column, where an empty <see cref="ListSpec.Later"/> column of the copy counts as unchanged.</summary>
+    static bool Unchanged(ListSpec spec, ListRow copy, ListRow was)
     {
-        public bool Same(ListRow o) => Values.Select(v => v?.ToString() ?? "").SequenceEqual(o.Values.Select(v => v?.ToString() ?? ""));
+        for (var i = 0; i < spec.Columns.Length; i++)
+        {
+            if (copy.Values[i] is null && spec.Columns[i] == spec.Later) continue;
+            if ((copy.Values[i]?.ToString() ?? "") != (was.Values[i]?.ToString() ?? "")) return false;
+        }
+        return true;
     }
 
     Dictionary<string, ListRow> ListRows(ListSpec spec)
@@ -62,7 +72,7 @@ public sealed partial class VaultStore
                 cmd.CommandText = $"SELECT name FROM pragma_table_info('{spec.Table}')";   // the names are ours, not from outside
                 var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 using (var r = cmd.ExecuteReader()) while (r.Read()) columns.Add(r.GetString(0));
-                if (spec.Columns.Any(c => !columns.Contains(c))) missing.Add(spec.Table);
+                if (spec.Columns.Any(c => c != spec.Later && !columns.Contains(c))) missing.Add(spec.Table);
             }
         }
         catch (Microsoft.Data.Sqlite.SqliteException) { foreach (var spec in Lists) missing.Add(spec.Table); }   // not readable: compare nothing
@@ -95,7 +105,7 @@ public sealed partial class VaultStore
             foreach (var (key, b) in bas.ListRows(spec))
             {
                 mine.TryGetValue(key, out var m); theirs.TryGetValue(key, out var t);
-                var mineSame = m is not null && m.Same(b); var theirSame = t is not null && t.Same(b);
+                var mineSame = m is not null && Unchanged(spec, m, b); var theirSame = t is not null && Unchanged(spec, t, b);
                 if (mineSame && t is null) { var id = m!.Id; var s = spec; deletions.Add(() => DeleteListRow(s, id)); }
                 else if (mineSame && !theirSame) { SetListRow(spec, m!.Id, t!.Values); taken++; }
                 else if (theirSame && m is null) other.DeleteListRow(spec, t!.Id);          // deleted here: it must not come back
