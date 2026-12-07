@@ -28,6 +28,26 @@ public class ImportTests : IDisposable
         Assert.Contains("Himmel", bible.Footnotes[0].Note.Text);
     }
 
+    [Theory]
+    [InlineData("A. l. infolge der bisherigen G2193+G737 NA Gewöhnung NA an das NA Götzenbild.", "A. l. infolge der bisherigen Gewöhnung an das Götzenbild.")]
+    [InlineData("O. Gesinnung G5427.", "O. Gesinnung.")]
+    [InlineData("TR: und er sprach.", "TR: und er sprach.")]
+    [InlineData("So nach NA; TR liest anders.", "So nach NA; TR liest anders.")]
+    [InlineData("Im Hebr. \"Himmel\" im Plural.", "Im Hebr. \"Himmel\" im Plural.")]
+    public void CsvNote_LosesStrongNumbersAndEditionMarkers(string raw, string clean) => Assert.Equal(clean, BibleImporters.CleanCsvNote(raw));
+
+    [Fact]
+    public void CsvOfflineHtml_NoteWithNumberSpansReadsAsText()
+    {
+        const string verse = """
+            <p class="vb-paragraph"><span class="bible-verse"><span class="btn-group btn-verse-button"><button type="button" class="btn" data-reference="1. Kor 8,{0}" data-url="u" data-player-start="0">{0}</button></span> <span class="bible-verse-text">Aber nicht in allen<sup class="footnote" data-footnote="A. l. infolge der &lt;a class=&quot;strong-link&quot;&gt;bisherigen&lt;span class=&quot;strong-no&quot;&gt; G2193+G737&lt;/span&gt;&lt;/a&gt;&lt;span class=&quot;text-variant&quot;&gt;NA&lt;/span&gt; Gewöhnung">b</sup> ist die Erkenntnis.</span></span></p>
+            """;
+        var path = Path.Combine(_dir, "note.html");
+        File.WriteAllText(path, "<html>" + string.Concat(Enumerable.Range(1, 1100).Select(i => string.Format(verse, (i % 30) + 1))) + "</html>");
+        var bible = BibleImporters.ReadCsvOfflineHtml(path);
+        Assert.Equal("A. l. infolge der bisherigen Gewöhnung", bible.Footnotes[0].Note.Text);
+    }
+
     [Fact]
     public void CsvOfflineHtml_KeepsTheParagraphsAVerseGoesOnIn()
     {

@@ -162,7 +162,7 @@ public partial class MainWindow
             {
                 var num = v.Number;
                 var cell = VerseCell(v, num, cols[i].T, size, i == 0 && noted.Contains(num), notes[i], i, foreign);
-                var chips = i == 0 ? XrefChips(num, primary.Id) : foreign && _colOwn[i] is { } own ? ForeignPathChips(own.Book, own.Chapter, num) : null;
+                var chips = i == 0 ? XrefChips(num, primary.Id) : foreign && _colOwn[i] is { } own ? ForeignPathChips(own.Book, own.Chapter, num, cols[i].C?.Verses.Select(x => x.Number).DefaultIfEmpty(int.MaxValue).Max() ?? int.MaxValue) : null;
                 var box = MakeVerseBox(chips is not null ? new StackPanel { Children = { cell, chips } } : cell, num, foreign, i);
                 if (i == 0 || foreign) AddTranslationHeadings(panel, cols[i].C, num);   // the headings of the translation, as in the main text
                 if (i == 0) AddHeadings(panel, num);
@@ -193,9 +193,9 @@ public partial class MainWindow
     }
 
     /// <summary>Under a verse of a column with a passage of its own: the reading paths that have a step there (as under the main text).</summary>
-    Control? ForeignPathChips(string book, int chapter, int verse)
+    Control? ForeignPathChips(string book, int chapter, int verse, int lastVerse)
     {
-        var paths = PathChips(book, chapter, verse).ToList();
+        var paths = PathChips(book, chapter, verse, null, lastVerse).ToList();
         if (paths.Count == 0) return null;
         var wrap = new WrapPanel { Margin = new(_phone ? 6 : 30, 0, 0, 6) };
         foreach (var p in paths) wrap.Children.Add(p);

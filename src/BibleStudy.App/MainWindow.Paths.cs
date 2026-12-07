@@ -78,18 +78,27 @@ public partial class MainWindow
 
     // ---- under the verse ------------------------------------------------------------------------------------------------
 
-    /// <summary>Under a step: the path, which step it is, and the step before and after (a click goes there).</summary>
-    IEnumerable<Control> PathChips(int verse) => PathChips(_curBook, _curChapter, verse, _chapterPaths);
+    /// <summary>The last verse of the chapter in the main text (a step that reaches past it ends its bar there).</summary>
+    int _chapterLastVerse = int.MaxValue;
+
+    /// <summary>
+    /// Under a step: the path, which step it is, and the step before and after (a click goes there). The bar stands under the last verse of the
+    /// step, so that a step of several verses (Luke 8:43–48) is read first and then leads on.
+    /// </summary>
+    IEnumerable<Control> PathChips(int verse) => PathChips(_curBook, _curChapter, verse, _chapterPaths, _chapterLastVerse);
+
+    /// <summary>The verse under which the bar of a step stands: its last one, but not past the end of the chapter.</summary>
+    internal static int StepBarVerse(StudyPassage s, int lastVerse) => Math.Max(s.From, Math.Min(Math.Max(s.From, s.To), lastVerse));
 
     /// <summary>The same for a verse of another chapter (a column side by side with a passage of its own).</summary>
-    IEnumerable<Control> PathChips(string book, int chapter, int verse, IEnumerable<ReadingPath>? paths = null)
+    IEnumerable<Control> PathChips(string book, int chapter, int verse, IEnumerable<ReadingPath>? paths = null, int lastVerse = int.MaxValue)
     {
         foreach (var p in paths ?? ReadingPaths().Where(x => x.Steps.Any(s => s.Covers(book, chapter))))
         {
             for (var i = 0; i < p.Steps.Count; i++)
             {
                 var s = p.Steps[i];
-                if (!s.Covers(book, chapter) || s.From != verse) continue;
+                if (!s.Covers(book, chapter) || StepBarVerse(s, lastVerse) != verse) continue;
                 var path = p; var index = i;
                 var color = PathColor(p);
                 // a WrapPanel, not a row: on a narrow screen (the phone) the pieces go onto the next line instead of past the edge
