@@ -540,6 +540,7 @@ public partial class MainWindow : AppWindow
             await LoadChapterRefsAsync(b.Id, number);
             if (generation != _showGeneration) return;
             LoadChapterPaths();
+            _chapterLastVerse = cols[0].C?.Verses.Select(v => v.Number).DefaultIfEmpty(int.MaxValue).Max() ?? int.MaxValue;
             if (_independent) BuildIndependent(cols, size, noted, notes!, t);
             else foreach (var num in cols.SelectMany(c => c.C?.Verses.Select(v => v.Number) ?? []).Distinct().Order())
             {

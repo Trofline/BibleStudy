@@ -208,13 +208,18 @@ public static partial class BibleImporters
             else if (t.Groups["note"].Success)
             {
                 // The note text itself contains escaped HTML (links to Strong's numbers); keep only the words.
-                var note = Whitespace().Replace(WebUtility.HtmlDecode(Tags().Replace(WebUtility.HtmlDecode(t.Groups["text"].Value), "")), " ").Trim();
-                segments.Add(new Segment("", false, null, addFootnote(StrongSuffixInline().Replace(note, ""))));
+                // Its words carry the same number spans ("G2193") and edition markers ("NA") as the verse: out with them too.
+                var inner = RemoveSpans(WebUtility.HtmlDecode(t.Groups["text"].Value), "strong-no", "text-variant");
+                var note = Whitespace().Replace(WebUtility.HtmlDecode(Tags().Replace(inner, "")), " ").Trim();
+                segments.Add(new Segment("", false, null, addFootnote(CleanCsvNote(StrongSuffixInline().Replace(note, "")))));
             }
             else if (t.Groups["plain"].Success) { var text = WebUtility.HtmlDecode(t.Groups["plain"].Value); if (text.Length > 0) segments.Add(new Segment(text)); }
         }
         return Normalize(segments);
     }
+
+    /// <summary>A footnote of the CSV Elberfelder without the leftovers of its markup (Strong's numbers, edition markers): see <see cref="TextLeftovers"/>.</summary>
+    public static string CleanCsvNote(string note) => TextLeftovers.CleanNote(note, editionMarkers: true);
 
     /// <summary>Takes out every &lt;span&gt; whose class list contains one of the given classes, with what is inside it (also nested spans).</summary>
     public static string RemoveSpans(string html, params string[] classes)

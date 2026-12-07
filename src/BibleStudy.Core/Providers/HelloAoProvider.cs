@@ -53,7 +53,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
         return list.EnumerateArray().Select(f => new Footnote(
             f.GetProperty("noteId").GetInt32(),
             f.TryGetProperty("reference", out var r) && r.TryGetProperty("verse", out var v) ? v.GetInt32() : 0,
-            Str(f, "text"))).ToList();
+            BibleStudy.Core.Import.TextLeftovers.CleanNote(Str(f, "text"), editionMarkers: false))).ToList();
     }
 
     public static string CrossRefAttribution => L("Querverweise © OpenBible.info, CC BY 4.0 (openbible.info/labs/cross-references)");
