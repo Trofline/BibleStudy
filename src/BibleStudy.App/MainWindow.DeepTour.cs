@@ -118,7 +118,7 @@ public partial class MainWindow
                 () => _selectCount > _deepBase.Selects && OnDemoChapter && _selected == DemoVerse,
                 async () => { await EnsureDemoChapterAsync(); SelectVerse(DemoVerse); }, EnsureDemoChapterAsync),
             new("multi", verse, K("Mehrere Verse wählen"),
-                K("Halte Umschalt gedrückt und klick auf einen anderen Vers: Alle Verse dazwischen sind gewählt. Mit Strg+Klick nimmst du einzelne Verse dazu oder weg, mit Umschalt+↑/↓ geht es per Tastatur. Am Handy drückst du lange auf eine Versnummer und ziehst den Finger nach unten. Färben, Kopieren und „In Dokument einfügen“ gelten dann für alle."),
+                K("Halte die Maustaste auf einer Versnummer gedrückt und zieh nach unten: Alle Verse bis dahin sind gewählt. Dasselbe geht mit Umschalt+Klick auf einen anderen Vers, mit Strg+Klick nimmst du einzelne Verse dazu oder weg, mit Umschalt+↑/↓ geht es per Tastatur. Am Handy drückst du lange auf eine Versnummer und ziehst den Finger nach unten. Färben, Kopieren und „In Dokument einfügen“ gelten dann für alle."),
                 DemoVerseBox, K("Wähle die Verse 16 bis 18."),
                 () => OnDemoChapter && _selVerses.Count >= 2,
                 () => { ChooseVerseRange(DemoVerse, DemoVerse + 2); return Task.CompletedTask; },

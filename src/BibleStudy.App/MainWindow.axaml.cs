@@ -885,7 +885,15 @@ public partial class MainWindow : AppWindow
             _selVerses.Clear(); foreach (var n in chosenBefore) _selVerses.Add(n);
             Paint();
         }
-        if (!foreign && props.IsLeftButtonPressed && !withKeys && onNumber && _settings.SelectionPopup && !_settings.QuickMark)
+        if (!foreign && props.IsLeftButtonPressed && !withKeys && onNumber && e.Pointer.Type != PointerType.Touch && _cells.FirstOrDefault(c => ReferenceEquals(c.Tb, tb)) is { } numberCell)
+        {
+            // with the mouse, as with a finger: hold the button on a verse number and pull down (or up) to choose several verses;
+            // letting go without pulling is the click it always was (the colors, or the quick color)
+            e.Handled = true;
+            _drag = new DragState { Anchor = numberCell, Start = e.GetPosition(this), Last = e.GetPosition(this), Cells = ColCells(numberCell), Scroller = ScrollerOf(numberCell), VerseRange = true, MouseNumber = true, Verse = verse };
+            e.Pointer.Capture(ReaderScroll);
+        }
+        else if (!foreign && props.IsLeftButtonPressed && !withKeys && onNumber && _settings.SelectionPopup && !_settings.QuickMark)
         {
             e.Handled = true;
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowSelectionPopup(verse), Avalonia.Threading.DispatcherPriority.Background);
