@@ -92,8 +92,10 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
         {
             c.Parameters.AddWithValue("$t", translationId); c.Parameters.AddWithValue("$b", bookId); c.Parameters.AddWithValue("$c", chapter);
         }, r => new Footnote(r.GetInt32(0), r.GetInt32(1), r.GetString(2)));
-        // the CSV Elberfelder imported before its notes were cleaned on import: cleaned here, so nobody has to import it again
-        if (translationId == "local:elbcsv") notes = notes.Select(n => n with { Text = BibleImporters.CleanCsvNote(n.Text) }).ToList();
+        // leftovers of the markup a file came in (Strong's numbers, tags; the edition markers of the CSV Elberfelder): cleaned when read, so
+        // Bibles imported before need no new import
+        var csv = translationId == "local:elbcsv";
+        notes = notes.Select(n => n with { Text = TextLeftovers.CleanNote(n.Text, csv) }).ToList();
         var headings = Query("SELECT verse,text,level FROM headings WHERE translation=$t AND book=$b AND chapter=$c ORDER BY verse, ord", c =>
         {
             c.Parameters.AddWithValue("$t", translationId); c.Parameters.AddWithValue("$b", bookId); c.Parameters.AddWithValue("$c", chapter);

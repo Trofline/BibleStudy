@@ -31,10 +31,26 @@ public class ImportTests : IDisposable
     [Theory]
     [InlineData("A. l. infolge der bisherigen G2193+G737 NA Gewöhnung NA an das NA Götzenbild.", "A. l. infolge der bisherigen Gewöhnung an das Götzenbild.")]
     [InlineData("O. Gesinnung G5427.", "O. Gesinnung.")]
+    [InlineData("A. f. h. durch NA Sidon NA.", "A. f. h. durch Sidon.")]
+    [InlineData("O. &quot;Liebe&quot; <i>agape</i>", "O. \"Liebe\" agape")]
     [InlineData("TR: und er sprach.", "TR: und er sprach.")]
     [InlineData("So nach NA; TR liest anders.", "So nach NA; TR liest anders.")]
     [InlineData("Im Hebr. \"Himmel\" im Plural.", "Im Hebr. \"Himmel\" im Plural.")]
     public void CsvNote_LosesStrongNumbersAndEditionMarkers(string raw, string clean) => Assert.Equal(clean, BibleImporters.CleanCsvNote(raw));
+
+    [Theory]
+    [InlineData("Or \"love\"; Gk. agape G26.", "Or \"love\"; Gk. agape.")]
+    [InlineData("Some manuscripts add the verse. NA", "Some manuscripts add the verse. NA")]   // other translations: no edition markers taken out
+    [InlineData("\\f + \\fr 1:1 \\ft In the beginning\\f*", "+ 1:1 In the beginning")]
+    public void AnyNote_LosesMarkupLeftovers(string raw, string clean) => Assert.Equal(clean, TextLeftovers.CleanNote(raw, editionMarkers: false));
+
+    [Fact]
+    public void Find_NamesTheLeftovers()
+    {
+        Assert.Equal([TextLeftovers.Kind.Strong, TextLeftovers.Kind.EditionMarker], TextLeftovers.Find("A. l. infolge der bisherigen G2193+G737 NA Gewöhnung", true));
+        Assert.Empty(TextLeftovers.Find("Im Hebr. \"Himmel\" im Plural.", true));
+        Assert.Contains(TextLeftovers.Kind.HtmlTag, TextLeftovers.Find("ein <b>Wort</b>", false));
+    }
 
     [Fact]
     public void CsvOfflineHtml_NoteWithNumberSpansReadsAsText()

@@ -211,27 +211,15 @@ public static partial class BibleImporters
                 // Its words carry the same number spans ("G2193") and edition markers ("NA") as the verse: out with them too.
                 var inner = RemoveSpans(WebUtility.HtmlDecode(t.Groups["text"].Value), "strong-no", "text-variant");
                 var note = Whitespace().Replace(WebUtility.HtmlDecode(Tags().Replace(inner, "")), " ").Trim();
-                segments.Add(new Segment("", false, null, addFootnote(CleanCsvNote(note))));
+                segments.Add(new Segment("", false, null, addFootnote(CleanCsvNote(StrongSuffixInline().Replace(note, "")))));
             }
             else if (t.Groups["plain"].Success) { var text = WebUtility.HtmlDecode(t.Groups["plain"].Value); if (text.Length > 0) segments.Add(new Segment(text)); }
         }
         return Normalize(segments);
     }
 
-    /// <summary>
-    /// A footnote of the CSV Elberfelder without the leftovers of its markup: Strong's numbers after a word ("bisherigen G2193+G737") and the
-    /// markers of the text edition after a word ("Gewöhnung NA"). Elias found "A. l. infolge der bisherigen G2193+G737 NA Gewöhnung NA an das NA
-    /// Götzenbild." in 1 Cor 8:7. A marker that the note names on purpose ("TR: …", "nach NA") stays. Also run over notes imported before.
-    /// </summary>
-    public static string CleanCsvNote(string note)
-    {
-        if (string.IsNullOrEmpty(note)) return note;
-        var clean = StrongsInNote().Replace(note, "");
-        clean = EditionMarkerInNote().Replace(clean, "");
-        clean = StrongSuffixInline().Replace(clean, "");
-        clean = Whitespace().Replace(clean, " ").Trim();
-        return SpaceBeforePunctuation().Replace(clean, "$1");
-    }
+    /// <summary>A footnote of the CSV Elberfelder without the leftovers of its markup (Strong's numbers, edition markers): see <see cref="TextLeftovers"/>.</summary>
+    public static string CleanCsvNote(string note) => TextLeftovers.CleanNote(note, editionMarkers: true);
 
     /// <summary>Takes out every &lt;span&gt; whose class list contains one of the given classes, with what is inside it (also nested spans).</summary>
     public static string RemoveSpans(string html, params string[] classes)
@@ -323,10 +311,6 @@ public static partial class BibleImporters
     [GeneratedRegex(@"(?<l>[GgHhAa])0*(?<n>\d+)")] private static partial Regex StrongId();
     [GeneratedRegex(@"\s*[~(]*[GHA]\d+\S*\s*$")] private static partial Regex StrongSuffix();
     [GeneratedRegex(@"\s[~(]*[GHA]\d{1,4}(:\d+)?\)?(?=\s|$|[.,;:!?])")] private static partial Regex StrongSuffixInline();
-    [GeneratedRegex(@"(?<=\S)\s+[~(]*[GHA]\d{1,5}(?:\s*\+\s*[GHA]?\d{1,5})*\)?(?=\s|$|[.,;:!?)])")] private static partial Regex StrongsInNote();
-    // after a word (not after "nach", "und", "oder", "laut", "im", "der", "des", "die", "den", "dem" or a comma, where it is named), not before ":"
-    [GeneratedRegex(@"(?<=\p{L}\p{L}|[.)])(?<!\b(?:nach|und|oder|laut|im|der|des|die|den|dem|vom|mit|in|wie|so))\s+(?:NA|TR|MT)\b(?!\s*:)")] private static partial Regex EditionMarkerInNote();
-    [GeneratedRegex(@"\s+([.,;:!?)])")] private static partial Regex SpaceBeforePunctuation();
     [GeneratedRegex("<[^>]+>")] private static partial Regex Tags();
     [GeneratedRegex(@"\s+")] private static partial Regex Whitespace();
     [GeneratedRegex("<(RF|FI)>.*?<(Rf|Fi)>", RegexOptions.Singleline)] private static partial Regex EswordNotes();
