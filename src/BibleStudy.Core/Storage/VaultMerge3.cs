@@ -25,6 +25,8 @@ public sealed partial class VaultStore
         var other = new VaultStore(otherDbPath, "other");
         int taken = 0;
         var deletions = new List<Action>();
+        var intended = new List<Action>();   // moved into another vault over there: no lost copy, these deletions are meant
+        var movedThere = other.MovedOut();
 
         // marks: the same words of the same verses; what can change is the color, the note and the tags
         static Dictionary<string, Mark> Marks(VaultStore s) { var d = new Dictionary<string, Mark>(); foreach (var m in s.GetMarks()) d.TryAdd(MarkKey(m), m); return d; }
@@ -34,7 +36,7 @@ public sealed partial class VaultStore
         {
             mineMarks.TryGetValue(key, out var m); theirMarks.TryGetValue(key, out var t);
             var mineSame = m is not null && SameMark(m, b); var theirSame = t is not null && SameMark(t, b);
-            if (mineSame && t is null) { var id = m!.Id; deletions.Add(() => TrashMark(id)); }
+            if (mineSame && t is null) { var id = m!.Id; (movedThere.Contains(MovedMarkKey(m)) ? intended : deletions).Add(() => TrashMark(id)); }
             else if (mineSame && !theirSame) { UpdateMark(m!.Id, t!.Color, t.Note, m.FolderId, t.Tags); taken++; }
             else if (theirSame && m is null) other.DeleteMark(t!.Id);                                   // deleted here: it must not come back
             else if (theirSame && !mineSame) other.UpdateMark(t!.Id, m!.Color, m.Note, t.FolderId, m.Tags);   // the old state there must not be added to the new one here
@@ -47,7 +49,7 @@ public sealed partial class VaultStore
             mineNotes.TryGetValue(b.Ref, out var m); theirNotes.TryGetValue(b.Ref, out var t);
             var was = Unnumbered(b.Text).Trim();
             var mineSame = m is not null && Unnumbered(m.Text).Trim() == was; var theirSame = t is not null && Unnumbered(t.Text).Trim() == was;
-            if (mineSame && t is null) { var r = b.Ref; deletions.Add(() => TrashNote(r)); }
+            if (mineSame && t is null) { var r = b.Ref; (movedThere.Contains(MovedNoteKey(r)) ? intended : deletions).Add(() => TrashNote(r)); }
             else if (mineSame && !theirSame) { SetNote(b.Ref, Unnumbered(t!.Text)); taken++; }
             else if (theirSame && m is null) other.SetNote(b.Ref, "");
             else if (theirSame && !mineSame) other.SetNote(b.Ref, Unnumbered(m!.Text));
@@ -61,7 +63,7 @@ public sealed partial class VaultStore
             mineDocs.TryGetValue(title, out var m); theirDocs.TryGetValue(title, out var t);
             var was = Unnumbered(b.Body).Trim();
             var mineSame = m is not null && Unnumbered(m.Body).Trim() == was; var theirSame = t is not null && Unnumbered(t.Body).Trim() == was;
-            if (mineSame && t is null) { var id = m!.Id; deletions.Add(() => TrashDocument(id)); }
+            if (mineSame && t is null) { var id = m!.Id; (movedThere.Contains(MovedDocKey(m.Title)) ? intended : deletions).Add(() => TrashDocument(id)); }
             else if (mineSame && !theirSame) { UpdateDocument(m!.Id, m.Title, Unnumbered(t!.Body), m.Path, m.IsTemplate, m.Tags, m.FolderId); taken++; }
             else if (theirSame && m is null) other.DeleteDocument(t!.Id);
             else if (theirSame && !mineSame) other.UpdateDocument(t!.Id, t.Title, Unnumbered(m!.Body), t.Path, t.IsTemplate, t.Tags, t.FolderId);
@@ -70,11 +72,20 @@ public sealed partial class VaultStore
         // the plain lists: to-dos, bookmarks, the reading queue, prayers, own headings and cross references, the archive of the Bible studies
         var listCount = MergeLists(other, bas, deletions, ref taken, skipLists);
 
+        // the structure: a mark, note or document that the other side put into another folder (and that lies here where it lay before) follows it
+        taken += TakeFolderMoves(other, bas);
+
         var total = mineMarks.Count + mineNotes.Count + mineDocs.Count + listCount;
         var held = 0;
         if (deletions.Count > Math.Max(5, total / 4)) held = deletions.Count;   // looks like a lost or reset copy over there: keep everything
         else foreach (var d in deletions) d();
+        foreach (var d in intended) d();
+        // a folder deleted (or moved, or renamed) here must not come back from the other copy, when nothing new lies in it there
+        DropFoldersGoneHere(other, bas);
+        MergeMovedOut(other);
         var merge = MergeFrom(otherDbPath, copySuffix);
-        return new ThreeWayResult(merge, taken, held > 0 ? 0 : deletions.Count, held);
+        // a folder deleted (or moved, or renamed) over there goes here too, when it is empty here by now
+        if (held == 0) DropFoldersGoneThere(other, bas);
+        return new ThreeWayResult(merge, taken, held > 0 ? intended.Count : deletions.Count + intended.Count, held);
     }
 }
