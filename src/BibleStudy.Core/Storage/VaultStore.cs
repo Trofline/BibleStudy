@@ -112,6 +112,7 @@ public sealed partial class VaultStore : SqliteDb
             if (Query($"SELECT 1 FROM pragma_table_info('todos') WHERE name='{column}'", _ => { }, _ => 1).Count == 0)
                 Exec($"ALTER TABLE todos ADD COLUMN {column} {type}");
         InitTrash();
+        InitMoves();
         InitVersions();   // after the trash: versions of documents that left the trash go too
         Exec("CREATE TABLE IF NOT EXISTS mark_places(mark_id INT, translation TEXT, verse INT, start_off INT, end_off INT, PRIMARY KEY(mark_id, translation, verse))");   // a place corrected by hand
         Exec("CREATE TABLE IF NOT EXISTS doc_seq(high INTEGER NOT NULL)");
