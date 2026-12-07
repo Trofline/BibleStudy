@@ -12,6 +12,7 @@ static class Licenses
         (L("MACULA Greek / Hebrew (Clear Bible)"), L("Morphologie und Syntax"), L("CC BY 4.0")),
         (L("Easton's Bible Dictionary"), L("Bibellexikon"), L("Gemeinfrei (1897)")),
         (L("STEPBible Lexikon (Tyndale House)"), L("Strong-Wörterbuch"), L("CC BY 4.0")),
+        (L("STEPBible TAHOT (Tyndale House)"), L("Wort für Wort im hebräischen Neuen Testament"), L("CC BY 4.0")),
         ("OpenThesaurus", L("Deutsche Synonyme"), L("CC BY-SA 4.0 / LGPL")),
         (L("Natural Earth"), L("Weltkarte"), L("Gemeinfrei")),
         ("QRCoder", L("QR-Code für die Handys"), "MIT"),

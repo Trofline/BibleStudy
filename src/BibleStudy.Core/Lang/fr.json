@@ -4393,5 +4393,12 @@
   "Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg.": "Ce que tu mets plus tard dans le dossier s'ajoute à la fin du parcours de lecture. Retirer ou supprimer quelque chose n'enlève aucune étape.",
   "Neue Markierungen in „{0}“ unten anhängen": "Ajouter à la fin les nouveaux surlignages de « {0} »",
   "„{0}“ wächst jetzt mit dem Ordner.": "« {0} » grandit maintenant avec son dossier.",
-  "„{0}“ wächst nicht mehr mit dem Ordner.": "« {0} » ne grandit plus avec son dossier."
+  "„{0}“ wächst nicht mehr mit dem Ordner.": "« {0} » ne grandit plus avec son dossier.",
+  "Wort für Wort: {0}": "Mot à mot : {0}",
+  "Diese Wortform kommt im Alten Testament nicht vor, darum gibt es dazu keine Angaben.": "Cette forme du mot n'apparaît pas dans l'Ancien Testament ; il n'y a donc pas d'informations à son sujet.",
+  "Wort für Wort ({0} von {1} Wörtern): Bedeutung und Grammatik hat jedes Wort dort, wo es im Alten Testament in derselben Form steht. Das ist automatisch zugeordnet und kann im Einzelfall danebenliegen.": "Mot à mot ({0} mots sur {1}) : chaque mot reçoit le sens et la grammaire qu'il a là où l'Ancien Testament emploie la même forme. C'est attribué automatiquement et peut parfois être inexact.",
+  "Wort für Wort im hebräischen Neuen Testament": "Mot à mot dans le Nouveau Testament hébreu",
+  "Bedeutung, Grammatik und Strong-Nummer für die Wörter des hebräischen Neuen Testaments, übernommen von denselben Wortformen im Alten Testament. Als kleine Tabelle im Programm enthalten.": "Sens, grammaire et numéro Strong des mots du Nouveau Testament hébreu, repris des mêmes formes dans l'Ancien Testament. Inclus dans le programme sous forme de petite table.",
+  "Forschungsinstitut für Bibelwissenschaft (TAHOT-Daten)": "Institut de recherche biblique (données TAHOT)",
+  "STEPBible TAHOT (Tyndale House)": "STEPBible TAHOT (Tyndale House)"
 }

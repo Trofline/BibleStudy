@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using BibleStudy.Core;
 using BibleStudy.Core.Models;
 using BibleStudy.Core.Providers;
 
@@ -136,7 +137,7 @@ public partial class MainWindow
         GrundtextCheckBtn.IsVisible = false;
         GrundtextSource.Text = septuagint
             ? L("Septuaginta: Ausgabe von Brenton (ebible.org), gemeinfrei") + " · " + SyntaxProvider.Attribution + " · " + StrongsDictionary.Attribution
-            : L("Hebräisches Neues Testament: Salkinson-Ginsburg (ebible.org), gemeinfrei");
+            : L("Hebräisches Neues Testament: Salkinson-Ginsburg (ebible.org), gemeinfrei") + " · " + L("Wort für Wort: {0}", HebrewForms.Attribution) + " · " + StrongsDictionary.Attribution;
         Chapter? chapter = null;
         string? error = null;
         try
@@ -154,14 +155,34 @@ public partial class MainWindow
                 ? L("{0} · {1} ließ sich nicht laden: {2}", Label(r), name, error)
                 : L("{0} · Diesen Vers gibt es hier nicht ({1}: andere Zählung, oder er fehlt dort).", Label(r), name);
         }
-        else
+        else if (septuagint)
         {
-            GrundtextInfo.Text = septuagint
-                ? L("{0} · Griechisch: Septuaginta, das griechische Alte Testament. Die Verszählung kann vom hebräischen Text abweichen.", Label(r))
-                : L("{0} · Hebräisch: das Neue Testament, ins Hebräische übersetzt (Salkinson-Ginsburg, 1885). Kein Urtext, aber es zeigt die hebräischen Begriffe hinter dem Griechischen.", Label(r));
-            GrundtextDetail.Children.Add(VerseCard(septuagint ? verse.Text : Heb(verse.Text), rightToLeft: !septuagint));
+            GrundtextInfo.Text = L("{0} · Griechisch: Septuaginta, das griechische Alte Testament. Die Verszählung kann vom hebräischen Text abweichen.", Label(r));
+            GrundtextDetail.Children.Add(VerseCard(verse.Text, rightToLeft: false));
         }
+        else await ShowHebrewNtWordsAsync(r, verse.Text);
         if (septuagint) await AddSeptuagintWordsAsync(r);
+    }
+
+    /// <summary>
+    /// The Hebrew New Testament word for word, like the Old Testament: each word is looked up among the word forms of the Hebrew Old
+    /// Testament (Salkinson wrote biblical Hebrew), so it gets transliteration, meaning, Strong's number and grammar from there. Read from
+    /// right to left; a form the Old Testament does not have (a Greek name, a newer word) shows only the word.
+    /// </summary>
+    async Task ShowHebrewNtWordsAsync(VerseRef r, string text)
+    {
+        var unknown = L("Diese Wortform kommt im Alten Testament nicht vor, darum gibt es dazu keine Angaben.");
+        List<InterlinearWord> words;
+        try { words = HebrewForms.ToInterlinear(await Task.Run(() => HebrewForms.AnalyzeVerse(text, r.Verse)), unknown); }
+        catch (Exception) { words = []; }   // without the table the verse text alone stays
+        if (_grundtextRef != r) return;   // the user moved on
+        if (words.Count == 0) { GrundtextDetail.Children.Add(VerseCard(Heb(text), rightToLeft: true)); return; }
+        var found = words.Count(w => w.Strongs.Length > 0);
+        GrundtextInfo.Text = L("{0} · Hebräisch: das Neue Testament, ins Hebräische übersetzt (Salkinson-Ginsburg, 1885). Kein Urtext, aber es zeigt die hebräischen Begriffe hinter dem Griechischen.", Label(r)) + " " +
+                             L("Wort für Wort ({0} von {1} Wörtern): Bedeutung und Grammatik hat jedes Wort dort, wo es im Alten Testament in derselben Form steht. Das ist automatisch zugeordnet und kann im Einzelfall danebenliegen.", found, words.Count);
+        GrundtextPanel.FlowDirection = FlowDirection.RightToLeft;
+        ShowGrundtextVerse(words);
+        foreach (var w in words) GrundtextPanel.Children.Add(WordCell(w.Strongs.Length > 0 ? w : w with { Gloss = "–" }));
     }
 
     /// <summary>Word for word: which Greek word the Septuagint uses for each Hebrew word of the verse (MACULA Hebrew); a tap opens the dictionary.</summary>
