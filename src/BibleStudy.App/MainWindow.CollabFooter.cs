@@ -85,6 +85,9 @@ public partial class MainWindow
     {
         if (_micChip is null || _camChip is null || _roomChip is null) return;
         var open = CollabOpen;
+        // without a room nothing here moves: a slow look now and then is enough (the bars need 80 ms only while one talks)
+        var want = TimeSpan.FromMilliseconds(open ? 80 : 500);
+        if (_footTimer is { } ft && ft.Interval != want) ft.Interval = want;
         if (!open) { _roomSince = null; _micMuted = false; _camPaused = false; CollabChips.IsVisible = false; return; }
         _roomSince ??= DateTime.UtcNow;
         CollabChips.IsVisible = true;
