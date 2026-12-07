@@ -30,7 +30,8 @@ public partial class MainWindow
         SettingsDeepTourBtn.Click += (_, _) => StartDeepTour();
         SettingsQuizBtn.Click += (_, _) => ShowQuiz();
         HelpTabToursBtn.Click += (_, _) => ResetTabTours();
-        HelpGesturesBtn.IsVisible = AppPlatform.IsMobile;
+        if (!AppPlatform.IsMobile) HelpGesturesBtn.Content = L("Bedienung des Lesetexts zeigen (Klicken, Rechtsklick, Ziehen)");
+        HelpGesturesBtn.IsVisible = true;
         HelpGesturesBtn.Click += (_, _) => { ShowReader(); ClosePanelOnPhone(); DispatcherTimer.RunOnce(ShowReadGestures, TimeSpan.FromMilliseconds(300)); };
         InitTabToursSettings();
         InitHelpPage();
@@ -42,6 +43,8 @@ public partial class MainWindow
 
     async Task RunSetupThenTourAsync()
     {
+        await ShowDesktopIntroAsync();   // a computer: first how the reading text is used (closed with OK), then the setup
+        if (_exiting) return;
         await RunSetupWizardAsync();
         if (_exiting) return;
         OfferTour();
