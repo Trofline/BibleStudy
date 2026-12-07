@@ -201,12 +201,16 @@ public sealed partial class VaultStore : SqliteDb
     }
 
     /// <summary>Puts a note into a folder (null = out of every folder).</summary>
-    public void SetNoteFolder(VerseRef v, long? folderId) =>
+    public void SetNoteFolder(VerseRef v, long? folderId)
+    {
+        var note = GetNote(v);
         Exec("UPDATE notes SET folder_id=$f WHERE book=$b AND chapter=$c AND verse=$v", c =>
         {
             c.Parameters.AddWithValue("$f", (object?)folderId ?? DBNull.Value);
             c.Parameters.AddWithValue("$b", v.Book); c.Parameters.AddWithValue("$c", v.Chapter); c.Parameters.AddWithValue("$v", v.Verse);
         });
+        if (note is not null) GrowPaths(note.FolderId, folderId, v.Book, v.Chapter, v.Verse, v.Verse);
+    }
 
     // ---- folders ----------------------------------------------------------------------------------------------------
 
@@ -225,8 +229,12 @@ public sealed partial class VaultStore : SqliteDb
     }
 
     /// <summary>Moves a mark into a folder (null = out of every folder) without touching anything else.</summary>
-    public void SetMarkFolder(long markId, long? folderId) =>
+    public void SetMarkFolder(long markId, long? folderId)
+    {
+        var before = MarkFolder(markId);
         Exec("UPDATE marks SET folder_id=$f WHERE id=$i", c => { c.Parameters.AddWithValue("$f", (object?)folderId ?? DBNull.Value); c.Parameters.AddWithValue("$i", markId); });
+        GrowPathsWithMark(markId, before);
+    }
 
     public long AddFolder(string name)
     {
@@ -296,6 +304,7 @@ public sealed partial class VaultStore : SqliteDb
         var id = (long)cmd.ExecuteScalar()!;
         SetTags(con, id, tags);
         tx.Commit();
+        GrowPaths(null, folderId, r.Book, r.Chapter, r.Verse, endVerse);
         return id;
     }
 
@@ -304,6 +313,13 @@ public sealed partial class VaultStore : SqliteDb
         Exec("UPDATE marks SET start_off=$s, end_off=$e WHERE id=$i", c => { c.Parameters.AddWithValue("$s", start); c.Parameters.AddWithValue("$e", end); c.Parameters.AddWithValue("$i", id); });
 
     public void UpdateMark(long id, string color, string note, long? folderId, IEnumerable<string> tags)
+    {
+        var before = MarkFolder(id);
+        UpdateMarkRow(id, color, note, folderId, tags);
+        GrowPathsWithMark(id, before);
+    }
+
+    void UpdateMarkRow(long id, string color, string note, long? folderId, IEnumerable<string> tags)
     {
         using var con = Open();
         using var tx = con.BeginTransaction();

@@ -4380,5 +4380,17 @@
   "Dein PC hat gerade keine Internetverbindung.": "Your PC has no internet connection right now.",
   "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "The service isn’t answering right now. Is your phone connected to the internet?",
   "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "The service isn’t answering right now. Is your Mac connected to the internet?",
-  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "The service isn’t answering right now. Is your PC connected to the internet?"
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "The service isn’t answering right now. Is your PC connected to the internet?",
+  "Ja, mitwachsen": "Yes, keep growing",
+  "Künftige Markierungen anhängen?": "Add future marks?",
+  "Sollen auch alle Markierungen und Notizen, die künftig in diesem Ordner landen, unten an den Lesepfad angehängt werden? Das kannst du unter „Bearbeiten“ jederzeit ändern.": "Should all marks and notes that land in this folder in the future also be added to the end of the reading path? You can change this any time under “Edit”.",
+  "Auch an den Lesepfad „{0}“ angehängt.": "Also added to the reading path “{0}”.",
+  "Auch an die Lesepfade {0} angehängt.": "Also added to the reading paths {0}.",
+  "Neue Markierungen in diesem Ordner kommen unten dazu.": "New marks in this folder are added at the end.",
+  "wächst mit": "grows with the folder",
+  "Neue Markierungen und Notizen in diesem Ordner kommen unten an den Lesepfad.": "New marks and notes in this folder are added to the end of the reading path.",
+  "Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg.": "Whatever you put into the folder later is added to the end of the reading path. Taking something out or deleting it removes no step.",
+  "Neue Markierungen in „{0}“ unten anhängen": "Add new marks in “{0}” at the end",
+  "„{0}“ wächst jetzt mit dem Ordner.": "“{0}” now grows with its folder.",
+  "„{0}“ wächst nicht mehr mit dem Ordner.": "“{0}” no longer grows with its folder."
 }

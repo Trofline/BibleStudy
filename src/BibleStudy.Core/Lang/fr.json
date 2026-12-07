@@ -4380,5 +4380,17 @@
   "Dein PC hat gerade keine Internetverbindung.": "Ton PC n’a pas de connexion Internet pour le moment.",
   "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "Le service ne répond pas pour le moment. Ton téléphone est-il connecté à Internet ?",
   "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "Le service ne répond pas pour le moment. Ton Mac est-il connecté à Internet ?",
-  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "Le service ne répond pas pour le moment. Ton PC est-il connecté à Internet ?"
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "Le service ne répond pas pour le moment. Ton PC est-il connecté à Internet ?",
+  "Ja, mitwachsen": "Oui, qu'il grandisse",
+  "Künftige Markierungen anhängen?": "Ajouter les surlignages futurs ?",
+  "Sollen auch alle Markierungen und Notizen, die künftig in diesem Ordner landen, unten an den Lesepfad angehängt werden? Das kannst du unter „Bearbeiten“ jederzeit ändern.": "Faut-il ajouter aussi à la fin du parcours de lecture tous les surlignages et notes qui arriveront plus tard dans ce dossier ? Tu peux changer cela à tout moment sous « Modifier ».",
+  "Auch an den Lesepfad „{0}“ angehängt.": "Ajouté aussi au parcours de lecture « {0} ».",
+  "Auch an die Lesepfade {0} angehängt.": "Ajouté aussi aux parcours de lecture {0}.",
+  "Neue Markierungen in diesem Ordner kommen unten dazu.": "Les nouveaux surlignages de ce dossier s'ajoutent à la fin.",
+  "wächst mit": "grandit avec le dossier",
+  "Neue Markierungen und Notizen in diesem Ordner kommen unten an den Lesepfad.": "Les nouveaux surlignages et notes de ce dossier s'ajoutent à la fin du parcours de lecture.",
+  "Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg.": "Ce que tu mets plus tard dans le dossier s'ajoute à la fin du parcours de lecture. Retirer ou supprimer quelque chose n'enlève aucune étape.",
+  "Neue Markierungen in „{0}“ unten anhängen": "Ajouter à la fin les nouveaux surlignages de « {0} »",
+  "„{0}“ wächst jetzt mit dem Ordner.": "« {0} » grandit maintenant avec son dossier.",
+  "„{0}“ wächst nicht mehr mit dem Ordner.": "« {0} » ne grandit plus avec son dossier."
 }

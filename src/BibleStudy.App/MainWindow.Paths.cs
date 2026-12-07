@@ -205,6 +205,56 @@ public partial class MainWindow
         fly.ShowAt(anchor);
     }
 
+    /// <summary>
+    /// The name of a path made of a folder, then the question whether it grows with the folder: what comes into the folder later is hung on at the end.
+    /// Closed without an answer it does not grow (that can be switched on in "Bearbeiten").
+    /// </summary>
+    void AskFolderPathName(Control anchor, string start, Action<string, bool> done)
+    {
+        var box = new TextBox { Text = start, Width = 260, PlaceholderText = L("Name des Lesepfads, etwa „Rechtfertigung“") };
+        var ok = new Button { Content = L("Weiter"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Left };
+        var nameStep = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = L("Lesepfad"), FontWeight = FontWeight.SemiBold }, box, ok } };
+        var yes = new Button { Content = L("Ja, mitwachsen"), Classes = { "primary" } };
+        var no = new Button { Content = L("Nein") };
+        var askStep = new StackPanel { Spacing = 8, Width = 260, Children =
+        {
+            new TextBlock { Text = L("Künftige Markierungen anhängen?"), FontWeight = FontWeight.SemiBold },
+            new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Sollen auch alle Markierungen und Notizen, die künftig in diesem Ordner landen, unten an den Lesepfad angehängt werden? Das kannst du unter „Bearbeiten“ jederzeit ändern.") },
+            new ButtonRow { Children = { yes, no } },
+        } };
+        var fly = new Flyout { Content = nameStep };
+        string? name = null; var answered = false;
+        void Answer(bool grows)
+        {
+            if (answered || name is null) return;
+            answered = true; fly.Hide();
+            done(name, grows);
+        }
+        void Next()
+        {
+            var n = (box.Text ?? "").Trim();
+            if (n.Length == 0) return;
+            name = n;
+            fly.Content = askStep;
+            yes.Focus();
+        }
+        ok.Click += (_, _) => Next();
+        box.KeyDown += (_, e) => { if (e.Key == Key.Enter) Next(); };
+        yes.Click += (_, _) => Answer(true);
+        no.Click += (_, _) => Answer(false);
+        fly.Opened += (_, _) => { box.Focus(); box.SelectAll(); };
+        fly.Closed += (_, _) => Answer(false);   // the name was given: the path is made, without growing
+        fly.ShowAt(anchor);
+    }
+
+    /// <summary>A mark or note came into a folder whose path grows with it (see <see cref="VaultStore.PathsGrew"/>).</summary>
+    void OnPathsGrew(VaultStore vault, IReadOnlyList<string> names)
+    {
+        if (!ReferenceEquals(vault, _vault)) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            AfterPathChange(names.Count == 1 ? L("Auch an den Lesepfad „{0}“ angehängt.", names[0]) : L("Auch an die Lesepfade {0} angehängt.", string.Join(", ", names.Select(n => "„" + n + "“")))));
+    }
+
     long NewPath(string name, IReadOnlyList<StudyPassage> steps, long? folder = null)
     {
         var used = ReadingPaths().Select(p => p.Color).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -251,6 +301,8 @@ public partial class MainWindow
         var folderBtn = new Button { Content = L("Ordner …"), Margin = new(6, 0, 0, 0) };
         ToolTip.SetTip(folderBtn, L("Einem Ordner im Explorer zuweisen: dort zeigen Pfeile den Weg von Eintrag zu Eintrag."));
         var folderText = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
+        var grows = new CheckBox();
+        ToolTip.SetTip(grows, L("Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg."));
         var export = new Button { Content = L("Exportieren …"), Margin = new(6, 0, 0, 0) };
         ToolTip.SetTip(export, L("Als Datei speichern, damit andere den Lesepfad einlesen können"));
         var import = new Button { Content = L("Importieren …"), Margin = new(6, 0, 0, 0) };
@@ -258,7 +310,7 @@ public partial class MainWindow
         ToolTip.SetTip(keepLooked, L("Diesen Lesepfad, der nur zum Ansehen geöffnet ist, in diesem Vault speichern"));
         var arrows = new CheckBox { Content = L("Pfeile und Nummern am Rand des Textes zeigen"), IsChecked = _settings.PathArrows, Margin = new(0, 6, 0, 0) };
         arrows.IsCheckedChanged += (_, _) => { _settings.PathArrows = arrows.IsChecked == true; SaveSettings(); };
-        var changed = false;
+        var changed = false; var loading = false;
         List<ReadingPath> all = [];
         ReadingPath? Current() => pick.SelectedItem is ComboBoxItem { Tag: long id } ? all.FirstOrDefault(p => p.Id == id) : null;
 
@@ -282,6 +334,11 @@ public partial class MainWindow
             steps.Children.Clear();
             folderText.Text = Current() is { Folder.Length: > 0 } fp ? L("Im Explorer im Ordner „{0}“.", FolderLabel(fp.Folder)) : "";
             folderText.IsVisible = folderText.Text.Length > 0;
+            loading = true;
+            grows.IsVisible = Current() is { Folder.Length: > 0 } gp && !LookedAt(gp);
+            grows.IsChecked = Current()?.Grows == true;
+            grows.Content = Current() is { Folder.Length: > 0 } gc ? L("Neue Markierungen in „{0}“ unten anhängen", FolderLabel(gc.Folder).Split(" › ")[^1]) : "";
+            loading = false;
             keepLooked.IsVisible = Current() is { } lp && LookedAt(lp);
             folderBtn.IsEnabled = Current() is { } fpp && !LookedAt(fpp);
             export.IsEnabled = all.Count > 0;
@@ -313,6 +370,12 @@ public partial class MainWindow
         }
 
         pick.SelectionChanged += (_, _) => FillSteps();
+        grows.IsCheckedChanged += (_, _) =>
+        {
+            if (loading || Current() is not { } p || LookedAt(p) || p.Grows == (grows.IsChecked == true)) return;
+            _vault.SetReadingPathGrows(p.Id, grows.IsChecked == true); changed = true; Load(p.Id);
+            StatusText.Text = grows.IsChecked == true ? L("„{0}“ wächst jetzt mit dem Ordner.", p.Name) : L("„{0}“ wächst nicht mehr mit dem Ordner.", p.Name);
+        };
         rename.Click += (_, _) => { if (Current() is { } p) AskPathName(rename, p.Name, n => Save(p with { Name = n })); };
         recolor.Click += (_, _) =>
         {
@@ -353,6 +416,7 @@ public partial class MainWindow
             new ButtonRow { Children = { rename, recolor, folderBtn, delete } },
             new ButtonRow { Children = { keepLooked, export, import } },
             folderText,
+            grows,
             arrows,
         } };
         DockPanel.SetDock(head, Dock.Top); DockPanel.SetDock(close, Dock.Bottom);

@@ -191,6 +191,65 @@ public class ReadingPathTests
         Assert.Equal(["Gnade", "Gnade (2)"], v.GetReadingPaths().Select(p => p.Name).Order());   // the own path is not overwritten
         Assert.Equal("ROM 3:23", v.GetReadingPaths().Single(p => p.Name == "Gnade").Steps[0].ToString());
     }
+
+    static BibleStudy.Core.Models.VerseRef V(string b, int c, int v) => new(b, c, v);
+
+    [Fact]
+    public void A_path_that_grows_with_its_folder_gets_new_marks_and_notes_at_the_end()
+    {
+        var v = new VaultStore(Path.Combine(_dir, "grow.db"), "g");
+        var folder = v.AddFolder("Gnade"); var other = v.AddFolder("Anderes");
+        var id = v.AddReadingPath("Gnade", "", [S("ROM", 3, 24)]);
+        v.SetReadingPathFolder(id, folder);
+        var grew = new List<string>(); v.PathsGrew += n => grew.AddRange(n);
+
+        v.AddMark(Mark.AnyTranslation, V("EPH", 2, 8), -1, -1, "aus Gnade", "#FFD54F", "", folder, []);
+        Assert.Single(v.GetReadingPath(id)!.Steps);                       // not switched on yet: nothing grows
+
+        v.SetReadingPathGrows(id, true);
+        Assert.True(v.GetReadingPath(id)!.Grows);
+        v.AddMark(Mark.AnyTranslation, V("TIT", 2, 11), -1, -1, "Gnade", "#FFD54F", "", folder, [], endVerse: 12);   // made in the folder
+        var moved = v.AddMark(Mark.AnyTranslation, V("JHN", 1, 16), -1, -1, "Gnade um Gnade", "#FFD54F", "", other, []);
+        v.SetMarkFolder(moved, folder);                                    // moved in
+        v.SetNote(V("ROM", 5, 20), "überströmend"); v.SetNoteFolder(V("ROM", 5, 20), folder);   // a note put there
+        v.AddMark(Mark.AnyTranslation, V("ROM", 3, 24), -1, -1, "doppelt", "#FFD54F", "", folder, []);   // a verse the path already has: no second step
+        v.AddMark(Mark.AnyTranslation, V("GEN", 1, 1), -1, -1, "anderswo", "#FFD54F", "", other, []);   // another folder: nothing
+        Assert.Equal(["ROM 3:24", "TIT 2:11-12", "JHN 1:16", "ROM 5:20"], v.GetReadingPath(id)!.Steps.Select(s => s.ToString()));
+        Assert.Equal(3, grew.Count);
+
+        // moved out, deleted or back again: no step is taken away and none comes twice
+        v.SetMarkFolder(moved, other); v.SetMarkFolder(moved, folder);
+        v.SetNoteFolder(V("ROM", 5, 20), null);
+        Assert.Equal(4, v.GetReadingPath(id)!.Steps.Count);
+
+        // a renamed folder keeps its path growing; switched off, nothing more comes
+        v.RenameFolder(folder, "Gnade allein");
+        v.AddMark(Mark.AnyTranslation, V("ACT", 15, 11), -1, -1, "", "#FFD54F", "", folder, []);
+        Assert.Equal(5, v.GetReadingPath(id)!.Steps.Count);
+        v.SetReadingPathGrows(id, false);
+        v.AddMark(Mark.AnyTranslation, V("ROM", 11, 6), -1, -1, "", "#FFD54F", "", folder, []);
+        Assert.Equal(5, v.GetReadingPath(id)!.Steps.Count);
+    }
+
+    [Fact]
+    public void Growing_travels_with_the_path_and_a_merge_does_not_grow_twice()
+    {
+        var pc = new VaultStore(Path.Combine(_dir, "pcg.db"), "pc");
+        var folder = pc.AddFolder("Gnade");
+        var id = pc.AddReadingPath("Gnade", "", [S("ROM", 3, 24)]);
+        pc.SetReadingPathFolder(id, folder);
+        var basePath = Path.Combine(_dir, "baseg.db"); pc.BackupTo(basePath);
+        File.Copy(Path.Combine(_dir, "pcg.db"), Path.Combine(_dir, "phoneg.db"));
+        var phone = new VaultStore(Path.Combine(_dir, "phoneg.db"), "phone");
+        var p = phone.GetReadingPaths().Single();
+        phone.SetReadingPathGrows(p.Id, true);
+        phone.AddMark(Mark.AnyTranslation, V("EPH", 2, 8), -1, -1, "aus Gnade", "#FFD54F", "", phone.GetFolders().Single().Id, []);
+        var copy = Path.Combine(_dir, "phoneg-copy.db"); File.Copy(Path.Combine(_dir, "phoneg.db"), copy);
+        pc.MergeFrom(copy, "Handy", basePath);
+        var here = pc.GetReadingPath(id)!;
+        Assert.True(here.Grows);
+        Assert.Equal(["ROM 3:24", "EPH 2:8"], here.Steps.Select(s => s.ToString()));
+    }
 }
 
 public class ReadingPathMergeTests
