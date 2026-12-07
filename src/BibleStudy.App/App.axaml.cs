@@ -75,6 +75,7 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         ErrorLog.Install();
+        DispatcherClock.Align();
         PerfProbe.Start();
         ListenForLinks();
 #if !MOBILE

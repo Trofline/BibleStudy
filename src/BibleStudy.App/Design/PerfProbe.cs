@@ -37,8 +37,8 @@ static class PerfProbe
         Wrap(impl, "ReadyForBackgroundProcessing", () => { _idle++; Peek(disp); });
 
         // the render loop: one tick per frame while anything animates or changes
-        var locator = Type.GetType("Avalonia.AvaloniaLocator, Avalonia.Base")?.GetProperty("Current", All)?.GetValue(null) as IServiceProvider;
-        var loop = locator?.GetService(typeof(Avalonia.Rendering.IRenderLoop));
+        var locator = Type.GetType("Avalonia.AvaloniaLocator, Avalonia.Base")?.GetProperty("Current", All)?.GetValue(null);
+        var loop = locator?.GetType().GetMethod("GetService", All, [typeof(Type)])?.Invoke(locator, [typeof(Avalonia.Rendering.IRenderLoop)]);
         if (loop?.GetType().GetField("_tick", All) is { } tf && tf.GetValue(loop) is Action<TimeSpan> tick)
             tf.SetValue(loop, new Action<TimeSpan>(t => { Interlocked.Increment(ref _frames); tick(t); }));
         else Console.WriteLine("[perf] render loop not found: " + loop?.GetType().FullName);
