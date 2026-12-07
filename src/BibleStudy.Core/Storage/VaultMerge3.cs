@@ -17,6 +17,7 @@ public sealed partial class VaultStore
     /// </summary>
     public ThreeWayResult MergeFrom(string otherDbPath, string copySuffix, string? basePath)
     {
+        using var quiet = QuietPaths();
         if (basePath is null || !File.Exists(basePath)) return new ThreeWayResult(MergeFrom(otherDbPath, copySuffix), 0, 0, 0);
         // before the copies are opened (opening makes the lists they lack): which lists does an older version's copy or the old state not have at all?
         var skipLists = ListsMissingIn(otherDbPath); skipLists.UnionWith(ListsMissingIn(basePath));

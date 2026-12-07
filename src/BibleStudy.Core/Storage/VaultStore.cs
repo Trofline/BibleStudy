@@ -1,4 +1,4 @@
-using BibleStudy.Core.Models;
+﻿using BibleStudy.Core.Models;
 using Microsoft.Data.Sqlite;
 
 namespace BibleStudy.Core.Storage;
@@ -22,7 +22,16 @@ public sealed record TodoItem(long Id, string Text, bool Done, VerseRef? Ref, lo
 public sealed record Prayer(long Id, string Text, VerseRef? Ref, DateTime Created, DateTime? Answered, string Note);
 
 /// <summary>A verse in the plain "Merkliste" (bookmark list): the place and the text as it was when saved.</summary>
-public sealed record Bookmark(long Id, VerseRef Ref, string Text, string Created);
+/// <summary>
+/// An entry of the Merkliste. <paramref name="End"/> is the last verse when several verses were remembered as one (9–15), otherwise 0.
+/// The range lives in its own column, so older versions still see the entry: as its first verse, with the text of all its verses.
+/// </summary>
+public sealed record Bookmark(long Id, VerseRef Ref, string Text, string Created, int End = 0)
+{
+    /// <summary>The last verse of the entry (the first one if it is a single verse).</summary>
+    public int Last => End > Ref.Verse ? End : Ref.Verse;
+    public bool Covers(string book, int chapter, int verse) => Ref.Book == book && Ref.Chapter == chapter && verse >= Ref.Verse && verse <= Last;
+}
 
 /// <summary>
 /// A highlighted word range or a whole verse (Start = -1). Start is an offset into the text of the first verse, End into the text of the
@@ -86,6 +95,9 @@ public sealed partial class VaultStore : SqliteDb
         // a mark can run over several verses (older vaults are migrated here; nothing is rewritten, the new column is empty for the old marks)
         if (Query("SELECT 1 FROM pragma_table_info('marks') WHERE name='end_verse'", _ => { }, _ => 1).Count == 0)
             Exec("ALTER TABLE marks ADD COLUMN end_verse INT");
+        // an entry of the Merkliste can be several verses (9–15); older vaults and older versions keep the first verse only
+        if (Query("SELECT 1 FROM pragma_table_info('bookmarks') WHERE name='end_verse'", _ => { }, _ => 1).Count == 0)
+            Exec("ALTER TABLE bookmarks ADD COLUMN end_verse INT");
         // documents can live in the same folders as marks (added later; older vaults are migrated here)
         // notes can be put into folders as well (older vaults are migrated here)
         if (Query("SELECT 1 FROM pragma_table_info('notes') WHERE name='folder_id'", _ => { }, _ => 1).Count == 0)
@@ -202,12 +214,16 @@ public sealed partial class VaultStore : SqliteDb
     }
 
     /// <summary>Puts a note into a folder (null = out of every folder).</summary>
-    public void SetNoteFolder(VerseRef v, long? folderId) =>
+    public void SetNoteFolder(VerseRef v, long? folderId)
+    {
+        var note = GetNote(v);
         Exec("UPDATE notes SET folder_id=$f WHERE book=$b AND chapter=$c AND verse=$v", c =>
         {
             c.Parameters.AddWithValue("$f", (object?)folderId ?? DBNull.Value);
             c.Parameters.AddWithValue("$b", v.Book); c.Parameters.AddWithValue("$c", v.Chapter); c.Parameters.AddWithValue("$v", v.Verse);
         });
+        if (note is not null) GrowPaths(note.FolderId, folderId, v.Book, v.Chapter, v.Verse, v.Verse);
+    }
 
     // ---- folders ----------------------------------------------------------------------------------------------------
 
@@ -226,8 +242,12 @@ public sealed partial class VaultStore : SqliteDb
     }
 
     /// <summary>Moves a mark into a folder (null = out of every folder) without touching anything else.</summary>
-    public void SetMarkFolder(long markId, long? folderId) =>
+    public void SetMarkFolder(long markId, long? folderId)
+    {
+        var before = MarkFolder(markId);
         Exec("UPDATE marks SET folder_id=$f WHERE id=$i", c => { c.Parameters.AddWithValue("$f", (object?)folderId ?? DBNull.Value); c.Parameters.AddWithValue("$i", markId); });
+        GrowPathsWithMark(markId, before);
+    }
 
     public long AddFolder(string name)
     {
@@ -297,6 +317,7 @@ public sealed partial class VaultStore : SqliteDb
         var id = (long)cmd.ExecuteScalar()!;
         SetTags(con, id, tags);
         tx.Commit();
+        GrowPaths(null, folderId, r.Book, r.Chapter, r.Verse, endVerse);
         return id;
     }
 
@@ -305,6 +326,13 @@ public sealed partial class VaultStore : SqliteDb
         Exec("UPDATE marks SET start_off=$s, end_off=$e WHERE id=$i", c => { c.Parameters.AddWithValue("$s", start); c.Parameters.AddWithValue("$e", end); c.Parameters.AddWithValue("$i", id); });
 
     public void UpdateMark(long id, string color, string note, long? folderId, IEnumerable<string> tags)
+    {
+        var before = MarkFolder(id);
+        UpdateMarkRow(id, color, note, folderId, tags);
+        GrowPathsWithMark(id, before);
+    }
+
+    void UpdateMarkRow(long id, string color, string note, long? folderId, IEnumerable<string> tags)
     {
         using var con = Open();
         using var tx = con.BeginTransaction();
@@ -542,18 +570,51 @@ public sealed partial class VaultStore : SqliteDb
     // ---- bookmarks: a plain list of verses to jump back to (no notes, colors or folders) -----------------------------------
 
     public List<Bookmark> GetBookmarks() =>
-        Query("SELECT id,book,chapter,verse,text,created FROM bookmarks ORDER BY id DESC", _ => { },
-            r => new Bookmark(r.GetInt64(0), new VerseRef(r.GetString(1), r.GetInt32(2), r.GetInt32(3)), r.IsDBNull(4) ? "" : r.GetString(4), r.IsDBNull(5) ? "" : r.GetString(5)));
+        Query("SELECT id,book,chapter,verse,text,created,end_verse FROM bookmarks ORDER BY id DESC", _ => { },
+            r => new Bookmark(r.GetInt64(0), new VerseRef(r.GetString(1), r.GetInt32(2), r.GetInt32(3)), r.IsDBNull(4) ? "" : r.GetString(4), r.IsDBNull(5) ? "" : r.GetString(5),
+                r.IsDBNull(6) ? 0 : r.GetInt32(6)));
 
+    List<Bookmark> ChapterBookmarks(string book, int chapter) => GetBookmarks().Where(b => b.Ref.Book == book && b.Ref.Chapter == chapter).ToList();
+
+    /// <summary>Every verse of the chapter that is on the Merkliste, also the verses inside a remembered range.</summary>
     public HashSet<int> GetBookmarkedVerses(string book, int chapter) =>
-        Query("SELECT verse FROM bookmarks WHERE book=$b AND chapter=$c", c => { c.Parameters.AddWithValue("$b", book); c.Parameters.AddWithValue("$c", chapter); }, r => r.GetInt32(0)).ToHashSet();
+        ChapterBookmarks(book, chapter).SelectMany(b => Enumerable.Range(b.Ref.Verse, b.Last - b.Ref.Verse + 1)).ToHashSet();
 
-    /// <summary>Bookmarks the verse, or removes the bookmark if it is there already. Returns true if it is bookmarked now.</summary>
-    public bool ToggleBookmark(VerseRef v, string text)
+    /// <summary>
+    /// Bookmarks the verse, or removes the entry it belongs to if it is on the Merkliste already (also a range like 9–15 that holds it).
+    /// Returns true if it is bookmarked now.
+    /// </summary>
+    public bool ToggleBookmark(VerseRef v, string text) => ToggleBookmarks(v.Book, v.Chapter, [(v.Verse, v.Verse, text)]);
+
+    /// <summary>
+    /// Remembers verses as whole passages: each (first, last) is ONE entry, so 9–15 is one entry and not seven. If all of them are remembered
+    /// exactly like this already, they are removed instead (a second press takes them off again). An entry that lies completely inside a new passage
+    /// goes, because the passage holds it now (verse 12 alone, then 9–15). Returns true if the passages are remembered now.
+    /// </summary>
+    public bool ToggleBookmarks(string book, int chapter, IReadOnlyList<(int First, int Last, string Text)> passages)
     {
-        var exists = Query("SELECT 1 FROM bookmarks WHERE book=$b AND chapter=$c AND verse=$v", c => Bind(c, v), _ => 1).Count > 0;
-        if (exists) { Exec("DELETE FROM bookmarks WHERE book=$b AND chapter=$c AND verse=$v", c => Bind(c, v)); return false; }
-        Exec("INSERT INTO bookmarks(book,chapter,verse,text,created) VALUES($b,$c,$v,$t,$d)", c => { Bind(c, v); c.Parameters.AddWithValue("$t", text); c.Parameters.AddWithValue("$d", DateTime.UtcNow.ToString("o")); });
+        if (passages.Count == 0) return false;
+        var have = ChapterBookmarks(book, chapter);
+        if (passages.Count == 1 && passages[0].First == passages[0].Last)
+        {
+            // one verse: the entry that holds it goes, whether it is the verse alone or a range around it
+            if (have.FirstOrDefault(b => b.Covers(book, chapter, passages[0].First)) is { } hit) { RemoveBookmark(hit.Id); return false; }
+        }
+        else if (passages.All(p => have.Any(b => b.Ref.Verse == p.First && b.Last == p.Last)))
+        {
+            foreach (var p in passages) foreach (var b in have.Where(b => b.Ref.Verse == p.First && b.Last == p.Last)) RemoveBookmark(b.Id);
+            return false;
+        }
+        var now = DateTime.UtcNow.ToString("o");
+        foreach (var p in passages)
+        {
+            foreach (var b in have.Where(b => (b.Ref.Verse >= p.First && b.Last <= p.Last) || b.Ref.Verse == p.First)) RemoveBookmark(b.Id);   // one entry per first verse
+            Exec("INSERT INTO bookmarks(book,chapter,verse,text,created,end_verse) VALUES($b,$c,$v,$t,$d,$e)", c =>
+            {
+                Bind(c, new VerseRef(book, chapter, p.First)); c.Parameters.AddWithValue("$t", p.Text); c.Parameters.AddWithValue("$d", now);
+                c.Parameters.AddWithValue("$e", p.Last > p.First ? p.Last : DBNull.Value);
+            });
+        }
         return true;
     }
 

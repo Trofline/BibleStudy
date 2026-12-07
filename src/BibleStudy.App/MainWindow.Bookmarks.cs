@@ -20,23 +20,51 @@ public partial class MainWindow
 
     void LoadChapterBookmarks() { _chapterBookmarks = _vault.GetBookmarkedVerses(_curBook, _curChapter); LoadChapterVoice(); }
 
+    /// <summary>
+    /// Merken: the chosen verses become ONE entry (9 to 15 chosen → "Joh 1:9–15", not seven entries). Verses that do not follow each other
+    /// (3, 7, 8, 9) become one entry per run of neighbouring verses (3 and 7–9). Pressing again with the same choice takes them off again.
+    /// </summary>
     void ToggleBookmark()
     {
-        if (_selected is not int v) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
-        var verse = new VerseRef(_curBook, _curChapter, v);
-        StatusText.Text = _vault.ToggleBookmark(verse, VerseTextOf(v))
-            ? L("{0} gemerkt – zu finden unter „Lesezeichen“ rechts.", Label(verse))
-            : L("{0} nicht mehr gemerkt.", Label(verse));
+        var chosen = _selVerses.Count > 0 ? _selVerses.ToHashSet() : _selected is int one ? [one] : [];
+        if (chosen.Count == 0) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
+        var runs = BookmarkRuns(chosen);
+        var on = _vault.ToggleBookmarks(_curBook, _curChapter, [.. runs.Select(r => (r.First, r.Last, PassageText(r.First, r.Last)))]);
+        var labels = string.Join(", ", runs.Select(r => BookmarkLabel(new VerseRef(_curBook, _curChapter, r.First), r.Last)));
+        StatusText.Text = !on ? L("{0} nicht mehr gemerkt.", labels)
+            : runs.Count > 1 ? L("{0} gemerkt – die Verse hängen nicht zusammen, darum {1} Einträge unter „Lesezeichen“ rechts.", labels, runs.Count)
+            : L("{0} gemerkt – zu finden unter „Lesezeichen“ rechts.", labels);
         RefreshBookmarks();
-        RefreshCells();   // the star next to the verse number
+        RefreshCells();   // the star next to the verse numbers
     }
+
+    /// <summary>The chosen verses as runs of neighbours in the chapter: a verse the translation leaves out (no box) does not break a run.</summary>
+    List<(int First, int Last)> BookmarkRuns(IEnumerable<int> chosen)
+    {
+        var order = _verseBoxes.Keys.Where(n => n > 0).Order().ToList();
+        var runs = new List<(int First, int Last)>();
+        var prevIndex = -2;
+        foreach (var v in chosen.Where(v => v > 0).Order())
+        {
+            var i = order.IndexOf(v);
+            if (runs.Count > 0 && (i >= 0 ? i == prevIndex + 1 : v == runs[^1].Last + 1)) runs[^1] = (runs[^1].First, v);
+            else runs.Add((v, v));
+            prevIndex = i >= 0 ? i : prevIndex + 1;
+        }
+        return runs;
+    }
+
+    string PassageText(int first, int last) =>
+        string.Join(" ", (_curChapterData?.Verses ?? []).Where(v => v.Number >= first && v.Number <= last).Select(v => v.Text.Trim()).Where(t => t.Length > 0));
+
+    string BookmarkLabel(VerseRef r, int last) => RangeLabel(Label, r, last);
 
     void RefreshBookmarks()
     {
         if (_vault is null) return;
         var list = _vault.GetBookmarks();
         BookmarkPanel.Children.Clear();
-        var intro = new TextBlock { Text = L("Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; ein Klick auf den Eintrag springt zur Stelle."), TextWrapping = TextWrapping.Wrap };
+        var intro = new TextBlock { Text = L("Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15). Ein Klick auf den Eintrag springt zur Stelle."), TextWrapping = TextWrapping.Wrap };
         intro.Classes.Add("caption");
         BookmarkPanel.Children.Add(intro);
         if (list.Count == 0)
@@ -49,7 +77,7 @@ public partial class MainWindow
         foreach (var b in list)
         {
             var bm = b;
-            var title = new TextBlock { Text = Label(bm.Ref), FontWeight = FontWeight.SemiBold };
+            var title = new TextBlock { Text = BookmarkLabel(bm.Ref, bm.Last), FontWeight = FontWeight.SemiBold };
             var text = new TextBlock { Text = Shorten(bm.Text, 140), TextWrapping = TextWrapping.Wrap, FontSize = 12, MaxHeight = 36, TextTrimming = TextTrimming.CharacterEllipsis };
             text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
             var remove = new Button { Content = "✕", Classes = { "tool" }, Width = 26, Height = 26, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
@@ -60,7 +88,7 @@ public partial class MainWindow
             Grid.SetColumn(remove, 1); grid.Children.Add(remove);
             var card = new Border { Child = grid, Padding = new(12, 8), CornerRadius = new(10), BorderThickness = new(1), Margin = new(0, 6, 0, 0), Cursor = new Cursor(StandardCursorType.Hand), Classes = { "tile" } };
             card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-            card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) _ = GoToAsync(bm.Ref.Book, bm.Ref.Chapter, bm.Ref.Verse); });
+            card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) _ = GoToRangeAsync(bm.Ref, bm.Last); /* a range is chosen as a whole, so it stands out */ });
             BookmarkPanel.Children.Add(card);
         }
     }

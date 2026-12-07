@@ -185,7 +185,7 @@ public partial class MainWindow
         Write(Path.Combine(root, Unique(root, L("Leseliste")) + ".md"), queue.ToString());
         var bookmarks = new StringBuilder("# " + L("Lesezeichen") + "\n\n");
         foreach (var b in _vault.GetBookmarks().OrderBy(b => BookOrder(b.Ref.Book)).ThenBy(b => b.Ref.Chapter).ThenBy(b => b.Ref.Verse))
-            bookmarks.Append("- ").Append(noteFiles.TryGetValue(b.Ref, out var nf) ? $"[[{nf}|{Label(b.Ref)}]]" : Label(b.Ref)).Append('\n');
+            bookmarks.Append("- ").Append(noteFiles.TryGetValue(b.Ref, out var nf) ? $"[[{nf}|{BookmarkLabel(b.Ref, b.Last)}]]" : BookmarkLabel(b.Ref, b.Last)).Append('\n');
         Write(Path.Combine(root, Unique(root, L("Lesezeichen")) + ".md"), bookmarks.ToString());
         var todos = new StringBuilder("# " + L("To-dos") + "\n\n");
         foreach (var td in _vault.GetTodos()) todos.Append($"- [{(td.Done ? "x" : " ")}] {td.Text}{(td.Ref is { } r ? $" ({Label(r)})" : "")}\n");

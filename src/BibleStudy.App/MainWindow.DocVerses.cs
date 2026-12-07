@@ -31,7 +31,7 @@ public partial class MainWindow
             foreach (var m in store.GetMarks().Where(m => m.Text.Trim().Length > 0))
                 if (seen.Add(MarkLabel(m) + "|" + m.Text)) list.Add(new(m.Ref, MarkLabel(m), m.Text.Trim(), name));
             foreach (var b in store.GetBookmarks().Where(b => b.Text.Trim().Length > 0))
-                if (seen.Add(Label(b.Ref) + "|" + b.Text)) list.Add(new(b.Ref, Label(b.Ref), b.Text.Trim(), name));
+                if (seen.Add(BookmarkLabel(b.Ref, b.Last) + "|" + b.Text)) list.Add(new(b.Ref, BookmarkLabel(b.Ref, b.Last), b.Text.Trim(), name));
         }
         return list.OrderBy(s => BookOrder(s.Ref.Book)).ThenBy(s => s.Ref.Chapter).ThenBy(s => s.Ref.Verse).ToList();
     }
