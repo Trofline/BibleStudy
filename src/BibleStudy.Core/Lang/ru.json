@@ -4381,5 +4381,17 @@
   "Dein PC hat gerade keine Internetverbindung.": "На компьютере сейчас нет подключения к интернету.",
   "Der Dienst antwortet gerade nicht. Ist dein Handy mit dem Internet verbunden?": "Сервис сейчас не отвечает. Телефон подключён к интернету?",
   "Der Dienst antwortet gerade nicht. Ist dein Mac mit dem Internet verbunden?": "Сервис сейчас не отвечает. Mac подключён к интернету?",
-  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "Сервис сейчас не отвечает. Компьютер подключён к интернету?"
+  "Der Dienst antwortet gerade nicht. Ist dein PC mit dem Internet verbunden?": "Сервис сейчас не отвечает. Компьютер подключён к интернету?",
+  "Ja, mitwachsen": "Да, пусть растёт",
+  "Künftige Markierungen anhängen?": "Добавлять будущие выделения?",
+  "Sollen auch alle Markierungen und Notizen, die künftig in diesem Ordner landen, unten an den Lesepfad angehängt werden? Das kannst du unter „Bearbeiten“ jederzeit ändern.": "Добавлять в конец пути чтения все выделения и заметки, которые в будущем попадут в эту папку? Это можно изменить в любое время в разделе «Изменить».",
+  "Auch an den Lesepfad „{0}“ angehängt.": "Также добавлено в путь чтения «{0}».",
+  "Auch an die Lesepfade {0} angehängt.": "Также добавлено в пути чтения {0}.",
+  "Neue Markierungen in diesem Ordner kommen unten dazu.": "Новые выделения в этой папке добавляются в конец.",
+  "wächst mit": "растёт вместе с папкой",
+  "Neue Markierungen und Notizen in diesem Ordner kommen unten an den Lesepfad.": "Новые выделения и заметки в этой папке добавляются в конец пути чтения.",
+  "Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg.": "Всё, что ты позже положишь в папку, добавляется в конец пути чтения. Если что-то убрать или удалить, шаг не исчезнет.",
+  "Neue Markierungen in „{0}“ unten anhängen": "Добавлять в конец новые выделения из «{0}»",
+  "„{0}“ wächst jetzt mit dem Ordner.": "«{0}» теперь растёт вместе с папкой.",
+  "„{0}“ wächst nicht mehr mit dem Ordner.": "«{0}» больше не растёт вместе с папкой."
 }

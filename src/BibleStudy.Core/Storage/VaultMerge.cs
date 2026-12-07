@@ -120,6 +120,7 @@ public sealed partial class VaultStore
     /// </summary>
     public MergeResult MergeFrom(string otherDbPath, string copySuffix)
     {
+        using var quiet = QuietPaths();   // what comes over does not make the paths grow here: they come over grown
         var other = new VaultStore(otherDbPath, "merge");
         int marks = 0, notes = 0, documents = 0, others = 0, conflicts = 0;
         var items = new List<MergeConflict>();
@@ -283,7 +284,9 @@ public sealed partial class VaultStore
                         using var col = con.CreateCommand();
                         col.CommandText = "SELECT 1 FROM pragma_table_info('reading_paths','g') WHERE name='folder'";
                         var folder = col.ExecuteScalar() is not null ? "folder" : "''";   // the folder of the explorer came with 1.9.26
-                        cmd.CommandText = $"INSERT INTO main.reading_paths(name,color,steps,folder,created,updated) SELECT name,color,steps,{folder},created,updated FROM g.reading_paths o WHERE NOT EXISTS(SELECT 1 FROM main.reading_paths m WHERE m.name IS o.name)";
+                        col.CommandText = "SELECT 1 FROM pragma_table_info('reading_paths','g') WHERE name='grow'";
+                        var grow = col.ExecuteScalar() is not null ? "grow" : "NULL";       // growing with the folder came with 1.9.95
+                        cmd.CommandText = $"INSERT INTO main.reading_paths(name,color,steps,folder,grow,created,updated) SELECT name,color,steps,{folder},{grow},created,updated FROM g.reading_paths o WHERE NOT EXISTS(SELECT 1 FROM main.reading_paths m WHERE m.name IS o.name)";
                         others += cmd.ExecuteNonQuery();
                     }
                 }

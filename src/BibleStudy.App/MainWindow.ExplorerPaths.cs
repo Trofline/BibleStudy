@@ -76,9 +76,11 @@ public partial class MainWindow
             var text = new TextBlock
             {
                 VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
-                Text = L("Lesepfad „{0}“ · {1} Schritte", p.Name, p.Steps.Count) + (missing > 0 ? "  ·  " + L("{0} nicht in diesem Ordner", missing) : ""),
+                Text = L("Lesepfad „{0}“ · {1} Schritte", p.Name, p.Steps.Count) + (missing > 0 ? "  ·  " + L("{0} nicht in diesem Ordner", missing) : "")
+                    + (p.Grows ? "  ·  " + L("wächst mit") : ""),
             };
-            ToolTip.SetTip(text, string.Join("\n", p.Steps.Select((s, i) => $"{i + 1}. {StepLabel(s)}")));
+            ToolTip.SetTip(text, string.Join("\n", p.Steps.Select((s, i) => $"{i + 1}. {StepLabel(s)}"))
+                + (p.Grows ? "\n\n" + L("Neue Markierungen und Notizen in diesem Ordner kommen unten an den Lesepfad.") : ""));
             var read = new Button { Content = L("▶ Lesen"), Classes = { "primary" }, Padding = new(10, 2), Height = 28, VerticalContentAlignment = VerticalAlignment.Center, IsEnabled = p.Steps.Count > 0 };
             ToolTip.SetTip(read, L("Zum ersten Schritt; unter jedem Vers geht es zum nächsten."));
             read.Click += (_, _) => GoToStep(path, 0);
@@ -127,10 +129,12 @@ public partial class MainWindow
                 .Select(ExStep).OfType<StudyPassage>().ToList();
             steps = StudyPassage.Merged(steps);   // several marks in one verse are one step
             if (steps.Count == 0) { ExNote(L("In diesem Ordner liegen keine Markierungen oder Notizen."), false); return; }
-            AskPathName(anchor, FolderById(folder)?.Name ?? "", name =>
+            AskFolderPathName(anchor, FolderById(folder)?.Name ?? "", (name, grows) =>
             {
-                NewPath(name, steps, folder);
-                ExNote(L("Lesepfad „{0}“ mit {1} Schritten angelegt, in der Reihenfolge der Bibel. Die Reihenfolge änderst du unter „Bearbeiten“.", name, steps.Count), false);
+                var id = NewPath(name, steps, folder);
+                if (grows) { _vault.SetReadingPathGrows(id, true); AfterPathChange(); }
+                ExNote(L("Lesepfad „{0}“ mit {1} Schritten angelegt, in der Reihenfolge der Bibel. Die Reihenfolge änderst du unter „Bearbeiten“.", name, steps.Count)
+                    + (grows ? " " + L("Neue Markierungen in diesem Ordner kommen unten dazu.") : ""), false);
             });
         }));
         menu.Items.Add(MenuAction(L("Lesepfade bearbeiten …"), () => _ = ShowPathsAsync(PathsOfFolder(folder).FirstOrDefault()?.Id)));
