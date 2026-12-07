@@ -43,6 +43,8 @@ if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1")
     // and the question about the tours of the first start, which comes later than usual then and would take the place of other windows
     ((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).TabToursAsked = true;
 }
+// the card of the very first start on a computer (how the reading text is used) would lie over the text the whole run: it is tested on its own below
+((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).ReadGesturesSeen = true;
 win.Show();
 void Pump(int n = 6) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
 Pump(20);
@@ -273,6 +275,23 @@ Check("looking for updates by hand still works", askByHand);
 Check("updates are offered again afterwards", (bool)Call("UpdateMayAsk", false)! == true);
 // the question about the tab tours (first start) would otherwise come up in between and be taken for the setup
 firstSettings.TabToursAsked = true;
+// the very first start on a computer: first a card on how the reading text is used, over the reading text; only after OK the setup
+{
+    var seenBefore = firstSettings.ReadGesturesSeen; firstSettings.ReadGesturesSeen = false;
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close(); Settle(200);
+    var introTask = (Task)Call("ShowDesktopIntroAsync")!; Settle(600);
+    var introCard = typeof(MainWindow).GetField("_gestureCard", All)!.GetValue(win) as Border;
+    var readerHost = C<Grid>("ReaderHost");
+    Check("first start on a computer: the card on using the reading text lies over the reading text", introCard is not null && introCard.GetVisualAncestors().Contains(readerHost));
+    Check("... and waits for OK", !introTask.IsCompleted);
+    var introOk = introCard?.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("primary"));
+    var okHit = introOk is null ? "no button" : win.InputHitTest(introOk.TranslatePoint(new Point(introOk.Bounds.Width / 2, introOk.Bounds.Height / 2), win)!.Value)?.GetType().Name + " " + introOk.Bounds;
+    if (introOk is not null) Click(introOk);
+    Settle(600);
+    Check("... OK closes it, the dimmed layer goes and the setup may come", introTask.IsCompleted && typeof(MainWindow).GetField("_gestureCard", All)!.GetValue(win) is null && !readerHost.Children.Any(c => c.ZIndex == 1000 && c.IsHitTestVisible) && firstSettings.ReadGesturesSeen,
+        $"task {introTask.IsCompleted}, card {typeof(MainWindow).GetField("_gestureCard", All)!.GetValue(win) is not null}, layers {readerHost.Children.Count(c => c.ZIndex == 1000 && c.IsHitTestVisible)}, seen {firstSettings.ReadGesturesSeen}, ok hit {okHit}");
+    firstSettings.ReadGesturesSeen = seenBefore;
+}
 var setupWin = Dlg(() => { firstSettings.SetupDone = false; return Call("RunSetupWizardAsync"); }, out _);
 for (var i = 0; i < 40 && setupWin.Title != "Einrichtung"; i++) { Pump(2); Thread.Sleep(50); setupWin = win.OwnedWindows.FirstOrDefault(w => w.IsVisible && w.Title == "Einrichtung") ?? setupWin; }
 Check("the open setup does not count as done", !firstSettings.SetupDone);
@@ -999,6 +1018,32 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("the chosen verses are marked as one", made.Count == 1 && made[0].Ref.Verse == 3 && made[0].LastVerse == 7, string.Join(", ", made.Select(m => m.Ref.Verse + "-" + m.LastVerse)));
     foreach (var m in made) vr.DeleteMark(m.Id);
     RunTask("RedrawChapterAsync"); Settle(300);
+    // the same with the mouse: the button held on a verse number and pulled down chooses the verses, letting go shows the colors for all of them
+    {
+        var st = F<AppSettings>("_settings"); var (popBefore, quickBefore) = (st.SelectionPopup, st.QuickMark);
+        st.SelectionPopup = true; st.QuickMark = false;
+        var heightBefore = win.Height; win.Height = 1000; C<ScrollViewer>("ReaderScroll").Offset = default; Settle(300);   // a test before made the window low: verses 3 to 8 must be in sight
+        Point NumberOf(int v) { var t = TbOf(v); var r = t.TextLayout.HitTestTextPosition(0); return t.TranslatePoint(new Point(r.X + 3, r.Y + r.Height / 2), win)!.Value; }
+        Point TextOf(int v) { var t = TbOf(v); return t.TranslatePoint(new Point(t.Bounds.Width * 0.5, t.Bounds.Height * 0.5), win)!.Value; }
+        bool PopupOpen() => typeof(MainWindow).GetField("_selPopup", All)!.GetValue(win) is Avalonia.Controls.Primitives.Popup { IsOpen: true };
+        Call("SelectVerse", 1); Settle(100);
+        var n3 = NumberOf(3);
+        win.MouseMove(n3); win.MouseDown(n3, MouseButton.Left); Pump(4);
+        foreach (var v in new[] { 4, 5, 6 }) { win.MouseMove(TextOf(v), RawInputModifiers.LeftMouseButton); Pump(4); }
+        Check("mouse held on a verse number and pulled down chooses the verses in between", F<HashSet<int>>("_selVerses").SetEquals([3, 4, 5, 6]), string.Join(",", F<HashSet<int>>("_selVerses")));
+        win.MouseUp(TextOf(6), MouseButton.Left); Settle(300);
+        Check("... letting go shows the colors for all of them, and they stay chosen", PopupOpen() && F<HashSet<int>>("_selVerses").SetEquals([3, 4, 5, 6]), $"popup {PopupOpen()}, sel {string.Join(",", F<HashSet<int>>("_selVerses"))}");
+        Call("ClearTextSelection", true); Call("HideSelectionPopup"); Settle(100);
+        // a plain click on a number is what it was: the colors over that one verse
+        Call("SelectVerse", 1); Settle(100);
+        C<ScrollViewer>("ReaderScroll").Offset = default; Settle(200);
+        var n5 = NumberOf(5);
+        win.MouseMove(n5); win.MouseDown(n5, MouseButton.Left); Pump(2); win.MouseUp(n5, MouseButton.Left); Settle(300);
+        Check("a plain click on a verse number still shows the colors for that verse", PopupOpen() && Selected() == 5 && F<HashSet<int>>("_selVerses").Count <= 1, $"popup {PopupOpen()}, selected {Selected()}, at {n5}, hit {win.InputHitTest(n5)?.GetType().Name}");
+        Call("HideSelectionPopup"); Settle(100);
+        (st.SelectionPopup, st.QuickMark) = (popBefore, quickBefore);
+        win.Height = heightBefore; Settle(200);
+    }
 }
 
 // reading paths: numbers in the margin, arrows between the steps of the chapter in lanes of their own, a bar under the verse to the next step
@@ -1092,6 +1137,52 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("choosing: done, the bar goes away", !bar.IsVisible);
     ve.DeleteMark(a); ve.DeleteMark(b);
     Call("ShowReader"); Settle(200);
+}
+
+// choosing several with a frame, as on the desktop: hold the mouse beside the names and pull; at the name a row still moves
+{
+    var ve = F<BibleStudy.Core.Storage.VaultStore>("_vault");
+    var folder = ve.AddFolder("Rahmen");
+    var ids = new[] { 1, 2, 3, 4 }.Select(v => ve.AddMark(BibleStudy.Core.Storage.Mark.AnyTranslation, new BibleStudy.Core.Models.VerseRef("GEN", 2, v), -1, -1, "Rahmen " + v, "#81C784", "", folder, [])).ToList();
+    var oldHeight = win.Height; win.Height = 1000;
+    Call("BuildExplorer"); Call("RevealSideTab", 30); Call("ExNavigate", folder); Settle(500);
+    if (typeof(MainWindow).GetField("_tabTourCard", All)!.GetValue(win) is not null) Call("CloseTabTour", true);
+    foreach (var op in openPopups.ToList()) op.IsOpen = false; Settle(300);
+    var list = F<StackPanel>("_exList");
+    List<long> Sel() => ((System.Collections.IEnumerable)F<object>("_exSel")).Cast<object>().Select(r => (long)r.GetType().GetProperty("Id")!.GetValue(r)!).ToList();
+    Point At(int row, double fromRight) { var c = list.Children[row]; var tl = c.TranslatePoint(default, win)!.Value; return new Point(tl.X + c.Bounds.Width - fromRight, tl.Y + c.Bounds.Height / 2); }
+    var band = F<Border>("_exBand");
+    var from = At(0, 30); var to = At(2, 420);
+    win.MouseMove(from); win.MouseDown(from, MouseButton.Left); Pump(2);
+    win.MouseMove(new Point(from.X - 10, from.Y + 10)); Pump(2); win.MouseMove(to); Settle(200);
+    Check("frame: it shows while pulling", band.IsVisible && band.Bounds.Height > 20, band.Bounds.ToString());
+    Check("frame: every row it touches is chosen", Sel().Order().SequenceEqual(ids.Take(3)), string.Join(",", Sel()));
+    Shot(win, "explorer-frame");
+    win.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark; Settle(200); Call("ExShowSelection"); if (typeof(MainWindow).GetField("_tabTourCard", All)!.GetValue(win) is not null) Call("CloseTabTour", true); Settle(200); Shot(win, "explorer-frame-dark"); win.RequestedThemeVariant = null; Settle(200); Call("ExShowSelection");
+    win.MouseUp(to, MouseButton.Left); Settle(200);
+    Check("frame: it goes away, the choice stays", !band.IsVisible && Sel().Count == 3, string.Join(",", Sel()));
+    void Pause() => Settle(900);   // so that the next press is no double click
+    // pulled back up: rows it no longer touches are no longer chosen
+    Pause(); win.MouseMove(from); win.MouseDown(from, MouseButton.Left); Pump(2); win.MouseMove(At(3, 60)); Pump(4); win.MouseMove(At(1, 60)); Settle(200);
+    win.MouseUp(At(1, 60), MouseButton.Left); Settle(200);
+    Check("frame: pulled back, only what it still touches", Sel().Order().SequenceEqual(ids.Take(2)), string.Join(",", Sel()));
+    // with Ctrl the frame adds to what is chosen
+    Pause(); win.MouseMove(At(3, 30)); win.MouseDown(At(3, 30), MouseButton.Left, RawInputModifiers.Control); Pump(2); win.MouseMove(At(3, 80), RawInputModifiers.Control); Pump(4);
+    win.MouseUp(At(3, 80), MouseButton.Left, RawInputModifiers.Control); Settle(200);
+    Check("frame: with Ctrl it adds", Sel().Order().SequenceEqual([ids[0], ids[1], ids[3]]), string.Join(",", Sel()));
+    // a click on the free space below takes the choice away
+    var below = new Point(At(3, 60).X, At(3, 60).Y + 80);
+    Pause(); win.MouseMove(below); win.MouseDown(below, MouseButton.Left); Pump(2); win.MouseUp(below, MouseButton.Left); Settle(200);
+    Check("frame: a click on free space chooses nothing", Sel().Count == 0, string.Join(",", Sel()));
+    // pressed at the name the row is pulled (to move it), no frame
+    var name = list.Children[0].GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "exName");
+    var onName = name.TranslatePoint(new Point(5, name.Bounds.Height / 2), win)!.Value;
+    Pause(); win.MouseMove(onName); win.MouseDown(onName, MouseButton.Left); Pump(2); win.MouseMove(At(2, 60)); Settle(150);
+    Check("frame: at the name a row is pulled, no frame", !band.IsVisible && typeof(MainWindow).GetField("_exDragging", All)!.GetValue(win) is true);
+    win.MouseUp(At(2, 60), MouseButton.Left); Settle(200);
+    foreach (var id in ids) ve.DeleteMark(id);
+    ve.DeleteFolder(folder);
+    win.Height = oldHeight; Call("ShowReader"); Settle(300);
 }
 
 // a reading path in a folder of the explorer: above the list the path with "Lesen", beside it arrows from entry to entry in the order of the path
