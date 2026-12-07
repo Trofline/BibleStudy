@@ -156,7 +156,8 @@ public partial class MainWindow
         _exEmpty = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new(14, 10), IsVisible = false };
         _exGutter = new PathGutter();   // the arrows of the reading paths of this folder, from entry to entry (see MainWindow.ExplorerPaths)
         _exPathBar = new StackPanel { Spacing = 4, Margin = new(10, 0, 10, 4), IsVisible = false };
-        var listScroll = new ScrollViewer { Content = new StackPanel { Children = { new Panel { Children = { _exList, _exGutter } }, _exEmpty } }, Background = Brushes.Transparent };
+        var bandHost = new Panel { Children = { _exList, _exGutter } };
+        var listScroll = new ScrollViewer { Content = new StackPanel { Children = { bandHost, _exEmpty } }, Background = Brushes.Transparent };
         _exList.LayoutUpdated += (_, _) => { if (_exGutter.HasContent) _exGutter.InvalidateVisual(); };
         var listDock = new DockPanel();
         DockPanel.SetDock(head, Dock.Top); DockPanel.SetDock(_exPathBar, Dock.Top);
@@ -188,7 +189,8 @@ public partial class MainWindow
         free.Items.Add(new MenuItem());   // a menu without items does not open
         listScroll.ContextMenu = free;
         // a click on the free space takes the selection away
-        listScroll.OnPress((_, e) => { if (e.Source == listScroll || e.Source is StackPanel) { _exSel.Clear(); var trash = _trSel.Count > 0; _trSel.Clear(); if (trash) FillExplorerList(); else ExShowSelection(); } });
+        listScroll.OnPress((_, e) => { if ((e.Source == listScroll || e.Source is StackPanel) && !e.KeyModifiers.HasFlag(Mods.Ctrl) && !e.KeyModifiers.HasFlag(KeyModifiers.Shift)) { _exSel.Clear(); var trash = _trSel.Count > 0; _trSel.Clear(); if (trash) FillExplorerList(); else ExShowSelection(); } });
+        BuildExplorerBand(listScroll, bandHost);   // pulling a frame on the free space chooses several (MainWindow.ExplorerBand)
 
         var split = new GridSplitter { Width = 8, Background = Brushes.Transparent, ResizeDirection = GridResizeDirection.Columns };
         var body = _exBody = new Grid { ColumnDefinitions = new(IsPhone ? "0,0,*" : "240,8,*"), Margin = new(14, 0, 14, 0) };
@@ -677,7 +679,8 @@ public partial class MainWindow
         var title = item.Kind == ExKind.Folder
             ? item.Title + "   " + L("({0})", all.Count(i => i.FolderId == item.Id) + ChildFolders(item.Id).Count())
             : item.Title.Length > 0 ? item.Title : L("(ohne Text)");
-        var name = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontWeight = item.Kind == ExKind.Folder ? FontWeight.SemiBold : FontWeight.Normal };
+        lead.Name = "exLead";
+        var name = new TextBlock { Name = "exName", HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, FontWeight = item.Kind == ExKind.Folder ? FontWeight.SemiBold : FontWeight.Normal };
         if (item.Kind == ExKind.Folder) { name.Text = title; name.TextTrimming = TextTrimming.CharacterEllipsis; }
         else FillWrapped(name, title, item.Cores);
         var place = new TextBlock { Text = item.Place, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -973,6 +976,7 @@ public partial class MainWindow
             { _exSel.Clear(); _exSel.AddRange(_exRows.Skip(Math.Min(a, b)).Take(Math.Abs(a - b) + 1)); }   // Shift+click: everything in between
             else if (ctrl) { if (chosen) _exSel.RemoveAll(s => s.Kind == item.Kind && s.Id == item.Id); else _exSel.Add(item); _exAnchor = item; }
             else { if (!chosen) { _exSel.Clear(); _exSel.Add(item); } _exAnchor = item; }
+            if (!ExOnName(e, row) && ExBandArm(e, item)) { ExShowSelection(); return; }   // beside the name: a frame (as on the desktop), not a move
             _exDrag = _exSel.Count > 0 && _exSel.Any(s => s.Kind == item.Kind && s.Id == item.Id) ? _exSel.ToList() : [item];
             _exFrom = e.GetPosition(ExplorerHost); _exDragging = false;
             e.Pointer.Capture(row);
@@ -1021,6 +1025,7 @@ public partial class MainWindow
         _exInfo.Text = L("{0} Ordner, {1} Einträge", folders, _exRows.Count - folders) + (_exSel.Count > 0 ? "  ·  " + L("{0} ausgewählt", _exSel.Count) : "");
         UpdateExPickBar();
         // the keys stood here as one long line all the time; they are one hover away now
-        ToolTip.SetTip(_exInfo, L("Doppelklick oder Enter öffnet · Ziehen oder Strg+X / Strg+V ordnet ein · Pfeiltasten wählen, mit Umschalt mehrere · Entf löscht · Strg+Z macht rückgängig · F2 benennt um"));
+        ToolTip.SetTip(_exInfo, L("Doppelklick oder Enter öffnet · Ziehen oder Strg+X / Strg+V ordnet ein · Pfeiltasten wählen, mit Umschalt mehrere · Entf löscht · Strg+Z macht rückgängig · F2 benennt um")
+            + "\n" + L("Mehrere auf einmal: neben den Namen oder auf die freie Fläche klicken, Maustaste gedrückt halten und einen Rahmen aufziehen"));
     }
 }

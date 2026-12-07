@@ -2685,6 +2685,7 @@
   "Konnte nicht rückgängig gemacht werden: {0}": "Impossible d’annuler : {0}",
   "Rückgängig gemacht: {0}": "Annulé : {0}",
   "Doppelklick oder Enter öffnet · Ziehen oder Strg+X / Strg+V ordnet ein · Pfeiltasten wählen, mit Umschalt mehrere · Entf löscht · Strg+Z macht rückgängig · F2 benennt um": "Double-clic ou Entrée ouvre · Glisser ou Ctrl+X / Ctrl+V range · Les flèches sélectionnent, avec Maj plusieurs · Suppr supprime · Ctrl+Z annule · F2 renomme",
+  "Mehrere auf einmal: neben den Namen oder auf die freie Fläche klicken, Maustaste gedrückt halten und einen Rahmen aufziehen": "Plusieurs à la fois : cliquez à côté des noms ou sur l’espace libre, maintenez le bouton de la souris et tracez un cadre",
   "Nach dieser Spalte sortieren": "Trier selon cette colonne",
   "Ausschneiden (Strg+X)": "Couper (Ctrl+X)",
   "{0} Einträge löschen": "Supprimer {0} éléments",

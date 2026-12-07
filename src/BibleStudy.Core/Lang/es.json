@@ -2685,6 +2685,7 @@
   "Konnte nicht rückgängig gemacht werden: {0}": "No se pudo deshacer: {0}",
   "Rückgängig gemacht: {0}": "Deshecho: {0}",
   "Doppelklick oder Enter öffnet · Ziehen oder Strg+X / Strg+V ordnet ein · Pfeiltasten wählen, mit Umschalt mehrere · Entf löscht · Strg+Z macht rückgängig · F2 benennt um": "Doble clic o Intro abre · Arrastrar o Ctrl+X / Ctrl+V ordena · Las flechas seleccionan, con Mayús varios · Supr elimina · Ctrl+Z deshace · F2 renombra",
+  "Mehrere auf einmal: neben den Namen oder auf die freie Fläche klicken, Maustaste gedrückt halten und einen Rahmen aufziehen": "Varios a la vez: haz clic junto a los nombres o en el espacio libre, mantén pulsado el botón del ratón y traza un recuadro",
   "Nach dieser Spalte sortieren": "Ordenar por esta columna",
   "Ausschneiden (Strg+X)": "Cortar (Ctrl+X)",
   "{0} Einträge löschen": "Eliminar {0} elementos",
