@@ -158,7 +158,7 @@ public partial class MainWindow
                 new TextBlock { Text = L("Dein Wiederherstellungscode"), FontSize = 18, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 10) },
                 new SelectableTextBlock { Text = pretty, FontSize = 20, FontWeight = FontWeight.SemiBold, FontFamily = new FontFamily("Consolas, Menlo, monospace"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 12) },
                 new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
-                new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { copy, done } },
+                new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { copy, done } },
             },
         };
         await ShowModalAsync(win);

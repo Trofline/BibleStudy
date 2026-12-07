@@ -149,7 +149,7 @@ public partial class MainWindow
                     {
                         new TextBlock { Text = "BibleStudy", FontWeight = FontWeight.SemiBold, FontSize = 16 },
                         new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
-                        new WrapPanel { Margin = new(0, 8, 0, 0), Children = { go, later, close } },
+                        new ButtonRow { Margin = new(0, 8, 0, 0), Children = { go, later, close } },
                     },
                 },
             },

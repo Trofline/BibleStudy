@@ -116,11 +116,11 @@ public partial class MainWindow
                 if (await _strongs.LookupAsync(w.Strongs) is { } entry) GrundtextDetail.Children.Add(StudyCard(entry));
             }
             catch (Exception ex) { GrundtextDetail.Children.Add(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap }); }
-            var occurrences = new Button { Content = L("Alle Vorkommen"), Margin = new(0, 0, 8, 0) };
+            var occurrences = new Button { Content = L("Alle Vorkommen") };
             occurrences.Click += async (_, _) => await ShowConcordanceAsync(w.Strongs, $"{w.Strongs}  {w.Text}");
             var deeper = new Button { Content = L("Mit Claude vertiefen"), Classes = { "primary" }, IsVisible = !AppPlatform.IsMobile };
             deeper.Click += async (_, _) => await AskClaudeAboutWordAsync(w);
-            GrundtextDetail.Children.Add(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { occurrences, deeper } });
+            GrundtextDetail.Children.Add(new ButtonRow { Children = { occurrences, deeper } });
         }
     }
 
@@ -186,7 +186,7 @@ public partial class MainWindow
         StrongDetailScroll.Offset = default;
         var stepTask = StepCardAsync(e.Id);
         var padded = BibleStudy.Core.WordAnalyzer.Normalize(e.Id) is { } normal ? $"{normal[0]}{int.Parse(normal[1..]):D4}" : e.Id;   // "H1254a" too
-        var occurrences = new Button { Content = L("Alle Vorkommen"), Margin = new(0, 0, 8, 0) };
+        var occurrences = new Button { Content = L("Alle Vorkommen") };
         occurrences.Click += async (_, _) => await ShowConcordanceAsync(padded, $"{e.Id}  {e.Lemma}");
         var deeper = new Button { Content = L("Mit Claude vertiefen"), IsVisible = !AppPlatform.IsMobile };
         deeper.Click += async (_, _) =>
@@ -195,7 +195,7 @@ public partial class MainWindow
             AiInput.Text = L("Erkläre {0} ({1}, {2}) ausführlich: Bedeutungsspektrum, wichtige Stellen (get_word_occurrences mit eng_kjv) und wie es sich zu verwandten Wörtern verhält. Zitiere Verse nur aus den Werkzeugen.", e.Id, e.Lemma, e.Translit);
             await AiSendOrStopAsync();
         };
-        StrongDetail.Children.Add(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { occurrences, deeper } });
+        StrongDetail.Children.Add(new ButtonRow { Children = { occurrences, deeper } });
         if (await stepTask is { } step && StrongDetail.Children.Count > 0) StrongDetail.Children.Insert(1, step);
         if (e.Id[0] == 'H' && await BdbCardAsync(e.Id) is { } bdbCard && StrongDetail.Children.Count > 1) StrongDetail.Children.Add(bdbCard);   // right under the dictionary card
         if (e.Id[0] == 'G' && await LsjCardAsync(e.Id) is { } lsjCard && StrongDetail.Children.Count > 1) StrongDetail.Children.Add(lsjCard);

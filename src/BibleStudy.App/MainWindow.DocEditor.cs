@@ -251,7 +251,7 @@ public partial class MainWindow
             Children =
             {
                 new TextBlock { Text = L("Bibelstelle einfügen"), FontWeight = FontWeight.SemiBold }, reference,
-                new WrapPanel { Children = { quote, link } }, clicked, info,
+                new ButtonRow { Children = { quote, link } }, clicked, info,
             },
         };
         var fly = new Flyout { Content = content };

@@ -68,7 +68,7 @@ public partial class MainWindow
             StatusText.Text = failed == 0 ? L("{0} Sicherungen gelöscht ({1} frei).", chosen.Count, size) : L("{0} Sicherungen konnten nicht gelöscht werden.", failed);
             if (boxes.Count == 0) win.Close();
         };
-        var tools = new WrapPanel { Margin = new(0, 0, 0, 8), Children = { oldBtn, noneBtn } };
+        var tools = new ButtonRow { Margin = new(0, 0, 0, 8), Children = { oldBtn, noneBtn } };
         foreach (var b in tools.Children.OfType<Button>()) b.Margin = new(0, 0, 8, 0);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0), Children = { del, close } };
         var head = new StackPanel { Children = { new TextBlock { Text = L("Alte Sicherungen belegen Speicher. Hake an, was weg kann."), TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 8) }, tools } };

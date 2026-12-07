@@ -131,7 +131,7 @@ public partial class MainWindow
                 }
                 check.Click += (_, _) => Check();
                 box.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) Check(); };
-                body.Children.Add(new WrapPanel { Children = { box, check, show } });
+                body.Children.Add(new ButtonRow { Children = { box, check, show } });
             }
             body.Children.Add(feedback);
             body.Children.Add(next);
@@ -152,7 +152,7 @@ public partial class MainWindow
             again.Click += (_, _) => { questions = QuizQuestions(); index = 0; right = 0; Show(); };
             var tour = new Button { Content = L("Tiefen-Rundgang"), Margin = new(8, 0, 0, 0) };
             tour.Click += (_, _) => { win.Close(); StartDeepTour(); };
-            body.Children.Add(new WrapPanel { Children = { again, tour } });
+            body.Children.Add(new ButtonRow { Children = { again, tour } });
         }
 
         var dock = new DockPanel { Margin = new(20) };

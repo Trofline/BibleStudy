@@ -91,7 +91,7 @@ public partial class MainWindow
             Children =
             {
                 new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
-                new WrapPanel { Children = { save, decline } },
+                new ButtonRow { Children = { save, decline } },
                 info,
             },
         }));

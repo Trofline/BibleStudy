@@ -779,7 +779,7 @@ public partial class MainWindow
             {
                 new TextBlock { Text = $"{who} · {Label(r)}{(translation.Length > 0 ? " (" + translation + ")" : "")}", FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontFamily = ScriptureFont, IsVisible = text.Length > 0 },
-                new WrapPanel { Children = { go, keep } },
+                new ButtonRow { Children = { go, keep } },
             },
         });
         AddCollabItem(card);

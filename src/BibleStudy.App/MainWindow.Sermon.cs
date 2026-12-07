@@ -153,7 +153,7 @@ public partial class MainWindow
             SermonPanel.Children.Add(new Border
             {
                 Classes = { "card" },
-                Child = new StackPanel { Spacing = 6, Children = { top, notes, verses, new WrapPanel { Children = { addVerse, addText, remove } } } },
+                Child = new StackPanel { Spacing = 6, Children = { top, notes, verses, new ButtonRow { Children = { addVerse, addText, remove } } } },
             });
         }
         var addSection = new Button { Content = L("＋ Teil hinzufügen"), HorizontalAlignment = HorizontalAlignment.Left };
@@ -172,7 +172,7 @@ public partial class MainWindow
         listeners.Click += async (_, _) => await PrintListenerHandoutAsync();
         var slides = new Button { Content = L("Als Folien (HTML) zeigen") };
         slides.Click += async (_, _) => await ExportSlidesAsync();
-        SermonPanel.Children.Add(new WrapPanel { Margin = new(0, 8, 0, 0), Children = { save, export, print, listeners, slides } });
+        SermonPanel.Children.Add(new ButtonRow { Margin = new(0, 8, 0, 0), Children = { save, export, print, listeners, slides } });
         SermonPanel.Children.Add(new TextBlock { Text = L("Die Predigt wird als Dokument mit dem Tag „Predigt“ im aktuellen Vault gespeichert und ist dort auch durchsuchbar und verlinkbar."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
     }
 

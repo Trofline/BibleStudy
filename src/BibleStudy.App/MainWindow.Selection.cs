@@ -287,7 +287,7 @@ public partial class MainWindow
                 new TextBlock { Text = L("Stelle korrigieren"), FontSize = 18, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 10) },
                 new TextBlock { Text = L("Markiert wurde „{0}“ in einer anderen Übersetzung. Die Stelle hier ist nur geschätzt. Klicke das erste und das letzte Wort an, die dazugehören.", Shorten(m.Text, 80)), TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 10) },
                 panel,
-                new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { ok, cancel } },
+                new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { ok, cancel } },
             },
         };
         await ShowModalAsync(win);

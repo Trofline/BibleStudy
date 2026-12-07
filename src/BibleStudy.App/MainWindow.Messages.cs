@@ -151,7 +151,7 @@ public partial class MainWindow
                 };
                 var again = new Button { Content = L("Nochmal zeigen"), Classes = { "ghost" } };
                 again.Click += (_, _) => { ShowSuggestion(s); Fill(); };
-                var buttons = new WrapPanel { Children = { active, again } };
+                var buttons = new ButtonRow { Children = { active, again } };
                 foreach (var c in buttons.Children) c.Margin = new(0, 0, 10, 0);
                 if (s.ActionLabel is { } label && s.Run is { } run)
                 {

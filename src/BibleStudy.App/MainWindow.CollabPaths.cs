@@ -96,7 +96,7 @@ public partial class MainWindow
             {
                 new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = details, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-                new WrapPanel { Children = { accept, look, decline } },
+                new ButtonRow { Children = { accept, look, decline } },
                 info,
             },
         }));

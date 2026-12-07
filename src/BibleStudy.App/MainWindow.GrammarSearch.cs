@@ -113,7 +113,7 @@ public partial class MainWindow
         var run = new Button { Content = L("Suchen"), Classes = { "primary" } };
         run.Click += async (_, _) => await RunRoleSearchAsync(roleResult, run);
         _grammarView.Children.Add(rows);
-        _grammarView.Children.Add(new WrapPanel { Children = { more, run } });
+        _grammarView.Children.Add(new ButtonRow { Children = { more, run } });
         _grammarView.Children.Add(roleResult);
     }
 

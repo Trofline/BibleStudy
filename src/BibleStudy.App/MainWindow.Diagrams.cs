@@ -149,7 +149,7 @@ public partial class MainWindow
             catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
         };
         _syntaxView.Children.Add(new TextBlock { Text = L("Strg + Mausrad: zoomen. Farbe des Rahmens = Satzrolle."), Classes = { "caption" } });
-        _syntaxView.Children.Add(new WrapPanel { Children = { save, new Border { Width = 8 }, saveSvg, new Border { Width = 8 }, PopOutButton(() => canvas, () => L("Syntaxbaum") + " · " + Label(new VerseRef(_curBook, _curChapter, _selected ?? 1))) } });
+        _syntaxView.Children.Add(new ButtonRow { Children = { save, saveSvg, PopOutButton(() => canvas, () => L("Syntaxbaum") + " · " + Label(new VerseRef(_curBook, _curChapter, _selected ?? 1))) } });
         _syntaxView.Children.Add(scroller);
     }
 
@@ -399,7 +399,7 @@ public partial class MainWindow
             pos[hub] = new Point(cx, cy);
             for (var i = 0; i <= refs.Count; i++) Place(i);
         };
-        var buttons = new WrapPanel { Children = { saveStar, reset } };
+        var buttons = new ButtonRow { Children = { saveStar, reset } };
         var ringRow = new WrapPanel { Children = { ring, ringInfo } };
         foreach (var c in new Control[] { hint, buttons, ringRow }) { DockPanel.SetDock(c, Dock.Top); dock.Children.Add(c); }
         canvas.Background = Res("BsBackground");

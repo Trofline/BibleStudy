@@ -373,10 +373,10 @@
                                 <StackPanel Spacing="8">
                                     <TextBlock Text="Suche zusammenstellen" FontWeight="SemiBold" />
                                     <StackPanel x:Name="SearchBuilderRows" Spacing="6" />
-                                    <WrapPanel>
-                                        <Button x:Name="SearchBuilderAddBtn" Content="＋ Bedingung" Margin="0,0,8,0" />
+                                    <local:ButtonRow>
+                                        <Button x:Name="SearchBuilderAddBtn" Content="＋ Bedingung" />
                                         <Button x:Name="SearchBuilderRunBtn" Content="Suchen" Classes="primary" />
-                                    </WrapPanel>
+                                    </local:ButtonRow>
                                 </StackPanel>
                             </Border>
                             <Border x:Name="SearchHelp" IsVisible="False" Classes="card">
@@ -430,11 +430,11 @@
                                 <TextBox x:Name="MarkNoteBox" AcceptsReturn="True" TextWrapping="Wrap" Height="64" PlaceholderText="Notiz zu dieser Markierung" />
                                 <TextBox x:Name="MarkTagsBox" PlaceholderText="Tags, mit Komma getrennt" />
                                 <Border Classes="pill"><ComboBox x:Name="MarkFolderBox" HorizontalAlignment="Stretch" /></Border>
-                                <WrapPanel>
-                                    <Button x:Name="MarkSaveBtn" Content="Speichern" Classes="primary" Margin="0,0,6,0" />
-                                    <Button x:Name="MarkQueueBtn" Content="Zur Leseliste" Margin="0,0,6,0" />
+                                <local:ButtonRow>
+                                    <Button x:Name="MarkSaveBtn" Content="Speichern" Classes="primary" />
+                                    <Button x:Name="MarkQueueBtn" Content="Zur Leseliste" />
                                     <Button x:Name="MarkDeleteBtn" Content="Löschen" />
-                                </WrapPanel>
+                                </local:ButtonRow>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -1078,7 +1078,7 @@
                                 <TextBlock Text="Anweisung für die KI (frei änderbar, wird jedem Gespräch vorangestellt)" TextWrapping="Wrap" />
                                 <TextBox x:Name="AiContextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="240" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="Der Standardtext ist ein Ausgangspunkt mit klarem Standpunkt (die Bibel allein ist Maßstab). Ändere oder leere ihn nach Belieben, oder wähle „Neutral“." />
-                                <WrapPanel><Button x:Name="AiContextResetBtn" Content="Standardtext wiederherstellen" Margin="0,0,8,0" /><Button x:Name="AiContextNeutralBtn" Content="Neutral (ohne Standpunkt)" /></WrapPanel>
+                                <local:ButtonRow><Button x:Name="AiContextResetBtn" Content="Standardtext wiederherstellen" /><Button x:Name="AiContextNeutralBtn" Content="Neutral (ohne Standpunkt)" /></local:ButtonRow>
                                 <TextBox x:Name="AiModelBox" PlaceholderText="Modell (leer = deine Standardeinstellung), z. B. sonnet, gemini-2.5-pro, gpt-5" />
                                 <TextBlock Text="KI-Motor" Margin="0,6,0,0" />
                                 <Border Classes="pill"><ComboBox x:Name="AiEngineBox" HorizontalAlignment="Stretch">
@@ -1263,10 +1263,10 @@
                         <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
                             <Border Classes="pill"><ComboBox x:Name="CommentaryBox" HorizontalAlignment="Stretch">
                             </ComboBox></Border>
-                            <WrapPanel>
-                                <Button x:Name="CommentaryImportBtn" Content="Eigenen Kommentar einlesen …" Margin="0,0,6,0" ToolTip.Tip="Liest einen Kommentar ein, den du besitzt: e-Sword (.cmtx, .cmti), MySword (.cmt.mybible), MyBible (.SQLite3), theWord (.cmt.twm), SWORD (.zip, .conf, .imp), OSIS oder ein Dokument, das du aus Logos oder einem anderen Programm exportiert hast (Word, RTF, PDF, HTML, Markdown, Text). Im Dokument braucht jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile oder steht fett am Anfang des Absatzes. Kopiergeschützte Dateien werden nicht gelesen. Der Kommentar bleibt auf deinem Computer." />
+                            <local:ButtonRow>
+                                <Button x:Name="CommentaryImportBtn" Content="Eigenen Kommentar einlesen …" ToolTip.Tip="Liest einen Kommentar ein, den du besitzt: e-Sword (.cmtx, .cmti), MySword (.cmt.mybible), MyBible (.SQLite3), theWord (.cmt.twm), SWORD (.zip, .conf, .imp), OSIS oder ein Dokument, das du aus Logos oder einem anderen Programm exportiert hast (Word, RTF, PDF, HTML, Markdown, Text). Im Dokument braucht jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile oder steht fett am Anfang des Absatzes. Kopiergeschützte Dateien werden nicht gelesen. Der Kommentar bleibt auf deinem Computer." />
                                 <Button x:Name="CommentaryRemoveBtn" Content="Entfernen" ToolTip.Tip="Entfernt den gewählten Kommentar aus BibleStudy (deine Datei bleibt)" />
-                            </WrapPanel>
+                            </local:ButtonRow>
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBox x:Name="CommentarySearchBox" PlaceholderText="Im ganzen Kommentar suchen" />
                                 <Button x:Name="CommentarySearchBtn" Grid.Column="1" Content="Suchen" Margin="6,0,0,0" />

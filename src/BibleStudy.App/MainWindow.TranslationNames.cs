@@ -90,7 +90,7 @@ public partial class MainWindow
                 new TextBlock { Text = L("Name"), Classes = { "caption" }, Margin = new(0, 8, 0, 0) }, name,
                 new TextBlock { Text = L("Kurzname (erscheint oben in der Leiste)"), Classes = { "caption" }, Margin = new(0, 8, 0, 0) }, shortName,
                 new TextBlock { Text = L("Leer lassen heißt: der ursprüngliche Name bleibt."), Classes = { "caption" } },
-                new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0), Children = { cancel, save } },
+                new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0), Children = { cancel, save } },
             },
         };
         save.Margin = new(8, 0, 0, 0);

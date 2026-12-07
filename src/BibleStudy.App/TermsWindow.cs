@@ -49,7 +49,7 @@ sealed class TermsWindow : Window
         ok.Click += (_, _) => { Accepted = true; Close(); };
         no.Click += (_, _) => Close();
         stack.Children.Add(agree);
-        stack.Children.Add(new WrapPanel { Children = { ok, no } });
+        stack.Children.Add(new ButtonRow { Children = { ok, no } });
         Content = new ScrollViewer { Content = new Border { Padding = new(26, 22), Child = stack } };
     }
 }

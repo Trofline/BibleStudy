@@ -37,7 +37,7 @@ sealed class UninstallWindow : Window
         _body.Children.Clear();
         _body.Children.Add(new TextBlock { Text = title, FontSize = 20, FontWeight = FontWeight.SemiBold });
         _body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
-        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 8, 0, 0) };
+        var row = new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 8, 0, 0) };
         foreach (var (label, click) in buttons) { var b = new Button { Content = label, Margin = new(8, 0, 0, 0) }; b.Click += (_, _) => click(); row.Children.Add(b); }
         _body.Children.Add(row);
     }

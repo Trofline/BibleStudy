@@ -215,7 +215,7 @@ public partial class MainWindow
                 {
                     new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                     new TextBlock { Text = L("Prüfzahl: {0}", check), Classes = { "caption" } },
-                    new WrapPanel { Children = { yes, no } },
+                    new ButtonRow { Children = { yes, no } },
                 },
             });
             Border? notice = null;
