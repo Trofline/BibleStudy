@@ -75,6 +75,7 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         ErrorLog.Install();
+        PerfProbe.Start();
         ListenForLinks();
 #if !MOBILE
         Window.WindowOpenedEvent.AddClassHandler<Window>((w, _) => KeepOnScreen(w));
