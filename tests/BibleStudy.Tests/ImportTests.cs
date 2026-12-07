@@ -32,6 +32,8 @@ public class ImportTests : IDisposable
     [InlineData("A. l. infolge der bisherigen G2193+G737 NA Gewöhnung NA an das NA Götzenbild.", "A. l. infolge der bisherigen Gewöhnung an das Götzenbild.")]
     [InlineData("O. Gesinnung G5427.", "O. Gesinnung.")]
     [InlineData("A. f. h. durch NA Sidon NA.", "A. f. h. durch Sidon.")]
+    [InlineData("O. &ulcorner;mit ihnen&urcorner; zu Tisch lag.", "O. ⌜mit ihnen⌝ zu Tisch lag.")]
+    [InlineData("W. und über das, was in den Weinbergen an Weinvorräten H214+H3196 war.", "W. und über das, was in den Weinbergen an Weinvorräten war.")]
     [InlineData("O. &quot;Liebe&quot; <i>agape</i>", "O. \"Liebe\" agape")]
     [InlineData("TR: und er sprach.", "TR: und er sprach.")]
     [InlineData("So nach NA; TR liest anders.", "So nach NA; TR liest anders.")]
@@ -50,6 +52,9 @@ public class ImportTests : IDisposable
         Assert.Equal([TextLeftovers.Kind.Strong, TextLeftovers.Kind.EditionMarker], TextLeftovers.Find("A. l. infolge der bisherigen G2193+G737 NA Gewöhnung", true));
         Assert.Empty(TextLeftovers.Find("Im Hebr. \"Himmel\" im Plural.", true));
         Assert.Contains(TextLeftovers.Kind.HtmlTag, TextLeftovers.Find("ein <b>Wort</b>", false));
+        // words in angle brackets are text (Translation for Translators, New Messianic Version), not tags
+        Assert.Empty(TextLeftovers.Find("as numerous as particles of <dust/dirt>?", false));
+        Assert.Equal("Amen. <Written to the Romans>", TextLeftovers.CleanNote("Amen. <Written to the Romans>", false));
     }
 
     [Fact]

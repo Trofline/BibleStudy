@@ -37,7 +37,12 @@ public static partial class TextLeftovers
     {
         if (string.IsNullOrEmpty(note)) return note ?? "";
         var clean = note;
-        if (clean.Contains('&')) clean = WebUtility.HtmlDecode(clean);
+        if (clean.Contains('&'))
+        {
+            // the corners that mark words of a text edition: HTML knows them by name, .NET does not decode them (Acts 1:4 in the CSV Elberfelder)
+            clean = clean.Replace("&ulcorner;", "⌜").Replace("&urcorner;", "⌝").Replace("&llcorner;", "⌞").Replace("&lrcorner;", "⌟");
+            clean = WebUtility.HtmlDecode(clean);
+        }
         if (clean.Contains('<')) clean = HtmlTag().Replace(clean, " ");
         if (clean.Contains('\\')) { clean = RtfCode().Replace(clean, " "); clean = UsfmCode().Replace(clean, " "); }
         clean = StrongsAfterWord().Replace(clean, "");
@@ -50,7 +55,8 @@ public static partial class TextLeftovers
     [GeneratedRegex(@"(?<=\p{L}[\p{L}.,;:]?)\s+[~(]*[GHA]\d{1,5}[a-z]?(?:\s*\+\s*[GHA]?\d{1,5}[a-z]?)*\)?(?=\s|$|[.,;:!?)])")] private static partial Regex StrongsAfterWord();
     // after a word or a full stop (not after "nach", "und", "oder" …, where the edition is named), not before ":"
     [GeneratedRegex(@"(?<=\p{L}\p{L}|[.)])(?<!\b(?:nach|und|oder|laut|im|der|des|die|den|dem|vom|mit|in|wie|so|from|and|or|the|in|of))\s+(?:NA|TR|MT)\b(?!\s*:)")] private static partial Regex EditionMarker();
-    [GeneratedRegex(@"</?[a-zA-Z][^<>]{0,200}>")] private static partial Regex HtmlTag();
+    // only real tags: some translations write words in angle brackets ("particles of <dust/dirt>", "<Written to the Romans …>")
+    [GeneratedRegex(@"</?(?:a|b|i|u|s|em|strong|span|div|p|br|hr|sup|sub|small|big|font|center|li|ul|ol|h[1-6]|q|cite|note|vers|style|gr|xref|wj|w|x|f|rf|fi|ts)\b[^<>]{0,200}>", RegexOptions.IgnoreCase)] private static partial Regex HtmlTag();
     [GeneratedRegex(@"&(?:[a-zA-Z]{2,8}|#\d{2,5}|#x[0-9a-fA-F]{2,4});")] private static partial Regex HtmlEntity();
     [GeneratedRegex(@"\\(?:par|cf\d+|f[0-9]+|fs\d+|b0?|i0?|line|tab|u-?\d+\??)(?![a-zA-Z])")] private static partial Regex RtfCode();
     [GeneratedRegex(@"\\\+?(?:f|fr|ft|fq|fqa|fk|fl|fv|x|xo|xt|w|wj|add|nd|qt|sc|bk|k|v|c|p|q\d?|s\d?)\*?(?=\s|$|\\|\|)")] private static partial Regex UsfmCode();
