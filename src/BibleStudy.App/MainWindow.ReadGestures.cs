@@ -10,18 +10,47 @@ namespace BibleStudy.App;
 /// The first time the reading text is open on a phone, a small card says how it is used: what a tap, a long press and dragging do, on the
 /// words and on the verse number. On a phone none of this can be seen (there is no right click and no pointer), so without it a newcomer
 /// finds the verse menu only by chance. It comes once; the help page brings it back with the tab tours.
+/// On a computer the same card (with the mouse, the right click and a few keys) comes on the very first start, over the reading text,
+/// before the setup: it is closed with OK, then the setup opens.
 /// </summary>
 public partial class MainWindow
 {
     Border? _gestureCard;
+    /// <summary>On a computer the card lies over the reading text on a dimmed layer (it is closed with OK); on a phone it is the card alone.</summary>
+    Control? _gestureLayer;
+    TaskCompletionSource? _gestureClosed;
     bool _gestureWaiting;
 
     sealed record Gesture(string Icon, string? Badge, string Action, string Result);
 
+    /// <summary>A mouse (Lucide "mouse").</summary>
+    const string MouseIcon = "M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6z M12 7v3";
+    /// <summary>The same mouse with its two buttons drawn and the right one hatched: the right click.</summary>
+    const string MouseRightIcon = "M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6z M12 3v7 M6 10h12 M14.5 5v3.5 M16.5 6.5v2";
+
     /// <summary>A finger (Lucide "pointer"), and the same with a ring (held) or an arrow (held and dragged).</summary>
     const string FingerIcon = "M22 14a8 8 0 0 1-8 8 M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2 M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1 M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10 M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15";
 
-    static Gesture[] ReadGestures() =>
+    Gesture[] ReadGestures() => _phone ? PhoneGestures() : DesktopGestures();
+
+    /// <summary>The same on a computer: the mouse, the right click and the keys that are good to know from the start.</summary>
+    Gesture[] DesktopGestures()
+    {
+        var jump = _keyActions.FirstOrDefault(a => a.Id == "quickjump") is { } qj ? Pretty(GestureOf(qj)) : Pretty("Ctrl+K");
+        return
+        [
+            new("click", null, L("Klick auf einen Vers"), L("Vers auswählen: Rechts siehst du Querverweise und deine Notiz")),
+            new("click", "12", L("Klick auf die Versnummer"), L("Ganzen Vers farbig markieren")),
+            new("right", null, L("Rechtsklick"), L("Menü zum Vers")),
+            new("drag", null, L("Über Wörter ziehen"), L("Wörter markieren")),
+            new("drag", "12", L("Versnummer gedrückt halten und ziehen"), L("Mehrere Verse auswählen")),
+            new("key", Pretty("Ctrl"), L("{0}+Klick oder {1}+Klick", Pretty("Ctrl"), Pretty("Shift")), L("Einzelne Verse dazunehmen oder alle bis hier")),
+            new("key", "← →", L("Pfeiltasten links und rechts"), L("Kapitel zurück und weiter")),
+            new("key", jump, L("{0} drücken", jump), L("Gehe zu: eine Bibelstelle, ein Wort oder einen Befehl tippen")),
+        ];
+    }
+
+    static Gesture[] PhoneGestures() =>
     [
         new("tap", null, L("Tippen"), L("Vers auswählen")),
         new("tap", "12", L("Versnummer tippen"), L("Ganzen Vers farbig markieren")),
@@ -46,19 +75,34 @@ public partial class MainWindow
         }, TimeSpan.FromMilliseconds(900));
     }
 
-    /// <summary>Shows the card (also from the help page, even if it was seen).</summary>
-    void ShowReadGestures()
+    /// <summary>
+    /// The very first start on a computer: the card over the reading text, and only after OK the setup.
+    /// Returns when it is closed.
+    /// </summary>
+    Task ShowDesktopIntroAsync()
     {
-        if (!EnsureNoticeHost()) return;
+        if (_phone || _settings.ReadGesturesSeen) return Task.CompletedTask;
+        ShowReader();
+        ShowReadGestures(firstStart: true);
+        return _gestureClosed?.Task ?? Task.CompletedTask;
+    }
+
+    /// <summary>Shows the card (also from the help page, even if it was seen).</summary>
+    void ShowReadGestures() => ShowReadGestures(firstStart: false);
+
+    void ShowReadGestures(bool firstStart)
+    {
         CloseReadGestures(seen: false);
+        if (_phone && !EnsureNoticeHost()) return;
 
         var title = new TextBlock { Text = L("So bedienst du den Lesetext"), FontSize = 17, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
         var rows = new StackPanel { Spacing = 10 };
         foreach (var g in ReadGestures()) rows.Children.Add(GestureRow(g));
-        var ok = new Button { Content = L("Verstanden"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Height = 44 };
+        var ok = new Button { Content = firstStart ? L("OK, weiter zur Einrichtung") : L("Verstanden"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Height = 44 };
         ok.Click += (_, _) => CloseReadGestures(seen: true);
         var hint = new TextBlock { Text = L("Unter Hilfe kannst du dir das wieder anzeigen lassen."), FontSize = 12, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center };
 
+        var content = new StackPanel { Spacing = 14, Children = { title, rows, ok, hint } };
         var card = _gestureCard = new Border
         {
             CornerRadius = new(20), Padding = new(18, 16), BorderThickness = new(1), ZIndex = 1000,
@@ -66,24 +110,47 @@ public partial class MainWindow
             HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(12, 0, 12, 76),   // above the navigation bar at the bottom
             MaxWidth = 460,
-            Child = new StackPanel { Spacing = 14, Children = { title, rows, ok, hint } },
+            // a computer: a small window lets the card scroll instead of cutting it off
+            Child = _phone ? content : new ScrollViewer { Content = content, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto },
         };
         card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-        _noticeHost!.Children.Add(card);
+        _gestureClosed = new TaskCompletionSource();
+        if (_phone) { _noticeHost!.Children.Add(card); _gestureLayer = card; }
+        else
+        {
+            // a computer: in the middle of the reading text, which is dimmed behind it; clicks beside it do nothing, only OK closes it
+            card.VerticalAlignment = VerticalAlignment.Center; card.HorizontalAlignment = HorizontalAlignment.Center;
+            card.Margin = new Thickness(24); card.MaxWidth = 520; card.Padding = new(24, 20);
+            title.FontSize = 19;
+            ok.HorizontalAlignment = HorizontalAlignment.Right; ok.MinWidth = 160; ok.Height = 38;
+            var layer = new Grid { Background = new SolidColorBrush(Color.FromArgb(0x55, 0, 0, 0)), ZIndex = 1000, Children = { card } };
+            Grid.SetRowSpan(layer, Math.Max(1, ReaderHost.RowDefinitions.Count)); Grid.SetColumnSpan(layer, Math.Max(1, ReaderHost.ColumnDefinitions.Count));
+            ReaderHost.Children.Add(layer);
+            _gestureLayer = layer;
+            DispatcherTimer.RunOnce(() => ok.Focus(), TimeSpan.FromMilliseconds(50));   // Enter closes it, too
+        }
         AnimateIn(card, 0, 60);
         Stagger(rows.Children.OfType<Control>(), 60);
     }
 
-    /// <summary>One gesture: a small picture of the finger (with the verse number where it acts on it), what to do and what happens.</summary>
+    /// <summary>One gesture: a small picture of the finger or the mouse (with the verse number where it acts on it), what to do and what happens. A key shows its name.</summary>
     Control GestureRow(Gesture g)
     {
-        var finger = new Icon { Data = Geometry.Parse(FingerIcon), IconSize = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var mouse = g.Icon is "click" or "right" || (!_phone && g.Icon == "drag");
+        var finger = new Icon { Data = Geometry.Parse(g.Icon == "right" ? MouseRightIcon : mouse ? MouseIcon : FingerIcon), IconSize = mouse || g.Icon == "right" ? 26 : 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         finger.Bind(Avalonia.Controls.Documents.TextElement.ForegroundProperty, this.GetResourceObservable("BsAccent"));
         var pic = new Grid { Width = 44, Height = 44 };
         var disc = new Border { CornerRadius = new(22) };
         disc.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccentSoft"));
         pic.Children.Add(disc);
+        if (g.Icon == "key")
+        {
+            var key = new TextBlock { Text = g.Badge, FontSize = (g.Badge?.Length ?? 0) > 4 ? 10 : 12, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            key.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+            pic.Children.Add(key);
+            return Row(pic, g);
+        }
         if (g.Icon == "hold")
         {
             var ring = new Border { Width = 40, Height = 40, CornerRadius = new(20), BorderThickness = new(2), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -108,6 +175,11 @@ public partial class MainWindow
             num.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccent"));
             pic.Children.Add(num);
         }
+        return Row(pic, g);
+    }
+
+    Control Row(Grid pic, Gesture g)
+    {
         var text = new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Center, Spacing = 1,
@@ -146,8 +218,12 @@ public partial class MainWindow
     void CloseReadGestures(bool seen)
     {
         if (seen && !_settings.ReadGesturesSeen) { _settings.ReadGesturesSeen = true; SaveSettings(); }
-        if (_gestureCard is not { } card) return;
-        _gestureCard = null;
-        AnimateOut(card, 0, 60, () => (card.Parent as Panel)?.Children.Remove(card));
+        var closed = _gestureClosed; _gestureClosed = null;
+        if (_gestureCard is not { } card) { closed?.TrySetResult(); return; }
+        var layer = _gestureLayer ?? card;
+        _gestureCard = null; _gestureLayer = null;
+        layer.IsHitTestVisible = false;   // the text can be used at once, while the card still fades out
+        AnimateOut(card, 0, 60, () => (layer.Parent as Panel)?.Children.Remove(layer));
+        closed?.TrySetResult();
     }
 }

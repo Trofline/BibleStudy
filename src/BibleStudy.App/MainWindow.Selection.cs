@@ -40,6 +40,10 @@ public partial class MainWindow
         public bool TouchWord;
         /// <summary>Started by a long press of a finger on a verse number (see <c>TryStartVerseDrag</c>): moving on chooses whole verses, from that one to the one under the finger.</summary>
         public bool VerseRange;
+        /// <summary>A verse range started with the mouse on a verse number (see <c>OnVersePressed</c>): letting go without pulling to another verse is a plain click on the number.</summary>
+        public bool MouseNumber;
+        /// <summary>The mouse reached another verse at least once: from then on the verses up to it are chosen.</summary>
+        public bool RangeStarted;
         public int Verse;
         public Border? Box;
         public List<CellRef> Cells = [];
@@ -224,6 +228,14 @@ public partial class MainWindow
         d.Timer?.Stop();
         HideLoupe();
         try { ((IInputElement?)ReaderScroll).Focus(); } catch { /* no focus change needed */ }
+        if (d.VerseRange && d.MouseNumber)
+        {
+            if (!finished) return;   // the verses stay chosen
+            if (!d.RangeStarted || _selVerses.Count < 2) { Dispatcher.UIThread.Post(() => NumberClicked(d.Verse), DispatcherPriority.Background); return; }
+            if (_settings.QuickMark) _ = ApplyColorAsync(QuickColor());   // pulled over several numbers with quick marking on: all of them get the quick color
+            else if (_settings.SelectionPopup) ShowSelectionPopup(_selVerses.Min());
+            return;
+        }
         if (d.VerseRange)
         {
             if (!finished) return;   // the verses stay chosen
@@ -245,6 +257,20 @@ public partial class MainWindow
             ClearTextSelection(true);
             if (finished) SelectMarkAt(d.Anchor, d.AnchorRaw);   // a plain click on marked words opens the colors for that mark: change it or take it away
         }
+    }
+
+    /// <summary>
+    /// A click with the mouse on a verse number: the colors show over the verse (or over all chosen verses it belongs to);
+    /// with quick marking it gets the quick color, and a verse of that color loses it again.
+    /// </summary>
+    void NumberClicked(int verse)
+    {
+        if (_settings.QuickMark)
+        {
+            if (_wholeMarks.TryGetValue(verse, out var have) && string.Equals(have, QuickColor(), StringComparison.OrdinalIgnoreCase)) _ = RemoveMarksAsync();
+            else _ = ApplyColorAsync(QuickColor());
+        }
+        else if (_settings.SelectionPopup) ShowSelectionPopup(verse);
     }
 
     /// <summary>A mark whose place in this translation is only a guess: the first and the last word are clicked, the place is kept for this translation.</summary>
@@ -338,7 +364,14 @@ public partial class MainWindow
     void UpdateDragSelection(DragState d)
     {
         if (HeadAt(d.Last, d) is not { } head) return;
-        if (d.VerseRange) { ChooseVerseRange(d.Verse, head.Cell.Data.Number); return; }
+        if (d.VerseRange)
+        {
+            // with the mouse a little shake on the number must not undo several verses chosen before: only another verse starts the range
+            if (d.MouseNumber && !d.RangeStarted && head.Cell.Data.Number == d.Verse) return;
+            d.RangeStarted = true;
+            ChooseVerseRange(d.Verse, head.Cell.Data.Number);
+            return;
+        }
         SetSelectionFrom(d.Anchor, d.AnchorRaw, head.Cell, head.Raw, d.Cells);
     }
 
