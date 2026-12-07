@@ -109,6 +109,8 @@ public partial class MainWindow
         parts.Add(new DropItem(IconPalette, L("Farbe fürs Schnellmarkieren"), ColorName(QuickColor()) is { Length: > 0 } n ? n : null, ShowQuickColorFlyout, Trailing: dot));
         parts.Add(L("Merken"));
         parts.Add(new DropItem(IconBookmark, L("Merken"), L("Lesezeichen auf den Vers, ohne Notiz (Strg+D)"), ToggleBookmark));
+        parts.Add(new DropItem(IconBookmark, _vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel nicht mehr merken") : L("Ganzes Kapitel merken"),
+            L("Das ganze Kapitel als ein Lesezeichen, um es später zu lesen"), ToggleChapterBookmark));
         menu = ShowDropMenu(Anchor(MarkMenuBtn), L("Markieren"), parts, PlacementMode.BottomEdgeAlignedRight, MarkChevron);
     }
 

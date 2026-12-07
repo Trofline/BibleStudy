@@ -184,9 +184,12 @@ public partial class MainWindow
         var all = chapter.Concat(view).Concat(mark).ToList();
         Button Tile((Control Src, string? Label) t) => GroupTile(t.Label ?? SpillLabel(t.Src), IconOf(t.Src), Hue(all.IndexOf(t), all.Count + 1), PressLater(t.Src), t.Src is ToggleButton { IsChecked: true });
         var size = GroupTile(L("Schriftgröße"), Geo("M4 7V4h16v3 M9 20h6 M12 4v16"), Hue(all.Count, all.Count + 1), () => Dispatcher.UIThread.Post(ShowFontBar, DispatcherPriority.Background));
+        // the whole chapter onto the Merkliste, to read it later (lit when it is there)
+        var keep = GroupTile(_vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel gemerkt") : L("Kapitel merken"), Geo(IcoBookmark), Hue(chapter.Length, all.Count + 1),
+            () => { ShowSheet(null); ToggleChapterBookmark(); }, _vault.IsChapterBookmarked(_curBook, _curChapter));
         var parts = new List<Control>
         {
-            SheetGroupTitle(L("Dieses Kapitel")), TileGroup(chapter.Select(Tile)),
+            SheetGroupTitle(L("Dieses Kapitel")), TileGroup(chapter.Select(Tile).Append(keep)),
             SheetGroupTitle(L("Ansicht")), TileGroup(view.Select(Tile).Append(size)),
             SheetGroupTitle(L("Markieren") + " · " + L("Anhören")), TileGroup(mark.Select(Tile)),
         };
