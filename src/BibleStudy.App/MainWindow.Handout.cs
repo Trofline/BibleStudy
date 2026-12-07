@@ -36,7 +36,7 @@ public partial class MainWindow
 
         var sb = new StringBuilder();
         sb.Append("<!doctype html><html lang=\"").Append(Loc.Code).Append("\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">")
-          .Append("<title>").Append(H(title.Length > 0 ? title : L("Dokument"))).Append("</title><style>").Append(HandoutCss(title)).Append("</style>");
+          .Append("<title>").Append(H(title.Length > 0 ? title : L("Dokument"))).Append("</title><style>").Append(MarkdownCss).Append(HandoutCss(title)).Append("</style>");
         // on the screen: a button to print, and what to set in the print dialog; nothing of it is printed
         sb.Append("<div class=\"noprint bar\"><button onclick=\"print()\">").Append(H(L("Drucken / Als PDF speichern"))).Append("</button><span>")
           .Append(H(L("Tipp: Im Druckdialog „Kopf- und Fußzeilen“ ausschalten; dann stehen nur die Seitenzahlen unten."))).Append("</span></div>");

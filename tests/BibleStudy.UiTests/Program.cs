@@ -1608,6 +1608,43 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     RunTask("SwitchVaultAsync", home, false);
 }
 
+// documents: the bar writes Markdown that people do not need to know (task list, table, strike, highlight, footnote, code),
+// and the finished view shows it: a table, boxes to tick that change the text, code
+{
+    var grp = ((System.Collections.IEnumerable)F<object>("NavGroups")).Cast<object>().First(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Dokumente");
+    typeof(MainWindow).GetMethods(All).First(m => m.Name == "OpenWork" && m.GetParameters().Length == 2).Invoke(win, [grp, F<object>("KnowledgeTab")]); Pump(10);
+    Call("OpenDocument", new Document(0, "", "", null, false, DateTime.Now, [])); Settle(500);
+    var body = C<TextBox>("DocBodyBox");
+    void WrapDoc(string mark) => typeof(MainWindow).GetMethod("Wrap", All, [typeof(string)])!.Invoke(win, [mark]);
+    body.Text = "Brot"; body.Focus(); body.SelectionStart = body.SelectionEnd = 4; Pump();
+    Call("SetBlock", "- [ ]");
+    Check("doc: task list from the bar", body.Text == "- [ ] Brot", body.Text);
+    body.Text = "Text"; body.SelectionStart = body.SelectionEnd = 4; Pump();
+    Call("InsertTable", 3, 2);
+    Check("doc: table of the chosen size", body.Text.Contains("| Spalte 1 | Spalte 2 |\n| --- | --- |\n|   |   |\n|   |   |") && body.SelectedText == "Spalte 1", body.Text);
+    Call("ChangeTable", "col");
+    Check("doc: a column added to the table", body.Text.Split('\n').Where(l => l.StartsWith('|')).All(l => l.Count(c => c == '|') == 4), body.Text);
+    body.Text = "Wort"; body.SelectionStart = 0; body.SelectionEnd = 4; Pump();
+    WrapDoc("~~"); Check("doc: strikethrough", body.Text == "~~Wort~~", body.Text);
+    WrapDoc("~~"); Check("doc: strikethrough off again", body.Text == "Wort", body.Text);
+    body.Text = "Satz"; body.SelectionStart = body.SelectionEnd = 4; Pump();
+    Call("InsertFootnote"); Check("doc: footnote with its note at the end", body.Text == "Satz[^1]\n\n[^1]: \n", body.Text);
+    body.Text = "| A | B |\n| :-- | --: |\n| 1 | 2 |\n\n- [ ] eins\n- [x] zwei\n\n```\nx = 1\n```\n\n==gelb== ~~weg~~ [Link](https://example.org)[^1]\n\n[^1]: Notiz";
+    C<ToggleButton>("DocReadBtn").IsChecked = true; Settle(400);
+    var preview = C<StackPanel>("DocPreview");
+    Check("doc view: table", preview.GetLogicalDescendants().OfType<Grid>().Any(g => g.ColumnDefinitions.Count == 2 && g.RowDefinitions.Count == 2));
+    var ticks = preview.GetLogicalDescendants().OfType<CheckBox>().ToList();
+    Check("doc view: boxes to tick", ticks.Count == 2 && ticks[0].IsChecked == false && ticks[1].IsChecked == true, ticks.Count.ToString());
+    if (ticks.Count > 0) { ticks[0].IsChecked = true; Pump(); }
+    Check("doc view: ticking changes the text", body.Text.Contains("- [x] eins"), body.Text);
+    Check("doc view: code block", preview.GetLogicalDescendants().OfType<SelectableTextBlock>().Any(t => t.Text == "x = 1"));
+    var runs = preview.GetLogicalDescendants().OfType<SelectableTextBlock>().SelectMany(t => t.Inlines?.OfType<Avalonia.Controls.Documents.Run>() ?? []).ToList();
+    Check("doc view: highlight, strike, link, footnote", runs.Any(r => r.Text == "gelb" && r.Background is not null) && runs.Any(r => r.Text == "weg" && r.TextDecorations is not null)
+        && runs.Any(r => r.Text == "Link" && r.TextDecorations is not null) && runs.Any(r => r.Text == "1" && r.BaselineAlignment == Avalonia.Media.BaselineAlignment.Superscript));
+    C<ToggleButton>("DocReadBtn").IsChecked = false; Settle(200);
+    body.Text = ""; Pump();
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

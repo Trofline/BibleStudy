@@ -37,7 +37,7 @@ public partial class MainWindow
     /// <summary>Writes a print page and opens it; the browser's print dialog appears at once.</summary>
     void ExportPrint(string title, string bodyHtml, string fileName)
     {
-        var html = "<!doctype html><html lang=\"" + Loc.Code + "\"><meta charset=\"utf-8\"><title>" + H(title) + "</title><style>" + PrintCss + "</style>"
+        var html = "<!doctype html><html lang=\"" + Loc.Code + "\"><meta charset=\"utf-8\"><title>" + H(title) + "</title><style>" + PrintCss + MarkdownCss + "</style>"
                  + bodyHtml + "<footer>BibleStudy · " + DateTime.Now.ToString("d") + "</footer>"
                  + "<script>addEventListener('load',()=>setTimeout(()=>print(),400))</script></html>";
         OpenExported(fileName + ".html", html, L("Zum Drucken gespeichert: {0}", ""));
@@ -60,7 +60,19 @@ public partial class MainWindow
         md = Regex.Replace(md, "<!--.*?-->", "", RegexOptions.Singleline);
         string Inline(string s)
         {
-            // verse references become stand-ins first, so the steps below (encoding, bold, italic) leave the finished link alone
+            // code, signs kept as they are and web links become stand-ins first, so nothing below changes them
+            var kept = new List<string>();
+            string Keep(string html) { kept.Add(html); return $"{kept.Count - 1}"; }
+            s = Regex.Replace(s, @"\\([\\`*_{}\[\]()#+\-.!|~=>])|`([^`]+)`", m => Keep(m.Groups[1].Success ? H(m.Groups[1].Value) : "<code>" + H(m.Groups[2].Value) + "</code>"));
+            s = Regex.Replace(s, @"!\[([^\]]*)\]\(([^)\s]+)(?:\s+""[^""]*"")?\)", m => Keep(SafeHref(m.Groups[2].Value) is { } u ? $"<img src=\"{H(u)}\" alt=\"{H(m.Groups[1].Value)}\" style=\"max-width:100%;height:auto\">" : H(m.Groups[1].Value)));
+            s = Regex.Replace(s, @"(?<!\[)\[([^\]\[^][^\]]*)\]\(([^)\s]+)(?:\s+""[^""]*"")?\)", m => SafeHref(m.Groups[2].Value) is { } u ? Keep($"<a class=\"web\" href=\"{H(u)}\">") + m.Groups[1].Value + Keep("</a>") : m.Groups[1].Value);
+            s = Regex.Replace(s, @"<((?:https?://|mailto:)[^>\s]+)>|(https?://[^\s<>()\[\]]*[^\s<>()\[\].,;:!?'""])", m =>
+            {
+                var u = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
+                return Keep($"<a class=\"web\" href=\"{H(u)}\">{H(u.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) ? u[7..] : u)}</a>");
+            });
+            s = Regex.Replace(s, @"\[\^([^\]\s]+)\]", m => Keep($"<sup class=\"fn\"><a href=\"#fn-{H(m.Groups[1].Value)}\">{H(m.Groups[1].Value)}</a></sup>"));
+            // verse references become stand-ins too, so the steps below (encoding, bold, italic) leave the finished link alone
             var verseLinks = new List<string>();
             if (verseHref is not null)
                 s = DocumentLinks.ReplaceVerses(s, span =>
@@ -71,6 +83,7 @@ public partial class MainWindow
                 });
             s = Inline2(s);
             for (var i = 0; i < verseLinks.Count; i++) s = s.Replace($"{i}", verseLinks[i]);
+            for (var i = kept.Count - 1; i >= 0; i--) s = s.Replace($"{i}", kept[i]);
             return s;
         }
         string Inline2(string s)
@@ -83,42 +96,100 @@ public partial class MainWindow
                 long? number = long.TryParse(m.Groups["id"].Value, out var n) ? n : null;
                 return hrefOf?.Invoke(number, WebUtility.HtmlDecode(m.Groups["t"].Value).Trim()) is { } href ? $"<a href=\"{H(href)}\">{shown}</a>" : shown;
             });
-            s = Regex.Replace(s, @"\*\*(.+?)\*\*", "<b>$1</b>");
-            s = Regex.Replace(s, @"(?<![\*\w])\*(?!\s)(.+?)(?<!\s)\*(?![\*\w])", "<i>$1</i>");
+            s = Regex.Replace(s, @"\*\*\*(.+?)\*\*\*", "<b><i>$1</i></b>");
+            s = Regex.Replace(s, @"\*\*(.+?)\*\*|(?<![\w_])__(.+?)__(?![\w_])", "<b>$1$2</b>");
+            s = Regex.Replace(s, @"(?<![\*\w])\*(?!\s)(.+?)(?<!\s)\*(?![\*\w])|(?<![\w_])_(?!\s)([^_]+?)(?<!\s)_(?![\w_])", "<i>$1$2</i>");
+            s = Regex.Replace(s, @"~~(.+?)~~", "<del>$1</del>");
+            s = Regex.Replace(s, @"==([^=\s](?:.*?[^=\s])?)==", "<mark>$1</mark>");
             return s;
         }
         var sb = new StringBuilder();
-        var list = "";
-        void CloseList() { if (list.Length > 0) { sb.Append("</" + list + ">"); list = ""; } }
+        var lists = new Stack<(string Kind, int Indent)>();
+        void CloseList(int toIndent = -1) { while (lists.Count > 0 && lists.Peek().Indent > toIndent) sb.Append("</" + lists.Pop().Kind + ">"); }
         var para = new List<string>();
         void FlushPara() { if (para.Count > 0) { sb.Append("<p>" + string.Join("<br>", para.Select(Inline)) + "</p>"); para.Clear(); } }
-        foreach (var raw in md.ReplaceLineEndings("\n").Split('\n'))
+        var quote = new List<string>();
+        void FlushQuote() { if (quote.Count > 0) { sb.Append("<blockquote>" + string.Join("<br>", quote.Select(Inline)) + "</blockquote>"); quote.Clear(); } }
+        void FlushAll() { FlushPara(); FlushQuote(); CloseList(); }
+        var notes = new List<(string Name, string Text)>();
+        var lines = md.ReplaceLineEndings("\n").Split('\n');
+        for (var i = 0; i < lines.Length; i++)
         {
-            var line = raw.TrimEnd();
-            if (line.Length == 0) { FlushPara(); CloseList(); continue; }
+            var line = lines[i].TrimEnd();
+            if (line.Length == 0) { FlushAll(); continue; }
+            if (DocFence().Match(line) is { Success: true } fence)
+            {
+                FlushAll();
+                var code = new List<string>();
+                for (i++; i < lines.Length && !lines[i].TrimStart().StartsWith(fence.Groups[1].Value, StringComparison.Ordinal); i++) code.Add(lines[i]);
+                sb.Append("<pre><code>" + H(string.Join("\n", code)) + "</code></pre>");
+                continue;
+            }
             if (DocImageLine().Match(line) is { Success: true } pic)
             {
-                FlushPara(); CloseList();
+                FlushAll();
                 if (ImageUri?.Invoke(pic.Groups["id"].Value) is { } uri) sb.Append($"<p><img src=\"{uri}\" alt=\"{H(pic.Groups["n"].Value)}\" style=\"max-width:100%;height:auto\"></p>");
                 continue;
             }
+            if (Regex.IsMatch(line, @"^\s*([-*_])\s*(\1\s*){2,}$")) { FlushAll(); sb.Append("<hr>"); continue; }
+            if (i + 1 < lines.Length && line.Contains('|') && TableRule().IsMatch(lines[i + 1].Trim()))
+            {
+                FlushAll();
+                var align = TableCells(lines[i + 1]).Select(c => c.StartsWith(':') && c.EndsWith(':') ? "center" : c.EndsWith(':') ? "right" : "").ToArray();
+                string Row(string row, string tag) => "<tr>" + string.Concat(TableCells(row).Select((c, k) =>
+                    $"<{tag}{(k < align.Length && align[k].Length > 0 ? $" style=\"text-align:{align[k]}\"" : "")}>{Inline(c)}</{tag}>")) + "</tr>";
+                sb.Append("<table><thead>" + Row(line, "th") + "</thead><tbody>");
+                for (i += 2; i < lines.Length && lines[i].Trim().Length > 0 && lines[i].Contains('|'); i++) sb.Append(Row(lines[i], "td"));
+                i--;
+                sb.Append("</tbody></table>");
+                continue;
+            }
+            if (FootnoteDef().Match(line) is { Success: true } def)
+            {
+                FlushAll();
+                var text = def.Groups["t"].Value;
+                for (; i + 1 < lines.Length && lines[i + 1].StartsWith("    ", StringComparison.Ordinal); i++) text += " " + lines[i + 1].Trim();
+                notes.Add((def.Groups["n"].Value, text));
+                continue;
+            }
             var h = Regex.Match(line, @"^(#{1,6})\s+(.*)$");
-            if (h.Success) { FlushPara(); CloseList(); var n = Math.Min(h.Groups[1].Length, 3); sb.Append($"<h{n}>{Inline(h.Groups[2].Value)}</h{n}>"); continue; }
-            if (line.StartsWith('>')) { FlushPara(); CloseList(); sb.Append("<blockquote>" + Inline(line.TrimStart('>', ' ')) + "</blockquote>"); continue; }
-            var li = Regex.Match(line, @"^\s*(?:[-*•]|\d+[.)])\s+(.*)$");
+            if (h.Success) { FlushAll(); var n = h.Groups[1].Length; sb.Append($"<h{n}>{Inline(h.Groups[2].Value)}</h{n}>"); continue; }
+            if (line.TrimStart().StartsWith('>')) { FlushPara(); CloseList(); quote.Add(Regex.Replace(line.TrimStart(), @"^(>\s?)+", "")); continue; }
+            FlushQuote();
+            var li = Regex.Match(line, @"^(?<ind>\s*)(?<m>[-*+•]|\d+[.)])\s+(?<task>\[[ xX]\]\s+)?(?<t>.*)$");
             if (li.Success)
             {
                 FlushPara();
-                var kind = char.IsDigit(line.TrimStart()[0]) ? "ol" : "ul";
-                if (list != kind) { CloseList(); sb.Append("<" + kind + ">"); list = kind; }
-                sb.Append("<li>" + Inline(li.Groups[1].Value) + "</li>");
+                var indent = li.Groups["ind"].Value.Replace("\t", "    ").Length;
+                var kind = char.IsDigit(li.Groups["m"].Value[0]) ? "ol" : "ul";
+                CloseList(indent);
+                if (lists.Count == 0 || lists.Peek().Indent < indent) { lists.Push((kind, indent)); sb.Append("<" + kind + ">"); }
+                else if (lists.Peek().Kind != kind) { sb.Append("</" + lists.Pop().Kind + "><" + kind + ">"); lists.Push((kind, indent)); }
+                var task = li.Groups["task"].Value.Trim();
+                sb.Append(task.Length > 0 ? $"<li class=\"task\"><span class=\"box\">{(task is "[ ]" ? "☐" : "☑")}</span> {Inline(li.Groups["t"].Value)}</li>" : "<li>" + Inline(li.Groups["t"].Value) + "</li>");
                 continue;
             }
             CloseList(); para.Add(line);
         }
-        FlushPara(); CloseList();
+        FlushAll();
+        if (notes.Count > 0)
+            sb.Append("<section class=\"footnotes\"><hr>" + string.Concat(notes.Select(x => $"<p id=\"fn-{H(x.Name)}\"><sup>{H(x.Name)}</sup> {Inline(x.Text)}</p>")) + "</section>");
         return sb.ToString();
     }
+
+    /// <summary>A link of a document that may go into an exported page: a web page or an e-mail address, nothing that runs a script.</summary>
+    static string? SafeHref(string url)
+    {
+        if (Regex.IsMatch(url, @"^(https?:|mailto:|#)", RegexOptions.IgnoreCase)) return url;
+        if (Regex.IsMatch(url, @"^[\w-]+(\.[\w-]+)+(/\S*)?$")) return "https://" + url;
+        return null;
+    }
+
+    /// <summary>What the pages of exports need for tables, code, task lists and footnotes.</summary>
+    const string MarkdownCss = "table{border-collapse:collapse;margin:.8em 0;width:100%;break-inside:avoid}th,td{border:1px solid #ccc;padding:5px 9px;text-align:left;vertical-align:top}"
+        + "th{background:#f1efe9}pre{background:#f4f4f4;border-radius:6px;padding:9px 12px;white-space:pre-wrap;font-size:.88em}code{font-family:Consolas,Menlo,monospace;background:#f1f1f1;border-radius:3px;padding:0 3px}"
+        + "pre code{background:none;padding:0}mark{background:#fbe97a}li.task{list-style:none;margin-left:-1.2em}li.task .box{font-family:sans-serif}a.web{text-decoration:underline}"
+        + ".footnotes{font-size:.88em;margin-top:2em}.footnotes hr{width:30%;margin-left:0}hr{border:0;border-top:1px solid #ccc;margin:1.2em 0}";
 
     // ---- what can be printed -------------------------------------------------------------------------------------------
 

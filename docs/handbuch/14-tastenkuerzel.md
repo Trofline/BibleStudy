@@ -55,6 +55,7 @@ Mehrere dieser Kürzel funktionieren auch, während du in einem Textfeld tippst 
 | Strg+I | Kursiv (im Dokument-Editor) |
 | Strg+0 / Strg+1 / Strg+2 / Strg+3 | Absatz: normaler Text / Überschrift 1 / 2 / 3 (im Dokument-Editor) |
 | Strg+Umschalt+8 / +7 / +9 | Aufzählung / nummerierte Liste / Zitat (im Dokument-Editor) |
+| Strg+Umschalt+C / +X / +H | Aufgabenliste / durchgestrichen / Textmarker (im Dokument-Editor) |
 | Strg+Umschalt+− | Trennlinie (im Dokument-Editor) |
 | Strg+E | zwischen Schreiben und Lesen umschalten |
 | Strg+S | sofort speichern |
