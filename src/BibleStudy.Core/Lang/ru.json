@@ -731,7 +731,6 @@
   "Deine Vaults, Notizen, Dokumente und Einstellungen werden unwiderruflich gelöscht.": "Ваши хранилища, заметки, документы и настройки будут удалены безвозвратно.",
   "Deine Vaults, Notizen, Dokumente, Markierungen, Leselisten, Gebete und Einstellungen liegen in:\n{0}\n\nBehältst du sie, findet eine spätere Installation alles wieder vor.": "Ваши хранилища, заметки, документы, пометки, списки чтения, молитвы и настройки находятся здесь:\n{0}\n\nЕсли вы их сохраните, при следующей установке всё будет на месте.",
   "Deine gemerkten Verse: einfach eine Liste zum späteren Zurückspringen, ohne Notizen.": "Ваши отмеченные стихи: просто список, чтобы вернуться позже, без заметок.",
-  "Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15). Ein Klick auf den Eintrag springt zur Stelle.": "Ваши отмеченные стихи: просто список, чтобы вернуться позже, без заметок. Добавляйте кнопкой «Запомнить» сверху или Ctrl+D; несколько выбранных стихов становятся одной записью (например, 9–15). Щелчок по записи переходит к месту.",
   "{0} gemerkt – die Verse hängen nicht zusammen, darum {1} Einträge unter „Lesezeichen“ rechts.": "{0} сохранён – стихи идут не подряд, поэтому записей в «Закладках» справа: {1}.",
   "Deinstallieren …": "Удалить …",
   "Den Schalter „Wortstudie“ einschalten (Übersetzungen mit Strong-Nummern, z. B. KJV), dann Wörter anklicken: Grundtextwort, Bedeutung (in deiner Sprache), alle Vorkommen. Der Reiter „Analyse“ zeigt Verteilung über die Bücher, verwandte Wörter, Häufigkeiten und Begleitwörter. Im Neuen Testament gibt es Morphologie und Syntax (Wortart, Zeit, Fall …) und eine Grammatiksuche, z. B. alle Aorist-Passiv-Partizipien.": "Включите переключатель «Изучение слов» (переводы с номерами Стронга, например KJV), затем щёлкайте по словам: слово оригинала, значение (на вашем языке), все вхождения. Вкладка «Анализ» показывает распределение по книгам, родственные слова, частоту и сопутствующие слова. В Новом Завете есть морфология и синтаксис (часть речи, время, падеж …) и грамматический поиск, например все причастия аориста в страдательном залоге.",
@@ -4393,5 +4392,14 @@
   "Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg.": "Всё, что ты позже положишь в папку, добавляется в конец пути чтения. Если что-то убрать или удалить, шаг не исчезнет.",
   "Neue Markierungen in „{0}“ unten anhängen": "Добавлять в конец новые выделения из «{0}»",
   "„{0}“ wächst jetzt mit dem Ordner.": "«{0}» теперь растёт вместе с папкой.",
-  "„{0}“ wächst nicht mehr mit dem Ordner.": "«{0}» больше не растёт вместе с папкой."
+  "„{0}“ wächst nicht mehr mit dem Ordner.": "«{0}» больше не растёт вместе с папкой.",
+  "Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15), „Ganzes Kapitel merken“ unter der Kapitelnummer merkt das Kapitel zum Lesen. Ein Klick auf den Eintrag springt zur Stelle.": "Ваши отмеченные стихи: просто список, чтобы вернуться позже, без заметок. Добавляйте кнопкой «Запомнить» сверху или Ctrl+D; несколько выбранных стихов становятся одной записью (например, 9–15), а «Запомнить всю главу» под номером главы сохраняет главу, чтобы прочитать её позже. Щелчок по записи переходит к месту.",
+  "Das ganze Kapitel als ein Lesezeichen, um es später zu lesen": "Вся глава одной закладкой, чтобы прочитать её позже",
+  "Das ganze Kapitel merken, um es später zu lesen (unter „Lesezeichen“)": "Запомнить всю главу, чтобы прочитать её позже (в «Закладках»)",
+  "Ganzes Kapitel {0} gemerkt – zu finden unter „Lesezeichen“ rechts.": "Глава {0} целиком сохранена – ищите в «Закладках» справа.",
+  "Ganzes Kapitel merken": "Запомнить всю главу",
+  "Kapitel {0} nicht mehr gemerkt.": "Глава {0} больше не сохранена.",
+  "Kapitel gemerkt": "Глава запомнена",
+  "Kapitel merken": "Запомнить главу",
+  "Kapitel nicht mehr merken": "Убрать главу из закладок"
 }

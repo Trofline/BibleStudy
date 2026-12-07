@@ -38,6 +38,18 @@ public partial class MainWindow
         RefreshCells();   // the star next to the verse numbers
     }
 
+    /// <summary>
+    /// "Ganzes Kapitel merken": the open chapter goes onto the Merkliste as one entry (to read it later), or off again. The verses remembered in it stay.
+    /// </summary>
+    void ToggleChapterBookmark()
+    {
+        if (_vault is null || _curBook == "" || _curChapter <= 0) { StatusText.Text = L("Erst ein Kapitel öffnen."); return; }
+        var label = Label(VerseRef.WholeChapter(_curBook, _curChapter));
+        var on = _vault.ToggleChapterBookmark(_curBook, _curChapter, Shorten(PassageText(1, 3), 300));
+        StatusText.Text = on ? L("Ganzes Kapitel {0} gemerkt – zu finden unter „Lesezeichen“ rechts.", label) : L("Kapitel {0} nicht mehr gemerkt.", label);
+        RefreshBookmarks();   // also the chip under the chapter number
+    }
+
     /// <summary>The chosen verses as runs of neighbours in the chapter: a verse the translation leaves out (no box) does not break a run.</summary>
     List<(int First, int Last)> BookmarkRuns(IEnumerable<int> chosen)
     {
@@ -62,9 +74,10 @@ public partial class MainWindow
     void RefreshBookmarks()
     {
         if (_vault is null) return;
+        RefreshChapterBookmarkChip();
         var list = _vault.GetBookmarks();
         BookmarkPanel.Children.Clear();
-        var intro = new TextBlock { Text = L("Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15). Ein Klick auf den Eintrag springt zur Stelle."), TextWrapping = TextWrapping.Wrap };
+        var intro = new TextBlock { Text = L("Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15), „Ganzes Kapitel merken“ unter der Kapitelnummer merkt das Kapitel zum Lesen. Ein Klick auf den Eintrag springt zur Stelle."), TextWrapping = TextWrapping.Wrap };
         intro.Classes.Add("caption");
         BookmarkPanel.Children.Add(intro);
         if (list.Count == 0)
@@ -77,7 +90,7 @@ public partial class MainWindow
         foreach (var b in list)
         {
             var bm = b;
-            var title = new TextBlock { Text = BookmarkLabel(bm.Ref, bm.Last), FontWeight = FontWeight.SemiBold };
+            var title = new TextBlock { Text = bm.IsChapter ? L("{0} · ganzes Kapitel", Label(bm.Ref)) : BookmarkLabel(bm.Ref, bm.Last), FontWeight = FontWeight.SemiBold };
             var text = new TextBlock { Text = Shorten(bm.Text, 140), TextWrapping = TextWrapping.Wrap, FontSize = 12, MaxHeight = 36, TextTrimming = TextTrimming.CharacterEllipsis };
             text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
             var remove = new Button { Content = "✕", Classes = { "tool" }, Width = 26, Height = 26, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
@@ -88,8 +101,37 @@ public partial class MainWindow
             Grid.SetColumn(remove, 1); grid.Children.Add(remove);
             var card = new Border { Child = grid, Padding = new(12, 8), CornerRadius = new(10), BorderThickness = new(1), Margin = new(0, 6, 0, 0), Cursor = new Cursor(StandardCursorType.Hand), Classes = { "tile" } };
             card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-            card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) _ = GoToRangeAsync(bm.Ref, bm.Last); /* a range is chosen as a whole, so it stands out */ });
+            card.OnPress((_, e) =>
+            {
+                if (!e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) return;
+                if (bm.IsChapter) _ = GoToAsync(bm.Ref.Book, bm.Ref.Chapter);   // the chapter from its start (verse 0 would open the chapter's note)
+                else _ = GoToRangeAsync(bm.Ref, bm.Last);                          // a range is chosen as a whole, so it stands out
+            });
             BookmarkPanel.Children.Add(card);
         }
+    }
+
+    Button? _chapterBookmarkChip;
+
+    /// <summary>The chip under the chapter number: "Kapitel merken", or lit "Kapitel gemerkt" when the chapter is on the Merkliste; a click toggles it.</summary>
+    Button ChapterBookmarkChip()
+    {
+        var has = _vault.IsChapterBookmarked(_curBook, _curChapter);
+        var chip = MetaChip(has ? L("Kapitel gemerkt") : L("Kapitel merken"), IcoBookmark);
+        if (has) chip.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
+        else chip.Opacity = 0.75;
+        var button = new Button { Classes = { "ghost" }, Padding = new(0), Background = Brushes.Transparent, Content = chip, Cursor = new Cursor(StandardCursorType.Hand) };
+        ToolTip.SetTip(button, has ? L("Kapitel nicht mehr merken") : L("Das ganze Kapitel merken, um es später zu lesen (unter „Lesezeichen“)"));
+        button.Click += (_, _) => ToggleChapterBookmark();
+        return button;
+    }
+
+    /// <summary>After the chapter was remembered or taken off (here, in the list or by a sync): the chip under the chapter number follows.</summary>
+    void RefreshChapterBookmarkChip()
+    {
+        if (_vault is null || _curBook == "" || _chapterBookmarkChip?.Parent is not Panel chips) return;
+        var i = chips.Children.IndexOf(_chapterBookmarkChip);
+        _chapterBookmarkChip = ChapterBookmarkChip();
+        chips.Children[i] = _chapterBookmarkChip;
     }
 }

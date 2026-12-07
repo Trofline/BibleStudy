@@ -731,7 +731,6 @@
   "Deine Vaults, Notizen, Dokumente und Einstellungen werden unwiderruflich gelöscht.": "Vos vaults, notes, documents et réglages seront supprimés définitivement.",
   "Deine Vaults, Notizen, Dokumente, Markierungen, Leselisten, Gebete und Einstellungen liegen in:\n{0}\n\nBehältst du sie, findet eine spätere Installation alles wieder vor.": "Vos vaults, notes, documents, surlignages, listes de lecture, prières et réglages se trouvent dans :\n{0}\n\nSi vous les conservez, une installation ultérieure retrouvera tout.",
   "Deine gemerkten Verse: einfach eine Liste zum späteren Zurückspringen, ohne Notizen.": "Vos versets mis de côté : simplement une liste pour y revenir plus tard, sans notes.",
-  "Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15). Ein Klick auf den Eintrag springt zur Stelle.": "Vos versets mis de côté : simplement une liste pour y revenir plus tard, sans notes. Mettez de côté avec le bouton « Garder » ci-dessus ou Ctrl+D ; plusieurs versets choisis forment une seule entrée (p. ex. 9–15). Un clic sur une entrée saute à l'endroit.",
   "{0} gemerkt – die Verse hängen nicht zusammen, darum {1} Einträge unter „Lesezeichen“ rechts.": "{0} enregistré – les versets ne se suivent pas, il y a donc {1} entrées sous « Signets », à droite.",
   "Deinstallieren …": "Désinstaller …",
   "Den Schalter „Wortstudie“ einschalten (Übersetzungen mit Strong-Nummern, z. B. KJV), dann Wörter anklicken: Grundtextwort, Bedeutung (in deiner Sprache), alle Vorkommen. Der Reiter „Analyse“ zeigt Verteilung über die Bücher, verwandte Wörter, Häufigkeiten und Begleitwörter. Im Neuen Testament gibt es Morphologie und Syntax (Wortart, Zeit, Fall …) und eine Grammatiksuche, z. B. alle Aorist-Passiv-Partizipien.": "Activez l'interrupteur « Étude de mots » (traductions avec numéros de Strong, p. ex. KJV), puis cliquez sur des mots : mot original, sens (dans votre langue), toutes les occurrences. L'onglet « Analyse » montre la répartition dans les livres, les mots apparentés, les fréquences et les mots associés. Dans le Nouveau Testament, il y a la morphologie et la syntaxe (catégorie, temps, cas …) et une recherche grammaticale, p. ex. tous les participes aoristes passifs.",
@@ -4393,5 +4392,14 @@
   "Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg.": "Ce que tu mets plus tard dans le dossier s'ajoute à la fin du parcours de lecture. Retirer ou supprimer quelque chose n'enlève aucune étape.",
   "Neue Markierungen in „{0}“ unten anhängen": "Ajouter à la fin les nouveaux surlignages de « {0} »",
   "„{0}“ wächst jetzt mit dem Ordner.": "« {0} » grandit maintenant avec son dossier.",
-  "„{0}“ wächst nicht mehr mit dem Ordner.": "« {0} » ne grandit plus avec son dossier."
+  "„{0}“ wächst nicht mehr mit dem Ordner.": "« {0} » ne grandit plus avec son dossier.",
+  "Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15), „Ganzes Kapitel merken“ unter der Kapitelnummer merkt das Kapitel zum Lesen. Ein Klick auf den Eintrag springt zur Stelle.": "Vos versets mis de côté : simplement une liste pour y revenir plus tard, sans notes. Mettez de côté avec le bouton « Garder » ci-dessus ou Ctrl+D ; plusieurs versets choisis forment une seule entrée (p. ex. 9–15), et « Mémoriser tout le chapitre » sous le numéro du chapitre le garde pour le lire plus tard. Un clic sur une entrée saute à l'endroit.",
+  "Das ganze Kapitel als ein Lesezeichen, um es später zu lesen": "Tout le chapitre comme un signet, pour le lire plus tard",
+  "Das ganze Kapitel merken, um es später zu lesen (unter „Lesezeichen“)": "Mémoriser tout le chapitre pour le lire plus tard (sous « Signets »)",
+  "Ganzes Kapitel {0} gemerkt – zu finden unter „Lesezeichen“ rechts.": "Chapitre {0} entier enregistré – à retrouver sous « Signets », à droite.",
+  "Ganzes Kapitel merken": "Mémoriser tout le chapitre",
+  "Kapitel {0} nicht mehr gemerkt.": "Le chapitre {0} n'est plus enregistré.",
+  "Kapitel gemerkt": "Chapitre mémorisé",
+  "Kapitel merken": "Mémoriser le chapitre",
+  "Kapitel nicht mehr merken": "Retirer le chapitre des signets"
 }

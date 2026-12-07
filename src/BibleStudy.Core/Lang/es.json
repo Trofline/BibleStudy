@@ -731,7 +731,6 @@
   "Deine Vaults, Notizen, Dokumente und Einstellungen werden unwiderruflich gelöscht.": "Tus vaults, notas, documentos y ajustes se eliminarán de forma irreversible.",
   "Deine Vaults, Notizen, Dokumente, Markierungen, Leselisten, Gebete und Einstellungen liegen in:\n{0}\n\nBehältst du sie, findet eine spätere Installation alles wieder vor.": "Tus vaults, notas, documentos, resaltados, listas de lectura, oraciones y ajustes están en:\n{0}\n\nSi los conservas, una instalación posterior lo encontrará todo de nuevo.",
   "Deine gemerkten Verse: einfach eine Liste zum späteren Zurückspringen, ohne Notizen.": "Tus versículos guardados: simplemente una lista para volver más tarde, sin notas.",
-  "Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15). Ein Klick auf den Eintrag springt zur Stelle.": "Tus versículos guardados: simplemente una lista para volver más tarde, sin notas. Guarda con el botón «Guardar» de arriba o Ctrl+D; varios versículos elegidos forman una sola entrada (p. ej. 9–15). Un clic en una entrada salta al lugar.",
   "{0} gemerkt – die Verse hängen nicht zusammen, darum {1} Einträge unter „Lesezeichen“ rechts.": "{0} guardado – los versículos no van seguidos, por eso hay {1} entradas en «Marcadores», a la derecha.",
   "Deinstallieren …": "Desinstalar …",
   "Den Schalter „Wortstudie“ einschalten (Übersetzungen mit Strong-Nummern, z. B. KJV), dann Wörter anklicken: Grundtextwort, Bedeutung (in deiner Sprache), alle Vorkommen. Der Reiter „Analyse“ zeigt Verteilung über die Bücher, verwandte Wörter, Häufigkeiten und Begleitwörter. Im Neuen Testament gibt es Morphologie und Syntax (Wortart, Zeit, Fall …) und eine Grammatiksuche, z. B. alle Aorist-Passiv-Partizipien.": "Activa el interruptor «Estudio de palabras» (traducciones con números de Strong, p. ej. KJV) y pulsa palabras: palabra original, significado (en tu idioma), todas las apariciones. La pestaña «Análisis» muestra la distribución por libros, palabras relacionadas, frecuencias y palabras acompañantes. En el Nuevo Testamento hay morfología y sintaxis (categoría, tiempo, caso …) y una búsqueda gramatical, p. ej. todos los participios aoristos pasivos.",
@@ -4393,5 +4392,14 @@
   "Was du später in den Ordner legst, kommt unten an den Lesepfad. Herausnehmen oder Löschen nimmt keinen Schritt weg.": "Lo que pongas más tarde en la carpeta se añade al final del recorrido de lectura. Sacar o borrar algo no quita ningún paso.",
   "Neue Markierungen in „{0}“ unten anhängen": "Añadir al final las nuevas marcas de «{0}»",
   "„{0}“ wächst jetzt mit dem Ordner.": "«{0}» ahora crece con su carpeta.",
-  "„{0}“ wächst nicht mehr mit dem Ordner.": "«{0}» ya no crece con su carpeta."
+  "„{0}“ wächst nicht mehr mit dem Ordner.": "«{0}» ya no crece con su carpeta.",
+  "Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15), „Ganzes Kapitel merken“ unter der Kapitelnummer merkt das Kapitel zum Lesen. Ein Klick auf den Eintrag springt zur Stelle.": "Tus versículos guardados: simplemente una lista para volver más tarde, sin notas. Guarda con el botón «Guardar» de arriba o Ctrl+D; varios versículos elegidos forman una sola entrada (p. ej. 9–15), y «Guardar todo el capítulo» bajo el número del capítulo lo guarda para leerlo después. Un clic en una entrada salta al lugar.",
+  "Das ganze Kapitel als ein Lesezeichen, um es später zu lesen": "Todo el capítulo como un marcador, para leerlo después",
+  "Das ganze Kapitel merken, um es später zu lesen (unter „Lesezeichen“)": "Guardar todo el capítulo para leerlo después (en «Marcadores»)",
+  "Ganzes Kapitel {0} gemerkt – zu finden unter „Lesezeichen“ rechts.": "Capítulo {0} completo guardado – lo encuentras en «Marcadores», a la derecha.",
+  "Ganzes Kapitel merken": "Guardar todo el capítulo",
+  "Kapitel {0} nicht mehr gemerkt.": "El capítulo {0} ya no está guardado.",
+  "Kapitel gemerkt": "Capítulo guardado",
+  "Kapitel merken": "Guardar capítulo",
+  "Kapitel nicht mehr merken": "Quitar el capítulo de marcadores"
 }
