@@ -279,6 +279,10 @@ public partial class App : Application
     }
 #endif
 
+    /// <summary>The saved light/dark choice already for the terms and start windows, before the main window applies it.</summary>
+    static void UseTheme(AppSettings st) =>
+        Current!.RequestedThemeVariant = st.Theme switch { "Light" => Avalonia.Styling.ThemeVariant.Light, "Dark" => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
+
 #if !MOBILE
     /// <summary>A window made for a big screen must not reach beyond a small one: the other windows (not the main window, which has its own rules) never grow past the usable area and are moved back inside it.</summary>
     static void KeepOnScreen(Window w)
@@ -304,10 +308,6 @@ public partial class App : Application
             }
         }, Avalonia.Threading.DispatcherPriority.Background);
     }
-
-    /// <summary>The saved light/dark choice already for the terms and start windows, before the main window applies it.</summary>
-    static void UseTheme(AppSettings st) =>
-        Current!.RequestedThemeVariant = st.Theme switch { "Light" => Avalonia.Styling.ThemeVariant.Light, "Dark" => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
 
     static void StartMain(IClassicDesktopStyleApplicationLifetime desktop, AppSettings st)
     {
