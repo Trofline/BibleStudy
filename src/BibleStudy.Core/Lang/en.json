@@ -4488,5 +4488,12 @@
   "Wähle mindestens einen Vault.": "Choose at least one vault.",
   "Wählen, welche Vaults hier nebeneinander stehen": "Choose which vaults stand side by side here",
   "Welche Vaults willst du nebeneinander sehen?": "Which vaults do you want to see side by side?",
-  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "You can move folders and highlights back and forth between the chosen vaults. Change the choice later with “Vaults …”."
+  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "You can move folders and highlights back and forth between the chosen vaults. Change the choice later with “Vaults …”.",
+  "Updates automatisch installieren (nur beim Start, bevor du etwas tun kannst, nie mitten in der Arbeit)": "Install updates automatically (only at start, before you can do anything, never in the middle of your work)",
+  "Neue Versionen werden ohne Nachfrage installiert, aber nur direkt beim Programmstart: Solange das Update läuft, kannst du nichts tun, damit keine angefangene Arbeit verloren geht. Wird während der Arbeit ein Update gefunden, wird es im Hintergrund geladen und kommt beim nächsten Schließen drauf. Vorher wird immer eine Sicherung deiner Daten angelegt.": "New versions are installed without asking, but only right when the program starts: while the update runs you can't do anything, so no work you've begun gets lost. If an update is found while you work, it is downloaded in the background and goes on the next time you close the program. Your data is always backed up first.",
+  "Version {0} wird beim nächsten Start automatisch installiert.": "Version {0} will be installed automatically at the next start.",
+  "Neue Version {0} gefunden …": "New version {0} found …",
+  "Update auf Version {0} wird installiert …": "Installing update to version {0} …",
+  "Update nicht installiert": "Update not installed",
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Automatic updates are on. It'll only take a moment; your data is backed up first."
 }

@@ -4488,5 +4488,12 @@
   "Wähle mindestens einen Vault.": "Elige al menos un vault.",
   "Wählen, welche Vaults hier nebeneinander stehen": "Elegir qué vaults se muestran aquí uno al lado del otro",
   "Welche Vaults willst du nebeneinander sehen?": "¿Qué vaults quieres ver uno al lado del otro?",
-  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "Puedes mover carpetas y marcas entre los vaults elegidos. Cambia la selección más tarde con «Vaults …»."
+  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "Puedes mover carpetas y marcas entre los vaults elegidos. Cambia la selección más tarde con «Vaults …».",
+  "Updates automatisch installieren (nur beim Start, bevor du etwas tun kannst, nie mitten in der Arbeit)": "Instalar actualizaciones automáticamente (solo al iniciar, antes de que puedas hacer nada, nunca en medio de tu trabajo)",
+  "Neue Versionen werden ohne Nachfrage installiert, aber nur direkt beim Programmstart: Solange das Update läuft, kannst du nichts tun, damit keine angefangene Arbeit verloren geht. Wird während der Arbeit ein Update gefunden, wird es im Hintergrund geladen und kommt beim nächsten Schließen drauf. Vorher wird immer eine Sicherung deiner Daten angelegt.": "Las nuevas versiones se instalan sin preguntar, pero solo justo al iniciar el programa: mientras se actualiza no puedes hacer nada, para que no se pierda ningún trabajo empezado. Si se encuentra una actualización mientras trabajas, se descarga en segundo plano y se aplica la próxima vez que cierres el programa. Antes siempre se hace una copia de seguridad de tus datos.",
+  "Version {0} wird beim nächsten Start automatisch installiert.": "La versión {0} se instalará automáticamente en el próximo inicio.",
+  "Neue Version {0} gefunden …": "Nueva versión {0} encontrada …",
+  "Update auf Version {0} wird installiert …": "Instalando la actualización a la versión {0} …",
+  "Update nicht installiert": "Actualización no instalada",
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Las actualizaciones automáticas están activadas. Solo tardará un momento; antes se hace una copia de seguridad de tus datos."
 }

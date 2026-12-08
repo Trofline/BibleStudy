@@ -4488,5 +4488,12 @@
   "Wähle mindestens einen Vault.": "Выберите хотя бы одно хранилище.",
   "Wählen, welche Vaults hier nebeneinander stehen": "Выбрать, какие хранилища показывать рядом",
   "Welche Vaults willst du nebeneinander sehen?": "Какие хранилища показать рядом?",
-  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "Между выбранными хранилищами можно перемещать папки и выделения. Изменить выбор можно позже через «Хранилища …»."
+  "Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.": "Между выбранными хранилищами можно перемещать папки и выделения. Изменить выбор можно позже через «Хранилища …».",
+  "Updates automatisch installieren (nur beim Start, bevor du etwas tun kannst, nie mitten in der Arbeit)": "Устанавливать обновления автоматически (только при запуске, пока вы ещё ничего не начали, никогда посреди работы)",
+  "Neue Versionen werden ohne Nachfrage installiert, aber nur direkt beim Programmstart: Solange das Update läuft, kannst du nichts tun, damit keine angefangene Arbeit verloren geht. Wird während der Arbeit ein Update gefunden, wird es im Hintergrund geladen und kommt beim nächsten Schließen drauf. Vorher wird immer eine Sicherung deiner Daten angelegt.": "Новые версии устанавливаются без вопросов, но только сразу при запуске программы: пока идёт обновление, ничего сделать нельзя, чтобы не потерялась начатая работа. Если обновление найдено во время работы, оно загружается в фоне и устанавливается при следующем закрытии программы. Перед этим всегда создаётся резервная копия ваших данных.",
+  "Version {0} wird beim nächsten Start automatisch installiert.": "Версия {0} будет установлена автоматически при следующем запуске.",
+  "Neue Version {0} gefunden …": "Найдена новая версия {0} …",
+  "Update auf Version {0} wird installiert …": "Устанавливается обновление до версии {0} …",
+  "Update nicht installiert": "Обновление не установлено",
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Автоматические обновления включены. Это займёт всего момент; ваши данные сначала сохраняются."
 }

@@ -1134,6 +1134,7 @@
                                 <TextBlock x:Name="VersionText" Classes="caption" TextWrapping="Wrap" />
                                 <CheckBox x:Name="SigningWarnCheck" IsVisible="False" Content="Warnen, bevor die App abläuft (nur nötig, wenn der Kurzbefehl sie nicht automatisch neu signiert)" />
                                 <CheckBox x:Name="AutoUpdateCheck" Content="Bei jedem Start nach Updates suchen (eine Anfrage an GitHub, es werden keine Daten gesendet). Installiert wird nie ohne deine Zustimmung." />
+                                <CheckBox x:Name="AutoInstallCheck" IsVisible="False" Margin="24,0,0,0" Content="Updates automatisch installieren (nur beim Start, bevor du etwas tun kannst, nie mitten in der Arbeit)" ToolTip.Tip="Neue Versionen werden ohne Nachfrage installiert, aber nur direkt beim Programmstart: Solange das Update läuft, kannst du nichts tun, damit keine angefangene Arbeit verloren geht. Wird während der Arbeit ein Update gefunden, wird es im Hintergrund geladen und kommt beim nächsten Schließen drauf. Vorher wird immer eine Sicherung deiner Daten angelegt." />
                                 <CheckBox x:Name="PatchNotesAutoCheck" Content="Nach einem Update die Patch Notes (was ist neu) automatisch anzeigen" />
                                 <WrapPanel>
                                     <Button x:Name="CheckUpdateBtn" Content="Jetzt nach Updates suchen" Margin="0,0,6,6" />

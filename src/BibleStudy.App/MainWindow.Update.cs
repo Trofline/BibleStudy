@@ -25,7 +25,18 @@ public partial class MainWindow
     {
         VersionText.Text = L("Version {0} · ", AppPaths.Version) + (AppPaths.IsPortable ? L("Portable (Daten in {0})", AppPaths.Root) : AppPaths.IsStore ? L("Microsoft Store") : AppPaths.IsInstalled ? L("installiert") : L("Entwicklungsversion")) + L(" · Daten: {0}", AppPaths.Root);
         AutoUpdateCheck.IsChecked = _settings.AutoUpdate;
-        AutoUpdateCheck.IsCheckedChanged += (_, _) => { _settings.AutoUpdate = AutoUpdateCheck.IsChecked == true; SaveSettings(); };
+        AutoUpdateCheck.IsCheckedChanged += (_, _) =>
+        {
+            _settings.AutoUpdate = AutoUpdateCheck.IsChecked == true;
+            if (!_settings.AutoUpdate) { _settings.AutoInstallUpdates = false; AutoInstallCheck.IsChecked = false; }   // installing by itself needs the search
+            AutoInstallCheck.IsEnabled = _settings.AutoUpdate;
+            SaveSettings();
+        };
+        // installing by itself: only on a computer (a phone installs through its store or SideStore), off until switched on by hand
+        AutoInstallCheck.IsVisible = !AppPlatform.IsMobile && !AppPaths.IsStore;
+        AutoInstallCheck.IsChecked = _settings.AutoInstallUpdates;
+        AutoInstallCheck.IsEnabled = _settings.AutoUpdate;
+        AutoInstallCheck.IsCheckedChanged += (_, _) => { _settings.AutoInstallUpdates = AutoInstallCheck.IsChecked == true; _settings.AutoInstallTried = null; SaveSettings(); };
         PatchNotesAutoCheck.IsChecked = _settings.ShowPatchNotesAfterUpdate;
         PatchNotesAutoCheck.IsCheckedChanged += (_, _) => { _settings.ShowPatchNotesAfterUpdate = PatchNotesAutoCheck.IsChecked == true; SaveSettings(); };
         SigningWarnCheck.IsVisible = OperatingSystem.IsIOS();
@@ -69,7 +80,9 @@ public partial class MainWindow
         // once per start, right after the window is up (the check itself runs in the background and never blocks the reader)
         if (_settings.AutoUpdate && !AppPaths.IsStore)
         {
-            DispatcherTimer.RunOnce(async () => await CheckForUpdateAsync(manual: false), TimeSpan.FromSeconds(2));
+            // installing by itself: before the reader can be used, so no work is begun that the restart would take away
+            if (AutoInstallOn && !_settings.TourPending) { ShowUpdateBlocker(L("Suche nach Updates …")); _ = AutoInstallAtStartAsync(); }
+            else DispatcherTimer.RunOnce(async () => await CheckForUpdateAsync(manual: false), TimeSpan.FromSeconds(2));
             var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
             again.Tick += async (_, _) => await CheckForUpdateAsync(manual: false);
             again.Start();
@@ -230,6 +243,14 @@ public partial class MainWindow
 
         var plan = AppPlatform.IsMobile ? null : await PlanQuickUpdateAsync(info);   // Android: the new app comes from the download page
         var canInstall = plan is not null || (OperatingSystem.IsWindows() && (AppPaths.IsInstalled || AppPaths.IsPortable)) || (OperatingSystem.IsAndroid() && info.DownloadUrl.Length > 0);   // the full package installs itself on Windows only; elsewhere the download page opens
+        if (!manual && canInstall && AutoInstallOn && _settings.AutoInstallTried != info.Version)
+        {
+            // installing by itself, found while working: never now (the restart would take the work away). A quick update is fetched in the
+            // background and swapped when the program is closed; a full package waits for the next start, where it is installed before one can work
+            if (plan is not null) await InstallUpdateAsync(info, plan, onClose: true);
+            else UpdateStatus.Text = L("Version {0} wird beim nächsten Start automatisch installiert.", info.Version);
+            return;
+        }
         if (!canInstall)
         {
             if (OperatingSystem.IsIOS())
@@ -258,6 +279,108 @@ public partial class MainWindow
         var answer = await AskAsync(L("Neue Version {0}", info.Version), question, L("Jetzt installieren"), L("Beim Schließen installieren"), L("Später"));
         if (answer is 0 or 1) await InstallUpdateAsync(info, plan, onClose: answer == 1);
     }
+
+    /// <summary>Updates are installed without asking (a computer only, switched on by hand in the settings).</summary>
+    bool AutoInstallOn => _settings.AutoInstallUpdates && _settings.AutoUpdate && !AppPlatform.IsMobile && !AppPaths.IsStore;
+
+    /// <summary>How long the start waits for the answer of GitHub before the program can be used anyway (no internet, a slow line).</summary>
+    static readonly TimeSpan AutoInstallWait = TimeSpan.FromSeconds(8);
+
+    /// <summary>
+    /// The automatic update at the start: the program is covered (nothing can be clicked or typed) while it looks for a new version and, when
+    /// there is one, backs up the data, installs it and restarts. Without a new version (or without an answer in a few seconds) the cover goes
+    /// away and one works as usual. A version whose automatic install did not take is not tried by itself again: the usual question comes.
+    /// </summary>
+    async Task AutoInstallAtStartAsync()
+    {
+        UpdateInfo? info = null;
+        DeltaPlan? plan = null;
+        try
+        {
+            _updater ??= new Updater(_http);
+            Updater.ApkMode = false;
+            var check = _updater.CheckAsync(AppPaths.Version, AppPaths.IsPortable);
+            if (await Task.WhenAny(check, Task.Delay(AutoInstallWait)) == check) info = await check;
+            else _ = check.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);   // answered too late: not used, its error not left unseen
+            if (info is not null)
+            {
+                _settings.LastUpdateCheck = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); SaveSettings();
+                ShowUpdateBlocker(L("Neue Version {0} gefunden …", info.Version));
+                plan = await PlanQuickUpdateAsync(info);
+            }
+        }
+        catch (Exception ex) { ErrorLog.Write(ex); info = null; }
+
+        var canInstall = info is not null && (plan is not null || (OperatingSystem.IsWindows() && (AppPaths.IsInstalled || AppPaths.IsPortable)));
+        if (info is null || !canInstall || _settings.AutoInstallTried == info.Version)
+        {
+            HideUpdateBlocker();
+            // the usual way: a new version that cannot be installed by itself here (or did not take before) is offered as a question
+            if (info is not null) DispatcherTimer.RunOnce(async () => await CheckForUpdateAsync(manual: false), TimeSpan.FromSeconds(2));
+            return;
+        }
+
+        _settings.AutoInstallTried = info.Version; SaveSettings();
+        ShowUpdateBlocker(L("Update auf Version {0} wird installiert …", info.Version));
+        await InstallUpdateAsync(info, plan);   // on success the program closes and starts again in the new version
+        if (_updating) return;
+        HideUpdateBlocker();
+        Notify(L("Update nicht installiert"), UpdateStatus.Text ?? "");
+    }
+
+    Grid? _updateBlocker;
+    TextBlock? _updateBlockerTitle, _updateBlockerDetail;
+
+    /// <summary>A cover over the whole window while the update at the start runs: a card with what happens, and no click or key gets through.</summary>
+    void ShowUpdateBlocker(string title)
+    {
+        if (_updateBlocker is not null) { _updateBlockerTitle!.Text = title; return; }
+        if (!EnsureNoticeHost()) return;
+        _updateBlockerTitle = new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+        _updateBlockerDetail = new TextBlock { FontSize = 13, Opacity = 0.75, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+        var note = new TextBlock { Text = L("Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert."), FontSize = 12, Opacity = 0.6, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+        var card = new Border
+        {
+            CornerRadius = new(18), Padding = new(28, 24), BorderThickness = new(1), MaxWidth = 440, Margin = new(24),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            BoxShadow = BoxShadows.Parse("0 10 32 0 #55000000"),
+            Child = new StackPanel { Spacing = 12, Children = { _updateBlockerTitle, new ProgressBar { IsIndeterminate = true, Height = 4, MinWidth = 260 }, _updateBlockerDetail, note } },
+        };
+        card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
+        card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+        // a solid layer: a click anywhere stays on it, and it takes the keyboard focus away from the text fields behind it
+        _updateBlocker = new Grid { Background = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0)), ZIndex = 3000, Focusable = true, Children = { card } };
+        _noticeHost!.Children.Add(_updateBlocker);
+        _updateBlocker.Focus();
+        UpdateStatus.PropertyChanged += MirrorUpdateStatus;
+        AddHandler(KeyDownEvent, SwallowWhileUpdating, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(TextInputEvent, SwallowTextWhileUpdating, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    void HideUpdateBlocker()
+    {
+        if (_updateBlocker is null) return;
+        _noticeHost?.Children.Remove(_updateBlocker);
+        _updateBlocker = null; _updateBlockerTitle = null; _updateBlockerDetail = null;
+        UpdateStatus.PropertyChanged -= MirrorUpdateStatus;
+        RemoveHandler(KeyDownEvent, SwallowWhileUpdating);
+        RemoveHandler(TextInputEvent, SwallowTextWhileUpdating);
+    }
+
+    /// <summary>The steps of the update (backing up, loading with its percent, installing) also show on the cover.</summary>
+    void MirrorUpdateStatus(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TextBlock.TextProperty && _updateBlockerDetail is not null) _updateBlockerDetail.Text = UpdateStatus.Text;
+    }
+
+    void SwallowWhileUpdating(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        // Alt+F4 still closes the program: nothing is lost, the update then simply comes on the next start
+        if (e.Key == Avalonia.Input.Key.F4 && e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Alt)) return;
+        e.Handled = true;
+    }
+
+    void SwallowTextWhileUpdating(object? sender, Avalonia.Input.TextInputEventArgs e) => e.Handled = true;
 
     /// <summary>
     /// Opens SideStore. With a version, SideStore is asked to install that release's IPA itself (sidestore://install?url=…): the same app with a higher
