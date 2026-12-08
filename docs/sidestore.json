@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "1.9.96",
+          "buildVersion": "63",
+          "date": "2026-12-07",
+          "localizedDescription": "## New in 1.9.96\n**Kind of update:** Improvement, Bug fix\n- **[Improvement]** **Quick Editor instead of the structure editor:** the editor for folders and highlights is no longer a window of its own but the tab \"Quick Editor\" right next to \"Explorer\" (on a phone in the Notes group). The first time you open it you choose which vaults stand side by side; \"Vaults …\" changes that any time. Columns are no longer cut off; with little room the row scrolls sideways.\n- **[Bug fix]** **Android and iPhone: no more stutter and battery drain while idle.** The app kept waking itself up (thousands of times per second), keeping about a third of a CPU core busy, even in the background and without Glassy Look. Idle usage is now about 1 %, and scrolling is much smoother.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v1.9.96/BibleStudy-iOS-1.9.96.ipa",
+          "size": 50917911,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.9.95",
           "buildVersion": "62",
           "date": "2026-12-07",
