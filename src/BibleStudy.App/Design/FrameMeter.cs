@@ -58,9 +58,14 @@ static class FrameMeter
             IsHitTestVisible = false,
             Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { _dot, _text } },
         };
-        Canvas.SetLeft(_pill, 8);
-        Canvas.SetTop(_pill, (top.InsetsManager?.SafeAreaPadding.Top ?? 0) + 6);
+        // on the right, a quarter down: not over the bars (their buttons and title, and a change under the glass would make it capture anew)
+        Canvas.SetRight(_pill, 8);
+        Canvas.SetTop(_pill, Math.Max((top.InsetsManager?.SafeAreaPadding.Top ?? 0) + 6, top.ClientSize.Height * 0.25));
         layer.Children.Add(_pill);
+        // the app left with the back key (Android makes a new view when it comes back): the meter goes with the old one; the
+        // settings switch shows it again on the new one (MainWindow)
+        var pill = _pill;
+        pill.DetachedFromVisualTree += (_, _) => { if (ReferenceEquals(_pill, pill)) Stop(); };
         _last = null; Gaps.Clear(); Work.Clear(); Window.Clear(); _missed2s = 0;
         Reset();
         var run = ++_run;
@@ -121,7 +126,7 @@ static class FrameMeter
             L("verpasst {0} (2 s) · längste Lücke {1:0} ms", _missed2s, longest),
             L("UI-Arbeit max {0:0.0} ms · GC {1}/{2}/{3}", work, GC.CollectionCount(0) - _g0, GC.CollectionCount(1) - _g1, GC.CollectionCount(2) - _g2),
         };
-        if (caps > 0) lines.Add(L("Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt", capMs, glassScale));
+        if (caps > 0 && glassScale > 0 && capMs > 0.05) lines.Add(L("Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt", capMs, glassScale));
         _text.Text = string.Join("\n", lines);
         if (++_lines % 4 == 0) Console.WriteLine("[fps] " + string.Join(" | ", lines));
         Gaps.Clear(); Work.Clear();

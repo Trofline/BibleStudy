@@ -52,6 +52,7 @@ public partial class MainWindow
         ApplyMotionStrength();
         // not saved: a check for a moment (how smooth it runs on this device), off at the next start
         FrameMeterCheck.IsCheckedChanged += (_, _) => { if (TopLevel.GetTopLevel(this) is { } top) FrameMeter.Set(top, FrameMeterCheck.IsChecked == true); };
+        AttachedToVisualTree += (_, _) => { if (FrameMeterCheck.IsChecked == true && TopLevel.GetTopLevel(this) is { } top) FrameMeter.Set(top, true); };
         CloseAnimBox.ItemsSource = new[] { L("Weich (wegzoomen)"), L("Unscharf (verschwimmen)"), L("Dezent (nur ausblenden)"), L("Röhrenfernseher"), L("Keine") };
         CloseAnimBox.SelectedIndex = Math.Max(0, Array.IndexOf(CloseStyles, CloseStyle));
         CloseAnimBox.SelectionChanged += (_, _) => { if (CloseAnimBox.SelectedIndex >= 0) { _settings.CloseAnimation = CloseStyles[CloseAnimBox.SelectedIndex]; SaveSettings(); } };
