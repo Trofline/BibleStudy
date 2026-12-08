@@ -4496,5 +4496,11 @@
   "Neue Version {0} gefunden …": "Найдена новая версия {0} …",
   "Update auf Version {0} wird installiert …": "Устанавливается обновление до версии {0} …",
   "Update nicht installiert": "Обновление не установлено",
-  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Автоматические обновления включены. Это займёт всего момент; ваши данные сначала сохраняются."
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Автоматические обновления включены. Это займёт всего момент; ваши данные сначала сохраняются.",
+  "Bildrate anzeigen (zum Prüfen, ob alles flüssig läuft)": "Показывать частоту кадров (чтобы проверить плавность)",
+  "Zeigt oben in der Ecke, mit wie viel Hz der Bildschirm läuft, wie viele Bilder pro Sekunde gezeichnet werden und wie viele ausfallen (das sind Ruckler). Solange die Anzeige an ist, zeichnet die App ständig und braucht mehr Akku. Beim nächsten Start ist sie wieder aus.": "Показывает в верхнем углу частоту экрана, сколько кадров рисуется в секунду и сколько пропущено (это рывки). Пока показ включён, приложение рисует постоянно и расходует больше заряда. При следующем запуске он снова выключен.",
+  "Bildschirm {0:0} Hz · {1:0} Bilder/s": "Экран {0:0} Гц · {1:0} кадров/с",
+  "verpasst {0} (2 s) · längste Lücke {1:0} ms": "пропущено {0} (2 с) · самая длинная пауза {1:0} мс",
+  "UI-Arbeit max {0:0.0} ms · GC {1}/{2}/{3}": "Работа UI макс. {0:0.0} мс · GC {1}/{2}/{3}",
+  "Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt": "Стекло {0:0.0} мс на снимок · {1:0.0} px/pt"
 }

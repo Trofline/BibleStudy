@@ -4496,5 +4496,11 @@
   "Neue Version {0} gefunden …": "Nueva versión {0} encontrada …",
   "Update auf Version {0} wird installiert …": "Instalando la actualización a la versión {0} …",
   "Update nicht installiert": "Actualización no instalada",
-  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Las actualizaciones automáticas están activadas. Solo tardará un momento; antes se hace una copia de seguridad de tus datos."
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Las actualizaciones automáticas están activadas. Solo tardará un momento; antes se hace una copia de seguridad de tus datos.",
+  "Bildrate anzeigen (zum Prüfen, ob alles flüssig läuft)": "Mostrar la tasa de fotogramas (para comprobar que todo va fluido)",
+  "Zeigt oben in der Ecke, mit wie viel Hz der Bildschirm läuft, wie viele Bilder pro Sekunde gezeichnet werden und wie viele ausfallen (das sind Ruckler). Solange die Anzeige an ist, zeichnet die App ständig und braucht mehr Akku. Beim nächsten Start ist sie wieder aus.": "Muestra en la esquina superior a cuántos Hz funciona la pantalla, cuántos fotogramas se dibujan por segundo y cuántos se pierden (eso son tirones). Mientras está activa, la app dibuja sin parar y gasta más batería. En el próximo inicio vuelve a estar desactivada.",
+  "Bildschirm {0:0} Hz · {1:0} Bilder/s": "Pantalla {0:0} Hz · {1:0} fotogramas/s",
+  "verpasst {0} (2 s) · längste Lücke {1:0} ms": "perdidos {0} (2 s) · mayor pausa {1:0} ms",
+  "UI-Arbeit max {0:0.0} ms · GC {1}/{2}/{3}": "Trabajo de UI máx. {0:0.0} ms · GC {1}/{2}/{3}",
+  "Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt": "Cristal {0:0.0} ms por captura · {1:0.0} px/pt"
 }

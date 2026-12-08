@@ -62,6 +62,11 @@ static class HighRefreshRate
                 ?.GetProperty("Timer", Any | System.Reflection.BindingFlags.Static)?.GetValue(null);
             var last = timer?.GetType().GetField("_lastTime", Any | System.Reflection.BindingFlags.Instance);
             if (timer is null || last is null || last.FieldType != typeof(long)) { Console.WriteLine("[hz] no display clock: Avalonia has changed"); return; }
+            BibleStudy.App.FrameMeter.PlatformRefreshHz ??= () =>
+            {
+                var dm = global::Android.App.Application.Context.GetSystemService(global::Android.Content.Context.DisplayService) as global::Android.Hardware.Display.DisplayManager;
+                return dm?.GetDisplay(0)?.RefreshRate;
+            };
             BibleStudy.App.FrameClock.PlatformVsync = () => last.GetValue(timer) is long ns and > 0 ? TimeSpan.FromTicks(ns / 100) : null;
         }
         catch (Exception e) { Console.WriteLine("[hz] no display clock: " + e.Message); }
