@@ -586,6 +586,10 @@ public partial class MainWindow
         ApplySideMargin();
         if (_pNav is not null) _pNav.ZIndex = bottom > 0 ? 50 : 0;
         MainArea.Margin = new Thickness(0, -top, 0, -bottom);
+        // the other pages (start page, graph, map, time line, family tree, knowledge graph) do not leave that room themselves: their
+        // ground runs on under the bar, their content ends above it (Elias: the list of the graph lay hidden behind the bottom bar)
+        foreach (var pane in new UserControl[] { Home, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane })
+            pane.Padding = new Thickness(0, 0, 0, bottom);
         if (Math.Abs(top - _glassTop) < 0.5 && Math.Abs(bottom - _glassBottom) < 0.5) return;
         _glassTop = top; _glassBottom = bottom;
         FitReader();

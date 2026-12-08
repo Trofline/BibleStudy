@@ -65,8 +65,14 @@ public sealed class GraphView : UserControl
     readonly ProgressBar _progress = new() { Minimum = 0, Maximum = 1, IsVisible = false };
     readonly Button _buildBtn = new() { Content = L("Querverweis-Daten laden"), HorizontalAlignment = HorizontalAlignment.Left };
     bool _loadingBooks;
-    readonly ScrollViewer _viewScroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, IsVisible = false, Margin = new(12, 8, 12, 2) };
-    readonly StackPanel _viewRow = new() { Orientation = Orientation.Horizontal, Spacing = 4 };
+    readonly Grid _viewRow = new() { ColumnDefinitions = new("Auto,*,Auto"), ColumnSpacing = 8, IsVisible = false, Margin = new(12, 8, 12, 2) };
+    readonly ComboBox _viewPicker = new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center };
+    readonly Button _backBtn = new() { Content = L("← Zum Text") };
+    readonly Border _hintRow = new() { Height = 24, Padding = new(16, 0) };
+    readonly Grid _detailHead = new() { ColumnDefinitions = new("*,Auto"), Background = Brushes.Transparent };
+    readonly Icon _detailChevron = new() { Data = Geometry.Parse("M6 15l6-6 6 6"), IconSize = 18, VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 0, 0), IsVisible = false };
+    bool _detailFolded;
+    bool _picking;
     readonly ScrollViewer _legendScroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
     readonly ScrollViewer _detailScroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     WrapPanel _strip = null!;
@@ -74,27 +80,65 @@ public sealed class GraphView : UserControl
     bool? _narrow;
 
     /// <summary>
-    /// A phone: the graph had a strip of a few points between the buttons above and the details and the legend below (the network
-    /// lay on one line). There the kinds of graph stand in one row that slides sideways, the legend is one row too, and the details of a
-    /// chapter take at most a third of the height and scroll.
+    /// A phone: the eight kinds of graph do not fit in one row (Elias: the last one was cut off under the arrow of the row). There the row
+    /// above is back, a list to pick the kind and an icon to reset; the hint may take up to three lines; the legend is one row that slides;
+    /// and the details of a chapter are a card whose head (chapter and counts) always shows and whose chips fold away with a tap on the
+    /// head, so the picture gets the room. The room under the floating bottom bar comes from the window (Padding, see UpdateGlassFloat).
     /// </summary>
     void FitToWidth()
     {
         var narrow = Bounds.Width is > 0 and < 600;
-        _detailScroll.MaxHeight = narrow ? Math.Max(120, Bounds.Height * 0.3) : double.PositiveInfinity;
+        _detailScroll.MaxHeight = narrow ? Math.Max(110, Bounds.Height * 0.3) : double.PositiveInfinity;
         if (narrow == _narrow) return;
         _narrow = narrow;
-        foreach (var v in _views)
+        foreach (var v in _views) (v.Parent as Panel)?.Children.Remove(v);
+        (_resetBtn.Parent as Panel)?.Children.Remove(_resetBtn);
+        if (narrow)
         {
-            (v.Parent as Panel)?.Children.Remove(v);
-            if (narrow) { v.Margin = default; _viewRow.Children.Add(v); }
+            _backBtn.Margin = _resetBtn.Margin = default;
+            _backBtn.Content = new Icon { Data = Geometry.Parse("M19 12H5 M12 19l-7-7 7-7"), IconSize = 20 };
+            _resetBtn.Content = new Icon { Data = Geometry.Parse("M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5"), IconSize = 18 };
+            ToolTip.SetTip(_backBtn, L("Zum Text"));
+            ToolTip.SetTip(_resetBtn, L("Zurücksetzen"));
+            Grid.SetColumn(_backBtn, 0); Grid.SetColumn(_viewPicker, 1); Grid.SetColumn(_resetBtn, 2);
+            _viewRow.Children.Add(_backBtn); _viewRow.Children.Add(_viewPicker); _viewRow.Children.Add(_resetBtn);
         }
-        if (!narrow) for (var i = _views.Length - 1; i >= 0; i--) { _views[i].Margin = new(0, 0, i == 0 ? 16 : i == _views.Length - 1 ? 16 : 4, 4); _strip.Children.Insert(0, _views[i]); }
-        _viewScroll.IsVisible = narrow;
-        _strip.Margin = narrow ? new(12, 4, 12, 2) : new(16, 10, 16, 6);
+        else
+        {
+            _viewRow.Children.Clear();
+            _backBtn.Content = L("← Zum Text");
+            _resetBtn.Content = L("Zurücksetzen");
+            ToolTip.SetTip(_backBtn, null); ToolTip.SetTip(_resetBtn, null);
+            for (var i = _views.Length - 1; i >= 0; i--) { _views[i].Margin = new(0, 0, i == 0 ? 16 : i == _views.Length - 1 ? 16 : 4, 4); _strip.Children.Insert(0, _views[i]); }
+            _resetBtn.Margin = new(0, 0, 10, 4);
+            _strip.Children.Add(_resetBtn);
+        }
+        foreach (var b in new[] { _backBtn, _resetBtn }) b.VerticalAlignment = VerticalAlignment.Center;
+        _viewRow.IsVisible = narrow;
+        _strip.Margin = narrow ? new(12, 6, 12, 0) : new(16, 10, 16, 6);
+        _hintRow.Height = narrow ? double.NaN : 24;
+        _hintRow.Padding = narrow ? new(12, 2, 12, 6) : new(16, 0);
+        _hint.TextWrapping = narrow ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        _hint.MaxLines = narrow ? 3 : 0;
         _legendScroll.HorizontalScrollBarVisibility = narrow ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Disabled;
+        _legendScroll.Margin = narrow ? new(0, 0, 0, 4) : default;
         _detail.Margin = narrow ? new(8, 0, 8, 6) : new(16, 0, 16, 8);
-        _detail.Padding = narrow ? new(10, 6) : new(14, 10);
+        _detail.Padding = narrow ? new(12, 8) : new(14, 10);
+        _detailChevron.IsVisible = narrow;
+        // the three buttons of a chapter fit in one row on a phone
+        foreach (var b in _detailActions.Children.OfType<Button>())
+        {
+            if (narrow) { b.FontSize = 13; b.Padding = new(10, 5); }
+            else { b.ClearValue(FontSizeProperty); b.ClearValue(PaddingProperty); }
+        }
+        FoldDetail(narrow && _detailFolded);
+    }
+
+    /// <summary>On a phone: the chips and buttons of the details fold away below their head (chapter and counts).</summary>
+    void FoldDetail(bool folded)
+    {
+        _detailScroll.IsVisible = !folded;
+        _detailChevron.RenderTransform = folded ? null : new RotateTransform(180);
     }
 
     public GraphView()
@@ -109,11 +153,13 @@ public sealed class GraphView : UserControl
         _buildBtn.Click += (_, _) => { _buildBtn.IsEnabled = false; _progress.IsVisible = true; BuildRequested?.Invoke(); };
         _buildPanel.Children.Add(_buildText); _buildPanel.Children.Add(_buildBtn); _buildPanel.Children.Add(_progress);
 
-        var back = new Button { Content = L("← Zum Text") };
+        var back = _backBtn;
         back.Click += (_, _) => CloseRequested?.Invoke();
         var strip = new WrapPanel { Margin = new(16, 10, 16, 6) };
         void Add(Control c, double right = 10) { c.Margin = new(0, 0, right, 4); c.VerticalAlignment = VerticalAlignment.Center; strip.Children.Add(c); }
         Add(back, 16); Add(_netBtn, 4); Add(_arcBtn, 4); Add(_otntBtn, 4); Add(_chordBtn, 4); Add(_authorBtn, 4); Add(_wordBtn, 4); Add(_personBtn, 4); Add(_topicBtn, 16); Add(_netInput, 6); Add(_netGo, 14); Add(_strengthBox); Add(_dirBox); Add(_countLabel, 6); Add(_countSlider, 14); Add(_bookBox); Add(_arcSlider, 14); Add(_resetBtn);
+        _viewPicker.ItemsSource = new[] { _netBtn, _arcBtn, _otntBtn, _chordBtn, _authorBtn, _wordBtn, _personBtn, _topicBtn }.Select(b => (string)b.Content!).ToList();
+        _viewPicker.SelectionChanged += (_, _) => { if (!_picking && _viewPicker.SelectedIndex >= 0 && _viewPicker.SelectedIndex != _mode) SetView(_viewPicker.SelectedIndex); };
 
         _detailActions.Children.Add(_centerBtn); _detailActions.Children.Add(_expandBtn); _detailActions.Children.Add(_openBtn);
         foreach (var b in _detailActions.Children) b.Margin = new(0, 6, 8, 0);
@@ -131,14 +177,21 @@ public sealed class GraphView : UserControl
         }
         _legendScroll.Content = legend;
         _detail.Child = null;
-        _detailScroll.Content = new StackPanel { Children = { _detailTitle, _detailInfo, _detailChips, _detailActions } };
-        _detail.Child = _detailScroll;
+        _detailChevron.RenderTransformOrigin = RelativePoint.Center;
+        _detailChevron.Bind(Avalonia.Controls.Documents.TextElement.ForegroundProperty, this.GetResourceObservable("BsMuted"));
+        var headText = new StackPanel { Children = { _detailTitle, _detailInfo } };
+        Grid.SetColumn(_detailChevron, 1);
+        _detailHead.Children.Add(headText); _detailHead.Children.Add(_detailChevron);
+        _detailHead.Tapped += (_, _) => { if (_narrow != true) return; _detailFolded = !_detailFolded; FoldDetail(_detailFolded); };
+        _detailInfo.TextWrapping = TextWrapping.Wrap;
+        _detailScroll.Content = new StackPanel { Children = { _detailChips, _detailActions } };
+        _detail.Child = new StackPanel { Children = { _detailHead, _detailScroll } };
         var bottom = new StackPanel { Children = { _detail, _legendScroll } };
         var dock = new DockPanel();
-        var hintRow = new Border { Height = 24, Padding = new(16, 0), Child = _hint };
-        _viewScroll.Content = _viewRow;
-        DockPanel.SetDock(strip, Dock.Top); DockPanel.SetDock(_viewScroll, Dock.Top); DockPanel.SetDock(hintRow, Dock.Top); DockPanel.SetDock(bottom, Dock.Bottom);
-        dock.Children.Add(_viewScroll); dock.Children.Add(strip); dock.Children.Add(hintRow); dock.Children.Add(bottom); dock.Children.Add(host);
+        var hintRow = _hintRow;
+        hintRow.Child = _hint;
+        DockPanel.SetDock(strip, Dock.Top); DockPanel.SetDock(_viewRow, Dock.Top); DockPanel.SetDock(hintRow, Dock.Top); DockPanel.SetDock(bottom, Dock.Bottom);
+        dock.Children.Add(_viewRow); dock.Children.Add(strip); dock.Children.Add(hintRow); dock.Children.Add(bottom); dock.Children.Add(host);
         Content = dock;
         _strip = strip;
         _views = [back, _netBtn, _arcBtn, _otntBtn, _chordBtn, _authorBtn, _wordBtn, _personBtn, _topicBtn];
@@ -207,6 +260,7 @@ public sealed class GraphView : UserControl
         _mode = mode;
         var toggles = new[] { _netBtn, _arcBtn, _otntBtn, _chordBtn, _authorBtn, _wordBtn, _personBtn, _topicBtn };
         for (var i = 0; i < toggles.Length; i++) toggles[i].IsChecked = i == mode;
+        _picking = true; _viewPicker.SelectedIndex = mode; _picking = false;
         var ready = _graph is not null;
         _net.IsVisible = mode == 0 && ready; _arc.IsVisible = mode == 1 && ready; _otnt.IsVisible = mode == 2 && ready; _chord.IsVisible = mode == 3 && ready;
         _force.IsVisible = (mode == 4 && ready) || mode >= 5;
