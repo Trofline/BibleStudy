@@ -374,6 +374,12 @@ public sealed class AppSettings
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle
     public bool AutoUpdate { get; set; } = true;
+    /// <summary>PC only, off by default: a new version is installed without asking, but only at the start, before one can work
+    /// (a short screen "Update is being installed"); one found while working is fetched in the background and comes on at the next close.</summary>
+    public bool AutoInstallUpdates { get; set; }
+    /// <summary>The version an automatic install at the start was tried for: if the program still runs the old one afterwards, it is not tried
+    /// by itself again (the usual question comes instead), so a failing update cannot hold up every start.</summary>
+    public string? AutoInstallTried { get; set; }
     /// <summary>The basic equipment (cross references, Strong, short lexicon, original text, FFmpeg on Windows) is loaded by itself in the background.</summary>
     public bool AutoBasics { get; set; } = true;
     public string? LastUpdateCheck { get; set; }

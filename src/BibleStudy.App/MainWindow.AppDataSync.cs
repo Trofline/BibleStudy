@@ -36,7 +36,7 @@ public partial class MainWindow
         nameof(AppSettings.MaterialsTreeHidden), nameof(AppSettings.MaterialsCompact), nameof(AppSettings.MaterialsSpots),
         nameof(AppSettings.BackupSchedule), nameof(AppSettings.BackupFolder), nameof(AppSettings.LastAutoBackup), nameof(AppSettings.BackupAsked),
         // updates and what is installed here
-        nameof(AppSettings.AutoUpdate), nameof(AppSettings.AutoBasics), nameof(AppSettings.LastUpdateCheck), nameof(AppSettings.SkippedVersion),
+        nameof(AppSettings.AutoUpdate), nameof(AppSettings.AutoInstallUpdates), nameof(AppSettings.AutoInstallTried), nameof(AppSettings.AutoBasics), nameof(AppSettings.LastUpdateCheck), nameof(AppSettings.SkippedVersion),
         nameof(AppSettings.PendingUpdateFile), nameof(AppSettings.PendingUpdateVersion), nameof(AppSettings.LastSeenVersion), nameof(AppSettings.AllowedPlugins),
         // the AI programs of the PC (a phone always asks over the internet with its own key; the keys themselves stay in each device's key store)
         nameof(AppSettings.AiEngine), nameof(AppSettings.AiModel), nameof(AppSettings.OllamaModel), nameof(AppSettings.OllamaAutoStart),
