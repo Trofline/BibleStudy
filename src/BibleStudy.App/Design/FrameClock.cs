@@ -54,6 +54,16 @@ static class FrameClock
         return (_period, _vblank, _refreshes);
     }
 
+    /// <summary>
+    /// Phones: the time of the screen refresh the frame being made now belongs to, as the display reports it (Android: the Choreographer's
+    /// frame time, set up in MainActivity). Avalonia hands animation frames the moment its UI thread got to them instead, which wanders by
+    /// a few milliseconds; a glide timed by that moves unevenly at 120 Hz. Null when unknown.
+    /// </summary>
+    public static Func<TimeSpan?>? PlatformVsync { get; set; }
+
+    /// <summary>The time a frame on a phone is computed for: the display's refresh when known, else the time Avalonia gave the frame.</summary>
+    public static TimeSpan Phone(TimeSpan frame) => PlatformVsync?.Invoke() ?? frame;
+
     /// <summary>The time for an animation frame: the next vertical blank after now (or now, when off or unknown).</summary>
     public static TimeSpan Present()
     {

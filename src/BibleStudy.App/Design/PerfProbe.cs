@@ -50,11 +50,26 @@ static class PerfProbe
             if (timers?.GetValue(disp) is IEnumerable list) foreach (var t in list.OfType<DispatcherTimer>().ToList()) Hook(t);
             var jobs = string.Join(", ", Jobs.OrderByDescending(k => k.Value).Take(6).Select(k => $"{k.Key}×{k.Value}"));
             var ticks = string.Join(", ", Ticks.OrderByDescending(k => k.Value).Take(6).Select(k => $"{k.Key}×{k.Value}"));
-            Console.WriteLine($"[perf] frames {Interlocked.Exchange(ref _frames, 0)} wake {_signals}/{_timers}/{_idle} busy {_busyMs:0}ms | jobs {jobs} | timers {ticks}");
+            Console.WriteLine($"[perf] frames {Interlocked.Exchange(ref _frames, 0)}{Hz()} wake {_signals}/{_timers}/{_idle} busy {_busyMs:0}ms | jobs {jobs} | timers {ticks}");
             _signals = _timers = _idle = 0; _busyMs = 0; Jobs.Clear(); Ticks.Clear();
         };
         report.Start();
         Console.WriteLine("[perf] on");
+    }
+
+    /// <summary>The refresh rate the screen runs at right now (Android: whether the app gets 120 Hz while it moves).</summary>
+    static string Hz()
+    {
+#if ANDROID
+        try
+        {
+            var dm = Android.App.Application.Context.GetSystemService(Android.Content.Context.DisplayService) as Android.Hardware.Display.DisplayManager;
+            return dm?.GetDisplay(0) is { } d ? $" screen {d.RefreshRate:0} Hz" : "";
+        }
+        catch { return ""; }
+#else
+        return "";
+#endif
     }
 
     /// <summary>Puts a counter (and a stopwatch) in front of an event of the platform's dispatcher.</summary>
