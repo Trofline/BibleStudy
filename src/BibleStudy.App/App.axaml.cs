@@ -116,6 +116,7 @@ public partial class App : Application
                 }
                 catch { st = new(); }
                 if (st.Language is null && !File.Exists(path)) st.Language = Loc.FromSystem();   // first start: the system's language, else English
+                UseTheme(st);
 
                 if (st.TermsAccepted.StartsWith(TermsWindow.Version + "|", StringComparison.Ordinal)) StartMain(desktop, st);
                 else
@@ -164,6 +165,7 @@ public partial class App : Application
         try { st = AppSettings.Load(path); } catch { st = new(); }
         if (st.Language is null && !File.Exists(path)) st.Language = Loc.FromSystem();   // first start: the system's language, else English
         try { Loc.Use(st.Language); } catch { Loc.Use(null); }
+        UseTheme(st);
         if (st.TermsAccepted.StartsWith(TermsWindow.Version + "|", StringComparison.Ordinal)) { StartMobileMain(host); return; }
         var terms = new TermsWindow { IsRootView = true };
         terms.Closed += (_, _) =>
@@ -302,6 +304,10 @@ public partial class App : Application
             }
         }, Avalonia.Threading.DispatcherPriority.Background);
     }
+
+    /// <summary>The saved light/dark choice already for the terms and start windows, before the main window applies it.</summary>
+    static void UseTheme(AppSettings st) =>
+        Current!.RequestedThemeVariant = st.Theme switch { "Light" => Avalonia.Styling.ThemeVariant.Light, "Dark" => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
 
     static void StartMain(IClassicDesktopStyleApplicationLifetime desktop, AppSettings st)
     {

@@ -323,7 +323,7 @@
         </Border>
 
         <!-- Side panel with icon rail -->
-        <Border x:Name="SidePanel" DockPanel.Dock="Right" Width="430" Background="{DynamicResource BsSurface}"
+        <Border x:Name="SidePanel" DockPanel.Dock="Right" Width="500" Background="{DynamicResource BsSurface}"
                 BorderBrush="{DynamicResource BsBorder}" BorderThickness="1,0,0,0">
             <DockPanel>
                 <Border x:Name="RailPane" DockPanel.Dock="Left" Width="76" Background="{DynamicResource BsBackground}" BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,0,1,0">

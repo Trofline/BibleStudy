@@ -68,7 +68,7 @@ public sealed class LayoutPreset
 /// <summary>User settings, stored as JSON next to the data (exportable by copying the file).</summary>
 public sealed class AppSettings
 {
-    public string Theme { get; set; } = "Default";      // Default | Light | Dark
+    public string Theme { get; set; } = "Dark";      // Default | Light | Dark (dark for a fresh install)
     public int FontSize { get; set; } = 22;
     public bool StartOnHome { get; set; } = true;
     public bool AutoMarkRead { get; set; }
@@ -120,7 +120,7 @@ public sealed class AppSettings
     /// <summary>The widths of those areas as shares (they are scaled to the window).</summary>
     public List<double> SplitWidths { get; set; } = [];
     /// <summary>A maximized window leaves a line free at the edge of an automatically hidden taskbar, so the taskbar comes up when the mouse goes there (Windows).</summary>
-    public bool TaskbarReveal { get; set; }
+    public bool TaskbarReveal { get; set; } = true;
     /// <summary>The folder of the "Materials" tab (the documents of a Bible study someone sent you); "" = none chosen yet.</summary>
     public string MaterialsFolder { get; set; } = "";
     /// <summary>The materials tab also lists the files in the sub-folders.</summary>
@@ -222,7 +222,7 @@ public sealed class AppSettings
     public string XrefSource { get; set; } = "both";
     /// <summary>How many votes one of your own cross references counts as (its weight in the graph, and in the order).</summary>
     public int XrefOwnWeight { get; set; } = 200;
-    public double SideWidth { get; set; } = 430;
+    public double SideWidth { get; set; } = 500;   // the right side panel; a little wider on the first start (was 430)
     public bool SideOpen { get; set; } = true;
     public bool ThreadGraph { get; set; }
     public List<string> SearchHistory { get; set; } = [];
