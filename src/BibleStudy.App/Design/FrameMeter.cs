@@ -58,9 +58,7 @@ static class FrameMeter
             IsHitTestVisible = false,
             Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { _dot, _text } },
         };
-        // on the right, a quarter down: not over the bars (their buttons and title, and a change under the glass would make it capture anew)
-        Canvas.SetRight(_pill, 8);
-        Canvas.SetTop(_pill, Math.Max((top.InsetsManager?.SafeAreaPadding.Top ?? 0) + 6, top.ClientSize.Height * 0.25));
+        Place();
         layer.Children.Add(_pill);
         // the app left with the back key (Android makes a new view when it comes back): the meter goes with the old one; the
         // settings switch shows it again on the new one (MainWindow)
@@ -73,7 +71,7 @@ static class FrameMeter
         {
             if (run != _run || _top is null) return;
             var now = FrameClock.Phone(frame);
-            if (_last is { } l) Gaps.Add((now - l).TotalMilliseconds);
+            if (_last is { } l && (now - l).TotalMilliseconds < 500) Gaps.Add((now - l).TotalMilliseconds);   // (a pause of the app, not a stutter)
             _last = now;
             // the UI thread's work of this frame: from here until the jobs of the render pass are done
             var start = Stopwatch.GetTimestamp();
@@ -83,6 +81,17 @@ static class FrameMeter
             _top.RequestAnimationFrame(Frame);
         }
         top.RequestAnimationFrame(Frame);
+    }
+
+    /// <summary>
+    /// On the right, a quarter down: not over the bars (their buttons and title, and a change under the glass would make it capture anew).
+    /// Placed again at every update: a view made anew (Android, after the back key) has no size yet when the meter comes back.
+    /// </summary>
+    static void Place()
+    {
+        if (_pill is null || _top is null) return;
+        Canvas.SetRight(_pill, 8);
+        Canvas.SetTop(_pill, Math.Max((_top.InsetsManager?.SafeAreaPadding.Top ?? 0) + 6, _top.ClientSize.Height * 0.25));
     }
 
     static void Stop()
@@ -105,6 +114,7 @@ static class FrameMeter
     static void Show()
     {
         if (_text is null || _top is null) return;
+        Place();
         var secs = Since.Elapsed.TotalSeconds;
         var sorted = Gaps.OrderBy(g => g).ToList();
         // the refresh: as the platform says, else the shortest steady gap between frames
