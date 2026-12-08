@@ -90,9 +90,9 @@ static class HighRefreshRate
                 var hz = MaxRate(activity);
                 if (hz <= 61) return;   // a 60 Hz screen: nothing to ask for
                 if (OperatingSystem.IsAndroidVersionAtLeast(31))
-                    surface.SetFrameRate(hz, SurfaceFrameRateCompatibility.Default, ChangeFrameRateStrategy.OnlyIfSeamless);
+                    surface.SetFrameRate(hz, (int)SurfaceFrameRateCompatibility.Default, (int)SurfaceChangeFrameRate.OnlyIfSeamless);
                 else
-                    surface.SetFrameRate(hz, SurfaceFrameRateCompatibility.Default);
+                    surface.SetFrameRate(hz, (int)SurfaceFrameRateCompatibility.Default);
                 Console.WriteLine($"[hz] surface asks for {hz:0} Hz");
             }
             catch (Exception e) { Console.WriteLine("[hz] " + e.Message); }
