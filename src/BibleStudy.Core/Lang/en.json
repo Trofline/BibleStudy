@@ -4496,5 +4496,11 @@
   "Neue Version {0} gefunden …": "New version {0} found …",
   "Update auf Version {0} wird installiert …": "Installing update to version {0} …",
   "Update nicht installiert": "Update not installed",
-  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Automatic updates are on. It'll only take a moment; your data is backed up first."
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Automatic updates are on. It'll only take a moment; your data is backed up first.",
+  "{0} Verse gewählt: {1}": "{0} verses chosen: {1}",
+  "Verse mit Stelle kopieren (Strg+Umschalt+C)": "Copy verses with place (Ctrl+Shift+C)",
+  "Mehr mit diesen Versen": "More with these verses",
+  "Neues Dokument aus den gewählten Versen": "New document from the chosen verses",
+  "Diese Verse vorlesen": "Read these verses aloud",
+  "Gewählte Verse einfügen: {0}": "Insert the chosen verses: {0}"
 }

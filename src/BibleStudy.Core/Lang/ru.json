@@ -4496,5 +4496,11 @@
   "Neue Version {0} gefunden …": "Найдена новая версия {0} …",
   "Update auf Version {0} wird installiert …": "Устанавливается обновление до версии {0} …",
   "Update nicht installiert": "Обновление не установлено",
-  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Автоматические обновления включены. Это займёт всего момент; ваши данные сначала сохраняются."
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Автоматические обновления включены. Это займёт всего момент; ваши данные сначала сохраняются.",
+  "{0} Verse gewählt: {1}": "Выбрано стихов: {0} — {1}",
+  "Verse mit Stelle kopieren (Strg+Umschalt+C)": "Копировать стихи с местом (Ctrl+Shift+C)",
+  "Mehr mit diesen Versen": "Ещё с этими стихами",
+  "Neues Dokument aus den gewählten Versen": "Новый документ из выбранных стихов",
+  "Diese Verse vorlesen": "Прочитать эти стихи вслух",
+  "Gewählte Verse einfügen: {0}": "Вставить выбранные стихи: {0}"
 }

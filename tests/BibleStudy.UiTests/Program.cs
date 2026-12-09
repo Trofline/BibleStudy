@@ -1046,6 +1046,64 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     }
 }
 
+// a right click on one of several chosen verses: the menu works on all of them (documents, reading list, to-do, …);
+// a right click on a verse outside the choice works on that verse alone, as before
+{
+    var vv = F<BibleStudy.Core.Storage.VaultStore>("_vault");
+    RunTask("GoToAsync", "GEN", 1, (int?)null); Settle(500);
+    var heightBefore = win.Height; win.Height = 1000; C<ScrollViewer>("ReaderScroll").Offset = default; Settle(300);
+    Avalonia.Controls.MenuFlyout? Menu() => typeof(MainWindow).GetField("_verseMenu", All)!.GetValue(win) as Avalonia.Controls.MenuFlyout;
+    IEnumerable<MenuItem> Items(IEnumerable<object> items) => items.OfType<MenuItem>().SelectMany(i => Items(i.Items.Cast<object>()).Prepend(i));
+    string HeaderOf(MenuItem i) => i.Header as string ?? (i.Header as Panel)?.Children.OfType<TextBlock>().LastOrDefault()?.Text ?? "";
+    MenuItem? Item(string startsWith) => Menu() is { } m ? Items(m.Items.Cast<object>()).FirstOrDefault(i => HeaderOf(i).StartsWith(startsWith)) : null;
+    void ClickItem(string startsWith) { Item(startsWith)?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Settle(200); }
+    void CloseMenu() { Menu()?.Hide(); Settle(100); }
+    Point TextOf(int v) { var t = TbOf(v); return t.TranslatePoint(new Point(t.Bounds.Width * 0.5, t.Bounds.Height * 0.5), win)!.Value; }
+
+    Call("SelectVerse", 3); Call("ChooseVerseRange", 3, 5); Settle(200);
+    var p4 = TextOf(4);
+    win.MouseMove(p4); win.MouseDown(p4, MouseButton.Right); Pump(2); win.MouseUp(p4, MouseButton.Right); Settle(300);
+    Check("right click on one of three chosen verses: the menu is open and the three stay chosen", Menu() is { IsOpen: true } && F<HashSet<int>>("_selVerses").SetEquals([3, 4, 5]), $"open {Menu()?.IsOpen}, sel {string.Join(",", F<HashSet<int>>("_selVerses"))}");
+    Check("... the menu says at the top that it is about the three verses", Menu()!.Items.OfType<MenuItem>().FirstOrDefault() is { IsEnabled: false } top && HeaderOf(top).StartsWith("3 Verse gewählt") && HeaderOf(top).Contains("3–5"), Menu()!.Items.OfType<MenuItem>().Select(HeaderOf).FirstOrDefault() ?? "");
+
+    CloseMenu();
+    // outside the choice: only that verse, and the choice goes
+    var p2 = TextOf(2);
+    win.MouseMove(p2); win.MouseDown(p2, MouseButton.Right); Pump(2); win.MouseUp(p2, MouseButton.Right); Settle(300);
+    Check("right click outside the chosen verses: only that verse, no header for several", F<HashSet<int>>("_selVerses").SetEquals([2]) && Item("Neues Dokument aus diesem Vers") is not null && Item("3 Verse gewählt") is null, $"sel {string.Join(",", F<HashSet<int>>("_selVerses"))}");
+    CloseMenu();
+    Call("SelectVerse", 3); Call("ChooseVerseRange", 3, 5); Settle(200);
+    Call("ShowVerseMenu", 4, F<Dictionary<int, Border>>("_verseBoxes")[4], null); Settle(200);
+    ClickItem("Neues Dokument aus den gewählten Versen");
+    var body = C<TextBox>("DocBodyBox").Text ?? "";
+    Check("new document from the menu quotes all three chosen verses", body.Contains("³ ") && body.Contains("⁴ ") && body.Contains("⁵ ") && (C<TextBox>("DocTitleBox").Text ?? "").Contains("3–5"), body);
+
+    Call("ShowVerseMenu", 4, F<Dictionary<int, Border>>("_verseBoxes")[4], null); Settle(200);
+    var insert = Menu() is { } im ? Items(im.Items.Cast<object>()).FirstOrDefault(i => HeaderOf(i).StartsWith("In „")) : null;
+    insert?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Settle(200);
+    var body2 = C<TextBox>("DocBodyBox").Text ?? "";
+    Check("insert into the open document puts in all three chosen verses", insert is not null && body2.Split("⁴ ").Length == 3 && body2.Split("⁵ ").Length == 3 && body2.Contains("— ") && body2.Contains("3–5"), body2);
+
+    var queueBefore = vv.GetQueue().Count;
+    Call("ShowVerseMenu", 4, F<Dictionary<int, Border>>("_verseBoxes")[4], null); Settle(200);
+    ClickItem("Zur Leseliste");
+    var queued = vv.GetQueue().Skip(queueBefore).ToList();
+    Check("reading list: the three chosen verses as one entry", queued.Count == 1 && queued[0].Ref.Verse == 3 && queued[0].Label.EndsWith("3–5"), string.Join(" | ", queued.Select(q => q.Label)));
+    foreach (var q in queued) vv.RemoveFromQueue(q.Id);
+
+    Call("ShowVerseMenu", 4, F<Dictionary<int, Border>>("_verseBoxes")[4], null); Settle(200);
+    ClickItem("Zum To-do hinzufügen");
+    var todo = vv.GetTodos().FirstOrDefault(t => t.Text.Contains("3–5"));
+    Check("to-do: one for the three chosen verses", todo is { Ref.Verse: 3 }, string.Join(" | ", vv.GetTodos().Select(t => t.Text)));
+    if (todo is not null) vv.DeleteTodo(todo.Id);
+    CloseMenu();
+
+    C<TextBox>("DocTitleBox").Text = ""; C<TextBox>("DocBodyBox").Text = ""; Call("CloseDocument");
+    foreach (var d in vv.GetDocuments().Where(d => d.Title.Contains("3–5"))) vv.DeleteDocument(d.Id);
+    Call("ShowReader"); Settle(200);
+    win.Height = heightBefore; Settle(200);
+}
+
 // reading paths: numbers in the margin, arrows between the steps of the chapter in lanes of their own, a bar under the verse to the next step
 {
     var vp = F<BibleStudy.Core.Storage.VaultStore>("_vault");

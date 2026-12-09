@@ -31,6 +31,11 @@ public partial class MainWindow
     void ShowVerseMenu(int verse, Control anchor, WordSpan? word = null)
     {
         var r = new VerseRef(_curBook, _curChapter, verse);
+        // a right click on one of several chosen verses works on all of them (copying, documents, lists, reading aloud …);
+        // what is about one verse only (its overview, its note, its heading, a cross reference, the original text) stays with the clicked verse
+        var verses = MenuVerses(verse);
+        var several = verses.Count > 1;
+        var place = several ? PlaceOf(verses) : Label(r);
         var menu = _verseMenu = new MenuFlyout();
         static Icon? Sym(string? icon) => icon is null ? null : new Icon { Data = Avalonia.Media.Geometry.Parse(icon), IconSize = 16 };
         MenuItem Make(string text, Action act, bool enabled = true) { var i = new MenuItem { Header = text, IsEnabled = enabled }; i.Click += (_, _) => act(); return i; }
@@ -46,6 +51,13 @@ public partial class MainWindow
             menu.Items.Add(new Separator());
         }
 
+        // several verses: the menu says so at the top, so it is clear what the entries below work on
+        if (several)
+        {
+            menu.Items.Add(new MenuItem { Header = L("{0} Verse gewählt: {1}", verses.Count, place), IsEnabled = false });
+            menu.Items.Add(new Separator());
+        }
+
         // what is done with a verse most often stays at the top
         var overview = MakeI(L("{0} – Vers-Übersicht", Label(r)), IcoBook, () => { Open(GuideTab); _ = ShowGuideAsync(r); });
         overview.FontWeight = Avalonia.Media.FontWeight.SemiBold;
@@ -56,7 +68,7 @@ public partial class MainWindow
         var picked = SelectedText().Length > 0 ? SelectedText() : PickedText(anchor);
         var copy = new List<Control>();
         if (picked.Length > 0) copy.Add(MakeI(L("Markierten Text kopieren"), IcoCopy, async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } cb) await cb.SetTextAsync(picked); }));
-        copy.Add(MakeI(L("Vers mit Stelle kopieren (Strg+Umschalt+C)"), IcoCopy, () => _ = CopyVerseAsync()));
+        copy.Add(MakeI(several ? L("Verse mit Stelle kopieren (Strg+Umschalt+C)") : L("Vers mit Stelle kopieren (Strg+Umschalt+C)"), IcoCopy, () => _ = CopyVerseAsync()));
         copy.Add(MakeI(L("Nur die Stelle kopieren (Strg+C)"), IcoHash, () => _ = CopyPlaceAsync()));
         copy.Add(MakeI(L("Link zur Stelle kopieren (öffnet BibleStudy)"), IcoLink, () => _ = CopyLinkAsync()));
         menu.Items.Add(GroupI(L("Kopieren"), IcoCopy, [.. copy]));
@@ -81,23 +93,18 @@ public partial class MainWindow
         menu.Items.Add(new Separator());
 
         // the rest in two groups
-        menu.Items.Add(GroupI(L("Mehr mit diesem Vers"), IcoGrid,
-            MakeI(L("Auf dem Beamer zeigen"), IcoEye, () =>
-            {
-                // the chosen verses when this one is among them, else this verse
-                var chosen = _selVerses.Contains(verse) ? _selVerses.OrderBy(v => v).ToList() : [verse];
-                _ = ProjectVersesAsync(new VerseRef(_curBook, _curChapter, chosen[0]), chosen[^1]);
-            }),
+        menu.Items.Add(GroupI(several ? L("Mehr mit diesen Versen") : L("Mehr mit diesem Vers"), IcoGrid,
+            MakeI(L("Auf dem Beamer zeigen"), IcoEye, () => _ = ProjectVersesAsync(new VerseRef(_curBook, _curChapter, verses[0]), verses[^1])),
             MakeI(AppPlatform.IsMobile ? L("Als Bild teilen") : L("Als Bild exportieren"), IcoSend, ExportVerseImage),
-            MakeI(L("Zum Auswendiglernen"), IcoSchool, () => { Memory.Add(MemoryKey(r), DateTime.Now); StatusText.Text = L("{0} zum Auswendiglernen hinzugefügt.", Label(r)); }),
-            MakeI(L("Zur Leseliste"), IcoList, () => AddToQueue([r])),
-            MakeI(L("Zum To-do hinzufügen"), IcoPlus, () => { _vault.AddTodo(L("{0} studieren", Label(r)), r); RefreshTodos(); StatusText.Text = L("To-do zu {0} angelegt.", Label(r)); }),
+            MakeI(L("Zum Auswendiglernen"), IcoSchool, () => AddVersesToMemory(verses)),
+            MakeI(L("Zur Leseliste"), IcoList, () => AddVersesToQueue(verses)),
+            MakeI(L("Zum To-do hinzufügen"), IcoPlus, () => AddVersesTodo(verses)),
             new Separator(),
-            MakeI(L("Neues Dokument aus diesem Vers"), IcoDoc, () => { Open(KnowledgeTab); NewDocumentFromVerse(); }),
+            MakeI(several ? L("Neues Dokument aus den gewählten Versen") : L("Neues Dokument aus diesem Vers"), IcoDoc, () => { Open(KnowledgeTab); NewDocumentFromVerse(); }),
             MakeI(_doc is null ? L("In offenes Dokument einfügen (kein Dokument offen)") : L("In „{0}“ einfügen", Shorten(_doc.Title, 30)), IcoFile,
-                () => { Open(KnowledgeTab); InsertIntoDoc(L("> {0}\n> — {1}\n\n", VerseTextOf(verse).Trim(), Label(r)), null); }, _doc is not null),
+                () => { Open(KnowledgeTab); InsertIntoDoc(PassageQuoteBlock(verses), null); }, _doc is not null),
             new Separator(),
-            MakeI(L("Vorlesen"), IcoMic, async () => await ToggleSpeakAsync())));
+            MakeI(several ? L("Diese Verse vorlesen") : L("Vorlesen"), IcoMic, async () => await ToggleSpeakAsync(several ? verses : null))));
         var study = new List<Control>
         {
             MakeI(L("Kapitel-Bericht"), IcoDoc, () => _ = ShowChapterReportAsync()),
