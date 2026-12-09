@@ -4496,5 +4496,11 @@
   "Neue Version {0} gefunden …": "Nueva versión {0} encontrada …",
   "Update auf Version {0} wird installiert …": "Instalando la actualización a la versión {0} …",
   "Update nicht installiert": "Actualización no instalada",
-  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Las actualizaciones automáticas están activadas. Solo tardará un momento; antes se hace una copia de seguridad de tus datos."
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Las actualizaciones automáticas están activadas. Solo tardará un momento; antes se hace una copia de seguridad de tus datos.",
+  "{0} Verse gewählt: {1}": "{0} versículos elegidos: {1}",
+  "Verse mit Stelle kopieren (Strg+Umschalt+C)": "Copiar versículos con pasaje (Ctrl+Mayús+C)",
+  "Mehr mit diesen Versen": "Más con estos versículos",
+  "Neues Dokument aus den gewählten Versen": "Nuevo documento a partir de los versículos elegidos",
+  "Diese Verse vorlesen": "Leer en voz alta estos versículos",
+  "Gewählte Verse einfügen: {0}": "Insertar los versículos elegidos: {0}"
 }

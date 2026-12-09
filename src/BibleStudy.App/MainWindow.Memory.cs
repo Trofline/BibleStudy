@@ -37,11 +37,12 @@ public partial class MainWindow
         MemoryPanel.Children.Add(new TextBlock { Text = L("{0} Verse · heute fällig: {1} · sicher gelernt: {2}", ids.Count, due, Memory.Known), Classes = { "caption" } });
 
         var row = new WrapPanel();
-        var add = new Button { Content = _selected is int v ? L("＋ {0} hinzufügen", Label(new VerseRef(_curBook, _curChapter, v))) : L("＋ Angeklickten Vers hinzufügen"), IsEnabled = _selected is not null, Margin = new(0, 0, 8, 8) };
+        var chosen = ChosenVerses();   // several chosen verses go in together, each as its own card
+        var add = new Button { Content = chosen.Count > 0 ? L("＋ {0} hinzufügen", PlaceOf(chosen)) : L("＋ Angeklickten Vers hinzufügen"), IsEnabled = chosen.Count > 0, Margin = new(0, 0, 8, 8) };
         add.Click += (_, _) =>
         {
-            if (_selected is not int sv) return;
-            Memory.Add(MemoryKey(new VerseRef(_curBook, _curChapter, sv)), DateTime.Now);
+            if (chosen.Count == 0) return;
+            AddVersesToMemory(chosen);
             BuildMemoryUi();
         };
         var practice = new Button { Content = due > 0 ? L("Üben ({0})", due) : L("Üben"), Classes = { "primary" }, IsEnabled = ids.Count > 0, Margin = new(0, 0, 8, 8) };

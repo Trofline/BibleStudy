@@ -4496,5 +4496,11 @@
   "Neue Version {0} gefunden …": "Nouvelle version {0} trouvée …",
   "Update auf Version {0} wird installiert …": "Installation de la mise à jour vers la version {0} …",
   "Update nicht installiert": "Mise à jour non installée",
-  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Les mises à jour automatiques sont activées. Ce ne sera pas long ; vos données sont sauvegardées avant."
+  "Automatische Updates sind eingeschaltet. Gleich geht es weiter; deine Daten werden vorher gesichert.": "Les mises à jour automatiques sont activées. Ce ne sera pas long ; vos données sont sauvegardées avant.",
+  "{0} Verse gewählt: {1}": "{0} versets choisis : {1}",
+  "Verse mit Stelle kopieren (Strg+Umschalt+C)": "Copier les versets avec le passage (Ctrl+Maj+C)",
+  "Mehr mit diesen Versen": "Plus avec ces versets",
+  "Neues Dokument aus den gewählten Versen": "Nouveau document à partir des versets choisis",
+  "Diese Verse vorlesen": "Lire ces versets à voix haute",
+  "Gewählte Verse einfügen: {0}": "Insérer les versets choisis : {0}"
 }

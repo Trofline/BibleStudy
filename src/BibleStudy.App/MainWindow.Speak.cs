@@ -117,12 +117,17 @@ public partial class MainWindow
 
     // ---- reading aloud ------------------------------------------------------------------------------------------------
 
-    async Task ToggleSpeakAsync()
+    /// <summary>
+    /// Reads from the chosen verse to the end of the chapter, or the whole chapter. <paramref name="only"/>: just these verses
+    /// (the verse menu on several chosen verses reads those and stops).
+    /// </summary>
+    async Task ToggleSpeakAsync(IReadOnlyCollection<int>? only = null)
     {
         if (!OperatingSystem.IsWindows() && !AppPlatform.IsMobile) { StatusText.Text = L("Vorlesen ist derzeit nur unter Windows verfügbar."); SpeakBtn.IsChecked = false; return; }
         if (_speechMode) { StopSpeak(); return; }
         if (_curChapterData is null || TranslationBox.SelectedItem is not TranslationInfo t) { SpeakBtn.IsChecked = false; return; }
-        await SpeakVersesAsync(_selected is int v ? [.. _curChapterData.Verses.Where(x => x.Number >= v)] : _curChapterData.Verses, t, mainText: true);
+        await SpeakVersesAsync(only is { Count: > 0 } ? [.. _curChapterData.Verses.Where(x => only.Contains(x.Number))]
+            : _selected is int v ? [.. _curChapterData.Verses.Where(x => x.Number >= v)] : _curChapterData.Verses, t, mainText: true);
     }
 
     /// <summary>Reads verses aloud in the voice of their translation. <paramref name="mainText"/>: they are verses of the main text (the others in a Bible study see which one is read).</summary>

@@ -216,7 +216,7 @@ public partial class MainWindow
         WireQueueRun();
         QueueAddBtn.Click += (_, _) =>
         {
-            if (_selected is int v) AddToQueue([new VerseRef(_curBook, _curChapter, v)]); else StatusText.Text = L("Erst einen Vers anklicken.");
+            if (ChosenVerses() is { Count: > 0 } chosen) AddVersesToQueue(chosen); else StatusText.Text = L("Erst einen Vers anklicken.");
         };
         QueuePasteBtn.Click += (_, _) => ShowQueuePaste(QueuePasteBtn);
         QueueRemoveBtn.Click += (_, _) => { if (QueueList.SelectedItem is Entry { Id: long id }) { _vault.RemoveFromQueue(id); RefreshQueue(); } };
@@ -524,10 +524,12 @@ public partial class MainWindow
 
     // ---- queue ------------------------------------------------------------------------------------------------------
 
-    void AddToQueue(IEnumerable<VerseRef> refs)
+    void AddToQueue(IEnumerable<VerseRef> refs) => AddToQueue(refs.Select(r => (r, Label(r))));
+
+    void AddToQueue(IEnumerable<(VerseRef Ref, string Label)> items)
     {
-        var list = refs.ToList();
-        _vault.AddToQueue(list.Select(r => (r, Label(r))));
+        var list = items.ToList();
+        _vault.AddToQueue(list);
         RefreshQueue();
         QueueInfo.Text = L("{0} hinzugefügt · {1} auf der Leseliste", list.Count, _vault.GetQueue().Count);
         // said where it is seen: the list itself is usually not open when verses are sent there from the search or the cross references

@@ -305,24 +305,25 @@ public partial class MainWindow
     /// <summary>Ctrl+C on a chosen verse: only the place ("Genesis 15,2"; several verses as "Genesis 15,2–4, 7"), without the text. Ctrl+Shift+C copies the verse with its place.</summary>
     async Task CopyPlaceAsync()
     {
-        var verses = _selVerses.Count > 0 ? _selVerses.ToHashSet() : _selected is int one ? [one] : [];
+        var verses = ChosenVerses();
         if (verses.Count == 0 || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
-        var parts = BibleStudy.Core.Storage.MarkLogic.Runs(verses).Select(x => x.From == x.To ? Label(new VerseRef(_curBook, _curChapter, x.From)) : Label(new VerseRef(_curBook, _curChapter, x.From)) + "–" + x.To).ToList();
-        var place = parts.Count == 1 ? parts[0] : parts[0] + ", " + string.Join(", ", parts.Skip(1).Select(p => p[(p.LastIndexOf(' ') + 1)..]));
+        var place = PlaceOf(verses);
         await clipboard.SetTextAsync(place);
         StatusText.Text = L("Stelle kopiert: {0}", place);
     }
 
+    /// <summary>The chosen verses with their place and translation; several verses carry their small numbers ("¹⁶ … ¹⁷ …" – Joh 3,16–17).</summary>
     async Task CopyVerseAsync()
     {
-        if (_selected is not int v || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
-        var r = new VerseRef(_curBook, _curChapter, v);
+        var verses = ChosenVerses();
+        if (verses.Count == 0 || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
+        var place = PlaceOf(verses);
         var info = TranslationBox.SelectedItem as TranslationInfo;
         var tr = info?.ShortName ?? "";
         // source with the license: the address of the license text unless the translation is public domain
         var license = info is { License.PublicDomain: false, LicenseUrl: { Length: > 0 } url } ? "\n" + url : "";
-        await clipboard.SetTextAsync($"{Loc.Quote(VerseTextOf(v).Trim())} – {Label(r)} ({tr}){license}");
-        StatusText.Text = L("{0} kopiert.", Label(r));
+        await clipboard.SetTextAsync($"{Loc.Quote(PassageQuote(verses))} – {place} ({tr}){license}");
+        StatusText.Text = L("{0} kopiert.", place);
     }
 
     void ToggleFocusMode()
