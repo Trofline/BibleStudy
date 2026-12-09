@@ -276,7 +276,8 @@ public partial class MainWindow
         {
             info.Text = "";
             clicked.IsVisible = _selected is not null;
-            if (_selected is int v) clicked.Content = L("Angeklickten Vers einfügen: {0}", Label(new VerseRef(_curBook, _curChapter, v)));
+            // several chosen verses go in together
+            if (ChosenVerses() is { Count: > 0 } chosen) clicked.Content = chosen.Count > 1 ? L("Gewählte Verse einfügen: {0}", PlaceOf(chosen)) : L("Angeklickten Vers einfügen: {0}", PlaceOf(chosen));
             Avalonia.Threading.Dispatcher.UIThread.Post(() => reference.Focus());
         };
         async Task Insert(bool asQuote)
@@ -292,9 +293,9 @@ public partial class MainWindow
         reference.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await Insert(true); };
         clicked.Click += (_, _) =>
         {
-            if (_selected is not int v) return;
+            if (ChosenVerses() is not { Count: > 0 } chosen) return;
             fly.Hide();
-            InsertIntoDoc(L("> {0}\n> — {1}\n\n", VerseTextOf(v).Trim(), Label(new VerseRef(_curBook, _curChapter, v))), null);
+            InsertIntoDoc(PassageQuoteBlock(chosen), null);
         };
         return fly;
     }

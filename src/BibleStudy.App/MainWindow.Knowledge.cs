@@ -178,13 +178,16 @@ public partial class MainWindow
 
     // ---- creating documents -------------------------------------------------------------------------------------------
 
+    /// <summary>A new document with the chosen verses (all of them when several are chosen) quoted at the top.</summary>
     void NewDocumentFromVerse()
     {
-        if (_selected is not int v || _curChapterData is null) { DocInfo.Text = L("Erst einen Vers anklicken."); return; }
-        var r = new VerseRef(_curBook, _curChapter, v);
+        var verses = ChosenVerses();
+        if (verses.Count == 0 || _curChapterData is null) { DocInfo.Text = L("Erst einen Vers anklicken."); return; }
+        var r = new VerseRef(_curBook, _curChapter, verses[0]);
+        var place = PlaceOf(verses);
         var translation = (TranslationBox.SelectedItem as TranslationInfo)?.ShortName ?? "";
-        var body = $"## {Label(r)}\n\n> {VerseTextOf(v)}\n> ({translation})\n\n{L("Gedanken:")}\n\n";
-        OpenDocument(new Document(0, Label(r), body, null, false, DateTime.Now, AutoTags(r).ToList()));
+        var body = $"## {place}\n\n> {(verses.Count == 1 ? VerseTextOf(verses[0]) : PassageQuote(verses))}\n> ({translation})\n\n{L("Gedanken:")}\n\n";
+        OpenDocument(new Document(0, place, body, null, false, DateTime.Now, AutoTags(r).ToList()));
     }
 
     async Task LinkFileAsync()
