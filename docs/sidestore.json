@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "1.9.97",
+          "buildVersion": "64",
+          "date": "2026-12-08",
+          "localizedDescription": "## New in 1.9.97\n**Kind of update:** New feature, Improvement\n- **[New feature]** **Automatic updates on the PC:** with the new switch \"Install updates automatically\" (Settings › Updates, off at first) BibleStudy installs new versions by itself, only at start before you can work, or when you close it. Nothing is ever installed while you work. For Windows, Linux and macOS, not for the Microsoft Store version.\n- **[Improvement]** **Graph views on the phone:** all kinds of graph are now in one dropdown, next to an arrow back to the text. The bottom bar no longer covers anything, and the details fold away when you tap their head, so the diagram gets more room.\n- **[Improvement]** **New defaults:** a new installation starts in dark mode with a wider right side panel, and on Windows the taskbar can be revealed while the window is maximized. Your saved settings stay as they are.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v1.9.97/BibleStudy-iOS-1.9.97.ipa",
+          "size": 50940034,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.9.96",
           "buildVersion": "63",
           "date": "2026-12-07",
