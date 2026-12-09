@@ -15,11 +15,11 @@ Läuft offline. Kein Konto. Keine Werbung. Quelloffen.</p>
   <img alt="Plattformen" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android%20%C2%B7%20iPhone-555">
 </p>
 
-<p align="center"><a href="https://trofline.github.io/BibleStudy/">Website</a> · <a href="docs/handbuch/README.md">Handbuch</a> · <a href="https://github.com/Trofline/BibleStudy/issues">Problem melden</a></p>
+<p align="center"><a href="https://trofline.github.io/BibleStudy/">Website</a> · <a href="https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4">Video-Tour</a> · <a href="docs/handbuch/README.md">Handbuch</a> · <a href="https://github.com/Trofline/BibleStudy/issues">Problem melden</a></p>
 
 <br>
 
-<p align="center"><a href="docs/img/tour.gif"><img src="docs/img/tour.gif" alt="Kurze Tour: Lesen mit Wortstudie, Grundtext, Bogen-Diagramm, Netzwerk, Stammbaum" width="900"></a></p>
+<p align="center"><a href="https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4"><img src="docs/img/promo-poster.jpg" alt="Die einminütige Tour durch BibleStudy abspielen: Lesen, Grundtext, Querverweise, Notizen" width="900"></a><br><sub>▶ Klicken, um die einminütige Tour anzusehen (Englisch)</sub></p>
 
 ## ⬇️ Herunterladen: wähle dein Gerät
 
@@ -41,6 +41,8 @@ Läuft offline. Kein Konto. Keine Werbung. Quelloffen.</p>
 </table>
 
 Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest)**. PC und Handy können sich [gegenseitig synchronisieren](#geräte-synchronisieren), ohne Konto.
+
+<p align="center"><a href="#️-so-sieht-es-aus">Bilder</a> · <a href="#-was-du-damit-machen-kannst">Funktionen</a> · <a href="#-installation">Installation</a> · <a href="#geräte-synchronisieren">Synchronisieren</a> · <a href="#️-selbst-bauen">Selbst bauen</a> · <a href="#-lizenzen-und-quellen">Lizenzen</a> · <a href="#-mitmachen">Mitmachen</a></p>
 
 ## 🖼️ So sieht es aus
 
@@ -134,10 +136,14 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 > [!TIP]
 > **Deine Daten sind bei Updates sicher.** Unter Windows liegen sie installiert in `%LOCALAPPDATA%\BibleStudy`, getrennt vom Programm. Updates und Neuinstallationen berühren sie nicht, vor jedem Update wird eine Sicherung in `Dokumente\BibleStudy-Backup` angelegt, und beim Deinstallieren wirst du gefragt, ob sie bleiben sollen.
 
-> [!NOTE]
-> **Warum nicht einfach im App Store oder Play Store?** Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kostenlos und ohne Werbung. Um eine App im **App Store** anzubieten, verlangt Apple ein Entwicklerkonto für rund **100 € im Jahr**, als Abo, solange die App dort bleiben soll. Der **Play Store** kostet ebenfalls eine Gebühr und verlangt von neuen Entwicklern vorher wochenlange Testphasen mit vielen Testern. Dazu kommt die **Code-Signatur** für Windows, damit keine Warnung erscheint: Auch sie kostet laufend, Monat für Monat. Solange BibleStudy erst wenige Leute nutzen, kann ich dafür nicht jedes Jahr bewusst so viel Geld ausgeben.
->
-> **Was das für dich heißt:** Auf Windows, Mac, Linux und Android lädst du die Datei einfach von hier. Nur das **iPhone** ist aufwendiger, weil Apple außerhalb des App Stores nur Apps erlaubt, die man selbst mit seiner Apple-ID signiert. Mit einer kostenlosen Apple-ID laufen solche Apps 7 Tage, danach müssen sie neu signiert werden. Genau das übernehmen SideStore und der fertige Kurzbefehl für dich: einmal einrichten (etwa 15 Minuten), danach läuft es von selbst. Es ist erlaubt, sicher und kostet dich nichts. Wird BibleStudy einmal von vielen genutzt, kommt es vielleicht auch in die Stores.
+<details>
+<summary><b>Warum nicht einfach im App Store oder Play Store?</b></summary>
+
+Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kostenlos und ohne Werbung. Um eine App im **App Store** anzubieten, verlangt Apple ein Entwicklerkonto für rund **100 € im Jahr**, als Abo, solange die App dort bleiben soll. Der **Play Store** kostet ebenfalls eine Gebühr und verlangt von neuen Entwicklern vorher wochenlange Testphasen mit vielen Testern. Dazu kommt die **Code-Signatur** für Windows, damit keine Warnung erscheint: Auch sie kostet laufend, Monat für Monat. Solange BibleStudy erst wenige Leute nutzen, kann ich dafür nicht jedes Jahr bewusst so viel Geld ausgeben.
+
+**Was das für dich heißt:** Auf Windows, Mac, Linux und Android lädst du die Datei einfach von hier. Nur das **iPhone** ist aufwendiger, weil Apple außerhalb des App Stores nur Apps erlaubt, die man selbst mit seiner Apple-ID signiert. Mit einer kostenlosen Apple-ID laufen solche Apps 7 Tage, danach müssen sie neu signiert werden. Genau das übernehmen SideStore und der fertige Kurzbefehl für dich: einmal einrichten (etwa 15 Minuten), danach läuft es von selbst. Es ist erlaubt, sicher und kostet dich nichts. Wird BibleStudy einmal von vielen genutzt, kommt es vielleicht auch in die Stores.
+
+</details>
 
 ### Installation auf Windows
 
@@ -329,8 +335,11 @@ Im selben WLAN synchronisieren sich die Geräte alle paar Sekunden von selbst. E
 
 ## 🛠️ Selbst bauen
 
+Du brauchst das [.NET 10 SDK](https://dotnet.microsoft.com/download). Die Pakete werden unter Windows gebaut.
+
 ```powershell
 dotnet run --project src/BibleStudy.App      # Entwicklung
+dotnet test                                  # Tests
 powershell -ExecutionPolicy Bypass -File .\release.ps1 -Version 1.0.0   # Installer, Portable- und Linux/macOS-Pakete in .\release
 ```
 
