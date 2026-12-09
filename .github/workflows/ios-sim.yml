@@ -44,7 +44,9 @@ jobs:
           APP=$(find src/BibleStudy.iOS/bin/Release -path "*iossimulator-arm64*" -name "*.app" -maxdepth 6 -type d | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
           # unsigned, the simulator kills the app at once (SIGKILL, Code Signature Invalid): sign it ad hoc, no certificate needed
-          # --timestamp=none: no time server is asked (a runner whose clock was 3 minutes off failed with "timestamps differ")
+          # codesign refuses a file dated in the future ("timestamps differ by 182 seconds"): a library of the iOS workload came that way,
+          # so every file of the app gets the time of now first; --timestamp=none asks no time server
+          find "$APP" -exec touch {} +
           find "$APP" -name "*.dylib" -o -name "*.framework" -maxdepth 3 | while read f; do codesign --force --sign - --timestamp=none "$f"; done
           codesign --force --sign - --timestamp=none "$APP"; codesign -dv "$APP" 2>&1 | head -5
       - name: Start a simulator
