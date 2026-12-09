@@ -37,6 +37,38 @@ public class VerseSpellingTests
         Assert.Equal(["Joh 3,16f."], Found("Joh 3,16f. sagt"));
     }
 
+    static List<string> Pieces(string text) => DocumentLinks.LinkPieces(text)
+        .Select(p => $"{text.Substring(p.Index, p.Length)}={p.Ref.Book} {p.Ref.Chapter},{p.Ref.Verse}" + (p.EndInChapter != p.Ref.Verse ? $"–{p.EndInChapter}" : "")).ToList();
+
+    [Fact]
+    public void A_list_with_a_colon_after_it_is_still_a_list()
+    {
+        // the materials "Rein und unrein": ".16" and ".8" stayed plain text because a ":" follows
+        const string text = "1. Mose 1,29–30; 2,9.16: Die ursprüngliche Nahrung. 1. Mose 7,2–3.8: Noah soll von den reinen Tieren …";
+        Assert.Equal(["1. Mose 1,29–30", "2,9.16", "1. Mose 7,2–3.8"], Found(text));
+        Assert.Equal(["Gen 2,9.16"], Found("Gen 2,9.16: food"));
+        Assert.Equal(["Dtn 14,4–6.9"], Found("Dtn 14,4–6.9: Landtiere und Fische"));
+        // "16:5" after a list would be a new chapter, not part of it
+        Assert.Equal(["Joh 3,16"], Found("Joh 3,16.17:5"));
+    }
+
+    [Fact]
+    public void Each_part_of_a_list_is_its_own_link()
+    {
+        // "2,9.16" is verse 9 and verse 16, not 9 to 16
+        Assert.Equal(["1. Mose 1,29–30=GEN 1,29–30", "2,9=GEN 2,9", "16=GEN 2,16"], Pieces("1. Mose 1,29–30; 2,9.16: Nahrung"));
+        Assert.Equal(["1. Mose 7,2–3=GEN 7,2–3", "8=GEN 7,8"], Pieces("1. Mose 7,2–3.8: Noah"));
+        Assert.Equal(["5. Mose 14,4–6=DEU 14,4–6", "9=DEU 14,9"], Pieces("(5. Mose 14,4–6.9)"));
+        Assert.Equal(["Dan 4,13=DAN 4,13", "20=DAN 4,20", "22–23=DAN 4,22–23"], Pieces("Dan 4,13.20.22–23"));
+        Assert.Equal(["Gen 2:9=GEN 2,9", "16=GEN 2,16"], Pieces("See Gen 2:9.16: food."));
+        Assert.Equal(["Joh 3,14=JHN 3,14", "16f.=JHN 3,16"], Pieces("Joh 3,14.16f. sagt"));
+        Assert.Equal(["Jes 44,27–45,3=ISA 44,27–999", "7=ISA 45,7"], Pieces("Jes 44,27–45,3.7"));
+        // a range without a list stays one link that opens the verses together
+        Assert.Equal(["Joh 3,14-18=JHN 3,14–18"], Pieces("Joh 3,14-18"));
+        // the note's "points to" chips get each part as well
+        Assert.Equal([(new VerseRef("GEN", 2, 9), 9), (new VerseRef("GEN", 2, 16), 16)], DocumentLinks.VerseRanges("1Mo 2,9.16"));
+    }
+
     [Fact]
     public void A_place_without_a_book_takes_the_book_just_named()
     {

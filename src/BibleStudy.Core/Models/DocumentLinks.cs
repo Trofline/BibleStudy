@@ -128,16 +128,41 @@ public static partial class DocumentLinks
 
     /// <summary>
     /// Verse references with their last verse ("Joh 3,14-18" → 3,14 to 18; a single verse ends where it starts). A range into a later chapter
-    /// ("Jes 44,27–45,3") runs to the end of the first chapter here (999).
+    /// ("Jes 44,27–45,3") runs to the end of the first chapter here (999). Each part of a list is one of its own ("2,9.16" → 9 and 16).
     /// </summary>
-    public static IReadOnlyList<(VerseRef First, int EndVerse)> VerseRanges(string body) => Spans(body).Select(s => (s.Ref, s.EndInChapter)).ToList();
+    public static IReadOnlyList<(VerseRef First, int EndVerse)> VerseRanges(string body) => LinkPieces(body).Select(p => (p.Ref, p.EndInChapter)).ToList();
 
     /// <summary>Where verse references stand in the text: position, length and the (first) verse, for making them clickable.</summary>
     public static IReadOnlyList<(int Index, int Length, VerseRef Ref)> VerseSpans(string text) => Spans(text).Select(s => (s.Index, s.Length, s.Ref)).ToList();
 
+    /// <summary>The clickable pieces of the references in a text: each verse or range of a list on its own ("2,9.16" → 9 and 16), with its last verse in the chapter.</summary>
+    public static IReadOnlyList<(int Index, int Length, VerseRef Ref, int EndInChapter)> LinkPieces(string text) => Spans(text).SelectMany(s => s.Pieces()).ToList();
+
     /// <summary>A reference in a text: where it stands, its first verse, where it ends (chapter and verse) and the further verses of a list ("4,13.20.22" → 20, 22).</summary>
     public sealed record VerseSpan(int Index, int Length, VerseRef Ref, int EndChapter, int EndVerse, IReadOnlyList<int> MoreVerses)
     {
+        /// <summary>Where the further verses of a list stand in the text (".16" in "2,9.16" → the "16"), with the last verse of each (".2-3" → 3).</summary>
+        public IReadOnlyList<(int Index, int Length, int Verse, int End)> MoreParts { get; init; } = [];
+
+        /// <summary>
+        /// The reference cut into the pieces a reader clicks on: "1. Mose 2,9.16" is "1. Mose 2,9" (verse 9) and "16" (verse 16), not verses 9 to 16;
+        /// "7,2–3.8" is "7,2–3" (verses 2 to 3) and "8". Without a list it is the one piece of the whole reference.
+        /// </summary>
+        public IReadOnlyList<(int Index, int Length, VerseRef Ref, int EndInChapter)> Pieces()
+        {
+            if (MoreParts.Count == 0) return [(Index, Length, Ref, EndInChapter)];
+            var result = new List<(int, int, VerseRef, int)> { (Index, MoreParts[0].Index - 1 - Index, Ref, EndInChapter) };
+            var chapter = Math.Max(Ref.Chapter, EndChapter);   // "44,27–45,3.7": the 7 is in chapter 45
+            for (var i = 0; i < MoreParts.Count; i++)
+            {
+                var p = MoreParts[i];
+                // the last piece takes what follows it in the reference too ("16f.")
+                var length = i + 1 < MoreParts.Count ? p.Length : Index + Length - p.Index;
+                result.Add((p.Index, length, new VerseRef(Ref.Book, chapter, p.Verse), Math.Max(p.Verse, p.End)));
+            }
+            return result;
+        }
+
         /// <summary>The last verse in the first chapter (999: the range goes on into a later chapter).</summary>
         public int EndInChapter => EndChapter > Ref.Chapter ? 999 : Math.Max(Ref.Verse, EndVerse);
 
@@ -195,7 +220,17 @@ public static partial class DocumentLinks
         var c = int.Parse(m.Groups["c"].Value); var v = int.Parse(m.Groups["v"].Value);
         var endChapter = m.Groups["ec"].Success ? Math.Max(c, int.Parse(m.Groups["ec"].Value)) : c;
         var endVerse = m.Groups["e"].Success ? int.Parse(m.Groups["e"].Value) : v;
-        return new VerseSpan(index, length, new VerseRef(book, c, v), endChapter, endVerse, m.Groups["more"].Captures.Select(x => int.Parse(x.Value)).ToList());
+        var more = m.Groups["more"].Captures;
+        var ends = m.Groups["moreEnd"].Captures;
+        var parts = new List<(int, int, int, int)>();
+        for (var i = 0; i < more.Count; i++)
+        {
+            var next = i + 1 < more.Count ? more[i + 1].Index - 1 : int.MaxValue;   // the "." before the next one
+            var end = ends.FirstOrDefault(e => e.Index > more[i].Index && e.Index < next);
+            var stop = end is null ? more[i].Index + more[i].Length : end.Index + end.Length;
+            parts.Add((more[i].Index, stop - more[i].Index, int.Parse(more[i].Value), end is null ? int.Parse(more[i].Value) : int.Parse(end.Value)));
+        }
+        return new VerseSpan(index, length, new VerseRef(book, c, v), endChapter, endVerse, more.Select(x => int.Parse(x.Value)).ToList()) { MoreParts = parts };
     }
 
     static bool TryName(string raw, out string book)
@@ -256,8 +291,8 @@ public static partial class DocumentLinks
     [GeneratedRegex(@"\[\[(?:#(?<id>\d+):)?(?<t>[^\]|#]*)(?:[|#](?<a>[^\]]*))?\]\]")] private static partial Regex Wiki();
     [GeneratedRegex("<!--.*?-->", RegexOptions.Singleline)] private static partial Regex Comment();
 
-    // chapter,verse (digits 0-9 only: \d takes the digits of other scripts too, which int.Parse cannot read) with an optional letter (4b), a range in the chapter or into another one (44,27–45,3), a list of more verses (.20.22-23) and "f."/"ff."
-    const string Place = @"(?<c>[0-9]{1,3})\s*[,:]\s*(?<v>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:\s*[-–—]\s*(?:(?<ec>[0-9]{1,3})\s*[,:]\s*)?(?<e>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?![,:]\s*[0-9]))?(?:\.(?<more>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:[-–][0-9]{1,3})?(?![0-9,:]))*(?:\s?ff?\.(?!\p{L}))?";
+    // chapter,verse (digits 0-9 only: \d takes the digits of other scripts too, which int.Parse cannot read) with an optional letter (4b), a range in the chapter or into another one (44,27–45,3), a list of more verses (.20.22-23; a ":" after one ends the sentence: "2,9.16: Die …", only ":5" would be a new chapter) and "f."/"ff."
+    const string Place = @"(?<c>[0-9]{1,3})\s*[,:]\s*(?<v>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:\s*[-–—]\s*(?:(?<ec>[0-9]{1,3})\s*[,:]\s*)?(?<e>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?![,:]\s*[0-9]))?(?:\.(?<more>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:[-–](?<moreEnd>[0-9]{1,3}))?(?![0-9]|[,:]\s*[0-9]))*(?:\s?ff?\.(?!\p{L}))?";
 
     // a number before the book name goes up to 5: "4. Mose" and "5. Mose" are books of their own
     [GeneratedRegex(@"(?<![\p{L}\d])(?<b>(?:[1-5]\s?\.?\s?)?\p{L}{1,20}\.?)\s*" + Place)]
