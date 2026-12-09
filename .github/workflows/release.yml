@@ -1,6 +1,6 @@
 name: Release build
 
-# Started by hand (Actions -> Release build -> Run workflow, enter the version, e.g. 1.0.22): builds all packages with release.ps1
+# Started by hand (Actions -> Release build -> Run workflow, enter the version, e.g. 1.0.22): builds all packages with tools/release.ps1
 # and attaches them to a DRAFT release. Nothing becomes public until you press "Publish" on GitHub.
 # (Releases are normally built on the developer's computer; this is the fallback that needs no local setup.)
 on:
@@ -25,7 +25,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./release.ps1 -Version "${{ inputs.version }}"
+        run: ./tools/release.ps1 -Version "${{ inputs.version }}"
       - name: Draft release with the files
         uses: softprops/action-gh-release@v2
         with:

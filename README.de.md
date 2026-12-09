@@ -340,7 +340,7 @@ Du brauchst das [.NET 10 SDK](https://dotnet.microsoft.com/download). Die Pakete
 ```powershell
 dotnet run --project src/BibleStudy.App      # Entwicklung
 dotnet test                                  # Tests
-powershell -ExecutionPolicy Bypass -File .\release.ps1 -Version 1.0.0   # Installer, Portable- und Linux/macOS-Pakete in .\release
+powershell -ExecutionPolicy Bypass -File .\tools\release.ps1 -Version 1.0.0   # Installer, Portable- und Linux/macOS-Pakete in .\release
 ```
 
 ## 📜 Lizenzen und Quellen
