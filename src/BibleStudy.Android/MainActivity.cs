@@ -29,6 +29,8 @@ public class MainActivity : AvaloniaMainActivity
     {
         Current = this;
         base.OnCreate(savedInstanceState);
+        HighRefreshRate.Apply(this);   // 120 Hz where the screen has it, while something moves
+        HighRefreshRate.UseDisplayClock();
         // (opened again from the list of recent apps, Android hands over the old intent once more: a link or a shared text is not opened twice)
         if (Intent is { } start && (start.Flags & global::Android.Content.ActivityFlags.LaunchedFromHistory) == 0) Take(start);
         Widget(Intent);
@@ -112,6 +114,7 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnResume()
     {
         base.OnResume();
+        HighRefreshRate.Apply(this);   // a surface made anew meanwhile votes as well
         BibleStudy.App.App.CameToFront();
     }
 }

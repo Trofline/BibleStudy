@@ -4502,5 +4502,11 @@
   "Mehr mit diesen Versen": "More with these verses",
   "Neues Dokument aus den gewählten Versen": "New document from the chosen verses",
   "Diese Verse vorlesen": "Read these verses aloud",
-  "Gewählte Verse einfügen: {0}": "Insert the chosen verses: {0}"
+  "Gewählte Verse einfügen: {0}": "Insert the chosen verses: {0}",
+  "Bildrate anzeigen (zum Prüfen, ob alles flüssig läuft)": "Show frame rate (to check that everything runs smoothly)",
+  "Zeigt oben in der Ecke, mit wie viel Hz der Bildschirm läuft, wie viele Bilder pro Sekunde gezeichnet werden und wie viele ausfallen (das sind Ruckler). Solange die Anzeige an ist, zeichnet die App ständig und braucht mehr Akku. Beim nächsten Start ist sie wieder aus.": "Shows in the top corner the rate the screen runs at, how many frames are drawn per second and how many are missed (those are stutters). While it is on, the app draws all the time and uses more battery. It is off again at the next start.",
+  "Bildschirm {0:0} Hz · {1:0} Bilder/s": "Screen {0:0} Hz · {1:0} frames/s",
+  "verpasst {0} (2 s) · längste Lücke {1:0} ms": "missed {0} (2 s) · longest gap {1:0} ms",
+  "UI-Arbeit max {0:0.0} ms · GC {1}/{2}/{3}": "UI work max {0:0.0} ms · GC {1}/{2}/{3}",
+  "Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt": "Glass {0:0.0} ms per capture · {1:0.0} px/pt"
 }

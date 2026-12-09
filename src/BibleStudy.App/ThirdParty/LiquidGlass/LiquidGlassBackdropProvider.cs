@@ -146,7 +146,9 @@ namespace LiquidGlassAvaloniaUI
         /// <summary>BibleStudy: what a capture may cost on the UI thread before the backdrop is drawn with fewer pixels (a frame at 120 Hz is 8.3 ms).</summary>
         internal static double CaptureBudgetMs = BibleStudy.App.AppPlatform.IsMobile ? 3.0 : 5.0;
 
-        private const double MinCaptureScaling = 1.0;
+        // BibleStudy: a phone at 120 Hz has 8.3 ms per frame; when even one pixel per point costs more than the budget (seen in the emulator:
+        // ~4 ms), the backdrop may go down to 0.6 px per point (the glass blurs it anyway). Only where the budget is exceeded: fast devices keep every pixel.
+        private static readonly double MinCaptureScaling = BibleStudy.App.AppPlatform.IsMobile ? 0.6 : 1.0;
         private const double CaptureScalingStep = 0.8;
 
         /// <summary>BibleStudy: takes the time of one capture that drew the backdrop and moves the scaling of the next ones (see CaptureScaling).</summary>

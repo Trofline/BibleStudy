@@ -26,6 +26,9 @@ public partial class MainWindow
         InstallScrollHints();
         GuardTextDrag();
         InstallSearchFold();
+        // a swipe glides on in even steps, one per refresh of the screen (Design/EvenFling.cs)
+        if (TopLevel.GetTopLevel(this) is { } top) EvenFling.Install(top);
+        else AttachedToVisualTree += (_, _) => { if (TopLevel.GetTopLevel(this) is { } t) EvenFling.Install(t); };
     }
 
     // ---- sideways or up and down ----------------------------------------------------------------------------------------------------
@@ -152,9 +155,10 @@ public partial class MainWindow
         var top = TopLevel.GetTopLevel(this);
         if (top is null) return;
         TimeSpan? last = null;
-        void Frame(TimeSpan now)
+        void Frame(TimeSpan frame)
         {
             if (run != _flingRun) return;
+            var now = FrameClock.Phone(frame);   // the screen's refresh, so every shown step has an even size
             var dt = last is { } l ? Math.Clamp((now - l).TotalMilliseconds, 1, 50) : 16;
             last = now;
             var max = Math.Max(0, sv.Extent.Width - sv.Viewport.Width);

@@ -4502,5 +4502,11 @@
   "Mehr mit diesen Versen": "Plus avec ces versets",
   "Neues Dokument aus den gewählten Versen": "Nouveau document à partir des versets choisis",
   "Diese Verse vorlesen": "Lire ces versets à voix haute",
-  "Gewählte Verse einfügen: {0}": "Insérer les versets choisis : {0}"
+  "Gewählte Verse einfügen: {0}": "Insérer les versets choisis : {0}",
+  "Bildrate anzeigen (zum Prüfen, ob alles flüssig läuft)": "Afficher la fréquence d'images (pour vérifier que tout est fluide)",
+  "Zeigt oben in der Ecke, mit wie viel Hz der Bildschirm läuft, wie viele Bilder pro Sekunde gezeichnet werden und wie viele ausfallen (das sind Ruckler). Solange die Anzeige an ist, zeichnet die App ständig und braucht mehr Akku. Beim nächsten Start ist sie wieder aus.": "Affiche dans le coin supérieur la fréquence de l'écran, le nombre d'images dessinées par seconde et le nombre d'images manquées (ce sont des saccades). Tant qu'il est actif, l'app dessine en continu et consomme plus de batterie. Il est de nouveau désactivé au prochain démarrage.",
+  "Bildschirm {0:0} Hz · {1:0} Bilder/s": "Écran {0:0} Hz · {1:0} images/s",
+  "verpasst {0} (2 s) · längste Lücke {1:0} ms": "manquées {0} (2 s) · plus long écart {1:0} ms",
+  "UI-Arbeit max {0:0.0} ms · GC {1}/{2}/{3}": "Travail UI max {0:0.0} ms · GC {1}/{2}/{3}",
+  "Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt": "Verre {0:0.0} ms par capture · {1:0.0} px/pt"
 }

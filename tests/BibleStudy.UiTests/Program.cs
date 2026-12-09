@@ -1703,6 +1703,36 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     body.Text = ""; Pump();
 }
 
+// a swipe glides on in even steps at every refresh of the screen, however unevenly Avalonia's own glide steps come (Design/EvenFling.cs)
+{
+    var fw = new Window { Width = 400, Height = 800 };
+    var fsv = new ScrollViewer { Content = new Border { Height = 20000 } };
+    fw.Content = fsv; fw.Show(); Pump();
+    var asm = typeof(MainWindow).Assembly;
+    var vsync = asm.GetType("BibleStudy.App.FrameClock")!.GetProperty("PlatformVsync")!;
+    var before = vsync.GetValue(null);
+    long fake = 1_000_000_000;
+    vsync.SetValue(null, new Func<TimeSpan?>(() => TimeSpan.FromTicks(fake / 100)));
+    asm.GetType("BibleStudy.App.EvenFling")!.GetMethod("Install")!.Invoke(null, [fw]);
+    var fp = fsv.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().First();
+    const int gid = 987_654;
+    fp.RaiseEvent((Avalonia.Interactivity.RoutedEventArgs)Activator.CreateInstance(typeof(ScrollGestureInertiaStartingEventArgs), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, [gid, new Vector(0, 3000)], null)!);
+    var ys = new List<double>(); var rnd = new Random(1);
+    for (var i = 0; i < 30; i++)
+    {
+        fake += 8_333_333; Pump(1);
+        // Avalonia's step: its speed times a time that wanders by ±40 %
+        fp.RaiseEvent(new ScrollGestureEventArgs(gid, new Vector(0, 3000 * Math.Pow(0.15, i / 120.0) * (1 / 120.0) * (0.6 + 0.8 * rnd.NextDouble()))));
+        ys.Add(fsv.Offset.Y);
+    }
+    var steps = ys.Zip(ys.Skip(1), (a, b) => b - a).ToList();
+    var ratios = steps.Zip(steps.Skip(1), (a, b) => b / a).ToList();
+    Check("fling: even steps at every refresh (120 Hz)", steps.All(d => d > 5) && ratios.All(r => Math.Abs(r - Math.Pow(0.15, 1 / 120.0)) < 0.002), string.Join(" ", steps.Select(d => d.ToString("F1"))));
+    fp.RaiseEvent((Avalonia.Interactivity.RoutedEventArgs)Activator.CreateInstance(typeof(ScrollGestureEndedEventArgs), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, [gid], null)!);
+    vsync.SetValue(null, before);
+    fw.Close(); Pump();
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
