@@ -1,15 +1,15 @@
-# Builds the release files into .\release :
+# Builds the release files into .\release (in the root of the repository) :
 #   BibleStudy-Setup-<version>.exe     installer (also used by the in-app updater)
 #   BibleStudy-Portable-<version>.zip  portable version (data in the "Data" folder next to the program)
 #   SHA256SUMS.txt
 #   BibleStudy-Update-<system>-<version>.json  list of the files of that version (the in-app quick update reads it)
 #   BibleStudy-Pack-<system>-<version>.bin     the files new in this version; all others stay in the packs of older releases
-# Usage: .\release.ps1 -Version 1.0.0          everything
-#        .\release.ps1 -Version 1.0.0 -Quick   lists and packs only: fast to build and to upload, no Actions needed. Publish it as a PRE-RELEASE:
+# Usage: .\tools\release.ps1 -Version 1.0.0          everything
+#        .\tools\release.ps1 -Version 1.0.0 -Quick   lists and packs only: fast to build and to upload, no Actions needed. Publish it as a PRE-RELEASE:
 #                                                gh release create v1.0.0 release/* --prerelease --latest=false ...
 #                                              Copies from 1.6.7 on read pre-releases and update in-app, whatever they skipped. Older copies, and the download
 #                                              link, ask for "latest": they stay on the last full release and find a working installer there.
-#        .\release.ps1 -Version 1.9.31.1-beta -Beta   a PRIVATE test version, published nowhere: one file BibleStudy-Beta-<version>.bsupdate that
+#        .\tools\release.ps1 -Version 1.9.31.1-beta -Beta   a PRIVATE test version, published nowhere: one file BibleStudy-Beta-<version>.bsupdate that
 #                                              testers install with Settings > Updates > "Install update file …" (Windows, Linux, macOS; the files it shares
 #                                              with published releases come from their packs on GitHub), and BibleStudy-Android-<version>.apk to install by hand.
 #                                              Number it between the last release and the next one (1.9.31 -> 1.9.31.1-beta): the next release then updates
@@ -21,7 +21,7 @@ if ($Beta) {
     $Quick = $true
     if ($Version -notmatch '^\d+\.\d+\.\d+(\.\d+)?-beta[0-9.]*$') { throw 'a test version is numbered like 1.9.31.1-beta' }
 }
-$root = $PSScriptRoot
+$root = Split-Path $PSScriptRoot -Parent   # this script lives in tools\
 $rel = Join-Path $root 'release'
 $stage = Join-Path $rel 'stage\BibleStudy'
 if ($rel -ne (Join-Path $root 'release')) { throw 'unexpected release path' }
