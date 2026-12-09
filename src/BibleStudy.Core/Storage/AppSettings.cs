@@ -374,9 +374,12 @@ public sealed class AppSettings
     public string? Language { get; set; }                 // UI language code (en, de, es, fr …); null = default (en)
     public string Logo { get; set; } = "Book";            // Book (rounded square) | Circle
     public bool AutoUpdate { get; set; } = true;
-    /// <summary>PC only, off by default: a new version is installed without asking, but only at the start, before one can work
+    /// <summary>PC only, on by default: a new version is installed without asking, but only at the start, before one can work
     /// (a short screen "Update is being installed"); one found while working is fetched in the background and comes on at the next close.</summary>
-    public bool AutoInstallUpdates { get; set; }
+    public bool AutoInstallUpdates { get; set; } = true;
+    /// <summary>Whether the switch "Install updates automatically" was set by hand on this device. Until then it follows the default (on),
+    /// also for settings saved while the default was still off.</summary>
+    public bool AutoInstallChosen { get; set; }
     /// <summary>The version an automatic install at the start was tried for: if the program still runs the old one afterwards, it is not tried
     /// by itself again (the usual question comes instead), so a failing update cannot hold up every start.</summary>
     public string? AutoInstallTried { get; set; }
@@ -467,6 +470,7 @@ public sealed class AppSettings
             if (s.Accent == "Messing") s.Accent = DefaultAccent;   // the old default: the new default replaces it
             s.AccentDefaultMoved = true;
         }
+        if (!s.AutoInstallChosen && s.AutoUpdate) s.AutoInstallUpdates = true;   // never set by hand: the default (on) applies, also to files saved when it was off
         if (s.AiContext == OldDefaultAiContext || s.AiContext == GermanAiContext) s.AiContext = DefaultAiContext;   // never changed by the user: the new default replaces it
         return s;
     }

@@ -32,11 +32,11 @@ public partial class MainWindow
             AutoInstallCheck.IsEnabled = _settings.AutoUpdate;
             SaveSettings();
         };
-        // installing by itself: only on a computer (a phone installs through its store or SideStore), off until switched on by hand
+        // installing by itself: only on a computer (a phone installs through its store or SideStore), on until switched off by hand
         AutoInstallCheck.IsVisible = !AppPlatform.IsMobile && !AppPaths.IsStore;
         AutoInstallCheck.IsChecked = _settings.AutoInstallUpdates;
         AutoInstallCheck.IsEnabled = _settings.AutoUpdate;
-        AutoInstallCheck.IsCheckedChanged += (_, _) => { _settings.AutoInstallUpdates = AutoInstallCheck.IsChecked == true; _settings.AutoInstallTried = null; SaveSettings(); };
+        AutoInstallCheck.IsCheckedChanged += (_, _) => { _settings.AutoInstallUpdates = AutoInstallCheck.IsChecked == true; _settings.AutoInstallChosen = true; _settings.AutoInstallTried = null; SaveSettings(); };
         PatchNotesAutoCheck.IsChecked = _settings.ShowPatchNotesAfterUpdate;
         PatchNotesAutoCheck.IsCheckedChanged += (_, _) => { _settings.ShowPatchNotesAfterUpdate = PatchNotesAutoCheck.IsChecked == true; SaveSettings(); };
         SigningWarnCheck.IsVisible = OperatingSystem.IsIOS();
