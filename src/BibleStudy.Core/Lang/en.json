@@ -4522,5 +4522,9 @@
   "Vault wechseln …": "Switch Vault…",
   "Widerrufen": "Undo",
   "Wiederholen": "Redo",
-  "Zoomen": "Zoom"
+  "Zoomen": "Zoom",
+  "BibleStudy ausblenden": "Hide BibleStudy",
+  "Andere ausblenden": "Hide Others",
+  "Alle einblenden": "Show All",
+  "BibleStudy beenden": "Quit BibleStudy"
 }

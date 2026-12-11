@@ -118,6 +118,13 @@ public partial class MainWindow
         Do(app, L("Nach Updates suchen …"), () => _ = CheckForUpdateAsync(manual: true));
         Line(app);
         Do(app, L("Einstellungen …"), () => _ = Work("Mehr", SettingsTab), new KeyGesture(Avalonia.Input.Key.OemComma, cmd));
+        // (a menu of its own replaces the one Avalonia makes, and with it Hide and Quit: they are here again, as on every Mac)
+        Line(app);
+        Do(app, L("BibleStudy ausblenden"), () => MacApp("hide:"), new KeyGesture(Avalonia.Input.Key.H, cmd));
+        Do(app, L("Andere ausblenden"), () => MacApp("hideOtherApplications:"), new KeyGesture(Avalonia.Input.Key.H, cmd | KeyModifiers.Alt));
+        Do(app, L("Alle einblenden"), () => MacApp("unhideAllApplications:"));
+        Line(app);
+        Do(app, L("BibleStudy beenden"), () => { _exiting = true; Close(); }, new KeyGesture(Avalonia.Input.Key.Q, cmd));
         if (firstTime && Application.Current is { } application && NativeMenu.GetMenu(application) != app) NativeMenu.SetMenu(application, app);
 
         var bar = _macMenu ??= new NativeMenu();
@@ -256,12 +263,24 @@ public partial class MainWindow
         catch (Exception) { return true; }   // unknown: as a key, which leaves the decision to the window as before
     }
 
+    /// <summary>Sends a message of the Mac application (hide:, hideOtherApplications:, unhideAllApplications:).</summary>
+    static void MacApp(string selector)
+    {
+        try
+        {
+            var app = ObjC.Send(ObjC.GetClass("NSApplication"), ObjC.Sel("sharedApplication"));
+            if (app != IntPtr.Zero) ObjC.Send(app, ObjC.Sel(selector), IntPtr.Zero);
+        }
+        catch (Exception ex) { ErrorLog.Write(ex); }
+    }
+
     static class ObjC
     {
         const string Lib = "/usr/lib/libobjc.A.dylib";
         [DllImport(Lib, EntryPoint = "objc_getClass")] public static extern IntPtr GetClass(string name);
         [DllImport(Lib, EntryPoint = "sel_registerName")] public static extern IntPtr Sel(string name);
         [DllImport(Lib, EntryPoint = "objc_msgSend")] public static extern IntPtr Send(IntPtr receiver, IntPtr selector);
+        [DllImport(Lib, EntryPoint = "objc_msgSend")] public static extern IntPtr Send(IntPtr receiver, IntPtr selector, IntPtr argument);
     }
 #endif
 }

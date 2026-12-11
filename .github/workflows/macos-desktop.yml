@@ -12,6 +12,7 @@ on:
       - "src/BibleStudy.App/MainWindow.Mac.cs"
       - "src/BibleStudy.App/MainWindow.Tour.cs"
       - "src/BibleStudy.App/App.axaml"
+      - "src/BibleStudy.App/Design/Polish.axaml"
       - "src/BibleStudy.App/MainWindow.Keys.cs"
       - ".github/workflows/macos-desktop.yml"
 
