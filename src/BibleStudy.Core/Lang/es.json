@@ -4508,5 +4508,19 @@
   "Bildschirm {0:0} Hz · {1:0} Bilder/s": "Pantalla {0:0} Hz · {1:0} fotogramas/s",
   "verpasst {0} (2 s) · längste Lücke {1:0} ms": "perdidos {0} (2 s) · mayor pausa {1:0} ms",
   "UI-Arbeit max {0:0.0} ms · GC {1}/{2}/{3}": "Trabajo de UI máx. {0:0.0} ms · GC {1}/{2}/{3}",
-  "Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt": "Cristal {0:0.0} ms por captura · {1:0.0} px/pt"
+  "Glas {0:0.0} ms je Aufnahme · {1:0.0} px/pt": "Cristal {0:0.0} ms por captura · {1:0.0} px/pt",
+  "Ablage": "Archivo",
+  "Ausschneiden": "Cortar",
+  "Einfach-Modus": "Modo sencillo",
+  "Einfügen": "Pegar",
+  "Einstellungen …": "Ajustes…",
+  "Fenster": "Ventana",
+  "Layouts …": "Diseños…",
+  "Nach Updates suchen …": "Buscar actualizaciones…",
+  "Tastenkürzel …": "Atajos de teclado…",
+  "Über BibleStudy": "Acerca de BibleStudy",
+  "Vault wechseln …": "Cambiar de vault…",
+  "Widerrufen": "Deshacer",
+  "Wiederholen": "Rehacer",
+  "Zoomen": "Zoom"
 }

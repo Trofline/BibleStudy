@@ -29,6 +29,8 @@
                     <SolidColorBrush x:Key="BsMuted" Color="#6B6354" />
                     <SolidColorBrush x:Key="BsAccent" Color="#58616E" />
                     <SolidColorBrush x:Key="BsAccentSoft" Color="#DDDDDA" />
+                    <SolidColorBrush x:Key="BsAccentHover" Color="#4F5763" />
+                    <SolidColorBrush x:Key="BsAccentSoftHover" Color="#D2D2CF" />
                     <SolidColorBrush x:Key="BsAccentGlass" Color="#2E2457A6" />
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#A0651C" />
                     <SolidColorBrush x:Key="BsJesus" Color="#A8281F" />
@@ -83,6 +85,8 @@
                     <SolidColorBrush x:Key="BsMuted" Color="#9AA2AD" />
                     <SolidColorBrush x:Key="BsAccent" Color="#808690" />
                     <SolidColorBrush x:Key="BsAccentSoft" Color="#2F333A" />
+                    <SolidColorBrush x:Key="BsAccentHover" Color="#8D939C" />
+                    <SolidColorBrush x:Key="BsAccentSoftHover" Color="#383C43" />
                     <SolidColorBrush x:Key="BsAccentGlass" Color="#2E7DB2F2" />
                     <SolidColorBrush x:Key="BsVerseNumber" Color="#D9A94F" />
                     <SolidColorBrush x:Key="BsJesus" Color="#FF9A8F" />
@@ -208,10 +212,11 @@
             <Setter Property="Padding" Value="18,8" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
-        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource BsAccent}" />
+        <!-- the pointer over it: a shade of the accent, never see-through (Opacity on the button in a menu or a tour bubble, which on a Mac is
+             a window of its own, let it go black or vanish: a tester did not find "Weiter" of the first tour any more) -->
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BsAccentHover}" />
             <Setter Property="Foreground" Value="{DynamicResource BsAccentFg}" />
-            <Setter Property="Opacity" Value="0.88" />
         </Style>
         <Style Selector="Button.ghost">
             <Setter Property="Background" Value="Transparent" />

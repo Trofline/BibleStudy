@@ -119,7 +119,7 @@ public partial class MainWindow
             pickers.Margin = phone ? new Thickness(0, 6, 0, 2) : default;
             pickers.HorizontalAlignment = phone ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
             TopBar.Height = phone ? double.NaN : 60;   // (ApplyCompact sets it for every size)
-            TopBar.Padding = phone ? new Thickness(6, 4, 6, 4) : new Thickness(16, 0, 0, 0);
+            TopBar.Padding = phone ? new Thickness(6, 4, 6, 4) : DesktopTopPadding();   // (a Mac: room for its window buttons at the left)
             // the pickers as wide as their text: on a phone the fixed widths of the desktop do not fit side by side
             LangBtn.MinWidth = phone ? 0 : 84; TransBtn.MinWidth = phone ? 0 : 110; BookBtn.MinWidth = phone ? 0 : 100; ChapterBtn.MinWidth = phone ? 0 : 64;
             ((Control)LogoImage.Parent!).IsVisible = !phone;

@@ -277,6 +277,10 @@ public partial class MainWindow
             var soft = Mix(Color.Parse(paper), c, variant == ThemeVariant.Dark ? 0.24 : 0.2);
             var solid = new SolidColorBrush(c); var softBrush = new SolidColorBrush(soft);
             d["BsAccent"] = solid; d["BsVerseNumber"] = solid; d["BsAccentSoft"] = softBrush;
+            // the pointer over a filled button: a solid shade of it (see Button.primary:pointerover in App.axaml)
+            var dark2 = variant == ThemeVariant.Dark;
+            d["BsAccentHover"] = new SolidColorBrush(Mix(c, dark2 ? Colors.White : Colors.Black, dark2 ? 0.12 : 0.1));
+            d["BsAccentSoftHover"] = new SolidColorBrush(Mix(soft, dark2 ? Colors.White : Colors.Black, 0.05));
             d["BsAccentGlass"] = new SolidColorBrush(Color.FromArgb(0x2E, c.R, c.G, c.B));   // the chosen place on glass (it was always brass)
             d["TabItemHeaderForegroundSelected"] = solid; d["TabItemHeaderForegroundSelectedPointerOver"] = solid;
             d["TabItemHeaderBackgroundSelected"] = softBrush; d["TabItemHeaderBackgroundSelectedPointerOver"] = softBrush;

@@ -1,0 +1,98 @@
+# Runs the Mac program on a real Mac and takes screenshots, so a change to the Mac window can be seen as it really draws: the window
+# buttons of the system at the top left, the menu bar at the top of the screen with the menus of the program, and the first tour with
+# the pointer over its "Next" button (a tester saw that button go black or vanish there).
+# Started by hand (Actions -> "Mac desktop" -> Run workflow) or for a pull request that touches the desktop program; read-only token,
+# nothing is signed or uploaded except the screenshots as an artifact of the run.
+name: Mac desktop
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/BibleStudy.App/MainWindow.Mac.cs"
+      - "src/BibleStudy.App/MainWindow.Tour.cs"
+      - "src/BibleStudy.App/App.axaml"
+      - ".github/workflows/macos-desktop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build the program as a Mac app
+        run: |
+          SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
+          dotnet publish src/BibleStudy.App/BibleStudy.App.csproj -c Release -r osx-arm64 --self-contained true -p:Version=9.9.9 -p:DebugType=none -o stage
+          APP=BibleStudy.app/Contents; mkdir -p "$APP/MacOS" "$APP/Resources"
+          cp -R stage/. "$APP/MacOS/"; mv "$APP/MacOS/BibleStudy.App" "$APP/MacOS/BibleStudy"; chmod +x "$APP/MacOS/BibleStudy"
+          sed "s/{VERSION}/9.9.9/g" packaging/macos/Info.plist > "$APP/Info.plist"
+          codesign --force --deep --sign - --timestamp=none BibleStudy.app || true
+      - name: Run it, screenshots
+        run: |
+          mkdir -p shots data
+          # the terms are taken as read and the setup is done: the first tour starts by itself, as for someone new after the setup
+          printf '{"LastSeenVersion":"9.9.9","TermsAccepted":"1|2026-01-01","SourcesNoticeSeen":"1","StartOnHome":false,"SetupDone":true,"TourPending":true,"BackupAsked":true,"TabToursAsked":true,"TabToursOff":true,"DeepTourOffered":true,"ReadGesturesSeen":true,"AutoUpdate":false}' > data/settings.json
+          BIBLESTUDY_DATADIR="$PWD/data" ./BibleStudy.app/Contents/MacOS/BibleStudy > shots/console.txt 2>&1 &
+          sleep 45
+          screencapture -x shots/1-start.png
+          AX='tell application "System Events" to tell process "BibleStudy"'
+          echo "---- menu bar"; osascript -e "$AX to get name of every menu bar item of menu bar 1" || true
+          echo "---- windows"; osascript -e "$AX to get {name, position, size} of every window" || true
+          # the pointer over "Next"/"Weiter" of the tour bubble (found through the accessibility tree of the app)
+          cat > find-next.applescript <<'EOS'
+          tell application "System Events" to tell process "BibleStudy"
+            repeat with w in every window
+              try
+                repeat with e in (entire contents of w)
+                  try
+                    if class of e is button then
+                      set n to ""
+                      try
+                        set n to (name of e) as text
+                      end try
+                      if n is "" or n is "missing value" then set n to (description of e) as text
+                      if n is "Next" or n is "Weiter" then
+                        set {x, y} to position of e
+                        set {wd, ht} to size of e
+                        return ((x + wd / 2) as integer as text) & "," & ((y + ht / 2) as integer as text)
+                      end if
+                    end if
+                  end try
+                end repeat
+              end try
+            end repeat
+            return ""
+          end tell
+          EOS
+          POS=$(osascript find-next.applescript 2>&1 || true)
+          echo "Next button at: $POS"
+          if [[ "$POS" =~ ^[0-9]+,[0-9]+$ ]]; then
+            X=${POS%,*}; Y=${POS#*,}
+            osascript -l JavaScript -e "ObjC.import('CoreGraphics'); var e = \$.CGEventCreateMouseEvent(null, \$.kCGEventMouseMoved, {x: $X, y: $Y}, 0); \$.CGEventPost(\$.kCGHIDEventTap, e);" || true
+            sleep 2
+            screencapture -x shots/2-tour-hover.png
+            screencapture -x -R $((X-120)),$((Y-60)),240,120 shots/2-tour-hover-zoom.png || true
+          fi
+          # a menu of the menu bar opened, then closed again
+          for M in 4 6; do
+            osascript -e "$AX to click menu bar item $M of menu bar 1" || true
+            sleep 2; screencapture -x shots/3-menu-$M.png
+            osascript -e "$AX to get name of every menu item of menu 1 of menu bar item $M of menu bar 1" || true
+            osascript -e 'tell application "System Events" to key code 53' || true; sleep 1
+          done
+          echo "---- console"; tail -c 3000 shots/console.txt || true
+          find data -name "errors.log" -exec tail -40 {} \; || true
+          for f in shots/*.png; do sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; echo "==== IMG ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "==== END"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-desktop
+          path: shots

@@ -116,10 +116,9 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="Button.tinted:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+    <Style Selector="Button.tinted:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tinted:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoftHover}" />
         <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
-        <Setter Property="Opacity" Value="0.85" />
     </Style>
 
     <!-- text fields: no hard frame while resting; focus glows softly in the accent (instead of the thick blue underline) -->
