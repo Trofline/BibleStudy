@@ -83,7 +83,7 @@ public partial class MainWindow
         if (!_keyPanels.Contains(KeysPanel)) _keyPanels.Add(KeysPanel);
         foreach (var panel in _keyPanels) FillKeys(panel);
 #if !MOBILE
-        BuildMacMenus();   // the menu bar of a Mac shows the shortcuts too
+        if (_macMenu is not null) BuildMacMenus();   // the menu bar of a Mac shows the shortcuts too (made first in InitMac)
 #endif
     }
 

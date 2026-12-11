@@ -56,12 +56,22 @@ public partial class MainWindow
     }
 
 #if !MOBILE
-    NativeMenu? _macMenu;
+    NativeMenu? _macMenu, _macAppMenu;
 
     /// <summary>Builds the menu bar of the Mac (again: after a shortcut was changed, so the menus show the new one).</summary>
     void BuildMacMenus()
     {
         if (!IsMacDesktop || _keyActions.Count == 0) return;
+        try { FillMacMenus(); }
+        catch (Exception ex) { ErrorLog.Write(ex); }   // a menu bar that cannot be made must never keep the program from starting
+    }
+
+    /// <summary>
+    /// The menus are given to the system once and then only refilled: handing a second menu to the same window made Avalonia throw
+    /// ("The menu being updated does not match"), inside the constructor of the window, and the program did not start.
+    /// </summary>
+    void FillMacMenus()
+    {
         Task Work(string group, int? tab = null) { OpenWork(NavGroups.First(g => g.Name == group), tab); return Task.CompletedTask; }
         void Do(NativeMenu menu, string header, Action run, KeyGesture? gesture = null)
         {
@@ -100,14 +110,17 @@ public partial class MainWindow
         var cmd = KeyModifiers.Meta;
 
         // the app menu (the bold "BibleStudy" beside the Apple); the system adds Services, Hide and Quit below
-        var app = new NativeMenu();
+        var firstTime = _macMenu is null;
+        var app = _macAppMenu ??= new NativeMenu();
+        app.Items.Clear();
         Do(app, L("Über BibleStudy"), () => { _ = Work("Mehr", SettingsTab); DispatcherTimer.RunOnce(() => { RevealSetting(VersionText); VersionText.BringIntoView(); }, TimeSpan.FromMilliseconds(300)); });
         Do(app, L("Nach Updates suchen …"), () => _ = CheckForUpdateAsync(manual: true));
         Line(app);
         Do(app, L("Einstellungen …"), () => _ = Work("Mehr", SettingsTab), new KeyGesture(Avalonia.Input.Key.OemComma, cmd));
-        if (Application.Current is { } application) NativeMenu.SetMenu(application, app);
+        if (firstTime && Application.Current is { } application) NativeMenu.SetMenu(application, app);
 
-        var bar = new NativeMenu();
+        var bar = _macMenu ??= new NativeMenu();
+        bar.Items.Clear();
         Sub(bar, L("Ablage"), out var file);
         Do(file, L("Neue Notiz"), () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); OpenDocument(new Document(0, "", "", null, false, DateTime.Now, [])); });
         Act(file, "docs");
@@ -194,8 +207,7 @@ public partial class MainWindow
         Do(help, L("Patch Notes"), () => _ = ShowPatchNotesAsync());
         Do(help, L("Projekt auf GitHub öffnen"), () => OpenUrl(ProjectUrl));
 
-        _macMenu = bar;
-        NativeMenu.SetMenu(this, bar);
+        if (firstTime) NativeMenu.SetMenu(this, bar);
     }
 
     /// <summary>A shortcut of the table ("Ctrl+Shift+C") as a key of the Mac (⌘⇧C); null when the menu cannot show it.</summary>
