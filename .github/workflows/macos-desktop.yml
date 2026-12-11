@@ -98,7 +98,8 @@ jobs:
           }
           screencapture -x shots/2-question.png
           YES=$(python3 accent.py shots/2-question.png "$PTW" || true); echo "filled button (question): $YES"
-          if [ -n "$YES" ]; then IFS=, read X Y R G B <<< "$YES"; mouse move $X $Y; sleep 1; mouse click $X $Y; sleep 4; fi
+          if [ -n "$YES" ]; then IFS=, read X Y R G B <<< "$YES"; mouse move $X $Y; sleep 1; mouse click $X $Y; sleep 6; fi
+          mouse move 5 400; osascript allow.applescript || true; sleep 2   # (the system may ask once more, for another process)
           screencapture -x shots/3-tour.png
           NEXT=$(python3 accent.py shots/3-tour.png "$PTW" || true); echo "filled button (tour, at rest): $NEXT"
           if [ -n "$NEXT" ]; then

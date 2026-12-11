@@ -111,13 +111,14 @@ public partial class MainWindow
 
         // the app menu (the bold "BibleStudy" beside the Apple); the system adds Services, Hide and Quit below
         var firstTime = _macMenu is null;
-        var app = _macAppMenu ??= new NativeMenu();
+        // (the app menu comes from App.axaml: one handed over only now is not taken by the Mac)
+        var app = _macAppMenu ??= (Application.Current is { } current ? NativeMenu.GetMenu(current) : null) ?? new NativeMenu();
         app.Items.Clear();
         Do(app, L("Über BibleStudy"), () => { _ = Work("Mehr", SettingsTab); DispatcherTimer.RunOnce(() => { RevealSetting(VersionText); VersionText.BringIntoView(); }, TimeSpan.FromMilliseconds(300)); });
         Do(app, L("Nach Updates suchen …"), () => _ = CheckForUpdateAsync(manual: true));
         Line(app);
         Do(app, L("Einstellungen …"), () => _ = Work("Mehr", SettingsTab), new KeyGesture(Avalonia.Input.Key.OemComma, cmd));
-        if (firstTime && Application.Current is { } application) NativeMenu.SetMenu(application, app);
+        if (firstTime && Application.Current is { } application && NativeMenu.GetMenu(application) != app) NativeMenu.SetMenu(application, app);
 
         var bar = _macMenu ??= new NativeMenu();
         bar.Items.Clear();

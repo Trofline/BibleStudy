@@ -134,6 +134,12 @@
         </ResourceDictionary>
     </Application.Resources>
 
+    <!-- the app menu of a Mac (the bold "BibleStudy" beside the Apple): it has to be there from the start, a menu given later was not taken
+         and the Mac showed "About Avalonia". MainWindow.Mac.cs fills it; elsewhere it stays empty and unused -->
+    <NativeMenu.Menu>
+        <NativeMenu />
+    </NativeMenu.Menu>
+
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
