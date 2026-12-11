@@ -12,6 +12,7 @@ on:
       - "src/BibleStudy.App/MainWindow.Mac.cs"
       - "src/BibleStudy.App/MainWindow.Tour.cs"
       - "src/BibleStudy.App/App.axaml"
+      - "src/BibleStudy.App/MainWindow.Keys.cs"
       - ".github/workflows/macos-desktop.yml"
 
 permissions:
@@ -45,44 +46,72 @@ jobs:
           screencapture -x shots/1-start.png
           AX='tell application "System Events" to tell process "BibleStudy"'
           echo "---- menu bar"; osascript -e "$AX to get name of every menu bar item of menu bar 1" || true
-          echo "---- windows"; osascript -e "$AX to get {name, position, size} of every window" || true
-          # the pointer over "Next"/"Weiter" of the tour bubble (found through the accessibility tree of the app)
-          cat > find-next.applescript <<'EOS'
-          tell application "System Events" to tell process "BibleStudy"
-            repeat with w in every window
+          pip3 install --quiet --break-system-packages pillow 2>/dev/null || pip3 install --quiet pillow || true
+          # the question of the system about the local network (the program looks for devices to study together) is answered first
+          cat > allow.applescript <<'EOS'
+          tell application "System Events"
+            repeat with p in (every process)
               try
-                repeat with e in (entire contents of w)
+                repeat with w in (every window of p)
                   try
-                    if class of e is button then
-                      set n to ""
-                      try
-                        set n to (name of e) as text
-                      end try
-                      if n is "" or n is "missing value" then set n to (description of e) as text
-                      if n is "Next" or n is "Weiter" then
-                        set {x, y} to position of e
-                        set {wd, ht} to size of e
-                        return ((x + wd / 2) as integer as text) & "," & ((y + ht / 2) as integer as text)
-                      end if
-                    end if
+                    click button "Allow" of w
+                    return "allowed in " & (name of p)
                   end try
                 end repeat
               end try
             end repeat
-            return ""
           end tell
+          return "no dialog"
           EOS
-          POS=$(osascript find-next.applescript 2>&1 || true)
-          echo "Next button at: $POS"
-          if [[ "$POS" =~ ^[0-9]+,[0-9]+$ ]]; then
-            X=${POS%,*}; Y=${POS#*,}
-            osascript -l JavaScript -e "ObjC.import('CoreGraphics'); var e = \$.CGEventCreateMouseEvent(null, \$.kCGEventMouseMoved, {x: $X, y: $Y}, 0); \$.CGEventPost(\$.kCGHIDEventTap, e);" || true
-            sleep 2
-            screencapture -x shots/2-tour-hover.png
-            screencapture -x -R $((X-120)),$((Y-60)),240,120 shots/2-tour-hover-zoom.png || true
+          osascript allow.applescript || true
+          sleep 3
+          # a filled button of the program (the accent colour) is found in a screenshot and the pointer is put on it
+          cat > accent.py <<'EOS'
+          import sys
+          from PIL import Image
+          img = Image.open(sys.argv[1]).convert("RGB"); W, H = img.size; px = img.load()
+          scale = W / float(sys.argv[2])
+          seen = set(); best = None
+          def blue(c): r, g, b = c; return b > 170 and b - r > 70 and g > 120
+          for y in range(0, H, 2):
+              for x in range(0, W, 2):
+                  if (x, y) in seen or not blue(px[x, y]): continue
+                  stack = [(x, y)]; seen.add((x, y)); pts = 0; x0 = x1 = x; y0 = y1 = y
+                  while stack:
+                      cx, cy = stack.pop(); pts += 1
+                      x0, x1, y0, y1 = min(x0, cx), max(x1, cx), min(y0, cy), max(y1, cy)
+                      for nx, ny in ((cx + 2, cy), (cx - 2, cy), (cx, cy + 2), (cx, cy - 2)):
+                          if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in seen and blue(px[nx, ny]): seen.add((nx, ny)); stack.append((nx, ny))
+                  w, h = x1 - x0 + 2, y1 - y0 + 2
+                  fill = pts * 4.0 / (w * h)
+                  if w > 2.0 * h and h > 20 * scale and fill > 0.6 and (best is None or w * h > best[2] * best[3]): best = (x0, y0, w, h)
+          if best is None: print(""); sys.exit()
+          x0, y0, w, h = best
+          print("%d,%d,%s" % ((x0 + w / 2) / scale, (y0 + h / 2) / scale, ",".join(str(v) for v in px[x0 + w // 2, y0 + 4])))
+          EOS
+          PTW=$(osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSScreen.mainScreen.frame.size.width" || echo 1)
+          echo "screen width in points: $PTW"
+          mouse() {
+            if [ "$1" = move ]; then JS="\$.CGEventPost(\$.kCGHIDEventTap, \$.CGEventCreateMouseEvent(null, \$.kCGEventMouseMoved, {x: $2, y: $3}, 0));"
+            else JS="[\$.kCGEventLeftMouseDown, \$.kCGEventLeftMouseUp].forEach(function (t) { \$.CGEventPost(\$.kCGHIDEventTap, \$.CGEventCreateMouseEvent(null, t, {x: $2, y: $3}, 0)); });"; fi
+            osascript -l JavaScript -e "ObjC.import('CoreGraphics'); $JS" || true
+          }
+          screencapture -x shots/2-question.png
+          YES=$(python3 accent.py shots/2-question.png "$PTW" || true); echo "filled button (question): $YES"
+          if [ -n "$YES" ]; then IFS=, read X Y R G B <<< "$YES"; mouse move $X $Y; sleep 1; mouse click $X $Y; sleep 4; fi
+          screencapture -x shots/3-tour.png
+          NEXT=$(python3 accent.py shots/3-tour.png "$PTW" || true); echo "filled button (tour, at rest): $NEXT"
+          if [ -n "$NEXT" ]; then
+            IFS=, read X Y R G B <<< "$NEXT"
+            screencapture -x -R $((X-140)),$((Y-70)),280,140 shots/4-next-rest.png || true
+            mouse move $X $Y; sleep 2
+            screencapture -x shots/4-tour-hover.png
+            screencapture -x -R $((X-140)),$((Y-70)),280,140 shots/4-next-hover.png || true
+            echo "filled button (tour, pointer on it): $(python3 accent.py shots/4-tour-hover.png "$PTW" || true)"
+            mouse move 5 400; sleep 1
           fi
           # a menu of the menu bar opened, then closed again
-          for M in 4 6; do
+          for M in 2 4; do
             osascript -e "$AX to click menu bar item $M of menu bar 1" || true
             sleep 2; screencapture -x shots/3-menu-$M.png
             osascript -e "$AX to get name of every menu item of menu 1 of menu bar item $M of menu bar 1" || true
