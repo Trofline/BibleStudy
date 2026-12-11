@@ -802,9 +802,8 @@ public partial class MainWindow
     void AddPlain(InlineBuilder b, string text, TextStyle st)
     {
         var pos = 0;
-        foreach (var found in DocumentLinks.Spans(text))
+        foreach (var (index, length, r, end) in DocumentLinks.LinkPieces(text))   // "2,9.16": 9 and 16 each a link of its own
         {
-            var (index, length, r, end) = (found.Index, found.Length, found.Ref, found.EndInChapter);
             if (index > pos) AddRun(b, text[pos..index], st);
             var span = text.Substring(index, length);
             AddLink(b, span, st, () => _ = GoToRangeAsync(r, end));
