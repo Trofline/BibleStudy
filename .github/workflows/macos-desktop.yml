@@ -1,0 +1,129 @@
+# Runs the Mac program on a real Mac and takes screenshots, so a change to the Mac window can be seen as it really draws: the window
+# buttons of the system at the top left, the menu bar at the top of the screen with the menus of the program, and the first tour with
+# the pointer over its "Next" button (a tester saw that button go black or vanish there).
+# Started by hand (Actions -> "Mac desktop" -> Run workflow) or for a pull request that touches the desktop program; read-only token,
+# nothing is signed or uploaded except the screenshots as an artifact of the run.
+name: Mac desktop
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/BibleStudy.App/MainWindow.Mac.cs"
+      - "src/BibleStudy.App/MainWindow.Tour.cs"
+      - "src/BibleStudy.App/App.axaml"
+      - "src/BibleStudy.App/Design/Polish.axaml"
+      - "src/BibleStudy.App/MainWindow.Keys.cs"
+      - ".github/workflows/macos-desktop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build the program as a Mac app
+        run: |
+          SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
+          dotnet publish src/BibleStudy.App/BibleStudy.App.csproj -c Release -r osx-arm64 --self-contained true -p:Version=9.9.9 -p:DebugType=none -o stage
+          APP=BibleStudy.app/Contents; mkdir -p "$APP/MacOS" "$APP/Resources"
+          cp -R stage/. "$APP/MacOS/"; mv "$APP/MacOS/BibleStudy.App" "$APP/MacOS/BibleStudy"; chmod +x "$APP/MacOS/BibleStudy"
+          sed "s/{VERSION}/9.9.9/g" packaging/macos/Info.plist > "$APP/Info.plist"
+          codesign --force --deep --sign - --timestamp=none BibleStudy.app || true
+      - name: Run it, screenshots
+        run: |
+          mkdir -p shots data
+          # the terms are taken as read and the setup is done: the first tour starts by itself, as for someone new after the setup
+          printf '{"LastSeenVersion":"9.9.9","TermsAccepted":"1|2026-01-01","SourcesNoticeSeen":"1","StartOnHome":false,"SetupDone":true,"TourPending":true,"BackupAsked":true,"TabToursAsked":true,"TabToursOff":true,"DeepTourOffered":true,"ReadGesturesSeen":true,"AutoUpdate":false}' > data/settings.json
+          BIBLESTUDY_DATADIR="$PWD/data" ./BibleStudy.app/Contents/MacOS/BibleStudy > shots/console.txt 2>&1 &
+          sleep 45
+          screencapture -x shots/1-start.png
+          AX='tell application "System Events" to tell process "BibleStudy"'
+          echo "---- menu bar"; osascript -e "$AX to get name of every menu bar item of menu bar 1" || true
+          pip3 install --quiet --break-system-packages pillow 2>/dev/null || pip3 install --quiet pillow || true
+          # the question of the system about the local network (the program looks for devices to study together) is answered first
+          cat > allow.applescript <<'EOS'
+          tell application "System Events"
+            repeat with p in (every process)
+              try
+                repeat with w in (every window of p)
+                  try
+                    click button "Allow" of w
+                    return "allowed in " & (name of p)
+                  end try
+                end repeat
+              end try
+            end repeat
+          end tell
+          return "no dialog"
+          EOS
+          osascript allow.applescript || true
+          sleep 3
+          # a filled button of the program (the accent colour) is found in a screenshot and the pointer is put on it
+          cat > accent.py <<'EOS'
+          import sys
+          from PIL import Image
+          img = Image.open(sys.argv[1]).convert("RGB"); W, H = img.size; px = img.load()
+          scale = W / float(sys.argv[2])
+          seen = set(); best = None
+          def blue(c): r, g, b = c; return b > 170 and b - r > 70 and g > 120
+          for y in range(0, H, 2):
+              for x in range(0, W, 2):
+                  if (x, y) in seen or not blue(px[x, y]): continue
+                  stack = [(x, y)]; seen.add((x, y)); pts = 0; x0 = x1 = x; y0 = y1 = y
+                  while stack:
+                      cx, cy = stack.pop(); pts += 1
+                      x0, x1, y0, y1 = min(x0, cx), max(x1, cx), min(y0, cy), max(y1, cy)
+                      for nx, ny in ((cx + 2, cy), (cx - 2, cy), (cx, cy + 2), (cx, cy - 2)):
+                          if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in seen and blue(px[nx, ny]): seen.add((nx, ny)); stack.append((nx, ny))
+                  w, h = x1 - x0 + 2, y1 - y0 + 2
+                  fill = pts * 4.0 / (w * h)
+                  if w > 2.0 * h and h > 20 * scale and fill > 0.6 and (best is None or w * h > best[2] * best[3]): best = (x0, y0, w, h)
+          if best is None: print(""); sys.exit()
+          x0, y0, w, h = best
+          print("%d,%d,%s" % ((x0 + w / 2) / scale, (y0 + h / 2) / scale, ",".join(str(v) for v in px[x0 + w // 2, y0 + 4])))
+          EOS
+          PTW=$(osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSScreen.mainScreen.frame.size.width" || echo 1)
+          echo "screen width in points: $PTW"
+          mouse() {
+            if [ "$1" = move ]; then JS="\$.CGEventPost(\$.kCGHIDEventTap, \$.CGEventCreateMouseEvent(null, \$.kCGEventMouseMoved, {x: $2, y: $3}, 0));"
+            else JS="[\$.kCGEventLeftMouseDown, \$.kCGEventLeftMouseUp].forEach(function (t) { \$.CGEventPost(\$.kCGHIDEventTap, \$.CGEventCreateMouseEvent(null, t, {x: $2, y: $3}, 0)); });"; fi
+            osascript -l JavaScript -e "ObjC.import('CoreGraphics'); $JS" || true
+          }
+          screencapture -x shots/2-question.png
+          YES=$(python3 accent.py shots/2-question.png "$PTW" || true); echo "filled button (question): $YES"
+          if [ -n "$YES" ]; then IFS=, read X Y R G B <<< "$YES"; mouse move $X $Y; sleep 1; mouse click $X $Y; sleep 6; fi
+          mouse move 5 400; osascript allow.applescript || true; sleep 2   # (the system may ask once more, for another process)
+          screencapture -x shots/3-tour.png
+          NEXT=$(python3 accent.py shots/3-tour.png "$PTW" || true); echo "filled button (tour, at rest): $NEXT"
+          if [ -n "$NEXT" ]; then
+            IFS=, read X Y R G B <<< "$NEXT"
+            screencapture -x -R $((X-140)),$((Y-70)),280,140 shots/4-next-rest.png || true
+            mouse move $X $Y; sleep 2
+            screencapture -x shots/4-tour-hover.png
+            screencapture -x -R $((X-140)),$((Y-70)),280,140 shots/4-next-hover.png || true
+            echo "filled button (tour, pointer on it): $(python3 accent.py shots/4-tour-hover.png "$PTW" || true)"
+            mouse move 5 400; sleep 1
+          fi
+          # a menu of the menu bar opened, then closed again
+          for M in 2 4; do
+            osascript -e "$AX to click menu bar item $M of menu bar 1" || true
+            sleep 2; screencapture -x shots/3-menu-$M.png
+            osascript -e "$AX to get name of every menu item of menu 1 of menu bar item $M of menu bar 1" || true
+            osascript -e 'tell application "System Events" to key code 53' || true; sleep 1
+          done
+          echo "---- console"; tail -c 3000 shots/console.txt || true
+          find data -name "errors.log" -exec tail -40 {} \; || true
+          for f in shots/*.png; do sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; echo "==== IMG ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "==== END"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-desktop
+          path: shots

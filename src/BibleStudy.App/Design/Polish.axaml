@@ -116,10 +116,9 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="Button.tinted:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+    <Style Selector="Button.tinted:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tinted:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoftHover}" />
         <Setter Property="Foreground" Value="{DynamicResource BsAccent}" />
-        <Setter Property="Opacity" Value="0.85" />
     </Style>
 
     <!-- text fields: no hard frame while resting; focus glows softly in the accent (instead of the thick blue underline) -->
@@ -605,6 +604,15 @@
     <!-- under the pointer the gliding bubble (Design/GlassBubble.cs) is the hover ground of the bar buttons, so they do not light up themselves -->
     <Style Selector="Window.glass:not(.noanim) Border#TopBar Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#TopBar ToggleButton:pointerover:not(:checked) /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar ToggleButton:pointerover:not(:checked) /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <!-- ... but a bubble or menu that opens from a bar button belongs to that bar in the tree, and the rule above reached into it: the filled
+         "Weiter" of the first tour (it points at the top bar) lost its fill under the pointer and only its dark text was left on the dark
+         bubble (a tester on a Mac: the button went black, he did not know where to click). Filled buttons in such a bubble keep their fill. -->
+    <Style Selector="Window.glass:not(.noanim) Border#TopBar FlyoutPresenter Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar FlyoutPresenter Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentHover}" />
+    </Style>
+    <Style Selector="Window.glass:not(.noanim) Border#TopBar FlyoutPresenter Button.tinted:pointerover /template/ ContentPresenter#PART_ContentPresenter, Window.glass:not(.noanim) Border#ReadBar FlyoutPresenter Button.tinted:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoftHover}" />
     </Style>
     <Style Selector="Window.glass ToggleButton#ReadBtn, Window.glass Border#ReadBar ToggleButton#ReadBtn:not(:checked)">
         <Setter Property="Background" Value="Transparent" />

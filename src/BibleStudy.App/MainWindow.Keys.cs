@@ -82,6 +82,9 @@ public partial class MainWindow
         _keyPanels.RemoveAll(p => !p.IsAttachedToVisualTree() && p != KeysPanel);
         if (!_keyPanels.Contains(KeysPanel)) _keyPanels.Add(KeysPanel);
         foreach (var panel in _keyPanels) FillKeys(panel);
+#if !MOBILE
+        if (_macMenu is not null) BuildMacMenus();   // the menu bar of a Mac shows the shortcuts too (made first in InitMac)
+#endif
     }
 
     void FillKeys(StackPanel panel)

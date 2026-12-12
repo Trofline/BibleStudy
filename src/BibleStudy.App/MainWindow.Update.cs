@@ -72,7 +72,7 @@ public partial class MainWindow
         InitAutomation();
         InitOllama();
         InitLanguageImport();
-        InitFeedback(); InitSettingsLayout();
+        InitFeedback(); InitSettingsLayout(); InitMac();
         InitPlugins();
         InitNotes(); InitChapterNotes(); InitChapterSwipe();
         InitSources();
