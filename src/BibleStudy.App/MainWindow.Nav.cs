@@ -241,6 +241,7 @@ public partial class MainWindow
             ToolTip.SetTip(button, label.Text + ": " + (g.Tabs.Length > 1 ? string.Join(" · ", g.Tabs.Select(t => L(t.Label))) : g.Tabs[0].Hint));   // the name too: in a low window only the symbol is left
             // the group is looked up by name at the click: it may have been built anew since (commentaries on or off)
             button.Click += (_, _) => OpenWork(NavGroups.FirstOrDefault(x => x.Name == g.Name) ?? g);
+            _workRailBtns[button] = g.Name;
             Rail.Children.Add(button);
         }
         SideTabs.SelectionChanged += (_, e) =>

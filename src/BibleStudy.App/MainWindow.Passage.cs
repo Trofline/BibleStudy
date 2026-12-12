@@ -45,7 +45,7 @@ public partial class MainWindow
         void Open(int tab) { SetPanelOpen(true); SideTabs.SelectedIndex = tab; }
 
         // the word under the pointer comes first: pin it, or look it up
-        if (word is { Strongs.Length: > 0 })
+        if (word is { Strongs.Length: > 0 } && !Easy)
         {
             AddWordMenuItems(menu, word);
             menu.Items.Add(new Separator());
@@ -80,12 +80,21 @@ public partial class MainWindow
         foreach (var v in VoiceMenuItems(r, anchor, Make, Group)) { if (v is MenuItem { Icon: null } vi) vi.Icon = Sym(IcoMic); notes.Add(v); }
         notes.Add(MakeI(L("Merken / nicht mehr merken"), IcoBookmark, ToggleBookmark));
         notes.Add(MakeI(_vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel nicht mehr merken") : L("Ganzes Kapitel merken"), IcoBookmark, ToggleChapterBookmark));
-        notes.Add(MakeI(HeadingBefore(verse) is null ? L("Überschrift davor einfügen …") : L("Überschrift davor bearbeiten …"), IcoHeading, () => ShowHeadingEditor(r, HeadingBefore(verse), anchor)));
-        foreach (var mergeItem in MarkMergeMenuItems(verse)) { mergeItem.Icon ??= Sym(IcoMerge); notes.Add(mergeItem); }
+        if (!Easy) notes.Add(MakeI(HeadingBefore(verse) is null ? L("Überschrift davor einfügen …") : L("Überschrift davor bearbeiten …"), IcoHeading, () => ShowHeadingEditor(r, HeadingBefore(verse), anchor)));
+        if (!Easy) foreach (var mergeItem in MarkMergeMenuItems(verse)) { mergeItem.Icon ??= Sym(IcoMerge); notes.Add(mergeItem); }
         if (CommentariesOn) notes.Add(MakeI(L("Kommentar zu diesem Vers"), IcoComment, () => OpenCommentary(r)));
         menu.Items.Add(GroupI(L("Notizen"), IcoNote, [.. notes]));
 
         // the reading path stays as it was: the quick way onto the path used last, and the menu of all paths
+        // (simple mode: no reading paths, no documents, no studying; sharing as an image and reading aloud stay)
+        if (Easy)
+        {
+            menu.Items.Add(new Separator());
+            menu.Items.Add(MakeI(AppPlatform.IsMobile ? L("Als Bild teilen") : L("Als Bild exportieren"), IcoSend, ExportVerseImage));
+            menu.Items.Add(MakeI(several ? L("Diese Verse vorlesen") : L("Vorlesen"), IcoMic, async () => await ToggleSpeakAsync(several ? verses : null)));
+            menu.ShowAt(anchor, showAtPointer: true);
+            return;
+        }
         if (QuickPathItem(verse) is { } quickPath) { quickPath.Icon ??= Sym(IcoPath); menu.Items.Add(quickPath); }
         var paths = PathMenu(verse, anchor);
         paths.Icon ??= Sym(IcoPath);

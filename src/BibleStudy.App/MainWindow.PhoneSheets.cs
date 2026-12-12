@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
@@ -178,21 +178,30 @@ public partial class MainWindow
     /// <summary>What can be done with this chapter: the toolbar of the desktop, with labels, in groups.</summary>
     void ShowToolsSheet()
     {
-        var chapter = new (Control Src, string? Label)[] { (ReadBtn, null), (QuickReportBtn, null), (QuickPericopeBtn, null), (QuickSentenceBtn, null), (QuickStatsBtn, null), (QuickMemoryBtn, null) };
-        var view = new (Control Src, string? Label)[] { (ViewBtn, null), (ViewsBtn, null), (ParallelBtn, null), (StudyBtn, null) };
-        var mark = new (Control Src, string? Label)[] { (MarkBtn, null), (QuickMarkBtn, L("Schnellmarkieren")), (BookmarkBtn, null), (SpeakBtn, null), (AudioBtn, null) };
+        // simple mode: "Gelesen", marking, remembering and reading aloud; the chapter report, diagrams, views, columns and word study are for studying
+        var chapter = Easy ? new (Control Src, string? Label)[] { (ReadBtn, null) }
+            : new (Control Src, string? Label)[] { (ReadBtn, null), (QuickReportBtn, null), (QuickPericopeBtn, null), (QuickSentenceBtn, null), (QuickStatsBtn, null), (QuickMemoryBtn, null) };
+        var view = Easy ? Array.Empty<(Control Src, string? Label)>() : new (Control Src, string? Label)[] { (ViewBtn, null), (ViewsBtn, null), (ParallelBtn, null), (StudyBtn, null) };
+        var mark = Easy ? new (Control Src, string? Label)[] { (MarkBtn, null), (BookmarkBtn, null), (SpeakBtn, null) }
+            : new (Control Src, string? Label)[] { (MarkBtn, null), (QuickMarkBtn, L("Schnellmarkieren")), (BookmarkBtn, null), (SpeakBtn, null), (AudioBtn, null) };
         var all = chapter.Concat(view).Concat(mark).ToList();
         Button Tile((Control Src, string? Label) t) => GroupTile(t.Label ?? SpillLabel(t.Src), IconOf(t.Src), Hue(all.IndexOf(t), all.Count + 1), PressLater(t.Src), t.Src is ToggleButton { IsChecked: true });
         var size = GroupTile(L("Schriftgröße"), Geo("M4 7V4h16v3 M9 20h6 M12 4v16"), Hue(all.Count, all.Count + 1), () => Dispatcher.UIThread.Post(ShowFontBar, DispatcherPriority.Background));
         // the whole chapter onto the Merkliste, to read it later (lit when it is there)
         var keep = GroupTile(_vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel gemerkt") : L("Kapitel merken"), Geo(IcoBookmark), Hue(chapter.Length, all.Count + 1),
             () => { ShowSheet(null); ToggleChapterBookmark(); }, _vault.IsChapterBookmarked(_curBook, _curChapter));
-        var parts = new List<Control>
-        {
-            SheetGroupTitle(L("Dieses Kapitel")), TileGroup(chapter.Select(Tile).Append(keep)),
-            SheetGroupTitle(L("Ansicht")), TileGroup(view.Select(Tile).Append(size)),
-            SheetGroupTitle(L("Markieren") + " · " + L("Anhören")), TileGroup(mark.Select(Tile)),
-        };
+        var parts = Easy
+            ? new List<Control>
+            {
+                SheetGroupTitle(L("Dieses Kapitel")), TileGroup(chapter.Select(Tile).Append(keep).Append(size)),
+                SheetGroupTitle(L("Markieren") + " · " + L("Anhören")), TileGroup(mark.Select(Tile)),
+            }
+            : new List<Control>
+            {
+                SheetGroupTitle(L("Dieses Kapitel")), TileGroup(chapter.Select(Tile).Append(keep)),
+                SheetGroupTitle(L("Ansicht")), TileGroup(view.Select(Tile).Append(size)),
+                SheetGroupTitle(L("Markieren") + " · " + L("Anhören")), TileGroup(mark.Select(Tile)),
+            };
         // the device sync, when it is set up: at hand instead of deep in the settings
         if (_syncCfg.Key is not null)
             parts.InsertRange(0, [ListGroup([GroupRow(L("Jetzt synchronisieren"), Geo("M21 12a9 9 0 0 1-15.5 6.2 M3 12a9 9 0 0 1 15.5-6.2 M18 2v4h-4 M6 22v-4h4"), Color.Parse("#4FA6E8"), () => { ShowSheet(null); _ = SyncNowAsync(); }, chevron: false)])]);
@@ -228,6 +237,9 @@ public partial class MainWindow
             rows.Add(GroupRow(L("Design"), IconOf(ThemeBtn), Color.Parse("#7A86EE"), () => PressButton(ThemeBtn) /* stays open: the next press shows the next one */,
                 ThemeBox.SelectedIndex switch { 1 => L("Hell"), 2 => L("Dunkel"), _ => L("System") }, chevron: false));
         if (Shown(TodoTopBtn)) rows.Add(GroupRow(L("Meine To-dos"), IconOf(TodoTopBtn), Color.Parse("#66C47A"), PressLater(TodoTopBtn)));
+        // simple mode on or off, right here (the sheet is built anew to show what changed)
+        rows.Add(GroupRow(L("Einfach-Modus"), Geo("M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6"), Color.Parse("#3CBFB4"),
+            () => { SetEasyMode(!Easy); Dispatcher.UIThread.Post(ShowMoreSheet, DispatcherPriority.Background); }, toggle: Easy));
         var help = new List<Control>();
         if (helpArea is not null)
             help.Add(GroupRow(SpillLabel(helpArea), helpArea.GetLogicalDescendants().OfType<Icon>().FirstOrDefault()?.Data, Color.Parse("#3CBFB4"),
