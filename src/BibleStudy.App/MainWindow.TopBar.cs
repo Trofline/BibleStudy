@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 
 namespace BibleStudy.App;
@@ -18,8 +18,8 @@ public partial class MainWindow
         // least needed first: they leave in this order and come back in the opposite one
         _topSpill =
         [
-            new(KeysTopBtn, () => !_settings.EasyMode && !AppPlatform.IsMobile), new(LayoutTopBtn, () => !AppPlatform.IsMobile), new(SplitTopBtn, () => !_settings.EasyMode), new(MarksTopBtn, () => true), new(FeedbackTopBtn, () => !_settings.EasyMode),
-            new(TodoTopBtn, () => !_settings.EasyMode), new(ThemeBtn, () => true), new(VaultTopBtn, () => true),
+            new(KeysTopBtn, () => !_settings.EasyMode && !AppPlatform.IsMobile), new(LayoutTopBtn, () => !_settings.EasyMode && !AppPlatform.IsMobile), new(SplitTopBtn, () => !_settings.EasyMode), new(MarksTopBtn, () => !_settings.EasyMode), new(FeedbackTopBtn, () => !_settings.EasyMode),
+            new(TodoTopBtn, () => !_settings.EasyMode), new(ThemeBtn, () => true), new(VaultTopBtn, () => !_settings.EasyMode),
             new(LangBtn, () => true, ((Panel)LangBtn.Parent!).Children.OfType<Avalonia.Controls.Shapes.Rectangle>().First()),
             new(LogoImage, () => true, null, Silent: true),
         ];

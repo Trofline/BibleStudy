@@ -295,9 +295,26 @@ firstSettings.TabToursAsked = true;
 var setupWin = Dlg(() => { firstSettings.SetupDone = false; return Call("RunSetupWizardAsync"); }, out _);
 for (var i = 0; i < 40 && setupWin.Title != "Einrichtung"; i++) { Pump(2); Thread.Sleep(50); setupWin = win.OwnedWindows.FirstOrDefault(w => w.IsVisible && w.Title == "Einrichtung") ?? setupWin; }
 Check("the open setup does not count as done", !firstSettings.SetupDone);
+Check("a new installation starts in simple mode (the setup shows it chosen)", firstSettings.EasyMode && C<Button>("ModeTopBtn").IsVisible && !C<Button>("ParallelBtn").IsVisible && !C<ToggleButton>("StudyBtn").IsVisible,
+    $"easy {firstSettings.EasyMode}, back {C<Button>("ModeTopBtn").IsVisible}, parallel {C<Button>("ParallelBtn").IsVisible}, study {C<ToggleButton>("StudyBtn").IsVisible}");
 Press2(Plain(setupWin).First(b => (b.Content as string) == "Überspringen"));
 Check("the closed setup counts as done", firstSettings.SetupDone);
 (firstSettings.TourPending, firstSettings.SetupDone) = (tourBefore, setupBefore);
+// simple mode: the rail keeps search, verse, notes and settings/help; the studying areas go; the button in the top bar brings everything back
+{
+    var rail = C<StackPanel>("Rail");
+    string RailLabels() => string.Join(",", rail.Children.OfType<Button>().Where(b => b.IsVisible).Select(b => b.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault()?.Text));
+    var easyRail = RailLabels();
+    Check("simple mode: only the essentials on the rail", !easyRail.Contains("KI") && !easyRail.Contains("Zusammen") && !easyRail.Contains("Studium") && easyRail.Contains("Suchen") && easyRail.Contains("Notizen") && easyRail.Contains("Optionen"), easyRail);
+    Check("simple mode: the settings show it switched on", C<CheckBox>("EasyModeCheck").IsChecked == true);
+    Press2(C<Button>("ModeTopBtn"));
+    Settle(300);
+    var fullRail = RailLabels();
+    Check("\"Alle Funktionen zeigen\" brings the whole program back", !firstSettings.EasyMode && !C<Button>("ModeTopBtn").IsVisible && fullRail.Contains("KI") && fullRail.Contains("Studium") && C<CheckBox>("EasyModeCheck").IsChecked == false, fullRail);
+    C<CheckBox>("EasyModeCheck").IsChecked = true; Settle(200);
+    Check("the switch in the settings turns simple mode on again", firstSettings.EasyMode && C<Button>("ModeTopBtn").IsVisible);
+    C<CheckBox>("EasyModeCheck").IsChecked = false; Settle(300);
+}
 // typing in a text box must not jump
 var box = C<TextBox>("SearchBox"); box.Focus(); Settle(200); var offBefore = scroll.Offset.Y;
 t2.KeyPress(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); t2.KeyRelease(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);

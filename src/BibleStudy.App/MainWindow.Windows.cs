@@ -244,7 +244,7 @@ public partial class MainWindow
             if (d.Win is not null) d.Win.Activate(); else ShowWork(key);
             return;
         }
-        d = Build(key, g.Tabs.Select(t => t.Index).ToList(), GroupTitle(g.Name), start ?? g.Tabs[0].Index, side: false);
+        d = Build(key, ShownTabs(g.Tabs.Select(t => t.Index), _settings.EasyMode), GroupTitle(g.Name), start ?? g.Tabs[0].Index, side: false);   // simple mode: only its tabs
         if (d is null) return;
         DockWork(d);
         ShowWork(key);
@@ -542,7 +542,7 @@ public partial class MainWindow
     {
         var key = "group:" + g.Name;
         if (_windows.ContainsKey(key)) { TearOutWork(key, at); return; }
-        var d = Build(key, g.Tabs.Select(t => t.Index).ToList(), GroupTitle(g.Name), g.Tabs[0].Index, side: false);
+        var d = Build(key, ShownTabs(g.Tabs.Select(t => t.Index), _settings.EasyMode), GroupTitle(g.Name), g.Tabs[0].Index, side: false);
         if (d is not null) OpenWindowFor(d, at);
     }
 

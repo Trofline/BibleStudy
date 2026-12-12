@@ -113,9 +113,12 @@ public partial class MainWindow
             new(() => StudyBtn, PlacementMode.Bottom, L("Wortstudie"), L("Einschalten, dann ein unterstrichenes Wort antippen: Bedeutung im Hebräischen oder Griechischen, und alle Stellen, an denen es vorkommt.")),
             new(() => ParallelBtn, PlacementMode.Bottom, L("Parallel"), L("Weitere Übersetzungen als Spalten daneben. Jede Spalte kann auch eine andere Bibelstelle zeigen, z. B. 1. Mose neben Daniel.")),
             new(() => ListenBtn, PlacementMode.Bottom, L("Anhören"), L("Vorlesen lässt eine Computerstimme den Text in deiner Sprache lesen, Hören spielt die Aufnahme eines Sprechers (englisch).")),
-            new(() => Rail, PlacementMode.Left, L("Die Leiste rechts"), L("Suchen, Vers (Querverweise, Grundtext), Notizen, Dokumente, Predigt, Planen (Lesepläne, To-dos, Gebete, Auswendiglernen), Zusammen und KI. Ziehst du ein Symbol aus der Leiste, wird es ein eigenes Fenster.")),
+            new(() => Rail, PlacementMode.Left, L("Die Leiste rechts"), Easy
+                ? L("Suchen, Vers (alles zum angeklickten Vers), Notizen, deine Markierungen im Explorer, Lesepläne, Einstellungen und Hilfe.")
+                : L("Suchen, Vers (Querverweise, Grundtext), Notizen, Dokumente, Predigt, Planen (Lesepläne, To-dos, Gebete, Auswendiglernen), Zusammen und KI. Ziehst du ein Symbol aus der Leiste, wird es ein eigenes Fenster.")),
             new(() => SideSplitter, PlacementMode.Left, L("Leiste breiter oder schmaler"), L("Am linken Rand der Leiste sitzt ein kleiner Griff. Zieh ihn nach links, wird die Leiste breiter, nach rechts schmaler. Probier es ruhig gleich aus; die Breite bleibt gespeichert.")),
             new(() => QuickJumpBox, PlacementMode.Bottom, L("Gehe zu … (Strg+K)"), L("Ein Feld für alles: eine Bibelstelle („Röm 8,28“), ein Wort, ein Befehl, ein Dokument. Tippen, mit den Pfeilen wählen, Enter.")),
+            new(() => ModeTopBtn, PlacementMode.Bottom, L("Einfach-Modus"), L("Du siehst gerade nur das Wichtigste. Mit diesem Knopf kommen alle Funktionen dazu: Grundtext, Wortstudie, Graphen, Dokumente, Zusammen studieren und mehr. In den Einstellungen schaltest du wieder zurück.")),
             new(() => TodoTopBtn, PlacementMode.Bottom, L("To-dos"), L("Eine freie Liste zum Abhaken, von überall erreichbar.")),
             new(() => VaultTopBtn, PlacementMode.Bottom, L("Vault"), L("Ein Vault ist deine Mappe für ein Studienprojekt (z. B. „Predigt“ und „Privat“). Notizen, Markierungen und Dokumente gehören immer zu einem Vault.")),
             new(() => SettingsTopBtn, PlacementMode.Bottom, L("Einstellungen, Hilfe und Sicherung"),
@@ -250,8 +253,8 @@ public partial class MainWindow
         new(() => _pTitle!, PlacementMode.Bottom, L("Buch und Kapitel"), L("Tippe auf den Titel, um ein Buch und ein Kapitel zu wählen. Mit den Pfeilen rechts blätterst du Kapitel.")),
         new(() => _pTrans!, PlacementMode.Bottom, L("Übersetzung"), L("Hier wechselst du die Übersetzung. Viele sind frei und ohne Anmeldung dabei.")),
         new(() => _navBtns["search"], PlacementMode.Top, L("Suche"), L("Suche nach Wörtern, Wendungen und Bibelstellen.")),
-        new(() => _navBtns["tools"], PlacementMode.Top, L("Werkzeuge"), L("Alles zum Kapitel: Wortstudie, Markieren, Vorlesen, Hörbibel, Bericht und mehr.")),
+        new(() => _navBtns["tools"], PlacementMode.Top, L("Werkzeuge"), Easy ? L("Kapitel als gelesen abhaken, markieren, merken, vorlesen und die Schriftgröße.") : L("Alles zum Kapitel: Wortstudie, Markieren, Vorlesen, Hörbibel, Bericht und mehr.")),
         new(() => _navBtns["marks"], PlacementMode.Top, L("Notizen"), L("Deine Notizen, alle Markierungen im Explorer und die gemerkten Verse.")),
-        new(() => _navBtns["more"], PlacementMode.Top, L("Mehr"), L("Alle Bereiche, Einstellungen, Hilfe und Sicherung. Hier startest du diesen Rundgang auch wieder.")),
+        new(() => _navBtns["more"], PlacementMode.Top, L("Mehr"), Easy ? L("Einstellungen, Hilfe und Sicherung. Hier schaltest du auch den Einfach-Modus aus, dann siehst du alle Funktionen.") : L("Alle Bereiche, Einstellungen, Hilfe und Sicherung. Hier startest du diesen Rundgang auch wieder.")),
     ];
 }
