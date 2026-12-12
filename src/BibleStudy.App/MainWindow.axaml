@@ -53,8 +53,12 @@
                             <TextBlock x:Name="VaultTopText" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" MaxWidth="110" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Button>
-                    <Button x:Name="ModeTopBtn" Classes="ghost" Margin="0,0,6,0" ToolTip.Tip="Zwischen allen Funktionen und dem Einfach-Modus wechseln">
-                        <TextBlock x:Name="ModeTopText" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <!-- simple mode only: the way back to the whole program stays in sight -->
+                    <Button x:Name="ModeTopBtn" Classes="ghost" Margin="0,0,6,0" IsVisible="False">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <local:Icon Data="M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z" IconSize="15" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ModeTopText" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Button>
                     <!-- stacked layers: the marks of every vault on top of each other (the pen alone looked like "mark") -->
                     <ToggleButton x:Name="MarksTopBtn" Classes="tool" ToolTip.Tip="Markierungen aus allen Vaults übereinander zeigen (an) oder nur die des aktiven Vaults (aus)">
@@ -707,6 +711,12 @@
                     <Grid Margin="16,14,4,12" ColumnDefinitions="*,Auto">
                     <ScrollViewer x:Name="SettingsScroll">
                         <StackPanel x:Name="SettingsStack" Spacing="16">
+
+                            <!-- simple mode: moved above the tiles of the settings overview (InitSettingsLayout); not one of the numbered cards of the areas -->
+                            <Border x:Name="EasyModeCard" Classes="card"><StackPanel Spacing="6">
+                                <CheckBox x:Name="EasyModeCheck" Content="Einfach-Modus: nur das Wichtigste zeigen" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Für den Einstieg: Bibel lesen, Verse markieren und merken, Notizen, Suche, Lesepläne. Alles andere (Grundtext, Graphen, Dokumente, Zusammen studieren, KI …) ist nur ausgeblendet. Deine Daten bleiben, und du kannst jederzeit zurückschalten." />
+                            </StackPanel></Border>
 
                             <Border Classes="card"><StackPanel Spacing="10">
                                 <TextBlock Classes="eyebrow" Text="DARSTELLUNG" />

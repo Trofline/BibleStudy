@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BibleStudy.Core;
@@ -22,7 +22,7 @@ public partial class MainWindow
         var languages = Loc.Languages.ToList();
         var chosenCode = Loc.Code;
         var title = new TextBlock { Text = L("Willkommen bei BibleStudy"), FontSize = 24, FontWeight = FontWeight.SemiBold };
-        var intro = new TextBlock { Text = L("Vier kurze Schritte. Alles lässt sich später in den Einstellungen ändern, und du kannst jeden Schritt überspringen."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
+        var intro = new TextBlock { Text = L("Fünf kurze Schritte. Alles lässt sich später in den Einstellungen ändern, und du kannst jeden Schritt überspringen."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
 
         var langBox = new ComboBox { ItemsSource = languages.Select(l => l.Name).ToList(), SelectedIndex = Math.Max(0, languages.FindIndex(l => l.Code == Loc.Code)), HorizontalAlignment = HorizontalAlignment.Stretch };
         var transBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -51,16 +51,21 @@ public partial class MainWindow
         var skip = new Button { Content = L("Überspringen"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 8, 0) };
 
         var colors = AccentChoice();
+        // a new installation starts simple: the setup shows it chosen, and one tap gives the whole program
+        SetEasyMode(true, quiet: true);
+        var mode = ModeChoice();
         var stack = new StackPanel { Spacing = 8, Margin = new(AppPlatform.IsMobile ? 0 : 24) };
         if (!AppPlatform.IsMobile) stack.Children.Add(title);
         stack.Children.Add(intro);
         stack.Children.Add(new TextBlock { Text = L("1. Sprache des Programms"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(langBox); stack.Children.Add(note);
-        stack.Children.Add(new TextBlock { Text = L("2. Welche Akzentfarbe magst du?"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = L("2. Wie viel möchtest du sehen?"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(mode);
+        stack.Children.Add(new TextBlock { Text = L("3. Welche Akzentfarbe magst du?"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(colors);
-        stack.Children.Add(new TextBlock { Text = L("3. Übersetzung zum Lesen"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = L("4. Übersetzung zum Lesen"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(transBox);
-        stack.Children.Add(new TextBlock { Text = L("4. Daten gleich laden"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = L("5. Daten gleich laden"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(offline); stack.Children.Add(refs); stack.Children.Add(status);
         stack.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { skip, go } });
 
@@ -118,6 +123,48 @@ public partial class MainWindow
                 if (chosenCode != Loc.Code) Restart();
             };
         }
+    }
+
+    /// <summary>Two large choices side by side: simple mode (the essentials, for a start) or the whole program. A tap applies it at once.</summary>
+    Control ModeChoice()
+    {
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,10,*") };
+        var cards = new List<(Button Card, bool Easy)>();
+        void Paint()
+        {
+            foreach (var (card, easy) in cards)
+            {
+                var on = easy == _settings.EasyMode;
+                card.BorderThickness = new(on ? 2 : 1);
+                card.BorderBrush = Res(on ? "BsAccent" : "BsBorder");
+                card.Background = Res(on ? "BsSurface2" : "BsSurface");
+            }
+        }
+        Button Card(bool easy, string icon, string title, string text, string? badge)
+        {
+            var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Icon { Data = Geometry.Parse(icon), IconSize = 18, VerticalAlignment = VerticalAlignment.Center }, new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap } } };
+            var body = new StackPanel { Spacing = 6, Children = { head, new TextBlock { Text = text, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } };
+            if (badge is not null) body.Children.Add(new TextBlock { Text = badge, FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = Res("BsAccent") });
+            var b = new Button
+            {
+                Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left, VerticalContentAlignment = VerticalAlignment.Top,
+                Padding = new(14, 12), CornerRadius = new(12), MinHeight = 0,
+            };
+            Avalonia.Automation.AutomationProperties.SetName(b, title);
+            b.Click += (_, _) => { SetEasyMode(easy, quiet: true); Paint(); };
+            cards.Add((b, easy));
+            return b;
+        }
+        var simple = Card(true, "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z", L("Einfach"),
+            L("Lesen, markieren, merken, Notizen und Suche. Weniger Knöpfe, leichter Einstieg."), L("Empfohlen für den Anfang"));
+        var full = Card(false, "M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z", L("Alle Funktionen"),
+            L("Dazu Grundtext, Wortstudie, Graphen, Dokumente, Predigt, Zusammen studieren und KI."), null);
+        Grid.SetColumn(full, 2);
+        grid.Children.Add(simple); grid.Children.Add(full);
+        Paint();
+        var hint = new TextBlock { Text = L("Umschalten geht jederzeit in den Einstellungen; dabei geht nichts verloren."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new(0, 6, 0, 0) };
+        return new StackPanel { Children = { grid, hint } };
     }
 
     /// <summary>The ready-made accent colours as large dots with their names; a tap shows the colour in the whole program at once.</summary>

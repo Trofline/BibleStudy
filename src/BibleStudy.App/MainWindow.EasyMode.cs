@@ -1,23 +1,55 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace BibleStudy.App;
 
 /// <summary>
-/// Easy mode: only what is needed for reading, searching and notes (search, verse overview, notes, bookmarks; settings and help stay on top; fewer buttons there).
-/// A button in the top bar switches between "Advanced" (everything) and "Easy"; the choice is remembered. Nothing is removed or lost.
+/// Simple mode for beginners: only what is needed to read the Bible, mark verses, write a note and search. Everything else (studying with the
+/// original text, graphs, documents, the reading path, vaults, studying together, AI …) is hidden, not removed: nothing is lost, and one click
+/// on "Alle Funktionen zeigen" (top bar), the settings, the "Mehr" sheet of the phone or the Mac menu brings the whole program back.
+/// A new installation starts in simple mode (the setup asks); an existing one stays as it was.
 /// </summary>
 public partial class MainWindow
 {
     bool _panelFolded;   // the side panel was folded away because the window got narrow
 
-    static readonly HashSet<int> EasySideTabs = [0, 2, GuideTab, ExplorerTab, BookmarksTab, 12, 13, HandbookTab];
+    /// <summary>The tabs simple mode keeps: search, notes, the verse overview, the explorer of one's marks, remembered verses, reading plans, settings, help and the handbook.</summary>
+    static readonly HashSet<int> EasySideTabs = [0, 2, GuideTab, ExplorerTab, BookmarksTab, PlanTab, SettingsTab, 13, HandbookTab];
+
+    /// <summary>The work areas on the rail simple mode keeps (by group name); the rest of them leave the rail.</summary>
+    static readonly HashSet<string> EasyWorkAreas = ["Explorer", "Planen", "Mehr", "Hilfe"];
+
+    /// <summary>The rail buttons of the work areas with the name of their group (their Tag is "adv").</summary>
+    readonly Dictionary<Button, string> _workRailBtns = [];
+
+    /// <summary>Simple mode is on (a shorthand for the many places that ask).</summary>
+    bool Easy => _settings.EasyMode;
+
+    /// <summary>The tabs of a group that are shown now: all of them, or in simple mode only the simple ones (never none).</summary>
+    static List<int> ShownTabs(IEnumerable<int> tabs, bool easy)
+    {
+        var all = tabs.ToList();
+        if (!easy) return all;
+        var some = all.Where(EasySideTabs.Contains).ToList();
+        return some.Count > 0 ? some : all;
+    }
 
     void InitEasyMode()
     {
-        // the switch "Komplett / Einfach" is gone from the top bar: everyone sees the whole program (a saved Easy mode would have no way back)
-        ModeTopBtn.IsVisible = false;
-        if (_settings.EasyMode) { _settings.EasyMode = false; SaveSettings(); }
+        ModeTopBtn.Click += (_, _) => SetEasyMode(!_settings.EasyMode);
+        EasyModeCheck.IsChecked = _settings.EasyMode;
+        EasyModeCheck.IsCheckedChanged += (_, _) => { if (EasyModeCheck.IsChecked != _settings.EasyMode) SetEasyMode(EasyModeCheck.IsChecked == true); };
         ApplyEasyMode();
+    }
+
+    /// <summary>Switches simple mode on or off, remembers it and shows the program accordingly.</summary>
+    void SetEasyMode(bool on, bool quiet = false)
+    {
+        if (_settings.EasyMode == on) { ApplyEasyMode(); return; }
+        _settings.EasyMode = on;
+        SaveSettings();
+        ApplyEasyMode();
+        if (!quiet) StatusText.Text = (on ? L("Einfach-Modus ist an: nur das Wichtigste ist zu sehen. Alle Funktionen kommen mit einem Klick zurück.") : L("Alle Funktionen sind wieder sichtbar."));
     }
 
     /// <summary>The extra shortcuts in the reading bar only where there is room: in the normal-sized window the bar is full with its own buttons (they were cut off).</summary>
@@ -41,18 +73,45 @@ public partial class MainWindow
     void ApplyEasyMode()
     {
         var easy = _settings.EasyMode;
-        ModeTopText.Text = easy ? L("Einfach") : L("Komplett");
-        ToolTip.SetTip(ModeTopBtn, easy ? L("Einfach-Modus ist an. Klick: alle Funktionen zeigen.") : L("Alle Funktionen sind sichtbar. Klick: Einfach-Modus mit dem Wichtigsten."));
+        if (EasyModeCheck.IsChecked != easy) EasyModeCheck.IsChecked = easy;
+        // the way back is always in sight: in simple mode the top bar says how to see everything (in the full program the switch lives in the settings)
+        ModeTopBtn.IsVisible = easy && !AppPlatform.IsMobile;
+        ModeTopText.Text = L("Alle Funktionen zeigen");
+        ToolTip.SetTip(ModeTopBtn, L("Einfach-Modus ist an. Klick: alle Funktionen zeigen."));
         for (var i = 0; i < SideTabs.ItemCount; i++)
             if (SideTabs.Items[i] is TabItem tab) tab.IsVisible = !easy || EasySideTabs.Contains(i);
-        foreach (Control c in new Control[] { TodoTopBtn, SplitTopBtn, FeedbackTopBtn, KeysTopBtn, ParallelBtn, StudyBtn }) c.IsVisible = !easy;
-        // a group of the side panel stays in the rail when Easy mode keeps one of its tabs (the verse overview, not the Greek; no AI, no studying together)
+        // word study and the extra columns need the original text and several translations: off in simple mode (their buttons are gone)
+        if (easy && StudyBtn.IsChecked == true) StudyBtn.IsChecked = false;
+        // the search keeps its field, scope, more options, help and the topic search; building a search, the Greek/Hebrew keyboard and the word calculator go
+        SearchBuilderBtn.IsVisible = !easy;
+        _calcBtn.IsVisible = !easy;
+        if (_searchKeyboardBtn is not null) _searchKeyboardBtn.IsVisible = !easy;
+        // a group of the side panel stays in the rail when simple mode keeps one of its tabs (the verse overview, not the Greek; no AI, no studying together)
         foreach (var b in Rail.Children.OfType<Button>()) if (b.Tag is NavGroup g) b.IsVisible = !easy || g.Tabs.Any(t => EasySideTabs.Contains(t.Index));
-        // the extra shortcuts that fill the rail and the reading bar are for Advanced only: Easy looks like it always did
-        foreach (var c in Rail.Children.OfType<Control>()) if (c.Tag is "adv") c.IsVisible = !easy && !CompactLook;
+        // the work areas below the line: in simple mode only the explorer, planning (reading plans), settings and help
+        foreach (var c in Rail.Children.OfType<Control>())
+            if (c.Tag is "adv")
+                c.IsVisible = !CompactLook && (!easy || c is not Button b || (_workRailBtns.TryGetValue(b, out var name) && EasyWorkAreas.Contains(name)));
+        // work areas already open were built with all their tabs: they are built anew with the tabs of this mode when they are opened again
+        ForgetDockedWorkAreas();
         UpdateReadQuick();
         // the chosen side tab might be hidden now: go to the first one that is shown
         if (easy && !EasySideTabs.Contains(SideTabs.SelectedIndex)) SideTabs.SelectedIndex = 0;
         SyncNav(); FitTopBar(); FitReadBar();
+        if (_shellOn) RefreshPhoneShell();
+    }
+
+    /// <summary>
+    /// Work areas docked in the main window were built with the tabs of the mode they were opened in: those whose tabs differ now are put back
+    /// (their tab closes) and come again with the right tabs at the next click. Loose windows stay as they are.
+    /// </summary>
+    void ForgetDockedWorkAreas()
+    {
+        foreach (var d in _windows.Values.Where(d => d.Key.StartsWith("group:") && d.Win is null && !d.Side).ToList())
+        {
+            var group = NavGroups.FirstOrDefault(g => "group:" + g.Name == d.Key);
+            if (group is null) continue;
+            if (!ShownTabs(group.Tabs.Select(t => t.Index), _settings.EasyMode).SequenceEqual(d.Indices)) Restore(d);
+        }
     }
 }

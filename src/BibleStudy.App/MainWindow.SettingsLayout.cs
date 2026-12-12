@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
@@ -100,6 +100,8 @@ public partial class MainWindow
         }
         _settingsResults = new StackPanel { Spacing = 2 };
         _settingsOverview = new StackPanel { Spacing = 8, Children = { _settingsSearch, _settingsNone, _settingsResults, _settingsTilesGrid } };
+        // simple mode on or off: on the first page of the settings, above the tiles, where whoever finds the program too full looks first
+        if (EasyModeCard.Parent is Panel easyHost) { easyHost.Children.Remove(EasyModeCard); _settingsOverview.Children.Insert(3, EasyModeCard); }
 
         var back = new Button { Content = L("← Alle Einstellungen"), Classes = { "tinted" }, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(12, 6), CornerRadius = new(16) };
         back.Click += (_, _) => { if (_settingsSearch is { } s) s.Text = ""; ShowSettingsArea(null); };

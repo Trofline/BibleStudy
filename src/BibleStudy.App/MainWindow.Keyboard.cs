@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -14,7 +14,7 @@ public partial class MainWindow
 
     void InitKeyboards()
     {
-        if (SearchScopeBox.Parent?.Parent is Panel options) options.Children.Insert(Math.Min(2, options.Children.Count), KeyboardButton(SearchBox, new(0, 0, 8, 4)));
+        if (SearchScopeBox.Parent?.Parent is Panel options) options.Children.Insert(Math.Min(2, options.Children.Count), _searchKeyboardBtn = KeyboardButton(SearchBox, new(0, 0, 8, 4)));
         if (StrongSearchBox.Parent is Panel strongPanel) strongPanel.Children.Insert(1, KeyboardButton(StrongSearchBox, new(0)));
     }
 
@@ -26,6 +26,9 @@ public partial class MainWindow
         target.CaretIndex = at + s.Length;
         target.Focus();
     }
+
+    /// <summary>The Greek and Hebrew keyboard beside the search field (simple mode hides it).</summary>
+    Button? _searchKeyboardBtn;
 
     Button KeyboardButton(TextBox target, Thickness margin)
     {

@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
@@ -107,8 +107,9 @@ public partial class MainWindow
         // the first one leaves first
         _readSpill =
         [
-            new(ParallelBtn, () => true), new(ViewsBtn, () => true), new(ListenBtn, () => true),
-            new(StudyBtn, () => true), new(MarkMenuBtn, () => true), new(ViewBtn, () => true),
+            // simple mode keeps "Gelesen", listening, marking and the font size: cross references, views, columns and word study are for studying
+            new(ParallelBtn, () => !_settings.EasyMode), new(ViewsBtn, () => !_settings.EasyMode), new(ListenBtn, () => true),
+            new(StudyBtn, () => !_settings.EasyMode), new(MarkMenuBtn, () => true), new(ViewBtn, () => !_settings.EasyMode),
         ];
         ReadBar.PropertyChanged += (_, e) => { if (e.Property == BoundsProperty || e.Property == IsVisibleProperty) FitReadBar(); };
         ReadMoreBtn.Click += (_, _) => ShowSpill(ReadMoreBtn, _readHidden);
