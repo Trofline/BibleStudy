@@ -1,9 +1,13 @@
 # Builds the macOS disk images (.dmg) for a release and attaches them to it.
-# It runs only when you start it by hand (Actions tab -> "macOS disk image" -> Run workflow, enter the tag of an existing release),
-# never for pull requests, pushes or tags, so no foreign code is run with the repository's token. Like the other workflows here.
+# It runs by itself when a release is published (so the .dmg files are no longer forgotten, as from 1.9.15 to 1.9.98),
+# or by hand (Actions tab -> "macOS disk image" -> Run workflow, enter the tag of an existing release).
+# Never for pull requests or pushes, so no foreign code is run with the repository's token.
+# It always builds the code of the release tag, not whatever main holds now.
 name: macOS disk image
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -20,10 +24,12 @@ jobs:
       matrix:
         rid: [osx-arm64, osx-x64]
     env:
-      TAG: ${{ github.event.inputs.tag }}
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
