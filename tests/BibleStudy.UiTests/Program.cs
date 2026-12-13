@@ -1613,6 +1613,26 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     sA.CollabName = keepName; sA.CollabId = keepId; sA.CollabFriends.Clear(); sA.CollabFriends.AddRange(keepFriends);
 }
 
+// commentaries turned on stay reachable after a restart: the tab "Kommentare" is in "Bücher" when the program starts with them on
+{
+    var navField = typeof(MainWindow).GetField("NavGroups", All)!; var onField = typeof(MainWindow).GetField("CommentariesOn", All)!;
+    var settingsField = typeof(MainWindow).GetField("_settings", All)!;
+    var wasOn = ((AppSettings)settingsField.GetValue(win)!).ShowCommentaries;
+    C<CheckBox>("CommentariesCheck").IsChecked = true; Settle(200);
+    ((AppSettings)settingsField.GetValue(win)!).ShowCommentaries = true; Call("SaveSettings");   // in settings.json, as the next start reads it (another window may have written it since)
+    // a new start: the static fields are made again before the window reads the settings
+    onField.SetValue(null, false);
+    navField.SetValue(null, typeof(MainWindow).GetMethod("MakeNavGroups", All)!.Invoke(null, null));
+    var restarted = new MainWindow { Width = 1200, Height = 900 };
+    bool BooksHaveCommentaries() => ((System.Collections.IEnumerable)navField.GetValue(null)!).Cast<object>()
+        .Where(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Bücher")
+        .SelectMany(g => ((System.Collections.IEnumerable)g.GetType().GetProperty("Tabs")!.GetValue(g)!).Cast<object>())
+        .Any(t => (int)t.GetType().GetProperty("Index")!.GetValue(t)! == 16);
+    Check("commentaries on: after a restart the tab Kommentare is in Bücher", BooksHaveCommentaries(), $"on={onField.GetValue(null)}");
+    restarted.Close(); Pump(4);
+    C<CheckBox>("CommentariesCheck").IsChecked = wasOn; Settle(200);
+}
+
 // settings from the other device: all of them come over and show at once; what belongs to this device (the window) stays
 {
     var st = F<AppSettings>("_settings");
