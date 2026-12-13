@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "1.9.99",
+          "buildVersion": "66",
+          "date": "2026-12-13",
+          "localizedDescription": "## New in 1.9.99\n**Kind of update:** New feature, Improvement, Bug fix\n- **[New feature]** **Simple mode for beginners:** BibleStudy can now show just the essentials: reading, marking, remembering, notes and search. Original text, word study, graphs, documents, sermons, studying together and AI are hidden then, but not gone: one click on \"Show all features\" (top bar), the switch at the top of the settings, the \"More\" sheet on the phone or View → Simple mode on the Mac brings everything back exactly as before. New installations ask in the setup how much you want to see; existing installations stay as they are.\n- **[Improvement]** **At home on the Mac:** the three window buttons sit at the top left, and all menus (File, Edit, View, Go, Tools, Window, Help) are in the Mac menu bar, with the usual shortcuts such as ⌘, and ⌘Q.\n- **[Improvement]** **Automatic updates on the PC:** \"Install updates automatically\" is now on by default. Updates still only come at start or when closing, never in the middle of your work. If you switched it off yourself, it stays off.\n- **[Improvement]** **Mac download:** every release now comes with the Mac .dmg files (Apple Silicon and Intel) automatically.\n- **[Bug fix]** Verse lists like \"Genesis 2:9.16\" now link each verse on its own (verse 9 and verse 16).\n- **[Bug fix]** The tour's \"Next\" button stays readable under the pointer with the Glassy Look.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v1.9.99/BibleStudy-iOS-1.9.99.ipa",
+          "size": 50990578,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.9.98",
           "buildVersion": "65",
           "date": "2026-12-09",
