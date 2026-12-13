@@ -4554,5 +4554,21 @@
   "Kommentare im Lesetext": "Commentaries in the reading text",
   "Nein, nur in der Seitenleiste": "No, only in the side panel",
   "Unter dem jeweiligen Vers": "Under each verse",
-  "Am Ende des Kapitels": "At the end of the chapter"
+  "Am Ende des Kapitels": "At the end of the chapter",
+  "Bisher {0} Anmerkungen übersetzt, zusammen {1:N0} Tokens.": "So far {0} notes translated, {1:N0} tokens in all.",
+  "Bisher {0} Anmerkungen übersetzt.": "So far {0} notes translated.",
+  "Kommentar nicht übersetzt: ": "Commentary not translated: ",
+  "Kommentare bleiben in ihrer Sprache.": "Commentaries stay in their own language.",
+  "Kommentare übersetzen": "Translate commentaries",
+  "Mit der KI (Claude Code oder API-Schlüssel)": "With the AI (Claude Code or API key)",
+  "Mit Ollama (auf diesem Computer, kostenlos)": "With Ollama (on this computer, free)",
+  "Nein, in der Originalsprache": "No, in the original language",
+  "Nur Anmerkungen, die du wirklich siehst, werden übersetzt, jede nur einmal; das Ergebnis bleibt gespeichert.": "Only notes you actually see are translated, each one only once; the result is kept.",
+  "Ollama übersetzt auf diesem Computer, kostenlos und ohne Internet (Modell „{0}“).": "Ollama translates on this computer, free and without internet (model “{0}”).",
+  "Original zeigen": "Show original",
+  "übersetzt": "translated",
+  "Übersetzung zeigen": "Show translation",
+  "wird übersetzt …": "translating …",
+  "Zeigt Kommentare in der Sprache des Programms. Übersetzt wird nur eine Anmerkung, die du wirklich siehst, und jede nur einmal: Das Ergebnis bleibt gespeichert. Texte, die schon in deiner Sprache sind, werden nicht geschickt.": "Shows commentaries in the language of the program. Only a note you actually see is translated, and each only once: the result is kept. Texts already in your language are not sent.",
+  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "To translate with the AI you need Claude Code or your own API key (Settings → AI)."
 }

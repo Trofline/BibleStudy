@@ -4554,5 +4554,21 @@
   "Kommentare im Lesetext": "Комментарии в тексте",
   "Nein, nur in der Seitenleiste": "Нет, только на боковой панели",
   "Unter dem jeweiligen Vers": "Под каждым стихом",
-  "Am Ende des Kapitels": "В конце главы"
+  "Am Ende des Kapitels": "В конце главы",
+  "Bisher {0} Anmerkungen übersetzt, zusammen {1:N0} Tokens.": "Переведено примечаний: {0}, всего токенов: {1:N0}.",
+  "Bisher {0} Anmerkungen übersetzt.": "Переведено примечаний: {0}.",
+  "Kommentar nicht übersetzt: ": "Комментарий не переведён: ",
+  "Kommentare bleiben in ihrer Sprache.": "Комментарии остаются на своём языке.",
+  "Kommentare übersetzen": "Переводить комментарии",
+  "Mit der KI (Claude Code oder API-Schlüssel)": "С помощью ИИ (Claude Code или API-ключ)",
+  "Mit Ollama (auf diesem Computer, kostenlos)": "С Ollama (на этом компьютере, бесплатно)",
+  "Nein, in der Originalsprache": "Нет, на языке оригинала",
+  "Nur Anmerkungen, die du wirklich siehst, werden übersetzt, jede nur einmal; das Ergebnis bleibt gespeichert.": "Переводятся только примечания, которые ты действительно видишь, каждое лишь один раз; результат сохраняется.",
+  "Ollama übersetzt auf diesem Computer, kostenlos und ohne Internet (Modell „{0}“).": "Ollama переводит на этом компьютере, бесплатно и без интернета (модель «{0}»).",
+  "Original zeigen": "Показать оригинал",
+  "übersetzt": "переведено",
+  "Übersetzung zeigen": "Показать перевод",
+  "wird übersetzt …": "переводится …",
+  "Zeigt Kommentare in der Sprache des Programms. Übersetzt wird nur eine Anmerkung, die du wirklich siehst, und jede nur einmal: Das Ergebnis bleibt gespeichert. Texte, die schon in deiner Sprache sind, werden nicht geschickt.": "Показывает комментарии на языке программы. Переводится только примечание, которое ты действительно видишь, и каждое лишь один раз: результат сохраняется. Тексты, уже написанные на твоём языке, не отправляются.",
+  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "Для перевода с помощью ИИ нужен Claude Code или собственный API-ключ (Настройки → ИИ)."
 }

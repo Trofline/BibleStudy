@@ -4554,5 +4554,21 @@
   "Kommentare im Lesetext": "Comentarios en el texto",
   "Nein, nur in der Seitenleiste": "No, solo en el panel lateral",
   "Unter dem jeweiligen Vers": "Debajo de cada versículo",
-  "Am Ende des Kapitels": "Al final del capítulo"
+  "Am Ende des Kapitels": "Al final del capítulo",
+  "Bisher {0} Anmerkungen übersetzt, zusammen {1:N0} Tokens.": "Hasta ahora {0} notas traducidas, {1:N0} tokens en total.",
+  "Bisher {0} Anmerkungen übersetzt.": "Hasta ahora {0} notas traducidas.",
+  "Kommentar nicht übersetzt: ": "Comentario no traducido: ",
+  "Kommentare bleiben in ihrer Sprache.": "Los comentarios se quedan en su idioma.",
+  "Kommentare übersetzen": "Traducir comentarios",
+  "Mit der KI (Claude Code oder API-Schlüssel)": "Con la IA (Claude Code o clave API)",
+  "Mit Ollama (auf diesem Computer, kostenlos)": "Con Ollama (en este ordenador, gratis)",
+  "Nein, in der Originalsprache": "No, en el idioma original",
+  "Nur Anmerkungen, die du wirklich siehst, werden übersetzt, jede nur einmal; das Ergebnis bleibt gespeichert.": "Solo se traducen las notas que realmente ves, cada una una sola vez; el resultado se guarda.",
+  "Ollama übersetzt auf diesem Computer, kostenlos und ohne Internet (Modell „{0}“).": "Ollama traduce en este ordenador, gratis y sin internet (modelo «{0}»).",
+  "Original zeigen": "Mostrar original",
+  "übersetzt": "traducido",
+  "Übersetzung zeigen": "Mostrar traducción",
+  "wird übersetzt …": "traduciendo …",
+  "Zeigt Kommentare in der Sprache des Programms. Übersetzt wird nur eine Anmerkung, die du wirklich siehst, und jede nur einmal: Das Ergebnis bleibt gespeichert. Texte, die schon in deiner Sprache sind, werden nicht geschickt.": "Muestra los comentarios en el idioma del programa. Solo se traduce una nota que realmente ves, y cada una una sola vez: el resultado se guarda. Los textos que ya están en tu idioma no se envían.",
+  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "Para traducir con la IA necesitas Claude Code o tu propia clave API (Ajustes → IA)."
 }

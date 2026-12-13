@@ -4554,5 +4554,21 @@
   "Kommentare im Lesetext": "Commentaires dans le texte",
   "Nein, nur in der Seitenleiste": "Non, seulement dans le panneau latéral",
   "Unter dem jeweiligen Vers": "Sous chaque verset",
-  "Am Ende des Kapitels": "À la fin du chapitre"
+  "Am Ende des Kapitels": "À la fin du chapitre",
+  "Bisher {0} Anmerkungen übersetzt, zusammen {1:N0} Tokens.": "Jusqu’ici {0} notes traduites, {1:N0} jetons au total.",
+  "Bisher {0} Anmerkungen übersetzt.": "Jusqu’ici {0} notes traduites.",
+  "Kommentar nicht übersetzt: ": "Commentaire non traduit : ",
+  "Kommentare bleiben in ihrer Sprache.": "Les commentaires restent dans leur langue.",
+  "Kommentare übersetzen": "Traduire les commentaires",
+  "Mit der KI (Claude Code oder API-Schlüssel)": "Avec l’IA (Claude Code ou clé API)",
+  "Mit Ollama (auf diesem Computer, kostenlos)": "Avec Ollama (sur cet ordinateur, gratuit)",
+  "Nein, in der Originalsprache": "Non, dans la langue d’origine",
+  "Nur Anmerkungen, die du wirklich siehst, werden übersetzt, jede nur einmal; das Ergebnis bleibt gespeichert.": "Seules les notes que tu vois vraiment sont traduites, chacune une seule fois ; le résultat est conservé.",
+  "Ollama übersetzt auf diesem Computer, kostenlos und ohne Internet (Modell „{0}“).": "Ollama traduit sur cet ordinateur, gratuitement et sans internet (modèle « {0} »).",
+  "Original zeigen": "Afficher l’original",
+  "übersetzt": "traduit",
+  "Übersetzung zeigen": "Afficher la traduction",
+  "wird übersetzt …": "traduction …",
+  "Zeigt Kommentare in der Sprache des Programms. Übersetzt wird nur eine Anmerkung, die du wirklich siehst, und jede nur einmal: Das Ergebnis bleibt gespeichert. Texte, die schon in deiner Sprache sind, werden nicht geschickt.": "Affiche les commentaires dans la langue du programme. Seule une note que tu vois vraiment est traduite, et chacune une seule fois : le résultat est conservé. Les textes déjà dans ta langue ne sont pas envoyés.",
+  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "Pour traduire avec l’IA, il te faut Claude Code ou ta propre clé API (Réglages → IA)."
 }
