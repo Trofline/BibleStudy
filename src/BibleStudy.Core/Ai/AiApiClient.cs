@@ -119,7 +119,7 @@ public sealed class AiApiClient(HttpClient http)
 
     // ---- Claude (Anthropic Messages API) ------------------------------------------------------------------------------------
 
-    const string AnthropicVersion = "2026-10-21";
+    internal const string AnthropicVersion = "2026-10-21";
 
     /// <summary>Models that can hand a declined answer to another model on the server (beta "server-side fallback").</summary>
     static bool HasServerFallback(string model) =>
@@ -396,7 +396,7 @@ public sealed class AiApiClient(HttpClient http)
     }
 
     /// <summary>The provider's error in words for the user; the usual cases (wrong key, no credit, quota) get a clear sentence.</summary>
-    static async Task<string> ErrorTextAsync(string provider, HttpResponseMessage response, CancellationToken ct)
+    internal static async Task<string> ErrorTextAsync(string provider, HttpResponseMessage response, CancellationToken ct)
     {
         string? message = null;
         try

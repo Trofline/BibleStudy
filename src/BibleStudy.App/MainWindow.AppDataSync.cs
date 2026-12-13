@@ -40,7 +40,7 @@ public partial class MainWindow
         nameof(AppSettings.PendingUpdateFile), nameof(AppSettings.PendingUpdateVersion), nameof(AppSettings.LastSeenVersion), nameof(AppSettings.AllowedPlugins),
         // the AI programs of the PC (a phone always asks over the internet with its own key; the keys themselves stay in each device's key store)
         nameof(AppSettings.AiEngine), nameof(AppSettings.AiModel), nameof(AppSettings.OllamaModel), nameof(AppSettings.OllamaAutoStart),
-        nameof(AppSettings.OllamaTranslate), nameof(AppSettings.OllamaTranslateSize),
+        nameof(AppSettings.OllamaTranslate), nameof(AppSettings.OllamaTranslateSize), nameof(AppSettings.CommentaryTranslate),
         // voices downloaded on this device, microphone and camera
         nameof(AppSettings.SpeakVoice), nameof(AppSettings.SpeakVoiceIds),
         nameof(AppSettings.CollabMic), nameof(AppSettings.CollabCamera), nameof(AppSettings.CollabCameraQuality), nameof(AppSettings.CollabCameraFps),
@@ -51,7 +51,7 @@ public partial class MainWindow
         nameof(AppSettings.SetupDone), nameof(AppSettings.TourPending), nameof(AppSettings.DeepTourStep), nameof(AppSettings.DeepTourSeen), nameof(AppSettings.DeepTourOffered),
         nameof(AppSettings.DeepTourDone), nameof(AppSettings.TabToursSeen), nameof(AppSettings.TabToursAsked), nameof(AppSettings.ReadGesturesSeen), nameof(AppSettings.TipShown),
         nameof(AppSettings.SuggestionsSeen), nameof(AppSettings.LastSuggestionDay), nameof(AppSettings.SourcesNoticeSeen), nameof(AppSettings.ImportRefreshAsked),
-        nameof(AppSettings.ReminderShownOn), nameof(AppSettings.AccentDefaultMoved), nameof(AppSettings.GlassLookDefaulted), nameof(AppSettings.MotionDefaulted),
+        nameof(AppSettings.ReminderShownOn), nameof(AppSettings.AccentDefaultMoved), nameof(AppSettings.GlassLookDefaulted), nameof(AppSettings.MotionDefaulted), nameof(AppSettings.CommentaryInTextDefaulted),
         nameof(AppSettings.AnimationLevel), nameof(AppSettings.CategoriesSeeded),
     };
 

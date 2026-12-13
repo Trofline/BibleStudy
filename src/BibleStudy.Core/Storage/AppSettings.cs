@@ -344,6 +344,10 @@ public sealed class AppSettings
     public string Commentary { get; set; } = "";
     /// <summary>The notes of the commentaries in the reading text too: "" not (only the side panel), "Verse" under the verse they are about, "End" after the last verse.</summary>
     public string CommentaryInText { get; set; } = "";
+    /// <summary>Set once "under the verse" became the default (2026-12): installations that never chose got it, a later choice stays.</summary>
+    public bool CommentaryInTextDefaulted { get; set; }
+    /// <summary>Commentary notes in the program language: "" no, "ollama" with the local model, "ai" with Claude Code or the user's API key (cached, only what is seen).</summary>
+    public string CommentaryTranslate { get; set; } = "";
     public Dictionary<string, string> KeyBindings { get; set; } = [];
     /// <summary>Plugins the user has allowed: plugin id → fingerprint of its plugin.json at the time (a changed plugin must be allowed again).</summary>
     public Dictionary<string, string> AllowedPlugins { get; set; } = [];

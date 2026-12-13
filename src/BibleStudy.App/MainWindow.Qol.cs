@@ -71,12 +71,28 @@ public partial class MainWindow
         HeadingSizeSlider.Value = Math.Clamp(_settings.HeadingScale, 0.8, 2.0);
         HeadingSizeLabel.Text = L("Größe der Überschriften: {0} %", Math.Round(HeadingSizeSlider.Value * 100));
         HeadingSizeSlider.ValueChanged += (_, e) => { _settings.HeadingScale = Math.Round(e.NewValue, 2); HeadingSizeLabel.Text = L("Größe der Überschriften: {0} %", Math.Round(_settings.HeadingScale * 100)); Redraw(); };
+        // "under the verse" is the default (also for installations made before, as long as no one chose; the notes show only with commentaries on)
+        if (!_settings.CommentaryInTextDefaulted)
+        {
+            if (_settings.CommentaryInText == "") _settings.CommentaryInText = "Verse";
+            _settings.CommentaryInTextDefaulted = true; SaveSettings();
+        }
         CommentaryInTextBox.SelectedIndex = Math.Max(0, Array.IndexOf(CommentaryInTextModes, _settings.CommentaryInText));
         CommentaryInTextBox.SelectionChanged += (_, _) =>
         {
             _settings.CommentaryInText = CommentaryInTextModes[Math.Max(0, CommentaryInTextBox.SelectedIndex)];
             // in the text means wanting to see them
             if (_qolReady && _settings.CommentaryInText != "" && CommentariesCheck.IsChecked != true) CommentariesCheck.IsChecked = true;
+            Redraw();
+        };
+        CommentaryTranslateBox.SelectedIndex = Math.Max(0, Array.IndexOf(CommentaryTranslateModes, _settings.CommentaryTranslate));
+        ShowCommentaryTranslateStats();
+        CommentaryTranslateBox.SelectionChanged += (_, _) =>
+        {
+            _settings.CommentaryTranslate = CommentaryTranslateModes[Math.Max(0, CommentaryTranslateBox.SelectedIndex)];
+            _ctFailed.Clear();
+            ShowCommentaryTranslateStats();
+            if (_settings.CommentaryTranslate == "ollama") _ = CheckTranslateModelAsync();
             Redraw();
         };
         VerseNumberBox.SelectionChanged += (_, _) => { _settings.VerseNumbers = VerseNumberModes[Math.Max(0, VerseNumberBox.SelectedIndex)]; Redraw(); };

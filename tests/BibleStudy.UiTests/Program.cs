@@ -1622,6 +1622,13 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     sA.CollabName = keepName; sA.CollabId = keepId; sA.CollabFriends.Clear(); sA.CollabFriends.AddRange(keepFriends);
 }
 
+// the notes of the commentaries stand under the verse by default, and the translation of them is off until chosen
+{
+    var st = (AppSettings)typeof(MainWindow).GetField("_settings", All)!.GetValue(win)!;
+    Check("commentaries in the reading text: under the verse by default", st.CommentaryInText == "Verse" && st.CommentaryInTextDefaulted && C<ComboBox>("CommentaryInTextBox").SelectedIndex == 1, $"{st.CommentaryInText} {C<ComboBox>("CommentaryInTextBox").SelectedIndex}");
+    Check("translating commentaries is off by default", st.CommentaryTranslate == "" && C<ComboBox>("CommentaryTranslateBox").SelectedIndex == 0);
+}
+
 // commentaries turned on stay reachable after a restart: the tab "Kommentare" is in "Bücher" when the program starts with them on
 {
     var navField = typeof(MainWindow).GetField("NavGroups", All)!; var onField = typeof(MainWindow).GetField("CommentariesOn", All)!;
