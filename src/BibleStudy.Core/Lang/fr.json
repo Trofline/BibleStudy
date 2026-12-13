@@ -4538,5 +4538,8 @@
   "Kapitel als gelesen abhaken, markieren, merken, vorlesen und die Schriftgröße.": "Cocher le chapitre comme lu, surligner, retenir, lire à voix haute et la taille du texte.",
   "Lesen, markieren, merken, Notizen und Suche. Weniger Knöpfe, leichter Einstieg.": "Lire, surligner, retenir, notes et recherche. Moins de boutons, un début facile.",
   "Suchen, Vers (alles zum angeklickten Vers), Notizen, deine Markierungen im Explorer, Lesepläne, Einstellungen und Hilfe.": "Rechercher, Verset (tout sur le verset cliqué), notes, tes surlignages dans l’explorateur, plans de lecture, réglages et aide.",
-  "Umschalten geht jederzeit in den Einstellungen; dabei geht nichts verloren.": "Tu peux changer à tout moment dans les réglages ; rien n’est perdu."
+  "Umschalten geht jederzeit in den Einstellungen; dabei geht nichts verloren.": "Tu peux changer à tout moment dans les réglages ; rien n’est perdu.",
+  "Einfach-Modus ausschalten?": "Désactiver le mode simple ?",
+  "Dann siehst du alle Funktionen: Grundtext, Wortstudie, Graphen, Dokumente, Zusammen studieren und mehr. In den Einstellungen kannst du jederzeit zum Einfach-Modus zurück.": "Vous verrez alors toutes les fonctions : texte original, étude de mots, graphes, documents, étudier ensemble et plus encore. Vous pouvez revenir au mode simple à tout moment dans les paramètres.",
+  "Ausschalten": "Désactiver"
 }

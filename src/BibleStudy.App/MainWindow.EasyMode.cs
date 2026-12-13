@@ -36,10 +36,23 @@ public partial class MainWindow
 
     void InitEasyMode()
     {
-        ModeTopBtn.Click += (_, _) => SetEasyMode(!_settings.EasyMode);
+        ModeTopBtn.Click += async (_, _) => await LeaveEasyModeAsync();
         EasyModeCheck.IsChecked = _settings.EasyMode;
         EasyModeCheck.IsCheckedChanged += (_, _) => { if (EasyModeCheck.IsChecked != _settings.EasyMode) SetEasyMode(EasyModeCheck.IsChecked == true); };
         ApplyEasyMode();
+    }
+
+    /// <summary>
+    /// The button at the top (and the Mac menu) turned simple mode off at the first click, also by mistake: it asks first, and only a yes shows
+    /// every feature. The switch in the settings and the row in the phone's "Mehr" sheet stay without a question (there one switches on purpose).
+    /// </summary>
+    async Task LeaveEasyModeAsync()
+    {
+        if (!_settings.EasyMode) return;
+        var answer = await AskAsync(L("Einfach-Modus ausschalten?"),
+            L("Dann siehst du alle Funktionen: Grundtext, Wortstudie, Graphen, Dokumente, Zusammen studieren und mehr. In den Einstellungen kannst du jederzeit zum Einfach-Modus zurück."),
+            L("Ausschalten"), L("Abbrechen"));
+        if (answer == 0) SetEasyMode(false);
     }
 
     /// <summary>Switches simple mode on or off, remembers it and shows the program accordingly.</summary>
