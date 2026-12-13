@@ -164,7 +164,7 @@ public partial class MainWindow
         marks.Click += (_, _) => Dispatcher.UIThread.Post(() => MarksTopBtn.IsChecked = MarksTopBtn.IsChecked != true);
         view.Items.Add(marks);
         var easy = new NativeMenuItem(L("Einfach-Modus")) { ToggleType = MenuItemToggleType.CheckBox };
-        easy.Click += (_, _) => Dispatcher.UIThread.Post(() => SetEasyMode(!_settings.EasyMode));
+        easy.Click += (_, _) => Dispatcher.UIThread.Post(() => { if (_settings.EasyMode) _ = LeaveEasyModeAsync(); else SetEasyMode(true); });   // off only after a question
         view.Items.Add(easy);
         view.Opening += (_, _) => { split.IsChecked = SplitTopBtn.IsChecked == true; marks.IsChecked = MarksTopBtn.IsChecked == true; easy.IsChecked = _settings.EasyMode; };
         Line(view);

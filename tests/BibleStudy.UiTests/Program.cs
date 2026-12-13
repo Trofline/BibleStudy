@@ -307,7 +307,13 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     var easyRail = RailLabels();
     Check("simple mode: only the essentials on the rail", !easyRail.Contains("KI") && !easyRail.Contains("Zusammen") && !easyRail.Contains("Studium") && easyRail.Contains("Suchen") && easyRail.Contains("Notizen") && easyRail.Contains("Optionen"), easyRail);
     Check("simple mode: the settings show it switched on", C<CheckBox>("EasyModeCheck").IsChecked == true);
-    Press2(C<Button>("ModeTopBtn"));
+    // the button asks first: "Abbrechen" keeps simple mode, only "Ausschalten" shows everything
+    var ask = Dlg(() => { Press2(C<Button>("ModeTopBtn")); return null; }, out _);
+    Check("\"Alle Funktionen zeigen\" asks before it turns simple mode off", ask.Title == "Einfach-Modus ausschalten?" && firstSettings.EasyMode, ask.Title ?? "");
+    Press2(Plain(ask).First(b => (b.Content as string) == "Abbrechen"));
+    Check("cancelling the question keeps simple mode", firstSettings.EasyMode && C<Button>("ModeTopBtn").IsVisible);
+    ask = Dlg(() => { Press2(C<Button>("ModeTopBtn")); return null; }, out _);
+    Press2(Plain(ask).First(b => (b.Content as string) == "Ausschalten"));
     Settle(300);
     var fullRail = RailLabels();
     Check("\"Alle Funktionen zeigen\" brings the whole program back", !firstSettings.EasyMode && !C<Button>("ModeTopBtn").IsVisible && fullRail.Contains("KI") && fullRail.Contains("Studium") && C<CheckBox>("EasyModeCheck").IsChecked == false, fullRail);
