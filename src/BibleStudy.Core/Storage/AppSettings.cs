@@ -273,7 +273,12 @@ public sealed class AppSettings
     public string TermsAccepted { get; set; } = "";
     public string ReaderFont { get; set; } = "Crimson Text";
     public double LineSpacing { get; set; } = 1.7;
-    public int ReaderWidth { get; set; } = 760;
+    /// <summary>The widest line of the reading text on a PC, in pixels (the window may give less). <see cref="ReaderWidthFull"/> or more = the whole width.</summary>
+    public int ReaderWidth { get; set; } = DefaultReaderWidth;
+    public const int DefaultReaderWidth = 960;
+    public const int ReaderWidthFull = 1800;
+    /// <summary>The text column once stopped at 760 pixels and left much of a wide window empty: older narrower values were widened once.</summary>
+    public bool ReaderWidthWidened { get; set; }
     public string VerseNumbers { get; set; } = "Small";   // Small | Normal | Hidden
     public bool JesusRed { get; set; } = true;
     /// <summary>Words of Jesus for translations that do not mark them, estimated from the KJV.</summary>
@@ -471,6 +476,11 @@ public sealed class AppSettings
         {
             if (s.Accent == "Messing") s.Accent = DefaultAccent;   // the old default: the new default replaces it
             s.AccentDefaultMoved = true;
+        }
+        if (!s.ReaderWidthWidened)
+        {
+            s.ReaderWidth = Math.Max(s.ReaderWidth, DefaultReaderWidth);   // a wide window has room: the text uses it (still adjustable under Textbreite)
+            s.ReaderWidthWidened = true;
         }
         if (!s.AutoInstallChosen && s.AutoUpdate) s.AutoInstallUpdates = true;   // never set by hand: the default (on) applies, also to files saved when it was off
         if (s.AiContext == OldDefaultAiContext || s.AiContext == GermanAiContext) s.AiContext = DefaultAiContext;   // never changed by the user: the new default replaces it

@@ -1679,6 +1679,7 @@
   "Teile nur Inhalte, an denen du die Rechte hast oder deren Weitergabe erlaubt ist. Importierte Bibeltexte (nur private Nutzung) verschickt dieses Programm nicht; Texte, die du in eigenen Dokumenten zitierst, prüfst du selbst.": "Share only content you have the rights to or whose sharing is permitted. This program does not send imported Bible texts (private use only); texts you quote in your own documents are yours to check.",
   "Text": "Text",
   "Textbreite": "Text width",
+  "Textbreite: ganze Breite": "Text width: full width",
   "Textbreite: {0}": "Text width: {0}",
   "Thema eingeben: verwandte Wörter und wie oft sie gemeinsam in einem Vers stehen. Doppelklick auf einen Knoten: mehr davon.": "Enter a topic: related words and how often they share a verse. Double-click a node: more of them.",
   "Thema, z. B. Vergebung, Mut, Trost …": "Topic, e.g. forgiveness, courage, comfort …",
