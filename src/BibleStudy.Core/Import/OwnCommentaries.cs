@@ -18,6 +18,8 @@ public sealed record ParsedCommentary(string Name, IReadOnlyList<CommentaryEntry
 /// <item>modules of Bible programs: e-Sword (.cmtx, e-Sword HD .cmti), MySword (.cmt.mybible), MyBible (.commentaries.SQLite3), theWord (.cmt.twm)
 /// and SWORD (Xiphos, BibleTime, AndBible: the .zip of CrossWire, a .conf of an installed module, or a .imp file);</item>
 /// <item>OSIS commentaries (.xml, .osis);</item>
+/// <item>e-books (.epub, without copy protection): the chapters in reading order like web pages; a paragraph that begins with verse numbers ("26." or
+/// "1-3 (Heb. 11:3).", the way printed commentaries number their notes) starts the entry for these verses of the chapter of the heading before;</item>
 /// <item>documents that another program (Logos, Accordance, Word …) exported: Word (.docx), OpenDocument (.odt), RTF, PDF and web pages (HTML),
 /// and Markdown or text files. In them a line with a Bible reference ("## Joh 3,16-18", "John 3:16–18", after a heading with the book also "3:16" or "Vers 16")
 /// starts the entry for these verses, and a heading with a chapter ("## Johannes 3") the introduction of that chapter.</item>
@@ -27,7 +29,7 @@ public sealed record ParsedCommentary(string Name, IReadOnlyList<CommentaryEntry
 public static partial class OwnCommentaries
 {
     public static readonly string[] Extensions =
-        [".cmtx", ".cmti", ".mybible", ".sqlite3", ".twm", ".zip", ".conf", ".imp", ".xml", ".osis", ".docx", ".odt", ".rtf", ".pdf", ".html", ".htm", ".md", ".markdown", ".txt"];
+        [".cmtx", ".cmti", ".mybible", ".sqlite3", ".twm", ".zip", ".conf", ".imp", ".xml", ".osis", ".docx", ".odt", ".rtf", ".pdf", ".html", ".htm", ".epub", ".md", ".markdown", ".txt"];
 
     /// <summary>The patterns for the file dialog.</summary>
     public static string[] Patterns => Extensions.Select(e => "*" + e).ToArray();
@@ -41,6 +43,7 @@ public static partial class OwnCommentaries
             ".md" or ".markdown" or ".txt" => ReadText(File.ReadAllText(path), fallback),
             ".imp" => ReadImp(File.ReadAllText(path), fallback),
             ".docx" or ".odt" or ".rtf" or ".pdf" or ".html" or ".htm" => ReadDocument(path, fallback),
+            ".epub" => ReadEpub(path, fallback),
             ".xml" or ".osis" => ReadOsis(path, fallback),
             ".zip" or ".conf" => ReadSword(path),
             ".twm" => ReadTheWord(path, fallback),
@@ -327,9 +330,7 @@ public static partial class OwnCommentaries
             var html = File.ReadAllText(path);
             var title = Regex.Match(html, @"<title>(.*?)</title>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
             if (title.Success && System.Net.WebUtility.HtmlDecode(title.Groups[1].Value).Trim() is { Length: > 0 } t) lines.Add("# " + t);
-            // bold at the start of a paragraph stays marked, so that a reference there is found
-            html = Regex.Replace(html, @"<(b|strong)\b[^>]*>(.*?)</\1\s*>", "**$2**", RegexOptions.Singleline | RegexOptions.IgnoreCase);
-            lines.AddRange(BibleImporters.HtmlToLines(html));
+            lines.AddRange(HtmlLines(html));
         }
         else
         {
@@ -350,6 +351,30 @@ public static partial class OwnCommentaries
         return ReadText(string.Join("\n", lines), fallback, lenient: true);
     }
 
+    /// <summary>The lines of a web page; bold at the start of a paragraph stays marked, so that a reference there is found.</summary>
+    static IEnumerable<string> HtmlLines(string html)
+    {
+        html = Regex.Replace(html, @"<(b|strong)\b[^>]*>(.*?)</\1\s*>", "**$2**", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        return BibleImporters.HtmlToLines(html).Select(l => l.Replace("<sup>", "").Replace("</sup>", ""));
+    }
+
+    /// <summary>
+    /// An e-book (.epub): its pages in reading order, read like web pages. The book's title names the commentary. Plain lines that only name a book or a chapter
+    /// ("Genesis", "Chapter 3") count as headings, and a paragraph that begins with verse numbers ("26." or "1-3 (Heb. 11:3).") starts the entry for these verses.
+    /// </summary>
+    static ParsedCommentary ReadEpub(string path, string fallback)
+    {
+        var (title, pages) = BibleImporters.EpubHtml(path);
+        var lines = new List<string>();
+        if (!string.IsNullOrWhiteSpace(title)) lines.Add("# " + title.Trim());
+        foreach (var page in pages)
+        {
+            lines.AddRange(BibleImporters.PromoteHeadings(HtmlLines(page)));
+            lines.Add("");
+        }
+        return ReadText(string.Join("\n", lines), fallback, lenient: true, verseLeads: true);
+    }
+
     // ---- Markdown and text ------------------------------------------------------------------------------------------------
 
     /// <summary>
@@ -358,7 +383,9 @@ public static partial class OwnCommentaries
     /// or "Vers 16" are enough. A first heading that is no reference names the commentary.
     /// </summary>
     /// <param name="lenient">For exported documents: a line that begins with a reference in bold ("**3:16** text") also starts an entry, with the rest of the line as its text.</param>
-    public static ParsedCommentary ReadText(string text, string fallbackName, bool lenient = false)
+    /// <param name="verseLeads">For e-books: after a chapter heading, a line that begins with plain verse numbers ("26. text", "26, 27. text", "1-3 (Heb. 11:3). text")
+    /// also starts an entry. Only numbers that do not go back behind the entry before count, so that a numbered list inside a note stays text.</param>
+    public static ParsedCommentary ReadText(string text, string fallbackName, bool lenient = false, bool verseLeads = false)
     {
         var lines = text.TrimStart('﻿').ReplaceLineEndings("\n").Split('\n').ToList();
         string? name = null;
@@ -395,6 +422,14 @@ public static partial class OwnCommentaries
                 open = (h.Book, h.Chapter, h.From, h.To);
                 continue;
             }
+            // first, so that "**26, 27.**" is verses 26–27 and not chapter 26
+            if (verseLeads && book is not null && chapter > 0 && VerseLead(line.Replace("**", ""), open, book, chapter) is { } lead)
+            {
+                Close();
+                open = (book, chapter, lead.From, lead.To);
+                body.Add(line.Replace("**", "").Trim());
+                continue;
+            }
             if (lenient && LeadingBold().Match(line) is { Success: true } lb
                 && (Header(lb.Groups["r"].Value, book, chapter) is { BookOnly: false } named ? named : BoldVerse(lb.Groups["r"].Value, book, chapter)) is { } inline)
             {
@@ -428,6 +463,23 @@ public static partial class OwnCommentaries
         var to = m.Groups["e"].Success ? int.Parse(m.Groups["e"].Value) : from;
         return from is > 0 and <= 176 ? new(book, chapter, from, Math.Max(from, to)) : null;
     }
+
+    /// <summary>
+    /// "26. text", "26, 27. text", "1-3 (Heb. 11:3). text": the verses a paragraph of a printed commentary is about, in the chapter of the heading before;
+    /// null when the line does not begin so, or when the verses go back behind the entry before in the same chapter (a numbered list inside a note).
+    /// </summary>
+    static (int From, int To)? VerseLead(string line, (string Book, int Chapter, int From, int To)? open, string book, int chapter)
+    {
+        var m = VerseLeadPattern().Match(line.Trim());
+        if (!m.Success) return null;
+        var numbers = Regex.Matches(m.Groups["n"].Value, @"\d{1,3}").Select(n => int.Parse(n.Value)).ToList();
+        int from = numbers.Min(), to = numbers.Max();
+        if (from <= 0 || to > 176) return null;
+        if (open is { } o && o.Book == book && o.Chapter == chapter && from < o.From) return null;
+        return (from, to);
+    }
+
+    [GeneratedRegex(@"^(?<n>\d{1,3}[a-e]?(?:\s*[-–—,]\s*\d{1,3}[a-e]?){0,6})(?:\.\s*(?:\([^)]{1,120}\)\.?\s*)?|\s*\([^)]{1,120}\)\.?\s*)\S")] private static partial Regex VerseLeadPattern();
 
     sealed record Place(string Book, int Chapter, int From, int To, bool BookOnly = false);
 

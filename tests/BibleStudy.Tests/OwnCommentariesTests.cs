@@ -75,4 +75,44 @@ public class OwnCommentariesTests : IDisposable
         Assert.Empty(store.List());
         Assert.Empty(store.All(id));
     }
+
+    /// <summary>A small e-book like a printed commentary: book and chapter headings, notes numbered by verse (made-up text).</summary>
+    string MakeEpub(params string[] pages)
+    {
+        var path = Path.Combine(_dir, "Notes.epub");
+        using var zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create);
+        void Put(string name, string text) { using var w = new StreamWriter(zip.CreateEntry(name).Open()); w.Write(text); }
+        Put("mimetype", "application/epub+zip");
+        Put("META-INF/container.xml", "<?xml version=\"1.0\"?><container xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles><rootfile full-path=\"OEBPS/content.opf\"/></rootfiles></container>");
+        var items = string.Concat(pages.Select((_, i) => $"<item id=\"p{i}\" href=\"p{i}.xhtml\" media-type=\"application/xhtml+xml\"/>"));
+        var spine = string.Concat(pages.Select((_, i) => $"<itemref idref=\"p{i}\"/>"));
+        Put("OEBPS/content.opf", $"<?xml version=\"1.0\"?><package xmlns=\"http://www.idpf.org/2007/opf\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><metadata><dc:title>Sample Notes</dc:title></metadata><manifest>{items}</manifest><spine>{spine}</spine></package>");
+        for (var i = 0; i < pages.Length; i++) Put($"OEBPS/p{i}.xhtml", $"<html xmlns=\"http://www.w3.org/1999/xhtml\"><body>{pages[i]}</body></html>");
+        return path;
+    }
+
+    [Fact]
+    public void An_epub_with_notes_numbered_by_verse_is_read_in_reading_order()
+    {
+        var path = MakeEpub(
+            "<h1>Comments</h1><p>A preface that belongs to no verse.</p><h2>Genesis</h2><h3>Chapter 1</h3><p>About the chapter as a whole.</p>"
+            + "<p>1-3 (Heb. 11:3). <b>The Beginning.</b>—A first note.</p><p>It goes on here. {X 1.1}</p>"
+            + "<p><b>26, 27.</b> A note on two verses.</p><p>Three points:</p><p>1. one</p><p>2. two</p>",
+            "<p>Chapter 2</p><p>4. A note in the next chapter.</p><h2>Exodus</h2><h3>Chapter 3</h3><p>14. I am.</p>");
+        var c = OwnCommentaries.Read(path);
+        Assert.Equal("Sample Notes", c.Name);
+        Assert.Equal(
+            [("GEN", 1, 0, 0), ("GEN", 1, 1, 3), ("GEN", 1, 26, 27), ("GEN", 2, 4, 4), ("EXO", 3, 14, 14)],
+            c.Entries.Select(e => (e.Book, e.Chapter, e.From, e.To)).ToArray());
+        Assert.Equal("1-3 (Heb. 11:3). The Beginning.—A first note.\nIt goes on here. {X 1.1}", c.Entries[1].Text);
+        // the numbered list inside the note on 26–27 goes back behind verse 26: it stays text
+        Assert.Equal("26, 27. A note on two verses.\nThree points:\n1. one\n2. two", c.Entries[2].Text);
+    }
+
+    [Fact]
+    public void Plain_numbered_lines_in_markdown_stay_text()
+    {
+        var c = OwnCommentaries.ReadText("## Johannes 3\n\n16. kein Vers, nur eine Liste\n", "x");
+        Assert.Equal([("JHN", 3, 0, 0)], c.Entries.Select(e => (e.Book, e.Chapter, e.From, e.To)).ToArray());
+    }
 }
