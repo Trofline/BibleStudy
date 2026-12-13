@@ -62,8 +62,8 @@ public partial class MainWindow
             SearchBox.Text = $"Bezug:\"{book.CommonName} 1-{book.NumberOfChapters}\"";
             await SearchAsync();
         };
-        // a narrow window must keep room for the text: the thread graph gives way (its labels shorten themselves)
-        ReaderHost.SizeChanged += (_, e) => ThreadPane.MaxWidth = _phone ? Math.Clamp(e.NewSize.Width * 0.3, 96, 140) : Math.Clamp(e.NewSize.Width * 0.42, 290, ThreadGraph.GraphWidth);
+        // a narrow window must keep room for the text: the thread graph gives way early (its labels shorten themselves)
+        ReaderHost.SizeChanged += (_, e) => ThreadPane.MaxWidth = _phone ? Math.Clamp(e.NewSize.Width * 0.3, 96, 140) : Math.Clamp(e.NewSize.Width * 0.34, 260, ThreadGraph.GraphWidth);
         ThreadPane.Picked += ShowRefsFlyout;
         ThreadPane.Jump += r => FollowXref(r.Target, r.EndVerse);
         ThreadPane.BuildRequested += async () => await BuildGraphAsync();

@@ -58,15 +58,16 @@ public partial class MainWindow
         CloseAnimBox.SelectedIndex = Math.Max(0, Array.IndexOf(CloseStyles, CloseStyle));
         CloseAnimBox.SelectionChanged += (_, _) => { if (CloseAnimBox.SelectedIndex >= 0) { _settings.CloseAnimation = CloseStyles[CloseAnimBox.SelectedIndex]; SaveSettings(); } };
         HeadingCheck.IsChecked = _settings.ChapterHeading; ScrollReadCheck.IsChecked = _settings.ScrollMarksRead;
-        LineLabel.Text = L("Zeilenabstand: {0:0.0}", _settings.LineSpacing); WidthLabel.Text = L("Textbreite: {0}", _settings.ReaderWidth);
+        LineLabel.Text = L("Zeilenabstand: {0:0.0}", _settings.LineSpacing); WidthLabel.Text = WidthText();
         SpeakLabel.Text = L("Vorlesen: Geschwindigkeit {0:+0;-0;normal}", _settings.SpeakRate);
         BuildAccentPanel();
         ApplyAccent(_settings.Accent);
 
+        string WidthText() => _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? L("Textbreite: ganze Breite") : L("Textbreite: {0}", _settings.ReaderWidth);
         async void Redraw() { if (_qolReady) { SaveSettings(); await RedrawChapterAsync(); } }
         FontBox.SelectionChanged += (_, _) => { if (FontBox.SelectedItem is string f) { _settings.ReaderFont = f; Redraw(); } };
         LineSlider.ValueChanged += (_, e) => { _settings.LineSpacing = Math.Round(e.NewValue, 1); LineLabel.Text = L("Zeilenabstand: {0:0.0}", _settings.LineSpacing); Redraw(); };
-        WidthSlider.ValueChanged += (_, e) => { _settings.ReaderWidth = (int)e.NewValue; WidthLabel.Text = L("Textbreite: {0}", _settings.ReaderWidth); if (_qolReady) { FitReader(); SaveSettings(); } };
+        WidthSlider.ValueChanged += (_, e) => { _settings.ReaderWidth = (int)e.NewValue; WidthLabel.Text = WidthText(); if (_qolReady) { FitReader(); SaveSettings(); } };
         HeadingModeBox.SelectionChanged += (_, _) => { _settings.HeadingMode = HeadingModes[Math.Max(0, HeadingModeBox.SelectedIndex)]; Redraw(); };
         HeadingSizeSlider.Value = Math.Clamp(_settings.HeadingScale, 0.8, 2.0);
         HeadingSizeLabel.Text = L("Größe der Überschriften: {0} %", Math.Round(HeadingSizeSlider.Value * 100));

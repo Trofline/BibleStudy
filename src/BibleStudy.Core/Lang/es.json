@@ -1679,6 +1679,7 @@
   "Teile nur Inhalte, an denen du die Rechte hast oder deren Weitergabe erlaubt ist. Importierte Bibeltexte (nur private Nutzung) verschickt dieses Programm nicht; Texte, die du in eigenen Dokumenten zitierst, prüfst du selbst.": "Comparte solo contenido sobre el que tengas derechos o cuya difusión esté permitida. Este programa no envía textos bíblicos importados (solo uso privado); los textos que cites en tus propios documentos los revisas tú.",
   "Text": "Texto",
   "Textbreite": "Ancho del texto",
+  "Textbreite: ganze Breite": "Ancho del texto: todo el ancho",
   "Textbreite: {0}": "Ancho del texto: {0}",
   "Thema eingeben: verwandte Wörter und wie oft sie gemeinsam in einem Vers stehen. Doppelklick auf einen Knoten: mehr davon.": "Escribe un tema: palabras relacionadas y con qué frecuencia comparten versículo. Doble clic en un nodo: más de ellas.",
   "Thema, z. B. Vergebung, Mut, Trost …": "Tema, p. ej. perdón, valentía, consuelo …",

@@ -771,7 +771,7 @@
                                 <TextBlock x:Name="LineLabel" Text="Zeilenabstand" Margin="0,8,0,0" />
                                 <Slider x:Name="LineSlider" Classes="setting" Minimum="1.2" Maximum="2.4" Value="1.7" TickFrequency="0.1" IsSnapToTickEnabled="True" />
                                 <TextBlock x:Name="WidthLabel" Text="Textbreite" Margin="0,8,0,0" />
-                                <Slider x:Name="WidthSlider" Classes="setting" Minimum="480" Maximum="1100" Value="760" TickFrequency="20" IsSnapToTickEnabled="True" />
+                                <Slider x:Name="WidthSlider" Classes="setting" Minimum="480" Maximum="1800" Value="960" TickFrequency="20" IsSnapToTickEnabled="True" />
                                 <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto" >
                                     <TextBlock Text="Schriftart" VerticalAlignment="Center" />
                                     <Border Classes="pill" Grid.Column="1" HorizontalAlignment="Left"><ComboBox x:Name="FontBox" Width="180" /></Border>
