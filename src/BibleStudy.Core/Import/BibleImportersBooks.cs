@@ -64,6 +64,14 @@ public static partial class BibleImporters
 
     public static ParsedBible ReadEpub(string path, string languageCode)
     {
+        var (_, pages) = EpubHtml(path);
+        var lines = pages.SelectMany(HtmlToLines);
+        return ReadMarkdownLines(PromoteHeadings(lines), Path.GetFileNameWithoutExtension(path), languageCode);
+    }
+
+    /// <summary>The title and the text pages (HTML) of an EPUB in reading order. Copy-protected books are refused.</summary>
+    public static (string? Title, List<string> Pages) EpubHtml(string path)
+    {
         using var zip = ZipFile.OpenRead(path);
         if (zip.GetEntry("META-INF/rights.xml") is not null) throw Protected();
         if (zip.GetEntry("META-INF/encryption.xml") is { } enc)
@@ -75,8 +83,20 @@ public static partial class BibleImporters
         }
         var pages = EpubPages(zip);
         if (pages.Count == 0) throw new InvalidDataException(L("In der EPUB-Datei wurden keine Textseiten gefunden."));
-        var lines = pages.SelectMany(p => HtmlToLines(ReadEntry(p)));
-        return ReadMarkdownLines(PromoteHeadings(lines), Path.GetFileNameWithoutExtension(path), languageCode);
+        return (EpubTitle(zip), pages.Select(ReadEntry).ToList());
+    }
+
+    /// <summary>dc:title of the package file, if there is one.</summary>
+    static string? EpubTitle(ZipArchive zip)
+    {
+        try
+        {
+            var container = zip.GetEntry("META-INF/container.xml");
+            var opfPath = container is null ? null : (string?)XDocument.Parse(ReadEntry(container)).Descendants().FirstOrDefault(e => e.Name.LocalName == "rootfile")?.Attribute("full-path");
+            if (opfPath is null || zip.GetEntry(opfPath) is not { } opf) return null;
+            return XDocument.Parse(ReadEntry(opf)).Descendants().FirstOrDefault(e => e.Name.LocalName == "title")?.Value.Trim() is { Length: > 0 } t ? t : null;
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { return null; }
     }
 
     [GeneratedRegex(@"\.(ttf|otf|woff2?|eot)$", RegexOptions.IgnoreCase)] private static partial Regex FontExtension();
