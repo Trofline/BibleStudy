@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Text.RegularExpressions;
 using BibleStudy.Core.Models;
 using Microsoft.Data.Sqlite;
 
@@ -56,7 +58,42 @@ public sealed class LocalCommentaryStore
             ins.ExecuteNonQuery();
         }
         tx.Commit();
+        _books.TryRemove(id, out _);
         return id;
+    }
+
+    readonly ConcurrentDictionary<string, HashSet<string>> _books = new();
+
+    /// <summary>The books a commentary has entries for (kept after the first ask, until it is read in again or removed).</summary>
+    public IReadOnlySet<string> Books(string id) => _books.GetOrAdd(id, i =>
+    {
+        using var con = Open(); using var cmd = con.CreateCommand();
+        cmd.CommandText = "SELECT DISTINCT book FROM entries WHERE commentary=$i";
+        cmd.Parameters.AddWithValue("$i", i);
+        using var r = cmd.ExecuteReader();
+        var set = new HashSet<string>();
+        while (r.Read()) set.Add(r.GetString(0));
+        return set;
+    });
+
+    /// <summary>
+    /// The name of a commentary without its volume ("SDA Bible Commentary, vol. 1 (EGW)" → "sda bible commentary (egw)"): the volumes of one work, read in one by one,
+    /// have the same series, so the program can go on to the volume that has the book being read.
+    /// </summary>
+    public static string Series(string name)
+    {
+        var t = Regex.Replace(name, @"[,;:–—-]?\s*\b(?:vol(?:ume)?|bd|band|teil|tome|part)\.?\s*\d+[a-z]?\b", "", RegexOptions.IgnoreCase);
+        return Regex.Replace(t, @"\s+", " ").Trim().ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// The commentary to show for a book: the chosen one when it has the book, else another volume of the same series that has it, else the chosen one.
+    /// </summary>
+    public CommentaryInfo VolumeFor(CommentaryInfo chosen, IEnumerable<CommentaryInfo> all, string book)
+    {
+        if (Books(chosen.Id).Contains(book)) return chosen;
+        var series = Series(chosen.Name);
+        return all.FirstOrDefault(c => c.Id != chosen.Id && Series(c.Name) == series && Books(c.Id).Contains(book)) ?? chosen;
     }
 
     public IReadOnlyList<CommentaryInfo> List()
@@ -124,5 +161,6 @@ public sealed class LocalCommentaryStore
         using var con = Open();
         Exec(con, "DELETE FROM entries WHERE commentary=$i", ("$i", id));
         Exec(con, "DELETE FROM commentaries WHERE id=$i", ("$i", id));
+        _books.TryRemove(id, out _);
     }
 }

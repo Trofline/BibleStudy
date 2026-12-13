@@ -1548,6 +1548,15 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     C<CheckBox>("HeadingCheck").Focus(NavigationMethod.Tab); Pump(6);
     Check("focus: Tab to a control further down still scrolls to it", sv.Offset.Y > 100, $"offset {sv.Offset.Y}");
     Call("ShowSettingsArea", (int?)null); Pump(4);
+
+    // the search: the switch of simple mode (above the tiles, in no area) shows only when it fits the words
+    var search = F<TextBox>("_settingsSearch"); var easy = C<Border>("EasyModeCard"); var none = F<TextBlock>("_settingsNone");
+    search.Text = "sd"; Pump(6);
+    Check("settings search: simple mode hides under \"No setting found\"", !easy.IsVisible && none.IsVisible, $"easy {easy.IsVisible}, none {none.IsVisible}");
+    search.Text = ((string)C<CheckBox>("EasyModeCheck").Content!).Split(' ', ':')[0].ToLowerInvariant(); Pump(6);
+    Check("settings search: simple mode is found by its name", easy.IsVisible && !none.IsVisible, $"easy {easy.IsVisible}, none {none.IsVisible}");
+    search.Text = ""; Pump(6);
+    Check("settings search: empty search shows simple mode again", easy.IsVisible);
 }
 
 // friends only by request: two real windows connected in the network; nothing is kept until the other one accepts

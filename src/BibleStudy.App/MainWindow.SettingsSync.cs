@@ -26,6 +26,7 @@ public partial class MainWindow
         [nameof(AppSettings.HeadingScale)] = () => HeadingSizeSlider.Value = Math.Clamp(_settings.HeadingScale, 0.8, 2.0),
         [nameof(AppSettings.TranslateMeanings)] = () => TranslateMeaningsCheck.IsChecked = _settings.TranslateMeanings,
         [nameof(AppSettings.ShowCommentaries)] = () => CommentariesCheck.IsChecked = _settings.ShowCommentaries,
+        [nameof(AppSettings.CommentaryInText)] = () => CommentaryInTextBox.SelectedIndex = Math.Max(0, Array.IndexOf(CommentaryInTextModes, _settings.CommentaryInText)),
         [nameof(AppSettings.JesusRed)] = () => JesusRedCheck.IsChecked = _settings.JesusRed,
         [nameof(AppSettings.JesusFromKjv)] = () => JesusFromKjvCheck.IsChecked = _settings.JesusFromKjv,
         [nameof(AppSettings.Justify)] = () => JustifyCheck.IsChecked = _settings.Justify,

@@ -178,6 +178,11 @@ public partial class MainWindow
             foreach (var i in order)
                 if (i < _settingCards.Count) { SettingsStack.Children.Remove(_settingCards[i]); SettingsStack.Children.Insert(at++, _settingCards[i]); }
         }
+        // the switch for simple mode sits above the tiles, outside the areas: while searching it shows only when its label fits
+        // (it stayed under "No setting found" for any word)
+        var easyHit = searching && EasyModeCheck.Content is string easyLabel && words.All(w => easyLabel.ToLowerInvariant().Contains(w, StringComparison.Ordinal));
+        EasyModeCard.IsVisible = !searching || easyHit;
+        if (easyHit) shown++;
         _settingsNone!.IsVisible = searching && shown == 0;
         // the overview: the tiles come in one after the other; an area: its cards rise into place
         if (!searching && SettingsScroll.IsEffectivelyVisible)

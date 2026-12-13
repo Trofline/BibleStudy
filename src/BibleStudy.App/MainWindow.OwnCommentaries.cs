@@ -65,6 +65,7 @@ public partial class MainWindow
             _shownCommentary = null;
             OpenCommentary(null);   // show what was read in, at the chapter being read
             if (TabActive(CommentaryTab)) await ShowCommentaryAsync();
+            if (InlineCommentsOn) await RedrawChapterAsync();
         }
         var text = done.Count > 0 ? L("Eingelesen: {0} ({1} Einträge). Sie ist nur auf deinem Computer.", string.Join(", ", done), entries) : "";
         if (failed.Count > 0) text += (text.Length > 0 ? " " : "") + L("Nicht gelesen: {0}", string.Join("; ", failed));
@@ -80,5 +81,6 @@ public partial class MainWindow
         _shownCommentary = null;
         LoadCommentaryList();
         await ShowCommentaryAsync();
+        if (InlineCommentsOn) await RedrawChapterAsync();
     }
 }

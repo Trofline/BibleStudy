@@ -115,4 +115,27 @@ public class OwnCommentariesTests : IDisposable
         var c = OwnCommentaries.ReadText("## Johannes 3\n\n16. kein Vers, nur eine Liste\n", "x");
         Assert.Equal([("JHN", 3, 0, 0)], c.Entries.Select(e => (e.Book, e.Chapter, e.From, e.To)).ToArray());
     }
+
+    [Fact]
+    public void The_volumes_of_one_work_are_one_series()
+    {
+        Assert.Equal("sda bible commentary (egw)", LocalCommentaryStore.Series("SDA Bible Commentary, vol. 1 (EGW)"));
+        Assert.Equal(LocalCommentaryStore.Series("SDA Bible Commentary, vol. 7A (EGW)"), LocalCommentaryStore.Series("SDA Bible Commentary, vol. 5 (EGW)"));
+        Assert.Equal("calvin", LocalCommentaryStore.Series("Calvin"));
+    }
+
+    [Fact]
+    public void The_volume_that_has_the_book_comes_instead_of_the_chosen_one()
+    {
+        var store = new LocalCommentaryStore(Path.Combine(_dir, "v.db"));
+        var one = store.Save(new ParsedCommentary("Werk, vol. 1", [new CommentaryEntry("EXO", 1, 8, 8, "acht")]));
+        var five = store.Save(new ParsedCommentary("Werk, vol. 5", [new CommentaryEntry("MAT", 5, 3, 3, "drei")]));
+        var other = store.Save(new ParsedCommentary("Anderer", [new CommentaryEntry("MAT", 5, 3, 3, "x")]));
+        var all = store.List();
+        var first = all.Single(c => c.Id == one);
+        Assert.Equal(five, store.VolumeFor(first, all, "MAT").Id);
+        Assert.Equal(one, store.VolumeFor(first, all, "EXO").Id);
+        Assert.Equal(one, store.VolumeFor(first, all, "REV").Id);   // no volume has it: the chosen one stays
+        Assert.Equal(other, store.VolumeFor(all.Single(c => c.Id == other), all, "EXO").Id);   // another work is no volume of it
+    }
 }

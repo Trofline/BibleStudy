@@ -342,6 +342,8 @@ public sealed class AppSettings
     /// <summary>Documents save themselves every few seconds while they are open (the toggle above the editor).</summary>
     public bool AutoSaveDocs { get; set; } = true;
     public string Commentary { get; set; } = "";
+    /// <summary>The notes of the commentaries in the reading text too: "" not (only the side panel), "Verse" under the verse they are about, "End" after the last verse.</summary>
+    public string CommentaryInText { get; set; } = "";
     public Dictionary<string, string> KeyBindings { get; set; } = [];
     /// <summary>Plugins the user has allowed: plugin id → fingerprint of its plugin.json at the time (a changed plugin must be allowed again).</summary>
     public Dictionary<string, string> AllowedPlugins { get; set; } = [];
