@@ -19,7 +19,7 @@ public partial class MainWindow
     static NavGroup[] NavGroups = MakeNavGroups();
 
     static NavTab[] CommentaryTabs() => CommentariesOn
-        ? [new(CommentaryTab, K("Kommentare"), L("Freie Bibelkommentare (Matthew Henry, Jamieson-Fausset-Brown, Keil-Delitzsch, Tyndale u. a.) zum aktuellen Kapitel; der angeklickte Vers wird hervorgehoben."))]
+        ? [new(CommentaryTab, K("Kommentare"), L("Deine eingelesenen Kommentare zum aktuellen Kapitel; der angeklickte Vers wird hervorgehoben."))]
         : [];
 
     /// <summary>The compact look: like in the early versions, everything in the side panel. The work areas Studium and Original are gone, their tabs sit in Vers, Suchen and Planen again.</summary>

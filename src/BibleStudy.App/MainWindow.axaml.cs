@@ -542,8 +542,13 @@ public partial class MainWindow : AppWindow
             if (generation != _showGeneration) return;
             LoadChapterPaths();
             _chapterLastVerse = cols[0].C?.Verses.Select(v => v.Number).DefaultIfEmpty(int.MaxValue).Max() ?? int.MaxValue;
+            // the notes of the commentaries in the text itself, when that is chosen in the settings (not beside a passage of its own)
+            await LoadInlineCommentsAsync(b.Id, number, _chapterLastVerse == int.MaxValue ? 0 : _chapterLastVerse);
+            if (generation != _showGeneration) return;
+            var verseNumbers = cols.SelectMany(c => c.C?.Verses.Select(v => v.Number) ?? []).Distinct().Order().ToList();
+            if (!_independent) foreach (var intro in InlineCommentIntros()) ReaderPanel.Children.Add(intro);
             if (_independent) BuildIndependent(cols, size, noted, notes!, t);
-            else foreach (var num in cols.SelectMany(c => c.C?.Verses.Select(v => v.Number) ?? []).Distinct().Order())
+            else foreach (var num in verseNumbers)
             {
                 AddTranslationHeadings(ReaderPanel, cols[0].C, num);
                 AddHeadings(ReaderPanel, num);
@@ -554,7 +559,10 @@ public partial class MainWindow : AppWindow
                 _verseBoxes[num] = box;
                 CacheVerse(box.Child!);   // the text only: the fill and bar of the box (hover, selection, marks) stay outside the picture
                 ReaderPanel.Children.Add(box);
+                // outside the box: the card is not part of the cached picture of the verse, and its text can be selected and its buttons pressed
+                foreach (var comment in InlineCommentsUnder(num, num == verseNumbers[^1])) ReaderPanel.Children.Add(comment);
             }
+            if (!_independent && InlineCommentsAtEnd() is { } commentsAtEnd) ReaderPanel.Children.Add(commentsAtEnd);
             Paint();
             ApplyWordMarks();
             UpdatePathMargin();

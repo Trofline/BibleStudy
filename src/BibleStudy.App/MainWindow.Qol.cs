@@ -19,6 +19,7 @@ public partial class MainWindow
     static readonly string[] ReaderFonts = ["Crimson Text", "Georgia", "Cambria", "Palatino Linotype", "Segoe UI", "Verdana"];
     static readonly string[] HeadingModes = ["All", "Smart", "Mine", "Translation", "None"];
     static readonly string[] VerseNumberModes = ["Small", "Normal", "Hidden"];
+    static readonly string[] CommentaryInTextModes = ["", "Verse", "End"];
 
     // name, accent in light theme, accent in dark theme
     static readonly (string Name, string Light, string Dark)[] Accents =
@@ -70,6 +71,14 @@ public partial class MainWindow
         HeadingSizeSlider.Value = Math.Clamp(_settings.HeadingScale, 0.8, 2.0);
         HeadingSizeLabel.Text = L("Größe der Überschriften: {0} %", Math.Round(HeadingSizeSlider.Value * 100));
         HeadingSizeSlider.ValueChanged += (_, e) => { _settings.HeadingScale = Math.Round(e.NewValue, 2); HeadingSizeLabel.Text = L("Größe der Überschriften: {0} %", Math.Round(_settings.HeadingScale * 100)); Redraw(); };
+        CommentaryInTextBox.SelectedIndex = Math.Max(0, Array.IndexOf(CommentaryInTextModes, _settings.CommentaryInText));
+        CommentaryInTextBox.SelectionChanged += (_, _) =>
+        {
+            _settings.CommentaryInText = CommentaryInTextModes[Math.Max(0, CommentaryInTextBox.SelectedIndex)];
+            // in the text means wanting to see them
+            if (_qolReady && _settings.CommentaryInText != "" && CommentariesCheck.IsChecked != true) CommentariesCheck.IsChecked = true;
+            Redraw();
+        };
         VerseNumberBox.SelectionChanged += (_, _) => { _settings.VerseNumbers = VerseNumberModes[Math.Max(0, VerseNumberBox.SelectedIndex)]; Redraw(); };
         JesusRedCheck.IsCheckedChanged += (_, _) => { _settings.JesusRed = JesusRedCheck.IsChecked == true; JesusFromKjvCheck.IsEnabled = _settings.JesusRed; Redraw(); };
         JesusFromKjvCheck.IsChecked = _settings.JesusFromKjv; JesusFromKjvCheck.IsEnabled = _settings.JesusRed;

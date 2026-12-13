@@ -939,7 +939,6 @@
   "Frage": "Pregunta",
   "Fragestellung": "Pregunta",
   "Free Use Bible API (HelloAO)": "Free Use Bible API (HelloAO)",
-  "Freie Bibelkommentare (Matthew Henry, Jamieson-Fausset-Brown, Keil-Delitzsch, Tyndale u. a.) zum aktuellen Kapitel; der angeklickte Vers wird hervorgehoben.": "Comentarios bíblicos libres (Matthew Henry, Jamieson-Fausset-Brown, Keil-Delitzsch, Tyndale y otros) sobre el capítulo actual; el versículo seleccionado se resalta.",
   "Freie Nutzung; jede Übersetzung nennt ihre eigene Lizenz in der Fußzeile": "Uso libre; cada traducción indica su propia licencia en el pie de página",
   "Futur": "Futuro",
   "Fußnote {0}": "Nota al pie {0}",
@@ -4541,5 +4540,18 @@
   "Umschalten geht jederzeit in den Einstellungen; dabei geht nichts verloren.": "Puedes cambiarlo en cualquier momento en los ajustes; no se pierde nada.",
   "Einfach-Modus ausschalten?": "¿Desactivar el modo sencillo?",
   "Dann siehst du alle Funktionen: Grundtext, Wortstudie, Graphen, Dokumente, Zusammen studieren und mehr. In den Einstellungen kannst du jederzeit zum Einfach-Modus zurück.": "Verás entonces todas las funciones: texto original, estudio de palabras, gráficos, documentos, estudiar juntos y más. Puedes volver al modo sencillo en cualquier momento en los ajustes.",
-  "Ausschalten": "Desactivar"
+  "Ausschalten": "Desactivar",
+  "In Kapitel {0}:": "En el capítulo {0}:",
+  "… und {0} weitere.": "… y {0} más.",
+  "Deine eingelesenen Kommentare zum aktuellen Kapitel; der angeklickte Vers wird hervorgehoben.": "Los comentarios que importaste, sobre el capítulo actual; el versículo pulsado se resalta.",
+  "Deine Kommentare haben zu {0} {1} keine Anmerkungen.": "Tus comentarios no tienen notas sobre {0} {1}.",
+  "Zu Vers {0} hat keiner deiner Kommentare eine eigene Anmerkung.": "Ninguno de tus comentarios tiene una nota propia sobre el versículo {0}.",
+  "In {0} weiterlesen": "Seguir leyendo en {0}",
+  "Kommentare zu Kapitel {0}": "Comentarios sobre el capítulo {0}",
+  "Weiterlesen": "Leer más",
+  "Weniger": "Menos",
+  "Kommentare im Lesetext": "Comentarios en el texto",
+  "Nein, nur in der Seitenleiste": "No, solo en el panel lateral",
+  "Unter dem jeweiligen Vers": "Debajo de cada versículo",
+  "Am Ende des Kapitels": "Al final del capítulo"
 }

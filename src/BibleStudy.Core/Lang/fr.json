@@ -939,7 +939,6 @@
   "Frage": "Question",
   "Fragestellung": "Question",
   "Free Use Bible API (HelloAO)": "Free Use Bible API (HelloAO)",
-  "Freie Bibelkommentare (Matthew Henry, Jamieson-Fausset-Brown, Keil-Delitzsch, Tyndale u. a.) zum aktuellen Kapitel; der angeklickte Vers wird hervorgehoben.": "Commentaires bibliques libres (Matthew Henry, Jamieson-Fausset-Brown, Keil-Delitzsch, Tyndale et d'autres) sur le chapitre actuel ; le verset cliqué est mis en évidence.",
   "Freie Nutzung; jede Übersetzung nennt ihre eigene Lizenz in der Fußzeile": "Utilisation libre ; chaque traduction indique sa propre licence dans le pied de page",
   "Futur": "Futur",
   "Fußnote {0}": "Note de bas de page {0}",
@@ -4541,5 +4540,18 @@
   "Umschalten geht jederzeit in den Einstellungen; dabei geht nichts verloren.": "Tu peux changer à tout moment dans les réglages ; rien n’est perdu.",
   "Einfach-Modus ausschalten?": "Désactiver le mode simple ?",
   "Dann siehst du alle Funktionen: Grundtext, Wortstudie, Graphen, Dokumente, Zusammen studieren und mehr. In den Einstellungen kannst du jederzeit zum Einfach-Modus zurück.": "Vous verrez alors toutes les fonctions : texte original, étude de mots, graphes, documents, étudier ensemble et plus encore. Vous pouvez revenir au mode simple à tout moment dans les paramètres.",
-  "Ausschalten": "Désactiver"
+  "Ausschalten": "Désactiver",
+  "In Kapitel {0}:": "Dans le chapitre {0} :",
+  "… und {0} weitere.": "… et {0} de plus.",
+  "Deine eingelesenen Kommentare zum aktuellen Kapitel; der angeklickte Vers wird hervorgehoben.": "Les commentaires que tu as importés, sur le chapitre actuel ; le verset cliqué est mis en évidence.",
+  "Deine Kommentare haben zu {0} {1} keine Anmerkungen.": "Tes commentaires n'ont pas de notes sur {0} {1}.",
+  "Zu Vers {0} hat keiner deiner Kommentare eine eigene Anmerkung.": "Aucun de tes commentaires n'a de note propre sur le verset {0}.",
+  "In {0} weiterlesen": "Continuer dans {0}",
+  "Kommentare zu Kapitel {0}": "Commentaires sur le chapitre {0}",
+  "Weiterlesen": "Lire la suite",
+  "Weniger": "Moins",
+  "Kommentare im Lesetext": "Commentaires dans le texte",
+  "Nein, nur in der Seitenleiste": "Non, seulement dans le panneau latéral",
+  "Unter dem jeweiligen Vers": "Sous chaque verset",
+  "Am Ende des Kapitels": "À la fin du chapitre"
 }

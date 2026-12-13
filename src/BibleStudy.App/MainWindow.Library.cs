@@ -48,7 +48,8 @@ public partial class MainWindow
     {
         try
         {
-            if (_commentaries.Count == 0) LoadCommentaryList();
+            // the list may be read already by the verse overview, without the box having it: then the tab stayed empty
+            if (_commentaries.Count == 0 || CommentaryBox.ItemCount == 0) LoadCommentaryList();
             if (_commentaries.Count == 0)
             {
                 CommentaryPanel.Children.Clear(); _commentaryCards.Clear(); _shownCommentary = null;
@@ -56,6 +57,16 @@ public partial class MainWindow
                 return;
             }
             if (CommentaryBox.SelectedItem is not CommentaryInfo c || _curBook == "") return;
+            // a work in volumes (read in one file each): the volume with the book being read comes by itself
+            var bookAsked = _curBook;
+            var volume = await Task.Run(() => _ownCommentaries.VolumeFor(c, _commentaries, bookAsked));
+            if (CommentaryBox.SelectedItem != c || _curBook != bookAsked) return;
+            if (volume.Id != c.Id)
+            {
+                _libraryLoading = true; CommentaryBox.SelectedItem = volume; _libraryLoading = false;
+                _settings.Commentary = volume.Id; SaveSettings();
+                c = volume;
+            }
             if (_shownCommentary != (c.Id, _curBook, _curChapter))
             {
                 _shownCommentary = (c.Id, _curBook, _curChapter);
