@@ -325,6 +325,8 @@ namespace LiquidGlassAvaloniaUI
 
         }
 
+        private static readonly bool s_cropEach = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCROP") == "1";
+
         private static LiquidGlassBackdropSnapshot.FilteredResult GetOrCreateFilteredBackdrop(
             LiquidGlassBackdropSnapshot snapshot,
             LiquidGlassDrawParameters parameters,
@@ -354,7 +356,11 @@ namespace LiquidGlassAvaloniaUI
                 return new LiquidGlassBackdropSnapshot.FilteredResult(snapshot.Image, snapshot.OriginInPixels, default, snapshot.DeviceScale);
             }
 
-            SKRectI cropRect = CalculateFilterCrop(snapshot, parameters, currentTransform, localSize);
+            // BibleStudy: the whole snapshot is filtered once and shared by every piece of glass with the same look (the five pills of the
+            // reading bar each blurred their own cut-out on its own surface, in every frame while the text moved; BIBLESTUDY_GLASSCROP=1: as before)
+            SKRectI cropRect = s_cropEach
+                ? CalculateFilterCrop(snapshot, parameters, currentTransform, localSize)
+                : new SKRectI(0, 0, snapshot.Image.Width, snapshot.Image.Height);
 
             // Quantize to keep the cache size stable during slider drags.
             const float q = 1000.0f;
