@@ -33,6 +33,8 @@ static class Dither
         s ??= States.GetValue(target, _ => new State());
         s.Gradient = gradient; s.Set = set; s.Made = default;
         set(gradient);
+        // in the backdrop of the glass the plain gradient (the picture cost most of each capture while text scrolled under the glass)
+        LiquidGlassAvaloniaUI.LiquidGlassBackdrop.SetCaptureGround(target, gradient);
         if (first) target.SizeChanged += (_, _) => Later(target, s);
         Later(target, s, 0);
     }
@@ -41,6 +43,7 @@ static class Dither
     public static void Stop(Control target)
     {
         if (States.TryGetValue(target, out var s)) { s.Gradient = null; s.Set = null; s.Wait?.Dispose(); }
+        target.ClearValue(LiquidGlassAvaloniaUI.LiquidGlassBackdrop.CaptureGroundProperty);
     }
 
     static void Later(Control target, State s, int ms = 160)

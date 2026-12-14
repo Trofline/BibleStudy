@@ -84,7 +84,12 @@ namespace LiquidGlassAvaloniaUI
                 Rect visualBounds = rect.TransformToAABB(totalTransform);
 
                 if (visualBounds.Intersects(clipRect))
-                    visual.Render(context);
+                {
+                    if (LiquidGlassBackdrop.GetCaptureGround(visual) is { } ground)
+                        context.DrawRectangle(ground, null, new RoundedRect(rect, (visual as Avalonia.Controls.Border)?.CornerRadius ?? default));
+                    else
+                        visual.Render(context);
+                }
                 // BibleStudy: a control far outside the area is not walked into (a long chapter has thousands of pieces of text, and every
                 // capture walked all of them for the few under the bar); a margin keeps what reaches a little beyond its box (shadows)
                 else if (visual is Avalonia.Layout.Layoutable && !visualBounds.Inflate(64).Intersects(clipRect))

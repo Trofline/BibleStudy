@@ -57,16 +57,31 @@ public sealed class ThreadGraph : Control
     CrossRefGraph? _segmentsFor;
     Func<string, string>? _labelsFor;
     double _labelsWidth = -1;
-    readonly Dictionary<(int Book, bool Hot), FormattedText> _labels = [];
+    readonly Dictionary<(int Book, bool Hot), (string Name, FormattedText Text)> _labels = [];
     static readonly IImmutableSolidColorBrush[] SegmentBrushes = [.. Enumerable.Range(0, 20).Select(i => new ImmutableSolidColorBrush(ArcRenderer.GenreColor(i / 2), i % 2 == 0 ? 1 : 0.72))];
 
     public void SetData(CrossRefGraph? graph, int chapterNode, IReadOnlyList<Anchor> anchors, Func<string, string> bookName)
     {
+        // (bookName is a new delegate at every call: equal when it is the same method of the same window)
+        if (!ReferenceEquals(graph, _graph) || chapterNode != _chapterNode || !Equals(bookName, _name)) _spine.InvalidateVisual();
         _graph = graph; _chapterNode = chapterNode; _anchors = anchors; _name = bookName; _dirty = true;
         InvalidateVisual();
     }
 
-    protected override Size MeasureOverride(Size availableSize) => new(GraphWidth, 0);
+    // the spine (the books as colored bars, their names, the mark of this chapter) lies over the threads as a layer of its own: it stays as
+    // it is while the text scrolls, only the threads are drawn again (laying out its sixty-odd names in every frame was 80 % of the garbage
+    // that was left, measured on Elias' PC)
+    readonly SpineLayer _spine;
+
+    public ThreadGraph()
+    {
+        _spine = new SpineLayer(this) { IsHitTestVisible = false };
+        VisualChildren.Add(_spine);
+    }
+
+    protected override Size MeasureOverride(Size availableSize) { _spine.Measure(availableSize); return new(GraphWidth, 0); }
+
+    protected override Size ArrangeOverride(Size finalSize) { _spine.Arrange(new Rect(finalSize)); return finalSize; }
 
     double YOf(double verse) => Margin + verse / _graph!.Links!.VerseCount * (Bounds.Height - 2 * Margin);
 
@@ -79,7 +94,7 @@ public sealed class ThreadGraph : Control
         var g = _graph!;
         if (_builtHeight != Bounds.Height || !ReferenceEquals(_segmentsFor, g))
         {
-            _builtHeight = Bounds.Height; _segmentsFor = g;
+            _builtHeight = Bounds.Height; _segmentsFor = g;   // (the spine is drawn again by itself: its size changed, or SetData asked for it)
             _segments.Clear(); _labels.Clear();
             for (var b = 0; b < g.Books.Count; b++)
             {
@@ -135,32 +150,46 @@ public sealed class ThreadGraph : Control
             }
         if (n > 0) dc.Custom(new ThreadLines(new Rect(Bounds.Size), lines, (float)(Gutter * 0.55), (float)Gutter, (float)barLeft));
 
+    }
+
+    void RenderSpine(DrawingContext dc)
+    {
+        if (_graph?.Links is null) return;
+        if (_dirty || Math.Abs(_builtHeight - Bounds.Height) > 0.5) Build();
+        if (_segments.Count == 0) return;
+        var barLeft = Gutter + 2;
         var labelX = barLeft + BarWidth + 5;
         foreach (var s in _segments)
             dc.DrawRectangle(SegmentBrushes[s.Genre * 2 + (s.Book % 2 == 0 ? 0 : 1)], null, new Rect(barLeft, s.Top, BarWidth, Math.Max(0.5, s.Bottom - s.Top)));
-        if (!ReferenceEquals(_labelsFor, _name) || _labelsWidth != Bounds.Width) { _labels.Clear(); _labelsFor = _name; _labelsWidth = Bounds.Width; }
+        if (!Equals(_labelsFor, _name) || _labelsWidth != Bounds.Width) { _labels.Clear(); _labelsFor = _name; _labelsWidth = Bounds.Width; }
         foreach (var s in _segments)
         {
             var hot = s.Book == _hoverBook;
             if (s.Bottom - s.Top < 10 && !hot) continue;
-            if (!_labels.TryGetValue((s.Book, hot), out var label))
+            var full = _name(_graph!.Books[s.Book].Book);
+            if (!_labels.TryGetValue((s.Book, hot), out var cached) || cached.Name != full)
             {
-                var full = _name(_graph.Books[s.Book].Book);
-                label = new FormattedText(full, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 10, hot ? Text : Muted);
-                if (label.Width > Bounds.Width - labelX - 2) label = new FormattedText(full.Length > 4 ? full[..3] + "." : full, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 10, hot ? Text : Muted);
-                _labels[(s.Book, hot)] = label;
+                var made = new FormattedText(full, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 10, hot ? Text : Muted);
+                if (made.Width > Bounds.Width - labelX - 2) made = new FormattedText(full.Length > 4 ? full[..3] + "." : full, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 10, hot ? Text : Muted);
+                _labels[(s.Book, hot)] = cached = (full, made);
             }
+            var label = cached.Text;
             dc.DrawText(label, new Point(labelX, (s.Top + s.Bottom) / 2 - label.Height / 2));
         }
         if (_chapterNode >= 0)
         {
-            var links = _graph.Links;
+            var links = _graph!.Links!;
             double top = YOf(links.ChapterStart(_chapterNode)) - 2, bottom = Math.Max(YOf(links.ChapterStart(_chapterNode) + links.ChapterVerseCount(_chapterNode)) + 2, top + 4), mid = (top + bottom) / 2;
             dc.DrawRectangle(Text, null, new Rect(barLeft - 3, top, 2, bottom - top));
             var arrow = new StreamGeometry();
             using (var ctx = arrow.Open()) { ctx.BeginFigure(new Point(barLeft - 3, mid - 4), true); ctx.LineTo(new Point(barLeft - 8, mid)); ctx.LineTo(new Point(barLeft - 3, mid + 4)); ctx.EndFigure(true); }
             dc.DrawGeometry(Text, null, arrow);
         }
+    }
+
+    sealed class SpineLayer(ThreadGraph owner) : Control
+    {
+        public override void Render(DrawingContext dc) => owner.RenderSpine(dc);
     }
 
     int HitThread(Point p)
@@ -203,6 +232,7 @@ public sealed class ThreadGraph : Control
         var book = HitBook(p);
         var thread = book >= 0 ? -1 : HitThread(p);
         if (thread == _hoverThread && book == _hoverBook) return;
+        if (book != _hoverBook) _spine.InvalidateVisual();
         _hoverThread = thread; _hoverBook = book;
         Cursor = thread >= 0 || book >= 0 ? new Cursor(StandardCursorType.Hand) : null;
         InvalidateVisual();
@@ -210,6 +240,7 @@ public sealed class ThreadGraph : Control
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
+        if (_hoverBook >= 0) _spine.InvalidateVisual();
         _hoverThread = -1; _hoverBook = -1;
         InvalidateVisual();
     }
