@@ -255,8 +255,16 @@ public partial class MainWindow
     Dictionary<int, List<CrossRef>>? _ownChapterRefs;
 
     /// <summary>For the graph beside the text: the printed ones of the verse with your own, the heaviest first.</summary>
-    List<CrossRef> GraphRefsAt(int verse) =>
-        [.. (_chapterRefs?.GetValueOrDefault(verse) ?? []).Concat(_ownChapterRefs?.GetValueOrDefault(verse) ?? []).OrderByDescending(x => x.Score)];
+    List<CrossRef> GraphRefsAt(int verse)
+    {
+        // asked for every verse in every frame while the text scrolls (the threads beside it): sorted once per chapter
+        if (!ReferenceEquals(_graphRefsFor.Printed, _chapterRefs) || !ReferenceEquals(_graphRefsFor.Own, _ownChapterRefs)) { _graphRefs.Clear(); _graphRefsFor = (_chapterRefs, _ownChapterRefs); }
+        if (!_graphRefs.TryGetValue(verse, out var refs))
+            _graphRefs[verse] = refs = [.. (_chapterRefs?.GetValueOrDefault(verse) ?? []).Concat(_ownChapterRefs?.GetValueOrDefault(verse) ?? []).OrderByDescending(x => x.Score)];
+        return refs;
+    }
+    readonly Dictionary<int, List<CrossRef>> _graphRefs = [];
+    (Dictionary<int, List<CrossRef>>? Printed, Dictionary<int, List<CrossRef>>? Own) _graphRefsFor;
 
     Control? XrefChips(int verse, string translationId)
     {

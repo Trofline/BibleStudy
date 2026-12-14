@@ -232,6 +232,9 @@ namespace LiquidGlassAvaloniaUI
         public static int ProbeCaptures;
         public static double ProbeCaptureMs;
         public static int ProbeRedraws, ProbeKept;
+        /// <summary>BibleStudy (frame probe): of the capture time, drawing the visuals and copying/hashing the pixels; the last clip and its parts.</summary>
+        public static double ProbeDrawMs, ProbeCopyMs;
+        public static string ProbeClip = "";
 
         private static void Capture(TopLevel topLevel, BackdropState state)
         {
@@ -300,7 +303,10 @@ namespace LiquidGlassAvaloniaUI
 
                 long nowTicks = DateTime.UtcNow.Ticks;
                 HashSet<Visual> excludedRoots = GetExcludedRoots(topLevel, state);
+                long drawStart = System.Diagnostics.Stopwatch.GetTimestamp();
                 RenderVisualWithClip(state.ScratchBitmap, topLevel, clip.DipRect, excludedRoots, clip.Parts);
+                ProbeDrawMs += System.Diagnostics.Stopwatch.GetElapsedTime(drawStart).TotalMilliseconds;
+                ProbeClip = $"{clip.PixelRect.Width}x{clip.PixelRect.Height} px at {captureScaling:0.##}, parts {string.Join(" ", (clip.Parts ?? []).Select(r => $"{r.X:0},{r.Y:0} {r.Width:0}x{r.Height:0}"))}";
 
                 PixelPoint originInPixels = clip.PixelRect.Position;
 
@@ -314,7 +320,9 @@ namespace LiquidGlassAvaloniaUI
                 bool forcePublish = state.ForcePublishNextCapture;
                 state.ForcePublishNextCapture = false;
 
+                long copyStart = System.Diagnostics.Stopwatch.GetTimestamp();
                 (SKImage? snapshotImage, ulong hash) = CreateSkImageWithHash(state.ScratchBitmap, isSameConfig && !forcePublish, state.SnapshotHash);
+                ProbeCopyMs += System.Diagnostics.Stopwatch.GetElapsedTime(copyStart).TotalMilliseconds;
                 RecordCaptureCost(state, scaling, System.Diagnostics.Stopwatch.GetElapsedTime(costStart).TotalMilliseconds);
 
                 if (!forcePublish && isSameConfig && state.SnapshotHash == hash)

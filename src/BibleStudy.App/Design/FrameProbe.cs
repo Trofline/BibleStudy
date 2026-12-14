@@ -102,7 +102,7 @@ static class FrameProbe
     static void Steps(TopLevel top, ScrollViewer reader, List<string> lines, Action done)
     {
         var times = new List<double>(); var work = new List<double>();
-        LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeRedraws = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeKept = 0; LiquidGlassAvaloniaUI.LiquidGlassProbe.Reset();
+        LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeRedraws = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeKept = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeDrawMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCopyMs = 0; LiquidGlassAvaloniaUI.LiquidGlassProbe.Reset();
         TimeSpan? first = null; var dir = 1;
         void Frame(TimeSpan now)
         {
@@ -121,6 +121,7 @@ static class FrameProbe
             lines.Add($"steps: frames {times.Count} in {(times[^1] - times[0]) / 1000:F2} s = {(times.Count - 1) * 1000 / (times[^1] - times[0]):F1} Hz, screen {(period > 0 ? Stopwatch.Frequency / (double)period : 0):F1} Hz");
             lines.Add($"  interval ms: median {d[d.Count / 2]:F2}, p90 {d[(int)(d.Count * 0.9)]:F2}, p99 {d[(int)(d.Count * 0.99)]:F2}, max {d[^1]:F2}");
             lines.Add($"  glass captures {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures}, avg {(LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs / Math.Max(1, LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures)):F2} ms; glass redrawn {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeRedraws}, kept {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeKept}; {LiquidGlassAvaloniaUI.LiquidGlassProbe.Report()}");
+            lines.Add($"  capture split: drawing {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeDrawMs / Math.Max(1, LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures):F2} ms, copy+hash {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCopyMs / Math.Max(1, LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures):F2} ms per capture; clip {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeClip}");
             lines.Add($"  ui work ms: median {work.OrderBy(x => x).ElementAtOrDefault(work.Count / 2):F2}, max {(work.Count > 0 ? work.Max() : 0):F2}");
             reader.Offset = new Vector(reader.Offset.X, 0);
             DispatcherTimer.RunOnce(done, TimeSpan.FromMilliseconds(500));
@@ -136,6 +137,7 @@ static class FrameProbe
     {
         sv.Offset = new Vector(sv.Offset.X, 0);
         var frames = new List<long>();
+        LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeDrawMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCopyMs = 0;
         var g0 = GC.CollectionCount(0); var g1 = GC.CollectionCount(1); var g2 = GC.CollectionCount(2);
         var pause = GC.GetTotalPauseDuration(); var alloc = GC.GetTotalAllocatedBytes();
         var start = Stopwatch.GetTimestamp();
@@ -169,6 +171,8 @@ static class FrameProbe
             lines.Add($"  frames longer than {Math.Max(2.5 * refresh, 8):F1} ms: {hitches.Count}, together {hitches.Sum(h => h.Len):F0} ms; >16 ms {d.Count(x => x.Len > 16)}, >33 ms {d.Count(x => x.Len > 33)}");
             lines.Add($"  at (ms after start: length): {string.Join(", ", hitches.OrderByDescending(h => h.Len).Take(25).OrderBy(h => h.At).Select(h => $"{h.At:F0}:{h.Len:F1}"))}");
             lines.Add($"  GC during it: gen0 {GC.CollectionCount(0) - g0}, gen1 {GC.CollectionCount(1) - g1}, gen2 {GC.CollectionCount(2) - g2}, paused {(GC.GetTotalPauseDuration() - pause).TotalMilliseconds:F1} ms, allocated {(GC.GetTotalAllocatedBytes() - alloc) / 1048576.0:F1} MB; heap {GC.GetTotalMemory(false) / 1048576.0:F0} MB");
+            var caps = Math.Max(1, LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures);
+            lines.Add($"  glass captures {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures}, avg {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs / caps:F2} ms (drawing {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeDrawMs / caps:F2}, copy+hash {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCopyMs / caps:F2}); clip {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeClip}");
             DispatcherTimer.RunOnce(done, TimeSpan.FromMilliseconds(400));
         }, TimeSpan.FromMilliseconds(10_000));
     }
@@ -183,7 +187,7 @@ static class FrameProbe
         sv.Offset = new Vector(sv.Offset.X, 0);
         var sets = new List<(long Qpc, double Y)>();
         var frames = new List<long>();
-        LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeRedraws = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeKept = 0; LiquidGlassAvaloniaUI.LiquidGlassProbe.Reset();
+        LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeRedraws = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeKept = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeDrawMs = 0; LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCopyMs = 0; LiquidGlassAvaloniaUI.LiquidGlassProbe.Reset();
         SmoothScroll.Trace = (_, y) => sets.Add((Stopwatch.GetTimestamp(), y));
         var start = Stopwatch.GetTimestamp();
         var turns = 0;
@@ -227,6 +231,7 @@ static class FrameProbe
             var jerks = moving.Count(p => Math.Abs(p.b - p.a) > 0.5 * Math.Max(Math.Abs(p.a), Math.Abs(p.b)));
             lines.Add($"{label}: {slots} refreshes, frames drawn {frames.Count}; refreshes without a new frame {empty} ({empty * 100.0 / slots:F1} %), with 2+ frames {many}");
             lines.Add($"  glass captures {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures}, avg {(LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptureMs / Math.Max(1, LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures)):F2} ms; glass redrawn {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeRedraws}, kept {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeKept}; {LiquidGlassAvaloniaUI.LiquidGlassProbe.Report()}");
+            lines.Add($"  capture split: drawing {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeDrawMs / Math.Max(1, LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures):F2} ms, copy+hash {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCopyMs / Math.Max(1, LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeCaptures):F2} ms per capture; clip {LiquidGlassAvaloniaUI.LiquidGlassBackdropProvider.ProbeClip}");
             lines.Add($"  shown steps: unevenness {uneven:F1} %, standstills inside the motion {stalls}, jerks (step changes by >50 %) {jerks} of {moving.Count}, fastest {steps.Select(Math.Abs).DefaultIfEmpty().Max():F1} px");
             DispatcherTimer.RunOnce(done, TimeSpan.FromMilliseconds(400));
         }, TimeSpan.FromMilliseconds(3600));
