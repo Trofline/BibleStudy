@@ -40,8 +40,13 @@ static class FrameProbe
                     var side = top.GetVisualDescendants().OfType<ScrollViewer>()
                         .FirstOrDefault(s => s.IsEffectivelyVisible && s.Extent.Height - s.Viewport.Height > 400
                             && s.GetVisualAncestors().OfType<Control>().Any(a => a.Name == "SidePanel"));
-                    if (side is null) { lines.Add("side panel: nothing to scroll"); End(); return; }
-                    Wheel(top, side, "side panel", true, lines, End);
+                    void Side()
+                    {
+                        Save();
+                        if (side is null) { lines.Add("side panel: nothing to scroll"); End(); return; }
+                        Wheel(top, side, "side panel", true, lines, End);
+                    }
+                    Long(top, reader, lines, Side);
                 });
             });
         }), TimeSpan.FromSeconds(8));
@@ -121,6 +126,51 @@ static class FrameProbe
             DispatcherTimer.RunOnce(done, TimeSpan.FromMilliseconds(500));
         }
         Motion.NextFrame(reader, Frame);
+    }
+
+    /// <summary>
+    /// Ten seconds of wheel turns as a reading hand makes them (bursts down and up, with short pauses), to find short freezes: every frame
+    /// that took more than two refreshes, when it came, and what the garbage collector did meanwhile.
+    /// </summary>
+    static void Long(TopLevel top, ScrollViewer sv, List<string> lines, Action done)
+    {
+        sv.Offset = new Vector(sv.Offset.X, 0);
+        var frames = new List<long>();
+        var g0 = GC.CollectionCount(0); var g1 = GC.CollectionCount(1); var g2 = GC.CollectionCount(2);
+        var pause = GC.GetTotalPauseDuration(); var alloc = GC.GetTotalAllocatedBytes();
+        var start = Stopwatch.GetTimestamp();
+        var turns = 0;
+        var timer = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(60) };
+        timer.Tick += (_, _) =>
+        {
+            turns++;
+            // 25 turns down, a pause of 5, 10 up, a pause of 5 ... (net downward, so it travels through the chapter)
+            var k = turns % 45;
+            if (k < 25) SmoothScroll.Turn(top, sv, -1);
+            else if (k is >= 30 and < 40) SmoothScroll.Turn(top, sv, 1);
+        };
+        var running = true;
+        void Frame(TimeSpan _) { frames.Add(Stopwatch.GetTimestamp()); if (running) Motion.NextFrame(sv, Frame); }
+        Motion.NextFrame(sv, Frame);
+        timer.Start();
+        DispatcherTimer.RunOnce(() =>
+        {
+            running = false; timer.Stop();
+            var (period, _, _) = FrameClock.Timing();
+            var refresh = period > 0 ? period * 1000.0 / Stopwatch.Frequency : 1000.0 / 60;
+            double Ms(long q) => (q - start) * 1000.0 / Stopwatch.Frequency;
+            var d = new List<(double At, double Len)>();
+            for (var i = 1; i < frames.Count; i++) d.Add((Ms(frames[i - 1]), (frames[i] - frames[i - 1]) * 1000.0 / Stopwatch.Frequency));
+            if (d.Count < 10) { lines.Add("long wheel: no frames"); done(); return; }
+            var sorted = d.Select(x => x.Len).OrderBy(x => x).ToList();
+            var span = d.Sum(x => x.Len);
+            var hitches = d.Where(x => x.Len > Math.Max(2.5 * refresh, 8)).ToList();
+            lines.Add($"long wheel (10 s): frames {d.Count} = {d.Count * 1000 / span:F1} Hz; interval ms median {sorted[sorted.Count / 2]:F2}, p90 {sorted[(int)(sorted.Count * 0.9)]:F2}, p99 {sorted[(int)(sorted.Count * 0.99)]:F2}, max {sorted[^1]:F2}");
+            lines.Add($"  frames longer than {Math.Max(2.5 * refresh, 8):F1} ms: {hitches.Count}, together {hitches.Sum(h => h.Len):F0} ms; >16 ms {d.Count(x => x.Len > 16)}, >33 ms {d.Count(x => x.Len > 33)}");
+            lines.Add($"  at (ms after start: length): {string.Join(", ", hitches.OrderByDescending(h => h.Len).Take(25).OrderBy(h => h.At).Select(h => $"{h.At:F0}:{h.Len:F1}"))}");
+            lines.Add($"  GC during it: gen0 {GC.CollectionCount(0) - g0}, gen1 {GC.CollectionCount(1) - g1}, gen2 {GC.CollectionCount(2) - g2}, paused {(GC.GetTotalPauseDuration() - pause).TotalMilliseconds:F1} ms, allocated {(GC.GetTotalAllocatedBytes() - alloc) / 1048576.0:F1} MB; heap {GC.GetTotalMemory(false) / 1048576.0:F0} MB");
+            DispatcherTimer.RunOnce(done, TimeSpan.FromMilliseconds(400));
+        }, TimeSpan.FromMilliseconds(10_000));
     }
 
     /// <summary>
