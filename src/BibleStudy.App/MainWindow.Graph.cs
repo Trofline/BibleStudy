@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
 
@@ -68,6 +69,9 @@ public partial class MainWindow
         ThreadPane.Jump += r => FollowXref(r.Target, r.EndVerse);
         ThreadPane.BuildRequested += async () => await BuildGraphAsync();
         ReaderScroll.ScrollChanged += (_, _) => UpdateThread();
+        // the threads are never under the glass of the bars (they start below the reading bar), but the backdrop of that glass reaches
+        // a little beyond it and touched them: every capture drew all threads again on the processor while the text scrolled
+        if (!AppPlatform.IsMobile) LiquidGlassAvaloniaUI.LiquidGlassBackdrop.SetIsExcludedFromCapture(ThreadPane, true);
         ReaderHost.SizeChanged += (_, _) => UpdateThread();
     }
 
@@ -316,14 +320,22 @@ public partial class MainWindow
         if (!ThreadPane.IsVisible) return;
         var anchors = new List<ThreadGraph.Anchor>();
         if (_chapterRefs is not null || _ownChapterRefs is not null)
+        {
+            // runs in every frame while the text scrolls: one translation for the page, the verses of the page by their place in it
+            // (TranslatePoint for each of a long chapter's verses searched the tree every time and made garbage, ~20 MB a second)
+            var page = ReaderPanel.TranslatePoint(default, ThreadPane);
             foreach (var (verse, box) in _verseBoxes)
             {
                 var refs = GraphRefsAt(verse);
                 if (refs.Count == 0) continue;
-                if (box.TranslatePoint(new Point(0, box.Bounds.Height / 2), ThreadPane) is not { } p) continue;
-                if (p.Y < -4 || p.Y > ThreadPane.Bounds.Height + 4) continue;
-                anchors.Add(new ThreadGraph.Anchor(p.Y, verse, refs));
+                double y;
+                if (page is { } at && box.GetVisualParent() == ReaderPanel) y = at.Y + box.Bounds.Y + box.Bounds.Height / 2;
+                else if (box.TranslatePoint(new Point(0, box.Bounds.Height / 2), ThreadPane) is { } p) y = p.Y;
+                else continue;
+                if (y < -4 || y > ThreadPane.Bounds.Height + 4) continue;
+                anchors.Add(new ThreadGraph.Anchor(y, verse, refs));
             }
+        }
         ThreadPane.SetData(_graph, _graph?.Index(_curBook, _curChapter) ?? -1, anchors, BookName);
     }
 
