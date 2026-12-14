@@ -325,6 +325,8 @@ namespace LiquidGlassAvaloniaUI
 
         }
 
+        private static readonly bool s_cropEach = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSCROP") == "1";
+
         private static LiquidGlassBackdropSnapshot.FilteredResult GetOrCreateFilteredBackdrop(
             LiquidGlassBackdropSnapshot snapshot,
             LiquidGlassDrawParameters parameters,
@@ -354,7 +356,11 @@ namespace LiquidGlassAvaloniaUI
                 return new LiquidGlassBackdropSnapshot.FilteredResult(snapshot.Image, snapshot.OriginInPixels, default, snapshot.DeviceScale);
             }
 
-            SKRectI cropRect = CalculateFilterCrop(snapshot, parameters, currentTransform, localSize);
+            // BibleStudy: the whole snapshot is filtered once and shared by every piece of glass with the same look (the five pills of the
+            // reading bar each blurred their own cut-out on its own surface, in every frame while the text moved; BIBLESTUDY_GLASSCROP=1: as before)
+            SKRectI cropRect = s_cropEach
+                ? CalculateFilterCrop(snapshot, parameters, currentTransform, localSize)
+                : new SKRectI(0, 0, snapshot.Image.Width, snapshot.Image.Height);
 
             // Quantize to keep the cache size stable during slider drags.
             const float q = 1000.0f;
@@ -400,7 +406,7 @@ namespace LiquidGlassAvaloniaUI
             float blurSigmaPx,
             GRContext? grContext)
         {
-            SKImage source = snapshot.Image;
+            SKImage source = snapshot.SourceFor(grContext);
             bool isFullCrop =
                 cropRect.Left == 0
                 && cropRect.Top == 0
@@ -470,7 +476,9 @@ namespace LiquidGlassAvaloniaUI
                 };
 
                 canvas.DrawImage(filterSource, 0, 0, paint);
-                canvas.Flush();
+                // (BibleStudy: no flush here: the snapshot is drawn with the same graphics context, which keeps the order of the work by
+                // itself; a flush per piece of glass sent the work to the card five to eight times per frame, a quarter of the render thread)
+                if (grContext is null) canvas.Flush();
 
                 SKImage? filteredImage = surface.Snapshot();
                 return new LiquidGlassBackdropSnapshot.FilteredResult(filteredImage, snapshot.OriginInPixels, filteredOffset, snapshot.DeviceScale);
