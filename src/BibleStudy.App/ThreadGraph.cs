@@ -276,6 +276,11 @@ public sealed class ThreadGraph : Control
             using var stroke = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Butt };
             using var fill = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill };
             using var path = new SKPath();
+            // a thread of one pixel at one pixel per point is drawn as a hairline: the same picture (measured: no pixel off by more than 3 of
+            // 255), but the graphics card draws it on a much faster path than a stroke of width 1 (hundreds of them in every scroll frame
+            // cost the render thread a whole refresh at 280 Hz). With more pixels per point (phones, scaled screens) a hairline would be thinner.
+            var m = canvas.TotalMatrix;
+            var hairline = Math.Abs(m.ScaleX - 1) < 0.01f && Math.Abs(m.ScaleY - 1) < 0.01f && Math.Abs(m.SkewX) < 0.001f && Math.Abs(m.SkewY) < 0.001f;
             foreach (var l in lines)
             {
                 if (l.Color.A == 0) continue;
@@ -283,7 +288,7 @@ public sealed class ThreadGraph : Control
                 path.Rewind();
                 path.MoveTo(0, l.Y);
                 path.CubicTo(bend, l.Y, gutter - bend, l.TargetY, barLeft, l.TargetY);
-                stroke.Color = c; stroke.StrokeWidth = l.Width;
+                stroke.Color = c; stroke.StrokeWidth = hairline && l.Width <= 1 ? 0 : l.Width;
                 canvas.DrawPath(path, stroke);
                 fill.Color = c;
                 canvas.DrawRect(SKRect.Create(barLeft - 4, l.TargetY - 0.5f, 4, 1), fill);

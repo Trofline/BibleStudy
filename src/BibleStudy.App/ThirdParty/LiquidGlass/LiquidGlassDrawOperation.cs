@@ -470,7 +470,9 @@ namespace LiquidGlassAvaloniaUI
                 };
 
                 canvas.DrawImage(filterSource, 0, 0, paint);
-                canvas.Flush();
+                // (BibleStudy: no flush here: the snapshot is drawn with the same graphics context, which keeps the order of the work by
+                // itself; a flush per piece of glass sent the work to the card five to eight times per frame, a quarter of the render thread)
+                if (grContext is null) canvas.Flush();
 
                 SKImage? filteredImage = surface.Snapshot();
                 return new LiquidGlassBackdropSnapshot.FilteredResult(filteredImage, snapshot.OriginInPixels, filteredOffset, snapshot.DeviceScale);
