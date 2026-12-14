@@ -141,6 +141,30 @@ namespace LiquidGlassAvaloniaUI
         /// <summary>BibleStudy: device pixels per pixel of the image: 1 when the backdrop was drawn with every pixel of the screen.</summary>
         public double DeviceScale { get; }
 
+        // BibleStudy: the snapshot on the graphics card, made once: every piece of glass cut its part out of the image in memory and sent it
+        // to the card on its own (eight pieces, in every frame while text moved under them; a large share of the render thread's time)
+        private SKImage? _gpu;
+        private GRContext? _gpuFor;
+
+        public SKImage SourceFor(GRContext? grContext)
+        {
+            if (grContext is null)
+                return Image;
+            lock (_filteredLock)
+            {
+                if (System.Threading.Volatile.Read(ref _disposed) != 0)
+                    return Image;
+                if (_gpu is null || !ReferenceEquals(_gpuFor, grContext))
+                {
+                    _gpu?.Dispose();
+                    _gpu = null;
+                    try { _gpu = Image.ToTextureImage(grContext); } catch { _gpu = null; }
+                    _gpuFor = grContext;
+                }
+                return _gpu ?? Image;
+            }
+        }
+
         public bool TryGetFiltered(FilteredKey key, out FilteredResult result)
         {
             lock (_filteredLock)
@@ -236,6 +260,8 @@ namespace LiquidGlassAvaloniaUI
                     _filtered = null;
                     _filteredOrder = null;
                 }
+                _gpu?.Dispose();
+                _gpu = null;
             }
 
             Image.Dispose();

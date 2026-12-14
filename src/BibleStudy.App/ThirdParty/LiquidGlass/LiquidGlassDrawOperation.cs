@@ -400,7 +400,7 @@ namespace LiquidGlassAvaloniaUI
             float blurSigmaPx,
             GRContext? grContext)
         {
-            SKImage source = snapshot.Image;
+            SKImage source = snapshot.SourceFor(grContext);
             bool isFullCrop =
                 cropRect.Left == 0
                 && cropRect.Top == 0
