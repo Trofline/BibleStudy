@@ -37,6 +37,15 @@ public partial class MainWindow
         AutoInstallCheck.IsChecked = _settings.AutoInstallUpdates;
         AutoInstallCheck.IsEnabled = _settings.AutoUpdate;
         AutoInstallCheck.IsCheckedChanged += (_, _) => { _settings.AutoInstallUpdates = AutoInstallCheck.IsChecked == true; _settings.AutoInstallChosen = true; _settings.AutoInstallTried = null; SaveSettings(); };
+        // the beta: a computer with updates of its own only (a phone gets its app through its store or SideStore, the Store version through the Store)
+        BetaUpdatesCheck.IsVisible = !AppPlatform.IsMobile && !AppPaths.IsStore;
+        BetaUpdatesCheck.IsChecked = _settings.BetaUpdates;
+        BetaUpdatesCheck.IsCheckedChanged += async (_, _) =>
+        {
+            _settings.BetaUpdates = BetaUpdatesCheck.IsChecked == true; SaveSettings();
+            if (_settings.BetaUpdates) await CheckForUpdateAsync(manual: true);   // the newest beta is offered at once
+            else UpdateStatus.Text = L("Beta ausgeschaltet: Du bekommst wieder nur volle Versionen. Die nächste kommt als normales Update.");
+        };
         PatchNotesAutoCheck.IsChecked = _settings.ShowPatchNotesAfterUpdate;
         PatchNotesAutoCheck.IsCheckedChanged += (_, _) => { _settings.ShowPatchNotesAfterUpdate = PatchNotesAutoCheck.IsChecked == true; SaveSettings(); };
         SigningWarnCheck.IsVisible = OperatingSystem.IsIOS();
@@ -44,6 +53,7 @@ public partial class MainWindow
         SigningWarnCheck.IsCheckedChanged += (_, _) => { _settings.WarnSigningEnds = SigningWarnCheck.IsChecked == true; SaveSettings(); };
         CheckUpdateBtn.Click += async (_, _) => await CheckForUpdateAsync(manual: true);
         InitLocalUpdate();
+        InitRollback();
         RemoveAppBtn.IsVisible = OperatingSystem.IsWindows() && (AppPaths.IsPortable || AppPaths.IsInstalled);
         RemoveAppBtn.Content = AppPaths.IsPortable ? L("Portable-Version entfernen …") : L("Deinstallieren …");
         RemoveAppBtn.Click += async (_, _) => await RemoveProgramAsync();
@@ -221,7 +231,7 @@ public partial class MainWindow
         if (tell) Notify(L("Suche nach Updates …"), L("Einen Moment."));
         UpdateInfo? info;
         // the iPhone asks the SideStore source, not the releases: a release is out minutes before SideStore can install it
-        try { info = OperatingSystem.IsIOS() ? await _updater.CheckSideStoreAsync(AppPaths.Version) : await _updater.CheckAsync(AppPaths.Version, AppPaths.IsPortable); }
+        try { info = OperatingSystem.IsIOS() ? await _updater.CheckSideStoreAsync(AppPaths.Version) : await _updater.CheckAsync(AppPaths.Version, AppPaths.IsPortable, BetaOn); }
         catch (Exception ex)
         {
             UpdateStatus.Text = manual ? L("Update-Suche nicht möglich: ") + NetError.Describe(ex) : "";
@@ -280,6 +290,9 @@ public partial class MainWindow
         if (answer is 0 or 1) await InstallUpdateAsync(info, plan, onClose: answer == 1);
     }
 
+    /// <summary>Updates also come from the beta release (a computer only, switched on by hand in the settings).</summary>
+    bool BetaOn => _settings.BetaUpdates && !AppPlatform.IsMobile && !AppPaths.IsStore;
+
     /// <summary>Updates are installed without asking (a computer only, switched on by hand in the settings).</summary>
     bool AutoInstallOn => _settings.AutoInstallUpdates && _settings.AutoUpdate && !AppPlatform.IsMobile && !AppPaths.IsStore;
 
@@ -299,7 +312,7 @@ public partial class MainWindow
         {
             _updater ??= new Updater(_http);
             Updater.ApkMode = false;
-            var check = _updater.CheckAsync(AppPaths.Version, AppPaths.IsPortable);
+            var check = _updater.CheckAsync(AppPaths.Version, AppPaths.IsPortable, BetaOn);
             if (await Task.WhenAny(check, Task.Delay(AutoInstallWait)) == check) info = await check;
             else _ = check.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);   // answered too late: not used, its error not left unseen
             if (info is not null)
@@ -418,7 +431,8 @@ public partial class MainWindow
     }
 
     /// <param name="localPacks">A test version from a local update file: its own files come from there (<see cref="DeltaUpdate.OpenLocal"/>), and there is no full package to fall back on.</param>
-    async Task InstallUpdateAsync(UpdateInfo info, DeltaPlan? plan = null, bool onClose = false, IReadOnlyDictionary<string, string>? localPacks = null)
+    /// <param name="chosen">A version picked by hand (also an older one): only its own files, never the newest full package instead.</param>
+    async Task InstallUpdateAsync(UpdateInfo info, DeltaPlan? plan = null, bool onClose = false, IReadOnlyDictionary<string, string>? localPacks = null, bool chosen = false)
     {
 #if ANDROID
         if (info.AssetName.EndsWith(".apk", StringComparison.OrdinalIgnoreCase)) { await InstallApkAsync(info); return; }
@@ -454,7 +468,7 @@ public partial class MainWindow
                 catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException or UnauthorizedAccessException)
                 {
                     ErrorLog.Write(ex);   // nothing of the program has changed yet: on to the full package
-                    if (!OperatingSystem.IsWindows() || onClose || localPacks is not null) throw;   // in the background nothing big is fetched unasked
+                    if (!OperatingSystem.IsWindows() || onClose || localPacks is not null || chosen) throw;   // in the background nothing big is fetched unasked
                 }
             }
             if (info.DownloadUrl.Length == 0)

@@ -290,6 +290,73 @@ public class DeltaUpdateTests : IDisposable
         Assert.Equal("2.5.0", Updater.ParseUpdate(mixed, "1.0.0", false, "linux-x64")!.Version);
     }
 
+    /// <summary>The rolling beta release as GitHub's "releases/tags/beta" gives it: lists of two betas for a moment (while the newer one is uploaded).</summary>
+    static readonly string BetaRelease = Release("beta", true,
+        "BibleStudy-Pack-win-x64-1.6.11.700-beta.bin", "BibleStudy-Update-win-x64-1.6.11.699-beta.json", "BibleStudy-Update-win-x64-1.6.11.700-beta.json",
+        "BibleStudy-Update-linux-x64-1.6.11.700-beta.json", "SHA256SUMS.txt");
+
+    [Fact]
+    public void Beta_IsInvisibleToEveryoneWhoDidNotAskForIt()
+    {
+        // in the list of releases (what every program reads) the beta is passed over: its tag is no version
+        var list = "[" + BetaRelease + "," + Releases[1..];
+        Assert.Equal("1.6.11", Updater.ParseUpdate(list, "1.6.10", false, "win-x64")!.Version);
+        Assert.Null(Updater.ParseUpdate(list, "1.6.11", false, "win-x64"));
+        Assert.DoesNotContain(Updater.ParseReleases(list), r => r.Version.Contains("700"));   // nor in the patch notes
+    }
+
+    [Fact]
+    public void Beta_TheNewestListCounts_AboveTheLastReleaseBelowTheNext()
+    {
+        var beta = Updater.ParseBeta(BetaRelease, "1.6.11", "win-x64");
+        Assert.Equal("1.6.11.700-beta", beta!.Version);   // the whole name: the list inside it carries the same
+        Assert.Equal("https://dl/BibleStudy-Update-win-x64-1.6.11.700-beta.json", beta.ManifestUrl);
+        Assert.Equal("", beta.DownloadUrl);
+        Assert.Null(Updater.ParseBeta(BetaRelease, "1.6.11.700-beta", "win-x64"));   // already on it
+        Assert.Null(Updater.ParseBeta(BetaRelease, "1.6.12", "win-x64"));            // a newer full release is above every beta of 1.6.11
+        Assert.Null(Updater.ParseBeta(BetaRelease, "1.6.11", "osx-arm64"));          // no list for this system
+        Assert.Equal("1.6.11.700-beta", Updater.ParseBeta(BetaRelease, "1.6.11.650-main", "linux-x64")!.Version);   // a self-built main is passed too
+    }
+
+    [Fact]
+    public void Beta_AndTheFullReleases_TheHigherWins()
+    {
+        var beta = Updater.ParseBeta(BetaRelease, "1.6.10", "win-x64");
+        var stable = Updater.ParseUpdate(Releases, "1.6.10", false, "win-x64");
+        Assert.Same(beta, Updater.Newer(stable, beta));
+        var next = Updater.ParseUpdate("[" + Full("1.6.12") + "]", "1.6.11.700-beta", false, "win-x64");
+        Assert.Equal("1.6.12", next!.Version);   // switched off again: the next full release still comes as an update
+        Assert.Same(next, Updater.Newer(next, Updater.ParseBeta(BetaRelease, "1.6.11.700-beta", "win-x64")));
+        Assert.Null(Updater.Newer(null, null));
+    }
+
+    [Fact]
+    public void Versions_ToChooseFrom_AreTheReleasesWithAListForThisSystem_NewestFirst()
+    {
+        var list = "[" + BetaRelease + "," + Releases[1..];
+        var versions = Updater.ParseVersions(list, "win-x64");
+        // the test version (no list), the beta and the releases before the quick updates are left out; quick releases count
+        Assert.Equal(["1.6.11", "1.6.10", "1.6.9", "1.6.8", "1.6.7"], versions.Select(v => v.Version));
+        Assert.Equal("https://dl/BibleStudy-Update-win-x64-1.6.8.json", versions[3].ManifestUrl);
+        Assert.True(versions[4].Full);
+        Assert.False(versions[0].Full);
+        Assert.Equal(["1.6.11", "1.6.10", "1.6.9", "1.6.8"], Updater.ParseVersions(list, "linux-x64").Select(v => v.Version));
+    }
+
+    [Fact]
+    public void Beta_PackPointsAtTheBetaRelease()
+    {
+        var output = Path.Combine(_dir, "out");
+        var v1 = Folder("b1", ("a.dll", "old a"), ("same.dll", "same"));
+        var m1 = DeltaUpdate.BuildPack(v1, "win-x64", "1.0.0", null, output);
+        var v2 = Folder("b2", ("a.dll", "new a"), ("same.dll", "same"));
+        var m2 = DeltaUpdate.BuildPack(v2, "win-x64", "1.0.0.5-beta", m1, output, Updater.BetaTag);
+        var a = m2.Files.Single(f => f.Path == "a.dll");
+        Assert.Equal("https://github.com/trofline/BibleStudy/releases/download/beta/BibleStudy-Pack-win-x64-1.0.0.5-beta.bin", DeltaUpdate.PackUrl(a));
+        Assert.Equal("v1.0.0", m2.Files.Single(f => f.Path == "same.dll").Tag);   // unchanged files stay in the full release's pack
+        Assert.Equal("beta", DeltaUpdate.ParseManifest(DeltaUpdate.WriteManifest(m2)).Files.Single(f => f.Path == "a.dll").Tag);   // the program accepts the list
+    }
+
     [Fact]
     public void Update_TheFullPackageOfTheLastFullRelease_IsTheWayBackWhenAQuickUpdateFails()
     {

@@ -396,6 +396,9 @@ public sealed class AppSettings
     /// <summary>The version an automatic install at the start was tried for: if the program still runs the old one afterwards, it is not tried
     /// by itself again (the usual question comes instead), so a failing update cannot hold up every start.</summary>
     public string? AutoInstallTried { get; set; }
+    /// <summary>Computer only, off by default: updates also come from the beta release, so every change merged into main arrives at once
+    /// (version "x.y.z.&lt;commits&gt;-beta"). Switched off, the next full release comes as usual.</summary>
+    public bool BetaUpdates { get; set; }
     /// <summary>The basic equipment (cross references, Strong, short lexicon, original text, FFmpeg on Windows) is loaded by itself in the background.</summary>
     public bool AutoBasics { get; set; } = true;
     public string? LastUpdateCheck { get; set; }
