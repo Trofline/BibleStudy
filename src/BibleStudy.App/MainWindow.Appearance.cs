@@ -141,7 +141,9 @@ public partial class MainWindow
     }
 
     /// <summary>Puts the chosen dark background into the dark theme; the light theme is not touched.</summary>
-    void ApplyDarkBackground()
+    void ApplyDarkBackground() => ResourceBatch.Run(() => ApplyDarkBackgroundCore());
+
+    void ApplyDarkBackgroundCore()
     {
         var res = Application.Current!.Resources;
         if (!res.ThemeDictionaries.TryGetValue(ThemeVariant.Dark, out var provider) || provider is not ResourceDictionary d) return;

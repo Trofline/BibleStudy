@@ -10,7 +10,10 @@ namespace LiquidGlassAvaloniaUI
         Highlight
     }
 
-    internal struct LiquidGlassDrawParameters
+    // BibleStudy: a record struct, so comparing two (the key of LiquidGlassLayerCache, looked up for every piece of glass in every frame)
+    // compares the fields directly. As a plain struct the runtime compared and hashed them by reflection, boxing each field: about 100 KB of
+    // garbage per frame while text scrolled under the glass, and a hash of the first field only, so every lookup walked many entries.
+    internal record struct LiquidGlassDrawParameters
     {
         public CornerRadius CornerRadius { get; set; }
 

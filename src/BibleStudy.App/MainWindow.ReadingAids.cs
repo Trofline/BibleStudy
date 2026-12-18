@@ -38,7 +38,9 @@ public partial class MainWindow
     }
 
     /// <summary>Stronger text, muted text and borders in both themes (the accent and background colors stay).</summary>
-    void ApplyContrast()
+    void ApplyContrast() => ResourceBatch.Run(() => ApplyContrastCore());
+
+    void ApplyContrastCore()
     {
         var res = Application.Current!.Resources;
         var strong = new Dictionary<ThemeVariant, (string Text, string Muted, string Border)>

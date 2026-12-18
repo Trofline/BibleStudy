@@ -71,6 +71,13 @@ namespace LiquidGlassAvaloniaUI
                 transform = Matrix.CreateTranslation(bounds.Position);
             }
 
+            // BibleStudy: a control far outside the area is left before anything is pushed for it (a long chapter has hundreds of verses,
+            // and each one pushed its transform, opacity and clip and popped them again in every capture, for the few under the bar)
+            Matrix totalTransform = transform * parentTransform;
+            Rect visualBounds = rect.TransformToAABB(totalTransform);
+            if (visual is Avalonia.Layout.Layoutable && !visualBounds.Inflate(64).Intersects(clipRect))
+                return;
+
             using (context.PushTransform(transform))
             using (visual.HasMirrorTransform
                 ? context.PushTransform(new Matrix(-1.0, 0.0, 0.0, 1.0, visual.Bounds.Width, 0))
@@ -80,20 +87,13 @@ namespace LiquidGlassAvaloniaUI
             using (visual.Clip is { } clip ? context.PushGeometryClip(clip) : default(DrawingContext.PushedState?))
             using (visual.OpacityMask is { } opacityMask ? context.PushOpacityMask(opacityMask, rect) : default(DrawingContext.PushedState?))
             {
-                Matrix totalTransform = transform * parentTransform;
-                Rect visualBounds = rect.TransformToAABB(totalTransform);
-
                 if (visualBounds.Intersects(clipRect))
                 {
                     if (LiquidGlassBackdrop.GetCaptureGround(visual) is { } ground)
-                        context.DrawRectangle(ground, null, new RoundedRect(rect, (visual as Avalonia.Controls.Border)?.CornerRadius ?? default));
+                        DrawGround(context, visual, ground, new RoundedRect(rect, (visual as Avalonia.Controls.Border)?.CornerRadius ?? default), totalTransform, clipRect);
                     else
                         visual.Render(context);
                 }
-                // BibleStudy: a control far outside the area is not walked into (a long chapter has thousands of pieces of text, and every
-                // capture walked all of them for the few under the bar); a margin keeps what reaches a little beyond its box (shadows)
-                else if (visual is Avalonia.Layout.Layoutable && !visualBounds.Inflate(64).Intersects(clipRect))
-                    return;
 
                 IReadOnlyList<Visual> children = GetOrderedChildren(visual);
 
@@ -105,11 +105,74 @@ namespace LiquidGlassAvaloniaUI
                     totalTransform = Matrix.Identity;
                 }
 
-                foreach (Visual? child in children)
+                for (int i = 0; i < children.Count; i++)
                 {
+                    Visual child = children[i];
                     Render(context, child, child.Bounds, totalTransform, clipRect, excludedRoots);
                 }
             }
+        }
+
+        /// <summary>BibleStudy: the pixels per point the backdrop is drawn with right now (set by the capture).</summary>
+        [ThreadStatic] internal static double Scaling;
+
+        private sealed class Ground
+        {
+            public IBrush? Brush;
+            public RoundedRect Shape;
+            public Rect Part;
+            public double Scaling;
+            public Avalonia.Media.Imaging.RenderTargetBitmap? Picture;
+        }
+
+        // (a few per control: a capture of several separate parts, the bars at the top and at the bottom, asks for each of them)
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Visual, List<Ground>> s_grounds = new();
+
+        /// <summary>
+        /// BibleStudy: the ground of a control (a large gradient, see LiquidGlassBackdrop.CaptureGround) is drawn once into a picture of the part
+        /// the glass sees and put down from there: the gradient filled the area again on the processor in every capture while text scrolled
+        /// under the bar (a sixth of the capture's time). The picture is made again when the brush, the size or the part changes.
+        /// </summary>
+        private static void DrawGround(DrawingContext context, Visual visual, IBrush ground, RoundedRect shape, Matrix totalTransform, Rect clipRect)
+        {
+            double scaling = Scaling > 0 ? Scaling : 1;
+            if (!totalTransform.TryInvert(out Matrix inverse) || totalTransform.M12 != 0 || totalTransform.M21 != 0)
+            {
+                context.DrawRectangle(ground, null, shape);
+                return;
+            }
+            // the part of the control under the area, on whole pixels of the backdrop (so the picture is put down pixel for pixel)
+            Rect part = clipRect.TransformToAABB(inverse).Intersect(shape.Rect);
+            if (part.Width <= 0 || part.Height <= 0)
+                return;
+            part = new Rect(Math.Floor(part.X * scaling) / scaling, Math.Floor(part.Y * scaling) / scaling,
+                Math.Ceiling(part.Width * scaling + 1) / scaling, Math.Ceiling(part.Height * scaling + 1) / scaling).Intersect(shape.Rect);
+            List<Ground> grounds = s_grounds.GetOrCreateValue(visual);
+            Ground? g = null;
+            foreach (Ground x in grounds)
+                if (x.Part == part) { g = x; break; }
+            if (g is null)
+            {
+                if (grounds.Count >= 4) { grounds[0].Picture?.Dispose(); grounds.RemoveAt(0); }
+                grounds.Add(g = new Ground());
+            }
+            if (g.Picture is null || !ReferenceEquals(g.Brush, ground) || g.Shape != shape || g.Part != part || g.Scaling != scaling)
+            {
+                g.Picture?.Dispose();
+                g.Picture = null;
+                var pixels = new PixelSize(Math.Max(1, (int)Math.Ceiling(part.Width * scaling)), Math.Max(1, (int)Math.Ceiling(part.Height * scaling)));
+                if ((long)pixels.Width * pixels.Height > 8_000_000)
+                {
+                    context.DrawRectangle(ground, null, shape);
+                    return;
+                }
+                var picture = new Avalonia.Media.Imaging.RenderTargetBitmap(pixels, new Vector(96 * scaling, 96 * scaling));
+                using (DrawingContext pc = picture.CreateDrawingContext())
+                using (pc.PushTransform(Matrix.CreateTranslation(-part.X, -part.Y)))
+                    pc.DrawRectangle(ground, null, shape);
+                g.Picture = picture; g.Brush = ground; g.Shape = shape; g.Part = part; g.Scaling = scaling;
+            }
+            context.DrawImage(g.Picture, new Rect(0, 0, part.Width, part.Height), part);
         }
 
         private static DrawingContext.PushedState? PushClipToBounds(DrawingContext context, Visual visual, Rect rect)
@@ -147,30 +210,19 @@ namespace LiquidGlassAvaloniaUI
 
         private static IReadOnlyList<Visual> GetOrderedChildren(Visual visual)
         {
+            // BibleStudy: the children as they are, without a copy, when they all share one z-index (nearly always): a list per control and
+            // capture was most of the garbage of the glass while text scrolled
             IEnumerable<Visual> children = visual.GetVisualChildren();
-
-            List<Visual>? list = null;
-            int? firstZIndex = null;
-            bool hasNonUniformZIndex = false;
-
-            foreach (Visual? child in children)
-            {
-                list ??= new List<Visual>();
-                list.Add(child);
-
-                if (firstZIndex is null)
-                    firstZIndex = child.ZIndex;
-                else if (child.ZIndex != firstZIndex.Value)
-                    hasNonUniformZIndex = true;
-            }
-
-            if (list is null || list.Count == 0)
-                return Array.Empty<Visual>();
-
-            if (!hasNonUniformZIndex)
+            if (children is not IReadOnlyList<Visual> list)
+                list = children.ToList();
+            if (list.Count < 2)
                 return list;
 
-            return list.OrderBy(x => x.ZIndex).ToArray();
+            int firstZIndex = list[0].ZIndex;
+            for (int i = 1; i < list.Count; i++)
+                if (list[i].ZIndex != firstZIndex)
+                    return list.OrderBy(x => x.ZIndex).ToArray();
+            return list;
         }
     }
 }
