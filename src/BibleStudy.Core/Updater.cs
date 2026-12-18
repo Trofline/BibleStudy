@@ -7,6 +7,9 @@ namespace BibleStudy.Core;
 /// <summary>A version to update to. A quick release has no full package (<see cref="DownloadUrl"/> is empty), only the list of files in <see cref="ManifestUrl"/>.</summary>
 public sealed record UpdateInfo(string Version, string Notes, string AssetName, string DownloadUrl, string? Sha256, long Size, string PageUrl, string? ManifestUrl = null);
 
+/// <summary>A published version that can be installed by choice (also an older one): its list of files for this system, the way a quick update goes.</summary>
+public sealed record ReleaseVersion(string Version, DateTime? Date, string PageUrl, string ManifestUrl, bool Full);
+
 public sealed record ReleaseNote(string Version, string Notes, DateTime? Date, string PageUrl, UpdateInfo? Setup = null, UpdateInfo? Portable = null);
 
 /// <summary>Looks for a newer release on GitHub and downloads it (installer for installed copies, zip for portable ones).</summary>
@@ -199,6 +202,39 @@ public sealed class Updater(HttpClient http)
             if (File.Exists(cache)) { try { return JsonSerializer.Deserialize<List<ReleaseNote>>(File.ReadAllText(cache)) ?? []; } catch (JsonException) { } }
             throw;
         }
+    }
+
+    /// <summary>
+    /// Every published version this system can switch to, newest first (Settings › "Install another version", e.g. back to an older one when a
+    /// new one has a problem). Only versions with a list of files for <paramref name="rid"/> (from 1.6.7): any of them is reached by a quick
+    /// update, older ones as well as newer ones. The beta and test versions are left out.
+    /// </summary>
+    public async Task<List<ReleaseVersion>> ListVersionsAsync(string currentVersion, string rid, CancellationToken ct = default)
+    {
+        var json = await GetAsync($"https://api.github.com/repos/{Repo}/releases?per_page=100", currentVersion, ct);
+        return json is null ? [] : ParseVersions(json, rid);
+    }
+
+    public static List<ReleaseVersion> ParseVersions(string json, string rid)
+    {
+        var result = new List<(Version V, ReleaseVersion R)>();
+        using var doc = JsonDocument.Parse(json);
+        foreach (var r in doc.RootElement.EnumerateArray())
+        {
+            if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) continue;
+            var tag = r.GetProperty("tag_name").GetString() ?? "";
+            if (!tag.StartsWith('v') || Parse(tag) is not { } v) continue;   // "beta", the old phone releases
+            var name = tag[1..];
+            string? manifest = null;
+            if (r.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                foreach (var a in assets.EnumerateArray())
+                    if (a.GetProperty("name").GetString() == DeltaUpdate.ManifestAsset(rid, name)) manifest = a.GetProperty("browser_download_url").GetString();
+            if (manifest is null) continue;
+            DateTime? date = r.TryGetProperty("published_at", out var pa) && pa.GetString() is { } s && DateTime.TryParse(s, null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt) ? dt.ToLocalTime() : null;
+            var full = !(r.TryGetProperty("prerelease", out var p) && p.GetBoolean());
+            result.Add((v, new ReleaseVersion(name, date, r.GetProperty("html_url").GetString() ?? "", manifest, full)));
+        }
+        return [.. result.OrderByDescending(x => x.V).Select(x => x.R)];
     }
 
     /// <summary>The installer ("Setup") or the portable zip of a release, with the checksum GitHub gives; null when the release has none.</summary>

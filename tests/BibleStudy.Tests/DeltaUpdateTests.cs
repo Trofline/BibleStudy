@@ -331,6 +331,19 @@ public class DeltaUpdateTests : IDisposable
     }
 
     [Fact]
+    public void Versions_ToChooseFrom_AreTheReleasesWithAListForThisSystem_NewestFirst()
+    {
+        var list = "[" + BetaRelease + "," + Releases[1..];
+        var versions = Updater.ParseVersions(list, "win-x64");
+        // the test version (no list), the beta and the releases before the quick updates are left out; quick releases count
+        Assert.Equal(["1.6.11", "1.6.10", "1.6.9", "1.6.8", "1.6.7"], versions.Select(v => v.Version));
+        Assert.Equal("https://dl/BibleStudy-Update-win-x64-1.6.8.json", versions[3].ManifestUrl);
+        Assert.True(versions[4].Full);
+        Assert.False(versions[0].Full);
+        Assert.Equal(["1.6.11", "1.6.10", "1.6.9", "1.6.8"], Updater.ParseVersions(list, "linux-x64").Select(v => v.Version));
+    }
+
+    [Fact]
     public void Beta_PackPointsAtTheBetaRelease()
     {
         var output = Path.Combine(_dir, "out");

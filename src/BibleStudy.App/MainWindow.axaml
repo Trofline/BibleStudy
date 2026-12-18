@@ -1173,6 +1173,7 @@
                                 <WrapPanel>
                                     <Button x:Name="CheckUpdateBtn" Content="Jetzt nach Updates suchen" Margin="0,0,6,6" />
                                     <Button x:Name="InstallUpdateFileBtn" Content="Update-Datei installieren …" Margin="0,0,6,6" IsVisible="False" ToolTip.Tip="Für Testversionen (Beta), die du als Datei (.bsupdate) bekommen hast. Vorher wird eine Sicherung deiner Daten angelegt." />
+                                    <Button x:Name="PickVersionBtn" Content="Andere Version installieren …" Margin="0,0,6,6" IsVisible="False" ToolTip.Tip="Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt." />
                                     <Button x:Name="PatchNotesBtn" Content="Patch Notes (was ist neu)" Margin="0,0,6,6" />
                                     <Button x:Name="GitHubBtn" Content="Projekt auf GitHub" Margin="0,0,6,6" />
                                     <Button x:Name="MessagesBtn" Content="Mitteilungen und Vorschläge" Margin="0,0,6,6" ToolTip.Tip="Alle Vorschläge an- und ausschalten oder noch einmal ansehen, was ist neu, und die Mitteilungen seit dem Start." />

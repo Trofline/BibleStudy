@@ -4627,5 +4627,21 @@
   "Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal.": "Не удалось отправить ответ. Попробуйте позже.",
   "Beta-Versionen erhalten (jede Verbesserung sofort, sobald sie fertig ist; kann noch Fehler haben)": "Получать бета-версии (каждое улучшение сразу, как только оно готово; возможны ошибки)",
   "Du bekommst jede Änderung an BibleStudy, sobald sie fertig ist, statt auf die nächste volle Version zu warten. Beta-Versionen sind weniger getestet. Schaltest du es wieder aus, behältst du deine Version, bis die nächste volle Version erscheint; die kommt dann als normales Update.": "Ты получаешь каждое изменение BibleStudy, как только оно готово, а не ждёшь следующей полной версии. Бета-версии меньше протестированы. Если снова выключить, твоя версия останется, пока не выйдет следующая полная версия; она придёт как обычное обновление.",
-  "Beta ausgeschaltet: Du bekommst wieder nur volle Versionen. Die nächste kommt als normales Update.": "Бета выключена: ты снова получаешь только полные версии. Следующая придёт как обычное обновление."
+  "Beta ausgeschaltet: Du bekommst wieder nur volle Versionen. Die nächste kommt als normales Update.": "Бета выключена: ты снова получаешь только полные версии. Следующая придёт как обычное обновление.",
+  "Andere Version installieren": "Установить другую версию",
+  "Andere Version installieren …": "Установить другую версию …",
+  "Bereite Version {0} vor …": "Подготовка версии {0} …",
+  "BibleStudy {0} wird installiert (du hast {1}). Vorher wird eine Sicherung deiner Daten angelegt, danach startet das Programm neu.": "Будет установлена BibleStudy {0} (у тебя {1}). Сначала создаётся резервная копия твоих данных, затем программа перезапустится.",
+  "BibleStudy {0} wird installiert (du hast {1}).\n\nVorher wird eine Sicherung deiner Daten angelegt. Ältere Versionen kennen Funktionen nicht, die erst später dazukamen: Was du damit angelegt hast, bleibt gespeichert, wird dort aber vielleicht nicht angezeigt.\n\nDie neueste Version wird danach nicht von selbst wieder installiert, du wirst vorher gefragt. Beta-Versionen werden ausgeschaltet.": "Будет установлена BibleStudy {0} (у тебя {1}).\n\nСначала создаётся резервная копия твоих данных. Старые версии не знают функций, появившихся позже: созданное с их помощью сохраняется, но там может не отображаться.\n\nПосле этого новейшая версия не будет установлена снова сама по себе — сначала тебя спросят. Бета-версии выключаются.",
+  "Die Liste der Versionen konnte nicht geladen werden: {0}": "Не удалось загрузить список версий: {0}",
+  "Diese Kopie von BibleStudy kann sich nicht selbst auf eine andere Version umstellen. Auf der Seite der Version kannst du sie herunterladen.": "Эта копия BibleStudy не может сама перейти на другую версию. Ты можешь скачать её на странице версии.",
+  "Diese Version installieren …": "Установить эту версию …",
+  "Für dieses System wurden keine Versionen gefunden.": "Для этой системы версии не найдены.",
+  "Lade die Liste der Versionen …": "Загрузка списка версий …",
+  "Version {0} installieren": "Установить версию {0}",
+  "Version {0} konnte nicht vorbereitet werden: {1}": "Не удалось подготовить версию {0}: {1}",
+  "Wähle die Version, die du haben möchtest, zum Beispiel die vorige, wenn die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Выбери нужную версию, например предыдущую, если с новой что-то не так. Сначала создаётся резервная копия твоих данных.",
+  "läuft gerade": "запущена сейчас",
+  "neueste": "новейшая",
+  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Выбрать и установить определённую версию, в том числе более старую, если с новой что-то не так. Сначала создаётся резервная копия твоих данных."
 }

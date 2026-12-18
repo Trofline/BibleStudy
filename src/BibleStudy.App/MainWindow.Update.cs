@@ -53,6 +53,7 @@ public partial class MainWindow
         SigningWarnCheck.IsCheckedChanged += (_, _) => { _settings.WarnSigningEnds = SigningWarnCheck.IsChecked == true; SaveSettings(); };
         CheckUpdateBtn.Click += async (_, _) => await CheckForUpdateAsync(manual: true);
         InitLocalUpdate();
+        InitRollback();
         RemoveAppBtn.IsVisible = OperatingSystem.IsWindows() && (AppPaths.IsPortable || AppPaths.IsInstalled);
         RemoveAppBtn.Content = AppPaths.IsPortable ? L("Portable-Version entfernen …") : L("Deinstallieren …");
         RemoveAppBtn.Click += async (_, _) => await RemoveProgramAsync();
@@ -430,7 +431,8 @@ public partial class MainWindow
     }
 
     /// <param name="localPacks">A test version from a local update file: its own files come from there (<see cref="DeltaUpdate.OpenLocal"/>), and there is no full package to fall back on.</param>
-    async Task InstallUpdateAsync(UpdateInfo info, DeltaPlan? plan = null, bool onClose = false, IReadOnlyDictionary<string, string>? localPacks = null)
+    /// <param name="chosen">A version picked by hand (also an older one): only its own files, never the newest full package instead.</param>
+    async Task InstallUpdateAsync(UpdateInfo info, DeltaPlan? plan = null, bool onClose = false, IReadOnlyDictionary<string, string>? localPacks = null, bool chosen = false)
     {
 #if ANDROID
         if (info.AssetName.EndsWith(".apk", StringComparison.OrdinalIgnoreCase)) { await InstallApkAsync(info); return; }
@@ -466,7 +468,7 @@ public partial class MainWindow
                 catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException or UnauthorizedAccessException)
                 {
                     ErrorLog.Write(ex);   // nothing of the program has changed yet: on to the full package
-                    if (!OperatingSystem.IsWindows() || onClose || localPacks is not null) throw;   // in the background nothing big is fetched unasked
+                    if (!OperatingSystem.IsWindows() || onClose || localPacks is not null || chosen) throw;   // in the background nothing big is fetched unasked
                 }
             }
             if (info.DownloadUrl.Length == 0)
