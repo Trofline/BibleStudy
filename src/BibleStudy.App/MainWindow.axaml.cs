@@ -620,7 +620,9 @@ public partial class MainWindow : AppWindow
     static Grid NewRow(int columns)
     {
         var g = new Grid();
-        for (var i = 0; i < columns; i++) g.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
+        // one column needs no definition (the same full width), and a star column measures its cell a fraction of a pixel narrower than
+        // it arranges it at a scaling such as 2.625 (rounding), which made the text of every verse break into lines twice (ReaderTextBlock)
+        if (columns > 1) for (var i = 0; i < columns; i++) g.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
         return g;
     }
 
@@ -662,7 +664,7 @@ public partial class MainWindow : AppWindow
 
     SelectableTextBlock VerseCell(Verse? v, int number, TranslationInfo t, int size, bool hasNote, IReadOnlyDictionary<int, (string Letter, string Text)>? notes, int col = 0, bool foreign = false)
     {
-        var tb = new SelectableTextBlock
+        var tb = new ReaderTextBlock
         {
             TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = size * _settings.LineSpacing, Margin = new(0, 0, 12, 0), LetterSpacing = _settings.ReadableText ? size * 0.05 : 0,
             TextAlignment = _settings.Justify ? TextAlignment.Justify : TextAlignment.Left,
@@ -788,7 +790,11 @@ public partial class MainWindow : AppWindow
                 // between them (their edges are anti-aliased). Not while the word study is on: there every word is painted on its own.
                 var selected = sel is { } sq && piece.Length > 0 && sq.Start <= from && sq.End >= from + piece.Length;
                 var markHere = selected ? null : marks.LastOrDefault(m => m.Start <= from && m.End >= from + piece.Length);
-                if (!study && (selected || markHere is not null) && mergeable is { } mg && mg.Selected == selected && ReferenceEquals(mg.Mark, markHere) && mg.Jesus == s.WordsOfJesus && piece.Length > 0)
+                // plain words (no mark, no selection, no difference) join too: a Bible with Strong's numbers has one piece per word, and each
+                // run is an element of its own that is styled and attached (Psalm 119 took 117 ms to build on a fast computer, several times
+                // that on a phone). Avalonia shapes neighbouring runs of the same font together anyway, so the letters are the same.
+                var plain = !selected && markHere is null && !(piece.Length > 0 && diffs.Any(x => x.Start <= from && x.End >= from + piece.Length));
+                if (!study && (selected || markHere is not null || plain) && mergeable is { } mg && mg.Selected == selected && ReferenceEquals(mg.Mark, markHere) && mg.Jesus == s.WordsOfJesus && piece.Length > 0)
                 {
                     mg.Run.Text += piece;
                     pos += piece.Length;
@@ -797,7 +803,7 @@ public partial class MainWindow : AppWindow
                     continue;
                 }
                 var run = new Run(piece);
-                mergeable = (selected || markHere is not null) ? (run, markHere, selected, s.WordsOfJesus) : null;
+                mergeable = (selected || markHere is not null || plain && !study) ? (run, markHere, selected, s.WordsOfJesus) : null;
                 if (s.WordsOfJesus && _settings.JesusRed && Color.TryParse(_settings.JesusColor, out var jesusColor)) run.Foreground = new SolidColorBrush(jesusColor);
                 else if (s.WordsOfJesus && _settings.JesusRed) run.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsJesus"));
                 if (sel is { } sp && piece.Length > 0 && sp.Start <= from && sp.End >= from + piece.Length) run.Background = SelectionBrush();
@@ -1119,7 +1125,11 @@ public partial class MainWindow : AppWindow
         if (_glassTop > 0 || _glassBottom > 0) ReaderPanel.Margin = ReaderPanel.Margin + new Thickness(0, _glassTop, 0, _glassBottom);
         ReaderPanel.Height = _independent ? Math.Max(240, ReaderScroll.Bounds.Height - 28) : double.NaN;
         if (_indepGrid is not null) _indepGrid.Height = Math.Max(160, ReaderPanel.Height - 70);
-        ReaderPanel.Width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : _settings.ReaderWidth)) : double.NaN;
+        var width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : _settings.ReaderWidth)) : double.NaN;
+        // on whole pixels of the screen, as the arrange rounds it anyway (up): a width between two pixels (a phone at a scaling of 2.625) was
+        // measured a fraction narrower than it was arranged, and every verse then broke its text into lines twice (see ReaderTextBlock)
+        if (double.IsFinite(width) && ReaderPanel.UseLayoutRounding) width = Avalonia.Layout.LayoutHelper.RoundLayoutSizeUp(new Size(width, 0), Avalonia.Layout.LayoutHelper.GetLayoutScale(ReaderPanel)).Width;
+        ReaderPanel.Width = width;
     }
 
     /// <summary>A click into empty space (not on a verse, button or scroll bar) takes the selection away again.</summary>
