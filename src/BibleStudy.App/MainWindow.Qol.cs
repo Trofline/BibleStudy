@@ -285,7 +285,9 @@ public partial class MainWindow
     static string HexOf(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
     /// <summary>Sets the accent colour; with <paramref name="persist"/> false it is only shown (while the picker is open).</summary>
-    void ApplyAccent(string name, bool persist = true)
+    void ApplyAccent(string name, bool persist = true) => ResourceBatch.Run(() => ApplyAccentCore(name, persist));
+
+    void ApplyAccentCore(string name, bool persist = true)
     {
         var accent = AccentOf(name);
         if (persist) _settings.Accent = accent.Name;
