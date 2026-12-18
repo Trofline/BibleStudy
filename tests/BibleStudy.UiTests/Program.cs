@@ -828,6 +828,61 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     }
     extras.Remove(added); RunTask("RedrawChapterAsync"); Settle(400);
 }
+// ---- several reading tabs (issue #158): each keeps its passage, translation, side panel and cross references ---------------------
+{
+    Console.WriteLine("-- several reading tabs");
+    string? Act() => (string?)typeof(MainWindow).GetField("_activeWork", All)!.GetValue(win);
+    int ReadTab() => (int)typeof(MainWindow).GetField("_readTab", All)!.GetValue(win)!;
+    int ReadTabs() => ((System.Collections.IList)F<object>("_readTabs")).Count;
+    string Tr() => (tb.SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id ?? "";
+    bool XrefInText() => (bool)typeof(MainWindow).GetField("_xrefInText", All)!.GetValue(win)!;
+    var side = C<Border>("SidePanel");
+    var second = Enumerable.Range(1, 2).SelectMany(c => Enumerable.Range(1, 8).Select(n => new BibleStudy.Core.Import.ParsedVerse("GEN", c, n, [new BibleStudy.Core.Models.Segment($"Zweite Testbibel, Kapitel {c}, Vers {n}, mit genug Text für eine ganze Zeile im Lesefenster.")]))).ToList();
+    var tid2 = local.Save(new BibleStudy.Core.Import.ParsedBible("Zweite Testbibel", "ZTB", "de", second, []));
+    RunTask("ReloadTranslationsAsync", tid); Settle(600);
+    if (Tr() != tid) { tb.SelectedItem = tb.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == tid); Settle(600); }
+    Call("ShowReader"); RunTask("GoToAsync", "GEN", 1, (int?)3); Settle(300);
+    Call("SetPanelOpen", true); Settle(300);
+    var sideTab = C<TabControl>("SideTabs").SelectedIndex;
+    var xrefBefore = XrefInText();
+
+    RunTask("NewReadTabAsync", (BibleStudy.Core.Models.VerseRef?)null); Settle(400);
+    Check("reading tab: \"+\" opens a second reading tab and goes there", ReadTabs() == 2 && ReadTab() == 1 && Act() is null, $"{ReadTabs()} / {ReadTab()}");
+    Check("reading tab: the tab strip shows both", C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab") && b.Tag is null) == 2);
+    // the second tab is used like the first: another translation, another chapter, the side panel closed, cross references in the text switched
+    tb.SelectedItem = tb.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().FirstOrDefault(x => x.Id == tid2) ?? tb.SelectedItem; Settle(800);
+    RunTask("GoToAsync", "GEN", 2, (int?)null); Settle(500);
+    Call("SetPanelOpen", false); Settle(500);
+    typeof(MainWindow).GetField("_xrefInText", All)!.SetValue(win, !xrefBefore);
+    Check("reading tab: the second one has its own translation and chapter", Tr() == tid2 && F<string>("_curBook") == "GEN" && (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)! == 2, $"{Tr()} {typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)}");
+
+    RunTask("GoToReadTabAsync", 0); Settle(800);
+    Check("reading tab: back to the first, its translation comes back", Tr() == tid, Tr());
+    Check("reading tab: and its chapter and verse", (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)! == 1 && (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) == 3, $"{typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)} / {typeof(MainWindow).GetField("_selected", All)!.GetValue(win)}");
+    Check("reading tab: and its side panel (open, same page)", side.IsVisible && C<TabControl>("SideTabs").SelectedIndex == sideTab, $"{side.IsVisible} {C<TabControl>("SideTabs").SelectedIndex}");
+    Check("reading tab: and its cross reference setting", XrefInText() == xrefBefore);
+    Check("reading tab: the first one's verses are drawn in its translation", TbOf(3).Inlines!.OfType<Avalonia.Controls.Documents.Run>().Any(r => (r.Text ?? "").Contains("Dies ist der Vers")));
+
+    RunTask("GoToReadTabAsync", 1); Settle(800);
+    Check("reading tab: the second one comes back as it was left", Tr() == tid2 && (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)! == 2 && !side.IsVisible && XrefInText() != xrefBefore,
+        $"{Tr()} {typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)} side {side.IsVisible} xref {XrefInText()}");
+    // the pickers work on the open tab only
+    RunTask("GoToAsync", "GEN", 1, (int?)null); Settle(400);
+    RunTask("GoToReadTabAsync", 0); Settle(600);
+    Check("reading tab: going elsewhere in one tab leaves the other where it was", (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) == 3 && Tr() == tid);
+    var st = F<AppSettings>("_settings");
+    Call("SaveSettings");
+    Check("reading tab: the tabs are kept for the next start", st.ReadTabs.Count == 2 && st.ReadTabs[1].TranslationId == tid2 && st.ReadTab == 0, $"{st.ReadTabs.Count} {st.ReadTab}");
+
+    // closing: Ctrl+W on a reading tab closes it; the last one stays and is "Lesen" again
+    RunTask("GoToReadTabAsync", 1); Settle(600);
+    Call("CloseActiveTab"); Settle(900);
+    Check("reading tab: closing it goes back to the other one", ReadTabs() == 0 && Tr() == tid && side.IsVisible, $"{ReadTabs()} {Tr()}");
+    Check("reading tab: one left is \"Lesen\" again", C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab") && b.Tag is null) == 1);
+    Call("SaveSettings");
+    Check("reading tab: nothing left over in the settings", st.ReadTabs.Count == 0);
+    Call("ShowReader"); Settle(200);
+}
 // ---- Tab between two places, the dots, the start page, the trash button ------------------------------------------------
 {
     Console.WriteLine("-- tab switch, dots, start page, trash");

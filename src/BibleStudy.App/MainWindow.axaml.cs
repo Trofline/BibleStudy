@@ -281,6 +281,7 @@ public partial class MainWindow : AppWindow
     void SaveSettings()
     {
         KeepAliasesOfOtherInstances();
+        StoreReadTabs();
         try { _settings.Save(_settingsPath); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* settings are a convenience; never crash on save */ }
     }
 
@@ -450,7 +451,7 @@ public partial class MainWindow : AppWindow
 
     int _booksGeneration;
 
-    async Task LoadBooksAsync()
+    async Task LoadBooksAsync(bool redraw = true)
     {
         if (TranslationBox.SelectedItem is not TranslationInfo t) return;
         var keepVerse = _selected;   // switching the translation must not throw you out of the verse you were reading
@@ -472,7 +473,7 @@ public partial class MainWindow : AppWindow
         if (SideTabs.SelectedIndex == SettingsTab) UpdateOfflineInfo();
         RefreshLists();
         foreach (var tab in _contextTabs.Values.ToList()) _ = DrawContextTabAsync(tab);   // they read in this translation and name its books
-        await RedrawChapterAsync(keepVerse);
+        if (redraw) await RedrawChapterAsync(keepVerse);
     }
 
     /// <summary>Draws the chapter on the screen again as it is (the verse chosen stays, the page stays where it is).</summary>
@@ -504,6 +505,7 @@ public partial class MainWindow : AppWindow
             if (!sameChapter) { RememberPlace(); _chapterShows++; }
             if (_curBook != b.Id || _curChapter != ch.Number) ClearTextSelection(false);
             _curBook = b.Id; _curChapter = ch.Number; _selected = null; _selVerses.Clear(); _anchorVerse = null;
+            if (!sameChapter) ReadTabPassageChanged();
             if (ReaderHost.IsVisible && !_switchingVault) { try { _vault.SetLastPosition(_curBook, _curChapter); } catch (Exception) { /* a convenience; never block reading */ } }
             ThreadPane.SelectedVerse = null;
             FollowSentence(true);
