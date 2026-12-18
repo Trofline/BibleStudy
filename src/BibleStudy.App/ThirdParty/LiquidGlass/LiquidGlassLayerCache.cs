@@ -29,6 +29,7 @@ namespace LiquidGlassAvaloniaUI
         }
 
         private static readonly Dictionary<Key, Entry> s_entries = new();
+        private static readonly List<KeyValuePair<Key, Entry>> s_evict = new(Capacity + 1);
         private static readonly object s_lock = new();
         private static long s_clock;
         public static int Hits, Misses;
@@ -71,7 +72,9 @@ namespace LiquidGlassAvaloniaUI
                 shifted.TransY -= y;
                 c.SetMatrix(shifted);
                 render(c, new SKPointI(x, y));   // (the part is told the shift, if it needs to know where it really is on the screen)
-                c.Flush();
+                // (no flush on the graphics card: the picture is drawn with the same context, which keeps the order of the work by itself.
+                // A flush per piece of glass sent the work to the card up to a dozen times per frame while text scrolled under the bars)
+                if (gr is null) c.Flush();
                 SKImage? image = surface.Snapshot();
                 if (image is null)
                     return false;
@@ -101,14 +104,17 @@ namespace LiquidGlassAvaloniaUI
 
         private static void EvictOldest()
         {
-            // drop the least recently used quarter
-            List<KeyValuePair<Key, Entry>> all = new(s_entries);
-            all.Sort((a, b) => a.Value.Used.CompareTo(b.Value.Used));
-            for (int i = 0; i < all.Count / 4; i++)
+            // drop the least recently used quarter (one list kept for it: this runs every few frames while text scrolls under glass)
+            s_evict.Clear();
+            foreach (KeyValuePair<Key, Entry> pair in s_entries)
+                s_evict.Add(pair);
+            s_evict.Sort(static (a, b) => a.Value.Used.CompareTo(b.Value.Used));
+            for (int i = 0; i < s_evict.Count / 4; i++)
             {
-                s_entries.Remove(all[i].Key);
-                all[i].Value.Image.Dispose();
+                s_entries.Remove(s_evict[i].Key);
+                s_evict[i].Value.Image.Dispose();
             }
+            s_evict.Clear();
         }
     }
 }

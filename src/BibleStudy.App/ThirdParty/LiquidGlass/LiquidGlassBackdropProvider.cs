@@ -304,6 +304,7 @@ namespace LiquidGlassAvaloniaUI
                 long nowTicks = DateTime.UtcNow.Ticks;
                 HashSet<Visual> excludedRoots = GetExcludedRoots(topLevel, state);
                 long drawStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                LiquidGlassVisualRenderer.Scaling = captureScaling;
                 RenderVisualWithClip(state.ScratchBitmap, topLevel, clip.DipRect, excludedRoots, clip.Parts);
                 ProbeDrawMs += System.Diagnostics.Stopwatch.GetElapsedTime(drawStart).TotalMilliseconds;
                 ProbeClip = $"{clip.PixelRect.Width}x{clip.PixelRect.Height} px at {captureScaling:0.##}, parts {string.Join(" ", (clip.Parts ?? []).Select(r => $"{r.X:0},{r.Y:0} {r.Width:0}x{r.Height:0}"))}";
@@ -419,13 +420,22 @@ namespace LiquidGlassAvaloniaUI
             byte* basePtr = (byte*)pixmap.GetPixels();
             if (basePtr == null) return 0;
             int rowBytes = pixmap.RowBytes;
+            // (four independent lanes: one chain of multiplications waited for each step before; this runs over every piece of glass in
+            // every capture while text scrolls under it)
+            ulong a = h, b = h ^ 0x9E3779B97F4A7C15UL, c = h ^ 0xC2B2AE3D27D4EB4FUL, d = h ^ 0x165667B19E3779F9UL;
             for (int y = y0; y < y1; y++)
             {
-                uint* row = (uint*)(basePtr + (long)y * rowBytes) + x0;
-                int n = x1 - x0, k = 0;
-                for (; k + 1 < n; k += 2) h = Mix(h, *(ulong*)(row + k));
-                if (k < n) h = Mix(h, row[k]);
+                ulong* row = (ulong*)((uint*)(basePtr + (long)y * rowBytes) + x0);
+                int n = x1 - x0, pairs = n >> 1, k = 0;
+                for (; k + 3 < pairs; k += 4)
+                {
+                    a = Mix(a, row[k]); b = Mix(b, row[k + 1]); c = Mix(c, row[k + 2]); d = Mix(d, row[k + 3]);
+                }
+                for (; k < pairs; k++) a = Mix(a, row[k]);
+                if ((n & 1) != 0) b = Mix(b, ((uint*)row)[n - 1]);
+                c = Mix(c, (ulong)y);
             }
+            h = Mix(Mix(Mix(Mix(h, a), b), c), d);
             return h == 0 ? 1 : h;
         }
 

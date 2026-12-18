@@ -6,6 +6,8 @@ namespace BibleStudy.Core.Providers;
 /// <summary>
 /// Free Use Bible API (https://bible.helloao.org). Delivers license metadata per translation.
 /// Responses are cached on disk so texts stay available offline.
+/// Every await here leaves the caller's thread (ConfigureAwait(false)): reading and parsing the answers (a chapter, its cross references,
+/// the list of translations) ran on the UI thread before, a good part of the start and of every chapter change. Nothing here touches the UI.
 /// </summary>
 public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBibleProvider
 {
@@ -14,7 +16,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<IReadOnlyList<TranslationInfo>> GetTranslationsAsync(CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync(TranslationListPath, ct);
+        using var doc = await GetJsonAsync(TranslationListPath, ct).ConfigureAwait(false);
         // The server does not give every translation a "license" block (a missing one used to break the whole list), and an
         // odd entry must not take the others down: everything optional, entries without an id are skipped.
         return doc.RootElement.GetProperty("translations").EnumerateArray().Where(t => t.ValueKind == JsonValueKind.Object && Str(t, "id") != "").Select(t =>
@@ -34,7 +36,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<IReadOnlyList<BookInfo>> GetBooksAsync(string translationId, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/{translationId}/books.json", ct);
+        using var doc = await GetJsonAsync($"/api/{translationId}/books.json", ct).ConfigureAwait(false);
         return doc.RootElement.GetProperty("books").EnumerateArray().Select(b =>
             new BookInfo(Str(b, "id"), Str(b, "name"), Str(b, "commonName"), b.GetProperty("order").GetInt32(),
                 b.GetProperty("numberOfChapters").GetInt32())).ToList();
@@ -42,9 +44,9 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<Chapter> GetChapterAsync(string translationId, string bookId, int chapter, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/{translationId}/{bookId}/{chapter}.json", ct);
+        using var doc = await GetJsonAsync($"/api/{translationId}/{bookId}/{chapter}.json", ct).ConfigureAwait(false);
         var node = doc.RootElement.GetProperty("chapter");
-        return new Chapter(translationId, bookId, chapter, ParseVerses(node, await TryGetWordsAsync(translationId, bookId, chapter, ct)), ParseFootnotes(node));
+        return new Chapter(translationId, bookId, chapter, ParseVerses(node, await TryGetWordsAsync(translationId, bookId, chapter, ct).ConfigureAwait(false)), ParseFootnotes(node));
     }
 
     static List<Footnote> ParseFootnotes(JsonElement chapter)
@@ -60,12 +62,12 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     /// <summary>Cross references of one verse, best first (dataset "open-cross-ref").</summary>
     public async Task<IReadOnlyList<CrossRef>> GetCrossReferencesAsync(string book, int chapter, int verse, CancellationToken ct = default) =>
-        (await GetChapterCrossRefsAsync(book, chapter, ct)).GetValueOrDefault(verse) ?? [];
+        (await GetChapterCrossRefsAsync(book, chapter, ct).ConfigureAwait(false)).GetValueOrDefault(verse) ?? [];
 
     /// <summary>Cross references of all verses of a chapter, by verse number, best first.</summary>
     public async Task<Dictionary<int, List<CrossRef>>> GetChapterCrossRefsAsync(string book, int chapter, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/open-cross-ref/{book}/{chapter}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/open-cross-ref/{book}/{chapter}.json", ct).ConfigureAwait(false);
         var result = new Dictionary<int, List<CrossRef>>();
         foreach (var item in doc.RootElement.GetProperty("chapter").GetProperty("content").EnumerateArray())
             result[item.GetProperty("verse").GetInt32()] = item.GetProperty("references").EnumerateArray().Select(r =>
@@ -82,7 +84,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
     /// </summary>
     public async Task<Dictionary<int, List<InterlinearWord>>> GetInterlinearAsync(string book, int chapter, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/bsb-interlinear/{book}/{chapter}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/bsb-interlinear/{book}/{chapter}.json", ct).ConfigureAwait(false);
         var result = new Dictionary<int, List<InterlinearWord>>();
         foreach (var verse in doc.RootElement.GetProperty("chapter").GetProperty("content").EnumerateArray())
         {
@@ -101,7 +103,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
     /// <summary>Places with coordinates mentioned in a chapter, in order of their first verse.</summary>
     public async Task<IReadOnlyList<MapPlace>> GetChapterPlacesAsync(string book, int chapter, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/theographic/{book}/{chapter}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/theographic/{book}/{chapter}.json", ct).ConfigureAwait(false);
         if (!doc.RootElement.GetProperty("chapter").TryGetProperty("places", out var places)) return [];
         return places.EnumerateArray()
             .Where(p => p.TryGetProperty("latitude", out var lat) && lat.ValueKind == JsonValueKind.Number && p.TryGetProperty("longitude", out var lon) && lon.ValueKind == JsonValueKind.Number)
@@ -113,7 +115,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
     /// <summary>Books of the cross-reference dataset with their chapter counts, in Bible order.</summary>
     public async Task<IReadOnlyList<(string Book, int Chapters)>> GetCrossRefBooksAsync(CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync("/api/d/open-cross-ref/books.json", ct);
+        using var doc = await GetJsonAsync("/api/d/open-cross-ref/books.json", ct).ConfigureAwait(false);
         return doc.RootElement.GetProperty("books").EnumerateArray().OrderBy(b => b.GetProperty("order").GetInt32())
             .Select(b => (Str(b, "id"), b.GetProperty("numberOfChapters").GetInt32())).ToList();
     }
@@ -122,7 +124,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
     async Task<JsonDocument?> TryGetWordsAsync(string translationId, string bookId, int chapter, CancellationToken ct)
     {
         lock (_noWords) if (_noWords.Contains(translationId)) return null;
-        try { return await GetJsonAsync($"/api/{translationId}/{bookId}/{chapter}.words.json", ct); }
+        try { return await GetJsonAsync($"/api/{translationId}/{bookId}/{chapter}.words.json", ct).ConfigureAwait(false); }
         // only "not there" means the translation has no tags; a server or network hiccup must not switch word study off until the next start
         catch (HttpRequestException ex) { if (ex.StatusCode == System.Net.HttpStatusCode.NotFound) lock (_noWords) _noWords.Add(translationId); return null; }
         // the word tags are extra: a slow or broken answer must not stop the chapter text from showing
@@ -136,7 +138,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<IReadOnlyList<VerseText>> GetAllVersesAsync(string translationId, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/{translationId}/complete.json", ct);
+        using var doc = await GetJsonAsync($"/api/{translationId}/complete.json", ct).ConfigureAwait(false);
         var result = new List<VerseText>();
         foreach (var book in doc.RootElement.GetProperty("books").EnumerateArray())
             foreach (var ch in book.GetProperty("chapters").EnumerateArray())
@@ -228,16 +230,16 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
     public async Task<IReadOnlyList<LexiconItem>> GetLexiconIndexAsync(CancellationToken ct = default)
     {
         var list = new List<LexiconItem>();
-        using (var people = await GetJsonAsync("/api/d/theographic/people.json", ct))
+        using (var people = await GetJsonAsync("/api/d/theographic/people.json", ct).ConfigureAwait(false))
             list.AddRange(people.RootElement.GetProperty("people").EnumerateArray().Select(p => new LexiconItem("people", Str(p, "id"), Str(p, "name"), p.TryGetProperty("numberOfReferences", out var r) ? r.GetInt32() : 0)));
-        using (var places = await GetJsonAsync("/api/d/theographic/places.json", ct))
+        using (var places = await GetJsonAsync("/api/d/theographic/places.json", ct).ConfigureAwait(false))
             list.AddRange(places.RootElement.GetProperty("places").EnumerateArray().Select(p => new LexiconItem("places", Str(p, "id"), Str(p, "name"), p.TryGetProperty("numberOfReferences", out var r) ? r.GetInt32() : 0)));
         return list;
     }
 
     public async Task<LexiconEntry?> GetLexiconEntryAsync(string kind, string id, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/theographic/{kind}/{id}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/theographic/{kind}/{id}.json", ct).ConfigureAwait(false);
         var e = doc.RootElement.GetProperty(kind == "people" ? "person" : "place");
         static List<string> Strings(JsonElement e, string name) =>
             e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).ToList() : [];
@@ -253,7 +255,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
     /// <summary>People and places mentioned in a chapter.</summary>
     public async Task<IReadOnlyList<(LexiconItem Item, IReadOnlyList<int> Verses)>> GetChapterLexiconAsync(string book, int chapter, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/theographic/{book}/{chapter}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/theographic/{book}/{chapter}.json", ct).ConfigureAwait(false);
         var ch = doc.RootElement.GetProperty("chapter");
         var result = new List<(LexiconItem, IReadOnlyList<int>)>();
         foreach (var kind in new[] { "people", "places" })
@@ -270,7 +272,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<IReadOnlyList<TimelineEvent>> GetTimelineAsync(CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync("/api/d/theographic/events.json", ct);
+        using var doc = await GetJsonAsync("/api/d/theographic/events.json", ct).ConfigureAwait(false);
         return doc.RootElement.GetProperty("events").EnumerateArray()
             .Where(e => int.TryParse(Str(e, "startDate"), out _))
             .Select(e => new TimelineEvent(Str(e, "id"), Str(e, "name"), int.Parse(Str(e, "startDate")), e.TryGetProperty("numberOfReferences", out var r) ? r.GetInt32() : 0))
@@ -279,7 +281,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<EventDetail> GetEventAsync(string id, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/theographic/events/{id}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/theographic/events/{id}.json", ct).ConfigureAwait(false);
         var e = doc.RootElement.GetProperty("event");
         static List<(string, string)> Named(JsonElement e, string name) =>
             e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Select(x => (Str(x, "id"), Str(x, "name"))).ToList() : [];
@@ -291,7 +293,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<MapPlace?> GetPlaceAsync(string id, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/theographic/places/{id}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/theographic/places/{id}.json", ct).ConfigureAwait(false);
         var p = doc.RootElement.GetProperty("place");
         if (!(p.TryGetProperty("latitude", out var lat) && lat.ValueKind == JsonValueKind.Number && p.TryGetProperty("longitude", out var lon) && lon.ValueKind == JsonValueKind.Number)) return null;
         return new MapPlace(Str(p, "id"), Str(p, "name"), Str(p, "featureType"), lat.GetDouble(), lon.GetDouble(), []);
@@ -302,7 +304,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     public async Task<PersonNode> GetPersonAsync(string id, CancellationToken ct = default)
     {
-        using var doc = await GetJsonAsync($"/api/d/theographic/people/{id}.json", ct);
+        using var doc = await GetJsonAsync($"/api/d/theographic/people/{id}.json", ct).ConfigureAwait(false);
         var p = doc.RootElement.GetProperty("person");
         static List<(string, string)> Named(JsonElement e, string name) =>
             e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object).Select(x => (Str(x, "id"), Str(x, "name"))).ToList() : [];
@@ -319,10 +321,10 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
 
     async Task<JsonDocument?> FallbackTranslationListAsync(CancellationToken ct)
     {
-        try { return JsonDocument.Parse(await http.GetByteArrayAsync(MirrorUrl, ct)); }
+        try { return JsonDocument.Parse(await http.GetByteArrayAsync(MirrorUrl, ct).ConfigureAwait(false)); }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { /* next: the built-in copy */ }
         await using var s = typeof(HelloAoProvider).Assembly.GetManifestResourceStream("data/available_translations.json");
-        return s is null ? null : await JsonDocument.ParseAsync(s, cancellationToken: ct);
+        return s is null ? null : await JsonDocument.ParseAsync(s, cancellationToken: ct).ConfigureAwait(false);
     }
 
     /// <summary>The list of translations (with their licences) is asked for again after this time, so new translations and changed licences arrive.</summary>
@@ -339,23 +341,23 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
         if (File.Exists(file) && !stale)
         {
             // a damaged cache file (e.g. the program ended while writing) is fetched again instead of breaking this page for good
-            try { return JsonDocument.Parse(await File.ReadAllBytesAsync(file, ct)); }
+            try { return JsonDocument.Parse(await File.ReadAllBytesAsync(file, ct).ConfigureAwait(false)); }
             catch (JsonException) { try { File.Delete(file); } catch (IOException) { } }
         }
         byte[] bytes;
-        try { bytes = await http.GetByteArrayAsync(Base + path, ct); JsonDocument.Parse(bytes).Dispose(); }
+        try { bytes = await http.GetByteArrayAsync(Base + path, ct).ConfigureAwait(false); JsonDocument.Parse(bytes).Dispose(); }
         catch (Exception ex) when (isList && ex is HttpRequestException or TaskCanceledException or JsonException)
         {
             // an old copy of the list is better than none (it is asked for again next time)
-            if (stale) { try { return JsonDocument.Parse(await File.ReadAllBytesAsync(file, ct)); } catch (JsonException) { } }
+            if (stale) { try { return JsonDocument.Parse(await File.ReadAllBytesAsync(file, ct).ConfigureAwait(false)); } catch (JsonException) { } }
             // the server fails now and then: the list of translations (with licenses) then comes from our copy (newer one in the
             // repository, otherwise the one built into the program). It is not stored in the cache, so the next start asks the server again.
-            return await FallbackTranslationListAsync(ct) ?? throw ex;
+            return await FallbackTranslationListAsync(ct).ConfigureAwait(false) ?? throw ex;
         }
         var doc = JsonDocument.Parse(bytes);   // only a complete, readable answer is kept
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         var tmp = $"{file}.{Guid.NewGuid():N}.tmp";   // two loads of the same chapter at once must not write into the same file
-        try { await File.WriteAllBytesAsync(tmp, bytes, CancellationToken.None); File.Move(tmp, file, overwrite: true); }
+        try { await File.WriteAllBytesAsync(tmp, bytes, CancellationToken.None).ConfigureAwait(false); File.Move(tmp, file, overwrite: true); }
         catch (IOException) { try { File.Delete(tmp); } catch (IOException) { } /* not cached this time; the text is shown anyway */ }
         return doc;
     }
