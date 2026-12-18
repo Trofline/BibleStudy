@@ -379,6 +379,12 @@ public partial class MainWindow
     {
         {
             var menu = new MenuFlyout();
+            // another reading tab first: the chapter of the reader in a tab of its own, as often as wanted (issue #158)
+            var reading = new MenuItem { Header = L("Lesen – neuer Lese-Reiter") };
+            try { if (_keyActions.FirstOrDefault(a => a.Id == "newreadtab") is { } k) reading.InputGesture = KeyGesture.Parse(GestureOf(k)); } catch (ArgumentException) { }
+            reading.Click += (_, _) => OpenReadingTab();
+            menu.Items.Add(reading);
+            menu.Items.Add(new Separator());
             foreach (var name in new[] { "Bücher", "Explorer", "Dokumente", "Material", "Planen", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
             {
                 if (NavGroups.FirstOrDefault(x => x.Name == name) is not { } g) continue;
@@ -792,7 +798,7 @@ public partial class MainWindow
             else if (w.Key.StartsWith("tab:") && int.TryParse(w.Key[4..], out var idx)) { _settings.Windows[w.Key] = w; PopOutTab(idx); }
             else if (IsContextKey(w.Key) && ParseContextKey(w.Key) is { } context)
             {
-                OpenContextTab(context.Target, context.End, show: false);
+                OpenContextTab(context.Target, context.End, show: false, key: w.Key);
                 if (w.W > 0 && _contextTabs.TryGetValue(w.Key, out var tab))
                 {
                     _settings.Windows[WindowStateKey(w.Key)] = w;

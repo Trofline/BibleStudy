@@ -4570,5 +4570,11 @@
   "Übersetzung zeigen": "Mostrar traducción",
   "wird übersetzt …": "traduciendo …",
   "Zeigt Kommentare in der Sprache des Programms. Übersetzt wird nur eine Anmerkung, die du wirklich siehst, und jede nur einmal: Das Ergebnis bleibt gespeichert. Texte, die schon in deiner Sprache sind, werden nicht geschickt.": "Muestra los comentarios en el idioma del programa. Solo se traduce una nota que realmente ves, y cada una una sola vez: el resultado se guarda. Los textos que ya están en tu idioma no se envían.",
-  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "Para traducir con la IA necesitas Claude Code o tu propia clave API (Ajustes → IA)."
+  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "Para traducir con la IA necesitas Claude Code o tu propia clave API (Ajustes → IA).",
+  "Stelle, z. B. Röm 8": "Pasaje, p. ej. Rom 8",
+  "Eine Bibelstelle eingeben und Enter drücken: dieser Reiter zeigt sie, das Lesefenster bleibt, wo es ist.": "Escribe un pasaje bíblico y pulsa Intro: esta pestaña lo muestra y el lector se queda donde está.",
+  "Lesen – neuer Lese-Reiter": "Leer – nueva pestaña de lectura",
+  "Neuer Lese-Reiter (das offene Kapitel in einem eigenen Reiter)": "Nueva pestaña de lectura (el capítulo abierto en su propia pestaña)",
+  "In neuem Lese-Reiter öffnen": "Abrir en una nueva pestaña de lectura",
+  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Elige primero una traducción; después se puede abrir un capítulo en una pestaña nueva."
 }

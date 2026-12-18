@@ -828,6 +828,33 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     }
     extras.Remove(added); RunTask("RedrawChapterAsync"); Settle(400);
 }
+// ---- several reading tabs (issue #158): "+" / Ctrl+Shift+T open the chapter again in a tab of its own, as often as wanted -------
+{
+    Console.WriteLine("-- several reading tabs");
+    string? Act() => (string?)typeof(MainWindow).GetField("_activeWork", All)!.GetValue(win);
+    var ctx = (System.Collections.IDictionary)F<object>("_contextTabs");
+    Call("ShowReader"); RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(300);
+    var before = ctx.Count;
+    Call("OpenReadingTab", null, null); Settle(400);
+    var first = Act();
+    Call("OpenReadingTab", null, null); Settle(400);
+    var second = Act();
+    Check("reading tab: the open chapter comes in a new tab", first?.StartsWith("ctx:GEN.1.0.0.") == true, first ?? "reading");
+    Check("reading tab: a second one is a tab of its own, not the first again", second?.StartsWith("ctx:GEN.1.0.0.") == true && second != first && ctx.Count == before + 2, $"{first} / {second} / {ctx.Count - before}");
+    Check("reading tab: both are in the tab strip", C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab")) >= 3);
+    var tab = ctx[second!]!;
+    Call("GoInContextTab", tab, "1Mo 1,3-4"); Settle(500);
+    var target = tab.GetType().GetProperty("Target")!.GetValue(tab)!;
+    Check("reading tab: its box goes to a typed passage", (int)target.GetType().GetProperty("Verse")!.GetValue(target)! == 3 && (int)tab.GetType().GetProperty("End")!.GetValue(tab)! == 4, target.ToString() ?? "");
+    var body = (StackPanel)tab.GetType().GetProperty("Body")!.GetValue(tab)!;
+    Check("reading tab: the chapter is drawn", body.Children.Count >= 10, body.Children.Count.ToString());
+    var parse = typeof(MainWindow).GetMethod("ParseContextKey", All)!;
+    Check("reading tab: its key comes back after a restart", parse.Invoke(null, [second]) is not null);
+    Call("CloseActiveTab"); Settle(200);
+    if (first is not null) { Call("GoToTab", first); Settle(200); Call("CloseActiveTab"); Settle(200); }
+    Check("reading tab: closing them leaves the reader", ctx.Count == before, (ctx.Count - before).ToString());
+    Call("ShowReader"); Settle(200);
+}
 // ---- Tab between two places, the dots, the start page, the trash button ------------------------------------------------
 {
     Console.WriteLine("-- tab switch, dots, start page, trash");
