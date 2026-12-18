@@ -6,12 +6,13 @@ namespace BibleStudy.Core;
 /// <summary>Where a report stands: only sent (not yet looked up), open on GitHub, done, or closed without a change.</summary>
 public enum FeedbackState { Sent, Open, Done, Closed, Gone }
 
-/// <summary>A reply of the developer to a report (a comment of the owner or a maintainer on the issue).</summary>
+/// <summary>A reply of the developer to a report (a comment of the owner or a maintainer on the issue), or (Mine) the user's own answer from the program.</summary>
 public sealed class FeedbackReply
 {
     public long Id { get; set; }
     public DateTimeOffset At { get; set; }
     public string Body { get; set; } = "";
+    public bool Mine { get; set; }
 }
 
 /// <summary>A report this device sent, with what the relay last said about it (kept, so the list also shows without internet).</summary>
@@ -28,6 +29,9 @@ public sealed class FeedbackItem
     public List<FeedbackReply> Replies { get; set; } = [];
     /// <summary>Something new came since the user last opened it (a reply, or it was closed).</summary>
     public bool Unread { get; set; }
+
+    /// <summary>The developer's replies (without the user's own answers).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int ReplyCount => Replies.Count(r => !r.Mine);
 }
 
 public sealed class FeedbackBook
@@ -111,7 +115,11 @@ public sealed class FeedbackStore(string path)
             var fresh = false;
             var known = item.Replies.Select(r => r.Id).ToHashSet();
             if (s.Replies.Any(r => !known.Contains(r.Id))) fresh = true;
-            item.Replies = s.Replies.ToList();
+            // the user's own answers: the text as typed is kept on the device (the relay shows links as text); one just sent stays until the relay knows it
+            var mine = item.Replies.Where(r => r.Mine).ToDictionary(r => r.Id);
+            var yours = s.Yours.Select(r => mine.TryGetValue(r.Id, out var had) ? had : r).ToList();
+            yours.AddRange(mine.Values.Where(m => !s.Yours.Any(y => y.Id == m.Id) && now - m.At < TimeSpan.FromDays(1)));
+            item.Replies = s.Replies.Concat(yours).OrderBy(r => r.At).ToList();
             var state = s.State;
             if (state is FeedbackState.Done or FeedbackState.Closed)
             {
@@ -128,6 +136,14 @@ public sealed class FeedbackStore(string path)
         Book.LastCheck = now;
         Save();
         return news;
+    }
+
+    /// <summary>Keeps an answer the user just sent, so it shows at once.</summary>
+    public void AddMine(int number, long id, string body, DateTimeOffset at)
+    {
+        if (Book.Items.FirstOrDefault(i => i.Number == number) is not { } item || id > 0 && item.Replies.Any(r => r.Id == id)) return;
+        item.Replies.Add(new FeedbackReply { Id = id, Body = body, At = at, Mine = true });
+        Save();
     }
 
     public void Checked(DateTimeOffset now) { Book.LastCheck = now; Save(); }

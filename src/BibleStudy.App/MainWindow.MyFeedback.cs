@@ -56,7 +56,7 @@ public partial class MainWindow
                 _feedbackNote = L("Zuletzt abgefragt: {0}", DateTime.Now.ToString("t"));
                 UpdateFeedbackBadge();
                 if (news.Count > 0 && (quiet || _feedbackWin is null && !SheetShowsFeedback()))
-                    Notify(news.Count == 1 && news[0].Replies.Count > 0 ? L("Neue Antwort auf dein Feedback") : L("Neues zu deinem Feedback"),
+                    Notify(news.Count == 1 && news[0].ReplyCount > 0 ? L("Neue Antwort auf dein Feedback") : L("Neues zu deinem Feedback"),
                         news.Count == 1 ? news[0].Title : L("{0} Meldungen haben Neuigkeiten.", news.Count),
                         actionLabel: L("Öffnen"), action: () => { if (news.Count == 1) OpenFeedbackThread(news[0]); else OpenMyFeedback(check: false); },
                         stay: TimeSpan.FromSeconds(20));
@@ -171,7 +171,7 @@ public partial class MainWindow
         var bottom = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         bottom.Children.Add(new TextBlock
         {
-            Text = item.Replies.Count switch { 0 => L("Noch keine Antwort"), 1 => L("1 Antwort"), var n => L("{0} Antworten", n) },
+            Text = item.ReplyCount switch { 0 => L("Noch keine Antwort"), 1 => L("1 Antwort"), var n => L("{0} Antworten", n) },
             Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center,
         });
         if (item.Unread) bottom.Children.Add(NewBadge());
@@ -258,15 +258,22 @@ public partial class MainWindow
         var md = new MarkdownView(OpenUrl, Res);
         foreach (var r in item.Replies)
         {
+            if (r.Mine)
+            {
+                box.Children.Add(Bubble(L("Du"), r.At, new TextBlock { Text = r.Body, TextWrapping = TextWrapping.Wrap }, mine: true));
+                continue;
+            }
             var body = new StackPanel { Spacing = 6 };
             foreach (var b in md.Render(r.Body)) body.Children.Add(b.Control);
             box.Children.Add(Bubble(L("Antwort von BibleStudy"), r.At, body, mine: false));
         }
-        if (item.Replies.Count == 0 && item.State is FeedbackState.Sent or FeedbackState.Open)
+        if (item.ReplyCount == 0 && item.State is FeedbackState.Sent or FeedbackState.Open)
             box.Children.Add(new TextBlock
             {
                 Text = L("Noch keine Antwort. Sobald ich antworte, bekommst du hier beim Start einen Hinweis."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
             });
+
+        if (item.State != FeedbackState.Gone && item.Number > 0) box.Children.Add(FeedbackAnswerBox(item));
 
         var row = new ButtonRow { Margin = new(0, 4, 0, 0) };
         var back = new Button { Content = L("Zurück") };
@@ -283,6 +290,64 @@ public partial class MainWindow
         remove.Click += (_, _) => { FeedbackBook.Remove(item.Number); UpdateFeedbackBadge(); OpenMyFeedback(check: false); };
         row.Children.Add(remove);
         box.Children.Add(row);
+        return box;
+    }
+
+    string _feedbackDraft = "";
+    int _feedbackDraftFor;
+
+    /// <summary>The field to answer: the text goes through the relay as a comment on the issue (public, like the report).</summary>
+    Control FeedbackAnswerBox(FeedbackItem item)
+    {
+        if (_feedbackDraftFor != item.Number) { _feedbackDraft = ""; _feedbackDraftFor = item.Number; }
+        var box = new StackPanel { Spacing = 8, Margin = new(0, 6, 0, 0) };
+        box.Children.Add(new TextBlock { Text = L("Antworten"), FontWeight = FontWeight.SemiBold });
+        var text = new TextBox
+        {
+            Text = _feedbackDraft, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 80, MaxHeight = 220,
+            MaxLength = FeedbackClient.MaxReply, Watermark = L("Schreib hier zurück, zum Beispiel ob es jetzt geht …"),
+        };
+        AutomationName(text, L("Antworten"));
+        box.Children.Add(text);
+        var note = new TextBlock
+        {
+            Text = L("Deine Antwort erscheint öffentlich auf GitHub unter deiner Meldung. Links werden dort nur als Text gezeigt."),
+            Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
+        };
+        var send = new Button { Content = L("Antwort senden"), Classes = { "primary" }, IsEnabled = text.Text?.Trim().Length >= 2 };
+        text.TextChanged += (_, _) => { _feedbackDraft = text.Text ?? ""; send.IsEnabled = _feedbackDraft.Trim().Length >= 2; };
+        send.Click += async (_, _) =>
+        {
+            var body = (text.Text ?? "").Trim();
+            if (body.Length < 2) return;
+            send.IsEnabled = false; text.IsEnabled = false;
+            note.Text = L("Wird gesendet …");
+            var r = await FeedbackClient.ReplyAsync(_http, FeedbackBook.Device, item.Number, body);
+            text.IsEnabled = true;
+            if (r.Outcome == FeedbackOutcome.Sent)
+            {
+                FeedbackBook.AddMine(item.Number, r.Id, body, r.At == default ? DateTimeOffset.Now : r.At);
+                _feedbackDraft = "";
+                OpenFeedbackThread(item);
+                return;
+            }
+            if (r.Problem == FeedbackReplyProblem.Gone) { FeedbackBook.Apply(new FeedbackStatus(FeedbackOutcome.Sent, [], [item.Number]), DateTimeOffset.Now); }
+            send.IsEnabled = true;
+            note.Text = r.Outcome switch
+            {
+                FeedbackOutcome.Offline => L("Keine Verbindung zum Internet. Deine Antwort bleibt hier stehen, versuch es später noch einmal."),
+                FeedbackOutcome.TooMany => L("Gerade kamen zu viele Antworten. Bitte versuch es später noch einmal."),
+                _ when r.Problem == FeedbackReplyProblem.Links => L("Bitte höchstens 3 Links in eine Antwort."),
+                _ when r.Problem == FeedbackReplyProblem.Long => L("Die Antwort ist zu lang (höchstens {0} Zeichen).", FeedbackClient.MaxReply),
+                _ when r.Problem == FeedbackReplyProblem.Gone => L("Diese Meldung ist auf GitHub nicht mehr zu finden."),
+                _ when r.Problem == FeedbackReplyProblem.Locked => L("Auf diese Meldung kann man nicht mehr antworten. Schick gern eine neue Meldung."),
+                _ => L("Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal."),
+            };
+        };
+        var row = new ButtonRow();
+        row.Children.Add(send);
+        box.Children.Add(row);
+        box.Children.Add(note);
         return box;
     }
 

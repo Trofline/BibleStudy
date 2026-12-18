@@ -4615,5 +4615,14 @@
   "Offen": "Ouvert",
   "Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf": "Ce que tu as envoyé depuis cet appareil, où ça en est, et les réponses",
   "Wird abgefragt …": "Vérification …",
-  "Zuletzt abgefragt: {0}": "Dernière vérification : {0}"
+  "Zuletzt abgefragt: {0}": "Dernière vérification : {0}",
+  "Schreib hier zurück, zum Beispiel ob es jetzt geht …": "Répondez ici, par exemple si cela fonctionne maintenant …",
+  "Deine Antwort erscheint öffentlich auf GitHub unter deiner Meldung. Links werden dort nur als Text gezeigt.": "Votre réponse apparaît publiquement sur GitHub sous votre signalement. Les liens y sont affichés uniquement comme du texte.",
+  "Antwort senden": "Envoyer la réponse",
+  "Keine Verbindung zum Internet. Deine Antwort bleibt hier stehen, versuch es später noch einmal.": "Pas de connexion internet. Votre réponse reste ici ; réessayez plus tard.",
+  "Gerade kamen zu viele Antworten. Bitte versuch es später noch einmal.": "Trop de réponses ont été envoyées. Réessayez plus tard.",
+  "Bitte höchstens 3 Links in eine Antwort.": "Mettez au maximum 3 liens dans une réponse.",
+  "Die Antwort ist zu lang (höchstens {0} Zeichen).": "La réponse est trop longue ({0} caractères au maximum).",
+  "Auf diese Meldung kann man nicht mehr antworten. Schick gern eine neue Meldung.": "Il n'est plus possible de répondre à ce signalement. N'hésitez pas à en envoyer un nouveau.",
+  "Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal.": "La réponse n'a pas pu être envoyée. Réessayez plus tard."
 }

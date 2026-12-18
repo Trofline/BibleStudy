@@ -12,8 +12,17 @@ public enum FeedbackOutcome { Sent, NotSetUp, TooMany, Refused, Offline, Failed 
 
 public sealed record FeedbackResult(FeedbackOutcome Outcome, int Number = 0, string? Url = null);
 
-/// <summary>What the relay said about one report.</summary>
-public sealed record FeedbackStatusItem(int Number, FeedbackState State, string Title, string? Url, IReadOnlyList<FeedbackReply> Replies);
+/// <summary>What the relay said about one report: the developer's replies, and the answers the user wrote back from the program.</summary>
+public sealed record FeedbackStatusItem(int Number, FeedbackState State, string Title, string? Url, IReadOnlyList<FeedbackReply> Replies)
+{
+    public IReadOnlyList<FeedbackReply> Yours { get; init; } = [];
+}
+
+/// <summary>Why an answer was not taken: too many links, the report is not (or no longer) this device's, or the issue is locked.</summary>
+public enum FeedbackReplyProblem { None, Links, Long, Gone, Locked }
+
+/// <summary>How sending an answer went: the comment's id and time when it was sent.</summary>
+public sealed record FeedbackReplyResult(FeedbackOutcome Outcome, FeedbackReplyProblem Problem = FeedbackReplyProblem.None, long Id = 0, DateTimeOffset At = default);
 
 /// <summary>The answer to "how are my reports?": the found ones, and the numbers that are not (or no longer) this device's reports.</summary>
 public sealed record FeedbackStatus(FeedbackOutcome Outcome, IReadOnlyList<FeedbackStatusItem> Items, IReadOnlyList<int> Gone)
@@ -99,16 +108,10 @@ public static class FeedbackClient
                     if (!i.TryGetProperty("number", out var n) || !n.TryGetInt32(out var number)) continue;
                     var closed = Str(i, "state") == "closed";
                     var state = !closed ? FeedbackState.Open : Str(i, "reason") is "not_planned" or "duplicate" ? FeedbackState.Closed : FeedbackState.Done;
-                    var replies = new List<FeedbackReply>();
-                    if (i.TryGetProperty("replies", out var rs) && rs.ValueKind == JsonValueKind.Array)
-                        foreach (var r in rs.EnumerateArray())
-                            if (r.TryGetProperty("id", out var id) && id.TryGetInt64(out var rid))
-                                replies.Add(new FeedbackReply
-                                {
-                                    Id = rid, Body = Str(r, "body") ?? "",
-                                    At = DateTimeOffset.TryParse(Str(r, "at"), out var at) ? at : DateTimeOffset.MinValue,
-                                });
-                    items.Add(new(number, state, Str(i, "title") ?? "", Str(i, "url"), replies));
+                    items.Add(new(number, state, Str(i, "title") ?? "", Str(i, "url"), Replies(i, "replies", mine: false))
+                    {
+                        Yours = Replies(i, "yours", mine: true),
+                    });
                 }
             var gone = new List<int>();
             if (root.TryGetProperty("gone", out var g) && g.ValueKind == JsonValueKind.Array)
@@ -118,6 +121,62 @@ public static class FeedbackClient
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return FeedbackStatus.Failed(FeedbackOutcome.Offline); }
         catch (HttpRequestException) { return FeedbackStatus.Failed(FeedbackOutcome.Offline); }
         catch (JsonException) { return FeedbackStatus.Failed(FeedbackOutcome.Failed); }
+    }
+
+    static List<FeedbackReply> Replies(JsonElement item, string name, bool mine)
+    {
+        var replies = new List<FeedbackReply>();
+        if (item.TryGetProperty(name, out var rs) && rs.ValueKind == JsonValueKind.Array)
+            foreach (var r in rs.EnumerateArray())
+                if (r.TryGetProperty("id", out var id) && id.TryGetInt64(out var rid))
+                    replies.Add(new FeedbackReply
+                    {
+                        Id = rid, Body = Str(r, "body") ?? "", Mine = mine,
+                        At = DateTimeOffset.TryParse(Str(r, "at"), out var at) ? at : DateTimeOffset.MinValue,
+                    });
+        return replies;
+    }
+
+    /// <summary>The longest answer the relay takes.</summary>
+    public const int MaxReply = 2000;
+
+    /// <summary>Sends the user's answer to one of this device's reports; the relay adds it as a comment to the issue.</summary>
+    public static async Task<FeedbackReplyResult> ReplyAsync(HttpClient http, string device, int number, string body, string relay = Relay, CancellationToken ct = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, relay.TrimEnd('/') + "/feedback/reply")
+        {
+            Content = JsonContent.Create(new { device, number, body = body.Trim() }),
+        };
+        request.Headers.Add("x-biblestudy", "1");
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
+            using var response = await http.SendAsync(request, timeout.Token);
+            var text = await response.Content.ReadAsStringAsync(timeout.Token);
+            string? error = null;
+            try { using var e = JsonDocument.Parse(text); error = Str(e.RootElement, "error"); } catch (JsonException) { }
+            switch (response.StatusCode)
+            {
+                case HttpStatusCode.OK:
+                    using (var doc = JsonDocument.Parse(text))
+                    {
+                        var root = doc.RootElement;
+                        return new(FeedbackOutcome.Sent, Id: root.TryGetProperty("id", out var id) && id.TryGetInt64(out var cid) ? cid : 0,
+                            At: DateTimeOffset.TryParse(Str(root, "at"), out var at) ? at : DateTimeOffset.Now);
+                    }
+                case HttpStatusCode.ServiceUnavailable: return new(FeedbackOutcome.NotSetUp);
+                case HttpStatusCode.TooManyRequests: return new(FeedbackOutcome.TooMany);
+                case HttpStatusCode.NotFound when error == "gone": return new(FeedbackOutcome.Refused, FeedbackReplyProblem.Gone);
+                case HttpStatusCode.Conflict: return new(FeedbackOutcome.Refused, FeedbackReplyProblem.Locked);
+                case HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge:
+                    return new(FeedbackOutcome.Refused, error switch { "links" => FeedbackReplyProblem.Links, "long" => FeedbackReplyProblem.Long, _ => FeedbackReplyProblem.None });
+                default: return new(FeedbackOutcome.Failed);
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return new(FeedbackOutcome.Offline); }
+        catch (HttpRequestException) { return new(FeedbackOutcome.Offline); }
+        catch (JsonException) { return new(FeedbackOutcome.Failed); }
     }
 
     static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

@@ -4615,5 +4615,14 @@
   "Offen": "Abierto",
   "Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf": "Lo que enviaste desde este dispositivo, su estado y las respuestas",
   "Wird abgefragt …": "Consultando …",
-  "Zuletzt abgefragt: {0}": "Última consulta: {0}"
+  "Zuletzt abgefragt: {0}": "Última consulta: {0}",
+  "Schreib hier zurück, zum Beispiel ob es jetzt geht …": "Responde aquí, por ejemplo si ya funciona …",
+  "Deine Antwort erscheint öffentlich auf GitHub unter deiner Meldung. Links werden dort nur als Text gezeigt.": "Tu respuesta aparecerá públicamente en GitHub debajo de tu informe. Allí los enlaces solo se muestran como texto.",
+  "Antwort senden": "Enviar respuesta",
+  "Keine Verbindung zum Internet. Deine Antwort bleibt hier stehen, versuch es später noch einmal.": "No hay conexión a internet. Tu respuesta se queda aquí; inténtalo de nuevo más tarde.",
+  "Gerade kamen zu viele Antworten. Bitte versuch es später noch einmal.": "Se han enviado demasiadas respuestas. Inténtalo de nuevo más tarde.",
+  "Bitte höchstens 3 Links in eine Antwort.": "Pon como máximo 3 enlaces en una respuesta.",
+  "Die Antwort ist zu lang (höchstens {0} Zeichen).": "La respuesta es demasiado larga (máximo {0} caracteres).",
+  "Auf diese Meldung kann man nicht mehr antworten. Schick gern eine neue Meldung.": "Ya no se puede responder a este informe. Puedes enviar un informe nuevo.",
+  "Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal.": "No se pudo enviar la respuesta. Inténtalo de nuevo más tarde."
 }

@@ -140,4 +140,70 @@ public class FeedbackStatusTests : IDisposable
         Assert.Equal(FeedbackStore.MaxAsk, ask.Count);
         Assert.Equal(25, ask[0]);
     }
+
+    [Fact]
+    public async Task An_answer_goes_to_the_relay_with_secret_and_number()
+    {
+        var fake = new Fake(HttpStatusCode.OK, """{"ok":true,"id":555,"at":"2026-12-18T11:00:00Z"}""");
+        var device = new string('a', 64);
+        var r = await FeedbackClient.ReplyAsync(new HttpClient(fake), device, 7, "  Geht jetzt, danke!  ", "https://relay.test/");
+        Assert.Equal("https://relay.test/feedback/reply", fake.Seen!.RequestUri!.ToString());
+        Assert.Equal("1", fake.Seen.Headers.GetValues("x-biblestudy").Single());
+        var sent = JsonDocument.Parse(fake.Body).RootElement;
+        Assert.Equal(device, sent.GetProperty("device").GetString());
+        Assert.Equal(7, sent.GetProperty("number").GetInt32());
+        Assert.Equal("Geht jetzt, danke!", sent.GetProperty("body").GetString());
+        Assert.Equal(FeedbackOutcome.Sent, r.Outcome);
+        Assert.Equal(555, r.Id);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest, """{"error":"links"}""", FeedbackOutcome.Refused, FeedbackReplyProblem.Links)]
+    [InlineData(HttpStatusCode.BadRequest, """{"error":"long"}""", FeedbackOutcome.Refused, FeedbackReplyProblem.Long)]
+    [InlineData(HttpStatusCode.NotFound, """{"error":"gone"}""", FeedbackOutcome.Refused, FeedbackReplyProblem.Gone)]
+    [InlineData(HttpStatusCode.NotFound, "not found", FeedbackOutcome.Failed, FeedbackReplyProblem.None)]   // an older relay without answers
+    [InlineData(HttpStatusCode.Conflict, """{"error":"locked"}""", FeedbackOutcome.Refused, FeedbackReplyProblem.Locked)]
+    [InlineData(HttpStatusCode.TooManyRequests, "{}", FeedbackOutcome.TooMany, FeedbackReplyProblem.None)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "{}", FeedbackOutcome.NotSetUp, FeedbackReplyProblem.None)]
+    public async Task A_refused_answer_says_why(HttpStatusCode code, string answer, FeedbackOutcome outcome, FeedbackReplyProblem problem)
+    {
+        var r = await FeedbackClient.ReplyAsync(new HttpClient(new Fake(code, answer)), new string('a', 64), 7, "Hallo", "https://relay.test");
+        Assert.Equal(outcome, r.Outcome);
+        Assert.Equal(problem, r.Problem);
+    }
+
+    [Fact]
+    public async Task The_own_answers_come_back_apart_and_are_no_news()
+    {
+        var fake = new Fake(HttpStatusCode.OK, """
+            {"items":[{"number":7,"state":"open","title":"Bug","replies":[{"id":11,"at":"2026-12-18T09:00:00Z","body":"Geht es jetzt?"}],
+                       "yours":[{"id":12,"at":"2026-12-18T10:00:00Z","body":"Ja, `https://x.example` danke"}]}],"gone":[]}
+            """);
+        var status = await FeedbackClient.StatusAsync(new HttpClient(fake), new string('a', 64), [7], "https://relay.test");
+        Assert.True(status.Items[0].Yours.Single().Mine);
+
+        var store = new FeedbackStore(FilePath);
+        store.Add(7, FeedbackKind.Bug, "Bug", "Absturz", null, Now);
+        store.Apply(Status(Item(7, FeedbackState.Open, 11)), Now);
+        store.MarkRead(7);
+        store.AddMine(7, 12, "Ja, https://x.example danke", Now.AddMinutes(1));
+        Assert.Equal(1, store.Items[0].ReplyCount);
+        Assert.Empty(store.Apply(status, Now.AddMinutes(2)));                       // the own answer is no new reply
+        var replies = store.Items[0].Replies;
+        Assert.Equal([11L, 12L], replies.Select(r => r.Id));
+        Assert.Equal("Ja, https://x.example danke", replies[1].Body);              // as typed, not as the relay shows it on GitHub
+        Assert.Equal(0, store.UnreadCount);
+    }
+
+    [Fact]
+    public void An_answer_just_sent_stays_until_the_relay_knows_it()
+    {
+        var store = new FeedbackStore(FilePath);
+        store.Add(7, FeedbackKind.Bug, "Bug", "Absturz", null, Now);
+        store.AddMine(7, 12, "Danke", Now);
+        store.Apply(Status(Item(7, FeedbackState.Open)), Now.AddMinutes(1));
+        Assert.Single(store.Items[0].Replies, r => r.Mine);
+        store.Apply(Status(Item(7, FeedbackState.Open)), Now.AddDays(2));
+        Assert.DoesNotContain(store.Items[0].Replies, r => r.Mine);
+    }
 }

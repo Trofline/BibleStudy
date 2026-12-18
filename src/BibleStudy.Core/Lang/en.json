@@ -4615,5 +4615,14 @@
   "Offen": "Open",
   "Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf": "What you sent from this device, where it stands, and the replies",
   "Wird abgefragt …": "Checking …",
-  "Zuletzt abgefragt: {0}": "Last checked: {0}"
+  "Zuletzt abgefragt: {0}": "Last checked: {0}",
+  "Schreib hier zurück, zum Beispiel ob es jetzt geht …": "Write back here, for example whether it works now …",
+  "Deine Antwort erscheint öffentlich auf GitHub unter deiner Meldung. Links werden dort nur als Text gezeigt.": "Your reply appears publicly on GitHub under your report. Links are shown there as plain text only.",
+  "Antwort senden": "Send reply",
+  "Keine Verbindung zum Internet. Deine Antwort bleibt hier stehen, versuch es später noch einmal.": "No internet connection. Your reply stays here; please try again later.",
+  "Gerade kamen zu viele Antworten. Bitte versuch es später noch einmal.": "Too many replies were sent just now. Please try again later.",
+  "Bitte höchstens 3 Links in eine Antwort.": "Please put at most 3 links in a reply.",
+  "Die Antwort ist zu lang (höchstens {0} Zeichen).": "The reply is too long (at most {0} characters).",
+  "Auf diese Meldung kann man nicht mehr antworten. Schick gern eine neue Meldung.": "This report can no longer be replied to. Feel free to send a new report.",
+  "Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal.": "The reply could not be sent just now. Please try again later."
 }
