@@ -324,12 +324,14 @@ public partial class MainWindow
     /// <summary>Ctrl+Tab and Ctrl+Shift+Tab: to the next / previous tab of the tab strip (Lesen, Dokumente, …), like in a browser.</summary>
     void CycleTab(bool back)
     {
-        var keys = new List<string?> { null };
+        // the reading tabs first ("read:0", "read:1" …), then the others, as in the tab strip
+        var keys = Enumerable.Range(0, Math.Max(1, _readTabs.Count)).Select(i => (string?)("read:" + i)).ToList();
         keys.AddRange(_windows.Values.Where(w => !w.Side && w.Win is null).OrderBy(w => _settings.TabOrder.IndexOf(w.Key) is var i and >= 0 ? i : int.MaxValue).Select(w => (string?)w.Key));
         if (keys.Count < 2) return;
-        var at = Math.Max(0, keys.IndexOf(_activeWork));
-        var next = keys[(at + (back ? keys.Count - 1 : 1)) % keys.Count];
-        if (next is null) ShowReader(); else ShowWork(next);
+        var at = Math.Max(0, keys.IndexOf(_activeWork ?? "read:" + _readTab));
+        var next = keys[(at + (back ? keys.Count - 1 : 1)) % keys.Count]!;
+        if (next.StartsWith("read:")) _ = GoToReadTabAsync(int.Parse(next[5..]));
+        else ShowWork(next);
     }
 
     /// <summary>
@@ -350,6 +352,7 @@ public partial class MainWindow
     void CloseActiveTab()
     {
         if (_activeWork is { } key && _windows.TryGetValue(key, out var d) && d.Win is null) Restore(d);
+        else if (_activeWork is null && SeveralReadTabs) _ = CloseReadTabAsync(_readTab);
     }
 
     void UpdateReadBar() => ReadBar.IsVisible = !_barsFolded && ReaderHost.IsVisible && (_settings.SplitView ? Panes.Contains(ReaderPane) : !WorkHost.IsVisible) && !_settings.FocusMode;
@@ -359,7 +362,9 @@ public partial class MainWindow
     void RebuildTabStrip()
     {
         TabStrip.Children.Clear();
-        TabStrip.Children.Add(MakeTab(L("Lesen"), null, "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"));
+        // one reading tab is "Lesen" as always; with several each shows its passage (MainWindow.ReadTabs)
+        if (SeveralReadTabs) for (var i = 0; i < _readTabs.Count; i++) TabStrip.Children.Add(MakeReadTab(i));
+        else TabStrip.Children.Add(MakeTab(L("Lesen"), null, ReadIcon));
         foreach (var d in _windows.Values.Where(w => !w.Side).OrderBy(w => _settings.TabOrder.IndexOf(w.Key) is var i and >= 0 ? i : int.MaxValue).ToList())
         {
             var icon = d.Icon ?? NavGroups.First(x => "group:" + x.Name == d.Key).Icon;
@@ -379,10 +384,10 @@ public partial class MainWindow
     {
         {
             var menu = new MenuFlyout();
-            // another reading tab first: the chapter of the reader in a tab of its own, as often as wanted (issue #158)
+            // another reading tab first: a reader of its own that keeps its passage, translation, side panel … (issue #158)
             var reading = new MenuItem { Header = L("Lesen – neuer Lese-Reiter") };
             try { if (_keyActions.FirstOrDefault(a => a.Id == "newreadtab") is { } k) reading.InputGesture = KeyGesture.Parse(GestureOf(k)); } catch (ArgumentException) { }
-            reading.Click += (_, _) => OpenReadingTab();
+            reading.Click += (_, _) => _ = NewReadTabAsync();
             menu.Items.Add(reading);
             menu.Items.Add(new Separator());
             foreach (var name in new[] { "Bücher", "Explorer", "Dokumente", "Material", "Planen", "Studium", "Lernen", "Mehr", "Hilfe" })   // the inner names; the menu shows them translated
@@ -798,7 +803,7 @@ public partial class MainWindow
             else if (w.Key.StartsWith("tab:") && int.TryParse(w.Key[4..], out var idx)) { _settings.Windows[w.Key] = w; PopOutTab(idx); }
             else if (IsContextKey(w.Key) && ParseContextKey(w.Key) is { } context)
             {
-                OpenContextTab(context.Target, context.End, show: false, key: w.Key);
+                OpenContextTab(context.Target, context.End, show: false);
                 if (w.W > 0 && _contextTabs.TryGetValue(w.Key, out var tab))
                 {
                     _settings.Windows[WindowStateKey(w.Key)] = w;

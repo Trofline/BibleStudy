@@ -336,6 +336,8 @@ public sealed class AppSettings
     /// <summary>The translations the user works with, by id, in the order they were starred: the translation picker shows them first, the rest behind "all translations".</summary>
     public List<string> FavoriteTranslations { get; set; } = [];
     public List<ParallelPreset> ParallelPresets { get; set; } = [];
+    public List<ReadTabState> ReadTabs { get; set; } = [];   // the reading tabs (empty or one = only "Lesen"); each keeps how its reader looked
+    public int ReadTab { get; set; }                         // the reading tab that is open
     /// <summary>Commentaries are human writings (Calvin, Henry …), not Scripture: hidden unless switched on.</summary>
     public bool ShowCommentaries { get; set; }
     /// <summary>The compact look: everything in the side panel, no extra shortcuts on the rail and in the reading bar (applies after a restart).</summary>
@@ -529,6 +531,22 @@ public sealed class ParallelPresetColumn
     public string TranslationId { get; set; } = "";
     public string? Book { get; set; }
     public int Chapter { get; set; }
+}
+
+/// <summary>How one reading tab looked when it was left: the reader takes all of it back when the tab is chosen again.</summary>
+public sealed class ReadTabState
+{
+    public string TranslationId { get; set; } = "";
+    public string Book { get; set; } = "";
+    public int Chapter { get; set; } = 1;
+    public int? Verse { get; set; }                          // the chosen verse
+    public double Scroll { get; set; }                       // where the text was scrolled to
+    public List<ParallelPresetColumn> Columns { get; set; } = [];   // the parallel columns, with a passage of their own where they had one
+    public bool SideOpen { get; set; } = true;
+    public int SideTab { get; set; }
+    public double SideWidth { get; set; } = 500;
+    public bool XrefInText { get; set; }
+    public bool ThreadGraph { get; set; }
 }
 
 public sealed class TranslationAlias

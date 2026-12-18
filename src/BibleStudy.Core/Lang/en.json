@@ -4574,7 +4574,10 @@
   "Stelle, z. B. Röm 8": "Passage, e.g. Rom 8",
   "Eine Bibelstelle eingeben und Enter drücken: dieser Reiter zeigt sie, das Lesefenster bleibt, wo es ist.": "Type a Bible passage and press Enter: this tab shows it, the reader stays where it is.",
   "Lesen – neuer Lese-Reiter": "Read – new reading tab",
-  "Neuer Lese-Reiter (das offene Kapitel in einem eigenen Reiter)": "New reading tab (the open chapter in a tab of its own)",
   "In neuem Lese-Reiter öffnen": "Open in a new reading tab",
-  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Choose a translation first, then a chapter can be opened in a new tab."
+  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Choose a translation first, then a chapter can be opened in a new tab.",
+  "Neuer Lese-Reiter": "New reading tab",
+  "Höchstens {0} Lese-Reiter. Schließe erst einen.": "At most {0} reading tabs. Close one first.",
+  "Lese-Reiter verdoppeln": "Duplicate reading tab",
+  "Lese-Reiter: jeder merkt sich Stelle, Übersetzung, Spalten, Seitenleiste und Querverweise.": "Reading tab: each keeps its passage, translation, columns, side panel and cross references."
 }

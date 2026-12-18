@@ -4574,7 +4574,10 @@
   "Stelle, z. B. Röm 8": "Pasaje, p. ej. Rom 8",
   "Eine Bibelstelle eingeben und Enter drücken: dieser Reiter zeigt sie, das Lesefenster bleibt, wo es ist.": "Escribe un pasaje bíblico y pulsa Intro: esta pestaña lo muestra y el lector se queda donde está.",
   "Lesen – neuer Lese-Reiter": "Leer – nueva pestaña de lectura",
-  "Neuer Lese-Reiter (das offene Kapitel in einem eigenen Reiter)": "Nueva pestaña de lectura (el capítulo abierto en su propia pestaña)",
   "In neuem Lese-Reiter öffnen": "Abrir en una nueva pestaña de lectura",
-  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Elige primero una traducción; después se puede abrir un capítulo en una pestaña nueva."
+  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Elige primero una traducción; después se puede abrir un capítulo en una pestaña nueva.",
+  "Neuer Lese-Reiter": "Nueva pestaña de lectura",
+  "Höchstens {0} Lese-Reiter. Schließe erst einen.": "Como máximo {0} pestañas de lectura. Cierra una primero.",
+  "Lese-Reiter verdoppeln": "Duplicar pestaña de lectura",
+  "Lese-Reiter: jeder merkt sich Stelle, Übersetzung, Spalten, Seitenleiste und Querverweise.": "Pestaña de lectura: cada una recuerda su pasaje, traducción, columnas, panel lateral y referencias cruzadas."
 }

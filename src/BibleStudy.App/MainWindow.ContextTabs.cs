@@ -48,9 +48,8 @@ public partial class MainWindow
 
     static (VerseRef Target, int End)? ParseContextKey(string key)
     {
-        // a fifth part tells apart reading tabs of the same chapter (opened with "+" or Ctrl+Shift+T)
         var parts = key[ContextPrefix.Length..].Split('.');
-        return parts.Length is 4 or 5 && int.TryParse(parts[1], out var chapter) && int.TryParse(parts[2], out var verse) && int.TryParse(parts[3], out var end)
+        return parts.Length == 4 && int.TryParse(parts[1], out var chapter) && int.TryParse(parts[2], out var verse) && int.TryParse(parts[3], out var end)
             ? (new VerseRef(parts[0], chapter, verse), end) : null;
     }
 
@@ -75,29 +74,16 @@ public partial class MainWindow
 
     void InitContextTabs()
     {
+        InitReadTabs();
         XrefTabCheck.IsChecked = _settings.XrefClickOpensTab;
         XrefTabCheck.IsCheckedChanged += (_, _) => { _settings.XrefClickOpensTab = XrefTabCheck.IsChecked == true; SaveSettings(); };
     }
 
-    /// <summary>
-    /// A new reading tab with the chapter open in the reader (or <paramref name="at"/>): always a tab of its own, also when the chapter is open in
-    /// another tab already, so several passages can be open side by side (issue #158). Its box takes any other passage.
-    /// </summary>
-    void OpenReadingTab(VerseRef? at = null, int? last = null)
-    {
-        if (at is null && _curBook == "") { StatusText.Text = L("Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen."); return; }
-        var target = at ?? new VerseRef(_curBook, _curChapter, 0);
-        var end = Math.Max(target.Verse, last ?? 0);
-        var n = 1;
-        while (_windows.ContainsKey($"{ContextKey(target, end)}.{n}")) n++;
-        OpenContextTab(target, end, key: $"{ContextKey(target, end)}.{n}");
-    }
-
     /// <summary>Opens the chapter of a cross reference in a tab; the same reference again brings its tab back to the verses.</summary>
-    void OpenContextTab(VerseRef target, int end, bool show = true, string? key = null)
+    void OpenContextTab(VerseRef target, int end, bool show = true)
     {
         end = Math.Max(end, target.Verse);
-        key ??= ContextKey(target, end);
+        var key = ContextKey(target, end);
         if (_contextTabs.TryGetValue(key, out var open))
         {
             open.Book = target.Book; open.Chapter = target.Chapter; open.ScrollToTarget = true;

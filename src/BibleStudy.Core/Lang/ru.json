@@ -4574,7 +4574,10 @@
   "Stelle, z. B. Röm 8": "Место, напр. Рим 8",
   "Eine Bibelstelle eingeben und Enter drücken: dieser Reiter zeigt sie, das Lesefenster bleibt, wo es ist.": "Введите место Писания и нажмите Enter: эта вкладка покажет его, а окно чтения останется на месте.",
   "Lesen – neuer Lese-Reiter": "Чтение – новая вкладка чтения",
-  "Neuer Lese-Reiter (das offene Kapitel in einem eigenen Reiter)": "Новая вкладка чтения (открытая глава в отдельной вкладке)",
   "In neuem Lese-Reiter öffnen": "Открыть в новой вкладке чтения",
-  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Сначала выберите перевод, затем главу можно открыть в новой вкладке."
+  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Сначала выберите перевод, затем главу можно открыть в новой вкладке.",
+  "Neuer Lese-Reiter": "Новая вкладка чтения",
+  "Höchstens {0} Lese-Reiter. Schließe erst einen.": "Не больше {0} вкладок чтения. Сначала закройте одну.",
+  "Lese-Reiter verdoppeln": "Дублировать вкладку чтения",
+  "Lese-Reiter: jeder merkt sich Stelle, Übersetzung, Spalten, Seitenleiste und Querverweise.": "Вкладка чтения: каждая помнит своё место, перевод, столбцы, боковую панель и перекрёстные ссылки."
 }
