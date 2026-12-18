@@ -27,16 +27,69 @@ public sealed class Updater(HttpClient http)
         return Version.TryParse(v, out var parsed) ? parsed : null;
     }
 
-    /// <summary>The newest version this copy can update to, otherwise null. Reads the list of releases: quick releases are pre-releases, which "latest" leaves out.</summary>
-    public async Task<UpdateInfo?> CheckAsync(string currentVersion, bool portable, CancellationToken ct = default)
+    /// <summary>
+    /// The tag of the one beta release: every change merged into main is built into it at once (.github/workflows/beta.yml), its files replace the
+    /// ones before. Its tag is no version, so copies that do not ask for the beta (and all older ones) never see it.
+    /// </summary>
+    public const string BetaTag = "beta";
+
+    /// <summary>
+    /// The newest version this copy can update to, otherwise null. Reads the list of releases: quick releases are pre-releases, which "latest" leaves out.
+    /// With <paramref name="beta"/> the beta release counts too, when it is newer than the newest full release.
+    /// </summary>
+    public async Task<UpdateInfo?> CheckAsync(string currentVersion, bool portable, bool beta = false, CancellationToken ct = default)
     {
-        using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repo}/releases?per_page=40");
+        var stable = await GetAsync($"https://api.github.com/repos/{Repo}/releases?per_page=40", currentVersion, ct) is { } list
+            ? ParseUpdate(list, currentVersion, portable, DeltaUpdate.Rid) : null;   // no release yet
+        if (!beta) return stable;
+        var betaInfo = await GetAsync($"https://api.github.com/repos/{Repo}/releases/tags/{BetaTag}", currentVersion, ct) is { } one
+            ? ParseBeta(one, currentVersion, DeltaUpdate.Rid) : null;   // no beta built yet
+        return Newer(stable, betaInfo);
+    }
+
+    /// <summary>The answer of the GitHub API, null when it has no such thing (404).</summary>
+    async Task<string?> GetAsync(string url, string currentVersion, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
         req.Headers.UserAgent.Add(new ProductInfoHeaderValue("BibleStudy", currentVersion));
         req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         using var resp = await http.SendAsync(req, ct);
-        if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return null;   // no release yet
+        if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         resp.EnsureSuccessStatusCode();
-        return ParseUpdate(await resp.Content.ReadAsStringAsync(ct), currentVersion, portable, DeltaUpdate.Rid);
+        return await resp.Content.ReadAsStringAsync(ct);
+    }
+
+    /// <summary>The higher of two versions (either may be missing); the full release when both are the same number.</summary>
+    public static UpdateInfo? Newer(UpdateInfo? a, UpdateInfo? b) =>
+        a is null ? b : b is null ? a : Parse(b.Version) > Parse(a.Version) ? b : a;
+
+    /// <summary>
+    /// The version in the beta release (one release object of the API) when it is newer than this one, otherwise null. It has no full package, only
+    /// the list of files of each system (a quick update); while a new beta is uploaded it can hold two lists for a moment, the higher one counts.
+    /// Its version is "x.y.z.&lt;commits&gt;-beta", above the last release and below the next one.
+    /// </summary>
+    public static UpdateInfo? ParseBeta(string json, string currentVersion, string rid)
+    {
+        if (Parse(currentVersion) is not { } current) return null;
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        if (r.ValueKind != JsonValueKind.Object || (r.TryGetProperty("draft", out var draft) && draft.GetBoolean())) return null;
+        if (!r.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
+        var prefix = DeltaUpdate.ManifestAsset(rid, "");   // "BibleStudy-Update-<rid>-.json"
+        prefix = prefix[..^".json".Length];
+        UpdateInfo? best = null; Version? bestVersion = null;
+        foreach (var a in assets.EnumerateArray())
+        {
+            var name = a.GetProperty("name").GetString() ?? "";
+            if (!name.StartsWith(prefix, StringComparison.Ordinal) || !name.EndsWith(".json", StringComparison.Ordinal)) continue;
+            var version = name[prefix.Length..^".json".Length];
+            if (Parse(version) is not { } v || v <= current || (bestVersion is not null && v <= bestVersion)) continue;
+            var notes = r.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
+            var page = r.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
+            best = new UpdateInfo(version, notes, "", "", null, 0, page, a.GetProperty("browser_download_url").GetString());
+            bestVersion = v;
+        }
+        return best;
     }
 
     /// <summary>The source SideStore reads: the iPhone app is only told of a version once SideStore can install it (the release comes first, its IPA minutes later).</summary>

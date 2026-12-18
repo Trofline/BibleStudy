@@ -1,0 +1,82 @@
+# The public beta: every change merged into main is built at once and put into the ONE pre-release "beta" (a rolling release, its files are
+# replaced each time). Programs on Windows, Linux and macOS whose user switched on "Beta versions" in the settings update to it through the
+# quick update; all others (and every older program) never see it: its tag is no version number, and it is a pre-release, so "latest",
+# the download page, the patch notes and the Microsoft Store/SideStore stay on the full releases.
+# Version: <version of the project>.<number of commits>-beta (e.g. 1.9.99.700-beta), above the last release and below the next one,
+# so the next full release comes to beta users as a normal update, also after they switched the beta off again.
+# Runs only for pushes to main (code that was reviewed and merged), never for pull requests.
+name: Beta
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "release-notes/**"
+      - "images/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to update the beta release
+
+# one beta at a time: a run that is going on finishes, of the ones waiting only the newest is built
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the number of commits is part of the version
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $base = ([regex]::Match((Get-Content src/BibleStudy.App/BibleStudy.App.csproj -Raw), '<Version>([^<]+)</Version>')).Groups[1].Value
+          $count = (git rev-list --count HEAD).Trim()
+          $version = "$base.$count-beta"
+          Write-Host "Beta $version from $env:GITHUB_SHA"
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Build the lists and packs
+        shell: pwsh
+        run: ./tools/release.ps1 -Version "${{ steps.version.outputs.version }}" -BetaChannel
+      - name: Update the beta release
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $title = (git log -1 --format=%s).Trim()
+          $notes = "Beta $env:VERSION`n`nThe newest state of main ($($env:GITHUB_SHA.Substring(0, 7)): $title), built right after it was merged. It may contain mistakes.`nSwitch it on or off in BibleStudy: Settings > Updates > Beta versions.`n`nDieser Stand von main wurde direkt nach dem Merge gebaut und kann Fehler enthalten. Ein- und ausschalten: Einstellungen > Updates > Beta-Versionen."
+          gh release view beta --repo $repo *> $null
+          if ($LASTEXITCODE) {
+            gh release create beta --repo $repo --target $env:GITHUB_SHA --prerelease --latest=false --title "Beta $env:VERSION" --notes $notes
+            if ($LASTEXITCODE) { throw 'creating the beta release failed' }
+          }
+          # the packs first, then the lists that point at them: a program never finds a list whose files are not there yet
+          $files = Get-ChildItem release -File
+          $packs = $files | Where-Object { $_.Name -like 'BibleStudy-Pack-*' }
+          $rest = $files | Where-Object { $_.Name -notlike 'BibleStudy-Pack-*' }
+          if ($packs) { gh release upload beta --repo $repo --clobber @($packs.FullName); if ($LASTEXITCODE) { throw 'uploading the packs failed' } }
+          gh release upload beta --repo $repo --clobber @($rest.FullName); if ($LASTEXITCODE) { throw 'uploading the lists failed' }
+          gh release edit beta --repo $repo --prerelease --latest=false --title "Beta $env:VERSION" --notes $notes
+          # the files of the beta before go: only the newest lists are read, and they point at the new packs (and the packs of full releases)
+          $keep = @($files.Name)
+          $assets = gh api "repos/$repo/releases/tags/beta" --jq '.assets[] | [.id, .name] | @tsv'
+          foreach ($line in $assets) {
+            $id, $name = $line -split "`t"
+            if ($keep -notcontains $name) { Write-Host "removing $name"; gh api -X DELETE "repos/$repo/releases/assets/$id" }
+          }
+          # the tag follows main, so "Source code" of the release is this state too (not needed by the program)
+          git tag -f beta $env:GITHUB_SHA
+          git push -f origin refs/tags/beta
+          if ($LASTEXITCODE) { Write-Warning 'the tag "beta" could not be moved; the files are up to date anyway'; $global:LASTEXITCODE = 0 }

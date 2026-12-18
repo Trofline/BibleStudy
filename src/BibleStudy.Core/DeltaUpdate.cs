@@ -94,10 +94,11 @@ public static class DeltaUpdate
     /// Lists a finished program folder. Files that are the same in <paramref name="previous"/> keep their place in an older pack; all others go into the
     /// pack of this version (none is written when nothing changed). Returns the manifest; the caller puts it into the folder and next to the pack.
     /// </summary>
-    public static UpdateManifest BuildPack(string sourceDir, string rid, string version, UpdateManifest? previous, string outDir)
+    /// <param name="tag">The release the pack is attached to: "v&lt;version&gt;", or <see cref="Updater.BetaTag"/> for the beta.</param>
+    public static UpdateManifest BuildPack(string sourceDir, string rid, string version, UpdateManifest? previous, string outDir, string? tag = null)
     {
         if (previous?.Version == version) throw new InvalidOperationException($"The previous manifest is of the same version {version}: its pack would be overwritten.");
-        var tag = "v" + version;
+        tag ??= "v" + version;
         var known = previous?.Rid == rid ? previous.Files.Where(f => f.Pack is not null).ToLookup(f => f.Sha256 + "|" + f.Size) : null;
         var packPath = Path.Combine(outDir, PackAsset(rid, version));
         Directory.CreateDirectory(outDir);

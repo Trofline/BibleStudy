@@ -4624,5 +4624,8 @@
   "Bitte höchstens 3 Links in eine Antwort.": "Mettez au maximum 3 liens dans une réponse.",
   "Die Antwort ist zu lang (höchstens {0} Zeichen).": "La réponse est trop longue ({0} caractères au maximum).",
   "Auf diese Meldung kann man nicht mehr antworten. Schick gern eine neue Meldung.": "Il n'est plus possible de répondre à ce signalement. N'hésitez pas à en envoyer un nouveau.",
-  "Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal.": "La réponse n'a pas pu être envoyée. Réessayez plus tard."
+  "Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal.": "La réponse n'a pas pu être envoyée. Réessayez plus tard.",
+  "Beta-Versionen erhalten (jede Verbesserung sofort, sobald sie fertig ist; kann noch Fehler haben)": "Recevoir les versions bêta (chaque amélioration tout de suite, dès qu'elle est prête ; peut encore contenir des erreurs)",
+  "Du bekommst jede Änderung an BibleStudy, sobald sie fertig ist, statt auf die nächste volle Version zu warten. Beta-Versionen sind weniger getestet. Schaltest du es wieder aus, behältst du deine Version, bis die nächste volle Version erscheint; die kommt dann als normales Update.": "Tu reçois chaque modification de BibleStudy dès qu'elle est prête, au lieu d'attendre la prochaine version complète. Les versions bêta sont moins testées. Si tu le désactives, tu gardes ta version jusqu'à la prochaine version complète, qui arrivera alors comme une mise à jour normale.",
+  "Beta ausgeschaltet: Du bekommst wieder nur volle Versionen. Die nächste kommt als normales Update.": "Bêta désactivée : tu ne reçois de nouveau que les versions complètes. La prochaine arrivera comme une mise à jour normale."
 }

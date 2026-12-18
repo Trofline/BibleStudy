@@ -14,12 +14,20 @@
 #                                              with published releases come from their packs on GitHub), and BibleStudy-Android-<version>.apk to install by hand.
 #                                              Number it between the last release and the next one (1.9.31 -> 1.9.31.1-beta): the next release then updates
 #                                              the testers as usual. Its APK takes the Android version code of the project + 1, so the next release needs + 2.
+#        .\tools\release.ps1 -Version 1.9.99.700-beta -BetaChannel   the PUBLIC beta (.github/workflows/beta.yml runs it for every change merged into
+#                                              main): lists and packs only, the packs point at the one rolling release "beta" (no APK). Users who switched
+#                                              on "Beta versions" in the settings update to it; nobody else sees it. Numbered <version of the project>.<commits>-beta.
 # Never delete an old release: its pack can hold files that newer lists still point to.
-param([string]$Version = "1.0.0", [switch]$Quick, [switch]$Beta)
+param([string]$Version = "1.0.0", [switch]$Quick, [switch]$Beta, [switch]$BetaChannel)
 $ErrorActionPreference = 'Stop'
 if ($Beta) {
     $Quick = $true
     if ($Version -notmatch '^\d+\.\d+\.\d+(\.\d+)?-beta[0-9.]*$') { throw 'a test version is numbered like 1.9.31.1-beta' }
+}
+if ($BetaChannel) {
+    if ($Beta) { throw '-Beta (a private test file) and -BetaChannel (the public beta release) do not go together' }
+    $Quick = $true
+    if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+-beta$') { throw 'a beta of the beta channel is numbered like 1.9.99.700-beta' }
 }
 $root = Split-Path $PSScriptRoot -Parent   # this script lives in tools\
 $rel = Join-Path $root 'release'
@@ -61,6 +69,7 @@ function New-UpdatePack([string]$folder, [string]$rid) {
     if ($newest) { gh release download $newest --repo trofline/BibleStudy --pattern "BibleStudy-Update-$rid-*.json" --dir $prev --clobber 2>$null }
     $base = Get-ChildItem $prev -File | Select-Object -First 1
     $packArgs = @($folder, $rid, $Version, $rel); if ($base) { $packArgs += $base.FullName }
+    if ($BetaChannel) { $packArgs += '--tag', 'beta' }   # the pack lies in the rolling beta release, not in a release of its own
     dotnet "$root\tools\BibleStudy.UpdatePack\bin\Release\net10.0\BibleStudy.UpdatePack.dll" @packArgs
     if ($LASTEXITCODE) { throw "pack $rid failed" }
     Remove-Item -LiteralPath $prev -Recurse -Force
@@ -215,9 +224,10 @@ if ($Beta) {
     # a test version: one code above the project's, its own number; the project file stays as it is
     $code = [int]([regex]::Match([IO.File]::ReadAllText($androidProject), '<ApplicationVersion>(\d+)</ApplicationVersion>').Groups[1].Value) + 1
     $androidArgs = @("-p:Version=$Version", "-p:ApplicationDisplayVersion=$Version", "-p:ApplicationVersion=$code")
-} elseif (-not ([IO.File]::ReadAllText($androidProject) -match "<Version>$([regex]::Escape($Version))</Version>")) { throw "the Android project does not carry version $Version (<Version> in $androidProject)" }
+} elseif (-not $BetaChannel -and -not ([IO.File]::ReadAllText($androidProject) -match "<Version>$([regex]::Escape($Version))</Version>")) { throw "the Android project does not carry version $Version (<Version> in $androidProject)" }
 $keystore = Join-Path $env:USERPROFILE '.biblestudy-android\biblestudy.keystore'
-if (Test-Path $keystore) {
+if ($BetaChannel) { Write-Host 'Beta channel: no APK (the phones stay on the full releases)' }
+elseif (Test-Path $keystore) {
     $apkOut = Join-Path $rel 'android'
     dotnet publish $androidProject -c Release -p:DebugType=none @androidArgs -o $apkOut
     if ($LASTEXITCODE) { throw 'publish android failed' }
