@@ -10,7 +10,11 @@ background (leaves what is new).
 
 It also takes **feedback without a GitHub account**: the program's form (bug, idea, feedback) sends the report to `POST /feedback`,
 and the relay opens the issue on GitHub. See *Feedback: set up once* below. With `POST /feedback/status` the program later asks
-how its own reports stand and gets the replies of the owner and maintainers ("My feedback" in the program).
+how its own reports stand and gets the replies of the owner and maintainers ("My feedback" in the program). With `POST /feedback/reply`
+the reporter answers from the program: the relay adds the text as a comment to the own issue (only with the device's secret; links shown
+as plain text, no pictures or HTML, at most 2000 letters and 3 links; 10 an hour per address, 20 a day per device, 200 a day in all).
+Because the comment is posted with the owner's token, GitHub sends the owner no notice: the relay adds the label `reply from app`
+(create it once in the repository so it shows).
 
 ## Why it is safe
 

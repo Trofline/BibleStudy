@@ -4615,5 +4615,14 @@
   "Offen": "Открыто",
   "Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf": "Что ты отправил с этого устройства, статус и ответы",
   "Wird abgefragt …": "Проверка …",
-  "Zuletzt abgefragt: {0}": "Последняя проверка: {0}"
+  "Zuletzt abgefragt: {0}": "Последняя проверка: {0}",
+  "Schreib hier zurück, zum Beispiel ob es jetzt geht …": "Напишите ответ здесь, например, работает ли теперь …",
+  "Deine Antwort erscheint öffentlich auf GitHub unter deiner Meldung. Links werden dort nur als Text gezeigt.": "Ваш ответ будет опубликован на GitHub под вашим сообщением. Ссылки там показываются только как текст.",
+  "Antwort senden": "Отправить ответ",
+  "Keine Verbindung zum Internet. Deine Antwort bleibt hier stehen, versuch es später noch einmal.": "Нет подключения к интернету. Ваш ответ останется здесь, попробуйте позже.",
+  "Gerade kamen zu viele Antworten. Bitte versuch es später noch einmal.": "Сейчас отправлено слишком много ответов. Попробуйте позже.",
+  "Bitte höchstens 3 Links in eine Antwort.": "Пожалуйста, не больше 3 ссылок в одном ответе.",
+  "Die Antwort ist zu lang (höchstens {0} Zeichen).": "Ответ слишком длинный (не более {0} символов).",
+  "Auf diese Meldung kann man nicht mehr antworten. Schick gern eine neue Meldung.": "На это сообщение больше нельзя ответить. Отправьте новое сообщение.",
+  "Die Antwort ließ sich gerade nicht senden. Bitte versuch es später noch einmal.": "Не удалось отправить ответ. Попробуйте позже."
 }

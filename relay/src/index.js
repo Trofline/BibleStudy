@@ -42,6 +42,13 @@
 // whose hidden hash matches the secret (others count as gone, so nobody learns anything by guessing numbers), and of their comments only those of
 // the owner and the maintainers (author_association OWNER/MEMBER/COLLABORATOR), never those of strangers. 429 when asked too often
 // (30 an hour from one address, 1500 an hour in all), 503 without a token. The hash in a public issue cannot be used to ask: the relay hashes.
+// The reporter's own answers written in the program come back apart, in "yours":[{"id","at","body"}] (older programs ignore them).
+//   POST /feedback/reply  {"device":…,"number":…,"body":…}
+// The reporter answers in the program: the relay adds the text as a comment to the issue, but only to an issue whose hidden hash matches the
+// secret (others answer 404, like a missing one). The comment is posted with the token, so it is marked as the reporter's with a heading and
+// an invisible <!-- biblestudy-reply: hash -->; links are shown as plain text (not clickable), pictures and HTML are left out, @names do not ping.
+// Answers {"ok":true,"id":…,"at":…}; 400 for a bad text ("links" with more than 3 links), 404 not the device's report, 409 locked issue,
+// 429 when too many came (10 an hour from one address, 20 a day from one device, 200 a day in all), 503 without a token.
 
 const MAX_PEOPLE = 5;
 const MAX_MESSAGE = 256 * 1024;
@@ -55,6 +62,7 @@ export default {
     }
     if (url.pathname === "/feedback") return feedback(request, env);
     if (url.pathname === "/feedback/status") return feedbackStatus(request, env);
+    if (url.pathname === "/feedback/reply") return feedbackReply(request, env);
     const s = url.pathname.match(/^\/s\/([0-9a-f]{64})(\/|$)/);
     if (s) return env.BOXES.get(env.BOXES.idFromName(s[1])).fetch(request);
     const k = url.pathname.match(/^\/k\/([0-9a-f]{64})$/);
@@ -437,14 +445,98 @@ function ownIssue(issue, tag) {
 /** What the program learns about one issue: null when it is not one of the device's reports. Exported for the tests. */
 export function statusItem(issue, comments, tag) {
   if (!issue || !ownIssue(issue, tag)) return null;
-  const replies = (Array.isArray(comments) ? comments : [])
-    .filter(c => c && MAINTAINERS.has(c.author_association) && c.user?.type !== "Bot" && typeof c.body === "string")
-    .slice(-50)
-    .map(c => ({ id: c.id, at: c.created_at, body: c.body.slice(0, 8000) }));
+  // the relay posts the reporter's answers with the owner's token: they look like the owner's, so the hidden mark sets them apart
+  const trusted = (Array.isArray(comments) ? comments : [])
+    .filter(c => c && MAINTAINERS.has(c.author_association) && c.user?.type !== "Bot" && typeof c.body === "string");
+  const isReply = c => c.body.includes(REPLY_MARK_START);
+  const replies = trusted.filter(c => !isReply(c)).slice(-50).map(c => ({ id: c.id, at: c.created_at, body: c.body.slice(0, 8000) }));
+  const yours = trusted.filter(c => c.body.includes(replyMark(tag))).slice(-50).map(c => ({ id: c.id, at: c.created_at, body: replyText(c.body) }));
   return {
     number: issue.number, state: issue.state === "closed" ? "closed" : "open", reason: issue.state_reason ?? null,
-    title: String(issue.title ?? "").slice(0, 200), url: issue.html_url, replies,
+    title: String(issue.title ?? "").slice(0, 200), url: issue.html_url, replies, yours,
   };
+}
+
+// ---- the reporter answers from the program --------------------------------------------------------------------------------
+
+const REPLY_PER_ADDRESS = 10, REPLY_ADDRESS_WINDOW = 3600 * 1000;
+const REPLY_PER_DEVICE = 20, REPLY_IN_ALL = 200, REPLY_DAY = 24 * 3600 * 1000;
+const REPLY_MAX = 2000, REPLY_MAX_LINKS = 3;
+const REPLY_HEAD = "**Reply from the reporter** (sent from the app):";
+const REPLY_MARK_START = "<!-- biblestudy-reply:";
+export function replyMark(tag) { return `${REPLY_MARK_START} ${tag} -->`; }
+
+/** The reporter's text as the program shows it again: without the heading and the mark. */
+function replyText(body) {
+  let t = body;
+  const m = t.indexOf(REPLY_MARK_START);
+  if (m >= 0) t = t.slice(0, m);
+  if (t.startsWith(REPLY_HEAD)) t = t.slice(REPLY_HEAD.length);
+  return t.trim().slice(0, 8000);
+}
+
+/** The comment made from what the program sent, or the reason why it is refused. Exported for the tests. */
+export function checkReply(r, tag) {
+  if (!r || typeof r !== "object" || !isDevice(r.device)) return "device";
+  if (!Number.isInteger(r.number) || r.number <= 0 || r.number >= 1e7) return "number";
+  if (typeof r.body !== "string") return "body";
+  let t = r.body.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  if (t.length < 2) return "body";
+  if (t.length > REPLY_MAX) return "long";
+  const links = t.match(/\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|me|ru|xyz|top|link|click|info|biz|app|site|online|shop)\b\S*/gi) ?? [];
+  if (links.length > REPLY_MAX_LINKS) return "links";
+  t = t
+    .replace(/!\[([^\]]*)\]\(([^)]*)\)/g, "$1 $2")         // no pictures (they could track who opens the issue)
+    .replace(/\[([^\]]*)\]\(([^)]*)\)/g, "$1 ($2)")        // no hidden link targets: the address shows
+    .replace(/</g, "&lt;").replace(/>/g, "&gt;")               // no HTML (and no fake marks)
+    .replace(/`/g, "ʼ")                                         // no code spans the links below could break out of
+    .replace(/\b(?:https?:\/\/|www\.)[^\s()]+/gi, u => "`" + u + "`")   // links show as text, not clickable
+    .replace(/@(?=[A-Za-z0-9-])/g, "@\u200b")                  // @names do not ping
+    .replace(/#(?=\d)/g, "#\u200b");                          // no links to other issues
+  return { number: r.number, body: `${REPLY_HEAD}\n\n${t}\n\n${replyMark(tag)}` };
+}
+
+async function feedbackReply(request, env) {
+  if (request.method !== "POST") return new Response("method not allowed\n", { status: 405 });
+  if (request.headers.get("x-biblestudy") !== "1") return Response.json({ error: "bad" }, { status: 400 });
+  if (Number(request.headers.get("content-length") ?? "0") > 16 * 1024) return Response.json({ error: "too big" }, { status: 413 });
+  let r;
+  try { r = await request.json(); } catch { return Response.json({ error: "bad" }, { status: 400 }); }
+  if (!r || !isDevice(r.device)) return Response.json({ error: "device" }, { status: 400 });
+  const tag = await deviceTag(r.device);
+  const reply = checkReply(r, tag);
+  if (typeof reply === "string") return Response.json({ error: reply }, { status: 400 });
+  if (!env.GITHUB_TOKEN) return Response.json({ error: "not set up" }, { status: 503 });
+
+  const ip = request.headers.get("cf-connecting-ip") ?? "local";
+  const who = await sha256("feedback reply " + ip);
+  if (!await take(env, "reply ip " + who, REPLY_PER_ADDRESS, REPLY_ADDRESS_WINDOW)) return Response.json({ error: "slow down" }, { status: 429 });
+  if (!await take(env, "reply device " + tag, REPLY_PER_DEVICE, REPLY_DAY)) return Response.json({ error: "slow down" }, { status: 429 });
+  if (!await take(env, "reply all", REPLY_IN_ALL, REPLY_DAY)) return Response.json({ error: "slow down" }, { status: 429 });
+
+  const repo = env.GITHUB_REPO || "Trofline/BibleStudy";
+  const headers = {
+    authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "biblestudy-relay",
+  };
+  try {
+    const got = await fetch(`https://api.github.com/repos/${repo}/issues/${reply.number}`, { headers });
+    if (got.status === 404 || got.status === 410) return Response.json({ error: "gone" }, { status: 404 });
+    if (!got.ok) return Response.json({ error: "github", status: got.status }, { status: 502 });
+    const issue = await got.json();
+    if (!ownIssue(issue, tag)) return Response.json({ error: "gone" }, { status: 404 });
+    if (issue.locked) return Response.json({ error: "locked" }, { status: 409 });
+    const gh = await fetch(`https://api.github.com/repos/${repo}/issues/${reply.number}/comments`, {
+      method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ body: reply.body }),
+    });
+    if (gh.status === 403 || gh.status === 422) return Response.json({ error: "locked" }, { status: 409 });
+    if (!gh.ok) return Response.json({ error: "github", status: gh.status }, { status: 502 });
+    const c = await gh.json();
+    // so the owner sees it in the issue list (the comment is posted with the owner's token, so GitHub sends no notice); a missing label is left off
+    await fetch(`https://api.github.com/repos/${repo}/issues/${reply.number}/labels`, {
+      method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ labels: ["reply from app"] }),
+    }).catch(() => {});
+    return Response.json({ ok: true, id: c.id, at: c.created_at });
+  } catch { return Response.json({ error: "github" }, { status: 502 }); }
 }
 
 /** The issue made from what the program sent, or the reason why it is refused. Exported for the tests. */
