@@ -12,6 +12,15 @@ public enum FeedbackOutcome { Sent, NotSetUp, TooMany, Refused, Offline, Failed 
 
 public sealed record FeedbackResult(FeedbackOutcome Outcome, int Number = 0, string? Url = null);
 
+/// <summary>What the relay said about one report.</summary>
+public sealed record FeedbackStatusItem(int Number, FeedbackState State, string Title, string? Url, IReadOnlyList<FeedbackReply> Replies);
+
+/// <summary>The answer to "how are my reports?": the found ones, and the numbers that are not (or no longer) this device's reports.</summary>
+public sealed record FeedbackStatus(FeedbackOutcome Outcome, IReadOnlyList<FeedbackStatusItem> Items, IReadOnlyList<int> Gone)
+{
+    public static FeedbackStatus Failed(FeedbackOutcome o) => new(o, [], []);
+}
+
 /// <summary>
 /// Feedback without a GitHub account: the report goes to the BibleStudy relay (relay/ in the repository), which opens the issue on GitHub
 /// with a token it keeps as a secret. The program itself never holds a token.
@@ -21,13 +30,15 @@ public static class FeedbackClient
     /// <summary>The built-in relay. Always this one, also when somebody uses an own relay for studying together (that one has no token).</summary>
     public const string Relay = "https://biblestudy-relay.troflineblack.workers.dev";
 
+    /// <param name="device">The secret of this device (FeedbackStore.Device): the relay puts only a hash of it into the issue, so the device
+    /// can later ask for its reports. Null sends the report without it.</param>
     public static async Task<FeedbackResult> SendAsync(HttpClient http, FeedbackKind kind, string title, string body, string version, string os, string? log,
-        string relay = Relay, CancellationToken ct = default)
+        string relay = Relay, CancellationToken ct = default, string? device = null)
     {
         var report = new
         {
             kind = kind switch { FeedbackKind.Bug => "bug", FeedbackKind.Idea => "idea", _ => "feedback" },
-            title = title.Trim(), body = body.Trim(), version, os, log = log ?? "",
+            title = title.Trim(), body = body.Trim(), version, os, log = log ?? "", device = device ?? "",
         };
         using var request = new HttpRequestMessage(HttpMethod.Post, relay.TrimEnd('/') + "/feedback") { Content = JsonContent.Create(report) };
         request.Headers.Add("x-biblestudy", "1");
@@ -56,4 +67,58 @@ public static class FeedbackClient
         catch (HttpRequestException) { return new(FeedbackOutcome.Offline); }
         catch (JsonException) { return new(FeedbackOutcome.Failed); }
     }
+
+    /// <summary>Asks the relay how the reports with these numbers stand and what the developer replied. Only reports of this device come back.</summary>
+    public static async Task<FeedbackStatus> StatusAsync(HttpClient http, string device, IReadOnlyList<int> numbers, string relay = Relay, CancellationToken ct = default)
+    {
+        if (numbers.Count == 0) return new(FeedbackOutcome.Sent, [], []);
+        using var request = new HttpRequestMessage(HttpMethod.Post, relay.TrimEnd('/') + "/feedback/status")
+        {
+            Content = JsonContent.Create(new { device, numbers = numbers.Take(FeedbackStore.MaxAsk).ToArray() }),
+        };
+        request.Headers.Add("x-biblestudy", "1");
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
+            using var response = await http.SendAsync(request, timeout.Token);
+            switch (response.StatusCode)
+            {
+                case HttpStatusCode.OK: break;
+                case HttpStatusCode.ServiceUnavailable: return FeedbackStatus.Failed(FeedbackOutcome.NotSetUp);
+                case HttpStatusCode.TooManyRequests: return FeedbackStatus.Failed(FeedbackOutcome.TooMany);
+                case HttpStatusCode.BadRequest: return FeedbackStatus.Failed(FeedbackOutcome.Refused);
+                default: return FeedbackStatus.Failed(FeedbackOutcome.Failed);
+            }
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
+            var root = doc.RootElement;
+            var items = new List<FeedbackStatusItem>();
+            if (root.TryGetProperty("items", out var list) && list.ValueKind == JsonValueKind.Array)
+                foreach (var i in list.EnumerateArray())
+                {
+                    if (!i.TryGetProperty("number", out var n) || !n.TryGetInt32(out var number)) continue;
+                    var closed = Str(i, "state") == "closed";
+                    var state = !closed ? FeedbackState.Open : Str(i, "reason") is "not_planned" or "duplicate" ? FeedbackState.Closed : FeedbackState.Done;
+                    var replies = new List<FeedbackReply>();
+                    if (i.TryGetProperty("replies", out var rs) && rs.ValueKind == JsonValueKind.Array)
+                        foreach (var r in rs.EnumerateArray())
+                            if (r.TryGetProperty("id", out var id) && id.TryGetInt64(out var rid))
+                                replies.Add(new FeedbackReply
+                                {
+                                    Id = rid, Body = Str(r, "body") ?? "",
+                                    At = DateTimeOffset.TryParse(Str(r, "at"), out var at) ? at : DateTimeOffset.MinValue,
+                                });
+                    items.Add(new(number, state, Str(i, "title") ?? "", Str(i, "url"), replies));
+                }
+            var gone = new List<int>();
+            if (root.TryGetProperty("gone", out var g) && g.ValueKind == JsonValueKind.Array)
+                foreach (var n in g.EnumerateArray()) if (n.TryGetInt32(out var v)) gone.Add(v);
+            return new(FeedbackOutcome.Sent, items, gone);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return FeedbackStatus.Failed(FeedbackOutcome.Offline); }
+        catch (HttpRequestException) { return FeedbackStatus.Failed(FeedbackOutcome.Offline); }
+        catch (JsonException) { return FeedbackStatus.Failed(FeedbackOutcome.Failed); }
+    }
+
+    static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 }

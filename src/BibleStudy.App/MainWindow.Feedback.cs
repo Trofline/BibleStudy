@@ -23,6 +23,7 @@ public partial class MainWindow
         FeedbackBtn.Click += (_, _) => OpenFeedback(FeedbackKind.Feedback);
         IdeasListBtn.Click += (_, _) => OpenUrl(IssuesUrl);
         ErrorLogBtn.Click += (_, _) => ShowErrorLog();
+        InitMyFeedback();
         // the program was ended by an error last time: a notice offers the report (on a phone nobody looks into the log otherwise)
         if (ErrorLog.TakeCrashFlag())
             DispatcherTimer.RunOnce(() => Notify(L("BibleStudy wurde unerwartet beendet"),
@@ -37,6 +38,7 @@ public partial class MainWindow
             Item(L("Idee vorschlagen …"), () => IdeaBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)));
             Item(L("Feedback geben …"), () => FeedbackBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)));
             menu.Items.Add(new Separator());
+            Item(MyFeedbackLabel(), () => OpenMyFeedback());
             Item(L("Ideen und Fehler ansehen …"), () => OpenUrl(IssuesUrl));
             Item(L("Letzten Fehler anzeigen"), ShowErrorLog);
             menu.ShowAt(Anchor(FeedbackTopBtn));
@@ -102,7 +104,7 @@ public partial class MainWindow
         KindChanged();
         var info = new TextBlock
         {
-            Text = L("Du brauchst kein Konto. Deine Meldung erscheint öffentlich auf der Seite „Ideen und Fehler“ von BibleStudy, schreib also bitte nichts Persönliches hinein. Mitgeschickt werden nur die Programmversion und das System."),
+            Text = L("Du brauchst kein Konto. Deine Meldung erscheint öffentlich auf der Seite „Ideen und Fehler“ von BibleStudy, schreib also bitte nichts Persönliches hinein. Mitgeschickt werden nur die Programmversion und das System. Meine Antworten siehst du danach unter „Mein Feedback“."),
             Classes = { "caption" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
         };
         var status = new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, IsVisible = false };
@@ -135,14 +137,17 @@ public partial class MainWindow
             if (t.Length < 3) { Say(L("Bitte schreib einen kurzen Titel.")); titleBox.Focus(); return; }
             if (b.Length < 5) { Say(L("Bitte beschreib es in ein paar Worten.")); bodyBox.Focus(); return; }
             send.IsEnabled = false; Say(L("Wird gesendet …"), bad: false);
-            var r = await FeedbackClient.SendAsync(_http, Kind(), t, b, AppPaths.Version, RuntimeInformation.OSDescription, Log());
+            var r = await FeedbackClient.SendAsync(_http, Kind(), t, b, AppPaths.Version, RuntimeInformation.OSDescription, Log(), device: FeedbackBook.Device);
             send.IsEnabled = true;
             switch (r.Outcome)
             {
                 case FeedbackOutcome.Sent:
                     Close();
-                    Notify(L("Danke!"), r.Number > 0 ? L("Deine Meldung ist angekommen (Nr. {0}).", r.Number) : L("Deine Meldung ist angekommen."), good: true,
-                        actionLabel: r.Url is null ? null : L("Ansehen"), action: r.Url is { } url ? () => OpenUrl(url) : null);
+                    // kept on this device, so "My feedback" can show it with its state and the replies
+                    FeedbackBook.Add(r.Number, Kind(), t, b, r.Url, DateTimeOffset.Now);
+                    var sent = FeedbackBook.Items.FirstOrDefault(i => i.Number == r.Number);
+                    Notify(L("Danke!"), r.Number > 0 ? L("Deine Meldung ist angekommen (Nr. {0}). Antworten siehst du unter „Mein Feedback“.", r.Number) : L("Deine Meldung ist angekommen."), good: true,
+                        actionLabel: sent is null ? null : L("Ansehen"), action: sent is { } item ? () => OpenFeedbackThread(item) : null);
                     break;
                 case FeedbackOutcome.TooMany: Say(L("Gerade kamen zu viele Meldungen. Bitte versuch es in einer Stunde noch einmal.")); break;
                 case FeedbackOutcome.Offline: Say(L("Keine Verbindung zum Internet. Dein Text bleibt hier stehen, versuch es gleich noch einmal.")); break;

@@ -245,6 +245,10 @@ public partial class MainWindow
             help.Add(GroupRow(SpillLabel(helpArea), helpArea.GetLogicalDescendants().OfType<Icon>().FirstOrDefault()?.Data, Color.Parse("#3CBFB4"),
                 () => { ShowSheet(null); Dispatcher.UIThread.Post(() => helpArea.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Background); }));
         if (Shown(FeedbackTopBtn)) help.Add(GroupRow(L("Fehler melden"), IconOf(FeedbackTopBtn), Color.Parse("#EC9A4E"), PressLater(FeedbackTopBtn)));
+        if (FeedbackBook.Items.Count > 0)
+            help.Add(GroupRow(L("Mein Feedback"), Geo("M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"), Color.Parse("#7048E8"),
+                () => { ShowSheet(null); Dispatcher.UIThread.Post(() => OpenMyFeedback(), DispatcherPriority.Background); },
+                FeedbackBook.UnreadCount is var unread and > 0 ? L("{0} neu", unread) : null));
         help.Add(GroupRow(L("Nach Updates suchen"), Geo("M21 12a9 9 0 1 1-3-6.7 M21 4v5h-5"), Color.Parse("#4FA6E8"), PressLater(VersionChip), VersionChipText.Text));
 
         var status = new TextBlock

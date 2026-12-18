@@ -9,7 +9,8 @@ The program looks there when it starts or comes to the front (takes over what th
 background (leaves what is new).
 
 It also takes **feedback without a GitHub account**: the program's form (bug, idea, feedback) sends the report to `POST /feedback`,
-and the relay opens the issue on GitHub. See *Feedback: set up once* below.
+and the relay opens the issue on GitHub. See *Feedback: set up once* below. With `POST /feedback/status` the program later asks
+how its own reports stand and gets the replies of the owner and maintainers ("My feedback" in the program).
 
 ## Why it is safe
 
@@ -30,6 +31,11 @@ and the relay opens the issue on GitHub. See *Feedback: set up once* below.
   (`wrangler secret put`), so it is neither in the app nor in this folder nor in the repository, and nobody can read it back out.
   The token can only open issues in this one repository; a report can never change code. `@names` in a report are defused so
   nobody gets pinged, and at most 5 reports an hour come from one address (kept only as a hash, for an hour), 40 a day in all.
+- **"My feedback" shows nobody else's reports.** Each device makes a random secret (64 hex letters) and keeps it; the issue only
+  carries a hash of it as an invisible HTML comment, which cannot be used to ask. `POST /feedback/status` takes the secret and at most
+  20 issue numbers and answers only for issues whose hash matches (others count as gone), with only the comments of the owner and
+  maintainers (`OWNER`, `MEMBER`, `COLLABORATOR`), never those of strangers or bots. At most 30 questions an hour from one address,
+  1500 an hour in all; the same token is enough (*Issues: Read and write* includes reading).
 - **Limits against misuse:** at most five people per room, at most 256 KB per message, people who vanish are removed after about a minute.
 - **No bill by surprise:** on the free Workers plan, Cloudflare simply refuses requests for the rest of the day once the daily limit is
   reached. There is no credit card on the free plan.
