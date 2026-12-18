@@ -35,6 +35,13 @@
 // The relay opens an issue in the repository with the token it keeps as a secret (wrangler secret put GITHUB_TOKEN); the program never
 // sees a token. Answers {"ok":true,"number":…,"url":…}; 400 for a bad report, 429 when too many came (5 an hour from one address,
 // 40 a day in all), 503 when no token is set (then the program offers the GitHub page instead).
+// With "device" (64 hex letters, a random secret that stays on the device) the issue also carries a hash of it as an invisible HTML comment,
+// so that the program can later ask for its own reports:
+//   POST /feedback/status  {"device":…,"numbers":[…]}   at most 20 numbers
+// Answers {"items":[{"number","state":"open"|"closed","reason","title","url","replies":[{"id","at","body"}]}],"gone":[numbers]}: only issues
+// whose hidden hash matches the secret (others count as gone, so nobody learns anything by guessing numbers), and of their comments only those of
+// the owner and the maintainers (author_association OWNER/MEMBER/COLLABORATOR), never those of strangers. 429 when asked too often
+// (30 an hour from one address, 1500 an hour in all), 503 without a token. The hash in a public issue cannot be used to ask: the relay hashes.
 
 const MAX_PEOPLE = 5;
 const MAX_MESSAGE = 256 * 1024;
@@ -47,6 +54,7 @@ export default {
       return new Response("BibleStudy relay: ok\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
     if (url.pathname === "/feedback") return feedback(request, env);
+    if (url.pathname === "/feedback/status") return feedbackStatus(request, env);
     const s = url.pathname.match(/^\/s\/([0-9a-f]{64})(\/|$)/);
     if (s) return env.BOXES.get(env.BOXES.idFromName(s[1])).fetch(request);
     const k = url.pathname.match(/^\/k\/([0-9a-f]{64})$/);
@@ -337,6 +345,10 @@ async function feedback(request, env) {
   try { r = await request.json(); } catch { return Response.json({ error: "bad" }, { status: 400 }); }
   const report = checkReport(r);
   if (typeof report === "string") return Response.json({ error: report }, { status: 400 });
+  if (r.device !== undefined && r.device !== "") {
+    if (!isDevice(r.device)) return Response.json({ error: "device" }, { status: 400 });
+    report.body += "\n\n" + deviceMark(await deviceTag(r.device));
+  }
   if (!env.GITHUB_TOKEN) return Response.json({ error: "not set up" }, { status: 503 });
 
   // the brake against misuse: the address is only kept as a hash, and only for an hour
@@ -360,6 +372,79 @@ async function feedback(request, env) {
   if (!gh.ok) return Response.json({ error: "github", status: gh.status }, { status: 502 });
   const issue = await gh.json();
   return Response.json({ ok: true, number: issue.number, url: issue.html_url });
+}
+
+const STATUS_PER_ADDRESS = 30, STATUS_IN_ALL = 1500, STATUS_WINDOW = 3600 * 1000, STATUS_MAX_NUMBERS = 20;
+const MAINTAINERS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+
+/** The secret of a device: 64 hex letters (32 random bytes made by the program). */
+export function isDevice(d) { return typeof d === "string" && /^[0-9a-f]{64}$/.test(d); }
+
+/** What goes into the public issue: a hash of the secret, never the secret itself. Exported for the tests. */
+export async function deviceTag(device) { return (await sha256("biblestudy feedback device " + device)).slice(0, 40); }
+export function deviceMark(tag) { return `<!-- biblestudy-device: ${tag} -->`; }
+
+async function feedbackStatus(request, env) {
+  if (request.method !== "POST") return new Response("method not allowed\n", { status: 405 });
+  if (request.headers.get("x-biblestudy") !== "1") return Response.json({ error: "bad" }, { status: 400 });
+  if (Number(request.headers.get("content-length") ?? "0") > 4 * 1024) return Response.json({ error: "too big" }, { status: 413 });
+  let r;
+  try { r = await request.json(); } catch { return Response.json({ error: "bad" }, { status: 400 }); }
+  const ask = checkStatusAsk(r);
+  if (typeof ask === "string") return Response.json({ error: ask }, { status: 400 });
+  if (!env.GITHUB_TOKEN) return Response.json({ error: "not set up" }, { status: 503 });
+
+  const ip = request.headers.get("cf-connecting-ip") ?? "local";
+  const who = await sha256("feedback status " + ip);
+  if (!await take(env, "status ip " + who, STATUS_PER_ADDRESS, STATUS_WINDOW)) return Response.json({ error: "slow down" }, { status: 429 });
+  if (!await take(env, "status all", STATUS_IN_ALL, STATUS_WINDOW)) return Response.json({ error: "slow down" }, { status: 429 });
+
+  const repo = env.GITHUB_REPO || "Trofline/BibleStudy";
+  const get = async path => {
+    const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+      headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "biblestudy-relay" },
+    });
+    if (res.status === 404 || res.status === 410) return null;
+    if (!res.ok) throw new Error("github " + res.status);
+    return res.json();
+  };
+  const tag = await deviceTag(ask.device);
+  try {
+    const found = await Promise.all(ask.numbers.map(async n => {
+      const issue = await get(`/issues/${n}`);
+      if (!issue) return null;
+      const comments = issue.comments > 0 && ownIssue(issue, tag) ? await get(`/issues/${n}/comments?per_page=100`) : [];
+      return statusItem(issue, comments ?? [], tag);
+    }));
+    const items = found.filter(Boolean);
+    const gone = ask.numbers.filter(n => !items.some(i => i.number === n));
+    return Response.json({ items, gone });
+  } catch { return Response.json({ error: "github" }, { status: 502 }); }
+}
+
+/** The device and the numbers asked for, or the reason why the question is refused. Exported for the tests. */
+export function checkStatusAsk(r) {
+  if (!r || typeof r !== "object" || !isDevice(r.device)) return "device";
+  if (!Array.isArray(r.numbers) || r.numbers.length === 0 || r.numbers.length > STATUS_MAX_NUMBERS) return "numbers";
+  if (!r.numbers.every(n => Number.isInteger(n) && n > 0 && n < 1e7)) return "numbers";
+  return { device: r.device, numbers: [...new Set(r.numbers)] };
+}
+
+function ownIssue(issue, tag) {
+  return !issue.pull_request && typeof issue.body === "string" && issue.body.includes(deviceMark(tag));
+}
+
+/** What the program learns about one issue: null when it is not one of the device's reports. Exported for the tests. */
+export function statusItem(issue, comments, tag) {
+  if (!issue || !ownIssue(issue, tag)) return null;
+  const replies = (Array.isArray(comments) ? comments : [])
+    .filter(c => c && MAINTAINERS.has(c.author_association) && c.user?.type !== "Bot" && typeof c.body === "string")
+    .slice(-50)
+    .map(c => ({ id: c.id, at: c.created_at, body: c.body.slice(0, 8000) }));
+  return {
+    number: issue.number, state: issue.state === "closed" ? "closed" : "open", reason: issue.state_reason ?? null,
+    title: String(issue.title ?? "").slice(0, 200), url: issue.html_url, replies,
+  };
 }
 
 /** The issue made from what the program sent, or the reason why it is refused. Exported for the tests. */

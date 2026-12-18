@@ -71,8 +71,12 @@
                     <Button x:Name="TodoTopBtn" Classes="tool" ToolTip.Tip="Meine To-dos: eine Liste zum Abhaken">
                         <local:Icon Data="m3 17 2 2 4-4 M3 7l2 2 4-4 M13 6h8 M13 12h8 M13 18h8" />
                     </Button>
-                    <Button x:Name="FeedbackTopBtn" Classes="tool" ToolTip.Tip="Fehler melden, Idee vorschlagen, Rückmeldung geben">
-                        <local:Icon Data="M8 2l1.88 1.88 M14.12 3.88L16 2 M9 7.13v-1a3.003 3.003 0 1 1 6 0v1 M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z M12 20v-9 M6.53 9C4.6 8.8 3 7.1 3 5 M6 13H2 M3 21c0-2.1 1.7-3.9 3.8-4 M20.97 5c0 2.1-1.6 3.8-3.5 4 M22 13h-4 M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+                    <Button x:Name="FeedbackTopBtn" Classes="tool" ToolTip.Tip="Fehler melden, Idee vorschlagen, Rückmeldung geben, mein Feedback ansehen">
+                        <Panel>
+                            <local:Icon Data="M8 2l1.88 1.88 M14.12 3.88L16 2 M9 7.13v-1a3.003 3.003 0 1 1 6 0v1 M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z M12 20v-9 M6.53 9C4.6 8.8 3 7.1 3 5 M6 13H2 M3 21c0-2.1 1.7-3.9 3.8-4 M20.97 5c0 2.1-1.6 3.8-3.5 4 M22 13h-4 M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+                            <!-- a reply to the user's feedback came (see MainWindow.MyFeedback.cs) -->
+                            <Ellipse x:Name="FeedbackTopDot" Width="8" Height="8" Fill="{DynamicResource BsAccent}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-3,0" IsVisible="False" IsHitTestVisible="False" />
+                        </Panel>
                     </Button>
                     <Button x:Name="KeysTopBtn" Classes="tool" ToolTip.Tip="Tastenkürzel ansehen und ändern">
                         <local:Icon Data="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z M6 10h.01 M10 10h.01 M14 10h.01 M18 10h.01 M8 14h8" />
@@ -995,11 +999,12 @@
 
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="FEEDBACK UND WINDOWS-SUCHE" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Fehler, Ideen und Rückmeldungen gehen als öffentliches Ticket an das Projekt auf GitHub (dafür brauchst du dort ein Konto). Es wird nichts gesendet, bevor du es dort selbst abschickst. Version und System stehen schon im Text, deine Daten nie." />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Fehler, Ideen und Rückmeldungen gehen als öffentliches Ticket an das Projekt auf GitHub, ein Konto brauchst du dafür nicht. Unter „Mein Feedback“ siehst du, wie es darum steht, und meine Antworten. Mitgeschickt werden nur Version und System, deine Daten nie." />
                                 <WrapPanel>
                                     <Button x:Name="BugBtn" Content="Fehler melden …" Margin="0,0,6,6" />
                                     <Button x:Name="IdeaBtn" Content="Idee vorschlagen …" Margin="0,0,6,6" />
                                     <Button x:Name="FeedbackBtn" Content="Feedback geben …" Margin="0,0,6,6" />
+                                    <Button x:Name="MyFeedbackBtn" Content="Mein Feedback …" Margin="0,0,6,6" ToolTip.Tip="Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf" />
                                     <Button x:Name="IdeasListBtn" Content="Ideen und Fehler ansehen …" Margin="0,0,6,6" />
                                     <Button x:Name="ErrorLogBtn" Content="Letzten Fehler anzeigen" Margin="0,0,6,6" ToolTip.Tip="Öffnet das Protokoll unerwarteter Fehler (errors.log). Dort steht nichts Persönliches außer Programmpfaden." />
                                 </WrapPanel>
