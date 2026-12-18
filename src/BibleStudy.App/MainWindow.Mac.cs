@@ -209,6 +209,7 @@ public partial class MainWindow
         Do(help, L("Fehler melden …"), () => OpenFeedback(FeedbackKind.Bug));
         Do(help, L("Idee vorschlagen …"), () => Press(IdeaBtn));
         Do(help, L("Feedback geben …"), () => Press(FeedbackBtn));
+        Do(help, L("Mein Feedback …"), () => OpenMyFeedback());
         Do(help, L("Ideen und Fehler ansehen …"), () => OpenUrl(IssuesUrl));
         Do(help, L("Letzten Fehler anzeigen"), ShowErrorLog);
         Line(help);
