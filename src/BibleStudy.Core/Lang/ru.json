@@ -4570,5 +4570,14 @@
   "Übersetzung zeigen": "Показать перевод",
   "wird übersetzt …": "переводится …",
   "Zeigt Kommentare in der Sprache des Programms. Übersetzt wird nur eine Anmerkung, die du wirklich siehst, und jede nur einmal: Das Ergebnis bleibt gespeichert. Texte, die schon in deiner Sprache sind, werden nicht geschickt.": "Показывает комментарии на языке программы. Переводится только примечание, которое ты действительно видишь, и каждое лишь один раз: результат сохраняется. Тексты, уже написанные на твоём языке, не отправляются.",
-  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "Для перевода с помощью ИИ нужен Claude Code или собственный API-ключ (Настройки → ИИ)."
+  "Zum Übersetzen mit der KI brauchst du Claude Code oder einen eigenen API-Schlüssel (Einstellungen → KI).": "Для перевода с помощью ИИ нужен Claude Code или собственный API-ключ (Настройки → ИИ).",
+  "Stelle, z. B. Röm 8": "Место, напр. Рим 8",
+  "Eine Bibelstelle eingeben und Enter drücken: dieser Reiter zeigt sie, das Lesefenster bleibt, wo es ist.": "Введите место Писания и нажмите Enter: эта вкладка покажет его, а окно чтения останется на месте.",
+  "Lesen – neuer Lese-Reiter": "Чтение – новая вкладка чтения",
+  "In neuem Lese-Reiter öffnen": "Открыть в новой вкладке чтения",
+  "Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen.": "Сначала выберите перевод, затем главу можно открыть в новой вкладке.",
+  "Neuer Lese-Reiter": "Новая вкладка чтения",
+  "Höchstens {0} Lese-Reiter. Schließe erst einen.": "Не больше {0} вкладок чтения. Сначала закройте одну.",
+  "Lese-Reiter verdoppeln": "Дублировать вкладку чтения",
+  "Lese-Reiter: jeder merkt sich Stelle, Übersetzung, Spalten, Seitenleiste und Querverweise.": "Вкладка чтения: каждая помнит своё место, перевод, столбцы, боковую панель и перекрёстные ссылки."
 }

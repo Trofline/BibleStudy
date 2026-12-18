@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using BibleStudy.Core.Models;
+using BibleStudy.Core.Search;
 using BibleStudy.Core.Storage;
 
 namespace BibleStudy.App;
@@ -22,8 +23,9 @@ public partial class MainWindow
     sealed class ContextTab
     {
         public required Detached Work { get; init; }
-        public required VerseRef Target { get; init; }
-        public required int End { get; init; }
+        // where the tab was opened, or the passage typed into its box last; verse 0 = a whole chapter, nothing stands out
+        public required VerseRef Target { get; set; }
+        public required int End { get; set; }
         public StackPanel Body { get; set; } = null!;
         public ScrollViewer Scroll { get; set; } = null!;
         public TextBlock Head { get; set; } = null!;
@@ -72,6 +74,7 @@ public partial class MainWindow
 
     void InitContextTabs()
     {
+        InitReadTabs();
         XrefTabCheck.IsChecked = _settings.XrefClickOpensTab;
         XrefTabCheck.IsCheckedChanged += (_, _) => { _settings.XrefClickOpensTab = XrefTabCheck.IsChecked == true; SaveSettings(); };
     }
@@ -111,7 +114,7 @@ public partial class MainWindow
     /// </summary>
     void BuildContextPanel(ContextTab tab)
     {
-        var work = tab.Work; var key = work.Key; var target = tab.Target;
+        var work = tab.Work; var key = work.Key;
         var head = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new(10, 0, 10, 0), Text = work.Title };
         Button Arrow(string data, string tip)
         {
@@ -123,7 +126,16 @@ public partial class MainWindow
         var next = Arrow("M9 6l6 6-6 6", L("Nächstes Kapitel"));
         var read = new Button { Classes = { "ghost" }, Content = L("Im Lesefenster öffnen"), VerticalAlignment = VerticalAlignment.Center };
         var pop = new Button { Classes = { "ghost" }, VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0, 0, 0) };
-        var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { read, pop } };
+        // any passage: the tab is a reader of its own, not only the chapter it was opened with
+        var go = new TextBox { PlaceholderText = L("Stelle, z. B. Röm 8"), Width = 150, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 8, 0) };
+        ToolTip.SetTip(go, L("Eine Bibelstelle eingeben und Enter drücken: dieser Reiter zeigt sie, das Lesefenster bleibt, wo es ist."));
+        go.KeyDown += (_, e) =>
+        {
+            if (e.Key != Avalonia.Input.Key.Enter) return;
+            e.Handled = true;
+            GoInContextTab(tab, go.Text ?? "");
+        };
+        var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { go, read, pop } };
         DockPanel.SetDock(right, Dock.Right); DockPanel.SetDock(prev, Dock.Left); DockPanel.SetDock(next, Dock.Left);
         var bar = new DockPanel { Margin = new(14, 10, 14, 6), Children = { right, prev, next, head } };
         DockPanel.SetDock(bar, Dock.Top);
@@ -137,7 +149,8 @@ public partial class MainWindow
         next.Click += (_, _) => { tab.Chapter++; tab.ScrollToTarget = true; _ = DrawContextTabAsync(tab); };
         read.Click += (_, _) =>
         {
-            _ = GoToAsync(tab.Book, tab.Chapter, tab.Book == target.Book && tab.Chapter == target.Chapter ? target.Verse : null);
+            var target = tab.Target;
+            _ = GoToAsync(tab.Book, tab.Chapter, tab.Book == target.Book && tab.Chapter == target.Chapter && target.Verse > 0 ? target.Verse : null);
             if (work.Win is not null) Activate();
         };
         // not in the click itself: the button is replaced by it
@@ -149,6 +162,22 @@ public partial class MainWindow
             UpdatePopButton(tab);
         }, DispatcherPriority.Background);
         UpdatePopButton(tab);
+    }
+
+    /// <summary>The box of a tab: "Röm 8" or "Joh 3,16-18" shows that chapter in the tab (the verses stand out); anything else says what is wrong.</summary>
+    void GoInContextTab(ContextTab tab, string text)
+    {
+        if (PassageParser.Parse(text, out _) is not [var p, ..])
+        {
+            StatusText.Text = L("„{0}“ ist keine Bibelstelle.", text);
+            return;
+        }
+        if (_books.Count > 0 && !_books.Any(b => b.Id == p.Book)) { StatusText.Text = L("Buch in dieser Übersetzung nicht vorhanden."); return; }
+        var verse = p.FromVerse ?? 0;
+        tab.Target = new VerseRef(p.Book, p.Chapter, verse);
+        tab.End = verse == 0 ? 0 : Math.Max(verse, p.ToChapter is null ? p.ToVerse ?? verse : 200);
+        tab.Book = p.Book; tab.Chapter = p.Chapter; tab.ScrollToTarget = true; tab.Drawn = "";
+        _ = DrawContextTabAsync(tab);
     }
 
     void UpdatePopButton(ContextTab tab) => tab.Pop.Content = tab.Work.Win is null ? L("In eigenem Fenster") : L("Zurück in die Reiter");
