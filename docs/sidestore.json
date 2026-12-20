@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "2.0.1",
+          "buildVersion": "68",
+          "date": "2026-12-20",
+          "localizedDescription": "## New in 2.0.1\n**Kind of update:** Bug fix\n\n- **[Bug fix]** The app no longer closes when the to-do list is closed while a to-do is being edited.\n- **[Bug fix]** Settings fields that save when you leave them can no longer crash the app when their page is closed.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v2.0.1/BibleStudy-iOS-2.0.1.ipa",
+          "size": 51297273,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.0.0",
           "buildVersion": "67",
           "date": "2026-12-19",
