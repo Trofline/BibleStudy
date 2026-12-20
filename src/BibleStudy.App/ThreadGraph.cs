@@ -162,10 +162,12 @@ public sealed class ThreadGraph : Control
         foreach (var s in _segments)
             dc.DrawRectangle(SegmentBrushes[s.Genre * 2 + (s.Book % 2 == 0 ? 0 : 1)], null, new Rect(barLeft, s.Top, BarWidth, Math.Max(0.5, s.Bottom - s.Top)));
         if (!Equals(_labelsFor, _name) || _labelsWidth != Bounds.Width) { _labels.Clear(); _labelsFor = _name; _labelsWidth = Bounds.Width; }
+        // the book being read keeps its name even where its piece of the column is short (a phone, where the column ends above the bar)
+        var reading = _chapterNode >= 0 ? _graph!.BookIndexOf(_chapterNode) : -1;
         foreach (var s in _segments)
         {
             var hot = s.Book == _hoverBook;
-            if (s.Bottom - s.Top < 10 && !hot) continue;
+            if (s.Bottom - s.Top < 10 && !hot && s.Book != reading) continue;
             var full = _name(_graph!.Books[s.Book].Book);
             if (!_labels.TryGetValue((s.Book, hot), out var cached) || cached.Name != full)
             {
