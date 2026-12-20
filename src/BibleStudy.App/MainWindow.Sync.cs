@@ -84,12 +84,12 @@ public partial class MainWindow
         };
         SyncWaitCheck.IsChecked = _settings.WaitForPhoneOnClose;
         SyncWaitCheck.IsCheckedChanged += (_, _) => { _settings.WaitForPhoneOnClose = SyncWaitCheck.IsChecked == true; SaveSettings(); };
-        SyncNameBox.LostFocus += (_, _) =>
+        TreeSafe.OnLeave(SyncNameBox, () =>
         {
             var name = SyncNameBox.Text?.Trim() ?? "";
             if (name.Length == 0) { SyncNameBox.Text = _syncCfg.DeviceName; return; }
             if (name != _syncCfg.DeviceName) { _syncCfg.DeviceName = name; _syncCfg.Save(SyncPath); RestartSync(); }
-        };
+        });
         SyncSetupBtn.Click += (_, _) =>
         {
             _syncCfg.Key ??= SyncCode.NewKey();

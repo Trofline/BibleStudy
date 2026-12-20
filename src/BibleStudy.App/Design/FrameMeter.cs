@@ -63,7 +63,7 @@ static class FrameMeter
         // the app left with the back key (Android makes a new view when it comes back): the meter goes with the old one; the
         // settings switch shows it again on the new one (MainWindow)
         var pill = _pill;
-        pill.DetachedFromVisualTree += (_, _) => { if (ReferenceEquals(_pill, pill)) Stop(); };
+        pill.DetachedFromVisualTree += (_, _) => { if (ReferenceEquals(_pill, pill)) Stop(later: true); };
         _last = null; Gaps.Clear(); Work.Clear(); Window.Clear(); _missed2s = 0;
         Reset();
         var run = ++_run;
@@ -94,10 +94,12 @@ static class FrameMeter
         Canvas.SetTop(_pill, Math.Max((_top.InsetsManager?.SafeAreaPadding.Top ?? 0) + 6, _top.ClientSize.Height * 0.25));
     }
 
-    static void Stop()
+    static void Stop(bool later = false)
     {
         _run++;
-        if (_pill?.Parent is Panel p) p.Children.Remove(_pill);
+        // later: the layer is being taken out of the window right now; removing a child of it in the middle of that throws
+        // "Index was out of range" (issue #170), so the pill is taken off once that is done
+        if (_pill?.Parent is Panel p) { var pill = _pill; if (later) Dispatcher.UIThread.Post(() => p.Children.Remove(pill)); else p.Children.Remove(pill); }
         _pill = null; _text = null; _dot = null; _top = null;
     }
 
