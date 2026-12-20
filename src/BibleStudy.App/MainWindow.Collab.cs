@@ -126,7 +126,7 @@ public partial class MainWindow
 
         // the name first: the others see it
         var name = new TextBox { PlaceholderText = L("Dein Name (wird der anderen Person gezeigt)"), Text = _settings.CollabName, MaxLength = 40 };
-        name.LostFocus += (_, _) => { _settings.CollabName = (name.Text ?? "").Trim(); SaveSettings(); EnsureNet(); };
+        TreeSafe.OnLeave(name, () => { _settings.CollabName = (name.Text ?? "").Trim(); SaveSettings(); EnsureNet(); });
         CollabPanel.Children.Add(new StackPanel
         {
             Spacing = 6, Margin = new(0, 6, 0, 0),
@@ -203,7 +203,7 @@ public partial class MainWindow
     Control BuildServerBox()
     {
         var url = new TextBox { PlaceholderText = DefaultCollabServer, Text = _settings.CollabServer, MaxLength = 200 };
-        url.LostFocus += (_, _) => { _settings.CollabServer = (url.Text ?? "").Trim(); SaveSettings(); AttachNet(); };
+        TreeSafe.OnLeave(url, () => { _settings.CollabServer = (url.Text ?? "").Trim(); SaveSettings(); AttachNet(); });
         return new Expander
         {
             Header = L("Eigener Vermittler-Server (optional)"), Margin = new(0, 8, 0, 0), IsExpanded = _settings.CollabServer.Length > 0,

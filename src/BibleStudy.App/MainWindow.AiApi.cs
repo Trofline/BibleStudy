@@ -30,7 +30,7 @@ public partial class MainWindow
             ShowApiKeyState();
         };
         AiApiModelBox.Text = _settings.AiApiModel;
-        AiApiModelBox.LostFocus += (_, _) => { _settings.AiApiModel = AiApiModelBox.Text?.Trim() ?? ""; SaveSettings(); };
+        TreeSafe.OnLeave(AiApiModelBox, () => { _settings.AiApiModel = AiApiModelBox.Text?.Trim() ?? ""; SaveSettings(); });
         AiApiKeySaveBtn.Click += async (_, _) => await SaveApiKeyAsync();
         AiApiKeyRemoveBtn.Click += (_, _) =>
         {

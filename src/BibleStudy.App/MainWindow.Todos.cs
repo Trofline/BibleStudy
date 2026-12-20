@@ -4,6 +4,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using BibleStudy.Core.Models;
 using BibleStudy.Core.Storage;
 
@@ -209,7 +211,16 @@ public partial class MainWindow
                 if (e.Key == Key.Enter) { e.Handled = true; Finish(true); }
                 else if (e.Key == Key.Escape) { e.Handled = true; Finish(false); }
             };
-            edit.LostFocus += (_, _) => Finish(true);
+            edit.LostFocus += (_, _) =>
+            {
+                if (edit.IsAttachedToVisualTree()) { Finish(true); return; }
+                // the list is being taken down right now (the to-do popup closes, the side bar shows another page): rebuilding it in
+                // the middle of that threw "Index was out of range" and could close the app (issue #170). Save now, rebuild after.
+                if (_todoEditing != key) return;
+                _todoEditing = null;
+                store.SetTodoText(id, edit.Text ?? "");
+                Dispatcher.UIThread.Post(RefreshTodos);
+            };
             left = edit;
         }
         else

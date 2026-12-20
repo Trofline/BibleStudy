@@ -13,10 +13,10 @@
     <RootNamespace>BibleStudy.App</RootNamespace>
     <AssemblyName>BibleStudy.App</AssemblyName>
     <ApplicationId>de.trofline.biblestudy</ApplicationId>
-    <ApplicationVersion>67</ApplicationVersion>
-    <ApplicationDisplayVersion>2.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>68</ApplicationVersion>
+    <ApplicationDisplayVersion>2.0.1</ApplicationDisplayVersion>
     <!-- the updater compares this with the android-… release tags: keep it equal to the version above -->
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <ApplicationTitle>BibleStudy</ApplicationTitle>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- Release: the whole program compiled ahead of time; a phone starts it much faster than with the JIT -->

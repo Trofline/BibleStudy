@@ -345,12 +345,12 @@ public partial class MainWindow
         {
             var key = hex.ToUpperInvariant();
             var box = new TextBox { Text = ColorName(hex), PlaceholderText = L("Name (z. B. Verheißung)"), MaxLength = 30, MinWidth = 240 };
-            box.LostFocus += (_, _) =>
+            TreeSafe.OnLeave(box, () =>
             {
                 var t = (box.Text ?? "").Trim();
                 if (t.Length == 0) _settings.ColorNames.Remove(key); else _settings.ColorNames[key] = t;
                 SaveSettings();
-            };
+            });
             var dot = new Border { Width = 22, Height = 22, CornerRadius = new(11), Background = new SolidColorBrush(MarkColor(hex)), VerticalAlignment = VerticalAlignment.Center };
             ColorNamesPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { dot, box } });
         }

@@ -658,6 +658,33 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     foreach (var t in activeVault.GetTodos().Where(t => t.Text == "Aktives To-do")) activeVault.DeleteTodo(t.Id);
     Call("RefreshTodos");
 }
+// issue #170: closing the to-do popup while a to-do is being edited. The edit box loses its focus while the popup is taken down,
+// and saving rebuilt the very list that was being taken down: Avalonia threw "Index was out of range" and the app could close.
+{
+    var v = (BibleStudy.Core.Storage.VaultStore)typeof(MainWindow).GetField("_vault", All)!.GetValue(win)!;
+    v.AddTodo("Wird gerade bearbeitet", null); var id = v.GetTodos().First(t => t.Text == "Wird gerade bearbeitet").Id;
+    v.AddTodo("Kommt per Sync weg", null); var gone = v.GetTodos().First(t => t.Text == "Kommt per Sync weg").Id;
+    Call("ShowTodoPopup"); Settle(200);
+    typeof(MainWindow).GetField("_todoEditing", All)!.SetValue(win, v.Name + "|" + id);
+    Call("RefreshTodos"); Settle(200);
+    var popupList = (StackPanel?)typeof(MainWindow).GetField("_todoPopupList", All)!.GetValue(win);
+    var edit = popupList?.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Text == "Wird gerade bearbeitet");
+    Check("#170: the to-do is being edited in the popup", edit is not null);
+    if (edit is not null)
+    {
+        edit.Focus(); Pump(2);
+        edit.Text = "Bearbeitet und zugemacht";
+        v.DeleteTodo(gone);   // meanwhile another to-do went away (deleted on the phone and synced): the rebuilt list is shorter
+        Exception? thrown = null;
+        try { foreach (var p in openPopups.ToList()) p.IsOpen = false; Settle(200); }
+        catch (Exception ex) { thrown = ex; }
+        Check("#170: closing the popup while editing does not throw", thrown is null, thrown?.GetBaseException().Message ?? "");
+        Check("#170: what was typed is saved", v.GetTodos().Any(t => t.Text == "Bearbeitet und zugemacht"), string.Join(" | ", v.GetTodos().Select(t => t.Text)));
+    }
+    foreach (var t in v.GetTodos().Where(t => t.Text is "Bearbeitet und zugemacht" or "Wird gerade bearbeitet")) v.DeleteTodo(t.Id);
+    typeof(MainWindow).GetField("_todoEditing", All)!.SetValue(win, null);
+    Call("RefreshTodos"); Settle(100);
+}
 // a document put into a folder shows in the Explorer with the marks of that folder
 {
     var docVault = (BibleStudy.Core.Storage.VaultStore)typeof(MainWindow).GetField("_vault", All)!.GetValue(win)!;

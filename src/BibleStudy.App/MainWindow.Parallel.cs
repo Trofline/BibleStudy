@@ -68,14 +68,14 @@ public partial class MainWindow
                     row.Children.Add(sw);
                 }
                 var entry = new TextBox { Width = 84, Height = 26, Margin = new(2, 0, 0, 0), PlaceholderText = "#RRGGBB", Text = i < _settings.ParallelColors.Count ? _settings.ParallelColors[i] : "" };
-                entry.LostFocus += async (_, _) =>
+                TreeSafe.OnLeave(entry, async () =>
                 {
                     var t = (entry.Text ?? "").Trim();
                     if (t.Length == 0) SetColumnColor(col, null);
                     else if (Color.TryParse(t.StartsWith('#') ? t : "#" + t, out var c)) SetColumnColor(col, "#" + c.ToString().Substring(3));
                     else return;
                     await ApplyColumnColorsAsync();
-                };
+                });
                 row.Children.Add(entry);
                 var reset = new Button { Classes = { "tool" }, Width = double.NaN, Height = 26, Padding = new(8, 0), Content = L("Standard") };
                 reset.Click += async (_, _) => { SetColumnColor(col, null); Redraw(); await ApplyColumnColorsAsync(); };
