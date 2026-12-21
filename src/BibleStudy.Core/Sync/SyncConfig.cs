@@ -150,7 +150,7 @@ public sealed class SyncConfig
             if (r.TryGetProperty("done", out var d) && d.ValueKind == JsonValueKind.Object)
                 foreach (var p in d.EnumerateObject()) if (p.Value.GetString() is { } v) c.Done[p.Name] = v;
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { /* a broken file: start without it */ }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or UnauthorizedAccessException) { /* a broken file: start without it */ }
         return c;
     }
 

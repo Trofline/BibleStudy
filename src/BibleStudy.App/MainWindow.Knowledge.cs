@@ -206,37 +206,21 @@ public partial class MainWindow
         DocInfo.Text = L("{0} Datei(en) verknüpft. Die Dateien bleiben, wo sie sind; nur der Verweis wird gespeichert.", files.Count);
     }
 
-    /// <summary>Files that run something when they are opened (a program, a script, a shortcut).</summary>
-    static readonly HashSet<string> RunnableExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".exe", ".com", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".msi", ".msp", ".scr", ".pif", ".lnk", ".url",
-        ".hta", ".cpl", ".jar", ".reg", ".sh", ".command", ".app", ".appref-ms", ".application", ".msc", ".scf", ".inf",
-        ".msix", ".msixbundle", ".appx", ".appxbundle", ".appinstaller", ".settingcontent-ms",
-        // macOS and Linux
-        ".tool", ".terminal", ".workflow", ".action", ".scpt", ".applescript", ".pkg", ".mpkg", ".dmg", ".desktop", ".appimage", ".run", ".bin",
-        ".deb", ".rpm", ".py", ".pl", ".rb", ".bash", ".zsh", ".csh", ".fish",
-    };
-
-    /// <summary>
-    /// A program or script: by its ending, or on a Mac or Linux a file without an ending that is marked as executable (a Mac opens such a file
-    /// in the Terminal and runs it).
-    /// </summary>
-    static bool IsRunnable(string path)
-    {
-        if (RunnableExtensions.Contains(System.IO.Path.GetExtension(path))) return true;
-        if (OperatingSystem.IsWindows() || AppPlatform.IsMobile || System.IO.Path.GetExtension(path).Length > 0) return false;
-        try { return (File.GetUnixFileMode(path) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
-    }
+    /// <summary>A program, a script or a file elsewhere: see <see cref="BibleStudy.Core.LinkedFiles.NeedsConfirmation"/>.</summary>
+    static bool IsRunnable(string path) =>
+        BibleStudy.Core.LinkedFiles.NeedsConfirmation(path, OperatingSystem.IsWindows(), AppPlatform.IsMobile ? null : BibleStudy.Core.LinkedFiles.IsExecutable);
 
     async void OpenLinkedFile()
     {
         if (_doc?.Path is not { } path) return;
-        if (!File.Exists(path)) { DocPathText.Text = L("Die Datei wurde nicht gefunden: ") + path; return; }
-        // a link can also be set from outside (the AI tools can create documents): a program or script only runs when the user says so
+        // a file on another computer: even looking whether it is there reaches out to that computer (and Windows sends the user's sign-in to it)
+        var remote = path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal);
+        if (!remote && !File.Exists(path)) { DocPathText.Text = L("Die Datei wurde nicht gefunden: ") + path; return; }
+        // a link can also be set from outside (a shared or received vault, the AI tools): a program or script only runs when the user says so
         if (IsRunnable(path)
             && await AskAsync(L("Programm starten?"), L("Die verknüpfte Datei ist ein Programm oder Skript:\n{0}\n\nStarte sie nur, wenn du sie selbst verknüpft hast und ihr vertraust.", path), L("Abbrechen"), L("Starten")) != 1)
             return;
+        if (remote && !File.Exists(path)) { DocPathText.Text = L("Die Datei wurde nicht gefunden: ") + path; return; }
         try { Shell.Open(path); }
         catch (Exception ex) { DocPathText.Text = L("Öffnen nicht möglich: ") + NetError.Describe(ex); }
     }

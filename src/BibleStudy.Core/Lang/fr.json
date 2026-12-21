@@ -4643,5 +4643,6 @@
   "Wähle die Version, die du haben möchtest, zum Beispiel die vorige, wenn die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choisis la version que tu veux, par exemple la précédente si la nouvelle a un problème. Tes données sont d'abord sauvegardées.",
   "läuft gerade": "en cours d'utilisation",
   "neueste": "la plus récente",
-  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choisir et installer une version précise, même plus ancienne si la nouvelle a un problème. Tes données sont d'abord sauvegardées."
+  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choisir et installer une version précise, même plus ancienne si la nouvelle a un problème. Tes données sont d'abord sauvegardées.",
+  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "Le fichier est endommagé ou structuré autrement que prévu et ne peut pas être lu."
 }

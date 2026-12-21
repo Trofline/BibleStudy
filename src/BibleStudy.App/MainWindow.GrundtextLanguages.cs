@@ -125,7 +125,7 @@ public partial class MainWindow
     }
 
     /// <summary>The verse in the language it was not written in: the Septuagint for the Old Testament, the Hebrew translation for the New.</summary>
-    async Task ShowOtherGrundtextAsync(VerseRef r, string language)
+    async Task ShowOtherGrundtextAsync(VerseRef r, string language, int run)
     {
         var septuagint = language == "grc";
         var id = septuagint ? SeptuagintId : HebrewNtId;
@@ -147,7 +147,7 @@ public partial class MainWindow
         }
         catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { }   // no such chapter there: said below like a missing verse
         catch (Exception ex) { error = NetError.Describe(ex); }
-        if (_grundtextRef != r) return;   // the user moved on
+        if (run != _grundtextRun) return;   // the user moved on
         var verse = chapter?.Verses.FirstOrDefault(v => v.Number == r.Verse);
         if (verse is null || verse.Text.Length == 0)
         {
@@ -160,8 +160,8 @@ public partial class MainWindow
             GrundtextInfo.Text = L("{0} · Griechisch: Septuaginta, das griechische Alte Testament. Die Verszählung kann vom hebräischen Text abweichen.", Label(r));
             GrundtextDetail.Children.Add(VerseCard(verse.Text, rightToLeft: false));
         }
-        else await ShowHebrewNtWordsAsync(r, verse.Text);
-        if (septuagint) await AddSeptuagintWordsAsync(r);
+        else await ShowHebrewNtWordsAsync(r, verse.Text, run);
+        if (septuagint) await AddSeptuagintWordsAsync(r, run);
     }
 
     /// <summary>
@@ -169,13 +169,13 @@ public partial class MainWindow
     /// Testament (Salkinson wrote biblical Hebrew), so it gets transliteration, meaning, Strong's number and grammar from there. Read from
     /// right to left; a form the Old Testament does not have (a Greek name, a newer word) shows only the word.
     /// </summary>
-    async Task ShowHebrewNtWordsAsync(VerseRef r, string text)
+    async Task ShowHebrewNtWordsAsync(VerseRef r, string text, int run)
     {
         var unknown = L("Diese Wortform kommt im Alten Testament nicht vor, darum gibt es dazu keine Angaben.");
         List<InterlinearWord> words;
         try { words = HebrewForms.ToInterlinear(await Task.Run(() => HebrewForms.AnalyzeVerse(text, r.Verse)), unknown); }
         catch (Exception) { words = []; }   // without the table the verse text alone stays
-        if (_grundtextRef != r) return;   // the user moved on
+        if (run != _grundtextRun) return;   // the user moved on
         if (words.Count == 0) { GrundtextDetail.Children.Add(VerseCard(Heb(text), rightToLeft: true)); return; }
         var found = words.Count(w => w.Strongs.Length > 0);
         GrundtextInfo.Text = L("{0} · Hebräisch: das Neue Testament, ins Hebräische übersetzt (Salkinson-Ginsburg, 1885). Kein Urtext, aber es zeigt die hebräischen Begriffe hinter dem Griechischen.", Label(r)) + " " +
@@ -186,19 +186,19 @@ public partial class MainWindow
     }
 
     /// <summary>Word for word: which Greek word the Septuagint uses for each Hebrew word of the verse (MACULA Hebrew); a tap opens the dictionary.</summary>
-    async Task AddSeptuagintWordsAsync(VerseRef r)
+    async Task AddSeptuagintWordsAsync(VerseRef r, int run)
     {
         List<GrammarWord> words;
         try { words = [.. (await _syntax.LoadChapterWordsAsync(r.Book, r.Chapter)).Where(w => w.Verse == r.Verse && w.Lxx is { Length: > 1 })]; }
         catch (Exception) { return; }   // without the data the verse text alone stays
-        if (_grundtextRef != r || words.Count == 0) return;
+        if (run != _grundtextRun || words.Count == 0) return;
         var entries = new Dictionary<string, StrongsEntry?>();
         foreach (var lxx in words.Select(w => w.Lxx!).Distinct())
         {
             try { entries[lxx] = await _strongs.LookupAsync(lxx); }
             catch (Exception) { entries[lxx] = null; }
         }
-        if (_grundtextRef != r) return;
+        if (run != _grundtextRun) return;
         GrundtextDetail.Children.Add(new TextBlock { Text = L("Wort für Wort: das hebräische Wort und das griechische, das die Septuaginta dafür nimmt. Antippen: Wörterbuch."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new(0, 6, 0, 0) });
         var wrap = new WrapPanel { FlowDirection = FlowDirection.RightToLeft };   // in the order of the Hebrew text
         var detail = new StackPanel { Spacing = 8 };

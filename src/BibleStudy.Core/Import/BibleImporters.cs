@@ -29,7 +29,24 @@ public static partial class BibleImporters
         return n;
     }
 
+    /// <summary>
+    /// A file whose inside is broken makes its reader stumble in many ways ("Object reference not set …"). The user gets a sentence that says so;
+    /// the original error stays inside for the log.
+    /// </summary>
+    internal static bool IsDamage(Exception ex) =>
+        ex is NullReferenceException or IndexOutOfRangeException or ArgumentException or FormatException or OverflowException or InvalidCastException
+            or KeyNotFoundException or InvalidOperationException or NotImplementedException
+        || ex.GetType().Namespace?.StartsWith("UglyToad", StringComparison.Ordinal) == true;
+
+    internal static InvalidDataException Damaged(Exception ex) => new(L("Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen."), ex);
+
     public static ParsedBible Read(string path, string languageCode, IProgress<string>? progress = null)
+    {
+        try { return ReadKind(path, languageCode, progress); }
+        catch (Exception ex) when (IsDamage(ex)) { throw Damaged(ex); }
+    }
+
+    static ParsedBible ReadKind(string path, string languageCode, IProgress<string>? progress)
     {
         var ext = Path.GetExtension(path).ToLowerInvariant();
         return ext switch
@@ -78,11 +95,13 @@ public static partial class BibleImporters
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
-            var book = reader.GetInt32(0);
-            if (book < 1 || book > 66 || reader.IsDBNull(3)) continue;
+            // one row with an empty or impossible number must not end the import of all the others
+            long Whole(int i) => reader.IsDBNull(i) ? -1 : reader.GetInt64(i);
+            long book = Whole(0), chapter = Whole(1), verse = Whole(2);
+            if (book is < 1 or > 66 || chapter is < 0 or > 999 || verse is < 0 or > 999 || reader.IsDBNull(3)) continue;
             var jesus = false;
             if (MarkedSegments(CleanPlain(EswordJesus(reader.GetString(3))), ref jesus) is { Count: > 0 } segments)
-                verses.Add(new ParsedVerse(BookData.UsfmIds[book - 1], reader.GetInt32(1), reader.GetInt32(2), segments));
+                verses.Add(new ParsedVerse(BookData.UsfmIds[book - 1], (int)chapter, (int)verse, segments));
         }
         return new ParsedBible(title, abbreviation, languageCode, verses, []);
     }

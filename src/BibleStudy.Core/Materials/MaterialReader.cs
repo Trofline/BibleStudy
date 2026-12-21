@@ -86,9 +86,9 @@ public static partial class MaterialReader
         {
             return new(path, [], L("Die Datei lässt sich nicht lesen: {0}", ex.Message));
         }
-        catch (Exception ex) when (ex.GetType().Namespace?.StartsWith("UglyToad") == true)
+        catch (Exception ex) when (BibleImporters.IsDamage(ex))
         {
-            return new(path, [], L("Die Datei lässt sich nicht lesen: {0}", ex.Message));
+            return new(path, [], BibleImporters.Damaged(ex).Message);
         }
     }
 
@@ -335,7 +335,7 @@ public static partial class MaterialReader
             var line = Spaces().Replace(string.Concat(e.DescendantNodes().OfType<XText>().Where(t => !t.Ancestors(draw + "frame").Any()).Select(t => t.Value)), " ").Trim();
             if (line.Length > 0)
             {
-                var level = (int?)e.Attribute(text + "outline-level") ?? 1;
+                var level = int.TryParse((string?)e.Attribute(text + "outline-level"), out var outline) ? outline : 1;
                 var kind = e.Name == text + "h" ? (level <= 1 ? BlockKind.Heading1 : level == 2 ? BlockKind.Heading2 : BlockKind.Heading3) : e.Ancestors(text + "list-item").Any() ? BlockKind.ListItem : BlockKind.Paragraph;
                 blocks.Add(Block.Of(kind, line));
             }

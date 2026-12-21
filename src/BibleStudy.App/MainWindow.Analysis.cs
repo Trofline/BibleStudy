@@ -31,7 +31,7 @@ public partial class MainWindow
     async Task<StrongsEntry?> EntryAsync(string id)
     {
         if (_entryCache.TryGetValue(id, out var e)) return e;
-        try { e = await _strongs.LookupAsync(id); } catch { e = null; }
+        try { e = await _strongs.LookupAsync(id); } catch { return null; }   // no connection: asked again the next time
         return _entryCache[id] = e;
     }
 
@@ -130,13 +130,17 @@ public partial class MainWindow
         finally { _analyzerLoading = false; }
     }
 
+    int _analysisRun;
+
     /// <summary>Everything the analyzer knows about one word, in one card.</summary>
     async Task AnalyzeWordAsync(string rawId)
     {
         if (_analyzer is null || WordAnalyzer.Normalize(rawId) is not { } id) return;
         SideTabs.SelectedIndex = AnalysisTab;
         _analysisResult.Children.Clear();
+        var run = ++_analysisRun;   // a click on another word while this one is still being put together: the newer one wins
         var e = await EntryAsync(id);
+        if (run != _analysisRun) return;
         if (e is not null) _analysisResult.Children.Add(StudyCard(e));
 
         var verses = _analyzer.Occurrences(id);
@@ -168,6 +172,7 @@ public partial class MainWindow
             _analysisResult.Children.Add(new TextBlock { Text = L("Verwandte Wörter (Herkunft)"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new(0, 6, 0, 0) });
             var w = new WrapPanel(); _analysisResult.Children.Add(w);
             foreach (var r in rel) w.Children.Add(await WordChipAsync(r));
+            if (run != _analysisRun) return;
         }
 
         if (verses.Count > 0)
@@ -175,6 +180,7 @@ public partial class MainWindow
             _analysisResult.Children.Add(new TextBlock { Text = L("Steht oft zusammen mit"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new(0, 6, 0, 0) });
             var w = new WrapPanel(); _analysisResult.Children.Add(w);
             foreach (var (other, shared) in _analyzer.CoOccurring(id)) w.Children.Add(await WordChipAsync(other, $"{shared}×"));
+            if (run != _analysisRun) return;
         }
 
         var padded = $"{id[0]}{int.Parse(id[1..]):D4}";

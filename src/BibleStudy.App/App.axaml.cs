@@ -93,7 +93,7 @@ public partial class App : Application
             {
                 AppSettings st;
                 try { st = AppSettings.Load(path); }
-                catch (IOException)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     // held by another program (sync, virus scanner) for longer: starting with empty settings would save them over the real ones
                     desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;

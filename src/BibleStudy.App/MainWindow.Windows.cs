@@ -735,7 +735,7 @@ public partial class MainWindow
 
     LayoutPreset CaptureLayout() => new()
     {
-        SideOpen = SidePanel.IsVisible, SideWidth = SidePanel.Width, SideTab = _lastSideIndex, ActiveWork = _settings.SplitView ? null : _activeWork,
+        SideOpen = SideShown, SideWidth = SidePanel.Width, SideTab = _lastSideIndex, ActiveWork = _settings.SplitView ? null : _activeWork,
         Windows = _windows.Values.Select(d => d.Win is { } w
             ? new WindowBounds(w.Position.X, w.Position.Y, (int)w.Width, (int)w.Height, w.WindowState == WindowState.Maximized) { Key = d.Key }
             : new WindowBounds(0, 0, 0, 0, false) { Key = d.Key }).ToList(),
@@ -1049,7 +1049,7 @@ public partial class MainWindow
         else if (!settings && _sideHiddenForSettings)
         {
             _sideHiddenForSettings = false;
-            if (!SidePanel.IsVisible) SetPanelOpen(true);
+            if (!SideShown) SetPanelOpen(true);
         }
     }
 }

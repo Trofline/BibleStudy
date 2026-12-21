@@ -46,6 +46,6 @@ public static class FfmpegDownload
                 exe.ExtractToFile(Path.Combine(dir, "ffmpeg.exe"), true);
             }
         }
-        finally { try { File.Delete(zip); } catch (IOException) { } }
+        finally { try { File.Delete(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 }

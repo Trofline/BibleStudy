@@ -62,7 +62,7 @@ public static class ClauseSearch
 
     static string Fold(string s)
     {
-        var d = s.Normalize(NormalizationForm.FormD);
+        var d = s.Unaccented();
         var sb = new StringBuilder();
         foreach (var c in d) if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(char.ToLowerInvariant(c == 'ς' ? 'σ' : c));
         return sb.ToString().Trim();

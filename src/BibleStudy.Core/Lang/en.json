@@ -4643,5 +4643,6 @@
   "Wähle die Version, die du haben möchtest, zum Beispiel die vorige, wenn die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choose the version you want, for example the previous one if the new one has a problem. Your data is backed up first.",
   "läuft gerade": "running now",
   "neueste": "newest",
-  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choose and install a specific version, also an older one if the new one has a problem. Your data is backed up first."
+  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choose and install a specific version, also an older one if the new one has a problem. Your data is backed up first.",
+  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "The file is damaged or built differently than expected and cannot be read."
 }

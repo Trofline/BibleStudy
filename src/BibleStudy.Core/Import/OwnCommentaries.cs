@@ -36,6 +36,12 @@ public static partial class OwnCommentaries
 
     public static ParsedCommentary Read(string path)
     {
+        try { return ReadKind(path); }
+        catch (Exception ex) when (BibleImporters.IsDamage(ex)) { throw BibleImporters.Damaged(ex); }
+    }
+
+    static ParsedCommentary ReadKind(string path)
+    {
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var fallback = NameOf(path);
         var parsed = ext switch
@@ -83,7 +89,7 @@ public static partial class OwnCommentaries
         foreach (var t in read.Texts)
         {
             var m = ChapterTitle().Match(t.Title);
-            if (m.Success) entries.Add(new CommentaryEntry(m.Groups["b"].Value, m.Groups["c"].Success ? int.Parse(m.Groups["c"].Value) : 1, 0, 0, t.Text));
+            if (m.Success) entries.Add(new CommentaryEntry(m.Groups["b"].Value, m.Groups["c"].Success ? BibleImporters.Num(m.Groups["c"].Value) : 1, 0, 0, t.Text));
         }
         return new ParsedCommentary(ModuleTitle(path) ?? fallback, entries);
     }
@@ -459,8 +465,8 @@ public static partial class OwnCommentaries
     {
         var m = Regex.Match(text.Trim(), @"^(?<v>\d{1,3})[a-e]?(?:\s*[-–—]\s*(?<e>\d{1,3})[a-e]?)?$");
         if (!m.Success || book is null || chapter <= 0) return null;
-        var from = int.Parse(m.Groups["v"].Value);
-        var to = m.Groups["e"].Success ? int.Parse(m.Groups["e"].Value) : from;
+        var from = BibleImporters.Num(m.Groups["v"].Value);
+        var to = m.Groups["e"].Success ? BibleImporters.Num(m.Groups["e"].Value) : from;
         return from is > 0 and <= 176 ? new(book, chapter, from, Math.Max(from, to)) : null;
     }
 
@@ -472,7 +478,7 @@ public static partial class OwnCommentaries
     {
         var m = VerseLeadPattern().Match(line.Trim());
         if (!m.Success) return null;
-        var numbers = Regex.Matches(m.Groups["n"].Value, @"\d{1,3}").Select(n => int.Parse(n.Value)).ToList();
+        var numbers = Regex.Matches(m.Groups["n"].Value, @"\d{1,3}").Select(n => BibleImporters.Num(n.Value)).ToList();
         int from = numbers.Min(), to = numbers.Max();
         if (from <= 0 || to > 176) return null;
         if (open is { } o && o.Book == book && o.Chapter == chapter && from < o.From) return null;
@@ -514,16 +520,16 @@ public static partial class OwnCommentaries
             var verse = VerseWord().Match(t);
             if (verse.Success && chapter > 0)
             {
-                var from = int.Parse(verse.Groups["v"].Value);
-                var to = verse.Groups["e"].Success ? int.Parse(verse.Groups["e"].Value) : from;
+                var from = BibleImporters.Num(verse.Groups["v"].Value);
+                var to = verse.Groups["e"].Success ? BibleImporters.Num(verse.Groups["e"].Value) : from;
                 if (from > 0) return new(book, chapter, from, Math.Max(from, to));
             }
             // a heading "Kapitel 3", "Chapter 3"
             var ch = ChapterWord().Match(t);
-            if (ch.Success && heading && int.Parse(ch.Groups["c"].Value) is > 0 and var c) return new(book, c, 0, 0);
+            if (ch.Success && heading && BibleImporters.Num(ch.Groups["c"].Value) is > 0 and var c) return new(book, c, 0, 0);
         }
         var m = ChapterLine().Match(t);
-        if (m.Success && BookName(m.Groups["b"].Value.Trim()) is { } b && int.Parse(m.Groups["c"].Value) is > 0 and var chapterNumber && (heading || m.Groups["rest"].Length == 0))
+        if (m.Success && BookName(m.Groups["b"].Value.Trim()) is { } b && BibleImporters.Num(m.Groups["c"].Value) is > 0 and var chapterNumber && (heading || m.Groups["rest"].Length == 0))
             return new(b, chapterNumber, 0, 0);
         // a heading that is only a book ("# Johannes", "# The Gospel of John")
         if (heading && t.Length <= 40 && !t.Any(char.IsDigit) || heading && BookName(t) is not null)
@@ -536,9 +542,9 @@ public static partial class OwnCommentaries
 
     static Place Range(string book, Match m)
     {
-        var c = int.Parse(m.Groups["c"].Value); var v = int.Parse(m.Groups["v"].Value);
-        var ec = m.Groups["ec"].Success ? int.Parse(m.Groups["ec"].Value) : c;
-        var ev = m.Groups["e"].Success ? int.Parse(m.Groups["e"].Value) : v;
+        var c = BibleImporters.Num(m.Groups["c"].Value); var v = BibleImporters.Num(m.Groups["v"].Value);
+        var ec = m.Groups["ec"].Success ? BibleImporters.Num(m.Groups["ec"].Value) : c;
+        var ev = m.Groups["e"].Success ? BibleImporters.Num(m.Groups["e"].Value) : v;
         return new(book, c, v, ec > c ? 999 : Math.Max(v, ev));
     }
 

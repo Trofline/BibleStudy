@@ -113,7 +113,8 @@ public static partial class BibleImporters
             {
                 var opf = XDocument.Parse(ReadEntry(opfEntry));
                 var dir = opfPath.Contains('/') ? opfPath[..(opfPath.LastIndexOf('/') + 1)] : "";
-                var manifest = opf.Descendants().Where(e => e.Name.LocalName == "item").ToDictionary(e => (string?)e.Attribute("id") ?? "", e => Uri.UnescapeDataString((string?)e.Attribute("href") ?? ""));
+                var manifest = new Dictionary<string, string>();   // (badly made books use an id twice: the first one counts)
+                foreach (var e in opf.Descendants().Where(e => e.Name.LocalName == "item")) manifest.TryAdd((string?)e.Attribute("id") ?? "", Uri.UnescapeDataString((string?)e.Attribute("href") ?? ""));
                 var ordered = new List<ZipArchiveEntry>();
                 foreach (var itemref in opf.Descendants().Where(e => e.Name.LocalName == "itemref"))
                     if (manifest.TryGetValue((string?)itemref.Attribute("idref") ?? "", out var href) && zip.GetEntry(NormalizePath(dir + href)) is { } page && !ordered.Contains(page)) ordered.Add(page);

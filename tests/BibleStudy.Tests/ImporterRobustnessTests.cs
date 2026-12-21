@@ -1,4 +1,5 @@
 using System.Text;
+using BibleStudy.Core;
 using BibleStudy.Core.Import;
 
 namespace BibleStudy.Tests;
@@ -67,5 +68,40 @@ public class ImporterRobustnessTests : IDisposable
         Assert.Equal(12, BibleImporters.Num("۱۲"));
         Assert.Equal(3, BibleImporters.Num("３"));
         Assert.Equal(0, BibleImporters.Num("99999999999"));
+    }
+
+    [Fact]
+    public void One_impossible_row_does_not_end_the_import_of_an_eSword_Bible()
+    {
+        var path = Path.Combine(_dir, "x.bblx");
+        using (var con = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            con.Open();
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = "CREATE TABLE Bible(Book, Chapter, Verse, Scripture TEXT); INSERT INTO Bible VALUES(1,1,1,'Am Anfang'),(1,99999999999,1,'x'),(NULL,1,1,'x'),(1,NULL,2,'x'),('1','1','2','Und die Erde');";
+            cmd.ExecuteNonQuery();
+        }
+        Assert.Equal(2, BibleImporters.Read(path, "de").Verses.Count);
+    }
+
+    [Fact]
+    public void An_EPUB_that_uses_an_id_twice_is_read()
+    {
+        var path = Path.Combine(_dir, "x.epub");
+        using (var zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            void Put(string name, string text) { using var w = new StreamWriter(zip.CreateEntry(name).Open()); w.Write(text); }
+            Put("META-INF/container.xml", "<container><rootfiles><rootfile full-path=\"c.opf\"/></rootfiles></container>");
+            Put("c.opf", "<package><manifest><item id=\"a\" href=\"b.xhtml\"/><item id=\"a\" href=\"b.xhtml\"/></manifest><spine><itemref idref=\"a\"/></spine></package>");
+            Put("b.xhtml", "<html><body><p>1. Mose 1:1 Am Anfang</p></body></html>");
+        }
+        Assert.Single(BibleImporters.EpubHtml(path).Pages);
+    }
+
+    [Fact]
+    public void Half_an_emoji_in_a_name_is_no_error()
+    {
+        Assert.Null(BibleStudy.Core.Models.DocumentLinks.BookId("Joh\ud83d x"));
+        Assert.Equal(["liebe"], Synopsis.Words("\ud83d Liebe"));
     }
 }

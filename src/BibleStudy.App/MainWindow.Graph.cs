@@ -121,6 +121,9 @@ public partial class MainWindow
     DateTime _sideDragAt;
     Action? _afterSideDrag;
 
+    /// <summary>The side panel is open and stays open (while it slides away it is still visible, but closed).</summary>
+    bool SideShown => SidePanel.IsVisible && !_sideClosing;
+
     void SetPanelOpen(bool open)
     {
         var opening = open && (!SidePanel.IsVisible || _sideClosing);

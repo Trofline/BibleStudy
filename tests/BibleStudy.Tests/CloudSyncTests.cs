@@ -55,6 +55,33 @@ public class CloudSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task A_damaged_copy_does_not_stop_the_others_and_never_becomes_a_vault()
+    {
+        var path = Path.Combine(_dir, "Drive");
+        var cloud = new PathCloudFolder(path);
+        var pc = new Device(Path.Combine(_dir, "pc"), "PC", cloud);
+        var phone = new Device(Path.Combine(_dir, "phone"), "iPhone", cloud);
+        pc.Vault().SetNote(R(1), "vom PC");
+        await pc.Sync.CloudRoundAsync();
+        // a third device's copies: one is no database at all, one was cut off half-way
+        var broken = Path.Combine(path, CloudSync.FolderName, "00000000brokendevice");
+        Directory.CreateDirectory(broken);
+        File.WriteAllText(Path.Combine(broken, "Müll.db"), new string('x', 5000));
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        var whole = File.ReadAllBytes(Directory.GetFiles(Path.Combine(path, CloudSync.FolderName), "Standard.db", SearchOption.AllDirectories).Single());
+        File.WriteAllBytes(Path.Combine(broken, "Halb.db"), whole[..(whole.Length / 2)]);
+        phone.Vault("Eigener").SetNote(R(2), "vom Handy");
+
+        var r = await phone.Sync.CloudRoundAsync();
+        Assert.NotNull(r!.Error);                                                   // it is said
+        Assert.Equal("vom PC", phone.Vault().GetNotes().Single().Text);             // the good copy came in
+        Assert.False(Directory.Exists(Path.Combine(phone.Root, "vaults", "Müll")));
+        Assert.False(Directory.Exists(Path.Combine(phone.Root, "vaults", "Halb")));
+        await pc.Sync.CloudRoundAsync();
+        Assert.Equal("vom Handy", pc.Vault("Eigener").GetNotes().Single().Text);    // and this device's own went out
+    }
+
+    [Fact]
     public async Task What_was_added_here_meanwhile_stays_when_an_older_copy_of_the_other_comes()
     {
         var cloud = new PathCloudFolder(Path.Combine(_dir, "OneDrive"));

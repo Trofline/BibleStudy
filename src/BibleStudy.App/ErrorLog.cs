@@ -1,3 +1,10 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using BibleStudy.Core;
 
@@ -5,20 +12,83 @@ namespace BibleStudy.App;
 
 /// <summary>
 /// A mistake in one button or view must not close the whole program (and lose what is open): unexpected errors are written to
-/// errors.log next to the settings, shown in the status bar, and the program goes on.
+/// errors.log next to the settings, shown in the status bar, and the program goes on. What goes into the log is decided by <see cref="LogBook"/>.
 /// </summary>
 static class ErrorLog
 {
-    public static string Path => System.IO.Path.Combine(AppPaths.Root, "errors.log");
+    static readonly LogBook Book = new(System.IO.Path.Combine(AppPaths.Root, "errors.log"), "BibleStudy " + AppPaths.Version);
+
+    public static string Path => Book.FilePath;
 
     /// <summary>Shows the message to the user (set by the main window).</summary>
     public static Action<string>? Show;
 
     public static void Install()
     {
+        LogBook.Current = Book;
         Dispatcher.UIThread.UnhandledException += (_, e) => { Write(e.Exception); e.Handled = true; Tell(e.Exception); };
         TaskScheduler.UnobservedTaskException += (_, e) => { if (!e.Exception.Flatten().InnerExceptions.All(x => x is OperationCanceledException)) Write(e.Exception); e.SetObserved(); };   // a cancelled task (stopped reading aloud …) is no error
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => { if (e.ExceptionObject is Exception ex) Write(ex); MarkCrash(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => { if (e.ExceptionObject is Exception ex) Book.Write(ex, crash: true); MarkCrash(); };
+        // a phone ends programs in the background whenever it likes: there a run without an end means nothing
+        Book.Start(SystemLine(), endsInOrder: !AppPlatform.IsMobile);
+        if (!AppPlatform.IsMobile)
+        {
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => Book.End();
+            WatchForFreezes();
+        }
+        // the last clicks before an error, by the names the controls have in the program (never their text: that can be the user's own)
+        Button.ClickEvent.AddClassHandler<Button>((b, _) => Step("click " + NameOf(b)), RoutingStrategies.Bubble, handledEventsToo: true);
+        MenuItem.ClickEvent.AddClassHandler<MenuItem>((m, _) => Step("menu " + NameOf(m)), RoutingStrategies.Bubble, handledEventsToo: true);
+        SelectingItemsControl.SelectionChangedEvent.AddClassHandler<TabControl>((t, e) => { if (e.Source == t) Step($"tab {t.SelectedIndex} of {NameOf(t)}"); }, RoutingStrategies.Bubble, handledEventsToo: true);
+        // shortcuts, never plain typing
+        InputElement.KeyDownEvent.AddClassHandler<TopLevel>((_, e) =>
+        {
+            if (e.Key is >= Key.F1 and <= Key.F24 or Key.Escape || e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta)) Step($"key {e.KeyModifiers} {e.Key}");
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    /// <summary>Remembers a step for the next error ("view Explorer"). Only words of the program, never text of the user.</summary>
+    public static void Step(string what) => Book.Step(what);
+
+    static string SystemLine() =>
+        $"{RuntimeInformation.OSDescription.Trim()} {RuntimeInformation.ProcessArchitecture} · {RuntimeInformation.FrameworkDescription} · {Environment.ProcessorCount} cores · {GC.GetGCMemoryInfo().TotalAvailableMemoryBytes >> 20} MB";
+
+    /// <summary>The name of a control in the program, or the nearest name around it ("Button in SettingsPanel").</summary>
+    static string NameOf(StyledElement c)
+    {
+        if (c.Name is { Length: > 0 } own) return own;
+        for (var p = c.Parent; p is not null; p = p.Parent)
+            if (p.Name is { Length: > 0 } name && !name.StartsWith("PART_", StringComparison.Ordinal)) return c.GetType().Name + " in " + name;
+        return c.GetType().Name;
+    }
+
+    /// <summary>
+    /// Notes when the window did not answer for more than five seconds: a hang leaves no error behind, and "it froze" is hard to find without a trace.
+    /// </summary>
+    static void WatchForFreezes()
+    {
+        const int limit = 5000, every = 1000;
+        long answered = Environment.TickCount64;
+        var waiting = 0;
+        var watch = new Thread(() =>
+        {
+            var reported = false;
+            var last = Environment.TickCount64;
+            while (true)
+            {
+                Thread.Sleep(every);
+                var now = Environment.TickCount64;
+                // the computer slept (or this thread did not run either): that is no hang of the window
+                if (now - last > every * 3) Interlocked.Exchange(ref answered, now);
+                last = now;
+                var silent = now - Interlocked.Read(ref answered);
+                if (silent > limit && !reported) { reported = true; Book.Note($"the window has not answered for {silent / 1000} s"); }
+                if (Interlocked.CompareExchange(ref waiting, 1, 0) != 0) continue;   // still waiting for the last question
+                if (reported) { reported = false; Book.Note("the window answers again"); }
+                Dispatcher.UIThread.Post(() => { Interlocked.Exchange(ref answered, Environment.TickCount64); Interlocked.Exchange(ref waiting, 0); }, DispatcherPriority.Background);
+            }
+        }) { IsBackground = true, Name = "freeze watch", Priority = ThreadPriority.BelowNormal };
+        watch.Start();
     }
 
     /// <summary>Lies next to the log when the program was ended by an error: the next start offers to report it.</summary>
@@ -33,37 +103,14 @@ static class ErrorLog
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
-    public static void Write(Exception ex)
-    {
-        try
-        {
-            Directory.CreateDirectory(AppPaths.Root);
-            var info = new FileInfo(Path);
-            if (info.Exists && info.Length > 1_000_000) info.Delete();   // keep it small
-            File.AppendAllText(Path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  BibleStudy {AppPaths.Version}{Environment.NewLine}{ex}{Environment.NewLine}{Environment.NewLine}");
-        }
-        catch { /* logging must never fail the program */ }
-    }
+    public static void Write(Exception ex, [CallerMemberName] string member = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) =>
+        Book.Write(ex, false, member, file, line);
 
-    /// <summary>The newest entry of the log (shortened), for a bug report; null when there was no error.</summary>
-    public static string? Last(int max = 1500)
-    {
-        try
-        {
-            if (!File.Exists(Path)) return null;
-            var all = File.ReadAllText(Path).TrimEnd();
-            var cut = all.LastIndexOf(Environment.NewLine + Environment.NewLine, StringComparison.Ordinal);
-            var last = cut < 0 ? all : all[(cut + Environment.NewLine.Length * 2)..];
-            // no user name in a public report
-            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            if (home.Length > 3) last = last.Replace(home, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
-            return last.Length > max ? last[..max] + " …" : last;
-        }
-        catch { return null; }
-    }
+    /// <summary>The newest error of the log (shortened), for a bug report; null when there was no error.</summary>
+    public static string? Last() => Book.Last();
 
     static void Tell(Exception ex)
     {
-        try { Show?.Invoke(Loc.L("Etwas ist schiefgegangen, das Programm läuft weiter: {0}", ex.GetBaseException().Message)); } catch { /* nothing to show it in */ }
+        try { Show?.Invoke(Loc.L("Etwas ist schiefgegangen, das Programm läuft weiter: {0}", NetError.Describe(ex.GetBaseException()))); } catch { /* nothing to show it in */ }
     }
 }

@@ -250,7 +250,7 @@ public static partial class DocumentLinks
 
     static string Normalize(string name)
     {
-        var folded = name.Normalize(NormalizationForm.FormD);
+        var folded = name.Unaccented();
         var sb = new StringBuilder();
         foreach (var c in folded)
             if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && char.IsLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));

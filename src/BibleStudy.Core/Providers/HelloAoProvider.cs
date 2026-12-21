@@ -342,7 +342,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
         {
             // a damaged cache file (e.g. the program ended while writing) is fetched again instead of breaking this page for good
             try { return JsonDocument.Parse(await File.ReadAllBytesAsync(file, ct).ConfigureAwait(false)); }
-            catch (JsonException) { try { File.Delete(file); } catch (IOException) { } }
+            catch (JsonException) { try { File.Delete(file); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
         byte[] bytes;
         try { bytes = await http.GetByteArrayAsync(Base + path, ct).ConfigureAwait(false); JsonDocument.Parse(bytes).Dispose(); }
@@ -355,10 +355,9 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
             return await FallbackTranslationListAsync(ct).ConfigureAwait(false) ?? throw ex;
         }
         var doc = JsonDocument.Parse(bytes);   // only a complete, readable answer is kept
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         var tmp = $"{file}.{Guid.NewGuid():N}.tmp";   // two loads of the same chapter at once must not write into the same file
-        try { await File.WriteAllBytesAsync(tmp, bytes, CancellationToken.None).ConfigureAwait(false); File.Move(tmp, file, overwrite: true); }
-        catch (IOException) { try { File.Delete(tmp); } catch (IOException) { } /* not cached this time; the text is shown anyway */ }
+        try { Directory.CreateDirectory(Path.GetDirectoryName(file)!); await File.WriteAllBytesAsync(tmp, bytes, CancellationToken.None).ConfigureAwait(false); File.Move(tmp, file, overwrite: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { try { File.Delete(tmp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } /* not cached this time; the text is shown anyway */ }
         return doc;
     }
 }
