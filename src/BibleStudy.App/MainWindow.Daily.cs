@@ -38,8 +38,8 @@ public partial class MainWindow
     void PrepareDaily()
     {
         var r = VerseOfTheDay();
-        if (!_settings.BookScenes || _books.FirstOrDefault(b => b.Id == r.Book) is not { } book) { Home.Daily = null; return; }
-        Home.Daily = (book, r.Chapter, Label(r), () => _ = GoToDailyVerseAsync(r));
+        if (_books.All(b => b.Id != r.Book)) { Home.Daily = null; return; }
+        Home.Daily = (Label(r), () => _ = GoToDailyVerseAsync(r));
         if (TranslationBox.SelectedItem is not TranslationInfo t) return;
         var key = $"{t.Id}|{r}";
         Home.DailyText = _dailyText.Key == key ? _dailyText.Text : "";

@@ -294,10 +294,8 @@ public partial class MainWindow : AppWindow
         Home.Resume = _vault.GetLastPosition() is { } last && _books.Any(b => b.Id == last.Book) ? (last.Book, last.Chapter, $"{BookName(last.Book)} {last.Chapter}") : null;
         Home.ReadingLine = ReadingLine();
         var recent = new List<(string, string, string, Action)>();
-        var votd = VerseOfTheDay();
         if (PlanTodayCard() is { } planCard) recent.Add((L("Heute dran"), planCard.Label, planCard.Hint, planCard.Go));   // the running reading plan comes first
         PrepareDaily();
-        if (!_settings.BookScenes) recent.Add((L("Vers des Tages"), Label(votd), L("Klicken zum Lesen"), () => _ = GoToDailyVerseAsync(votd)));
         var dueCards = Memory.Ids.Count(i => Memory.IsDue(i, DateTime.Now));
         if (dueCards > 0) recent.Add((L("Auswendig lernen"), L("{0} Verse fällig", dueCards), L("Klicken zum Üben"), () => OpenWork(NavGroups.First(g => g.Name == "Planen"), MemoryTab)));
         foreach (var d in _vault.GetDocuments().OrderByDescending(d => d.Updated).Take(4))
@@ -1086,7 +1084,6 @@ public partial class MainWindow : AppWindow
         // The clicked verse gets a veil and bar in the accent color of the program (or gray / blue by choice), not in a mark color:
         // a mark color means "saved with this color", so a selection must never look like one.
         var ink = SelectionInk();
-        var votd = VerseOfTheDay();
         var votdHere = _curBook == votd.Book && _curChapter == votd.Chapter;
         // the verse of the day: a quiet sand tone, not the accent colour, so it is not taken for a selection, a mark or "where I stopped"
         var votdTint = new SolidColorBrush(Color.Parse(ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? "#D8B25A" : "#B8892B"), ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? 0.16 : 0.17);

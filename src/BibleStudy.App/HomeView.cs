@@ -39,8 +39,8 @@ public sealed class HomeView : UserControl
     /// <summary>Recently edited documents and marks: (kind, title, detail, open).</summary>
     public IReadOnlyList<(string Kind, string Title, string Detail, Action Open)> Recent { get; set; } = [];
 
-    /// <summary>The verse of the day on its landscape: where it stands, its label and what a click does; null: no card.</summary>
-    public (BookInfo Book, int Chapter, string Label, Action Open)? Daily { get; set; }
+    /// <summary>The verse of the day: its label and what a click does; null: no card.</summary>
+    public (string Label, Action Open)? Daily { get; set; }
 
     string _dailyText = "";
     TextBlock? _dailyWords;
@@ -264,11 +264,11 @@ public sealed class HomeView : UserControl
         Section(panel, L("Weitere Bücher"), _books.Where(b => BookCategories.Of(b.Id) == BookCategory.Other));
     }
 
-    /// <summary>The verse of the day as a picture: its words over the landscape of its book.</summary>
+    /// <summary>The verse of the day with its words, on a plain card: the landscape above it stays the only one on the page.</summary>
     void BuildDaily(StackPanel panel)
     {
         _dailyCard = null; _dailyWords = null;
-        if (!Scenes || Daily is not { } daily) return;
+        if (Daily is not { } daily) return;
         var phone = AppPlatform.IsMobile;
         var kind = Themed(new TextBlock { Text = L("Vers des Tages").ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, LetterSpacing = 1.6 }, TextBlock.ForegroundProperty, "BsAccent");
         _dailyWords = Heading("", 20);
@@ -277,37 +277,16 @@ public sealed class HomeView : UserControl
         var card = new Border
         {
             CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), ClipToBounds = true, Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0),
-            MinHeight = phone ? 170 : 200, Padding = phone ? new(18, 16, 18, 66) : new(28, 24),   // on a phone the land lies below the words, else beside them
-            Child = new StackPanel { Spacing = 8, MaxWidth = phone ? double.PositiveInfinity : 560, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = phone ? VerticalAlignment.Top : VerticalAlignment.Center, Children = { kind, _dailyWords, where } },
+            Padding = phone ? new(18, 16) : new(28, 22),
+            Child = new StackPanel { Spacing = 8, Children = { kind, _dailyWords, where } },
         };
-        var (land, place) = DailyLand(daily.Book, daily.Chapter);
-        SceneBehind(card, land, place, below: phone);
+        Themed(card, Border.BackgroundProperty, "BsSurface");
         Themed(card, Border.BorderBrushProperty, "BsSeparator"); card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
         ToolTip.SetTip(card, L("Klicken zum Lesen"));
         card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) daily.Open(); });
         panel.Children.Add(card);
         _dailyCard = card;
         FillDaily();
-    }
-
-    /// <summary>
-    /// The landscape for the verse of the day: that of its book, unless the card above ("continue reading") shows the same one or another
-    /// one at the water. Two equal pictures one under the other look like a mistake, so then it gets one of the others, a different one each day.
-    /// </summary>
-    (BookInfo Book, int Chapter) DailyLand(BookInfo book, int chapter)
-    {
-        static int Kind(BookInfo b) => BookCategories.Of(b.Id) switch
-        {
-            BookCategory.Gospels or BookCategory.Acts or BookCategory.Poetry => -1,   // a lake, the sea, a shore
-            BookCategory.General or BookCategory.Other => -2,                         // both have the cypresses
-            var c => (int)c,
-        };
-        if (_books.FirstOrDefault(b => b.Id == (Resume?.Book ?? "GEN")) is not { } above || Kind(above) != Kind(book)) return (book, chapter);
-        // from the other testament: the colors run through the Bible, so its color is another one as well
-        string[] others = BookCategories.IsNewTestament(BookCategories.Of(above.Id)) ? ["ISA", "HAB", "1SA", "EXO"] : ["ROM", "HEB", "JHN"];
-        var day = DateTime.Today.DayOfYear;
-        var other = Enumerable.Range(0, others.Length).Select(i => _books.FirstOrDefault(b => b.Id == others[(day + i) % others.Length])).FirstOrDefault(b => b is not null && Kind(b) != Kind(above));
-        return other is null ? (book, chapter) : (other, Math.Max(1, other.NumberOfChapters / 2));
     }
 
     void FillDaily()
@@ -321,23 +300,22 @@ public sealed class HomeView : UserControl
     }
 
     /// <summary>
-    /// Puts the landscape of a book behind the content of a card, with a veil on the side of the text so that it reads well: at the left, or
-    /// at the top when the land shall be seen <paramref name="below"/> the text.
+    /// Puts the landscape of a book behind the content of a card, with a veil on the side of the text so that it reads well.
     /// </summary>
-    void SceneBehind(Border card, BookInfo book, int chapter, bool below = false)
+    void SceneBehind(Border card, BookInfo book, int chapter)
     {
         var content = card.Child!; card.Child = null;
         var pad = card.Padding; card.Padding = default;
         var scene = new BookScene();
-        scene.Show(MainWindow.SceneOf(_books, book, chapter, card: true) with { Low = below });
+        scene.Show(MainWindow.SceneOf(_books, book, chapter, card: true));
         var ground = Res("BsSurface") is ISolidColorBrush s ? s.Color : Avalonia.Media.Colors.Black;
         var veil = new Border
         {
             IsHitTestVisible = false,
             Background = new LinearGradientBrush
             {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(below ? 0 : 1, below ? 1 : 0, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Color.FromArgb(200, ground.R, ground.G, ground.B), 0), new GradientStop(Color.FromArgb(130, ground.R, ground.G, ground.B), below ? 0.5 : 0.35), new GradientStop(Color.FromArgb(0, ground.R, ground.G, ground.B), below ? 0.8 : 0.55) },
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.FromArgb(200, ground.R, ground.G, ground.B), 0), new GradientStop(Color.FromArgb(130, ground.R, ground.G, ground.B), 0.35), new GradientStop(Color.FromArgb(0, ground.R, ground.G, ground.B), 0.55) },
             },
         };
         // (a panel measures its largest child: the picture itself wants no room)
@@ -402,7 +380,7 @@ public sealed class HomeView : UserControl
         };
         Themed(tile, Border.BorderBrushProperty, "BsBorder");
         _tiles.Add(tile);
-        // the color of the book fills the card as far as it is read (as far as the line reaches) and runs out softly there; a finished book glows as a whole
+        // the color of the book fills the card from the left and runs out where the line of the progress ends; a finished book glows as a whole
         var card = Res("BsSurface") is ISolidColorBrush cb ? cb.Color : Avalonia.Media.Colors.Transparent;
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         Color Tint(double t) => Color.FromRgb((byte)(card.R + (color.R - card.R) * t), (byte)(card.G + (color.G - card.G) * t), (byte)(card.B + (color.B - card.B) * t));
@@ -416,9 +394,9 @@ public sealed class HomeView : UserControl
         }
         else if (count > 0)
         {
-            var reach = (24 + frac * (tile.Width - 36)) / tile.Width;   // the line begins after the stripe and ends before the edge
-            fill.GradientStops.AddRange([new GradientStop(Tint(dark ? 0.12 : 0.14), 0), new GradientStop(Tint(dark ? 0.24 : 0.27), reach * 0.55), new GradientStop(Tint(dark ? 0.42 : 0.46), reach),
-                new GradientStop(Tint(dark ? 0.30 : 0.33), Math.Min(1, reach + 0.08)), new GradientStop(Tint(0.10), Math.Min(1, reach + 0.21)), new GradientStop(Tint(0.02), Math.Min(1, reach + 0.42))]);
+            var end = Math.Min(1, (24 + frac * (tile.Width - 36)) / tile.Width + 0.1);   // the line begins after the stripe and ends before the edge
+            // strongest at the left, then ever less until a little behind the end of the line (several steps of a soft curve: a straight run shows its end)
+            for (var i = 0; i <= 8; i++) { var t = i / 8.0; fill.GradientStops.Add(new GradientStop(Tint((dark ? 0.52 : 0.56) * (1 - t * t * (3 - 2 * t))), t * end)); }
         }
         else fill.GradientStops.AddRange([new GradientStop(Tint(0.05), 0), new GradientStop(Tint(0.01), 0.4)]);
         tile.Background = fill;
