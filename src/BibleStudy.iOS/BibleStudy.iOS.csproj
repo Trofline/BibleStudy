@@ -25,6 +25,8 @@
     <EnableCodeSigning>false</EnableCodeSigning>
     <!-- only the .NET libraries are trimmed (to what the program uses); the program itself is kept whole, because it uses reflection (JSON, bindings) -->
     <MtouchLink>SdkOnly</MtouchLink>
+    <!-- the memory is tidied up beside the running program (off by default on iOS): else a full collection stops every thread, seen as a stutter while scrolling -->
+    <EnableSGenConc>true</EnableSGenConc>
     <DefineConstants>$(DefineConstants);MOBILE</DefineConstants>
     <!-- the shared sources warn about many things the desktop build already reports -->
     <NoWarn>$(NoWarn);CA1416;CA1422;CS0618;CS0067;CS0169;CS0414;CS0649;CA2200</NoWarn>
