@@ -1084,6 +1084,7 @@ public partial class MainWindow : AppWindow
         // The clicked verse gets a veil and bar in the accent color of the program (or gray / blue by choice), not in a mark color:
         // a mark color means "saved with this color", so a selection must never look like one.
         var ink = SelectionInk();
+        var votd = VerseOfTheDay();
         var votdHere = _curBook == votd.Book && _curChapter == votd.Chapter;
         // the verse of the day: a quiet sand tone, not the accent colour, so it is not taken for a selection, a mark or "where I stopped"
         var votdTint = new SolidColorBrush(Color.Parse(ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? "#D8B25A" : "#B8892B"), ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? 0.16 : 0.17);
