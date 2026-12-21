@@ -280,13 +280,34 @@ public sealed class HomeView : UserControl
             MinHeight = phone ? 170 : 200, Padding = phone ? new(18, 16, 18, 66) : new(28, 24),   // on a phone the land lies below the words, else beside them
             Child = new StackPanel { Spacing = 8, MaxWidth = phone ? double.PositiveInfinity : 560, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = phone ? VerticalAlignment.Top : VerticalAlignment.Center, Children = { kind, _dailyWords, where } },
         };
-        SceneBehind(card, daily.Book, daily.Chapter, below: phone);
+        var (land, place) = DailyLand(daily.Book, daily.Chapter);
+        SceneBehind(card, land, place, below: phone);
         Themed(card, Border.BorderBrushProperty, "BsSeparator"); card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
         ToolTip.SetTip(card, L("Klicken zum Lesen"));
         card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) daily.Open(); });
         panel.Children.Add(card);
         _dailyCard = card;
         FillDaily();
+    }
+
+    /// <summary>
+    /// The landscape for the verse of the day: that of its book, unless the card above ("continue reading") shows the same one or another
+    /// one at the water. Two equal pictures one under the other look like a mistake, so then it gets one of the others, a different one each day.
+    /// </summary>
+    (BookInfo Book, int Chapter) DailyLand(BookInfo book, int chapter)
+    {
+        static int Kind(BookInfo b) => BookCategories.Of(b.Id) switch
+        {
+            BookCategory.Gospels or BookCategory.Acts or BookCategory.Poetry => -1,   // a lake, the sea, a shore
+            BookCategory.General or BookCategory.Other => -2,                         // both have the cypresses
+            var c => (int)c,
+        };
+        if (_books.FirstOrDefault(b => b.Id == (Resume?.Book ?? "GEN")) is not { } above || Kind(above) != Kind(book)) return (book, chapter);
+        // from the other testament: the colors run through the Bible, so its color is another one as well
+        string[] others = BookCategories.IsNewTestament(BookCategories.Of(above.Id)) ? ["ISA", "HAB", "1SA", "EXO"] : ["ROM", "HEB", "JHN"];
+        var day = DateTime.Today.DayOfYear;
+        var other = Enumerable.Range(0, others.Length).Select(i => _books.FirstOrDefault(b => b.Id == others[(day + i) % others.Length])).FirstOrDefault(b => b is not null && Kind(b) != Kind(above));
+        return other is null ? (book, chapter) : (other, Math.Max(1, other.NumberOfChapters / 2));
     }
 
     void FillDaily()
@@ -365,7 +386,7 @@ public sealed class HomeView : UserControl
         var name = new TextBlock { Text = b.CommonName, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         var number = Themed(new TextBlock { Text = done ? "" : $"{count}/{b.NumberOfChapters}", FontSize = 11, VerticalAlignment = VerticalAlignment.Center }, TextBlock.ForegroundProperty, "BsMuted");
         var top = new DockPanel { LastChildFill = true };
-        if (done) { var tickIcon = Ico(CheckPath, 15); TextElement.SetForeground(tickIcon, new SolidColorBrush(color)); var check = new Border { Child = tickIcon, Margin = new(6, 0, 0, 0) }; DockPanel.SetDock(check, Dock.Right); top.Children.Add(check); }
+        if (done) { var tickIcon = Ico(CheckPath, 15); tickIcon.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsText")); var check = new Border { Child = tickIcon, Margin = new(6, 0, 0, 0) }; DockPanel.SetDock(check, Dock.Right); top.Children.Add(check); }
         else { DockPanel.SetDock(number, Dock.Right); top.Children.Add(number); }
         top.Children.Add(name);
 
@@ -381,14 +402,26 @@ public sealed class HomeView : UserControl
         };
         Themed(tile, Border.BorderBrushProperty, "BsBorder");
         _tiles.Add(tile);
-        // a breath of the color of the book from its stripe into the card, stronger once the book is read
+        // the color of the book fills the card as far as it is read (as far as the line reaches) and runs out softly there; a finished book glows as a whole
         var card = Res("BsSurface") is ISolidColorBrush cb ? cb.Color : Avalonia.Media.Colors.Transparent;
+        var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         Color Tint(double t) => Color.FromRgb((byte)(card.R + (color.R - card.R) * t), (byte)(card.G + (color.G - card.G) * t), (byte)(card.B + (color.B - card.B) * t));
-        tile.Background = new LinearGradientBrush
+        var fill = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative) };
+        if (done)
         {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Tint(done ? 0.32 : 0.16), 0), new GradientStop(Tint(done ? 0.14 : 0.03), done ? 1 : 0.7) },
-        };
+            fill.EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative);
+            fill.GradientStops.AddRange([new GradientStop(Tint(dark ? 0.34 : 0.38), 0), new GradientStop(Tint(dark ? 0.62 : 0.66), 1)]);
+            tile.BorderBrush = new SolidColorBrush(color, 0.75);
+            tile.BoxShadow = new BoxShadows(new BoxShadow { Blur = 16, Color = Color.FromArgb(dark ? (byte)95 : (byte)120, color.R, color.G, color.B) });
+        }
+        else if (count > 0)
+        {
+            var reach = (24 + frac * (tile.Width - 36)) / tile.Width;   // the line begins after the stripe and ends before the edge
+            fill.GradientStops.AddRange([new GradientStop(Tint(dark ? 0.12 : 0.14), 0), new GradientStop(Tint(dark ? 0.24 : 0.27), reach * 0.55), new GradientStop(Tint(dark ? 0.42 : 0.46), reach),
+                new GradientStop(Tint(dark ? 0.30 : 0.33), Math.Min(1, reach + 0.08)), new GradientStop(Tint(0.10), Math.Min(1, reach + 0.21)), new GradientStop(Tint(0.02), Math.Min(1, reach + 0.42))]);
+        }
+        else fill.GradientStops.AddRange([new GradientStop(Tint(0.05), 0), new GradientStop(Tint(0.01), 0.4)]);
+        tile.Background = fill;
         ToolTip.SetTip(tile, L("{0} · {1}/{2} gelesen", b.CommonName, count, b.NumberOfChapters));
         tile.OnPress((_, e) => { if (e.GetCurrentPoint(tile).Properties.IsLeftButtonPressed) Show(_books, _read, b.Id); });
         return tile;

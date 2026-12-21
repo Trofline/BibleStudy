@@ -149,7 +149,7 @@ static class ScenePainter
         if (spec.Low)
         {
             sunY = horizon - 42 * k;
-            if (spec.Kind == BookCategory.Law) sunX = W * 0.16f;   // beside the mountain, not behind it
+            if (spec.Kind == BookCategory.Law) sunX = W * (W > H * 1.2f ? 0.42f : 0.16f);   // beside the mountain, not behind it (in a wide card further in: the reference stands at its left)
         }
         var sunR = (dark ? 13f : 17f) * k;
 
