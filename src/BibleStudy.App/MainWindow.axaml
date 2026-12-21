@@ -791,6 +791,7 @@
                                 <CheckBox x:Name="ReadableTextCheck" Content="Leichter lesbare Schrift (schlicht, mit mehr Buchstabenabstand, z. B. bei Legasthenie)" />
                                 <CheckBox x:Name="JustifyCheck" Content="Blocksatz" />
                                 <CheckBox x:Name="HeadingCheck" Content="Großes Kapitel-Kopfstück (sonst schlicht)" />
+                                <CheckBox x:Name="SceneCheck" Content="Landschaft des Buches hinter Kapitelkopf und Startseite" />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <TextBlock Text="Überschriften anzeigen" VerticalAlignment="Center" />
                                     <Border Classes="pill"><ComboBox x:Name="HeadingModeBox" MinWidth="260" SelectedIndex="0" ToolTip.Tip="Eigene Überschriften schreibst du selbst, die der Übersetzung kommen aus dem Import. Hier legst du fest, was im Lesetext erscheint.">
@@ -1391,6 +1392,8 @@
                 <Grid x:Name="ParallelHeader" IsVisible="False" Margin="42,10,42,2" />
                 <ScrollViewer x:Name="ReaderScroll" Grid.Row="1">
                     <Panel>
+                        <!-- the landscape of the book behind the head of the chapter (MainWindow.Scene.cs) -->
+                        <local:BookScene x:Name="ReaderScene" VerticalAlignment="Top" IsVisible="False" />
                         <StackPanel x:Name="ReaderPanel" Margin="0,36,0,80" HorizontalAlignment="Center" Spacing="2" />
                         <!-- the arrows of the reading paths in the margin (MainWindow.Paths) -->
                         <local:PathGutter x:Name="PathMargin" />

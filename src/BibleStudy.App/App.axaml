@@ -22,6 +22,8 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="BsBackground" Color="#F6F1E6" />
+                    <!-- a chip over the landscape of a book: the picture shows through a little -->
+                    <SolidColorBrush x:Key="BsChipGlass" Color="#B8FFFCF6" />
                     <SolidColorBrush x:Key="BsSurface" Color="#FFFCF6" />
                     <SolidColorBrush x:Key="BsSurface2" Color="#EFE8D8" />
                     <SolidColorBrush x:Key="BsHover" Color="#E8DFCB" />
@@ -78,6 +80,7 @@
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="BsBackground" Color="#0F1216" />
+                    <SolidColorBrush x:Key="BsChipGlass" Color="#8C1A1F27" />
                     <SolidColorBrush x:Key="BsSurface" Color="#161A20" />
                     <SolidColorBrush x:Key="BsSurface2" Color="#1F252D" />
                     <SolidColorBrush x:Key="BsHover" Color="#2A323D" />
@@ -180,6 +183,11 @@
         <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource BsHover}" />
             <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+        </Style>
+        <!-- nothing to go forward to: a faint sign, not a grey block -->
+        <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Opacity" Value="0.35" />
         </Style>
         <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tool:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />

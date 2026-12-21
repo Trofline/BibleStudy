@@ -294,6 +294,8 @@ public sealed class AppSettings
     public bool Justify { get; set; }
     public bool ScrollMarksRead { get; set; }
     public bool ChapterHeading { get; set; } = true;
+    /// <summary>The landscape in the color of the book behind the head of a chapter, the start page and the page of a book.</summary>
+    public bool BookScenes { get; set; } = true;
     public string Accent { get; set; } = DefaultAccent;   // a ready-made name or a colour of the user ("#RRGGBB")
     public const string DefaultAccent = "Saphir";   // sapphire blue #2457A6; before it was "Schiefer" (slate), and before that "Messing"
     /// <summary>False in settings from before 2.0: there "Messing" was the default, and it moves to the new default once.</summary>

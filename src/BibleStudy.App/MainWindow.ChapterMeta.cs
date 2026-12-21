@@ -67,7 +67,7 @@ public partial class MainWindow
         row.Children.Add(new Icon { Data = Geo(icon), IconSize = 13, VerticalAlignment = VerticalAlignment.Center });
         row.Children.Add(new TextBlock { Text = text, FontSize = 12.5, FontWeight = FontWeight.Medium, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         var chip = new Border { Child = row, Padding = new(11, 4), CornerRadius = new(13), BorderThickness = new(1) };
-        chip.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
+        chip.Bind(Border.BackgroundProperty, this.GetResourceObservable(_settings.BookScenes ? "BsChipGlass" : "BsSurface2"));
         chip.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
         return chip;
     }

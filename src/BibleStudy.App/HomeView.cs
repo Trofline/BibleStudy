@@ -42,6 +42,9 @@ public sealed class HomeView : UserControl
     /// <summary>"This week: 12 chapters · streak: 5 days" under the progress; null when nothing was read lately.</summary>
     public string? ReadingLine { get; set; }
 
+    /// <summary>Whether the landscapes of the books are drawn (settings).</summary>
+    public bool Scenes { get; set; } = true;
+
     IReadOnlyList<BookInfo> _books = [];
     HashSet<(string, int)> _read = [];
     string? _openBook;
@@ -53,6 +56,7 @@ public sealed class HomeView : UserControl
     {
         Content = _scroll;
         _scroll.SizeChanged += (_, _) => Fit();
+        ActualThemeVariantChanged += (_, _) => { if (_panel is not null) Show(_books, _read, _openBook); };   // tiles and veils are mixed from its colors
         // The app starts: the page is built before it has a size (tiles of 148 in a panel of 200 = one column) and the size may arrive
         // without a SizeChanged for this page; so the first layout passes with a width fit it too.
         _scroll.LayoutUpdated += (_, _) => { if (_scroll.Bounds.Width > 0 && Math.Abs(_scroll.Bounds.Width - _fitWidth) > 0.5) Fit(); };
@@ -67,8 +71,20 @@ public sealed class HomeView : UserControl
     bool Narrow => _scroll.Bounds.Width is > 0 and < 520;
     double RecentWidth => Narrow ? TileWidth : 220;
 
-    /// <summary>A book tile: on a phone two fill the row (the long names like "Apostelgeschichte" need the room), elsewhere 148.</summary>
-    double TileWidth => _scroll.Bounds.Width is > 0 and < 520 and var w ? Math.Floor((Math.Max(200, w - 28) - 20) / 2) - 1 : 148;
+    double PageWidth(double w) => w < 520 ? Math.Max(200, w - 28) : Math.Clamp(w - 64, 400, 940);   // a phone is narrower than the smallest desktop page
+
+    /// <summary>A book tile: on a phone two fill the row (the long names like "Apostelgeschichte" need the room), elsewhere as many as fit with at least 148, which fill it.</summary>
+    double TileWidth
+    {
+        get
+        {
+            var w = _scroll.Bounds.Width;
+            if (w <= 0) return 148;
+            var page = PageWidth(w) + 10;   // each tile has a gap of 10 at its right; the last one hangs over the edge of the page
+            var n = w < 520 ? 2 : Math.Max(2, (int)(page / 158));
+            return Math.Floor(page / n) - 10;
+        }
+    }
 
     void Fit()
     {
@@ -77,7 +93,7 @@ public sealed class HomeView : UserControl
         if (w <= 0) return;   // no size yet: nothing to fit to (the layout passes call this again)
         _fitWidth = w;
         _panel.Margin = w < 520 ? new(0, 16, 0, 40) : new(0, 40, 0, 70);
-        _panel.Width = w < 520 ? Math.Max(200, w - 28) : Math.Clamp(w - 64, 400, 940);   // a phone is narrower than the smallest desktop page
+        _panel.Width = PageWidth(w);
         foreach (var t in _tiles) if (t.Width != TileWidth) t.Width = TileWidth;
         foreach (var t in _recentTiles) if (t.Width != RecentWidth) { t.Width = RecentWidth; StyleRecent(t, Narrow); }
     }
@@ -183,7 +199,7 @@ public sealed class HomeView : UserControl
         }
         var hour = DateTime.Now.Hour;
         var greet = Themed(new TextBlock { Text = (hour < 11 ? L("Guten Morgen") : hour < 18 ? L("Guten Tag") : L("Guten Abend")).ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, LetterSpacing = 1.6, Margin = new(0, 0, 0, 2) }, TextBlock.ForegroundProperty, "BsMuted");
-        var heroText = new StackPanel { Children = { greet, Heading(L("Bibel"), AppPlatform.IsMobile ? 30 : 46, "BsAccent"), Caption(L("{0} von {1} Kapiteln gelesen · {2} %", read, total, (total == 0 ? 0 : 100 * read / total)), 13) } };
+        var heroText = new StackPanel { Children = { greet, Heading(L("Bibel"), AppPlatform.IsMobile ? 34 : 52, Scenes ? "BsText" : "BsAccent"), Caption(L("{0} von {1} Kapiteln gelesen · {2} %", read, total, (total == 0 ? 0 : 100 * read / total)), 13) } };
         if (ReadingLine is { } line) { var c = Caption(line, 13); c.FontWeight = FontWeight.SemiBold; c.Margin = new(0, 2, 0, 0); heroText.Children.Add(c); }
         hero.Children.Add(heroText);
         // the hero: one soft card with a glow of the accent (iOS widgets), the progress of the whole Bible at its foot
@@ -195,10 +211,12 @@ public sealed class HomeView : UserControl
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Color.FromArgb(46, accent.R, accent.G, accent.B), 0), new GradientStop(Color.FromArgb(10, accent.R, accent.G, accent.B), 0.6), new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1) },
             },
-            Child = new StackPanel { Spacing = 14, Children = { hero, Bar(total == 0 ? 0 : (double)read / total, accent, 6) } },
+            Child = new StackPanel { Spacing = Scenes ? (AppPlatform.IsMobile ? 26 : 34) : 14, Children = { hero, Bar(total == 0 ? 0 : (double)read / total, accent, 6) } },
         };
         // the glow drawn with a little noise: a wash this faint over a wide card shows steps (lines) otherwise
         if (_hero.Background is LinearGradientBrush glow) { var h = _hero; Dither.Ground(h, glow, b => h.Background = b); }
+        // over the glow the landscape of the book that is read right now
+        if (Scenes && _books.FirstOrDefault(b => b.Id == (Resume?.Book ?? "GEN")) is { } sceneBook) SceneBehind(_hero, sceneBook, Resume?.Chapter ?? 1);
         _hero.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSeparator"));
         _hero.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
         panel.Children.Add(_hero);
@@ -208,7 +226,7 @@ public sealed class HomeView : UserControl
             panel.Children.Add(Heading(L("Weiterarbeiten"), AppPlatform.IsMobile ? 19 : 22));
             // on a phone the cards are one row that is swiped sideways (they stood one under the other at half the width of the screen,
             // and the books began below the middle of the screen)
-            var wrap = new WrapPanel { Margin = new(0, 8, 0, 0), Orientation = Orientation.Horizontal };
+            var wrap = new WrapPanel { Margin = new(0, 8, -10, 0), Orientation = Orientation.Horizontal };
             foreach (var (kind, title, detail, open) in Recent)
             {
                 // on a phone: two small cards in a row (one big card filled the width and showed three of them on a screen)
@@ -233,6 +251,27 @@ public sealed class HomeView : UserControl
         Section(panel, L("Altes Testament"), _books.Where(b => BookCategories.IsOldTestament(BookCategories.Of(b.Id))));
         Section(panel, L("Neues Testament"), _books.Where(b => BookCategories.IsNewTestament(BookCategories.Of(b.Id))));
         Section(panel, L("Weitere Bücher"), _books.Where(b => BookCategories.Of(b.Id) == BookCategory.Other));
+    }
+
+    /// <summary>Puts the landscape of a book behind the content of a card, with a veil on the side of the text so that it reads well.</summary>
+    void SceneBehind(Border card, BookInfo book, int chapter)
+    {
+        var content = card.Child!; card.Child = null;
+        var pad = card.Padding; card.Padding = default;
+        var scene = new BookScene();
+        scene.Show(MainWindow.SceneOf(_books, book, chapter, card: true));
+        var ground = Res("BsSurface") is ISolidColorBrush s ? s.Color : Avalonia.Media.Colors.Black;
+        var veil = new Border
+        {
+            IsHitTestVisible = false,
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.FromArgb(200, ground.R, ground.G, ground.B), 0), new GradientStop(Color.FromArgb(130, ground.R, ground.G, ground.B), 0.35), new GradientStop(Color.FromArgb(0, ground.R, ground.G, ground.B), 0.55) },
+            },
+        };
+        // (a panel measures its largest child: the picture itself wants no room)
+        card.Child = new Panel { Children = { scene, veil, new Border { Padding = pad, Child = content } } };
     }
 
     void Section(StackPanel panel, string title, IEnumerable<BookInfo> books)
@@ -262,7 +301,7 @@ public sealed class HomeView : UserControl
         head.Children.Add(Heading(title, 26));
         panel.Children.Add(head);
 
-        var wrap = new WrapPanel();
+        var wrap = new WrapPanel { Margin = new(0, 0, -10, 0) };   // the gap at the right of the last tile lies outside the page
         foreach (var b in list) wrap.Children.Add(BookTile(b));
         panel.Children.Add(wrap);
     }
@@ -293,8 +332,14 @@ public sealed class HomeView : UserControl
         };
         Themed(tile, Border.BorderBrushProperty, "BsBorder");
         _tiles.Add(tile);
-        if (done) tile.Background = new SolidColorBrush(color, 0.10);
-        else Themed(tile, Border.BackgroundProperty, "BsSurface");
+        // a breath of the color of the book from its stripe into the card, stronger once the book is read
+        var card = Res("BsSurface") is ISolidColorBrush cb ? cb.Color : Avalonia.Media.Colors.Transparent;
+        Color Tint(double t) => Color.FromRgb((byte)(card.R + (color.R - card.R) * t), (byte)(card.G + (color.G - card.G) * t), (byte)(card.B + (color.B - card.B) * t));
+        tile.Background = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Tint(done ? 0.32 : 0.16), 0), new GradientStop(Tint(done ? 0.14 : 0.03), done ? 1 : 0.7) },
+        };
         ToolTip.SetTip(tile, L("{0} · {1}/{2} gelesen", b.CommonName, count, b.NumberOfChapters));
         tile.OnPress((_, e) => { if (e.GetCurrentPoint(tile).Properties.IsLeftButtonPressed) Show(_books, _read, b.Id); });
         return tile;
@@ -313,10 +358,20 @@ public sealed class HomeView : UserControl
         back.Click += (_, _) => Show(_books, _read);
         panel.Children.Add(back);
 
-        var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Children = { new Border { Width = 8, Height = 46, CornerRadius = new(4), Background = new SolidColorBrush(color) }, Heading(b.CommonName, 46, "BsAccent") } };
-        panel.Children.Add(title);
-        panel.Children.Add(Caption(L("{0} von {1} Kapiteln gelesen · Klick öffnet · Rechtsklick oder Strg+Klick markiert ein Kapitel", count, b.NumberOfChapters), 13));
-        panel.Children.Add(new Border { Margin = new(0, 8, 0, 0), Child = Bar(b.NumberOfChapters == 0 ? 0 : (double)count / b.NumberOfChapters, color, 6) });
+        var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Children = { new Border { Width = 8, Height = 46, CornerRadius = new(4), Background = new SolidColorBrush(color) }, Heading(b.CommonName, AppPlatform.IsMobile ? 34 : 50, Scenes ? "BsText" : "BsAccent") } };
+        var head = new StackPanel { Spacing = 6 };
+        head.Children.Add(title);
+        head.Children.Add(Caption(L("{0} von {1} Kapiteln gelesen · Klick öffnet · Rechtsklick oder Strg+Klick markiert ein Kapitel", count, b.NumberOfChapters), 13));
+        head.Children.Add(new Border { Margin = new(0, Scenes ? 24 : 8, 0, 0), Child = Bar(b.NumberOfChapters == 0 ? 0 : (double)count / b.NumberOfChapters, color, 6) });
+        if (Scenes)
+        {
+            // the head of the book on its landscape; the light stands where you are in the book
+            var headCard = new Border { CornerRadius = new(AppPlatform.IsMobile ? 18 : 22), Padding = AppPlatform.IsMobile ? new(18, 16) : new(28, 24), BorderThickness = new(1), ClipToBounds = true, Child = head };
+            Themed(headCard, Border.BorderBrushProperty, "BsSeparator"); headCard.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+            SceneBehind(headCard, b, Math.Clamp(count, 1, b.NumberOfChapters));
+            panel.Children.Add(headCard);
+        }
+        else panel.Children.Add(head);
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new(0, 12, 0, 16) };
         var markAll = new Button { Content = L("Alle Kapitel als gelesen markieren"), IsEnabled = count < b.NumberOfChapters };
