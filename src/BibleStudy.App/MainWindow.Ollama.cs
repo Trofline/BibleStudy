@@ -45,7 +45,7 @@ public partial class MainWindow
             OllamaModelBox.IsVisible = OllamaCheckBtn.IsVisible = OllamaInfo.IsVisible = _settings.AiEngine == "ollama";
             if (_settings.AiEngine == "ollama") _ = CheckOllamaAsync();
         };
-        OllamaModelBox.LostFocus += (_, _) => { _settings.OllamaModel = OllamaModelBox.Text?.Trim() ?? ""; SaveSettings(); SyncMeaningEngine(); };
+        TreeSafe.OnLeave(OllamaModelBox, () => { _settings.OllamaModel = OllamaModelBox.Text?.Trim() ?? ""; SaveSettings(); SyncMeaningEngine(); });
         OllamaCheckBtn.Click += async (_, _) => await CheckOllamaAsync();
     }
 

@@ -67,11 +67,11 @@ public partial class MainWindow
         if (AiChatTrack.Parent is Control head) head.SizeChanged += (_, e) => { if (Math.Abs(e.NewSize.Width - lastWidth) > 8) { lastWidth = e.NewSize.Width; RebuildChatBar(); } };
 
         AiContextBox.Text = _settings.AiContext;
-        AiContextBox.LostFocus += (_, _) => { _settings.AiContext = AiContextBox.Text ?? ""; SaveSettings(); };
+        TreeSafe.OnLeave(AiContextBox, () => { _settings.AiContext = AiContextBox.Text ?? ""; SaveSettings(); });
         AiContextResetBtn.Click += (_, _) => { AiContextBox.Text = _settings.AiContext = BibleStudy.Core.Storage.AppSettings.DefaultAiContext; SaveSettings(); };
         AiContextNeutralBtn.Click += (_, _) => { AiContextBox.Text = _settings.AiContext = BibleStudy.Core.Storage.AppSettings.NeutralAiContext; SaveSettings(); };
         AiModelBox.Text = _settings.AiModel;
-        AiModelBox.LostFocus += (_, _) => { _settings.AiModel = AiModelBox.Text?.Trim() ?? ""; SaveSettings(); };
+        TreeSafe.OnLeave(AiModelBox, () => { _settings.AiModel = AiModelBox.Text?.Trim() ?? ""; SaveSettings(); });
 
         ShowAiPrograms();
         McpCommandBox.Text = string.Join("\n", new[] { AgentCli.Claude, AgentCli.Gemini, AgentCli.Codex }.Select(e => AgentCli.McpAddCommand(e, McpExe)));

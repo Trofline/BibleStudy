@@ -590,6 +590,9 @@ public partial class MainWindow
         // ground runs on under the bar, their content ends above it (Elias: the list of the graph lay hidden behind the bottom bar)
         foreach (var pane in new UserControl[] { Home, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane })
             pane.Padding = new Thickness(0, 0, 0, bottom);
+        // the cross-reference graph beside the text (phone): its column of books ends above the bar, else the last books (Acts to
+        // Revelation) lay hidden behind it and one could not see how far it goes (Elias)
+        ThreadPane.Margin = new Thickness(0, 0, 8, bottom);
         if (Math.Abs(top - _glassTop) < 0.5 && Math.Abs(bottom - _glassBottom) < 0.5) return;
         _glassTop = top; _glassBottom = bottom;
         FitReader();
