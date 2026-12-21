@@ -61,7 +61,7 @@ public partial class MainWindow
                 : L("Wiederherstellungscode erstellt am {0} auf „{1}“.", note.Made.ToLocalTime().ToString("d"), note.Device);
             RecoveryNewBtn.Content = note is null ? L("Wiederherstellungscode erzeugen") : L("Neuen Wiederherstellungscode erzeugen");
         }
-        catch (IOException ex)
+        catch (Exception ex)
         {
             _recoveryAsked = false;   // tried again the next time
             RecoveryText.Text = NetError.Describe(ex);

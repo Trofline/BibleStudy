@@ -89,7 +89,7 @@ sealed class GlassBubble : Grid
     {
         var button = Content.GetVisualDescendants().OfType<Control>()
             .Where(c => c is Button or ToggleButton && c.IsEffectivelyEnabled && c.IsEffectivelyVisible && c.Bounds.Width > 0)
-            .FirstOrDefault(c => c.TranslatePoint(default, this) is { } at && new Rect(at, c.Bounds.Size).Contains(new Point(p.X, Math.Clamp(p.Y, at.Y + 1, at.Y + c.Bounds.Height - 1))));
+            .FirstOrDefault(c => c.TranslatePoint(default, this) is { } at && new Rect(at, c.Bounds.Size).Contains(new Point(p.X, Math.Clamp(p.Y, at.Y + 1, Math.Max(at.Y + 1, at.Y + c.Bounds.Height - 1)))));
         if (button is null || button.TranslatePoint(default, this) is not { } pos) return;
         var fresh = _o < 0.05;
         _over = button;

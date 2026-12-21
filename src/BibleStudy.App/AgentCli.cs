@@ -170,7 +170,7 @@ public static class AgentCli
         foreach (var (k, v) in env) psi.Environment[k] = v;
 
         using var process = Process.Start(psi) ?? throw new InvalidOperationException(L("{0} konnte nicht gestartet werden.", Path.GetFileNameWithoutExtension(exe)));
-        using var kill = ct.Register(() => { try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } });
+        using var kill = ct.Register(() => { try { process.Kill(entireProcessTree: true); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { /* it has just ended by itself, or a part of it may not be stopped */ } });
         var stderr = process.StandardError.ReadToEndAsync();
         await process.StandardInput.WriteAsync(input);
         process.StandardInput.Close();

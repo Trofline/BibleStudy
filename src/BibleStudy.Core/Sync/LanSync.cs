@@ -91,10 +91,22 @@ public sealed class LanSync : IDisposable
         }
         catch (SocketException) { _udp?.Dispose(); _udp = null; }   // no discovery: the other device can still find us
         _ = Task.Run(() => AcceptLoop(_tcp, ct));
-        _ = Task.Run(() => AnnounceLoop(ct));
-        _ = Task.Run(() => HostLoop(ct));
-        _ = Task.Run(() => WatchLoop(ct));
+        _ = KeepRunning(AnnounceLoop, ct);
+        _ = KeepRunning(HostLoop, ct);
+        _ = KeepRunning(WatchLoop, ct);
     }
+
+    /// <summary>A loop that ends by an error would end the sync silently until the next start: the error is noted and the loop begins again.</summary>
+    static Task KeepRunning(Func<CancellationToken, Task> loop, CancellationToken ct) => Task.Run(async () =>
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try { await loop(ct); return; }
+            catch (Exception ex) when (!ct.IsCancellationRequested) { LogBook.Current?.Write(ex); }
+            catch (Exception) { return; }   // stopped meanwhile
+            try { await Task.Delay(TimeSpan.FromSeconds(30), ct); } catch (OperationCanceledException) { return; }
+        }
+    });
 
     public void Stop()
     {
@@ -301,7 +313,14 @@ public sealed class LanSync : IDisposable
             TcpClient c;
             try { c = await tcp.AcceptTcpClientAsync(ct); }
             catch (OperationCanceledException) { return; }
-            catch (Exception ex) when (ex is ObjectDisposedException or SocketException) { return; }
+            catch (ObjectDisposedException) { return; }
+            catch (SocketException)
+            {
+                // a device that hung up while it was still waiting: the next one must get through (when the listener was closed, ct is cancelled too)
+                try { await Task.Delay(500, ct); } catch (OperationCanceledException) { return; }
+                continue;
+            }
+            catch (InvalidOperationException) { return; }   // the listener was stopped
             _ = Task.Run(() => Serve(c, ct));
         }
     }
@@ -398,7 +417,7 @@ public sealed class LanSync : IDisposable
                 if (bibles > 0) _cfg.Save(_cfgPath);
                 if (askerName.Length > 0) Finished?.Invoke(new SyncReport(askerName, got, gave, null, bibles));
             }
-            catch (Exception ex) when (ex is IOException or CryptographicException or OperationCanceledException or SocketException or InvalidDataException or ObjectDisposedException or ArgumentException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+            catch (Exception ex) when (ex is IOException or CryptographicException or OperationCanceledException or SocketException or InvalidDataException or InvalidOperationException or ArgumentException or UnauthorizedAccessException or JsonException or Microsoft.Data.Sqlite.SqliteException)
             { /* a device with another code, or the line broke: nothing happens */ }
         }
     }
@@ -515,7 +534,7 @@ public sealed class LanSync : IDisposable
             _cfg.Save(_cfgPath);
             report = new SyncReport(peer.Name, changed, sent, null, bibles);
         }
-        catch (Exception ex) when (ex is IOException or CryptographicException or OperationCanceledException or SocketException or InvalidDataException or ObjectDisposedException or ArgumentException or Microsoft.Data.Sqlite.SqliteException)
+        catch (Exception ex) when (ex is IOException or CryptographicException or OperationCanceledException or SocketException or InvalidDataException or InvalidOperationException or ArgumentException or UnauthorizedAccessException or JsonException or KeyNotFoundException or Microsoft.Data.Sqlite.SqliteException)
         {
             report = new SyncReport(peer.Name, changed, sent, ex is CryptographicException ? "code" : NetError.Describe(ex), bibles);
         }
@@ -641,7 +660,7 @@ public sealed class LanSync : IDisposable
     {
         var me = _cfg.DeviceId;
         int changed = 0, sent = 0, bibles = 0;
-        string? who = null;
+        string? who = null, damaged = null;
         var bibleFiles = new List<(string Device, CloudFile File)>();
         // the automatic round and "sync now" may come at the same time: one look into the folder at a time (they would write the same files)
         await gate.WaitAsync();
@@ -680,6 +699,12 @@ public sealed class LanSync : IDisposable
                         lock (_cfg.Done) _cfg.Done[key] = stamp;
                         who = devName;
                     }
+                    // one damaged copy (half uploaded, say) must not keep the other devices' copies and this device's own out; looked at again when it is new
+                    catch (Exception ex) when (ex is InvalidDataException or Microsoft.Data.Sqlite.SqliteException)
+                    {
+                        LogBook.Current?.Write(ex);
+                        damaged ??= $"{devName}, {vault}: " + (ex is InvalidDataException ? ex.Message : L("Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen."));
+                    }
                     finally { TryDelete(file); }
                 }
             }
@@ -712,9 +737,9 @@ public sealed class LanSync : IDisposable
             if (changed + sent + bibles > 0) { _cfg.LastTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture); _cfg.LastPeer = who ?? cloud.Label; }
             _cfg.Save(_cfgPath);
             ReadStamps();   // what the merge wrote is no change to send again
-            return new SyncReport(who ?? cloud.Label, changed, sent, null, bibles);
+            return new SyncReport(who ?? cloud.Label, changed, sent, damaged, bibles);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException or Microsoft.Data.Sqlite.SqliteException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException)
         {
             return new SyncReport(cloud.Label, changed, sent, NetError.Describe(ex));
         }
@@ -802,7 +827,7 @@ public sealed class LanSync : IDisposable
                 finally { TryDelete(file); }
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException)
         {
             // the translations wait for the next round (or go over the network at home)
         }
@@ -866,6 +891,7 @@ public sealed class LanSync : IDisposable
         {
             var before = _vaults.Names().Contains(name, StringComparer.OrdinalIgnoreCase) ? await Task.Run(() => _vaults.Fingerprint(name)) : "";
             // a copy of the base: the merge opens it, and an open file could not be replaced afterwards
+            if (before.Length == 0) CheckCopy(file);   // it becomes a vault here as it is
             var basePath = peerId.Length > 0 ? BasePath(peerId, name) : null;
             string? baseCopy = null;
             if (basePath is not null && File.Exists(basePath)) { baseCopy = TempFile(); File.Copy(basePath, baseCopy); }
@@ -877,6 +903,22 @@ public sealed class LanSync : IDisposable
             return true;
         }
         finally { _mergeGate.Release(); }
+    }
+
+    /// <summary>A damaged copy must not become a new vault: it could never be opened and would stop every later comparison.</summary>
+    static void CheckCopy(string file)
+    {
+        var fine = false;
+        try
+        {
+            using var con = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = file, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+            con.Open();
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name='notes'";
+            if (cmd.ExecuteScalar() is long and > 0) { cmd.CommandText = "PRAGMA quick_check(1)"; fine = cmd.ExecuteScalar() is "ok"; }
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException) { /* not readable at all */ }
+        if (!fine) throw new InvalidDataException(L("Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen."));
     }
 
     async Task<byte[]> Snapshot(string name)

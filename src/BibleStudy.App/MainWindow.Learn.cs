@@ -158,6 +158,7 @@ public partial class MainWindow
         StrongsEntry? e;
         try { e = await _strongs.LookupAsync(id); }
         catch (Exception ex) { _learnArea.Children.Add(Card(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap })); return; }
+        if (_learnArea.Children.Count > 0) return;   // started twice, or left meanwhile: something else is shown already
         if (e is null) { _queuePos++; await ShowCardAsync(); return; }
 
         var rtl = id[0] == 'H';

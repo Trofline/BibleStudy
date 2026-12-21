@@ -90,7 +90,7 @@ public partial class MainWindow
             }
             HighlightCommentary();
         }
-        catch (Exception ex) { CommentaryInfo.Text = L("Kommentar nicht verfügbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { _shownCommentary = null; CommentaryInfo.Text = L("Kommentar nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     Border CommentaryCard(CommentaryInfo c, CommentaryNote note, int from, int to)
@@ -187,7 +187,7 @@ public partial class MainWindow
             if (string.IsNullOrWhiteSpace(LexSearchBox.Text) && LexPanel.Children.Count == 0)
                 LexPanel.Children.Add(new TextBlock { Text = L("Suche oben nach einer Person oder einem Ort, oder klicke auf einen Namen aus dem aktuellen Kapitel."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
         }
-        catch (Exception ex) { LexInfo.Text = L("Lexikon nicht verfügbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { _lexChapter = default; LexInfo.Text = L("Lexikon nicht verfügbar: ") + NetError.Describe(ex); }   // tried again the next time the tab is shown
     }
 
     async Task LexSearchAsync()
@@ -203,6 +203,7 @@ public partial class MainWindow
         }
         var hits = _lexIndex.Where(x => SearchQuery.Fold(x.Name, true).Contains(q))
             .OrderBy(x => SearchQuery.Fold(x.Name, true).StartsWith(q) ? 0 : 1).ThenByDescending(x => x.References).Take(60).ToList();
+        _lexRun++;
         LexPanel.Children.Clear();
         foreach (var h in hits)
         {
@@ -215,13 +216,17 @@ public partial class MainWindow
         if (hits.Count == 0) LexPanel.Children.Add(new TextBlock { Text = L("Nichts gefunden. Die Namen sind englisch (z. B. Nebuchadnezzar, Jerusalem, Moses)."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
     }
 
+    int _lexRun;   // counts what fills the panel: a slow entry must not replace a newer entry or search
+
     async Task ShowLexEntryAsync(LexiconItem item)
     {
+        var run = ++_lexRun;
         LexPanel.Children.Clear();
         LexPanel.Children.Add(new TextBlock { Text = L("Lade …"), Classes = { "caption" } });
         try
         {
             var e = await _hello.GetLexiconEntryAsync(item.Kind, item.Id);
+            if (run != _lexRun) return;
             LexPanel.Children.Clear();
             if (e is null) return;
             LexPanel.Children.Add(new TextBlock { Text = e.Name, Classes = { "h2" } });
@@ -252,7 +257,7 @@ public partial class MainWindow
                 if (e.References.Count > 80) LexPanel.Children.Add(new TextBlock { Text = L("… und {0} weitere", e.References.Count - 80), Classes = { "caption" } });
             }
         }
-        catch (Exception ex) { LexPanel.Children.Clear(); LexPanel.Children.Add(new TextBlock { Text = L("Eintrag nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap }); }
+        catch (Exception ex) { if (run != _lexRun) return; LexPanel.Children.Clear(); LexPanel.Children.Add(new TextBlock { Text = L("Eintrag nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap }); }
     }
 
     string ShortBookId(string id) => _books.FirstOrDefault(b => b.Id == id) is { } b ? ShortBook(b) : id;

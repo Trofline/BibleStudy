@@ -186,7 +186,7 @@ public partial class MainWindow
             if (await f.LocalPathAsync() is not { } copy) continue;
             var target = Path.Combine(dir, Path.GetFileName(copy));
             try { File.Copy(copy, target, overwrite: true); added++; }
-            catch (IOException ex) { ErrorLog.Write(ex); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); }
         }
         _settings.MaterialsFolder = dir; SaveSettings();
         RefreshMaterialsTree();

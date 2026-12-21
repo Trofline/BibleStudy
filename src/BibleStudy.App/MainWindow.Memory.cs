@@ -99,6 +99,7 @@ public partial class MainWindow
             text = string.Concat(ch.Verses.FirstOrDefault(x => x.Number == r.Verse)?.Segments.Where(s => s.NoteId is null).Select(s => s.Text) ?? []).Trim();
         }
         catch (Exception ex) { _memoryArea.Children.Add(Card(new TextBlock { Text = L("Fehler: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap })); return; }
+        if (_memoryArea.Children.Count > 0) return;   // started twice, or left meanwhile: something else is shown already
         if (text.Length == 0) { _memoryPos++; await ShowMemoryCardAsync(); return; }
 
         var box = Memory.Get(key)?.Box ?? 0;

@@ -108,7 +108,7 @@ public sealed class RelayCloudFolder : ICloudFolder
     public async Task DownloadAsync(string device, string name, string localPath)
     {
         var sealedData = await Call(() => _http.GetAsync(BoxUrl + "/f/" + device + "/" + FileId(device, name)), r => r.Content.ReadAsByteArrayAsync());
-        var plain = Open(sealedData, Aad("data", device, name)) ?? throw new IOException(L("Eine Kopie auf dem Server ließ sich nicht entschlüsseln."));
+        var plain = Open(sealedData, Aad("data", device, name)) ?? throw new InvalidDataException(L("Eine Kopie auf dem Server ließ sich nicht entschlüsseln."));
         await File.WriteAllBytesAsync(localPath, plain);
     }
 

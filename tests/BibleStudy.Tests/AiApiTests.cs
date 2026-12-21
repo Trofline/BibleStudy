@@ -67,6 +67,61 @@ public class AiApiTests
         Assert.Equal("tu1", (string?)messages[2]!["content"]![0]!["tool_use_id"]);
     }
 
+    static readonly string Answer = Sse("""{"type":"content_block_start","index":0,"content_block":{"type":"text","text":"Ja."}}""", """{"type":"message_delta","delta":{"stop_reason":"end_turn"}}""");
+
+    /// <summary>Every tool call of the history must be answered in the next message, or the provider refuses all later questions.</summary>
+    static void AssertAnswered(JsonNode body)
+    {
+        var messages = body["messages"]!.AsArray();
+        for (var i = 0; i < messages.Count; i++)
+        {
+            if (messages[i]!["content"] is not JsonArray content) continue;
+            Assert.NotEmpty(content);
+            foreach (var call in content.Where(b => (string?)b!["type"] == "tool_use"))
+                Assert.Contains(messages[i + 1]!["content"]!.AsArray(), r => (string?)r!["tool_use_id"] == (string?)call!["id"]);
+        }
+    }
+
+    [Fact]
+    public async Task AfterStoppingInTheMiddleOfAToolTheConversationGoesOn()
+    {
+        var c = new AiApiConversation(AiApi.Anthropic);
+        var fake = new Fake(
+            Sse("""{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}""",
+                """{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Ich schaue nach."}}""",
+                """{"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"tu1","name":"get_passage","input":{}}}""",
+                """{"type":"content_block_stop","index":1}""",
+                """{"type":"message_delta","delta":{"stop_reason":"tool_use"}}"""), Answer);
+        await Assert.ThrowsAsync<OperationCanceledException>(() => new AiApiClient(new HttpClient(fake)).AskAsync(c, "k", null, "s", "Erste Frage",
+            (_, _) => throw new OperationCanceledException(), _ => { }, CancellationToken.None));
+        await Ask(fake, AiApi.Anthropic, c);
+        AssertAnswered(fake.Sent[1].Body);
+        var sent = fake.Sent[1].Body["messages"]!.AsArray();
+        Assert.Equal(["Erste Frage", "Ich schaue nach.", "Was steht in Joh 3,16?"], sent.Select(m => (string?)m!["content"]));
+    }
+
+    [Fact]
+    public async Task AnAnswerCutOffInAToolCallOrWithoutWordsDoesNotBlockTheConversation()
+    {
+        var c = new AiApiConversation(AiApi.Anthropic);
+        var fake = new Fake(
+            Sse("""{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"tu1","name":"get_passage","input":{}}}""", """{"type":"message_delta","delta":{"stop_reason":"max_tokens"}}"""),
+            Sse("""{"type":"message_delta","delta":{"stop_reason":"end_turn"}}"""), Answer);
+        await Ask(fake, AiApi.Anthropic, c);
+        await Ask(fake, AiApi.Anthropic, c);
+        await Ask(fake, AiApi.Anthropic, c);
+        AssertAnswered(fake.Sent[2].Body);
+    }
+
+    [Theory]
+    [InlineData(AiApi.Gemini, """{"candidates":[]}""")]
+    [InlineData(AiApi.OpenAi, """{"choices":[]}""")]
+    public async Task AnEmptyListInTheAnswerIsNoError(string provider, string chunk)
+    {
+        var (events, _) = await Ask(new Fake(Sse(chunk)), provider);
+        Assert.Empty(events.OfType<AiApiText>());
+    }
+
     [Fact]
     public async Task GeminiKeepsThePartsAndAnswersTheFunction()
     {
