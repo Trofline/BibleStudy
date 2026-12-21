@@ -39,6 +39,15 @@ public sealed class HomeView : UserControl
     /// <summary>Recently edited documents and marks: (kind, title, detail, open).</summary>
     public IReadOnlyList<(string Kind, string Title, string Detail, Action Open)> Recent { get; set; } = [];
 
+    /// <summary>The verse of the day on its landscape: where it stands, its label and what a click does; null: no card.</summary>
+    public (BookInfo Book, int Chapter, string Label, Action Open)? Daily { get; set; }
+
+    string _dailyText = "";
+    TextBlock? _dailyWords;
+
+    /// <summary>The words of the verse of the day; they may arrive while the page is shown already.</summary>
+    public string DailyText { get => _dailyText; set { _dailyText = value; FillDaily(); } }
+
     /// <summary>"This week: 12 chapters · streak: 5 days" under the progress; null when nothing was read lately.</summary>
     public string? ReadingLine { get; set; }
 
@@ -133,13 +142,14 @@ public sealed class HomeView : UserControl
         if (fresh)
         {
             if (_hero is not null) Motion.Enter(_hero, 0, 16, 0, 0.985);
+            if (_dailyCard is not null) Motion.Enter(_dailyCard, 0, 16, 60, 0.985);
             Motion.Stagger(_recentTiles.Concat(_tiles).Concat(_chips), stepMs: 14, dy: 16, max: 48, fromScale: 0.96);
         }
     }
 
     string? _shownKey;
     bool _animateBars;
-    Border? _hero;
+    Border? _hero, _dailyCard;
 
     // ---- small helpers ------------------------------------------------------------------------------------------------
 
@@ -220,6 +230,7 @@ public sealed class HomeView : UserControl
         _hero.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSeparator"));
         _hero.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
         panel.Children.Add(_hero);
+        BuildDaily(panel);
         if (Recent.Count > 0)
         {
             panel.Children.Add(new Border { Height = AppPlatform.IsMobile ? 10 : 18 });
@@ -253,21 +264,59 @@ public sealed class HomeView : UserControl
         Section(panel, L("Weitere Bücher"), _books.Where(b => BookCategories.Of(b.Id) == BookCategory.Other));
     }
 
-    /// <summary>Puts the landscape of a book behind the content of a card, with a veil on the side of the text so that it reads well.</summary>
-    void SceneBehind(Border card, BookInfo book, int chapter)
+    /// <summary>The verse of the day as a picture: its words over the landscape of its book.</summary>
+    void BuildDaily(StackPanel panel)
+    {
+        _dailyCard = null; _dailyWords = null;
+        if (!Scenes || Daily is not { } daily) return;
+        var phone = AppPlatform.IsMobile;
+        var kind = Themed(new TextBlock { Text = L("Vers des Tages").ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, LetterSpacing = 1.6 }, TextBlock.ForegroundProperty, "BsAccent");
+        _dailyWords = Heading("", 20);
+        _dailyWords.FontWeight = FontWeight.Normal; _dailyWords.TextWrapping = TextWrapping.Wrap; _dailyWords.TextTrimming = TextTrimming.CharacterEllipsis; _dailyWords.MaxLines = 6;
+        var where = Themed(new TextBlock { Text = daily.Label, FontSize = 13, FontWeight = FontWeight.SemiBold }, TextBlock.ForegroundProperty, "BsText");
+        var card = new Border
+        {
+            CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), ClipToBounds = true, Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0),
+            MinHeight = phone ? 170 : 200, Padding = phone ? new(18, 16, 18, 66) : new(28, 24),   // on a phone the land lies below the words, else beside them
+            Child = new StackPanel { Spacing = 8, MaxWidth = phone ? double.PositiveInfinity : 560, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = phone ? VerticalAlignment.Top : VerticalAlignment.Center, Children = { kind, _dailyWords, where } },
+        };
+        SceneBehind(card, daily.Book, daily.Chapter, below: phone);
+        Themed(card, Border.BorderBrushProperty, "BsSeparator"); card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        ToolTip.SetTip(card, L("Klicken zum Lesen"));
+        card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) daily.Open(); });
+        panel.Children.Add(card);
+        _dailyCard = card;
+        FillDaily();
+    }
+
+    void FillDaily()
+    {
+        if (_dailyWords is not { } words) return;
+        var size = _dailyText.Length switch { < 110 => 28, < 200 => 24, _ => 20 };
+        words.FontSize = AppPlatform.IsMobile ? size - 6 : size;
+        words.LineHeight = words.FontSize * 1.3;
+        words.Text = _dailyText.Length > 0 ? Loc.Quote(_dailyText) : "";
+        words.IsVisible = _dailyText.Length > 0;
+    }
+
+    /// <summary>
+    /// Puts the landscape of a book behind the content of a card, with a veil on the side of the text so that it reads well: at the left, or
+    /// at the top when the land shall be seen <paramref name="below"/> the text.
+    /// </summary>
+    void SceneBehind(Border card, BookInfo book, int chapter, bool below = false)
     {
         var content = card.Child!; card.Child = null;
         var pad = card.Padding; card.Padding = default;
         var scene = new BookScene();
-        scene.Show(MainWindow.SceneOf(_books, book, chapter, card: true));
+        scene.Show(MainWindow.SceneOf(_books, book, chapter, card: true) with { Low = below });
         var ground = Res("BsSurface") is ISolidColorBrush s ? s.Color : Avalonia.Media.Colors.Black;
         var veil = new Border
         {
             IsHitTestVisible = false,
             Background = new LinearGradientBrush
             {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Color.FromArgb(200, ground.R, ground.G, ground.B), 0), new GradientStop(Color.FromArgb(130, ground.R, ground.G, ground.B), 0.35), new GradientStop(Color.FromArgb(0, ground.R, ground.G, ground.B), 0.55) },
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(below ? 0 : 1, below ? 1 : 0, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.FromArgb(200, ground.R, ground.G, ground.B), 0), new GradientStop(Color.FromArgb(130, ground.R, ground.G, ground.B), below ? 0.5 : 0.35), new GradientStop(Color.FromArgb(0, ground.R, ground.G, ground.B), below ? 0.8 : 0.55) },
             },
         };
         // (a panel measures its largest child: the picture itself wants no room)
@@ -349,7 +398,7 @@ public sealed class HomeView : UserControl
 
     void BuildChapters(StackPanel panel, BookInfo b)
     {
-        _hero = null;
+        _hero = _dailyCard = null; _dailyWords = null;
         var chapters = Enumerable.Range(1, b.NumberOfChapters).ToList();
         var color = MainWindow.BookColorAt(_books, b.Id);
         var count = ReadCount(b);

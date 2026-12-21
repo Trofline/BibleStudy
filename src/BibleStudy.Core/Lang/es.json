@@ -4644,5 +4644,7 @@
   "Wähle die Version, die du haben möchtest, zum Beispiel die vorige, wenn die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Elige la versión que quieres, por ejemplo la anterior si la nueva tiene un problema. Antes se hace una copia de seguridad de tus datos.",
   "läuft gerade": "en uso ahora",
   "neueste": "la más reciente",
-  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Elegir e instalar una versión concreta, también una anterior si la nueva tiene un problema. Antes se hace una copia de seguridad de tus datos."
+  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Elegir e instalar una versión concreta, también una anterior si la nueva tiene un problema. Antes se hace una copia de seguridad de tus datos.",
+  "{0} ist gelesen": "Has terminado {0}",
+  "{0} von {1} Büchern gelesen": "{0} de {1} libros leídos"
 }

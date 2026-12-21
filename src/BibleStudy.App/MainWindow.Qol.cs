@@ -148,6 +148,8 @@ public partial class MainWindow
             JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
         };
 
+        ReaderScroll.ScrollChanged += (_, _) => MoveReaderScene();
+
         // reading: mark as read at the end of the chapter
         ReaderScroll.ScrollChanged += (_, _) =>
         {

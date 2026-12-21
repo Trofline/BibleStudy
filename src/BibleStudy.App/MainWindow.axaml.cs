@@ -147,7 +147,7 @@ public partial class MainWindow : AppWindow
         AddHandler(PointerPressedEvent, OnMouseSideButtons, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         ReadBtn.Click += (_, _) => SetRead(_curBook, [_curChapter], ReadBtn.IsChecked == true);
         Home.ChapterChosen += async (book, chapter) => await GoToAsync(book, chapter);
-        Home.ReadChanged += SetRead;
+        Home.ReadChanged += (book, chapters, read) => SetRead(book, chapters, read, celebrate: chapters.Count == 1 && Home.OpenBook == book);   // a tick in the grid of a book, not a whole section at once
 
         ActualThemeVariantChanged += async (_, _) => await RedrawChapterAsync(); // highlight opacity depends on the theme
         ReaderScroll.AddHandler(PointerPressedEvent, OnReaderBackgroundPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -296,7 +296,8 @@ public partial class MainWindow : AppWindow
         var recent = new List<(string, string, string, Action)>();
         var votd = VerseOfTheDay();
         if (PlanTodayCard() is { } planCard) recent.Add((L("Heute dran"), planCard.Label, planCard.Hint, planCard.Go));   // the running reading plan comes first
-        recent.Add((L("Vers des Tages"), Label(votd), L("Klicken zum Lesen"), () => _ = GoToDailyVerseAsync(votd)));
+        PrepareDaily();
+        if (!_settings.BookScenes) recent.Add((L("Vers des Tages"), Label(votd), L("Klicken zum Lesen"), () => _ = GoToDailyVerseAsync(votd)));
         var dueCards = Memory.Ids.Count(i => Memory.IsDue(i, DateTime.Now));
         if (dueCards > 0) recent.Add((L("Auswendig lernen"), L("{0} Verse fällig", dueCards), L("Klicken zum Üben"), () => OpenWork(NavGroups.First(g => g.Name == "Planen"), MemoryTab)));
         foreach (var d in _vault.GetDocuments().OrderByDescending(d => d.Updated).Take(4))
@@ -416,14 +417,16 @@ public partial class MainWindow : AppWindow
         else if (p.IsXButton2Pressed) { e.Handled = true; _ = GoForwardAsync(); }
     }
 
-    void SetRead(string book, IReadOnlyList<int> chapters, bool read)
+    void SetRead(string book, IReadOnlyList<int> chapters, bool read, bool celebrate = true)
     {
         if (book == "") return;
+        var done = IsBookRead(book);
         _vault.SetRead(book, chapters, read);
         _read = _vault.GetReadChapters();
         if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
         _ = RefreshWidgetsAsync();
         ReadBtn.IsChecked = _read.Contains((_curBook, _curChapter));
+        if (celebrate && read && !done && IsBookRead(book)) ShowBookDone(book);
     }
 
     void UpdateOfflineInfo()
@@ -470,7 +473,7 @@ public partial class MainWindow : AppWindow
         }
         catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { _loading = false; }
-        if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
+        if (Home.IsVisible) { PrepareDaily(); Home.Show(_books, _read, Home.OpenBook); }
         if (SideTabs.SelectedIndex == SettingsTab) UpdateOfflineInfo();
         RefreshLists();
         foreach (var tab in _contextTabs.Values.ToList()) _ = DrawContextTabAsync(tab);   // they read in this translation and name its books

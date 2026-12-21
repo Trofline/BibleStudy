@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.App;
@@ -11,10 +12,28 @@ public partial class MainWindow
         ReaderScene.IsVisible = on;
         ReaderScene.Show(on ? SceneOf(_books, book, chapter, card: false) : null);
         FitReaderScene();
+        MoveReaderScene();
     }
 
     /// <summary>From the top of the page (under the glass bar, which bends it at its rim) to a little below the chips of the head.</summary>
     void FitReaderScene() => ReaderScene.Height = ReaderPanel.Margin.Top + (_phone ? 262 : 268);
+
+    /// <summary>
+    /// While the head scrolls away the landscape stays behind it a little and grows faint, as something far away does. Only its place and
+    /// its opacity change, the picture is not drawn again. With the animations off it scrolls with the text.
+    /// </summary>
+    void MoveReaderScene()
+    {
+        if (!ReaderScene.IsVisible) return;
+        var y = Motion.Enabled() ? Math.Max(0, ReaderScroll.Offset.Y) : 0;
+        if (y > ReaderScene.Height * 1.5) y = ReaderScene.Height * 1.5;   // long gone: nothing changes any more
+        if (_sceneShift.Y == Motion.A(0.38) * y) return;
+        _sceneShift.Y = Motion.A(0.38) * y;
+        ReaderScene.RenderTransform ??= _sceneShift;
+        ReaderScene.Opacity = Math.Clamp(1 - y / ReaderScene.Height, 0, 1);
+    }
+
+    readonly TranslateTransform _sceneShift = new();
 
     internal static BookScene.Spec SceneOf(IReadOnlyList<BookInfo> books, BookInfo book, int chapter, bool card) =>
         new(BookCategories.Of(book.Id), BookColorAt(books, book.Id), book.NumberOfChapters <= 1 ? 0.5 : (chapter - 1.0) / (book.NumberOfChapters - 1), book.Order * 31, card);

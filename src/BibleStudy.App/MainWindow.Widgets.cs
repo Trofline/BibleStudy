@@ -67,7 +67,7 @@ public partial class MainWindow
                 try { ch = await _provider.GetChapterAsync(t.Id, r.Book, r.Chapter); } catch { ch = null; }   // not there in this translation: the reference alone
                 cache[(r.Book, r.Chapter)] = ch;
             }
-            var text = string.Concat(ch?.Verses.FirstOrDefault(x => x.Number == r.Verse)?.Segments.Where(s => s.NoteId is null).Select(s => s.Text) ?? []).Trim();
+            var text = PlainVerse(ch, r.Verse);
 
             string? planLabel = null, planHint = null, planBook = null; int? planChapter = null;
             if (plan is not null && planDays is not null)

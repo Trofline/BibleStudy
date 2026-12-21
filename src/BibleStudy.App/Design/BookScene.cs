@@ -17,8 +17,8 @@ namespace BibleStudy.App;
 /// </summary>
 public sealed class BookScene : Control
 {
-    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges).</summary>
-    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card);
+    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges), Low = the light stands just over the horizon (the sky above it belongs to words).</summary>
+    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card, bool Low = false);
 
     Spec? _spec;
     WriteableBitmap? _picture;
@@ -66,9 +66,7 @@ public sealed class BookScene : Control
         {
             var pixels = await Task.Run(() => ScenePainter.Paint(spec, size.Width, size.Height, scale, dark, page));
             if (_wanted != want) return;   // the next chapter was faster
-            var bmp = new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
-            using (var fb = bmp.Lock())
-                for (var y = 0; y < size.Height; y++) System.Runtime.InteropServices.Marshal.Copy(pixels, y * size.Width * 4, fb.Address + y * fb.RowBytes, size.Width * 4);
+            var bmp = ToBitmap(pixels, size);
             // (the old one goes when no frame can still draw it; left to the garbage collector it would hold its megabytes for a long time)
             if (_picture is { } old) DispatcherTimer.RunOnce(old.Dispose, TimeSpan.FromSeconds(2));
             _picture = bmp; _shown = want;
@@ -77,6 +75,18 @@ public sealed class BookScene : Control
         catch (Exception ex) { ErrorLog.Write(ex); }   // a decoration: the page is complete without it
         finally { if (_wanted == want) _wanted = null; }
     }
+
+    static WriteableBitmap ToBitmap(byte[] pixels, PixelSize size)
+    {
+        var bmp = new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using var fb = bmp.Lock();
+        for (var y = 0; y < size.Height; y++) System.Runtime.InteropServices.Marshal.Copy(pixels, y * size.Width * 4, fb.Address + y * fb.RowBytes, size.Width * 4);
+        return bmp;
+    }
+
+    /// <summary>The landscape as a finished picture of that many pixels (for a picture to share); waits until it is drawn.</summary>
+    public static Bitmap Picture(Spec spec, PixelSize size, double scale, bool dark, Color page) =>
+        ToBitmap(ScenePainter.Paint(spec, size.Width, size.Height, scale, dark, page), size);
 
     public override void Render(DrawingContext context)
     {
@@ -136,6 +146,11 @@ static class ScenePainter
         var sunY = horizon - (narrow ? spec.Card ? 118 + 16 * high : 88 + 24 * high : 34 + 62 * high) * k;
         // "the city had no need of the sun": its light stands in the middle of the city itself (Revelation 21:23)
         if (spec.Kind == BookCategory.Revelation) { sunX = W * 0.72f; sunY = horizon - (narrow ? 84 : 78 + 14 * way) * k; }
+        if (spec.Low)
+        {
+            sunY = horizon - 42 * k;
+            if (spec.Kind == BookCategory.Law) sunX = W * 0.16f;   // beside the mountain, not behind it
+        }
         var sunR = (dark ? 13f : 17f) * k;
 
         var skyLow = page.To(tint, dark ? 0.42f : 0.34f);

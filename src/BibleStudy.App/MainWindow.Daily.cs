@@ -32,6 +32,33 @@ public partial class MainWindow
         if (_selected == r.Verse && _curBook == r.Book && _curChapter == r.Chapter) { _selected = null; _selVerses.Clear(); _anchorVerse = null; ClearTextSelection(true); Paint(); ThreadPane.SelectedVerse = null; }
     }
 
+    (string Key, string Text) _dailyText;
+
+    /// <summary>Gives the start page the verse of the day for its card; the words come a moment later when the chapter has to be loaded first.</summary>
+    void PrepareDaily()
+    {
+        var r = VerseOfTheDay();
+        if (!_settings.BookScenes || _books.FirstOrDefault(b => b.Id == r.Book) is not { } book) { Home.Daily = null; return; }
+        Home.Daily = (book, r.Chapter, Label(r), () => _ = GoToDailyVerseAsync(r));
+        if (TranslationBox.SelectedItem is not TranslationInfo t) return;
+        var key = $"{t.Id}|{r}";
+        Home.DailyText = _dailyText.Key == key ? _dailyText.Text : "";
+        if (_dailyText.Key != key) _ = LoadDailyTextAsync(t, r, key);
+    }
+
+    async Task LoadDailyTextAsync(TranslationInfo t, VerseRef r, string key)
+    {
+        string text;
+        try { text = PlainVerse(await _provider.GetChapterAsync(t.Id, r.Book, r.Chapter), r.Verse); } catch { return; }   // offline: the card shows the reference alone and asks again next time
+        if ((TranslationBox.SelectedItem as TranslationInfo)?.Id != t.Id) return;   // another translation was chosen meanwhile
+        _dailyText = (key, text);
+        Home.DailyText = text;
+    }
+
+    /// <summary>The words of a verse without its footnotes; empty when the chapter does not have it.</summary>
+    static string PlainVerse(Chapter? chapter, int verse) =>
+        string.Concat(chapter?.Verses.FirstOrDefault(x => x.Number == verse)?.Segments.Where(s => s.NoteId is null).Select(s => s.Text) ?? []).Trim();
+
     // ---- autosave -----------------------------------------------------------------------------------------------------
 
     string? _docSnapshot;
