@@ -31,7 +31,7 @@ public sealed record GrammarQuery(string? Class = null, string? Tense = null, st
 
     static string Fold(string s)
     {
-        var d = s.Normalize(System.Text.NormalizationForm.FormD);
+        var d = s.Unaccented();
         return new string(d.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToLowerInvariant();
     }
 }

@@ -96,7 +96,7 @@ public static class Synopsis
     public static IEnumerable<string> Words(string text)
     {
         var sb = new StringBuilder();
-        foreach (var c in text.Normalize(NormalizationForm.FormD))
+        foreach (var c in text.Unaccented())
         {
             if (char.IsLetter(c)) sb.Append(char.ToLowerInvariant(c));
             else if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;

@@ -57,7 +57,7 @@ public static class ApiKeyStore
 #if IOS
         IosKeychain.Remove(provider);
 #else
-        try { File.Delete(FileOf(provider)); } catch (IOException) { }
+        try { File.Delete(FileOf(provider)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); }
 #endif
     }
 

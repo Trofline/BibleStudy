@@ -32,7 +32,8 @@ public sealed class CollabGroup
 
     public void Add(ICollabLink link)
     {
-        Action<string> handler = raw => OnReceive(link, raw);
+        // a message that cannot be shown is written to the log; it must not end the whole connection
+        Action<string> handler = raw => { try { OnReceive(link, raw); } catch (Exception ex) { LogBook.Current?.Write(ex); } };
         lock (_gate)
         {
             if (_links.Contains(link)) return;

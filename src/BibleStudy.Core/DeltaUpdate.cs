@@ -54,6 +54,7 @@ public static class DeltaUpdate
     public static UpdateManifest ParseManifest(string json)
     {
         var m = JsonSerializer.Deserialize<UpdateManifest>(json, Json) ?? throw new InvalidDataException("manifest");
+        if (m.Files is null || m.Files.Any(f => f?.Path is null)) throw new InvalidDataException("manifest");
         foreach (var f in m.Files)
         {
             if (!IsSafePath(f.Path)) throw new InvalidDataException("manifest path: " + f.Path);
@@ -69,7 +70,7 @@ public static class DeltaUpdate
         var path = Path.Combine(root, ManifestName);
         if (!File.Exists(path)) return null;
         try { return ParseManifest(File.ReadAllText(path)); }
-        catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException) { return null; }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException or UnauthorizedAccessException) { return null; }
     }
 
     /// <summary>A relative path below the root that is no part of the user's data or of the update's own files.</summary>
@@ -399,7 +400,7 @@ public static class DeltaUpdate
             if (File.Exists(old)) MoveBack(old, target);
             else if (journal.Files.Contains(rel) && File.Exists(target) && (journal.Finished || !File.Exists(Full(Path.Combine(root, StagingName), rel)))) File.Delete(target);   // a file the old version did not have
         }
-        foreach (var name in new[] { JournalName, OkName, TrialName }) { try { File.Delete(Path.Combine(root, name)); } catch (IOException) { } }
+        foreach (var name in new[] { JournalName, OkName, TrialName }) { try { File.Delete(Path.Combine(root, name)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
         try { if (Directory.Exists(Path.Combine(root, StagingName))) Directory.Delete(Path.Combine(root, StagingName), true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
@@ -416,9 +417,9 @@ public static class DeltaUpdate
     }
 
     /// <summary>The first real start of a version that was installed when the program closed (nobody saw its window): from now on its starts are counted until a window is up.</summary>
-    public static void StartTrial(string root) { try { File.WriteAllText(Path.Combine(root, TrialName), "0"); } catch (IOException) { } }
+    public static void StartTrial(string root) { try { File.WriteAllText(Path.Combine(root, TrialName), "0"); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
 
-    public static void ClearTrial(string root) { try { File.Delete(Path.Combine(root, TrialName)); } catch (IOException) { } }
+    public static void ClearTrial(string root) { try { File.Delete(Path.Combine(root, TrialName)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
 
     /// <summary>
     /// Called first at every start. Counts the start while a trial runs; true when <see cref="TrialStarts"/> starts of this version already ended without
@@ -435,7 +436,7 @@ public static class DeltaUpdate
             if (count >= TrialStarts) return true;
             File.WriteAllText(path, (count + 1).ToString());
         }
-        catch (IOException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         return false;
     }
 
@@ -451,7 +452,7 @@ public static class DeltaUpdate
         var path = Path.Combine(root, JournalName);
         if (!File.Exists(path)) return null;
         try { return JsonSerializer.Deserialize<Journal>(File.ReadAllText(path), Json); }
-        catch (Exception ex) when (ex is JsonException or IOException) { return null; }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException) { return null; }
     }
 
     /// <summary>The new version has its window up: tells the old process it may end (the first start after an update only).</summary>
@@ -512,7 +513,7 @@ public static class DeltaUpdate
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { left = true; }
         }
         if (left) return;
-        foreach (var name in new[] { JournalName, OkName }) { try { File.Delete(Path.Combine(root, name)); } catch (IOException) { } }
+        foreach (var name in new[] { JournalName, OkName }) { try { File.Delete(Path.Combine(root, name)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
     }
 
     // ---- a version that failed ---------------------------------------------------------------------------------------------
@@ -534,6 +535,6 @@ public static class DeltaUpdate
             var parts = File.ReadAllText(path).Split('\n', 2);
             return (parts[0].Trim(), parts.Length > 1 ? parts[1].Trim() : "");
         }
-        catch (IOException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 }

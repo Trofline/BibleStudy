@@ -108,7 +108,7 @@ public static class AudioBible
     {
         var folder = Folder(usfm) ?? throw new InvalidOperationException("No recording for " + usfm);
         var path = CachePath(cacheDir, usfm, chapter);
-        if (IsCached(cacheDir, usfm, chapter)) { try { File.SetLastWriteTimeUtc(path, DateTime.UtcNow); } catch (IOException) { } return path; }
+        if (IsCached(cacheDir, usfm, chapter)) { try { File.SetLastWriteTimeUtc(path, DateTime.UtcNow); } catch (IOException) { } catch (UnauthorizedAccessException) { } return path; }
         Directory.CreateDirectory(Dir(cacheDir));
 
         var indexPath = Path.Combine(Dir(cacheDir), folder + ".idx");
@@ -134,7 +134,7 @@ public static class AudioBible
         }
         catch
         {
-            try { File.Delete(tmp); } catch (IOException) { }   // no half-finished file stays behind
+            try { File.Delete(tmp); } catch (IOException) { } catch (UnauthorizedAccessException) { }   // no half-finished file stays behind
             throw;
         }
         TrimCache(cacheDir, MaxCacheBytes, keep: path);
@@ -153,7 +153,7 @@ public static class AudioBible
         {
             if (total <= maxBytes) break;
             if (keep is not null && string.Equals(f.FullName, keep, StringComparison.OrdinalIgnoreCase)) continue;
-            try { total -= f.Length; f.Delete(); removed++; } catch (IOException) { }
+            try { total -= f.Length; f.Delete(); removed++; } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         return removed;
     }

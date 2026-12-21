@@ -72,7 +72,7 @@ public sealed class StrongsDictionary(HttpClient http, string cacheDir)
     /// <summary>Lower case without accents, breathing marks or vowel points, so "λογος" finds "λόγος".</summary>
     static string Fold(string s)
     {
-        var normalized = s.Normalize(System.Text.NormalizationForm.FormD);
+        var normalized = s.Unaccented();
         var sb = new System.Text.StringBuilder(normalized.Length);
         foreach (var c in normalized)
             if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(char.ToLowerInvariant(c));

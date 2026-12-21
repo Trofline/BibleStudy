@@ -79,7 +79,7 @@ public partial class MainWindow
         if (IsPhone && Math.Abs(wide - _foldWidth) < 1) { FitReadBar(); return; }
         _foldWidth = wide;
         if (wide > 0 && wide < 1000 && SidePanel.IsVisible && !_panelFolded) { _panelFolded = true; var keep = _settings.SideOpen; SetPanelOpen(false); _settings.SideOpen = keep; SaveSettings(); }
-        else if (wide >= 1100 && _panelFolded) { _panelFolded = false; if (_settings.SideOpen && !SidePanel.IsVisible) SetPanelOpen(true); }
+        else if (wide >= 1100 && _panelFolded) { _panelFolded = false; if (_settings.SideOpen && !SideShown) SetPanelOpen(true); }
         FitReadBar();
     }
 

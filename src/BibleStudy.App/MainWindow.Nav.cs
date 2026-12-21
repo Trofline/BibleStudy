@@ -191,7 +191,7 @@ public partial class MainWindow
             FrameProbe.Start(top, ReaderScroll,
                 () => { if (_curBook != "") was = (_curBook, _curChapter); return GoToAsync("PSA", 119); },
                 () => was is { } w ? GoToAsync(w.Book, w.Chapter) : Task.CompletedTask,
-                SetPanelOpen, () => SidePanel.IsVisible);
+                SetPanelOpen, () => SideShown);
         }
         BuildVaultBar();
         AddGlide(RailTrack, Rail, "railthumb");

@@ -265,7 +265,7 @@ var chosen = ((HashSet<int>)typeof(MainWindow).GetField("_selVerses", All)!.GetV
 Check("a range link chooses every verse of it", chosen.SequenceEqual(new[] { 3, 4, 5, 6 }), string.Join(",", chosen));
 Check("the side panel follows the first verse", Selected() == 3, Selected().ToString());
 // the first start: no update question, and the setup counts only when it was finished
-var firstSettings = F<AppSettings>("_settings"); var (tourBefore, setupBefore) = (firstSettings.TourPending, firstSettings.SetupDone);
+var firstSettings = F<AppSettings>("_settings"); var setupBefore = firstSettings.SetupDone;
 // (only for a moment, without pumping: the program's own timer would otherwise start a setup of its own)
 firstSettings.TourPending = true;
 var askDuringFirstStart = (bool)Call("UpdateMayAsk", false)!; var askByHand = (bool)Call("UpdateMayAsk", true)!;
@@ -299,7 +299,8 @@ Check("a new installation starts in simple mode (the setup shows it chosen)", fi
     $"easy {firstSettings.EasyMode}, back {C<Button>("ModeTopBtn").IsVisible}, parallel {C<Button>("ParallelBtn").IsVisible}, study {C<ToggleButton>("StudyBtn").IsVisible}");
 Press2(Plain(setupWin).First(b => (b.Content as string) == "Überspringen"));
 Check("the closed setup counts as done", firstSettings.SetupDone);
-(firstSettings.TourPending, firstSettings.SetupDone) = (tourBefore, setupBefore);
+// (the first start itself is over here: with TourPending on, the question about the tours came up between later windows, sooner or later depending on the speed)
+(firstSettings.TourPending, firstSettings.SetupDone) = (false, setupBefore);
 // simple mode: the rail keeps search, verse, notes and settings/help; the studying areas go; the button in the top bar brings everything back
 {
     var rail = C<StackPanel>("Rail");
@@ -897,6 +898,12 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     RunTask("GoToAsync", "GEN", 1, (int?)null); Settle(400);
     RunTask("GoToReadTabAsync", 0); Settle(600);
     Check("reading tab: going elsewhere in one tab leaves the other where it was", (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) == 3 && Tr() == tid);
+    // very quick: the next click comes while the tab before is still loading; no tab may take over what another one showed
+    Call("GoToReadTabAsync", 1); Call("GoToReadTabAsync", 0); Call("GoToReadTabAsync", 1); Call("GoToReadTabAsync", 0); Settle(1200);
+    Check("reading tab: quick clicks end in the tab clicked last, as it was", ReadTab() == 0 && Tr() == tid && side.IsVisible && (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) == 3, $"{ReadTab()} {Tr()} {typeof(MainWindow).GetField("_selected", All)!.GetValue(win)}");
+    RunTask("GoToReadTabAsync", 1); Settle(800);
+    Check("reading tab: and the other one is still its own", Tr() == tid2 && !side.IsVisible, $"{Tr()} side {side.IsVisible}");
+    RunTask("GoToReadTabAsync", 0); Settle(600);
     var st = F<AppSettings>("_settings");
     Call("SaveSettings");
     Check("reading tab: the tabs are kept for the next start", st.ReadTabs.Count == 2 && st.ReadTabs[1].TranslationId == tid2 && st.ReadTab == 0, $"{st.ReadTabs.Count} {st.ReadTab}");

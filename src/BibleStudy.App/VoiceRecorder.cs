@@ -148,7 +148,7 @@ static class IosMic
         session.SetCategory(AVFoundation.AVAudioSession.CategoryPlayAndRecord, out _);
         session.SetActive(true, out _);
         var path = Path.Combine(Path.GetTempPath(), "bs_voice_rec.wav");
-        try { File.Delete(path); } catch (IOException) { }
+        try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         var settings = new AVFoundation.AudioSettings
         {
             Format = AudioToolbox.AudioFormatType.LinearPCM, SampleRate = AudioFormat.Rate, NumberChannels = 1,
@@ -169,7 +169,7 @@ static class IosMic
             rec.Stop();
             rec.Dispose();
             session.SetCategory(AVFoundation.AVAudioSession.CategoryPlayback, out _);
-            try { return VoiceRecorder.ReadWav(path); } finally { try { File.Delete(path); } catch (IOException) { } }
+            try { return VoiceRecorder.ReadWav(path); } finally { try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         };
     }
 }

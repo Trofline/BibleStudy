@@ -122,7 +122,7 @@ public sealed class StrongsOverlay(string dir)
         lock (_lock)
         {
             _loaded.Remove(translationId); _dirty.Remove(translationId);
-            try { File.Delete(PathOf(translationId)); } catch (IOException) { /* in use: stays until next time */ }
+            try { File.Delete(PathOf(translationId)); } catch (IOException) { /* in use: stays until next time */ } catch (UnauthorizedAccessException) { }
         }
     }
 

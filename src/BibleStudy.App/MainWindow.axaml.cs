@@ -471,8 +471,8 @@ public partial class MainWindow : AppWindow
             BookBox.SelectedItem = _books.FirstOrDefault(b => b.Id == prev) ?? _books.FirstOrDefault(b => b.Id == "JHN") ?? _books.FirstOrDefault();
             if (_firstBooks) { ChapterBox.Value = Math.Max(1, _settings.Chapter); _firstBooks = false; }
         }
-        catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
-        finally { _loading = false; }
+        catch (Exception ex) { if (generation != _booksGeneration) return; StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
+        finally { if (generation == _booksGeneration) _loading = false; }   // a newer load is still filling the lists
         if (Home.IsVisible) { PrepareDaily(); Home.Show(_books, _read, Home.OpenBook); }
         if (SideTabs.SelectedIndex == SettingsTab) UpdateOfflineInfo();
         RefreshLists();
@@ -544,7 +544,7 @@ public partial class MainWindow : AppWindow
             ShowReaderScene(b, ch.Number);
             if (StudiedHint(_curBook, _curChapter) is { } studied) ReaderPanel.Children.Add(studied);
             if (cols.Count > 1 && !_independent) BuildStickyHeader(cols);
-            var notes = cols.Select(c => c.C?.Footnotes?.OrderBy(f => f.NoteId).Select((f, i) => (f.NoteId, Letter: NoteLetter(i), f.Text))
+            var notes = cols.Select(c => c.C?.Footnotes?.OrderBy(f => f.NoteId).DistinctBy(f => f.NoteId).Select((f, i) => (f.NoteId, Letter: NoteLetter(i), f.Text))   // an imported file can use a number twice
                 .ToDictionary(x => x.NoteId, x => (x.Letter, x.Text))).ToList();
             await LoadChapterRefsAsync(b.Id, number);
             if (generation != _showGeneration) return;
@@ -968,15 +968,17 @@ public partial class MainWindow : AppWindow
         _studyCount++;
         RevealSideTab(3);
         StudyPanel.Children.Clear();
-        StudyPanel.Children.Add(new TextBlock { Text = Loc.Quote(span.Word.Trim()), FontSize = 20, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        var head = new TextBlock { Text = Loc.Quote(span.Word.Trim()), FontSize = 20, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        StudyPanel.Children.Add(head);
         foreach (var id in span.Strongs)
         {
             try
             {
                 StatusText.Text = L("Lade Wörterbuch …");
                 var e = await _strongs.LookupAsync(id);
+                if (!StillShows(StudyPanel, head)) return;   // another word was clicked meanwhile: its cards must not mix with these
                 StudyPanel.Children.Add(e is null ? new TextBlock { Text = id + L(": kein Eintrag") } : StudyCard(e));
-                if (e is not null && await StepCardAsync(id) is { } step) StudyPanel.Children.Add(step);
+                if (e is not null && await StepCardAsync(id) is { } step && StillShows(StudyPanel, head)) StudyPanel.Children.Add(step);
                 var all = new Button { Content = L("Alle Vorkommen") };
                 var conc = $"{id}  {e?.Lemma}  „{span.Word.Trim()}“";
                 all.Click += async (_, _) => await ShowConcordanceAsync(id, conc);
@@ -985,9 +987,11 @@ public partial class MainWindow : AppWindow
                 chart.Click += async (_, _) => await ShowWordChartAsync(id, chartWord);
                 StudyPanel.Children.Add(new ButtonRow { Children = { all, chart } });
             }
-            catch (Exception ex) { StudyPanel.Children.Add(new TextBlock { Text = L("{0}: Wörterbuch nicht verfügbar ({1})", id, NetError.Describe(ex)), TextWrapping = TextWrapping.Wrap }); }
+            catch (Exception ex) { if (!StillShows(StudyPanel, head)) return; StudyPanel.Children.Add(new TextBlock { Text = L("{0}: Wörterbuch nicht verfügbar ({1})", id, NetError.Describe(ex)), TextWrapping = TextWrapping.Wrap }); }
         }
+        if (!StillShows(StudyPanel, head)) return;
         await AddWordExtrasAsync(span);
+        if (!StillShows(StudyPanel, head)) return;
         var note = new TextBlock { Text = StrongsDictionary.Attribution + "  " + StepLexicon.Attribution, FontSize = 11, TextWrapping = TextWrapping.Wrap };
         note.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
         StudyPanel.Children.Add(note);
@@ -1131,7 +1135,7 @@ public partial class MainWindow : AppWindow
         if (_glassTop > 0 || _glassBottom > 0) ReaderPanel.Margin = ReaderPanel.Margin + new Thickness(0, _glassTop, 0, _glassBottom);
         ReaderPanel.Height = _independent ? Math.Max(240, ReaderScroll.Bounds.Height - 28) : double.NaN;
         if (_indepGrid is not null) _indepGrid.Height = Math.Max(160, ReaderPanel.Height - 70);
-        var width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : _settings.ReaderWidth)) : double.NaN;
+        var width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : Math.Max(320, _settings.ReaderWidth))) : double.NaN;
         // on whole pixels of the screen, as the arrange rounds it anyway (up): a width between two pixels (a phone at a scaling of 2.625) was
         // measured a fraction narrower than it was arranged, and every verse then broke its text into lines twice (see ReaderTextBlock)
         if (double.IsFinite(width) && ReaderPanel.UseLayoutRounding) width = Avalonia.Layout.LayoutHelper.RoundLayoutSizeUp(new Size(width, 0), Avalonia.Layout.LayoutHelper.GetLayoutScale(ReaderPanel)).Width;
