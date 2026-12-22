@@ -23,6 +23,35 @@ public class BibleStudyGroupTests : IDisposable
     static LiveRoom Room() => new(() => "<html>page</html>");
     static string Body((int Status, string Type, byte[] Body) r) => Encoding.UTF8.GetString(r.Body);
 
+    static string WrongCode(LiveRoom room, int i) { var c = $"wr{i:0000}"; return c == room.Code ? "wrxxxx" : c; }
+
+    [Fact]
+    public void Guessing_the_code_is_slowed_down()
+    {
+        var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        var room = new LiveRoom(() => "page", () => now);
+        for (var i = 0; i < LiveRoom.MaxWrongCodes; i++) Assert.Equal(404, room.Handle("GET", "/" + WrongCode(room, i), "", "guesser").Status);
+        // from now on not even the right code is answered to this address, in no way
+        Assert.Equal(429, room.Handle("GET", "/" + room.Code, "", "guesser").Status);
+        Assert.Equal(429, room.Handle("POST", "/" + room.Code + "/ask", """{"text":"Hi"}""", "guesser").Status);
+        Assert.Equal(0, room.Phones);
+        Assert.Equal(200, room.Handle("GET", "/" + room.Code, "", "someone else").Status);
+        now = now.AddSeconds(61);
+        Assert.Equal(200, room.Handle("GET", "/" + room.Code, "", "guesser").Status);
+    }
+
+    [Fact]
+    public void A_phone_with_the_page_of_the_last_room_is_not_locked_out()
+    {
+        var room = Room();
+        for (var i = 0; i < 100; i++)
+        {
+            Assert.Equal(404, room.Handle("GET", "/" + WrongCode(room, 1) + "/state?voter=x", "", "phone").Status);
+            Assert.Equal(404, room.Handle("GET", "/favicon.ico", "", "phone").Status);
+        }
+        Assert.Equal(200, room.Handle("GET", "/" + room.Code, "", "phone").Status);
+    }
+
     [Fact]
     public void Only_who_knows_the_code_gets_in()
     {
