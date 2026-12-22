@@ -51,7 +51,9 @@ public static partial class SwordModule
             }, wantBible) ?? throw new InvalidDataException(KindMissing(wantBible));
         }
         using var zip = ZipFile.OpenRead(path);
-        var entries = zip.Entries.ToDictionary(e => Normalize(e.FullName), e => e, StringComparer.OrdinalIgnoreCase);
+        // a package may name a file twice (packed again with another spelling): the first one counts
+        var entries = new Dictionary<string, ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);
+        foreach (var e in zip.Entries) entries.TryAdd(Normalize(e.FullName), e);
         foreach (var confEntry in zip.Entries.Where(e => IsConf(e.FullName)))
         {
             var full = confEntry.FullName.Replace('\\', '/');

@@ -21,6 +21,7 @@ public partial class MainWindow
 
     readonly Dictionary<(string Book, int Chapter), Dictionary<int, List<InterlinearWord>>> _interlinear = [];
     VerseRef? _grundtextRef;
+    int _grundtextRun;   // counts the calls: only the newest fills the panel (two quick clicks on the same verse showed every word twice)
     SpeechSynthesizer? _speech;
 
     void InitStudy()
@@ -46,19 +47,20 @@ public partial class MainWindow
     async Task ShowGrundtextAsync(VerseRef r)
     {
         _grundtextRef = r;
+        var run = ++_grundtextRun;
         GrundtextPanel.Children.Clear();
         ShowGrundtextVerse(null);
         GrundtextCheckBtn.IsVisible = false;
         GrundtextInfo.Text = L("{0} · lade …", Label(r));
         // Hebrew and Greek can be switched: the Old Testament also in the Septuagint, the New also in Hebrew
         var language = GrundtextLanguageOf(r);
-        if (language != NaturalGrundtextLanguage(r)) { await ShowOtherGrundtextAsync(r, language); return; }
+        if (language != NaturalGrundtextLanguage(r)) { await ShowOtherGrundtextAsync(r, language, run); return; }
         if (_grundtextOtherShown) { GrundtextDetail.Children.Clear(); _grundtextOtherShown = false; }
         try
         {
             if (!_interlinear.TryGetValue((r.Book, r.Chapter), out var chapter))
                 _interlinear[(r.Book, r.Chapter)] = chapter = await _hello.GetInterlinearAsync(r.Book, r.Chapter);
-            if (_grundtextRef != r) return; // the user moved on
+            if (run != _grundtextRun) return; // the user moved on
             if (!chapter.TryGetValue(r.Verse, out var words) || words.Count == 0) { GrundtextInfo.Text = L("{0} · keine Grundtextdaten für diesen Vers.", Label(r)); return; }
             var hebrew = words[0].IsHebrew;
             GrundtextPanel.FlowDirection = hebrew ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
@@ -68,7 +70,7 @@ public partial class MainWindow
             GrundtextSource.Text = HelloAoProvider.InterlinearAttribution + " · " + StrongsDictionary.Attribution;
             GrundtextCheckBtn.IsVisible = !AppPlatform.IsMobile;   // Claude Code runs on a computer only
         }
-        catch (Exception ex) { GrundtextInfo.Text = L("Grundtext nicht verfügbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { if (run == _grundtextRun) GrundtextInfo.Text = L("Grundtext nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     Control WordCell(InterlinearWord w)
@@ -100,6 +102,9 @@ public partial class MainWindow
         return cell;
     }
 
+    /// <summary>Whether a panel that is filled step by step still begins with what this call put there: a newer call has cleared it otherwise.</summary>
+    static bool StillShows(Panel panel, Control first) => panel.Children.Count > 0 && ReferenceEquals(panel.Children[0], first);
+
     /// <summary>Detail view of one original word: grammar, dictionary entry, and ways to dig deeper.</summary>
     async Task ShowGrundtextDetailAsync(InterlinearWord w)
     {
@@ -113,9 +118,11 @@ public partial class MainWindow
         {
             try
             {
-                if (await _strongs.LookupAsync(w.Strongs) is { } entry) GrundtextDetail.Children.Add(StudyCard(entry));
+                var entry = await _strongs.LookupAsync(w.Strongs);
+                if (!StillShows(GrundtextDetail, head)) return;   // another word was chosen meanwhile
+                if (entry is not null) GrundtextDetail.Children.Add(StudyCard(entry));
             }
-            catch (Exception ex) { GrundtextDetail.Children.Add(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap }); }
+            catch (Exception ex) { if (!StillShows(GrundtextDetail, head)) return; GrundtextDetail.Children.Add(new TextBlock { Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex), TextWrapping = TextWrapping.Wrap }); }
             var occurrences = new Button { Content = L("Alle Vorkommen") };
             occurrences.Click += async (_, _) => await ShowConcordanceAsync(w.Strongs, $"{w.Strongs}  {w.Text}");
             var deeper = new Button { Content = L("Mit Claude vertiefen"), Classes = { "primary" }, IsVisible = !AppPlatform.IsMobile };
@@ -181,7 +188,8 @@ public partial class MainWindow
     async Task ShowStrongDetailAsync(StrongsEntry e)
     {
         StrongDetail.Children.Clear();
-        StrongDetail.Children.Add(StudyCard(e));
+        var card = StudyCard(e);
+        StrongDetail.Children.Add(card);
         LayoutStrong();
         StrongDetailScroll.Offset = default;
         var stepTask = StepCardAsync(e.Id);
@@ -196,9 +204,9 @@ public partial class MainWindow
             await AiSendOrStopAsync();
         };
         StrongDetail.Children.Add(new ButtonRow { Children = { occurrences, deeper } });
-        if (await stepTask is { } step && StrongDetail.Children.Count > 0) StrongDetail.Children.Insert(1, step);
-        if (e.Id[0] == 'H' && await BdbCardAsync(e.Id) is { } bdbCard && StrongDetail.Children.Count > 1) StrongDetail.Children.Add(bdbCard);   // right under the dictionary card
-        if (e.Id[0] == 'G' && await LsjCardAsync(e.Id) is { } lsjCard && StrongDetail.Children.Count > 1) StrongDetail.Children.Add(lsjCard);
+        if (await stepTask is { } step && StillShows(StrongDetail, card)) StrongDetail.Children.Insert(1, step);
+        if (e.Id[0] == 'H' && await BdbCardAsync(e.Id) is { } bdbCard && StillShows(StrongDetail, card)) StrongDetail.Children.Add(bdbCard);   // right under the dictionary card
+        if (e.Id[0] == 'G' && await LsjCardAsync(e.Id) is { } lsjCard && StillShows(StrongDetail, card)) StrongDetail.Children.Add(lsjCard);
     }
 
     async Task AskClaudeToCheckAsync()
@@ -247,7 +255,7 @@ public partial class MainWindow
             BackupInfo.Text = L("Exportiert nach {0}", path);
         }
         catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
-        finally { try { File.Delete(snapshot); } catch (IOException) { } }
+        finally { try { File.Delete(snapshot); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
     async Task ImportAsync(bool guest = false)
@@ -290,8 +298,7 @@ public partial class MainWindow
             var name = stem;
             for (var n = 2; Directory.Exists(Path.Combine(_root, "vaults", name)); n++) name = stem + $" ({n})";   // a second import in the same minute
             var target = Path.Combine(_root, "vaults", name, "vault.db");
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            vaultEntry.ExtractToFile(target);
+            PlaceVault(vaultEntry, target);
             if (guest) RememberGuest(name, given ?? name);
             else _readStore.MergeFrom(target);   // what the file says was read counts here too (nothing already read is removed)
             // a guest import leaves the settings of this computer alone (colors, switches)

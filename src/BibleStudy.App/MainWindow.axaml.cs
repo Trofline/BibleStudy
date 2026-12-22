@@ -147,7 +147,7 @@ public partial class MainWindow : AppWindow
         AddHandler(PointerPressedEvent, OnMouseSideButtons, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         ReadBtn.Click += (_, _) => SetRead(_curBook, [_curChapter], ReadBtn.IsChecked == true);
         Home.ChapterChosen += async (book, chapter) => await GoToAsync(book, chapter);
-        Home.ReadChanged += SetRead;
+        Home.ReadChanged += (book, chapters, read) => SetRead(book, chapters, read, celebrate: chapters.Count == 1 && Home.OpenBook == book);   // a tick in the grid of a book, not a whole section at once
 
         ActualThemeVariantChanged += async (_, _) => await RedrawChapterAsync(); // highlight opacity depends on the theme
         ReaderScroll.AddHandler(PointerPressedEvent, OnReaderBackgroundPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -294,9 +294,8 @@ public partial class MainWindow : AppWindow
         Home.Resume = _vault.GetLastPosition() is { } last && _books.Any(b => b.Id == last.Book) ? (last.Book, last.Chapter, $"{BookName(last.Book)} {last.Chapter}") : null;
         Home.ReadingLine = ReadingLine();
         var recent = new List<(string, string, string, Action)>();
-        var votd = VerseOfTheDay();
         if (PlanTodayCard() is { } planCard) recent.Add((L("Heute dran"), planCard.Label, planCard.Hint, planCard.Go));   // the running reading plan comes first
-        recent.Add((L("Vers des Tages"), Label(votd), L("Klicken zum Lesen"), () => _ = GoToDailyVerseAsync(votd)));
+        PrepareDaily();
         var dueCards = Memory.Ids.Count(i => Memory.IsDue(i, DateTime.Now));
         if (dueCards > 0) recent.Add((L("Auswendig lernen"), L("{0} Verse fällig", dueCards), L("Klicken zum Üben"), () => OpenWork(NavGroups.First(g => g.Name == "Planen"), MemoryTab)));
         foreach (var d in _vault.GetDocuments().OrderByDescending(d => d.Updated).Take(4))
@@ -310,6 +309,7 @@ public partial class MainWindow : AppWindow
             recent.Add((L("Markierung"), Label(m.Ref), m.Note.Length > 0 ? Shorten(m.Note.ReplaceLineEndings(" "), 80) : Shorten(m.Text, 80), () => _ = GoToAsync(mark.Ref.Book, mark.Ref.Chapter, mark.Ref.Verse)));
         }
         Home.Recent = recent;
+        Home.Scenes = _settings.BookScenes;
         Home.Show(_books, _read, Home.OpenBook);
         Home.IsVisible = true; ReaderHost.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false;
         _ = RefreshWidgetsAsync();   // the widgets on the phone show what this page shows
@@ -415,14 +415,16 @@ public partial class MainWindow : AppWindow
         else if (p.IsXButton2Pressed) { e.Handled = true; _ = GoForwardAsync(); }
     }
 
-    void SetRead(string book, IReadOnlyList<int> chapters, bool read)
+    void SetRead(string book, IReadOnlyList<int> chapters, bool read, bool celebrate = true)
     {
         if (book == "") return;
+        var done = IsBookRead(book);
         _vault.SetRead(book, chapters, read);
         _read = _vault.GetReadChapters();
         if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
         _ = RefreshWidgetsAsync();
         ReadBtn.IsChecked = _read.Contains((_curBook, _curChapter));
+        if (celebrate && read && !done && IsBookRead(book)) ShowBookDone(book);
     }
 
     void UpdateOfflineInfo()
@@ -467,9 +469,9 @@ public partial class MainWindow : AppWindow
             BookBox.SelectedItem = _books.FirstOrDefault(b => b.Id == prev) ?? _books.FirstOrDefault(b => b.Id == "JHN") ?? _books.FirstOrDefault();
             if (_firstBooks) { ChapterBox.Value = Math.Max(1, _settings.Chapter); _firstBooks = false; }
         }
-        catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
-        finally { _loading = false; }
-        if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
+        catch (Exception ex) { if (generation != _booksGeneration) return; StatusText.Text = L("Fehler: ") + NetError.Describe(ex); }
+        finally { if (generation == _booksGeneration) _loading = false; }   // a newer load is still filling the lists
+        if (Home.IsVisible) { PrepareDaily(); Home.Show(_books, _read, Home.OpenBook); }
         if (SideTabs.SelectedIndex == SettingsTab) UpdateOfflineInfo();
         RefreshLists();
         foreach (var tab in _contextTabs.Values.ToList()) _ = DrawContextTabAsync(tab);   // they read in this translation and name its books
@@ -531,14 +533,16 @@ public partial class MainWindow : AppWindow
             FitReader();
             var kicker = new TextBlock { Text = b.CommonName.ToUpperInvariant(), FontSize = 13, FontWeight = FontWeight.SemiBold, LetterSpacing = 3, Margin = new(8, 0, 0, 0) };
             kicker.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
-            var numeral = new TextBlock { Text = _settings.ChapterHeading && !_independent ? ch.Number.ToString() : $"{b.CommonName} {ch.Number}", FontSize = _settings.ChapterHeading && !_independent ? 64 : 26, FontFamily = UiSerif, FontWeight = FontWeight.SemiBold, Margin = new(8, 0, 0, 14) };
+            var numeral = new TextBlock { Text = _settings.ChapterHeading && !_independent ? ch.Number.ToString() : $"{b.CommonName} {ch.Number}", FontSize = _settings.ChapterHeading && !_independent ? 84 : 26, FontFamily = UiSerif, FontWeight = FontWeight.SemiBold, Margin = new(8, 0, 0, 14) };
+            if (_settings.ChapterHeading && !_independent) { numeral.LineHeight = 84; numeral.Margin = new(6, 0, 0, 12); }   // (the font leaves much air under its figures)
             numeral.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
             if (_settings.ChapterHeading && !_independent) ReaderPanel.Children.Add(kicker);
             ReaderPanel.Children.Add(numeral);
             if (!_independent) ReaderPanel.Children.Add(ChapterMeta(ch));
+            ShowReaderScene(b, ch.Number);
             if (StudiedHint(_curBook, _curChapter) is { } studied) ReaderPanel.Children.Add(studied);
             if (cols.Count > 1 && !_independent) BuildStickyHeader(cols);
-            var notes = cols.Select(c => c.C?.Footnotes?.OrderBy(f => f.NoteId).Select((f, i) => (f.NoteId, Letter: NoteLetter(i), f.Text))
+            var notes = cols.Select(c => c.C?.Footnotes?.OrderBy(f => f.NoteId).DistinctBy(f => f.NoteId).Select((f, i) => (f.NoteId, Letter: NoteLetter(i), f.Text))   // an imported file can use a number twice
                 .ToDictionary(x => x.NoteId, x => (x.Letter, x.Text))).ToList();
             await LoadChapterRefsAsync(b.Id, number);
             if (generation != _showGeneration) return;
@@ -962,15 +966,17 @@ public partial class MainWindow : AppWindow
         _studyCount++;
         RevealSideTab(3);
         StudyPanel.Children.Clear();
-        StudyPanel.Children.Add(new TextBlock { Text = Loc.Quote(span.Word.Trim()), FontSize = 20, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        var head = new TextBlock { Text = Loc.Quote(span.Word.Trim()), FontSize = 20, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        StudyPanel.Children.Add(head);
         foreach (var id in span.Strongs)
         {
             try
             {
                 StatusText.Text = L("Lade Wörterbuch …");
                 var e = await _strongs.LookupAsync(id);
+                if (!StillShows(StudyPanel, head)) return;   // another word was clicked meanwhile: its cards must not mix with these
                 StudyPanel.Children.Add(e is null ? new TextBlock { Text = id + L(": kein Eintrag") } : StudyCard(e));
-                if (e is not null && await StepCardAsync(id) is { } step) StudyPanel.Children.Add(step);
+                if (e is not null && await StepCardAsync(id) is { } step && StillShows(StudyPanel, head)) StudyPanel.Children.Add(step);
                 var all = new Button { Content = L("Alle Vorkommen") };
                 var conc = $"{id}  {e?.Lemma}  „{span.Word.Trim()}“";
                 all.Click += async (_, _) => await ShowConcordanceAsync(id, conc);
@@ -979,9 +985,11 @@ public partial class MainWindow : AppWindow
                 chart.Click += async (_, _) => await ShowWordChartAsync(id, chartWord);
                 StudyPanel.Children.Add(new ButtonRow { Children = { all, chart } });
             }
-            catch (Exception ex) { StudyPanel.Children.Add(new TextBlock { Text = L("{0}: Wörterbuch nicht verfügbar ({1})", id, NetError.Describe(ex)), TextWrapping = TextWrapping.Wrap }); }
+            catch (Exception ex) { if (!StillShows(StudyPanel, head)) return; StudyPanel.Children.Add(new TextBlock { Text = L("{0}: Wörterbuch nicht verfügbar ({1})", id, NetError.Describe(ex)), TextWrapping = TextWrapping.Wrap }); }
         }
+        if (!StillShows(StudyPanel, head)) return;
         await AddWordExtrasAsync(span);
+        if (!StillShows(StudyPanel, head)) return;
         var note = new TextBlock { Text = StrongsDictionary.Attribution + "  " + StepLexicon.Attribution, FontSize = 11, TextWrapping = TextWrapping.Wrap };
         note.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
         StudyPanel.Children.Add(note);
@@ -1125,11 +1133,12 @@ public partial class MainWindow : AppWindow
         if (_glassTop > 0 || _glassBottom > 0) ReaderPanel.Margin = ReaderPanel.Margin + new Thickness(0, _glassTop, 0, _glassBottom);
         ReaderPanel.Height = _independent ? Math.Max(240, ReaderScroll.Bounds.Height - 28) : double.NaN;
         if (_indepGrid is not null) _indepGrid.Height = Math.Max(160, ReaderPanel.Height - 70);
-        var width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : _settings.ReaderWidth)) : double.NaN;
+        var width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : Math.Max(320, _settings.ReaderWidth))) : double.NaN;
         // on whole pixels of the screen, as the arrange rounds it anyway (up): a width between two pixels (a phone at a scaling of 2.625) was
         // measured a fraction narrower than it was arranged, and every verse then broke its text into lines twice (see ReaderTextBlock)
         if (double.IsFinite(width) && ReaderPanel.UseLayoutRounding) width = Avalonia.Layout.LayoutHelper.RoundLayoutSizeUp(new Size(width, 0), Avalonia.Layout.LayoutHelper.GetLayoutScale(ReaderPanel)).Width;
         ReaderPanel.Width = width;
+        FitReaderScene();
     }
 
     /// <summary>A click into empty space (not on a verse, button or scroll bar) takes the selection away again.</summary>

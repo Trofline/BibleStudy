@@ -294,6 +294,8 @@ public sealed class AppSettings
     public bool Justify { get; set; }
     public bool ScrollMarksRead { get; set; }
     public bool ChapterHeading { get; set; } = true;
+    /// <summary>The landscape in the color of the book behind the head of a chapter, the start page and the page of a book.</summary>
+    public bool BookScenes { get; set; } = true;
     public string Accent { get; set; } = DefaultAccent;   // a ready-made name or a colour of the user ("#RRGGBB")
     public const string DefaultAccent = "Saphir";   // sapphire blue #2457A6; before it was "Schiefer" (slate), and before that "Messing"
     /// <summary>False in settings from before 2.0: there "Messing" was the default, and it moves to the new default once.</summary>
@@ -470,14 +472,14 @@ public sealed class AppSettings
         for (var attempt = 0; existed && json is null; attempt++)
         {
             try { json = File.ReadAllText(path); }
-            catch (IOException) when (attempt < 25) { Thread.Sleep(200); }
+            catch (Exception ex) when (attempt < 25 && ex is IOException or UnauthorizedAccessException) { Thread.Sleep(200); }
         }
         AppSettings s;
         try { s = json is null ? new() : JsonSerializer.Deserialize<AppSettings>(json) ?? new(); }
         catch (JsonException)
         {
             // an unreadable file is kept next to it, so nothing is lost when the defaults are saved over it
-            try { File.Copy(path, path + $".broken-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: true); } catch (IOException) { }
+            try { File.Copy(path, path + $".broken-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             s = new();
         }
         if (!existed) { s.TourPending = true; s.BackupSchedule = "weekly"; s.BackupAsked = true; }   // new installations back up weekly from the start
@@ -550,6 +552,14 @@ public sealed class ReadTabState
     public double SideWidth { get; set; } = 500;
     public bool XrefInText { get; set; }
     public bool ThreadGraph { get; set; }
+
+    /// <summary>A tab of its own with the same look.</summary>
+    public ReadTabState Copy()
+    {
+        var c = (ReadTabState)MemberwiseClone();
+        c.Columns = Columns.Select(x => new ParallelPresetColumn { TranslationId = x.TranslationId, Book = x.Book, Chapter = x.Chapter }).ToList();
+        return c;
+    }
 }
 
 public sealed class TranslationAlias

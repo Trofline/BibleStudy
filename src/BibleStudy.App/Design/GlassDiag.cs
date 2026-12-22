@@ -31,7 +31,7 @@ public partial class MainWindow
                 $"cadence={d.CapturesSkippedByCadence} dirty={d.CapturesSkippedByDirtyRect} invalidations={d.RendererInvalidations} copies={d.FullBitmapCopies} " +
                 $"probeCaptures={LiquidGlassBackdropProvider.ProbeCaptures}");
             Console.WriteLine(line);
-            try { File.AppendAllText(Path.Combine(BibleStudy.Core.AppPaths.Root, "glassdiag.log"), line + Environment.NewLine); } catch (IOException) { }
+            try { File.AppendAllText(Path.Combine(BibleStudy.Core.AppPaths.Root, "glassdiag.log"), line + Environment.NewLine); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         };
         timer.Start();
     }

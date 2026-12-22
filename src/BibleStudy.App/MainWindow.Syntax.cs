@@ -62,7 +62,7 @@ public partial class MainWindow
         var (book, chapter) = (_curBook, _curChapter);
         try { data = await _syntax.GetVerseAsync(book, chapter, verse); }
         catch (Exception ex) { status.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex); return; }
-        if (_selected != verse || _curBook != book || _curChapter != chapter) return;   // the reader moved on meanwhile
+        if (_selected != verse || _curBook != book || _curChapter != chapter || !_syntaxView.Children.Contains(status)) return;   // the reader moved on or asked again meanwhile
         _syntaxView.Children.Remove(status);
         if (data is null || data.Words.Count == 0) { _syntaxView.Children.Add(new TextBlock { Text = L("Für diesen Vers gibt es keine Syntaxdaten."), Classes = { "caption" } }); return; }
 

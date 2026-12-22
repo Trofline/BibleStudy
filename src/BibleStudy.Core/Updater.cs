@@ -194,7 +194,7 @@ public sealed class Updater(HttpClient http)
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
             var list = ParseReleases(json);
-            try { Directory.CreateDirectory(AppPaths.Root); File.WriteAllText(cache, JsonSerializer.Serialize(list)); } catch (IOException) { /* the cache is optional */ }
+            try { Directory.CreateDirectory(AppPaths.Root); File.WriteAllText(cache, JsonSerializer.Serialize(list)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* the cache is optional */ }
             return list;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)

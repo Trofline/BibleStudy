@@ -1025,6 +1025,7 @@
   "Groß-/Kleinschreibung beachten": "Respecter la casse",
   "Große Propheten": "Grands prophètes",
   "Großes Kapitel-Kopfstück (sonst schlicht)": "Grand titre de chapitre (sinon simple)",
+  "Landschaft des Buches hinter Kapitelkopf und Startseite": "Paysage du livre derrière le titre du chapitre et la page d’accueil",
   "Grundform oder Strong-Nummer (optional), z. B. G26": "Forme de base ou numéro de Strong (facultatif), p. ex. G26",
   "Grundform von …": "forme de base de …",
   "Grundform: findet ging, gegangen, geht …": "Forme de base : trouve allé, va, vont …",
@@ -4643,5 +4644,8 @@
   "Wähle die Version, die du haben möchtest, zum Beispiel die vorige, wenn die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choisis la version que tu veux, par exemple la précédente si la nouvelle a un problème. Tes données sont d'abord sauvegardées.",
   "läuft gerade": "en cours d'utilisation",
   "neueste": "la plus récente",
-  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choisir et installer une version précise, même plus ancienne si la nouvelle a un problème. Tes données sont d'abord sauvegardées."
+  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choisir et installer une version précise, même plus ancienne si la nouvelle a un problème. Tes données sont d'abord sauvegardées.",
+  "{0} ist gelesen": "{0} : lecture terminée",
+  "{0} von {1} Büchern gelesen": "{0} livres lus sur {1}",
+  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "Le fichier est endommagé ou structuré autrement que prévu et ne peut pas être lu."
 }

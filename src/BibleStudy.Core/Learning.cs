@@ -80,7 +80,7 @@ public sealed class LearnStore(string path)
                     catch (JsonException)
                     {
                         // an unreadable file is kept next to it, so nothing is lost when new progress is saved
-                        try { File.Copy(path, path + $".broken-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: true); } catch (IOException) { }
+                        try { File.Copy(path, path + $".broken-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                         _cards = [];
                     }
                 }

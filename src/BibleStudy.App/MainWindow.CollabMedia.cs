@@ -324,7 +324,7 @@ public partial class MainWindow
             var quality = CameraQuality.Of(_settings.CollabCameraQuality, _settings.CollabCameraFps);
             var camera = await OpenCameraAsync(quality);
             if (camera is null) { _camOn = false; return; }
-            if (!_camOn) { camera.Dispose(); return; }   // switched off (or left) while it opened
+            if (!_camOn || _camera is not null) { camera.Dispose(); return; }   // switched off (or left) while it opened; or off and on again, and the other one was quicker
             _camera = camera;
             _mediaInfo.Text = "";
         }

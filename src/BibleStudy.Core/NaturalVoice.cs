@@ -100,7 +100,7 @@ public static class NaturalVoice
             }
             if (final is not null) File.Move(part, final, overwrite: true);
         }
-        catch { try { File.Delete(part); } catch (IOException) { } throw; }
+        catch { try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { } throw; }
     }
 
     /// <summary>Makes a WAV file of the text. Throws when the program fails.</summary>

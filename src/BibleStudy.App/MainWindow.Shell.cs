@@ -141,7 +141,8 @@ public partial class MainWindow
             e.Cancel = true; _closeAnimating = true;
             Dispatcher.UIThread.Post(async () =>
             {
-                await PlayCloseAnimationAsync();
+                try { await PlayCloseAnimationAsync(); }
+                catch (Exception ex) { ErrorLog.Write(ex); }   // otherwise the window could not be closed any more
                 _closeAnimating = false;
                 if (toTray) { Hide(); ResetAfterCloseAnimation(); }
                 else { _closeAnimated = true; Close(); }

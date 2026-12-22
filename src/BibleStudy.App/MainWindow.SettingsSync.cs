@@ -30,6 +30,7 @@ public partial class MainWindow
         [nameof(AppSettings.JesusRed)] = () => JesusRedCheck.IsChecked = _settings.JesusRed,
         [nameof(AppSettings.JesusFromKjv)] = () => JesusFromKjvCheck.IsChecked = _settings.JesusFromKjv,
         [nameof(AppSettings.Justify)] = () => JustifyCheck.IsChecked = _settings.Justify,
+        [nameof(AppSettings.BookScenes)] = () => SceneCheck.IsChecked = _settings.BookScenes,
         [nameof(AppSettings.ChapterHeading)] = () => HeadingCheck.IsChecked = _settings.ChapterHeading,
         [nameof(AppSettings.ScrollMarksRead)] = () => ScrollReadCheck.IsChecked = _settings.ScrollMarksRead,
         [nameof(AppSettings.Animations)] = () => AnimationsCheck.IsChecked = _settings.Animations,

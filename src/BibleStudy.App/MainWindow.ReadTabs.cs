@@ -24,6 +24,7 @@ public partial class MainWindow
     List<ReadTabState> _readTabs = [];
     int _readTab;
     bool _switchingReadTab, _readTabsReady;
+    int _readTabGeneration;   // only the newest switch may finish: the one before may still be loading its translation
 
     bool SeveralReadTabs => _readTabs.Count > 1;
 
@@ -41,9 +42,12 @@ public partial class MainWindow
         Book = _curBook, Chapter = _curChapter, Verse = _selected,
         Scroll = ReaderScroll.Offset.Y,
         Columns = _extras.Where(e => e.Translation is not null).Select(e => new ParallelPresetColumn { TranslationId = e.Translation!.Id, Book = e.Own?.Book, Chapter = e.Own?.Chapter ?? 0 }).ToList(),
-        SideOpen = SidePanel.IsVisible && !_sideClosing, SideTab = SideTabs.SelectedIndex, SideWidth = SidePanel.Width,
+        SideOpen = SideShown, SideTab = SideTabs.SelectedIndex, SideWidth = SidePanel.Width,
         XrefInText = _xrefInText, ThreadGraph = _threadOn,
     };
+
+    /// <summary>How the open tab looks. While it is still loading, the reader shows the tab before: then its kept look counts.</summary>
+    ReadTabState OpenReadTab() => _switchingReadTab && _readTab < _readTabs.Count ? _readTabs[_readTab].Copy() : CaptureReadTab();
 
     /// <summary>Keeps the open tab's look in the settings (also called when the settings are saved, so a restart finds the tabs as they were).</summary>
     void StoreReadTabs()
@@ -70,8 +74,8 @@ public partial class MainWindow
         if (_curBook == "") { StatusText.Text = L("Erst eine Übersetzung wählen, dann lässt sich ein Kapitel in einem neuen Reiter öffnen."); return; }
         if (_readTabs.Count >= MaxReadTabs) { StatusText.Text = L("Höchstens {0} Lese-Reiter. Schließe erst einen.", MaxReadTabs); return; }
         if (_readTabs.Count == 0) _readTabs.Add(CaptureReadTab());
-        else _readTabs[_readTab] = CaptureReadTab();
-        var copy = CaptureReadTab();
+        else _readTabs[_readTab] = OpenReadTab();
+        var copy = _readTabs[_readTab].Copy();
         if (at is { } r) { copy.Book = r.Book; copy.Chapter = r.Chapter; copy.Verse = r.Verse > 0 ? r.Verse : null; copy.Scroll = -1; }
         _readTabs.Insert(_readTab + 1, copy);
         _readTab++;
@@ -86,7 +90,7 @@ public partial class MainWindow
     {
         if (i < 0 || i >= _readTabs.Count) return;
         if (i == _readTab) { ShowReader(); RebuildTabStrip(); return; }
-        _readTabs[_readTab] = CaptureReadTab();
+        _readTabs[_readTab] = OpenReadTab();
         _readTab = i;
         RebuildTabStrip();
         await ApplyReadTabAsync(_readTabs[i]);
@@ -117,6 +121,7 @@ public partial class MainWindow
     /// <summary>Puts a tab's look into the reader: translation, side panel, cross references, parallel columns, passage, then the scroll position.</summary>
     async Task ApplyReadTabAsync(ReadTabState s)
     {
+        var generation = ++_readTabGeneration;
         _switchingReadTab = true;
         try
         {
@@ -124,7 +129,7 @@ public partial class MainWindow
             // the side panel and the cross references first: the chapter is drawn once, with all of it
             SidePanel.Width = Math.Clamp(s.SideWidth, 300, 760);
             if (s.SideTab >= 0 && s.SideTab < SideTabs.ItemCount && SideTabs.SelectedIndex != s.SideTab) SideTabs.SelectedIndex = s.SideTab;
-            if (SidePanel.IsVisible != s.SideOpen) SetPanelOpen(s.SideOpen);
+            if (SideShown != s.SideOpen) SetPanelOpen(s.SideOpen);
             _xrefInText = _settings.XrefInText = s.XrefInText;
             _threadOn = _settings.ThreadGraph = s.ThreadGraph;
 
@@ -140,6 +145,7 @@ public partial class MainWindow
                 }
                 finally { _quietPickers = false; }
                 await LoadBooksAsync(redraw: false);
+                if (generation != _readTabGeneration) return;
             }
 
             _loading = true;
@@ -158,6 +164,7 @@ public partial class MainWindow
             }
             finally { _loading = false; }
             await ShowChapterAsync(s.Verse, keepScroll: false);
+            if (generation != _readTabGeneration) return;
             if (s.Scroll >= 0)
             {
                 // after the layout: the verses need their height before the offset means the same place again
@@ -166,7 +173,7 @@ public partial class MainWindow
                 Dispatcher.UIThread.Post(() => ReaderScroll.Offset = new Vector(ReaderScroll.Offset.X, y), DispatcherPriority.Loaded);
             }
         }
-        finally { _switchingReadTab = false; }
+        finally { if (generation == _readTabGeneration) _switchingReadTab = false; }
         UpdatePickerLabels();
     }
 

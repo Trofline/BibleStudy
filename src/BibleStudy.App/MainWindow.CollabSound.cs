@@ -253,12 +253,13 @@ public partial class MainWindow
         if (!await Task.Run(Ffmpeg.CanH264)) { _mediaInfo.Text = L("Dieses FFmpeg kann kein H.264. Lade FFmpeg im Download-Manager unter „Kamera und Ton“ neu herunter."); return; }
         // first the choice: which screen (with a picture of each), nothing goes out before
         if (await PickScreenAsync() is not { } pick) return;
+        if (_screenOn) return;   // started from somewhere else while the choice was open
         _screenOn = true;   // while it starts: a second tap does not start it twice
         RefreshScreenButton();
         try
         {
             var s = await MediaIO.StartScreenAsync(OnOwnScreenUnit, pick.Source, OnScreenEnded);
-            if (!_screenOn) { s.Dispose(); return; }   // switched off (or left) while it started
+            if (!_screenOn || _screen is not null) { s.Dispose(); return; }   // switched off (or left) while it started
             _screen = s; _sharedScreen = pick.Source; _sharedName = pick.Name;
             _mediaInfo.Text = SharingText();
             ShowShareMarks();

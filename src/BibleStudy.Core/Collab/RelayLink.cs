@@ -334,7 +334,7 @@ public sealed class RelayLink : ICollabLink
         for (var at = 0; at + 4 <= plain.Length;)
         {
             var n = BitConverter.ToInt32(plain, at);
-            if (n < 0 || at + 4 + n > plain.Length) return;
+            if (n < 0 || n > plain.Length - at - 4) return;
             var text = Encoding.UTF8.GetString(plain, at + 4, n);
             at += 4 + n;
             Remember(m, text);

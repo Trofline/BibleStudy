@@ -42,6 +42,12 @@ public sealed class LiveRoom : IDisposable
     readonly List<LiveQuestion> _questions = [];
     readonly Dictionary<string, Queue<DateTime>> _askedBy = [];   // address → times of the last questions (at most 5 a minute)
     readonly HashSet<string> _phones = [];
+    readonly Dictionary<string, (DateTime Since, HashSet<string> Codes)> _wrong = [];   // address → the wrong codes it tried in the last minute
+    readonly Func<DateTime> _clock;
+
+    /// <summary>So many different wrong codes may one address try in a minute; after that it gets no answer until the minute is over.</summary>
+    public const int MaxWrongCodes = 10;
+    static readonly TimeSpan WrongCodeWindow = TimeSpan.FromMinutes(1);
 
     /// <summary>The secret part of the address; letters and digits that cannot be mixed up (no 0/O, 1/l/I).</summary>
     public string Code { get; } = MakeCode();
@@ -52,13 +58,13 @@ public sealed class LiveRoom : IDisposable
     public event Action? Changed;
 
     /// <param name="page">The web page for the phones (with its texts in the language of the program).</param>
-    public LiveRoom(Func<string> page) => _page = page;
+    /// <param name="clock">The time (for tests).</param>
+    public LiveRoom(Func<string> page, Func<DateTime>? clock = null) { _page = page; _clock = clock ?? (() => DateTime.UtcNow); }
 
-    static string MakeCode()
-    {
-        const string letters = "abcdefghjkmnpqrstuvwxyz23456789";
-        return string.Concat(RandomNumberGenerator.GetBytes(6).Select(b => letters[b % letters.Length]));
-    }
+    const string CodeLetters = "abcdefghjkmnpqrstuvwxyz23456789";
+    const int CodeLength = 6;
+
+    static string MakeCode() => RandomNumberGenerator.GetString(CodeLetters, CodeLength);
 
     // ---- starting -------------------------------------------------------------------------------------------------------
 
@@ -276,6 +282,8 @@ public sealed class LiveRoom : IDisposable
         var path = target.Split('?', 2)[0].TrimEnd('/');
         var query = target.Contains('?') ? target[(target.IndexOf('?') + 1)..] : "";
         var prefix = "/" + Code;
+        // before the code is looked at: a right guess among too many wrong ones must not be answered either
+        if (TooManyWrongCodes(from, path)) return (429, "text/plain; charset=utf-8", "Too many wrong codes. Try again in a minute."u8.ToArray());
         if (!path.Equals(prefix, StringComparison.Ordinal) && !path.StartsWith(prefix + "/", StringComparison.Ordinal)) return NotFound();
         var rest = path[prefix.Length..];
         switch (method, rest)
@@ -309,6 +317,30 @@ public sealed class LiveRoom : IDisposable
         static (int, string, byte[]) Ok(bool ok) => (ok ? 200 : 400, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(ok ? "{\"ok\":true}" : "{\"ok\":false}"));
         static string Str(JsonElement j, string name) => j.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
         static JsonElement? ParseJson(string s) { try { using var d = JsonDocument.Parse(s); return d.RootElement.Clone(); } catch (JsonException) { return null; } }
+    }
+
+    /// <summary>
+    /// Notes a wrong code and says whether this address tried too many. Only different codes count: a phone that still has the page of the last
+    /// room open asks for the same old code every few seconds. What is no code at all (the browser looking for /favicon.ico) does not count.
+    /// </summary>
+    bool TooManyWrongCodes(string from, string path)
+    {
+        var code = path.Split('/', 3) is { Length: > 1 } parts ? parts[1] : "";
+        lock (_gate)
+        {
+            var now = _clock();
+            var known = _wrong.TryGetValue(from, out var tried);
+            if (known && now - tried.Since >= WrongCodeWindow) { _wrong.Remove(from); known = false; }
+            if (known && tried.Codes.Count >= MaxWrongCodes) return true;
+            if (code == Code || code.Length != CodeLength || code.Contains('.')) return false;
+            if (!known)
+            {
+                foreach (var old in _wrong.Where(w => now - w.Value.Since >= WrongCodeWindow).Select(w => w.Key).ToList()) _wrong.Remove(old);
+                _wrong[from] = tried = (now, []);
+            }
+            tried.Codes.Add(code);
+            return false;
+        }
     }
 
     static string? QueryValue(string query, string key)
@@ -355,7 +387,7 @@ public sealed class LiveRoom : IDisposable
 
     static async Task WriteAsync(Stream stream, int status, string type, byte[] body, CancellationToken ct)
     {
-        var reason = status switch { 200 => "OK", 400 => "Bad Request", _ => "Not Found" };
+        var reason = status switch { 200 => "OK", 400 => "Bad Request", 429 => "Too Many Requests", _ => "Not Found" };
         var head = $"HTTP/1.1 {status} {reason}\r\nContent-Type: {type}\r\nContent-Length: {body.Length}\r\nCache-Control: no-store\r\n" +
                    "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n";
         await stream.WriteAsync(Encoding.ASCII.GetBytes(head), ct);

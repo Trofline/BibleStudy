@@ -134,7 +134,7 @@ public partial class MainWindow
     async Task Chapters(TranslationInfo t, IProgress<string> p, CancellationToken ct)
     {
         await OfflineDownloader.DownloadAsync(_provider, t.Id, new Progress<(int Done, int Total)>(x => p.Report(L("{0}/{1} Kapitel", x.Done, x.Total))), ct);
-        try { Directory.CreateDirectory(CacheDir("api", t.Id)); File.WriteAllText(Path.Combine(CacheDir("api", t.Id), OfflineMarker), ""); } catch (IOException) { }
+        try { Directory.CreateDirectory(CacheDir("api", t.Id)); File.WriteAllText(Path.Combine(CacheDir("api", t.Id), OfflineMarker), ""); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
     void ShowDownloadAll()

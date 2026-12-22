@@ -110,7 +110,7 @@ public partial class MainWindow
             BackupInfo.Text = L("Vaults ({0}) exportiert nach {1}", vaults.Count, path);
         }
         catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
-        finally { foreach (var t in temp) try { File.Delete(t); } catch (IOException) { } }
+        finally { foreach (var t in temp) try { File.Delete(t); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
     /// <summary>Opens a ZIP with several vaults: every vault in it comes in under a name that is still free.</summary>
@@ -122,8 +122,7 @@ public partial class MainWindow
         {
             var name = FreeVaultName(guest ? L("{0} (Gast)", given) : given);
             var target = Path.Combine(_root, "vaults", name, "vault.db");
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            entry.ExtractToFile(target);
+            PlaceVault(entry, target);
             if (guest) RememberGuest(name, given);
             else _readStore.MergeFrom(target);
             first ??= name; count++;
@@ -132,6 +131,24 @@ public partial class MainWindow
         if (!guest) ApplyImportedSettings(zip);
         await SwitchVaultAsync(first);
         BackupInfo.Text = guest ? L("{0} Vaults als Gast importiert. Sie verschwinden, wenn du das Programm schließt; deine eigenen Daten bleiben unberührt.", count) : L("{0} Vaults importiert, jeweils als neuer Vault.", count);
+    }
+
+    /// <summary>Unpacks a vault into its new folder. A damaged one is not left lying there: it would stand in the list and could never be opened.</summary>
+    static void PlaceVault(ZipArchiveEntry entry, string target)
+    {
+        var dir = Path.GetDirectoryName(target)!;
+        Directory.CreateDirectory(dir);
+        try
+        {
+            entry.ExtractToFile(target);
+            new VaultStore(target, Path.GetFileName(dir)).Summary();
+        }
+        catch
+        {
+            SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); }
+            throw;
+        }
     }
 
     static IEnumerable<(ZipArchiveEntry Entry, string Name)> BundleVaults(ZipArchive zip) =>
@@ -163,7 +180,7 @@ public partial class MainWindow
             if (guest && added.Count > 0) File.AppendAllLines(Path.Combine(_root, GuestBibles), added);
             if (added.Count > 0) { await RefreshLocalBibleBoxAsync(); await ReloadTranslationsAsync(null); }
         }
-        finally { SqliteConnection.ClearAllPools(); try { File.Delete(db); } catch (IOException) { } }
+        finally { SqliteConnection.ClearAllPools(); try { File.Delete(db); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
     string FreeVaultName(string stem)

@@ -19,7 +19,6 @@ public static class TypingDots
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
         var bubble = new Border { Padding = new(14, 11), CornerRadius = new(16, 16, 16, 6), HorizontalAlignment = HorizontalAlignment.Left, Child = row };
         bubble.Bind(Border.BackgroundProperty, bubble.GetResourceObservable("BsSurface2"));
-        var cts = new CancellationTokenSource();
         for (var i = 0; i < 3; i++)
         {
             var dot = new Ellipse { Width = 8, Height = 8, Opacity = 0.35, RenderTransform = new TranslateTransform() };
@@ -34,10 +33,9 @@ public static class TypingDots
                     Frame(0, 0.35, 0), Frame(0.22, 1, -4), Frame(0.44, 0.35, 0), Frame(1, 0.35, 0),
                 },
             };
-            var d = dot;
-            bubble.AttachedToVisualTree += (_, _) => _ = anim.RunAsync(d, cts.Token);
+            // an endless animation runs only from a style (RunAsync refuses it, and the dots stood still); it ends when the dot leaves the screen
+            dot.Styles.Add(new Style(x => x.OfType<Ellipse>()) { Animations = { anim } });
         }
-        bubble.DetachedFromVisualTree += (_, _) => cts.Cancel();
         Motion.Enter(bubble, 0, 8, 0, 0.9);
         return bubble;
     }
