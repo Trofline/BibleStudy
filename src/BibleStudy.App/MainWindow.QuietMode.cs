@@ -59,7 +59,7 @@ public partial class MainWindow
     }
 
     bool MayRest() =>
-        _books.Count > 0 && _settings.SetupDone && !_appAway && !OtherSound && !_updating && _updateBlocker is null && _bookDone is null && !_camOn && !_screenOn && _projector is null
+        _books.Count > 0 && _settings.SetupDone && !_appAway && !OtherSound && !_updating && _updateBlocker is null && _bookDone is null && _introLayer is null && !_camOn && !_screenOn && _projector is null
         && (AppPlatform.IsMobile || IsVisible && IsActive && WindowState != WindowState.Minimized) && !OwnedWindows.Any(w => w.IsVisible);
 
     /// <summary>Every key, movement and touch in any window of the program counts; the one that ends the quiet mode does nothing else.</summary>

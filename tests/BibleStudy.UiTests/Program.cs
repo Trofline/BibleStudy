@@ -128,28 +128,6 @@ var panel = C<StackPanel>("ReaderPanel");
 // headings grow with the reading font and the heading slider: the size comes from the window, own headings (level 2) are 1.1 times larger
 double HeadSize() => (double)typeof(MainWindow).GetProperty("HeadingSize", All)!.GetValue(win)!;
 bool IsHead(TextBlock? t, bool own = false) => t is not null && (Math.Abs(t.FontSize - HeadSize()) < 0.05 || (own && Math.Abs(t.FontSize - HeadSize() * 1.1) < 0.05));
-// quiet mode: the landscape comes after a while without a touch and goes with the first one, which does nothing else
-{
-    var after = typeof(MainWindow).GetProperty("QuietAfter", All)!; var before = after.GetValue(null);
-    bool Quiet() => typeof(MainWindow).GetField("_quietView", All)!.GetValue(win) is not null;
-    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
-    Settle(200);
-    var restLook = F<AppSettings>("_settings"); var setup = restLook.SetupDone; restLook.SetupDone = true;   // (never before the program is set up)
-    Call("LookForQuiet"); Check("quiet mode waits its three minutes", !Quiet());
-    after.SetValue(null, TimeSpan.Zero); Call("LookForQuiet"); Settle(500);
-    Check("then the landscape fills the screen", Quiet());
-    var chapter = typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win);
-    var over = (TopLevel?)win.OwnedWindows.FirstOrDefault(w => w.IsVisible) ?? win;
-    over.MouseMove(new Point(300, 300)); Pump(2); over.MouseMove(new Point(303, 301)); Pump(2);
-    Check("a trembling mouse does not end it", Quiet());
-    over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null); Settle(900);
-    Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)));
-    after.SetValue(null, before); restLook.SetupDone = setup;
-    Check("the sounds of the books are off until they are wanted", C<CheckBox>("AmbienceCheck").IsChecked == false && C<CheckBox>("SoundTonesCheck").IsChecked == true && (string)Call("WantedAmbience")! == "");
-    F<AppSettings>("_settings").BookAmbience = true;
-    Check("then the open book sounds", ((string)Call("WantedAmbience")!).StartsWith("GEN"), (string)Call("WantedAmbience")!);
-    F<AppSettings>("_settings").BookAmbience = false;
-}
 // the look of the page: the large first letter, the moods, marks drawn like with a pen, the map of all books
 {
     var pageLook = F<AppSettings>("_settings");
@@ -405,6 +383,29 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     C<CheckBox>("EasyModeCheck").IsChecked = true; Settle(200);
     Check("the switch in the settings turns simple mode on again", firstSettings.EasyMode && C<Button>("ModeTopBtn").IsVisible);
     C<CheckBox>("EasyModeCheck").IsChecked = false; Settle(300);
+}
+// quiet mode: the landscape comes after a while without a touch and goes with the first one, which does nothing else
+// (after the checks of the first start: before them its questions come up by themselves, and the quiet mode rightly waits while a window is open)
+{
+    var after = typeof(MainWindow).GetProperty("QuietAfter", All)!; var before = after.GetValue(null);
+    bool Quiet() => typeof(MainWindow).GetField("_quietView", All)!.GetValue(win) is not null;
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    Settle(200);
+    var restLook = F<AppSettings>("_settings"); var setup = restLook.SetupDone; restLook.SetupDone = true;   // (never before the program is set up)
+    Call("LookForQuiet"); Check("quiet mode waits its three minutes", !Quiet());
+    after.SetValue(null, TimeSpan.Zero); Call("LookForQuiet"); Settle(500);
+    Check("then the landscape fills the screen", Quiet());
+    var chapter = typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win);
+    var over = (TopLevel?)win.OwnedWindows.FirstOrDefault(w => w.IsVisible) ?? win;
+    over.MouseMove(new Point(300, 300)); Pump(2); over.MouseMove(new Point(303, 301)); Pump(2);
+    Check("a trembling mouse does not end it", Quiet());
+    over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null); Settle(900);
+    Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)));
+    after.SetValue(null, before); restLook.SetupDone = setup;
+    Check("the sounds of the books are off until they are wanted", C<CheckBox>("AmbienceCheck").IsChecked == false && C<CheckBox>("SoundTonesCheck").IsChecked == true && (string)Call("WantedAmbience")! == "");
+    F<AppSettings>("_settings").BookAmbience = true;
+    Check("then the open book sounds", ((string)Call("WantedAmbience")!).StartsWith((string)typeof(MainWindow).GetField("_curBook", All)!.GetValue(win)!), (string)Call("WantedAmbience")!);
+    F<AppSettings>("_settings").BookAmbience = false;
 }
 // typing in a text box must not jump
 var box = C<TextBox>("SearchBox"); box.Focus(); Settle(200); var offBefore = scroll.Offset.Y;
