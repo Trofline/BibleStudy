@@ -36,7 +36,7 @@ public partial class MainWindow
     async Task GoBackStepsAsync(int steps)
     {
         if (steps < 1 || steps >= _history.Count) return;
-        if (Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) ShowReader();
+        if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) ShowReader();
         RememberPlace();
         for (var s = 0; s < steps; s++)
         {

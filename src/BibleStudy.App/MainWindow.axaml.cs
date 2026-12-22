@@ -216,6 +216,7 @@ public partial class MainWindow : AppWindow
         InitTopics();
         InitTimeline();
         InitFamily();
+        InitWonders();
         InitUpdate();
         InitAutoResources();
         InitLogo();
@@ -319,7 +320,7 @@ public partial class MainWindow : AppWindow
         _ = RefreshWidgetsAsync();   // the widgets on the phone show what this page shows
     }
 
-    void ShowReader() { ClosePanelOnPhone(); if (_activeWork is not null) ShowWork(null); EnsureReaderPane(); UpdateReadBar(); Home.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false; ReaderHost.IsVisible = true; OnReaderShown(); }
+    void ShowReader() { ClosePanelOnPhone(); if (_activeWork is not null) ShowWork(null); EnsureReaderPane(); UpdateReadBar(); Home.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false; WonderPane.IsVisible = false; ReaderHost.IsVisible = true; OnReaderShown(); }
 
     async Task GoToAsync(string bookId, int chapter, int? verse = null)
     {
@@ -358,7 +359,7 @@ public partial class MainWindow : AppWindow
 
     async Task GoBackAsync()
     {
-        if (Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
+        if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
         RememberPlace();
         if (_history.Count < 2) return;
         _forward.Add(_history[^1]);
@@ -371,7 +372,7 @@ public partial class MainWindow : AppWindow
     /// <summary>The way back again, after <see cref="GoBackAsync"/>; a new jump somewhere else forgets it (as in a browser).</summary>
     async Task GoForwardAsync()
     {
-        if (Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
+        if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
         if (_forward.Count == 0) return;
         RememberPlace();
         var target = _forward[^1];

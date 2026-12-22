@@ -2150,6 +2150,29 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("ink: cancelled is gone", Page(p => Push(p, "Abbrechen")) is null);
 }
 
+// the globe, the line from Adam to Jesus and the personal picture: each opens, and any other page ends it (MainWindow.Wonders)
+{
+    var wonder = C<WonderView>("WonderPane");
+    void Open(Wonder w) { var t = (Task)Call("ShowWonderAsync", w)!; for (var i = 0; i < 200 && !t.IsCompleted; i++) { Pump(1); Thread.Sleep(20); } Pump(); }
+    Open(Wonder.Globe);
+    Check("globe: opens instead of the text", wonder.IsVisible && wonder.Content is GlobeView && !C<Control>("ReaderHost").IsVisible);
+    Open(Wonder.Lineage);
+    Check("lineage: opens in the same place", wonder.IsVisible && wonder.Content is LineageView);
+    var tree = wonder.GetVisualDescendants().OfType<LineageCanvas>().First();
+    Check("lineage: scrolls in the window", tree.FindAncestorOfType<ScrollViewer>() is { } ls && ls.Extent.Height > ls.Viewport.Height * 2 && ls.Viewport.Height < 1000);
+    Open(Wonder.Art);
+    Check("picture: opens in the same place", wonder.IsVisible && wonder.Content is ArtView);
+    var files = Directory.Exists(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!) ? Directory.GetFiles(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!, "*.png").Length : 0;
+    Click(wonder.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("primary"))); Pump();
+    Check("picture: is saved", Directory.GetFiles(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!, "*.png").Length == files + 1);
+    Click(C<Button>("HomeBtn")); Pump();
+    Check("start page: ends the page and shows the three cards", !wonder.IsVisible && C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().FirstOrDefault()?.Children.Count == 3);
+    Click(C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().First().Children[1]);
+    Check("start page: a card opens its page", wonder.IsVisible && wonder.Content is LineageView && !C<HomeView>("Home").IsVisible);
+    var backTask = (Task)Call("GoBackAsync")!; Pump();
+    Check("back: from there to the text", !wonder.IsVisible && C<Control>("ReaderHost").IsVisible);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
