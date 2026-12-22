@@ -1,0 +1,24 @@
+# A Mac of your own for the checks
+
+GitHub runs at most five Mac jobs at once, so the iPhone checks often wait in a queue. An own Mac can take them over.
+Nothing changes until the repository variable `OWN_MAC` is set, and deleting it switches back to GitHub's Macs at once.
+
+**This repository is public.** GitHub advises against own runners for public repositories, because a pull request can bring its own
+workflow. These locks belong together:
+
+1. GitHub: Settings → General → Features → Pull requests → **Collaborators only**.
+2. GitHub: Settings → Actions → General → **Require approval for all external contributors**.
+3. The Mac: a separate standard account (no administrator) that holds nothing private.
+4. The Mac: `guard.sh` refuses every job that is not the owner's own work. A workflow made for it could still get around this script, so
+   it is no replacement for 1 to 3.
+
+## Setup (Intel Mac, macOS 15 or later, Xcode 26.6 at `/Applications/Xcode_26.6.app` and chosen as command line tools)
+
+1. Make the standard account and log in to it.
+2. GitHub: Settings → Actions → Runners → New self-hosted runner → macOS, x64. Run the commands of "Download" and the `config.sh` line
+   there; accept every suggestion with Enter. Do not run `run.sh`. The token on that page belongs in no chat and no file.
+3. Run `setup.sh` from this folder. Without it the lock (point 4) is missing.
+4. GitHub: Settings → Secrets and variables → Actions → Variables → `OWN_MAC` = `simulator`.
+
+The account has to stay logged in (switching to another user is fine) and the Mac awake; otherwise jobs wait. If the Mac is away for
+longer, delete `OWN_MAC`. To remove the runner: `./svc.sh uninstall` in `~/actions-runner`, then remove it on the GitHub page.

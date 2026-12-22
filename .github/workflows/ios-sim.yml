@@ -24,7 +24,9 @@ permissions:
 
 jobs:
   simulator:
-    runs-on: macos-latest
+    # GitHub's Mac, or the owner's own one while the repository variable OWN_MAC contains "simulator" (tools/mac-runner/README.md).
+    # Only the owner's own pull requests go there; the Mac checks that again itself.
+    runs-on: ${{ fromJSON(contains(vars.OWN_MAC, 'simulator') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","macOS","X64"]' || '"macos-latest"') }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -38,16 +40,20 @@ jobs:
           APP=/Applications/Xcode_26.6.app
           [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_26.6*.app 2>/dev/null | sort -V | tail -1)
           [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          echo "Using $APP"; sudo xcode-select -s "$APP/Contents/Developer"; xcodebuild -version
+          echo "Using $APP"
+          # (an own Mac has it chosen already: no administrator there)
+          [ "$(xcode-select -p)" = "$APP/Contents/Developer" ] || sudo -n xcode-select -s "$APP/Contents/Developer"
+          xcodebuild -version
           SDKS="$APP/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs"
           if [ ! -e "$SDKS/MacOSX.sdk" ]; then NEW=$(ls -d "$SDKS"/MacOSX*.sdk 2>/dev/null | sort -V | tail -1); [ -n "$NEW" ] && sudo ln -s "$NEW" "$SDKS/MacOSX.sdk"; fi
           echo '{"microsoft.net.sdk.ios": "26.5.10318/10.0.100"}' > rollback.json
           dotnet workload install ios --from-rollback-file rollback.json
       - name: Build for the simulator
         run: |
-          dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r iossimulator-arm64 \
+          RID=iossimulator-arm64; [ "$(uname -m)" = x86_64 ] && RID=iossimulator-x64
+          dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r $RID \
             -p:EnableCodeSigning=false -p:UseInterpreter=true -p:MtouchInterpreter=all -v:m
-          APP=$(find src/BibleStudy.iOS/bin/Release -path "*iossimulator-arm64*" -name "*.app" -maxdepth 6 -type d | head -1)
+          APP=$(find src/BibleStudy.iOS/bin/Release -path "*$RID*" -name "*.app" -maxdepth 6 -type d | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
           # unsigned, the simulator kills the app at once (SIGKILL, Code Signature Invalid): sign it ad hoc, no certificate needed
           # a library of the iOS workload brings a signature that codesign will not replace on some runners ("timestamps differ by
@@ -59,6 +65,8 @@ jobs:
           xcrun simctl list runtimes
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name']]; print(ids[0])")
           echo "DEV=$DEV" >> "$GITHUB_ENV"; echo "Device: $DEV"
+          # (on an own Mac the simulator is still there from the run before: start clean)
+          xcrun simctl shutdown "$DEV" 2>/dev/null || true; xcrun simctl erase "$DEV"
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl install "$DEV" "$APP"
           # the terms are taken as read (else the app waits on them and the reading view is never seen); the data folder is set
@@ -98,3 +106,6 @@ jobs:
         with:
           name: iphone-simulator
           path: shots
+      - name: Stop the simulator
+        if: always()
+        run: if [ -n "$DEV" ]; then xcrun simctl shutdown "$DEV" || true; fi
