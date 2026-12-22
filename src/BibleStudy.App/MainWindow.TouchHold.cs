@@ -10,7 +10,7 @@ namespace BibleStudy.App;
 /// The menu of a long press (what a right click is on a computer) comes after <see cref="TouchTap.HoldMs"/> instead of Avalonia's 300 ms.
 /// Avalonia opens the menu of a row the moment a finger rests for 300 ms: a thumb laid down to scroll, or an older hand that is not quick,
 /// opened menus all the time. Its request is held back here; when the finger still rests on the same spot after <see cref="TouchTap.HoldMs"/>,
-/// the same request is made again and the menu opens. A text field keeps its own long press (choose a word, paste).
+/// the same request is made again and the menu opens (on running text later still, after <see cref="TouchTap.HoldTextMs"/>). A text field keeps its own long press (choose a word, paste).
 /// </summary>
 public partial class MainWindow
 {
@@ -27,12 +27,13 @@ public partial class MainWindow
             if (e.Pointer.Type != PointerType.Touch || InTextBox(e.Source)) return;
             StopHold();
             _holdPointer = e.Pointer; _holdPress = e; _holdStart = e.GetPosition(this);
-            var timer = _holdTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TouchTap.HoldMs) };
+            var timer = _holdTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(OnRunningText(e.Source) ? TouchTap.HoldTextMs : TouchTap.HoldMs) };
             timer.Tick += (_, _) =>
             {
                 var press = _holdPress;
                 StopHold();
-                if (press?.Source is not Interactive source || source is Visual { IsEffectivelyVisible: false }) return;
+                if (press is null || !TouchTap.StillRests(press.Pointer)) return;   // the page scrolls under the finger
+                if (press.Source is not Interactive source || source is Visual { IsEffectivelyVisible: false }) return;
                 _holdRaising = true;
                 try { source.RaiseEvent(new ContextRequestedEventArgs(press)); }
                 catch (Exception ex) { ErrorLog.Write(ex); }
@@ -60,6 +61,9 @@ public partial class MainWindow
         _holdTimer?.Stop(); _holdTimer = null;
         _holdPointer = null; _holdPress = null;
     }
+
+    /// <summary>True on text that can be selected and copied, except the verses (they have their own long press).</summary>
+    static bool OnRunningText(object? source) => (source as Visual)?.FindAncestorOfType<SelectableTextBlock>(true) is { Tag: not CellInfo };
 
     /// <summary>True inside a text field: its long press chooses a word and shows copy and paste, as on every phone.</summary>
     static bool InTextBox(object? source) =>

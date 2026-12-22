@@ -177,6 +177,7 @@ public partial class MainWindow
         timer.Tick += (_, _) =>
         {
             Cancel();
+            if (!TouchTap.StillRests(pointer)) return;   // the page scrolls under the finger
             if (Math.Abs((scroll?.Offset.Y ?? 0) - offset) > 8) return;   // the column was scrolled
             ChooseForeign(col, verse);
             var word = SelectForeignWordAt(box, start);   // the word under the finger: "Markierten Text markieren" and the word study work on it
