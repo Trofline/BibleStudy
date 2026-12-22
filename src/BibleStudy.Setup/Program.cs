@@ -19,6 +19,8 @@ static class Program
 
         if (opt.Silent)
         {
+            // an update started by the program itself: a small window says what happens while the program is closed (it starts again by itself)
+            if (opt is { Update: true, NoLaunch: false, WaitPid: > 0 }) { var notice = new NoticeForm(opt); Application.Run(notice); return notice.Failed ? 1 : 0; }
             try { Installer.Run(opt, _ => { }); return 0; }
             catch (Exception ex) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "BibleStudy-Setup-error.txt"), ex.ToString()); return 1; }
         }
