@@ -232,7 +232,7 @@ public partial class MainWindow
             {
                 var (_, book, err) = await ResolveAsync(a);
                 if (err is not null || book is null) return err ?? Err("book is required");
-                SetRead(book.Id, [ArgInt(a, "chapter") ?? 1], ArgBool(a, "read") ?? true);
+                SetRead(book.Id, [ArgInt(a, "chapter") ?? 1], ArgBool(a, "read") ?? true, byHand: false);
                 return new { ok = true };
             }
             case "get_chapter_strongs": return await GetChapterStrongsAsync(a);

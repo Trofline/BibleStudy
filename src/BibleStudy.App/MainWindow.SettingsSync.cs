@@ -43,6 +43,8 @@ public partial class MainWindow
         [nameof(AppSettings.ReadingLine)] = () => ReadingLineCheck.IsChecked = _settings.ReadingLine,
         [nameof(AppSettings.ChapterHeading)] = () => HeadingCheck.IsChecked = _settings.ChapterHeading,
         [nameof(AppSettings.ScrollMarksRead)] = () => ScrollReadCheck.IsChecked = _settings.ScrollMarksRead,
+        [nameof(AppSettings.Haptics)] = () => HapticsCheck.IsChecked = _settings.Haptics,
+        [nameof(AppSettings.LiveReading)] = () => LiveReadingCheck.IsChecked = _settings.LiveReading,
         [nameof(AppSettings.Animations)] = () => AnimationsCheck.IsChecked = _settings.Animations,
         [nameof(AppSettings.ReducedMotion)] = () => ReducedMotionCheck.IsChecked = _settings.ReducedMotion,
         [nameof(AppSettings.GlassLook)] = () => GlassLookCheck.IsChecked = _settings.GlassLook,

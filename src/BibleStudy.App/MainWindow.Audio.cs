@@ -116,7 +116,7 @@ public partial class MainWindow
         if (_audio.State == AudioPlayer.PlayState.Ended)
         {
             _audioTimer!.Stop();
-            if (_settings.AutoMarkRead && _audioBook != "") SetRead(_audioBook, [_audioChapter], true);
+            if (_settings.AutoMarkRead && _audioBook != "") SetRead(_audioBook, [_audioChapter], true, byHand: false);
             if (AudioBible.Next(_audioBook, _audioChapter) is { } next) _ = PlayOtherAsync(next);
             else { StatusText.Text = L("Ende der Hörbibel."); StopAudio(); }
             return;

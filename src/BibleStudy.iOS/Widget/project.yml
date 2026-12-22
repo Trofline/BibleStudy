@@ -12,6 +12,8 @@ targets:
     platform: iOS
     sources:
       - path: BibleStudyWidgets.swift
+      - path: ReadingActivity.swift
+      - path: ReadingActivityView.swift
     settings:
       base:
         PRODUCT_NAME: BibleStudyWidget
@@ -21,6 +23,28 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+  # the library through which the app (C#) starts the Live Activity; ActivityKit is there for Swift only
+  BibleStudyLive:
+    type: framework
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: LiveBridge.swift
+      - path: ReadingActivity.swift
+    settings:
+      base:
+        PRODUCT_NAME: BibleStudyLive
+        PRODUCT_BUNDLE_IDENTIFIER: de.trofline.biblestudy.live
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        OTHER_LDFLAGS: "-weak_framework ActivityKit"
         SKIP_INSTALL: YES
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO

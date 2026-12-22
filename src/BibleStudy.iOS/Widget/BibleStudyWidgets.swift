@@ -2,6 +2,7 @@
 //
 // - "BibleStudy" on the lock screen, under the clock: a small round button with the BibleStudy symbol that only opens the app.
 // - "Vers des Tages" on the home screen (small, medium) and the lock screen: the verse of the day and what is next in the reading plan.
+// - the Live Activity while one reads (ReadingActivityView.swift).
 //
 // The extension cannot read the vault or the Bibles. The app writes a small file (widget.json, see MainWindow.Widgets.cs) into the folder it shares
 // with the extension (an app group), with an entry for today and the next two weeks; the widget shows the entry of its day.
@@ -302,5 +303,6 @@ struct BibleStudyWidgets: WidgetBundle {
     var body: some Widget {
         LauncherWidget()
         TodayWidget()
+        ReadingActivity()
     }
 }
