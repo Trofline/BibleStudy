@@ -65,14 +65,15 @@ public partial class MainWindow
             _updater ??= new Updater(_http);
             var list = await _updater.ListAsync(AppPaths.Version);
             if (!list.Any(r => r.Version == AppPaths.Version)) return;   // a test build of a version that is not published: nothing to show, nothing to remember
-            if (!IsVisible || OwnedWindows.Count > 0 || SplashWindow.IsShowing || _touring)
+            if (!IsVisible || OwnedWindows.Count > 0 || SplashWindow.IsShowing || _touring || _introLayer is not null)
             {
                 // another window (a question, the tour) is open: try again a little later, the version is only remembered once its notes were on screen
                 if (attempt < 24) DispatcherTimer.RunOnce(() => _ = ShowPatchNotesIfNewAsync(attempt + 1), TimeSpan.FromSeconds(5));
                 return;
             }
             _settings.LastSeenVersion = AppPaths.Version; SaveSettings();
-            ShowPatchNotes(list, seen);   // every version since the last one seen is open, not only the newest
+            // the changes with small pictures (all since the version seen last); notes without single changes open as they are
+            if (!ShowWhatsNew(list, list.First(r => r.Version == AppPaths.Version), seen)) ShowPatchNotes(list, seen);
         }
         catch { /* offline: next start */ }
         finally { _patchNotesChecking = false; }

@@ -74,6 +74,10 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+#if !MOBILE
+        // (the small window of an update is no run of the program: in the log it would look like one that never ended)
+        if (!Environment.GetCommandLineArgs().Contains(UpdateWindow.Argument))
+#endif
         ErrorLog.Install();
         DispatcherClock.Align();
         PerfProbe.Start();
@@ -88,7 +92,8 @@ public partial class App : Application
             if (LinkInbox.FromArgs(args) is { } link) OfferPassage(link);   // started by a click on biblestudy://Joh3,16
             var path = Path.Combine(AppPaths.Root, "settings.json");
             try { Loc.Use(File.Exists(path) ? AppSettings.Load(path).Language : Loc.FromSystem()); } catch { Loc.Use(null); }
-            if (args.Contains("--uninstall")) desktop.MainWindow = new UninstallWindow(args);
+            if (args.Contains(UpdateWindow.Argument)) desktop.MainWindow = UpdateWindow.Create(args);
+            else if (args.Contains("--uninstall")) desktop.MainWindow = new UninstallWindow(args);
             else
             {
                 AppSettings st;
@@ -166,7 +171,7 @@ public partial class App : Application
         if (st.Language is null && !File.Exists(path)) st.Language = Loc.FromSystem();   // first start: the system's language, else English
         try { Loc.Use(st.Language); } catch { Loc.Use(null); }
         UseTheme(st);
-        if (st.TermsAccepted.StartsWith(TermsWindow.Version + "|", StringComparison.Ordinal)) { StartMobileMain(host); return; }
+        if (st.TermsAccepted.StartsWith(TermsWindow.Version + "|", StringComparison.Ordinal)) { StartMobileMain(host, st); return; }
         var terms = new TermsWindow { IsRootView = true };
         terms.Closed += (_, _) =>
         {
@@ -181,7 +186,7 @@ public partial class App : Application
             }
             st.TermsAccepted = $"{TermsWindow.Version}|{DateTime.Now:yyyy-MM-dd}";
             try { st.Save(path); } catch { /* asked again next time */ }
-            StartMobileMain(host);
+            StartMobileMain(host, st);
         };
         host.Content = terms;
     }
@@ -216,10 +221,15 @@ public partial class App : Application
         Apply();
     }
 
-    /// <summary>"Starting …" at once, the program right after: built inside a tap or before the first picture, Android would call the app frozen.</summary>
-    static void StartMobileMain(ContentControl host)
+    /// <summary>The start picture at once, the program right after: built inside a tap or before the first picture, Android would call the app frozen.</summary>
+    static void StartMobileMain(ContentControl host, AppSettings st)
     {
-        host.Content = new TextBlock { Text = L("Starte …"), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var status = new TextBlock { Text = L("Starte …"), FontSize = 12.5, Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#d5dbea")) };
+        host.Content = new Panel
+        {
+            Margin = new Thickness(-host.Padding.Left, -host.Padding.Top, -host.Padding.Right, -host.Padding.Bottom),   // up to the edges of the screen
+            Children = { new StartScene(st.SceneDaylight ? DayLight.Now : 7.25, StartMotion(st)), new Border { Padding = host.Padding, Child = SplashWindow.Words(st.Logo, status) } },
+        };
         Avalonia.Threading.DispatcherTimer.RunOnce(() => host.Content = _main = new MainWindow(), TimeSpan.FromMilliseconds(50));
     }
 
@@ -279,6 +289,9 @@ public partial class App : Application
     }
 #endif
 
+    /// <summary>How far the start picture moves, as the settings want it (the main window, which knows that later, is not there yet).</summary>
+    static double StartMotion(AppSettings st) => !st.Animations ? 0 : st.ReducedMotion ? Motion.Reduced : 1;
+
     /// <summary>The saved light/dark choice already for the terms and start windows, before the main window applies it.</summary>
     static void UseTheme(AppSettings st) =>
         Current!.RequestedThemeVariant = st.Theme switch { "Light" => Avalonia.Styling.ThemeVariant.Light, "Dark" => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
@@ -287,7 +300,7 @@ public partial class App : Application
     /// <summary>A window made for a big screen must not reach beyond a small one: the other windows (not the main window, which has its own rules) never grow past the usable area and are moved back inside it.</summary>
     static void KeepOnScreen(Window w)
     {
-        if (w is MainWindow || w is SplashWindow || w.WindowState != WindowState.Normal || w.Screens.ScreenFromWindow(w) is not { } screen) return;
+        if (w is MainWindow || w is SplashWindow || w is UpdateWindow.NoticeWindow || w.WindowState != WindowState.Normal || w.Screens.ScreenFromWindow(w) is not { } screen) return;
         var k = Math.Max(0.5, w.RenderScaling); var area = screen.WorkingArea;
         w.MaxWidth = Math.Min(w.MaxWidth, area.Width / k); w.MaxHeight = Math.Min(w.MaxHeight, area.Height / k);
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
@@ -314,7 +327,7 @@ public partial class App : Application
         // A start window shows the loading progress (not when the program starts minimized into the tray).
         if (st.StartMode != "Minimized" && st.Resume is null)   // right after an update the window just comes back
         {
-            try { new SplashWindow(st.Logo).Show(); SplashWindow.Report(0.1, L("Starte …")); } catch { /* the splash is optional */ }
+            try { new SplashWindow(st.Logo, st.SceneDaylight ? DayLight.Now : 7.25, StartMotion(st)).Show(); SplashWindow.Report(0.1, L("Starte …")); } catch { /* the splash is optional */ }
         }
         // build the main window after the splash had a chance to paint
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
