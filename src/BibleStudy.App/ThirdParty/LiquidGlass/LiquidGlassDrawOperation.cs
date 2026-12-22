@@ -178,6 +178,8 @@ namespace LiquidGlassAvaloniaUI
                 filtered.Image,
                 SKShaderTileMode.Clamp,
                 SKShaderTileMode.Clamp,
+                // (phones: a backdrop drawn with fewer pixels than the screen has is put up smoothly, not as little squares)
+                BibleStudy.App.AppPlatform.IsMobile && filtered.DeviceScale > 1.0 ? new SKSamplingOptions(SKFilterMode.Linear) : SKSamplingOptions.Default,
                 WithPixelOrigin(currentInvertedTransform, filtered));
 
             SKShader? lensInput = (SKShader)backdropShader;
