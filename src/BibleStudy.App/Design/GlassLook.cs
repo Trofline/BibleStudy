@@ -588,7 +588,7 @@ public partial class MainWindow
         MainArea.Margin = new Thickness(0, -top, 0, -bottom);
         // the other pages (start page, graph, map, time line, family tree, knowledge graph) do not leave that room themselves: their
         // ground runs on under the bar, their content ends above it (Elias: the list of the graph lay hidden behind the bottom bar)
-        foreach (var pane in new UserControl[] { Home, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane })
+        foreach (var pane in new UserControl[] { Home, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane, WonderPane })
             pane.Padding = new Thickness(0, 0, 0, bottom);
         // the cross-reference graph beside the text (phone): its column of books ends above the bar, else the last books (Acts to
         // Revelation) lay hidden behind it and one could not see how far it goes (Elias)

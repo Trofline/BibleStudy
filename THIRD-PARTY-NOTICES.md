@@ -1,7 +1,7 @@
 ﻿# Third-party notices and data sources
 
-BibleStudy's own code is MIT-licensed (see LICENSE). The program ships **no Bible text, commentary or dataset**.
-Everything below is downloaded at the user's request from its original source, or imported by the user from their own files.
+BibleStudy's own code is MIT-licensed (see LICENSE). The program ships **no Bible text or commentary**, and only the few data files marked as bundled below.
+Everything else below is downloaded at the user's request from its original source, or imported by the user from their own files.
 The license of each translation or commentary is shown in the program next to the text.
 
 ## Data sources (loaded at runtime)
@@ -18,7 +18,8 @@ The license of each translation or commentary is shown in the program next to th
 | [STEPBible TAHOT](https://github.com/STEPBible/STEPBible-Data) (Tyndale House, Cambridge) | Word for word in the Hebrew New Testament: a table of the Old Testament's Hebrew word forms with meaning, Strong's number and grammar, bundled as `src/BibleStudy.Core/Data/hebrew_forms.tsv.gz` (built by `tools/HebrewForms/build_hebrew_forms.py`) | CC BY 4.0 |
 | Commentaries via the Free Use Bible API (Matthew Henry, Jamieson-Fausset-Brown, Keil-Delitzsch, Calvin, Tyndale Open Study Notes …) | Commentaries | Per commentary, shown in the program (mostly public domain; Tyndale notes CC BY-SA 4.0) |
 | [OpenThesaurus](https://www.openthesaurus.de) | German synonyms | CC BY-SA 4.0 / LGPL |
-| Natural Earth | World map outlines | Public domain |
+| [Natural Earth](https://www.naturalearthdata.com) | World map outlines; coasts, rivers, lakes and ice of the Bible globe, bundled in `src/BibleStudy.App/Assets/Globe` (built by `tools/Globe/build_globe.py`) | Public domain |
+| NOAA ETOPO1 and USGS/NGA GMTED2010 (via the [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS) | Relief of the Bible globe, bundled in the same folder | Public domain |
 | [Historical Christian Faith – Commentaries Database](https://github.com/HistoricalChristianFaith/Commentaries-Database) | Church fathers on a verse (downloaded once on request, about 180 MB) | Public domain dedication; some excerpts of later authors included under fair use according to the source |
 | Brown-Driver-Briggs lexicon (Open Scriptures Hebrew Lexicon) | Hebrew dictionary and root families for the root search | Public domain (1906); digitisation CC BY 4.0 |
 | Gospel parallels for the synopsis | Compiled for this program | MIT (with the program) |

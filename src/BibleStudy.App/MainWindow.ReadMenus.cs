@@ -70,6 +70,13 @@ public partial class MainWindow
         new DropItem("M3 12h18 M6 8v8 M12 5v14 M18 9v6", L("Zeitleiste"), L("Die Geschichte der Bibel mit Karte"), () => Press(TimelineBtn)),
         new DropItem("M12 3v6 M5 21v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6 M12 9v3 M9 3h6v4H9z M2 21h6v-3H2z M16 21h6v-3h-6z",
             L("Stammbaum"), L("Die Familie einer Person"), () => Press(FamilyBtn)),
+        L("Entdecken"),
+        new DropItem("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z M3 12h18 M12 3c2.5 2.5 4 5.5 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.5-4-9s1.5-6.5 4-9z",
+            L("Bibel-Globus"), L("Die Reisen von Abraham, Mose und Paulus"), () => _ = ShowWonderAsync(Wonder.Globe)),
+        new DropItem("M12 3v4 M12 7c0 4-6 3-6 7 M12 7c0 4 6 3 6 7 M6 14c0 4 6 3 6 7 M18 14c0 4-6 3-6 7",
+            L("Von Adam bis Jesus"), L("Der Stammbaum zum Antippen"), () => _ = ShowWonderAsync(Wonder.Lineage)),
+        new DropItem("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z M12 3v6 M12 15v6 M3 12h6 M15 12h6 M5.6 5.6l4.3 4.3 M14.1 14.1l4.3 4.3 M18.4 5.6l-4.3 4.3 M9.9 14.1l-4.3 4.3",
+            L("Mein Kunstwerk"), L("Ein Bild aus allem, was du gelesen und markiert hast"), () => _ = ShowWonderAsync(Wonder.Art)),
     ], PlacementMode.BottomEdgeAlignedLeft, ViewsChevron);
 
     void ShowListenMenu()

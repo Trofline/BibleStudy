@@ -1,0 +1,78 @@
+// The globe (Design/GlobeGround.cs): for every pixel the place on the ball under it, its color from relief, height and land, the light and the air.
+uniform shader world;    // red relief (0.5 = flat), green height (0.5 = sea level), blue land
+uniform shader region;   // the same, finer, for the lands of the Bible
+uniform float2 center;
+uniform float radius;
+uniform float pixel;     // the size of a real pixel
+uniform float3 east;
+uniform float3 up;
+uniform float3 front;
+uniform float2 worldSize;
+uniform float2 regionSize;
+uniform float4 box;      // west, south, east, north of the region
+uniform float dark;
+
+const float PI = 3.14159265;
+
+half4 main(float2 at) {
+    float2 q = (at - center) / radius;
+    float r2 = dot(q, q);
+    float r = sqrt(r2);
+    float edge = pixel / radius;
+    // around the ball the air shines, more on the side of the light
+    float away = max(0.0, r - 1.0);
+    float side = 0.55 + 0.45 * dot(normalize(q + float2(0.0001, 0.0)), normalize(float2(-0.6, -0.8)));
+    float halo = (exp(-away * 26.0) * 0.55 + exp(-away * 9.0) * 0.20) * side * (1.0 - smoothstep(0.12, 0.24, away));
+    float3 air = mix(float3(0.42, 0.66, 0.93), float3(0.40, 0.68, 1.0), dark);
+    float haloA = halo * mix(0.55, 0.95, dark);
+    float4 outside = float4(air * haloA, haloA);
+    if (r > 1.0 + edge) return half4(outside);
+
+    float z = sqrt(max(0.0, 1.0 - r2));
+    float3 p = east * q.x - up * q.y + front * z;
+    float lat = asin(clamp(p.z, -1.0, 1.0));
+    float lon = atan(p.y, p.x);
+    float2 deg = float2(lon, lat) * 180.0 / PI;
+
+    float3 m = float3(world.eval(float2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI) * worldSize).rgb);
+    float2 in01 = float2((deg.x - box.x) / (box.z - box.x), (box.w - deg.y) / (box.w - box.y));
+    float2 rim = min(in01, 1.0 - in01);
+    float fine = smoothstep(0.0, 0.06, min(rim.x, rim.y)) * smoothstep(9.0, 18.0, radius / pixel * PI / 180.0);   // from far away the finer map would flicker
+    if (fine > 0.0) m = mix(m, float3(region.eval(in01 * regionSize).rgb), fine);
+
+    float relief = (m.x - 0.502) * 2.0 * (1.0 - smoothstep(62.0, 80.0, abs(deg.y)));
+    float high = clamp((m.y - 0.502) * 2.0, 0.0, 1.0);
+    float deep = clamp((0.502 - m.y) * 2.0, 0.0, 1.0);
+    float land = smoothstep(0.35, 0.65, m.z);
+
+    // the sea: light over the shelves, dark over the deep
+    float3 sea = mix(mix(float3(0.62, 0.81, 0.90), float3(0.30, 0.55, 0.76), smoothstep(0.05, 0.85, deep)),
+                     mix(float3(0.12, 0.33, 0.47), float3(0.035, 0.10, 0.22), smoothstep(0.05, 0.85, deep)), dark);
+    sea *= 1.0 + relief * 0.35;
+
+    // the land: green where it rains, sand in the belt of the deserts, rock and snow on the heights
+    float a = abs(deg.y);
+    float rain = clamp(smoothstep(31.0, 43.0, a) + 1.0 - smoothstep(6.0, 17.0, a), 0.0, 1.0);
+    float3 low = mix(mix(float3(0.93, 0.86, 0.70), float3(0.76, 0.82, 0.62), rain), mix(float3(0.55, 0.46, 0.31), float3(0.30, 0.38, 0.25), rain), dark);
+    float3 rock = mix(float3(0.80, 0.70, 0.55), float3(0.50, 0.43, 0.34), dark);
+    float3 snow = mix(float3(0.97, 0.98, 1.0), float3(0.72, 0.77, 0.84), dark);
+    float3 soil = mix(low, rock, smoothstep(0.30, 0.75, high));
+    soil = mix(soil, snow, max(smoothstep(66.0, 74.0, a), smoothstep(0.80, 0.97, high)));
+    soil *= 1.0 + relief * mix(1.05, 1.35, dark);
+
+    float3 color = mix(sea, soil, land);
+
+    // light from the upper left, softer the closer one comes
+    float3 n = float3(q.x, -q.y, z);
+    float3 sun = normalize(float3(-0.45, 0.55, 0.80));
+    float lit = clamp(dot(n, sun), 0.0, 1.0);
+    color *= mix(mix(0.62, 0.30, dark), 1.06, smoothstep(-0.05, 0.95, lit));
+    float shine = pow(clamp(dot(reflect(-sun, n), float3(0.0, 0.0, 1.0)), 0.0, 1.0), 26.0) * (1.0 - land);
+    color += shine * mix(0.16, 0.14, dark);
+    // the air over the rim
+    float veil = pow(1.0 - z, 2.6);
+    color = mix(color, air * (0.55 + 0.45 * lit), veil * mix(0.60, 0.72, dark));
+
+    float cover = clamp((1.0 - r) / edge + 0.5, 0.0, 1.0);
+    return half4(mix(outside, float4(clamp(color, 0.0, 1.0), 1.0), cover));
+}

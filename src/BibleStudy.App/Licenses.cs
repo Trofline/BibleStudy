@@ -15,6 +15,7 @@ static class Licenses
         (L("STEPBible TAHOT (Tyndale House)"), L("Wort für Wort im hebräischen Neuen Testament"), L("CC BY 4.0")),
         ("OpenThesaurus", L("Deutsche Synonyme"), L("CC BY-SA 4.0 / LGPL")),
         (L("Natural Earth"), L("Weltkarte"), L("Gemeinfrei")),
+        ("NOAA ETOPO1, USGS/NGA GMTED2010", L("Relief des Bibel-Globus"), L("Gemeinfrei")),
         ("QRCoder", L("QR-Code für die Handys"), "MIT"),
         ("LiquidGlassAvaloniaUI (KaranocaVe)", L("Glas-Effekt des Glassy Look"), "MIT"),
         (L("Avalonia UI, Microsoft.Data.Sqlite, ModelContextProtocol"), L("Programmbibliotheken"), L("MIT / Apache-2.0")),
