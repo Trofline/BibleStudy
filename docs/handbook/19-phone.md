@@ -23,6 +23,8 @@ This works with **SideStore**. It signs the app with your own free Apple ID and 
 
 **If the app has expired after all:** open SideStore and tap **Refresh** at BibleStudy. Your data is kept.
 
+**SideStore says "unable to reach the device endpoint":** SideStore cannot find the iPhone through LocalDevVPN (seen with newer versions of LocalDevVPN; your data stays). Open **LocalDevVPN** → **Disconnect** → **gear** at the top right → **Tunnel IP** `10.7.0.2/30`, **Device IP** `10.7.0.1/32` → save. **Restart the iPhone**, switch Wi-Fi on, tap **Connect** in LocalDevVPN, wait about 5 seconds, then in SideStore **My Apps** → **Refresh All**.
+
 **Updates:** BibleStudy tells you when a new version is out. You do the update by hand in SideStore: open SideStore → pull down in **Sources** → **My Apps** → **Update** at BibleStudy.
 
 ### Limits, honestly

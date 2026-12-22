@@ -23,6 +23,8 @@ Das geht mit **SideStore**. Es signiert die App mit deiner eigenen, kostenlosen 
 
 **Falls die App doch einmal abgelaufen ist:** SideStore öffnen und bei BibleStudy auf **Erneuern** tippen. Deine Daten bleiben erhalten.
 
+**SideStore meldet „unable to reach the device endpoint“:** SideStore findet das iPhone über LocalDevVPN nicht (kommt bei neueren Versionen von LocalDevVPN vor; deine Daten bleiben). **LocalDevVPN** öffnen → **Disconnect** → **Zahnrad** oben rechts → **Tunnel IP** `10.7.0.2/30`, **Device IP** `10.7.0.1/32` → speichern. **iPhone neu starten**, WLAN einschalten, in LocalDevVPN auf **Connect** tippen, etwa 5 Sekunden warten, dann in SideStore **My Apps** → **Refresh All**.
+
 **Updates:** BibleStudy sagt dir Bescheid, wenn eine neue Version da ist. Das Update selbst machst du von Hand in SideStore: SideStore öffnen → **Sources** nach unten ziehen → **My Apps** → bei BibleStudy **Update**.
 
 ### Grenzen, ehrlich gesagt
