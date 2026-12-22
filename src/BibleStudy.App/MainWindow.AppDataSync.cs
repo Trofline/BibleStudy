@@ -41,7 +41,8 @@ public partial class MainWindow
         // the AI programs of the PC (a phone always asks over the internet with its own key; the keys themselves stay in each device's key store)
         nameof(AppSettings.AiEngine), nameof(AppSettings.AiModel), nameof(AppSettings.OllamaModel), nameof(AppSettings.OllamaAutoStart),
         nameof(AppSettings.OllamaTranslate), nameof(AppSettings.OllamaTranslateSize), nameof(AppSettings.CommentaryTranslate),
-        // voices downloaded on this device, microphone and camera
+        // how loud this device is, voices downloaded on it, microphone and camera
+        nameof(AppSettings.SoundVolume),
         nameof(AppSettings.SpeakVoice), nameof(AppSettings.SpeakVoiceIds),
         nameof(AppSettings.CollabMic), nameof(AppSettings.CollabCamera), nameof(AppSettings.CollabCameraQuality), nameof(AppSettings.CollabCameraFps),
         nameof(AppSettings.CollabMicGain), nameof(AppSettings.CollabVolume), nameof(AppSettings.CollabPeopleVolume),

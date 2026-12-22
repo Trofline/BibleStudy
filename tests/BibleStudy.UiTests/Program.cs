@@ -436,6 +436,29 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     Check("the switch in the settings turns simple mode on again", firstSettings.EasyMode && C<Button>("ModeTopBtn").IsVisible);
     C<CheckBox>("EasyModeCheck").IsChecked = false; Settle(300);
 }
+// quiet mode: the landscape comes after a while without a touch and goes with the first one, which does nothing else
+// (after the checks of the first start: before them its questions come up by themselves, and the quiet mode rightly waits while a window is open)
+{
+    var after = typeof(MainWindow).GetProperty("QuietAfter", All)!; var before = after.GetValue(null);
+    bool Quiet() => typeof(MainWindow).GetField("_quietView", All)!.GetValue(win) is not null;
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    Settle(200);
+    var restLook = F<AppSettings>("_settings"); var setup = restLook.SetupDone; restLook.SetupDone = true;   // (never before the program is set up)
+    Call("LookForQuiet"); Check("quiet mode waits its three minutes", !Quiet());
+    after.SetValue(null, TimeSpan.Zero); Call("LookForQuiet"); Settle(500);
+    Check("then the landscape fills the screen", Quiet());
+    var chapter = typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win);
+    var over = (TopLevel?)win.OwnedWindows.FirstOrDefault(w => w.IsVisible) ?? win;
+    over.MouseMove(new Point(300, 300)); Pump(2); over.MouseMove(new Point(303, 301)); Pump(2);
+    Check("a trembling mouse does not end it", Quiet());
+    over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null); Settle(900);
+    Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)));
+    after.SetValue(null, before); restLook.SetupDone = setup;
+    Check("the sounds of the books are off until they are wanted", C<CheckBox>("AmbienceCheck").IsChecked == false && C<CheckBox>("SoundTonesCheck").IsChecked == true && (string)Call("WantedAmbience")! == "");
+    F<AppSettings>("_settings").BookAmbience = true;
+    Check("then the open book sounds", ((string)Call("WantedAmbience")!).StartsWith((string)typeof(MainWindow).GetField("_curBook", All)!.GetValue(win)!), (string)Call("WantedAmbience")!);
+    F<AppSettings>("_settings").BookAmbience = false;
+}
 // typing in a text box must not jump
 var box = C<TextBox>("SearchBox"); box.Focus(); Settle(200); var offBefore = scroll.Offset.Y;
 t2.KeyPress(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); t2.KeyRelease(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);

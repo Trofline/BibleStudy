@@ -191,6 +191,7 @@ public partial class MainWindow
     /// <summary>The back key of the phone: first the side panel, then an open tool goes back to the text; at the text the app goes to the background.</summary>
     bool OnPhoneBack()
     {
+        if (_quietView is not null) { EndQuiet(); return true; }
         if (_sheetLayer is { IsVisible: true }) { CloseSheet(); return true; }
         if (_tabTourCard is not null) { CloseTabTour(seen: true); return true; }       // a "Kurz erklärt" card, as its ✕
         if (_gestureCard is not null) { CloseReadGestures(seen: true); return true; }  // the card on how the reading text is used

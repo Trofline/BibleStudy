@@ -795,6 +795,8 @@
                                 <CheckBox x:Name="SceneCheck" Content="Landschaft des Buches hinter Kapitelkopf und Startseite" />
                                 <CheckBox x:Name="SceneDaylightCheck" Content="Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)" Margin="24,0,0,0" />
                                 <CheckBox x:Name="SceneLifeCheck" Content="Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln" Margin="24,0,0,0" />
+                                <CheckBox x:Name="SceneSeasonsCheck" Content="Landschaft folgt der Jahreszeit (Frühlingsgrün, Sommergold, Herbstlaub, Schnee)" Margin="24,0,0,0" />
+                                <CheckBox x:Name="SceneWeatherCheck" Content="Wetter: ab und zu Regen oder Schnee, passend zur Bibelstelle" Margin="24,0,0,0" />
                                 <CheckBox x:Name="LargeInitialCheck" Content="Großer Anfangsbuchstabe am Beginn des Kapitels" />
                                 <CheckBox x:Name="PoetryCheck" Content="Psalmen und andere Dichtung in Verszeilen setzen" />
                                 <CheckBox x:Name="ReadingLineCheck" Content="Dünne Linie oben zeigt, wie weit du im Kapitel bist" />
@@ -844,12 +846,20 @@
                                     <TextBlock Text="Schließ-Animation" VerticalAlignment="Center" />
                                     <Border Classes="pill"><ComboBox x:Name="CloseAnimBox" MinWidth="260" /></Border>
                                 </StackPanel>
+                                <CheckBox x:Name="QuietModeCheck" Content="Ruhemodus: nach 3 Minuten ohne Eingabe Landschaft mit Vers des Tages" ToolTip.Tip="Füllt den ganzen Bildschirm. Eine Taste, die Maus oder ein Tippen bringt alles zurück, wie es war. Kommt nicht beim Vorlesen, in einem Gespräch, mit Beamer oder wenn ein anderes Programm vorne ist." />
+                                <Button x:Name="QuietNowBtn" Content="Ruhemodus jetzt ansehen" HorizontalAlignment="Left" Margin="24,0,0,0" />
                                 <TextBlock Classes="caption" Text="Programmsymbol (Fenster, Taskleiste, Titelleiste, Startbild)" />
                                 <WrapPanel x:Name="LogoPanel" />
                             </StackPanel></Border>
 
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="LESEN UND VERHALTEN" />
+                                <CheckBox x:Name="SoundTonesCheck" Content="Leise Töne beim Abhaken und wenn ein Buch fertig gelesen ist" />
+                                <CheckBox x:Name="AmbienceCheck" Content="Klangkulisse: jedes Buch klingt leise nach seinem Ort (Wüstenwind, See, Bach, Feuer, Regen)" ToolTip.Tip="Läuft leise im Hintergrund, solange BibleStudy offen ist. Beim Vorlesen, bei der Hörbibel und in einem Gespräch schweigt sie." />
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="Lautstärke der Klänge" VerticalAlignment="Center" />
+                                    <Slider x:Name="SoundVolumeSlider" Width="200" Minimum="0" Maximum="100" Value="50" SmallChange="5" LargeChange="20" TickFrequency="5" IsSnapToTickEnabled="True" />
+                                </StackPanel>
                                 <CheckBox x:Name="StartHomeCheck" Content="Beim Start die Startseite zeigen" />
                                 <CheckBox x:Name="AutoReadCheck" Content="Kapitel beim Weiterblättern (▶) als gelesen markieren" />
                                 <CheckBox x:Name="ScrollReadCheck" Content="Kapitel als gelesen markieren, wenn ich bis zum Ende gescrollt habe" />

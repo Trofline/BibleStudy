@@ -227,7 +227,7 @@ public partial class MainWindow
         {
             var label = new TextBlock { Text = t.Text, TextWrapping = TextWrapping.Wrap, Opacity = t.Done ? 0.55 : 1, TextDecorations = t.Done ? TextDecorations.Strikethrough : null };
             var check = new CheckBox { IsChecked = t.Done, Content = label, VerticalAlignment = VerticalAlignment.Center };
-            check.IsCheckedChanged += (_, _) => { store.SetTodoDone(id, check.IsChecked == true); RefreshTodos(); };
+            check.IsCheckedChanged += (_, _) => { store.SetTodoDone(id, check.IsChecked == true); if (check.IsChecked == true) TickSound(); RefreshTodos(); };
             left = check;
         }
         row.Children.Add(left);

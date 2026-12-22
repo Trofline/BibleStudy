@@ -30,7 +30,7 @@ public partial class MainWindow
             new("home", L("Startseite"), "Alt+Home", () => Sync(ShowHome), true),
             new("prev", L("Voriges Kapitel"), "Ctrl+Left", () => StepChapterAsync(-1)),
             new("next", L("Nächstes Kapitel"), "Ctrl+Right", () => Sync(() => Click(NextBtn))),   // as the button: "mark as read when going on" counts here too
-            new("read", L("Kapitel als gelesen markieren"), "Ctrl+R", () => Sync(() => { if (_curBook != "") SetRead(_curBook, [_curChapter], !_read.Contains((_curBook, _curChapter))); })),
+            new("read", L("Kapitel als gelesen markieren"), "Ctrl+R", () => Sync(() => { if (_curBook != "") { var on = !_read.Contains((_curBook, _curChapter)); SetRead(_curBook, [_curChapter], on); if (on) TickSound(); } })),
             new("bookmark", L("Vers merken"), "Ctrl+D", () => Sync(ToggleBookmark)),
             new("copy", L("Vers mit Stelle kopieren"), "Ctrl+Shift+C", CopyVerseAsync, true),
             new("fontplus", L("Schrift größer"), "Ctrl+Plus", () => Sync(() => Click(FontPlusBtn)), true),

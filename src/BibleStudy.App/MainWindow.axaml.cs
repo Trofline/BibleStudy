@@ -145,9 +145,9 @@ public partial class MainWindow : AppWindow
         ForwardBtn.Click += async (_, _) => await GoForwardAsync();
         InitHistoryMenu();
         AddHandler(PointerPressedEvent, OnMouseSideButtons, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        ReadBtn.Click += (_, _) => SetRead(_curBook, [_curChapter], ReadBtn.IsChecked == true);
+        ReadBtn.Click += (_, _) => { var on = ReadBtn.IsChecked == true; SetRead(_curBook, [_curChapter], on); if (on) TickSound(); };
         Home.ChapterChosen += async (book, chapter) => { _openedFrom = Home.HeadCardIn(this); await GoToAsync(book, chapter); };
-        Home.ReadChanged += (book, chapters, read) => SetRead(book, chapters, read, celebrate: chapters.Count == 1 && Home.OpenBook == book);   // a tick in the grid of a book, not a whole section at once
+        Home.ReadChanged += (book, chapters, read) => { SetRead(book, chapters, read, celebrate: chapters.Count == 1 && Home.OpenBook == book); if (read) TickSound(); };   // a tick in the grid of a book, not a whole section at once
 
         ActualThemeVariantChanged += async (_, _) => await RedrawChapterAsync(); // highlight opacity depends on the theme
         ReaderScroll.AddHandler(PointerPressedEvent, OnReaderBackgroundPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -223,6 +223,8 @@ public partial class MainWindow : AppWindow
         InitLanguage();
         InitLibrary();
         InitOwnCommentaries();
+        InitSounds();
+        InitQuietMode();
         ObsidianBtn.Click += async (_, _) => await ExportObsidianAsync();
         MarkdownImportBtn.Click += async (_, _) => await ImportMarkdownFolderAsync();
         EswordImportBtn.Click += async (_, _) => await ImportEswordNotesAsync();

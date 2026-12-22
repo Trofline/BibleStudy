@@ -135,6 +135,7 @@ public partial class MainWindow
         finish.Click += (_, _) =>
         {
             foreach (var g in chapters.GroupBy(c => c.Book)) SetRead(g.Key, g.Select(c => c.Chapter).ToList(), true);
+            TickSound();
             var key = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
             if (!_settings.PlanDoneDays.Contains(key)) _settings.PlanDoneDays.Add(key);
             SaveSettings(); BuildPlanUi();

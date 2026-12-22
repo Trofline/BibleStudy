@@ -135,9 +135,9 @@ public partial class MainWindow
         BuildJesusColors();
         JustifyCheck.IsCheckedChanged += (_, _) => { _settings.Justify = JustifyCheck.IsChecked == true; Redraw(); };
         HeadingCheck.IsCheckedChanged += (_, _) => { _settings.ChapterHeading = HeadingCheck.IsChecked == true; Redraw(); };
-        SceneCheck.IsCheckedChanged += (_, _) => { _settings.BookScenes = SceneCheck.IsChecked == true; SceneDaylightCheck.IsEnabled = SceneLifeCheck.IsEnabled = _settings.BookScenes; Redraw(); };
+        SceneCheck.IsCheckedChanged += (_, _) => { _settings.BookScenes = SceneCheck.IsChecked == true; EnableSceneChecks(); Redraw(); };
         SceneDaylightCheck.IsCheckedChanged += (_, _) => { _settings.SceneDaylight = SceneDaylightCheck.IsChecked == true; Redraw(); };
-        SceneLifeCheck.IsCheckedChanged += (_, _) => { _settings.SceneLife = SceneLifeCheck.IsChecked == true; Redraw(); };
+        SceneLifeCheck.IsCheckedChanged += (_, _) => { _settings.SceneLife = SceneLifeCheck.IsChecked == true; EnableSceneChecks(); Redraw(); };
         LargeInitialCheck.IsCheckedChanged += (_, _) => { _settings.LargeInitial = LargeInitialCheck.IsChecked == true; Redraw(); };
         PoetryCheck.IsCheckedChanged += (_, _) => { _settings.PoetryInLines = PoetryCheck.IsChecked == true; Redraw(); };
         ScrollReadCheck.IsCheckedChanged += (_, _) => { _settings.ScrollMarksRead = ScrollReadCheck.IsChecked == true; SaveSettings(); };
@@ -146,7 +146,7 @@ public partial class MainWindow
         ResetSettingsBtn.Click += (_, _) =>
         {
             FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; ChooseReaderFont(DefaultReaderFont); VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0; HeadingSizeSlider.Value = 1.1;
-            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; SceneDaylightCheck.IsChecked = SceneLifeCheck.IsChecked = LargeInitialCheck.IsChecked = PoetryCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
+            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; SceneDaylightCheck.IsChecked = SceneLifeCheck.IsChecked = SceneSeasonsCheck.IsChecked = SceneWeatherCheck.IsChecked = LargeInitialCheck.IsChecked = PoetryCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
         };
 
         ReaderScroll.ScrollChanged += (_, _) => MoveReaderScene();

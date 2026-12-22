@@ -28,11 +28,16 @@ Deine Sprache fehlt? Speichere die **Vorlage mit der KI-Anweisung**, lass sie vo
 - **Animationen:** Seitenleiste, Reiter und Kapitel gleiten sanft ein; Stärke *Dezent* bis *Groß*.
 - **Schließ-Animation:** wie sich das Programm verabschiedet: *Weich* (wegzoomen), *Unscharf* (verschwimmen), *Dezent* (nur ausblenden), *Röhrenfernseher* oder *Keine*.
 - **Großes Kapitel-Kopfstück** (sonst schlicht).
+- **Landschaft:** folgt der Uhrzeit, der **Jahreszeit** (Frühlingsgrün, Sommergold, Herbstlaub, Schnee) und bekommt ab und zu **Wetter**: Regen oder Schnee, immer dort, wo der Text davon erzählt (zum Beispiel 1. Mose 7 oder Psalm 147), sonst selten. Alles einzeln abschaltbar.
+- **Ruhemodus:** Nach 3 Minuten ohne Eingabe füllt eine Landschaft mit dem Vers des Tages den Bildschirm. Eine Taste, die Maus oder ein Tippen bringt alles zurück. *Ruhemodus jetzt ansehen* zeigt ihn sofort.
 - **Programmsymbol** für Fenster, Taskleiste, Titelleiste und Startbild.
 - **Darstellung zurücksetzen.**
 
 ## 13.3 Verhalten
 
+- **Leise Töne** beim Abhaken und wenn ein Buch fertig gelesen ist (an).
+- **Klangkulisse:** Jedes Buch klingt leise nach seinem Ort, zum Beispiel Wüstenwind, See, Bach oder Feuer (aus). Sie schweigt beim Vorlesen, bei der Hörbibel und in einem Gespräch.
+- **Lautstärke der Klänge** für beides, auf jedem Gerät für sich.
 - Beim Start die **Startseite** zeigen.
 - Kapitel beim Weiterblättern (▶) als **gelesen** markieren.
 - Kapitel als gelesen markieren, wenn du bis zum Ende **gescrollt** hast.
