@@ -464,6 +464,8 @@ public sealed class AppSettings
     public bool TabToursAsked { get; set; }
     /// <summary>The short guide to the gestures of the reading text on a phone (tap, hold, drag, the verse number) was seen.</summary>
     public bool ReadGesturesSeen { get; set; }
+    /// <summary>The introduction of the very first start (moving pictures) was seen or skipped.</summary>
+    public bool IntroSeen { get; set; }
     public string? PlanId { get; set; }
     public string? PlanStart { get; set; }
     public List<string> PlanDoneDays { get; set; } = [];

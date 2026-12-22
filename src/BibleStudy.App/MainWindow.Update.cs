@@ -458,6 +458,9 @@ public partial class MainWindow
                         return;
                     }
                     UpdateStatus.Text = L("Installiere – das Programm startet gleich neu …");
+#if !MOBILE
+                    await UpdateWindow.ShowAsync(info.Version, _settings);   // stays on the screen while the program is closed
+#endif
                     DeltaUpdate.RequestRestart(DeltaUpdate.RootOf(AppPaths.ProgramDir));
                     CaptureResume();
                     _closeAnimated = true;   // the blink: no goodbye
@@ -476,7 +479,19 @@ public partial class MainWindow
             var file = await _updater!.DownloadAsync(info, progress);
             UpdateStatus.Text = L("Installiere – das Programm startet gleich neu …");
             _settings.PendingUpdateFile = file; _settings.PendingUpdateVersion = info.Version; SaveSettings();
+#if !MOBILE
+            UpdateWindow.End();
+#endif
             if (!UpdateApply.TryApply(_settings, launch: true)) throw new InvalidOperationException(L("Der Installer konnte nicht gestartet werden."));
+#if !MOBILE
+            // a small window stays on the screen while the program is closed: the installer brings its own, a portable update shows it from the
+            // unpacked new version (an older version, picked by hand, may not know it yet and would open as a whole program)
+            if (Updater.Parse(info.Version) > Updater.Parse(AppPaths.Version))
+            {
+                if (!AppPaths.IsPortable) await UpdateWindow.ShownAsync();
+                else if (UpdateApply.StagedProgram is { } staged) await UpdateWindow.ShowAsync(info.Version, _settings, staged);
+            }
+#endif
             _exiting = true;
             Close();
         }
@@ -484,6 +499,9 @@ public partial class MainWindow
         {
             ErrorLog.Write(ex);
             _updating = false;
+#if !MOBILE
+            UpdateWindow.End();
+#endif
             UpdateStatus.Text = L("Update fehlgeschlagen, deine Daten sind unverändert: ") + NetError.Describe(ex);
         }
     }

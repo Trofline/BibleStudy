@@ -91,6 +91,8 @@ public partial class MainWindow
         yield return C(L("Tiefen-Rundgang"), () => { DispatcherTimer.RunOnce(() => StartDeepTour(), TimeSpan.FromMilliseconds(350)); return Task.CompletedTask; });   // after the command list has closed: two popups at once confuse the renderer
         yield return C(L("Kapitel-Bericht"), ShowChapterReportAsync, IcoDoc);
         if (!IsPhone) yield return C(L("Graph oder Ansicht als Bild in eigenem Fenster"), () => { PopOutCurrentView(); return Task.CompletedTask; });
+        yield return C(L("Neu in dieser Version"), ShowWhatsNewAsync, IcoStar);
+        yield return C(L("Einführung ansehen"), ShowIntroAsync);
         yield return C(L("Patch Notes"), ShowPatchNotesAsync, IcoDoc);
         yield return C(L("Mitteilungen und Vorschläge"), () => { ShowMessageCenter(); return Task.CompletedTask; }, IcoChat);
         yield return C(L("Projekt auf GitHub öffnen"), () => { OpenUrl(ProjectUrl); return Task.CompletedTask; }, IcoLink);
