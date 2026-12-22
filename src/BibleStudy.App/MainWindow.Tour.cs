@@ -32,17 +32,23 @@ public partial class MainWindow
         HelpTabToursBtn.Click += (_, _) => ResetTabTours();
         if (!AppPlatform.IsMobile) HelpGesturesBtn.Content = L("Bedienung des Lesetexts zeigen (Klicken, Rechtsklick, Ziehen)");
         HelpGesturesBtn.IsVisible = true;
+        HelpIntroBtn.Click += (_, _) => { ShowReader(); ClosePanelOnPhone(); _ = ShowIntroAsync(); };
         HelpGesturesBtn.Click += (_, _) => { ShowReader(); ClosePanelOnPhone(); DispatcherTimer.RunOnce(ShowReadGestures, TimeSpan.FromMilliseconds(300)); };
         InitTabToursSettings();
         InitHelpPage();
         // a while after the start, when the splash screen and the notice about sources are gone
-        DispatcherTimer.RunOnce(() => OfferTour(), TimeSpan.FromSeconds(6));
+        // (the very first start: the introduction comes as soon as the program is there, before one begins to click around)
+        DispatcherTimer.RunOnce(() => OfferTour(), TimeSpan.FromSeconds(FirstIntroDue ? 1 : 6));
         // the tabs of the last session come back at the start: their tours wait until the person opens a tab
         DispatcherTimer.RunOnce(() => _tabToursReady = true, TimeSpan.FromSeconds(12));
     }
 
+    bool FirstIntroDue => _settings is { TourPending: true, SetupDone: false, IntroSeen: false };
+
     async Task RunSetupThenTourAsync()
     {
+        await FirstIntroAsync();   // what the program is for, in moving pictures
+        if (_exiting) return;
         await ShowDesktopIntroAsync();   // a computer: first how the reading text is used (closed with OK), then the setup
         if (_exiting) return;
         await RunSetupWizardAsync();
@@ -52,9 +58,9 @@ public partial class MainWindow
 
     void OfferTour()
     {
-        if (!IsVisible || _touring) return;
+        if (!IsVisible || _touring || _introLayer is not null) return;
         // another window (notice, update question) is open: try again a little later
-        if (OwnedWindows.Count > 0 || SplashWindow.IsShowing) { DispatcherTimer.RunOnce(() => OfferTour(), TimeSpan.FromSeconds(5)); return; }
+        if (OwnedWindows.Count > 0 || SplashWindow.IsShowing) { DispatcherTimer.RunOnce(() => OfferTour(), TimeSpan.FromSeconds(FirstIntroDue ? 0.5 : 5)); return; }
         if (_settings.TourPending && !_settings.SetupDone) { _ = RunSetupThenTourAsync(); return; }
         if (_settings.TourPending) { _settings.LastSeenVersion = AppPaths.Version; _ = FirstStartToursAsync(); return; }   // a new installation has nothing "new" to read
         if (!_settings.BackupAsked && _settings.BackupSchedule == "off") { _ = AskForBackupAsync(); return; }

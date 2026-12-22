@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -190,24 +191,6 @@ public partial class MainWindow
         _scrollHintsHooked = true;
         ScrollViewer.ScrollChangedEvent.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
         Visual.BoundsProperty.Changed.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
-        Visual.IsVisibleProperty.Changed.AddClassHandler<ScrollViewer>((sv, _) => UpdateScrollHint(sv));
-        // The arrows lie in the adorner layer, above everything: hiding a page that holds the row (the start page when the app opens on the
-        // last passage, a closed sheet or panel) changes nothing on the row itself, and its arrow stayed over the text for good.
-        // Any control shown or hidden checks the arrows again (once, after the change).
-        Visual.IsVisibleProperty.Changed.AddClassHandler<Visual>((v, _) => { if (v is not ScrollViewer) RecheckScrollHintsSoon(); });
-    }
-
-    static bool _hintRecheckPosted;
-
-    static void RecheckScrollHintsSoon()
-    {
-        if (_hintRecheckPosted) return;
-        _hintRecheckPosted = true;
-        Dispatcher.UIThread.Post(() =>
-        {
-            _hintRecheckPosted = false;
-            foreach (var (sv, _) in Hints) UpdateScrollHint(sv);
-        }, DispatcherPriority.Background);
     }
 
     static void UpdateScrollHint(ScrollViewer sv)
@@ -217,16 +200,31 @@ public partial class MainWindow
         var sideways = sv.Viewport.Width > 0 && sv.HorizontalScrollBarVisibility != ScrollBarVisibility.Disabled && room > 2
             && !(sv.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled && sv.Extent.Height > sv.Viewport.Height + 2);
         Hints.TryGetValue(sv, out var hint);
-        if (!sideways || !sv.IsEffectivelyVisible || TopLevel.GetTopLevel(sv) is null) { hint?.Show(false, false); return; }
+        if (!sideways) { hint?.Show(false, false); return; }
         if (hint is null)
         {
-            if (AdornerLayer.GetAdornerLayer(sv) is null) return;
             hint = new ScrollHint();
             Hints.AddOrUpdate(sv, hint);
-            AdornerLayer.SetAdorner(sv, hint);
             if (sv.HorizontalScrollBarVisibility is ScrollBarVisibility.Auto or ScrollBarVisibility.Visible) sv.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
         }
         hint.Show(sv.Offset.X > 2, sv.Offset.X < room - 2);
+        // not at once: this may run while the row is being laid out, when its children must not change
+        if (!sv.IsVisualAncestorOf(hint)) Dispatcher.UIThread.Post(() => PlaceScrollHint(sv, hint), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>
+    /// Puts the arrows into the row itself, over its content. They used to lie in the adorner layer of the window, which is above everything:
+    /// a sheet that came up over the start page, or the bar the page scrolls under, had the arrows of the row below on top of it.
+    /// As a part of the row they are covered, cut off, faded and hidden together with it, whatever comes over it.
+    /// </summary>
+    static void PlaceScrollHint(ScrollViewer sv, ScrollHint hint)
+    {
+        var presenter = sv.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().FirstOrDefault();
+        if (presenter?.GetVisualParent() is not Grid grid || hint.Parent == grid) return;
+        (hint.Parent as Panel)?.Children.Remove(hint);   // the row got a new template
+        Grid.SetRowSpan(hint, Math.Max(1, grid.RowDefinitions.Count));
+        Grid.SetColumnSpan(hint, Math.Max(1, grid.ColumnDefinitions.Count));
+        grid.Children.Add(hint);
     }
 
     /// <summary>The two round arrows over a row that scrolls sideways; they let the finger through.</summary>
@@ -241,7 +239,11 @@ public partial class MainWindow
             _right = Chip("M9 6l6 6-6 6", HorizontalAlignment.Right);
             Children.Add(_left);
             Children.Add(_right);
+            Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsText"));   // the colour of the signs, whatever the row around them has
         }
+
+        /// <summary>The arrows ask for no room: a low row must not grow because of them.</summary>
+        protected override Size MeasureOverride(Size constraint) { base.MeasureOverride(constraint); return default; }
 
         static Border Chip(string path, HorizontalAlignment side)
         {

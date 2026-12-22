@@ -1213,6 +1213,7 @@
                             <Button x:Name="HelpQuizBtn" Content="Quiz: Kennst du BibleStudy?" HorizontalAlignment="Left" />
                             <Button x:Name="HelpMessagesBtn" Content="Mitteilungen und Vorschläge" HorizontalAlignment="Left" />
                             <Button x:Name="HelpTabToursBtn" Content="Reiter-Rundgänge wieder zeigen" HorizontalAlignment="Left" ToolTip.Tip="Jeder Reiter erklärt sich beim nächsten Öffnen wieder in einem kurzen Rundgang." />
+                            <Button x:Name="HelpIntroBtn" Content="Einführung ansehen" HorizontalAlignment="Left" />
                             <Button x:Name="HelpGesturesBtn" Content="Bedienung des Lesetexts zeigen (Tippen, Halten, Ziehen)" HorizontalAlignment="Left" IsVisible="False" />
                             <TextBlock FontWeight="SemiBold" Text="Lesen und Navigieren" />
                             <TextBlock TextWrapping="Wrap" Text="Haus-Symbol: Startseite mit allen Büchern. Pfeil links: zurück zur vorherigen Stelle. Buch, Kapitel und Übersetzung wählst du oben; ◀ ▶ blättert Kapitel. Das Häkchen „Gelesen“ markiert ein Kapitel; auf der Startseite zeigt ein Balken den Fortschritt je Buch." />
