@@ -74,6 +74,10 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+#if !MOBILE
+        // (the small window of an update is no run of the program: in the log it would look like one that never ended)
+        if (!Environment.GetCommandLineArgs().Contains(UpdateWindow.Argument))
+#endif
         ErrorLog.Install();
         DispatcherClock.Align();
         PerfProbe.Start();
