@@ -30,6 +30,7 @@ public partial class MainWindow
         if (chosen.Count == 0) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
         var runs = BookmarkRuns(chosen);
         var on = _vault.ToggleBookmarks(_curBook, _curChapter, [.. runs.Select(r => (r.First, r.Last, PassageText(r.First, r.Last)))]);
+        Haptics.Tap();
         var labels = string.Join(", ", runs.Select(r => BookmarkLabel(new VerseRef(_curBook, _curChapter, r.First), r.Last)));
         StatusText.Text = !on ? L("{0} nicht mehr gemerkt.", labels)
             : runs.Count > 1 ? L("{0} gemerkt – die Verse hängen nicht zusammen, darum {1} Einträge unter „Lesezeichen“ rechts.", labels, runs.Count)
@@ -46,6 +47,7 @@ public partial class MainWindow
         if (_vault is null || _curBook == "" || _curChapter <= 0) { StatusText.Text = L("Erst ein Kapitel öffnen."); return; }
         var label = Label(VerseRef.WholeChapter(_curBook, _curChapter));
         var on = _vault.ToggleChapterBookmark(_curBook, _curChapter, Shorten(PassageText(1, 3), 300));
+        Haptics.Tap();
         StatusText.Text = on ? L("Ganzes Kapitel {0} gemerkt – zu finden unter „Lesezeichen“ rechts.", label) : L("Kapitel {0} nicht mehr gemerkt.", label);
         RefreshBookmarks();   // also the chip under the chapter number
     }

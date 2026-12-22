@@ -43,6 +43,8 @@ Das geht mit **SideStore**. Es signiert die App mit deiner eigenen, kostenlosen 
 - Unter der Kopfzeile klappt ein **Pfeil** Reiter und Werkzeugleiste ein, damit mehr Platz für den Text bleibt.
 - **Geteilte Ansicht** und mehrere Übersetzungen nebeneinander drehen das Handy automatisch quer (Android).
 - **Exportieren** öffnet das Teilen-Menü: in Dateien sichern, per Messenger senden, in einer anderen App öffnen.
+- **Spürbar:** Beim Markieren, Merken und Abhaken tippt das Handy kurz. Abschalten: Einstellungen → **Lesen und Verhalten**.
+- **Lesezeit auf dem Sperrbildschirm (iPhone, ab iOS 17):** Nach etwa 20 Sekunden Lesen zeigt das iPhone Kapitel und Lesezeit auf dem Sperrbildschirm und in der Dynamic Island, sobald du die App verlässt; beim Vorlesen läuft die Zeit weiter. Die Anzeige bleibt, bis du sie wegwischst, nach längerer Pause wieder in die App kommst oder iOS sie beendet (spätestens nach 8 Stunden aus der Dynamic Island). Sie braucht die Widget-Erweiterung aus 19.1 (in SideStore **Register App ID for Each Extension**). Abschalten: Einstellungen → **Lesen und Verhalten**.
 
 ## 19.3 Geräte synchronisieren (PC, Android, iPhone)
 

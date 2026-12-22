@@ -142,6 +142,7 @@ public partial class MainWindow
         if (_sel is { Parts.Count: > 0 } sel) what = ApplyTextColor(sel, hex);
         else if (_selVerses.Count > 0 || _selected is not null) what = ApplyVerseColor(hex);
         else { StatusText.Text = L("Erst Text auswählen oder einen Vers anklicken."); return Task.CompletedTask; }
+        Haptics.Tap();
         ClearTextSelection(false);
         RefreshCollection(); RefreshCells();
         DrawNewMarks(had);

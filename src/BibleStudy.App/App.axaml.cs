@@ -249,6 +249,9 @@ public partial class App : Application
     public static Task SaveForBackground()
     {
         Wake(false);
+#if IOS
+        _main?.LiveReadingAway(true);
+#endif
         return _main?.SaveForBackground() ?? Task.CompletedTask;
     }
 
@@ -257,6 +260,9 @@ public partial class App : Application
     {
         Wake(true);
         Avalonia.Threading.Dispatcher.UIThread.Post(() => _main?.SyncSoon());
+#if IOS
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _main?.LiveReadingAway(false));
+#endif
     }
 
     static System.Threading.Timer? _wake;

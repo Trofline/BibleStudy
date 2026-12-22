@@ -43,10 +43,12 @@ jobs:
             -p:EnableCodeSigning=false -p:UseInterpreter=true -p:MtouchInterpreter=all -v:m
           APP=$(find src/BibleStudy.iOS/bin/Release -path "*iossimulator-arm64*" -name "*.app" -maxdepth 6 -type d | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
+          src/BibleStudy.iOS/Widget/build.sh "$APP" iphonesimulator
           # unsigned, the simulator kills the app at once (SIGKILL, Code Signature Invalid): sign it ad hoc, no certificate needed
           # a library of the iOS workload brings a signature that codesign will not replace on some runners ("timestamps differ by
           # 182 seconds - check your system clock"): the old signature is taken off first, and no time server is asked
           find "$APP" -name "*.dylib" -o -name "*.framework" -maxdepth 3 | while read f; do codesign --remove-signature "$f" 2>/dev/null || true; codesign --force --sign - --timestamp=none "$f"; done
+          codesign --force --sign - --timestamp=none "$APP/PlugIns/BibleStudyWidget.appex"
           codesign --force --sign - --timestamp=none "$APP"; codesign -dv "$APP" 2>&1 | head -5
       - name: Start a simulator
         run: |
@@ -76,6 +78,21 @@ jobs:
               kill $! 2>/dev/null || true
             done
           done
+          # the Live Activity: a while of reading, then the app is left; the Dynamic Island and (when the simulator lets itself be locked) the lock screen
+          xcrun simctl ui "$DEV" appearance dark
+          xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
+          SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-live.txt 2>&1 &
+          sleep 60
+          xcrun simctl launch "$DEV" com.apple.Preferences; sleep 5
+          xcrun simctl io "$DEV" screenshot shots/live-island.png
+          open -a Simulator; sleep 8
+          osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to keystroke "l" using command down' || echo "no locking here"
+          sleep 3
+          osascript -e 'tell application "System Events" to keystroke "l" using command down' || true
+          sleep 4
+          xcrun simctl io "$DEV" screenshot shots/live-lock.png
+          grep -h "\[live\]" shots/console-live.txt || echo "no [live] lines"
+          xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'process CONTAINS "BibleStudyWidget" OR eventMessage CONTAINS "[live]"' 2>/dev/null | tail -30 || true
           cp shots/console-dark-read.txt shots/console-dark.txt
           grep -h "\[hz\]" shots/console-*.txt || echo "no [hz] lines: the display link was not set up"
           echo "---- console (dark) ----"; tail -c 2500 shots/console-dark.txt || true

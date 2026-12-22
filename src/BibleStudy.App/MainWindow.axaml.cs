@@ -195,6 +195,7 @@ public partial class MainWindow : AppWindow
         InitStudy();
         InitAudio();
         InitSpeak();
+        InitPhoneFeel();
         InitStrongSearch();
         InitImport();
         InitKnowledge();
@@ -415,15 +416,17 @@ public partial class MainWindow : AppWindow
         else if (p.IsXButton2Pressed) { e.Handled = true; _ = GoForwardAsync(); }
     }
 
-    void SetRead(string book, IReadOnlyList<int> chapters, bool read, bool celebrate = true)
+    void SetRead(string book, IReadOnlyList<int> chapters, bool read, bool celebrate = true, bool byHand = true)
     {
         if (book == "") return;
         var done = IsBookRead(book);
+        var changed = byHand && chapters.Any(c => _read.Contains((book, c)) != read);
         _vault.SetRead(book, chapters, read);
         _read = _vault.GetReadChapters();
         if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
         _ = RefreshWidgetsAsync();
         ReadBtn.IsChecked = _read.Contains((_curBook, _curChapter));
+        if (changed) { if (read && !done && IsBookRead(book)) Haptics.Success(); else Haptics.Tap(); }
         if (celebrate && read && !done && IsBookRead(book)) ShowBookDone(book);
     }
 

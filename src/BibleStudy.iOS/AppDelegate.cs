@@ -113,7 +113,8 @@ public class AppDelegate : AvaloniaAppDelegate<BibleStudy.App.App>
         var app = UIApplication.SharedApplication;
         nint task = 0;
         task = app.BeginBackgroundTask("BibleStudy sync", () => { if (task != 0) app.EndBackgroundTask(task); task = 0; });
-        BibleStudy.App.App.SaveForBackground().ContinueWith(_ => app.InvokeOnMainThread(() => { if (task != 0) app.EndBackgroundTask(task); task = 0; }));
+        // (a second and a half at least: the reading time on the lock screen is handed to iOS beside this thread)
+        Task.WhenAll(BibleStudy.App.App.SaveForBackground(), Task.Delay(1500)).ContinueWith(_ => app.InvokeOnMainThread(() => { if (task != 0) app.EndBackgroundTask(task); task = 0; }));
     }
 
     /// <summary>The address of a pairing QR code (biblestudy-sync://pair?k=…), opened from the camera app, or a link to a Bible passage (biblestudy://Joh3,16).</summary>

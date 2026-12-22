@@ -43,6 +43,8 @@ This works with **SideStore**. It signs the app with your own free Apple ID and 
 - Below the top bar an **arrow** folds the tabs and toolbar away, so there is more room for the text.
 - **Split view** and several translations side by side turn the phone to landscape by themselves (Android).
 - **Exporting** opens the share sheet: save to Files, send by messenger, open in another app.
+- **Felt feedback:** the phone gives a short tap when you mark, save or tick something off. To switch it off: Settings → **Reading and behavior**.
+- **Reading time on the lock screen (iPhone, iOS 17 or later):** after about 20 seconds of reading, the iPhone shows the chapter and your reading time on the lock screen and in the Dynamic Island as soon as you leave the app; while a chapter is read aloud the time keeps running. It stays until you swipe it away, come back to the app after a longer break, or iOS ends it (after 8 hours at the latest in the Dynamic Island). It needs the widget extension from 19.1 (in SideStore **Register App ID for Each Extension**). To switch it off: Settings → **Reading and behavior**.
 
 ## 19.3 Syncing devices (PC, Android, iPhone)
 
