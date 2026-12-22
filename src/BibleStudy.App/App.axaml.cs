@@ -82,6 +82,7 @@ public partial class App : Application
         DispatcherClock.Align();
         PerfProbe.Start();
         ListenForLinks();
+        MenuSymbols.Install();   // the same symbols in every menu (before the first menu is made)
 #if !MOBILE
         Window.WindowOpenedEvent.AddClassHandler<Window>((w, _) => KeepOnScreen(w));
         // every submenu shows the same "›" (the theme's own arrow is hidden in App.axaml, it was cut off at the edge)

@@ -18,6 +18,8 @@ Alles, was du selbst schreibst oder markierst, gehört zum **aktiven Vault** (de
 
 Verse mit Notiz tragen ein ✎ neben der Versnummer. Darunter im Reiter stehen alle deine Notizen; ein Klick darauf springt zur Stelle.
 
+Du kannst einen Vers auch mit der Maus in eine Notiz tragen: die **Versnummer** gedrückt halten, zur Seite ziehen und auf dem Notizfeld, einer Notiz, einem Dokument oder einem Ordner loslassen. Hältst du unterwegs kurz über einem Zeichen der Leiste an, öffnet sich der Bereich. **Esc** bricht ab.
+
 ### Sprachnotiz zu einem Vers
 
 Im Vers-Menü (Rechtsklick, am Handy langes Drücken) nimmst du mit dem **Mikrofon** eine Sprachnotiz auf (Computer, Android und iPhone; bis zu 5 Minuten). Danach hörst du sie an, gibst ihr einen Namen und behältst oder verwirfst sie. Neben der Versnummer steht ein **♪**; abspielen und löschen geht im Vers-Menü und in der Vers-Übersicht. Sprachnotizen liegen im Vault und werden deshalb **mitsynchronisiert**.

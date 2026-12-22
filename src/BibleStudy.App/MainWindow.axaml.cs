@@ -276,8 +276,12 @@ public partial class MainWindow : AppWindow
         _pendingTranslation = null;
     }
 
-    void ApplyTheme(int index) =>
-        Avalonia.Application.Current!.RequestedThemeVariant = index switch { 1 => Avalonia.Styling.ThemeVariant.Light, 2 => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
+    void ApplyTheme(int index)
+    {
+        var wanted = index switch { 1 => Avalonia.Styling.ThemeVariant.Light, 2 => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
+        if (wanted == ActualThemeVariant) Avalonia.Application.Current!.RequestedThemeVariant = wanted;   // nothing to see: no fade
+        else FadeLook(() => Avalonia.Application.Current!.RequestedThemeVariant = wanted);
+    }
 
     void SaveSettings()
     {
@@ -885,6 +889,7 @@ public partial class MainWindow : AppWindow
             TouchTap.Defer(this, e, () => { _verseTapReplay = true; try { OnVersePressed(verse, e, foreign); } finally { _verseTapReplay = false; } });
             return;
         }
+        _noteBeforePress = _noteRef;   // pressing opens the note of this verse: carried away, the verse is meant for the note before (see MainWindow.VerseCarry)
         var props = e.GetCurrentPoint(this).Properties;
         var withKeys = e.KeyModifiers.HasFlag(Mods.Ctrl) || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         var chosenBefore = !foreign && _selVerses.Count > 1 && _selVerses.Contains(verse) ? _selVerses.ToList() : null;   // several chosen verses, one of them clicked

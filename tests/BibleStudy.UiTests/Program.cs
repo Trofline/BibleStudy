@@ -725,10 +725,10 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Window? dlg = null; var wt = DateTime.Now;
     while (dlg is null && (DateTime.Now - wt).TotalSeconds < 15) { Pump(2); Thread.Sleep(80); dlg = win.OwnedWindows.FirstOrDefault(); }
     Check("first question window appears", dlg is not null);
-    string TitleOf(Window w) => (w.Content as StackPanel)?.Children.OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
+    string TitleOf(Window w) => w.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
     Console.WriteLine("dialog 1: " + (dlg is null ? "" : TitleOf(dlg)));
     Button Btn(Window w, string text) => w.GetVisualDescendants().OfType<Button>().First(b => (b.Content as string) == text);
-    Check("question mentions the Bible", dlg is not null && (dlg.Content as StackPanel)!.Children.OfType<TextBlock>().Any(t => (t.Text ?? "").Contains("AlteTestBibel")));
+    Check("question mentions the Bible", dlg is not null && dlg.GetLogicalDescendants().OfType<TextBlock>().Any(t => (t.Text ?? "").Contains("AlteTestBibel")));
     Shot(dlg!, "reimport-question");
     Btn(dlg!, "Nein").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(500);
     Window? dlg2 = null; wt = DateTime.Now;
@@ -858,7 +858,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("closing asks about the guest work", q is not null);
     if (q is not null)
     {
-        var buttons = q.GetLogicalDescendants().OfType<Button>().ToList();
+        var buttons = q.GetLogicalDescendants().OfType<Button>().Where(b => b.Content is string).ToList();   // (without the ✕ of the card)
         Check("three answers", buttons.Count == 3);
         buttons[^1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(400);
         Check("cancel keeps the program open", win.IsVisible);
@@ -1994,6 +1994,142 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     fp.RaiseEvent((Avalonia.Interactivity.RoutedEventArgs)Activator.CreateInstance(typeof(ScrollGestureEndedEventArgs), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, [gid], null)!);
     vsync.SetValue(null, before);
     fw.Close(); Pump();
+}
+
+// carrying a verse by its number into a folder, a document and the note; the card of what is dragged; Esc; the symbols of the menus;
+// questions and messages in one look; light and dark fade into each other
+{
+    var lookSet = F<AppSettings>("_settings");
+    var carryVault = F<VaultStore>("_vault");
+    var oldHeight = win.Height; win.Height = 1000; Settle(300);
+    object? Field(string name) => typeof(MainWindow).GetField(name, All)!.GetValue(win);
+    void NoTour() { foreach (var w0 in win.OwnedWindows.ToList()) { Console.WriteLine("closing window: " + w0.Title); w0.Close(); } if (Field("_tabTourCard") is not null) Call("CloseTabTour", true); foreach (var op in openPopups.ToList()) op.IsOpen = false; Settle(300); }
+    Call("ShowReader"); RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(500);
+    var folder = carryVault.AddFolder("Schöpfung");
+    var docId = carryVault.AddDocument("Predigtnotizen", "Anfang", null, false, []);
+    Control Box(int verse) => (Control)F<System.Collections.IDictionary>("_verseBoxes")[verse]!;
+    // the number is the first sign of the verse
+    Point Number(int verse) { var t = TbOf(verse); var r = t.TextLayout.HitTestTextPosition(0); return t.TranslatePoint(new Point(r.X + 3, r.Y + r.Height / 2), win)!.Value; }
+    OverlayLayer Over() => OverlayLayer.GetOverlayLayer(win)!;
+    int Cards() => Over().Children.OfType<Border>().Count(b => !b.IsHitTestVisible && b.ZIndex == 10);
+    Button RailButton(string text) => C<StackPanel>("Rail").Children.OfType<Button>().First(b => b.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text == text));
+    // from the text, over a sign of the side bar where the hand rests until its page opens, to a place there
+    void PullOver(int verse, string rail, Func<Point> to, bool drop = true)
+    {
+        Call("ShowReader"); Settle(400); NoTour(); Box(verse).BringIntoView();
+        Pull(verse, Center(RailButton(rail), win), drop: false); Settle(1000);
+        var p = to(); win.MouseMove(p, RawInputModifiers.LeftMouseButton); Pump(4); Settle(400);
+        if (drop) { win.MouseUp(p, MouseButton.Left); Settle(700); }
+    }
+    void Pull(int verse, Point to, bool drop = true)
+    {
+        Settle(900);   // so that this press is no double click
+        var from = Number(verse);
+        win.MouseMove(from); win.MouseDown(from, MouseButton.Left); Pump(3);
+        for (var i = 1; i <= 8; i++) { win.MouseMove(from + (to - from) * (i / 8.0), RawInputModifiers.LeftMouseButton); Pump(2); }
+        Settle(300);
+        if (drop) { win.MouseUp(to, MouseButton.Left); Settle(700); }
+    }
+
+    // into a folder of the documents
+    Call("RevealSideTab", 10); Settle(300);
+    C<Button>("DocBackBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Call("RefreshDocs"); NoTour(); Settle(300);   // the list, not the document a test before left open
+    var tree = C<StackPanel>("DocTree");
+    Control RowOf(string text) => tree.Children.First(b => b.GetLogicalDescendants().OfType<TextBlock>().Any(t => (t.Text ?? "").Contains(text)));
+    PullOver(4, "Dokumente", () => { RowOf("Schöpfung").BringIntoView(); Settle(300); return Center(RowOf("Schöpfung"), win); }, drop: false);
+    Check("resting on a sign of the side bar opens its page", tree.IsEffectivelyVisible);
+    Check("carrying a verse: the card is in the hand", Field("_carry") is not null && Cards() == 1, $"{Field("_carry")}, {Cards()} cards");
+    Check("carrying a verse: its place turns pale", Box(4).Opacity < 0.6, Box(4).Opacity.ToString());
+    Shot(win, "carry-verse");
+    win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); win.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Settle(700);
+    Check("Esc puts the verse back", Field("_carry") is null && Cards() == 0 && Box(4).Opacity > 0.99 && !carryVault.GetMarks("GEN", 1).Any(m => m.Ref.Verse == 4), $"{Cards()} cards, {Box(4).Opacity}");
+    win.MouseUp(new Point(5, 5), MouseButton.Left); Settle(200);
+    PullOver(4, "Dokumente", () => { RowOf("Schöpfung").BringIntoView(); Settle(300); return Center(RowOf("Schöpfung"), win); });
+    Check("a verse let go on a folder lies in it", carryVault.GetMarks("GEN", 1).Any(m => m.Ref.Verse == 4 && m.WholeVerse && m.FolderId == folder), string.Join(",", carryVault.GetMarks("GEN", 1).Select(m => $"{m.Ref.Verse}/{m.FolderId}")));
+    Check("the card is gone after letting go", Cards() == 0 && Field("_carry") is null, Cards().ToString());
+    Shot(win, "undo-toast");
+    var undoBtn = F<Button>("_undoToastBtn"); var undoAt = Center(undoBtn, win);
+    Check("the undo can be reached on the page that is open", (win.InputHitTest(undoAt) as Visual)?.GetSelfAndVisualAncestors().Contains(undoBtn) == true);
+    undoBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(600);
+    Check("undo takes it out again", !carryVault.GetMarks("GEN", 1).Any(m => m.Ref.Verse == 4));
+
+    // into a document of the list
+    PullOver(5, "Dokumente", () => { RowOf("Predigtnotizen").BringIntoView(); Settle(300); return Center(RowOf("Predigtnotizen"), win); });
+    var docNow = carryVault.GetDocuments().First(d => d.Id == docId).Body;
+    Check("a verse let go on a document stands at its end", docNow.StartsWith("Anfang") && docNow.Contains("Vers 5"), docNow);
+
+    // into the note that was open before the verse was pressed
+    Call("ShowReader");
+    carryVault.SetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), "Meine Notiz");
+    RunTask("GoToAsync", "GEN", 1, (int?)2); Settle(300);
+    Click(TbOf(2)); Settle(300);
+    Call("RevealSideTab", C<TabControl>("SideTabs").Items.OfType<TabItem>().ToList().FindIndex(t => t.GetLogicalDescendants().Contains(C<TextBox>("NoteEditor")))); NoTour();
+    if (C<TextBox>("NoteEditor").IsEffectivelyVisible)
+    {
+        Pull(6, Center(C<TextBox>("NoteEditor"), win));
+        var note = carryVault.GetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2))?.Text ?? "";
+        Check("a verse let go on the note goes into the note that was open", note.StartsWith("Meine Notiz") && note.Contains("Vers 6"), note + " | " + carryVault.GetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 6))?.Text);
+    }
+    else Check("the note editor can be seen", false);
+    Shot(win, "after-note");
+    // pulling down from a number still chooses verses
+    Settle(900);
+    win.MouseMove(Number(3)); win.MouseDown(Number(3), MouseButton.Left); Pump(2); win.MouseMove(Number(4), RawInputModifiers.LeftMouseButton); Pump(2); win.MouseMove(Number(5), RawInputModifiers.LeftMouseButton); Settle(200); win.MouseUp(Number(5), MouseButton.Left); Settle(300);
+    Check("pulling down from a number still chooses verses", F<HashSet<int>>("_selVerses").Order().SequenceEqual([3, 4, 5]), string.Join(",", F<HashSet<int>>("_selVerses")));
+    Call("ClearTextSelection", true); Settle(200);
+
+    // menus: symbols, and red for what deletes
+    var table = ((string Text, string Icon, bool Danger)[])typeof(MainWindow).Assembly.GetType("BibleStudy.App.MenuSymbols")!.GetField("All", All)!.GetValue(null)!;
+    using (var en = File.OpenRead(Path.Combine(bin, "..", "..", "..", "..", "..", "src", "BibleStudy.Core", "Lang", "en.json")))
+    {
+        var known = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(en)!;
+        var lost = table.Where(t => !known.ContainsKey(t.Text)).Select(t => t.Text).ToList();
+        Check("every text with a menu symbol is one of the program", lost.Count == 0, string.Join(" | ", lost));
+    }
+    var some = new[] { new MenuItem { Header = "Öffnen" }, new MenuItem { Header = "3 Einträge löschen" }, new MenuItem { Header = "Irgendwas" } };
+    Check("menu entries have their symbol, deleting is red", some[0].Icon is Icon && !some[0].Classes.Contains("danger") && some[1].Icon is Icon && some[1].Classes.Contains("danger") && some[2].Icon is null);
+    Call("BuildExplorer"); Call("RevealSideTab", 30); Call("ExNavigate", new object?[] { null }); NoTour();
+    var exRow = F<StackPanel>("_exList").Children.First(b => b.GetLogicalDescendants().OfType<TextBlock>().Any(t => (t.Text ?? "").StartsWith("Schöpfung")));
+    var at = Center(exRow, win);
+    void RightClick() { Settle(900); NoTour(); win.MouseMove(at); win.MouseDown(at, MouseButton.Right); Pump(2); win.MouseUp(at, MouseButton.Right); Settle(700); }
+    foreach (var (variant, name) in new[] { (Avalonia.Styling.ThemeVariant.Light, "menu-folder"), (Avalonia.Styling.ThemeVariant.Dark, "menu-folder-dark") })
+    {
+        NoTour(); win.RequestedThemeVariant = variant; RightClick(); Check($"the menu of a folder opens ({name})", OpenPopup() is not null); Shot(win, name);
+    }
+    win.RequestedThemeVariant = null;
+    NoTour();
+
+    // light and dark: a picture of the old look fades away
+    Call("ShowReader"); Settle(300);
+    var (themeBefore, animBefore) = (C<ComboBox>("ThemeBox").SelectedIndex, lookSet.Animations);
+    lookSet.Animations = true;
+    C<ComboBox>("ThemeBox").SelectedIndex = 1; Settle(2200);
+    C<ComboBox>("ThemeBox").SelectedIndex = 2; Pump(1);
+    Check("dark: the old look lies over the new one and fades", Field("_lookVeil") is Image);
+    Wait(() => Field("_lookVeil") is null, 5);
+    Check("and is gone after it", Field("_lookVeil") is null);
+
+    // questions and notices
+    foreach (var (theme, name) in new[] { (1, "light"), (2, "dark") })
+    {
+        C<ComboBox>("ThemeBox").SelectedIndex = theme; Settle(1800);
+        Call("Notify", "Verbunden", "Anna ist jetzt im Raum und liest mit.", true, null, null, TimeSpan.FromMinutes(5));
+        Call("Notify", "Kommentar geladen", "Der Kommentar zu Johannes steht jetzt unter den Versen.", false, "Anzeigen", new Action(() => { }), TimeSpan.FromMinutes(5));
+        Settle(900); Shot(win, "notices-" + name);
+        var ask = Dlg(() => Call("AskAsync", "Ordner löschen?", "„Schöpfung“ wird gelöscht. Die 12 Einträge darin bleiben erhalten und liegen danach auf der obersten Ebene.", new[] { "Löschen", "Abbrechen" }), out var answer);
+        Settle(600);
+        Shot(ask, "question-" + name); Shot(win, "question-behind-" + name);
+        if (theme == 1) Check("a question that deletes has a red button", Plain(ask).First(b => b.Content as string == "Löschen").Classes.Contains("destructive"));
+        ask.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Wait(() => ((Task<int>)answer!).IsCompleted, 5);
+        Check("Esc closes a question without an answer (" + name + ")", ((Task<int>)answer!) is { IsCompleted: true, Result: -1 });
+        foreach (var c in F<StackPanel>("_notices").Children.OfType<Border>().ToList()) Call("HideNotice", c, false);
+        Settle(900);
+        Check("notices slide away (" + name + ")", F<StackPanel>("_notices").Children.Count == 0);
+    }
+    lookSet.Animations = animBefore; C<ComboBox>("ThemeBox").SelectedIndex = themeBefore; Settle(1800);
+    foreach (var m in carryVault.GetMarks("GEN", 1).Where(m => m.FolderId == folder).ToList()) carryVault.DeleteMark(m.Id);
+    carryVault.DeleteFolder(folder); carryVault.DeleteDocument(docId); carryVault.SetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), "");
+    Call("RefreshCollection"); Call("RefreshCells"); Call("RefreshDocs"); Call("ShowReader"); win.Height = oldHeight; Settle(400);
 }
 
 // a page written by hand: the X of the window keeps it as the button does, "Abbrechen" throws it away

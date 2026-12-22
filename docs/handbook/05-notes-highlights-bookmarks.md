@@ -18,6 +18,8 @@ Everything you write or mark yourself belongs to the **active vault** (your fold
 
 Verses with a note show a ✎ next to the verse number. Below, in the tab, you'll find all your notes; clicking one jumps to the passage.
 
+You can also carry a verse into a note with the mouse: hold the **verse number**, pull it sideways and let go on the note field, a note, a document or a folder. If you pause over a symbol of the side bar on the way, that area opens. **Esc** cancels.
+
 ### Voice note on a verse
 
 In the verse menu (right-click, long press on a phone) you record a voice note with the **microphone** (computer, Android and iPhone; up to 5 minutes). Then you listen to it, give it a name and keep or discard it. A **♪** stands next to the verse number; playing and deleting work in the verse menu and in the verse overview. Voice notes are kept in the vault and therefore **synchronise**.
