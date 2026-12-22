@@ -227,6 +227,7 @@ public partial class MainWindow
 
         bool Shown(Control c) => c.IsVisible || _topHidden.Any(h => h.Item == c);
         var rows = new List<Control>();
+        rows.Add(GroupRow(L("Gehe zu und Befehle"), Geo(IcoCommand), Color.Parse("#E7A84E"), () => { ShowSheet(null); Dispatcher.UIThread.Post(OpenPalette, DispatcherPriority.Background); }));
         if (Shown(HomeBtn)) rows.Add(GroupRow(L("Startseite"), IconOf(HomeBtn), Color.Parse("#E7A84E"), PressLater(HomeBtn)));
         if (Shown(LangBtn))
             rows.Add(GroupRow(L("Sprache"), Geo("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M2 12h20 M12 2a15 15 0 0 1 0 20 M12 2a15 15 0 0 0 0 20"), Color.Parse("#4FA6E8"), PressLater(LangBtn),

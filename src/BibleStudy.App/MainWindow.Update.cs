@@ -84,7 +84,7 @@ public partial class MainWindow
         InitLanguageImport();
         InitFeedback(); InitSettingsLayout(); InitMac();
         InitPlugins();
-        InitNotes(); InitChapterNotes(); InitChapterSwipe();
+        InitNotes(); InitNotePictures(); InitChapterNotes(); InitChapterSwipe();
         InitSources();
         InitHiddenXrefs();
         // once per start, right after the window is up (the check itself runs in the background and never blocks the reader)

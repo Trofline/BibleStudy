@@ -252,7 +252,7 @@ public partial class MainWindow
         foreach (var n in _graphNotes ? _vault.GetNotes() : [])
         {
             var key = $"{n.Ref.Book}|{n.Ref.Chapter}|{n.Ref.Verse}";
-            var from = Node("n:" + key, () => new KnowledgeNode("note", n.Text.Replace('\n', ' ').Trim() is { Length: > 28 } s ? s[..28] + "…" : n.Text.Trim(), key, green));
+            var from = Node("n:" + key, () => new KnowledgeNode("note", NotePictures.Plain(n.Text).Replace('\n', ' ').Trim() is { Length: > 28 } s ? s[..28] + "…" : NotePictures.Plain(n.Text).Trim(), key, green));
             edges.Add((from, Node("v:" + key, () => new KnowledgeNode("verse", Label(n.Ref), key, HomeView.ColorOf(n.Ref.Book)))));
             foreach (var r in DocumentLinks.VerseRefs(n.Text).Where(r => r != n.Ref))
                 edges.Add((from, Node($"v:{r.Book}|{r.Chapter}|{r.Verse}", () => new KnowledgeNode("verse", Label(r), $"{r.Book}|{r.Chapter}|{r.Verse}", HomeView.ColorOf(r.Book)))));

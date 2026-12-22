@@ -25,7 +25,7 @@ public partial class MainWindow
 
         // an open document or an unsaved note belongs to the vault that is deleted: save it there first, so it cannot reappear in another vault
         CloseEditor(); CloseDocument(); SaveNoteDraft();
-        _noteRef = null; NoteEditor.Text = _noteLoaded = "";
+        _noteRef = null; LoadNote("");
         try
         {
             if (only)

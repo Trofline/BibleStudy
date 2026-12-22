@@ -35,6 +35,13 @@ public sealed partial class VaultStore
     /// <summary>Copies notes into <paramref name="target"/> (with their folder). A note on a verse that has one there already is joined to it, nothing written is lost. Returns the verses copied.</summary>
     public List<VerseRef> CopyNotesTo(VaultStore target, IEnumerable<VerseRef> refs) => CopyNotes(target, refs, new FolderCopier(this, target).Map, out _);
 
+    /// <summary>The pictures a text shows go along into the other vault.</summary>
+    void CopyImages(VaultStore target, string text)
+    {
+        foreach (var id in NotePictures.Ids(text))
+            if (GetImage(id) is { } img) target.AddImage(img.Data, img.Mime);
+    }
+
     List<VerseRef> CopyNotes(VaultStore target, IEnumerable<VerseRef> refs, Func<long?, long?> folderOf, out int added)
     {
         var mine = GetNotes().ToDictionary(n => n.Ref);
@@ -46,6 +53,7 @@ public sealed partial class VaultStore
             if (!mine.TryGetValue(r, out var n)) continue;
             done.Add(r);
             var text = there.TryGetValue(r, out var t) ? MergeText(t.Text, n.Text, out _) : n.Text;
+            CopyImages(target, n.Text);
             if (t is null || text != t.Text) { target.SetNote(r, text); added++; }
             if (t?.FolderId is null && folderOf(n.FolderId) is long f) target.SetNoteFolder(r, f);
         }
