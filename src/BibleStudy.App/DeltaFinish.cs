@@ -36,6 +36,9 @@ static class DeltaFinish
     /// <summary>The window of this version is up: the old process waiting for that may end. The old files are deleted once it has.</summary>
     public static void Confirm(bool trialOnly = false)
     {
+#if !MOBILE
+        if (!trialOnly) UpdateWindow.End();
+#endif
         try
         {
             if (!DeltaUpdate.ConfirmStarted(Root, AppPaths.Version)) return;
