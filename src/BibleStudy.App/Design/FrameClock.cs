@@ -56,7 +56,7 @@ static class FrameClock
 
     /// <summary>
     /// Phones: the time of the screen refresh the frame being made now belongs to, as the display reports it (Android: the Choreographer's
-    /// frame time, set up in MainActivity). Avalonia hands animation frames the moment its UI thread got to them instead, which wanders by
+    /// frame time, set up in MainActivity; iPhone: the display link, AppDelegate). Avalonia hands animation frames the moment its UI thread got to them instead, which wanders by
     /// a few milliseconds; a glide timed by that moves unevenly at 120 Hz. Null when unknown.
     /// </summary>
     public static Func<TimeSpan?>? PlatformVsync { get; set; }

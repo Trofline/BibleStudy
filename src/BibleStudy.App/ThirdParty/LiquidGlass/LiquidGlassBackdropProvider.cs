@@ -281,7 +281,7 @@ namespace LiquidGlassAvaloniaUI
 
             // BibleStudy: the backdrop may be drawn with fewer pixels than the screen has (phones, see CaptureScaling); the snapshot then
             // covers the same place on the screen, each of its pixels standing for deviceScale screen pixels
-            double captureScaling = CaptureScaling(state, scaling);
+            double captureScaling = Math.Min(CaptureScaling(state, scaling), PixelsNeeded(topLevel, state, scaling));
             long costStart = System.Diagnostics.Stopwatch.GetTimestamp();
             double deviceScale = scaling / captureScaling;
             PixelSize pixelSize = deviceScale == 1.0
@@ -709,6 +709,27 @@ namespace LiquidGlassAvaloniaUI
             public PixelRect PixelRect { get; }
         }
 
+        // BIBLESTUDY_GLASSWIDE=1: the wide margin and every pixel as on the PC (to compare)
+        private static readonly bool s_tightMargin = BibleStudy.App.AppPlatform.IsMobile && Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSWIDE") != "1";
+
+        /// <summary>
+        /// BibleStudy (phones): the pixels per point a backdrop needs that is blurred anyway. A blur of 6 points (the bottom bar) leaves
+        /// nothing of 3 pixels per point, but drawing, copying, sending to the graphics card and blurring them cost time in every scroll
+        /// frame. Six pixels per blur radius keep the picture the same; the sharpest glass on the screen decides, clear glass keeps every pixel.
+        /// </summary>
+        private static double PixelsNeeded(TopLevel topLevel, BackdropState state, double scaling)
+        {
+            if (!s_tightMargin) return scaling;
+            double blur = double.MaxValue;
+            foreach (WeakReference<Control> reference in state.Subscribers)
+            {
+                if (!reference.TryGetTarget(out Control? control) || !TryCalculateControlVisualBounds(control, topLevel, out _)) continue;
+                if (control is not LiquidGlassSurface surface) return scaling;
+                blur = Math.Min(blur, surface.BlurRadius);
+            }
+            return blur is <= 0 or double.MaxValue ? scaling : Math.Min(scaling, Math.Max(1.0, 6.0 / blur));
+        }
+
         private static double GetBackdropInflate(Control control)
         {
             // Conservative but small default: enough for 2 DIP blur + 24 DIP refraction.
@@ -739,6 +760,14 @@ namespace LiquidGlassAvaloniaUI
                     // Chromatic aberration can sample up to ~2x refractionAmount in the worst case,
                     // so capture a wider border to avoid clamping artifacts.
                     double refractionMargin = Math.Abs(surface.RefractionAmount) * (surface.ChromaticAberration ? 2.0 : 1.0);
+
+                    // BibleStudy (phones): the lens bends inward, so it sees hardly anything beyond the rim of the glass: at most 0.31 of the
+                    // corner radius, on the far side of a short piece (worked out from the shader for our proportions, see NewGlass).
+                    // The margin above was drawn for nothing: the bottom bar captured three times its own height in every scroll frame.
+                    double radius = surface.CornerRadius.TopLeft;
+                    if (s_tightMargin && radius > 0 && surface.CornerRadius.IsUniform && radius * 2 <= Math.Min(surface.Bounds.Width, surface.Bounds.Height) + 0.5
+                        && surface.RefractionAmount >= 0 && surface.RefractionAmount <= radius * 1.71 && surface.RefractionHeight <= radius * 0.56)
+                        return radius * 0.32 + surface.BlurRadius * 3.0 + 6.0 + offsetMargin + zoomOutMargin;
 
                     return Math.Max(
                         minInflate,

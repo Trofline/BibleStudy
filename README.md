@@ -310,6 +310,11 @@ BibleStudy **tells you** when a new version is out (a small notice in the app). 
 - **The source cannot be added:** download `BibleStudy-iOS-x.y.z.ipa` from the [latest release](https://github.com/Trofline/BibleStudy/releases/latest) on the iPhone, then in SideStore under **My Apps** tap **+** at the top left and pick the file.
 - **The app expired anyway:** open SideStore and tap **Refresh** at BibleStudy. Your data stays.
 - **SideStore says the pairing file is missing:** open iloader again with the iPhone connected, click **Manage Pairing File** at the bottom and place it for SideStore.
+- **SideStore says "SideStore is unable to reach the device endpoint" (DeviceEndpointNotInitialized):** SideStore cannot find the iPhone through LocalDevVPN. This is seen with newer versions of LocalDevVPN and has nothing to do with BibleStudy. Your data stays; do not delete SideStore or BibleStudy.
+  1. Open **LocalDevVPN** → **Disconnect** → tap the **gear** at the top right. Set **Tunnel IP** to `10.7.0.2/30` and **Device IP** to `10.7.0.1/32`, then save.
+  2. **Restart the iPhone.**
+  3. Make sure **Wi-Fi** is on, open LocalDevVPN and tap **Connect**. Wait about 5 seconds.
+  4. Open **SideStore** → **My Apps** → **Refresh All**.
 - **Widgets:** BibleStudy comes with a lock-screen button (under the clock, starts the app) and a "Verse of the day" widget with today's reading from your plan (iOS 17 or later). They live in an extension that **counts as an app of its own** with a free Apple ID: SideStore + BibleStudy + widgets take all 3 slots. Which button to tap when SideStore asks about them during installation: see [step ⑤](#install-on-iphone). If you need the slot, choose **Remove App Extensions** there. The widget fills once you have opened BibleStudy.
 - **Limits:** a free Apple ID allows at most 3 self-signed apps at once (SideStore counts as one). After a long time switched off or a big iOS update a manual refresh may be needed once. Apple may restrict this method one day. SideStore changes now and then: if a step looks different, [docs.sidestore.io](https://docs.sidestore.io) is the reference.
 - **PC only:** Claude Code, Ollama and the MCP server (the AI works on the phone with your own API key). The live Bible study runs only while the app is open.
