@@ -95,6 +95,21 @@ public class InkAndNotePictureTests : IDisposable
         a.CopyNotesTo(b, [John]);
         Assert.NotNull(b.GetImage(id));
     }
+
+    [Fact]
+    public void Importing_exported_files_brings_their_pictures_back()
+    {
+        var id = VaultStore.ImageId(Png);
+        var dir = Path.Combine(_dir, "export"); Directory.CreateDirectory(Path.Combine(dir, "images"));
+        File.WriteAllBytes(Path.Combine(dir, "images", id + ".png"), Png);
+        File.WriteAllText(Path.Combine(dir, "Reise.md"), $"# Reise\n\nText ![Karte](images/{id}.png) und ![fort](images/0123456789abcdef.png)\n");
+        var store = Vault("c");
+        MarkdownImport.ImportFolder(store, dir);
+        Assert.Equal(Png, store.GetImage(id)!.Value.Data);
+        var body = Assert.Single(store.GetDocuments()).Body;
+        Assert.Contains($"![Karte](bild:{id})", body);
+        Assert.Contains("![fort](images/0123456789abcdef.png)", body);   // no file: left as it was
+    }
 }
 
 public class PaletteRankTests

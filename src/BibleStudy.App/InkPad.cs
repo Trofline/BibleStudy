@@ -325,8 +325,16 @@ public sealed class InkPad : Window
 
         var cancel = new Button { Content = L("Abbrechen"), MinHeight = 40, VerticalContentAlignment = VerticalAlignment.Center };
         var ok = new Button { Content = L("Fertig"), Classes = { "primary" }, MinHeight = 40, VerticalContentAlignment = VerticalAlignment.Center };
-        cancel.Click += (_, _) => Close(null);
-        ok.Click += (_, _) => Close(Paper.Drawing());
+        var decided = false;
+        cancel.Click += (_, _) => { decided = true; Close(null); };
+        ok.Click += (_, _) => { decided = true; Close(Paper.Drawing()); };
+        // the X of the window and the back key of the phone keep what was written: only "Abbrechen" throws it away
+        Closing += (_, e) =>
+        {
+            if (decided || !Paper.CanUndo || e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown or WindowCloseReason.OwnerWindowClosing) return;
+            decided = true; e.Cancel = true;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => Close(Paper.Drawing()));
+        };
         var ends = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Children = { cancel, ok } };
 
         void Refresh() { undo.IsEnabled = Paper.CanUndo; redo.IsEnabled = Paper.CanRedo; clear.IsEnabled = !Paper.IsEmpty; lines.Classes.Set("active", Paper.Ruled); }
