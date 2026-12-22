@@ -65,6 +65,9 @@ jobs:
           "$SRC/build.sh" "$APP" iphoneos
           # sign from the inside out: everything ad hoc, then the extension and the app again with their entitlements
           codesign --force --deep --sign - "$APP"
+          # (--deep left the library out: unsigned, iOS would not load it)
+          codesign --force --sign - "$APP/Frameworks/BibleStudyLive.framework"
+          codesign -dv "$APP/Frameworks/BibleStudyLive.framework"
           codesign --force --sign - --entitlements "$SRC/Widget.entitlements" --generate-entitlement-der "$EXT"
           codesign --force --sign - --entitlements "$SRC/App.entitlements" --generate-entitlement-der "$APP"
           codesign -d --entitlements - "$EXT"
