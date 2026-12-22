@@ -1841,7 +1841,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var keepBounds = st.WindowBounds;
     typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [theirs, mine]); Pump(10);
     Check("settings sync: the theme shows at once", C<ComboBox>("ThemeBox").SelectedIndex == 1 && st.Theme == "Light", $"{C<ComboBox>("ThemeBox").SelectedIndex} {st.Theme}");
-    Check("settings sync: font size and font", st.FontSize == 29 && (int)C<Slider>("FontSlider").Value == 29 && st.ReaderFont == "Georgia" && ((Avalonia.Media.FontFamily)typeof(MainWindow).GetProperty("ScriptureFont", All)!.GetValue(win)!).ToString().StartsWith("Georgia"), $"{st.FontSize} {st.ReaderFont}");
+    Check("settings sync: font size and font", st.FontSize == 29 && (int)C<Slider>("FontSlider").Value == 29 && st.ReaderFont == "Georgia" && ((Avalonia.Media.FontFamily)typeof(MainWindow).GetProperty("ScriptureFont", All)!.GetValue(win)!).Name == "Georgia", $"{st.FontSize} {st.ReaderFont}");
     Check("settings sync: favourite translations", st.FavoriteTranslations.SequenceEqual(["eng_kjv", "own:xyz"]), string.Join(",", st.FavoriteTranslations));
     Check("settings sync: this device's window stays", Equals(keepBounds, st.WindowBounds));
     // back as it was for whatever comes after
