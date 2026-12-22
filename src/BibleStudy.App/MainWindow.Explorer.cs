@@ -431,7 +431,7 @@ public partial class MainWindow
             items.Add(new ExItem(ExKind.Mark, m.Id, title.Length > 0 ? title : place, place, m.Color, Known(m.FolderId), m.Ref, parts, m.LastVerse));
         }
         foreach (var n in _vault.GetNotes())
-            items.Add(new ExItem(ExKind.Note, NoteKey(n.Ref), n.Text.ReplaceLineEndings(" ").Trim(), Label(n.Ref), null, Known(n.FolderId), n.Ref));
+            items.Add(new ExItem(ExKind.Note, NoteKey(n.Ref), NotePictures.Plain(n.Text).ReplaceLineEndings(" ").Trim(), Label(n.Ref), null, Known(n.FolderId), n.Ref));
         // a document put into a folder shows there like a mark; one without a folder stays in the document list only (all of them here would bury the marks)
         foreach (var d in _vault.GetDocuments())
             if (Known(d.FolderId) is not null)
@@ -455,7 +455,7 @@ public partial class MainWindow
                     items.Add(new ExItem(ExKind.Mark, serial++, title.Length > 0 ? title : place, place, m.Color, null, m.Ref));
                 }
                 foreach (var n in store.GetNotes())
-                    items.Add(new ExItem(ExKind.Note, serial++, n.Text.ReplaceLineEndings(" ").Trim(), Label(n.Ref) + "  ·  " + name, null, null, n.Ref));
+                    items.Add(new ExItem(ExKind.Note, serial++, NotePictures.Plain(n.Text).ReplaceLineEndings(" ").Trim(), Label(n.Ref) + "  ·  " + name, null, null, n.Ref));
             }
             catch { /* a vault that cannot be read just does not show */ }
         return items;
@@ -924,7 +924,7 @@ public partial class MainWindow
                 case ExKind.Doc: t = _vault.TrashDocument(i.Id); if (t > 0 && _doc is { } open && open.Id == i.Id && DocEditorPanel.IsVisible) CloseDocument(); break;
                 case ExKind.Note when i.Ref is { } r:
                     t = _vault.TrashNote(r);
-                    if (t > 0 && _noteRef == r) NoteEditor.Text = _noteLoaded = "";
+                    if (t > 0 && _noteRef == r) LoadNote("");
                     break;
             }
             if (t > 0) trash.Add(t);

@@ -19,6 +19,9 @@ public partial class MainWindow
     {
         if (_projector is { } p) return p;
         p = new ProjectorWindow(ScriptureFont) { Title = L("BibleStudy – Beamer") };
+        p.Look = Enum.TryParse<ProjectorWindow.Ground>(_settings.ProjectorLook, out var look) ? look : ProjectorWindow.Ground.Scene;
+        p.LetterSize = _settings.ProjectorSize;
+        p.LookChanged += () => { _settings.ProjectorLook = p.Look.ToString(); _settings.ProjectorSize = p.LetterSize; SaveSettings(); };
         p.Step += dir => _ = StepProjectorAsync(dir);
         p.Closed += (_, _) => { _projector = null; _projectVerses = null; UpdateProjectorChip(); };
         _projector = p;
@@ -28,7 +31,7 @@ public partial class MainWindow
 #else
         p.OpenBeside(this);
         StatusText.Text = Screens.All.Count > 1
-            ? L("Die Beamer-Ansicht ist auf dem zweiten Bildschirm. Pfeiltasten: weiter und zurück, B: schwarz, Esc: beenden.")
+            ? L("Die Beamer-Ansicht ist auf dem zweiten Bildschirm. Pfeiltasten: weiter und zurück, L: Hintergrund, B: schwarz, Esc: beenden.")
             : L("Die Beamer-Ansicht ist ein eigenes Fenster: zum Beamer ziehen, F11 macht es bildschirmfüllend.");
 #endif
         return p;
@@ -37,7 +40,7 @@ public partial class MainWindow
     string CurrentTranslationId => (TranslationBox.SelectedItem as TranslationInfo)?.Id ?? "";
 
     /// <summary>Verses (first to end) of the translation that is read now, large on the projector.</summary>
-    async Task ProjectVersesAsync(VerseRef first, int end = 0, string? translation = null)
+    async Task ProjectVersesAsync(VerseRef first, int end = 0, string? translation = null, int dir = 0)
     {
         translation ??= CurrentTranslationId;
         if (translation.Length == 0) return;
@@ -45,7 +48,9 @@ public partial class MainWindow
         {
             if (await VersesToShowAsync(first, end, translation) is not { } shown) return;
             _projectVerses = (first, Math.Max(end, first.Verse), translation);
-            Projector().Show(shown.Title, shown.Text);
+            var p = Projector();
+            p.SetScene(_books.FirstOrDefault(b => b.Id == first.Book) is { } book ? SceneOf(_books, book, first.Chapter, card: true) with { Low = true } : null);
+            p.Show(shown.Title, shown.Text, verses: true, dir);
             LiveMirror(shown.Title, shown.Text, new(first.Book, first.Chapter, first.Verse, Math.Max(end, first.Verse)));
             UpdateProjectorChip();
         }
@@ -77,18 +82,35 @@ public partial class MainWindow
         UpdateProjectorChip();
     }
 
-    /// <summary>On or back: the next verses as many as are shown now (Joh 3,16 → 3,17; 16–18 → 19–21).</summary>
+    /// <summary>
+    /// On or back: the next verses as many as are shown now (Joh 3,16 → 3,17; 16–18 → 19–21). At the end of a chapter it goes on with the next
+    /// one of the book, at the beginning back to the last verses of the one before.
+    /// </summary>
     async Task StepProjectorAsync(int dir)
     {
         if (_projectVerses is not { } p) return;
         var span = p.End - p.First.Verse + 1;
-        var from = p.First.Verse + dir * span;
-        int last;
-        try { last = (await _provider.GetChapterAsync(p.Translation, p.First.Book, p.First.Chapter)).Verses.Max(v => v.Number); }
-        catch { return; }
-        if (from > last || from + span - 1 < 1) return;
-        from = Math.Max(1, from);
-        await ProjectVersesAsync(new VerseRef(p.First.Book, p.First.Chapter, from), Math.Min(last, from + span - 1), p.Translation);
+        async Task<int> LastVerse(int chapter) => (await _provider.GetChapterAsync(p.Translation, p.First.Book, chapter)).Verses.Max(v => v.Number);
+        try
+        {
+            var chapter = p.First.Chapter;
+            var from = p.First.Verse + dir * span;
+            var last = await LastVerse(chapter);
+            if (from > last)
+            {
+                if (_books.FirstOrDefault(b => b.Id == p.First.Book) is not { } book || chapter >= book.NumberOfChapters) return;
+                last = await LastVerse(++chapter); from = 1;
+            }
+            else if (from + span - 1 < 1)
+            {
+                if (chapter <= 1) return;
+                last = await LastVerse(--chapter); from = Math.Max(1, last - span + 1);
+            }
+            if (_projectVerses != p) return;   // another step was faster
+            from = Math.Max(1, from);
+            await ProjectVersesAsync(new VerseRef(p.First.Book, chapter, from), Math.Min(last, from + span - 1), p.Translation, dir);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException or TaskCanceledException) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", NetError.Describe(ex)); }
     }
 
     void CloseProjector() { _projector?.Close(); _projector = null; _projectVerses = null; UpdateProjectorChip(); }
@@ -119,6 +141,17 @@ public partial class MainWindow
             }
             if (_projectVerses is not null)
                 panel.Children.Add(new UniformGrid { Columns = 2, Children = { B(L("‹ Zurück"), () => _ = StepProjectorAsync(-1)), B(L("Weiter ›"), () => _ = StepProjectorAsync(1), true) } });
+            // what lies behind the words, and how large they are
+            var grounds = new UniformGrid { Columns = 3 };
+            void Ground(ProjectorWindow.Ground g, string name)
+            {
+                var b = B(name, () => { p.Look = g; _settings.ProjectorLook = g.ToString(); SaveSettings(); foreach (var x in grounds.Children.OfType<Button>()) x.Classes.Set("active", x.Tag is ProjectorWindow.Ground y && y == g); });
+                b.Classes.Add("seg"); b.Tag = g; b.Padding = new(4, 6); b.Classes.Set("active", p.Look == g);
+                grounds.Children.Add(b);
+            }
+            Ground(ProjectorWindow.Ground.Scene, L("Landschaft")); Ground(ProjectorWindow.Ground.Night, L("Nacht")); Ground(ProjectorWindow.Ground.Paper, L("Papier"));
+            panel.Children.Add(grounds);
+            panel.Children.Add(new UniformGrid { Columns = 2, Children = { B(L("Schrift kleiner"), () => p.Resize(-1)), B(L("Schrift größer"), () => p.Resize(1)) } });
             panel.Children.Add(B(p.IsBlack ? L("Wieder zeigen") : L("Schwarz schalten"), () => { p.ToggleBlack(); flyout.Hide(); }));
             panel.Children.Add(B(L("Vollbild an/aus"), () => p.ToggleFullScreen()));
             panel.Children.Add(B(L("Beamer-Ansicht schließen"), () => { CloseProjector(); flyout.Hide(); }));

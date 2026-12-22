@@ -27,6 +27,14 @@ static class Tr
             "Ce programme d'installation ne contient pas le paquet du programme.", "В этом установщике нет пакета программы."],
         ["shortcuts"] = [
             "Setting up shortcuts …", "Richte Verknüpfungen ein …", "Creando accesos directos …", "Création des raccourcis …", "Создание ярлыков …"],
+        ["noticeTitle"] = [
+            "BibleStudy is being updated", "BibleStudy wird aktualisiert", "BibleStudy se está actualizando", "Mise à jour de BibleStudy", "BibleStudy обновляется"],
+        ["noticeText"] = [
+            "The program closes for a moment and opens again by itself. You don't have to do anything.",
+            "Das Programm schließt sich kurz und öffnet sich gleich von selbst wieder. Du musst nichts tun.",
+            "El programa se cierra un momento y vuelve a abrirse solo. No tienes que hacer nada.",
+            "Le programme se ferme un instant et se rouvre tout seul. Vous n'avez rien à faire.",
+            "Программа ненадолго закроется и сама откроется снова. Вам ничего не нужно делать."],
         ["done"] = ["Done.", "Fertig.", "Listo.", "Terminé.", "Готово."],
         ["stillRunning"] = [
             "BibleStudy is still running. Please close it and start the installation again.",

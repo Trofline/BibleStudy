@@ -35,6 +35,7 @@ The license of each translation or commentary is shown in the program next to th
 | Avalonia UI 12 (incl. Avalonia.Controls.ColorPicker) | MIT |
 | Inter font (Avalonia.Fonts.Inter) | SIL OFL 1.1 |
 | Crimson Text (Copyright 2010 The Crimson Text Project Authors, github.com/skosch/Crimson-Text) | SIL OFL 1.1 |
+| Literata (github.com/googlefonts/literata), Source Serif 4 (github.com/adobe-fonts/source-serif), EB Garamond (github.com/octaviopardo/EBGaramond12), Lora (github.com/cyrealtype/Lora-Cyrillic, Reserved Font Name "Lora") | SIL OFL 1.1 |
 | Microsoft.Data.Sqlite, Microsoft.Extensions.Hosting, System.Speech | MIT |
 | ModelContextProtocol C# SDK | MIT / Apache-2.0 |
 | UglyToad.PdfPig (reading text from PDF files the user imports) | Apache-2.0 |

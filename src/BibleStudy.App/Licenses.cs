@@ -19,7 +19,7 @@ static class Licenses
         ("QRCoder", L("QR-Code für die Handys"), "MIT"),
         ("LiquidGlassAvaloniaUI (KaranocaVe)", L("Glas-Effekt des Glassy Look"), "MIT"),
         (L("Avalonia UI, Microsoft.Data.Sqlite, ModelContextProtocol"), L("Programmbibliotheken"), L("MIT / Apache-2.0")),
-        (L("Inter, Crimson Text"), L("Schriften"), L("SIL Open Font License 1.1")),
+        ("Inter, Crimson Text, Literata, Source Serif 4, EB Garamond, Lora", L("Schriften"), L("SIL Open Font License 1.1")),
     ];
 
     public static string Own => L("BibleStudy selbst steht unter der MIT-Lizenz. Das Programm enthält keine Bibeltexte: Alles wird auf deinen Wunsch von der Originalquelle geladen. Eigene Dateien, die du importierst (z. B. eine Elberfelder-CSV), bleiben auf deinem Rechner, sind als „nur private Nutzung“ markiert und werden nie weitergegeben.");

@@ -49,18 +49,6 @@ public partial class MainWindow
         DispatcherTimer.RunOnce(done, Motion.Ms(Ms + 20));
     }
 
-    /// <summary>The direction of the last step to another chapter (-1 back, 1 on, 0 a jump): the new chapter comes in from that side.</summary>
-    int _chapterStep;
-
-    /// <summary>A new chapter comes in: after "next" from the right, after "back" from the left (as pages turn), else from a little below.</summary>
-    void AnimateChapterIn()
-    {
-        var step = _chapterStep;
-        _chapterStep = 0;
-        if (step == 0) AnimateIn(ReaderPanel);
-        else AnimateIn(ReaderPanel, step * (_phone ? 56 : 40), 0);
-    }
-
     /// <summary>Items of a list slide in one after the other (at most 12, so long lists do not make the user wait).</summary>
     void Stagger(IEnumerable<Control> items, int stepMs = 35)
     {

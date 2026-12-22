@@ -118,9 +118,6 @@ public sealed partial class VaultStore
         return tree;
     }
 
-    [GeneratedRegex(@"\(bild:(?<id>[0-9a-f]{8,64})\)")]
-    private static partial Regex ImageRef();
-
     /// <summary>
     /// Copies documents with their tags and pictures. A document with the same title and text there already is not copied again; another one
     /// with the same title gets a number behind its title. Returns how many were added; <paramref name="same"/> counts those that were there already.
@@ -136,8 +133,7 @@ public sealed partial class VaultStore
             if (there.Any(t => string.Equals(t.Title, d.Title, StringComparison.OrdinalIgnoreCase) && Unnumbered(t.Body).Trim() == body.Trim())) { same++; continue; }
             var title = d.Title;
             for (var n = 2; there.Any(t => string.Equals(t.Title, title, StringComparison.OrdinalIgnoreCase)); n++) title = $"{d.Title} ({n})";
-            foreach (var id in ImageRef().Matches(body).Select(m => m.Groups["id"].Value).Distinct())
-                if (GetImage(id) is { } img) target.AddImage(img.Data, img.Mime);
+            CopyImages(target, body);
             var made = target.AddDocument(title, body, d.Path, d.IsTemplate, d.Tags, folderOf(d.FolderId));
             there.Add(new Document(made, title, body, d.Path, d.IsTemplate, DateTime.UtcNow, d.Tags, null));
             added++;

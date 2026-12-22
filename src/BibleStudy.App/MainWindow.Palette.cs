@@ -12,127 +12,122 @@ using BibleStudy.Core.Storage;
 namespace BibleStudy.App;
 
 /// <summary>
-/// One box for everything (Ctrl+K): passages, books, commands, documents, notes, prayers, Strong's numbers, and "search the text".
-/// Results appear as you type; arrow keys and Enter pick one.
+/// The command palette (Ctrl+K, or a click into "Gehe zu …"): passages, books, commands, documents, notes, prayers, Strong's numbers, and
+/// "search the text". Results appear as you type; arrow keys and Enter pick one. Empty, it shows what was used last and all commands.
+/// How it looks and moves: <see cref="CommandPalette"/>.
 /// </summary>
 public partial class MainWindow
 {
-    sealed record PaletteItem(string Kind, string Title, string Sub, Func<Task> Run);
-
-    readonly Popup _palette = new();
-    readonly ListBox _paletteList = new() { MaxHeight = 440 };
-    List<PaletteItem> _paletteItems = [];
+    CommandPalette _palette = null!;
     int _paletteVersion;
-    string _paletteText = "";   // what the list was made for: Enter before it caught up with the typing goes by the text itself
 
     void InitPalette()
     {
-        _palette.PlacementTarget = QuickJumpBox; _palette.Placement = PlacementMode.BottomEdgeAlignedRight; _palette.IsLightDismissEnabled = false;
-        _palette.VerticalOffset = 8;
-        var frame = new Border { Width = 540, CornerRadius = new(12), BorderThickness = new(1), Padding = new(6), Child = _paletteList };
-        frame.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
-        frame.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-        _palette.Child = frame;
-        ((Panel)QuickJumpBox.Parent!).Children.Add(_palette);
-
-        // a click anywhere else closes the list (a click on an empty area does not move the focus, so the focus-lost rule below never fired)
-        AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) =>
+        _palette = new CommandPalette(this);
+        _palette.Box.PlaceholderText = L("Stelle, Befehl, Notiz oder Wort …");
+        _palette.Asked += () => _ = RefreshPaletteAsync();
+        _palette.Chosen += async (item, text) =>
         {
-            if (!_palette.IsOpen || QuickJumpBox.IsPointerOver || _paletteList.IsPointerOver) return;
-            _palette.IsOpen = false;
-            if (QuickJumpBox.IsFocused) Focus();
-        }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
-        Deactivated += (_, _) => _palette.IsOpen = false;   // switching to another program also closes it
-        QuickJumpBox.TextChanged += (_, _) => _ = RefreshPaletteAsync();
-        QuickJumpBox.GotFocus += (_, _) => _ = RefreshPaletteAsync();
-        // a click into the box opens the list again also when the box kept the focus (clicked away on an empty area, which only closed the
-        // list: the focus did not move, so "got focus" did not come again and the suggestions stayed away; Elias)
-        QuickJumpBox.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs _) => { if (!_palette.IsOpen) _ = RefreshPaletteAsync(); },
-            Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
-        QuickJumpBox.LostFocus += (_, _) => DispatcherTimer.RunOnce(() => { if (!QuickJumpBox.IsFocused && !_paletteList.IsPointerOver) _palette.IsOpen = false; }, TimeSpan.FromMilliseconds(180));
-        QuickJumpBox.AddHandler(KeyDownEvent, async (object? _, KeyEventArgs e) =>
-        {
-            switch (e.Key)
-            {
-                case Key.Down: e.Handled = true; MovePalette(1); break;
-                case Key.Up: e.Handled = true; MovePalette(-1); break;
-                case Key.Escape: e.Handled = true; QuickJumpBox.Text = ""; _palette.IsOpen = false; Focus(); break;
-                case Key.Enter:
-                    e.Handled = true;
-                    var item = _paletteList.SelectedIndex is >= 0 and var i && i < _paletteItems.Count ? _paletteItems[i] : null;
-                    var text = QuickJumpBox.Text?.Trim() ?? "";
-                    if (text != _paletteText) item = null;
-                    _palette.IsOpen = false; QuickJumpBox.Text = ""; Focus();
-                    if (item is not null) await item.Run(); else await QuickJumpAsync(text);
-                    break;
-            }
-        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        _paletteList.PointerReleased += async (_, _) =>
-        {
-            if (_paletteList.SelectedItem is not null && _paletteList.SelectedIndex is >= 0 and var i && i < _paletteItems.Count)
-            {
-                var item = _paletteItems[i];
-                _palette.IsOpen = false; QuickJumpBox.Text = ""; Focus();
-                await item.Run();
-            }
+            if (item is null) { await QuickJumpAsync(text); return; }
+            RememberPalette(item);
+            await item.Run();
         };
+        Deactivated += (_, _) => { if (!AppPlatform.IsMobile) _palette.IsOpen = false; };   // switching to another program closes it
+        // the field in the top bar is only the way in: the typing happens in the palette
+        QuickJumpBox.IsReadOnly = true; QuickJumpBox.Focusable = false; QuickJumpBox.Cursor = new Cursor(StandardCursorType.Hand);
+        QuickJumpPill.Cursor = new Cursor(StandardCursorType.Hand);
+        QuickJumpPill.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) => { e.Handled = true; OpenPalette(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
 
-    void MovePalette(int step)
+    void OpenPalette()
     {
-        if (_paletteItems.Count == 0) return;
-        _paletteList.SelectedIndex = Math.Clamp(_paletteList.SelectedIndex + step, 0, _paletteItems.Count - 1);
-        _paletteList.ScrollIntoView(_paletteList.SelectedIndex);
+        if (IsPhone) _palette.SetHints(); else _palette.SetHints(("↑ ↓", L("wählen")), ("Enter", L("öffnen")), ("Esc", L("schließen")));
+        _palette.IsOpen = true;
+    }
+
+    /// <summary>The commands used last stand first the next time (at most six, the newest at the top).</summary>
+    void RememberPalette(PaletteItem item)
+    {
+        if (item.Id is not { } id) return;
+        _settings.PaletteRecent.Remove(id);
+        _settings.PaletteRecent.Insert(0, id);
+        if (_settings.PaletteRecent.Count > 6) _settings.PaletteRecent.RemoveRange(6, _settings.PaletteRecent.Count - 6);
+        SaveSettings();
+    }
+
+    const string IcoScreen = "M3 4h18v12H3z M8 21l4-5 4 5";
+    const string IcoCommand = "M13 2L3 14h9l-1 8 10-12h-9z", IcoPassage = "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z",
+        IcoFind = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20.5 20.5l-4.6-4.6", IcoPerson = "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M4 21a8 8 0 0 1 16 0",
+        IcoPlace = "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0z", IcoPlug = "M9 2v6 M15 2v6 M6 8h12v4a6 6 0 0 1-12 0z M12 18v4";
+
+    /// <summary>All commands: those made for the palette, and every action of the shortcut table that is not among them (each with its shortcut).</summary>
+    List<PaletteItem> AllCommands()
+    {
+        var keys = _keyActions.GroupBy(a => a.Label).ToDictionary(g => g.Key, g => g.First());
+        string? Keys(string title) => !IsPhone && keys.TryGetValue(title, out var a) && GestureOf(a) is { Length: > 0 } g ? Pretty(g) : null;
+        var list = Commands().Select(c => c with { Keys = Keys(c.Title), Id = c.Id ?? c.Title }).ToList();
+        if (!IsPhone)
+        {
+            var there = list.Select(c => c.Title).ToHashSet();
+            var kind = L("Befehl");
+            // (the plugins stay at the end)
+            var at = list.FindIndex(c => c.Kind != kind); if (at < 0) at = list.Count;
+            list.InsertRange(at, _keyActions.Where(a => a.Id is not ("quickjump" or "tabnext" or "tabprev" or "bringforward") && !there.Contains(a.Label))
+                .Select(a => new PaletteItem(kind, a.Label, "", a.Run, IcoCommand, Keys(a.Label), a.Label)));
+        }
+        return list;
     }
 
     IEnumerable<PaletteItem> Commands()
     {
-        PaletteItem C(string title, Func<Task> run) => new(L("Befehl"), title, "", run);
+        PaletteItem C(string title, Func<Task> run, string? icon = null) => new(L("Befehl"), title, "", run, icon ?? IcoCommand);
         Task Work(string group, int? tab = null) { OpenWork(NavGroups.First(g => g.Name == group), tab); return Task.CompletedTask; }
         Task Side(int tab) { SetPanelOpen(true); SideTabs.SelectedIndex = tab; return Task.CompletedTask; }
-        yield return C(L("Startseite"), () => { ShowHome(); return Task.CompletedTask; });
+        yield return C(L("Startseite"), () => { ShowHome(); return Task.CompletedTask; }, "M3 11l9-8 9 8 M5 9.5V20h14V9.5");
         yield return C(L("Rundgang starten"), () => { DispatcherTimer.RunOnce(StartTour, TimeSpan.FromMilliseconds(350)); return Task.CompletedTask; });
-        yield return C(L("Quiz"), () => { ShowQuiz(); return Task.CompletedTask; });
+        yield return C(L("Quiz"), () => { ShowQuiz(); return Task.CompletedTask; }, IcoStar);
         yield return C(L("Rundgang für diesen Reiter"), () => { DispatcherTimer.RunOnce(ShowFrontTabTour, TimeSpan.FromMilliseconds(350)); return Task.CompletedTask; });
         yield return C(L("Reiter-Rundgänge wieder zeigen"), () => { ResetTabTours(); return Task.CompletedTask; });
         yield return C(L("Tiefen-Rundgang"), () => { DispatcherTimer.RunOnce(() => StartDeepTour(), TimeSpan.FromMilliseconds(350)); return Task.CompletedTask; });   // after the command list has closed: two popups at once confuse the renderer
-        yield return C(L("Kapitel-Bericht"), ShowChapterReportAsync);
-        yield return C(L("Graph oder Ansicht als Bild in eigenem Fenster"), () => { PopOutCurrentView(); return Task.CompletedTask; });
-        yield return C(L("Patch Notes"), ShowPatchNotesAsync);
-        yield return C(L("Mitteilungen und Vorschläge"), () => { ShowMessageCenter(); return Task.CompletedTask; });
-        yield return C(L("Projekt auf GitHub öffnen"), () => { OpenUrl(ProjectUrl); return Task.CompletedTask; });
-        yield return C(L("Einstellungen"), () => Work("Mehr", SettingsTab));
-        yield return C(L("Neue Notiz"), () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); OpenDocument(new Document(0, "", "", null, false, DateTime.Now, [])); return Task.CompletedTask; });
-        yield return C(L("Lesepläne"), () => Work("Planen", PlanTab));
-        yield return C(L("Gebete"), () => Work("Planen", PrayerTab));
-        yield return C(L("Leseliste"), () => Work("Planen", 6));
-        yield return C(L("Sprachen"), () => { OpenWork(GroupOf(LearnTab)!, LearnTab); return Task.CompletedTask; });   // its group differs between the normal and the compact look
+        yield return C(L("Kapitel-Bericht"), ShowChapterReportAsync, IcoDoc);
+        if (!IsPhone) yield return C(L("Graph oder Ansicht als Bild in eigenem Fenster"), () => { PopOutCurrentView(); return Task.CompletedTask; });
+        yield return C(L("Neu in dieser Version"), ShowWhatsNewAsync, IcoStar);
+        yield return C(L("Einführung ansehen"), ShowIntroAsync);
+        yield return C(L("Patch Notes"), ShowPatchNotesAsync, IcoDoc);
+        yield return C(L("Mitteilungen und Vorschläge"), () => { ShowMessageCenter(); return Task.CompletedTask; }, IcoChat);
+        yield return C(L("Projekt auf GitHub öffnen"), () => { OpenUrl(ProjectUrl); return Task.CompletedTask; }, IcoLink);
+        yield return C(L("Einstellungen"), () => Work("Mehr", SettingsTab), IcoSliders);
+        yield return C(L("Neue Notiz"), () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); OpenDocument(new Document(0, "", "", null, false, DateTime.Now, [])); return Task.CompletedTask; }, IcoNote);
+        yield return C(L("Lesepläne"), () => Work("Planen", PlanTab), IcoList);
+        yield return C(L("Gebete"), () => Work("Planen", PrayerTab), IcoKey);
+        yield return C(L("Leseliste"), () => Work("Planen", 6), IcoList);
+        yield return C(L("Sprachen"), () => { OpenWork(GroupOf(LearnTab)!, LearnTab); return Task.CompletedTask; }, IcoLanguages);   // its group differs between the normal and the compact look
         // the trash holds documents as well, but lives in the explorer of the marks: from here it is found without knowing that
-        yield return C(L("Papierkorb"), () => { OpenTrash(); return Task.CompletedTask; });
-        yield return C(L("Quick Editor: Ordner und Markierungen ordnen"), () => { OpenQuickEditor(); return Task.CompletedTask; });
-        yield return C(L("Statistik"), () => Work("Planen", StatsTab));
-        yield return C(L("Materialien"), () => Work("Material", MaterialsTab));
-        if (CommentariesOn) yield return C(L("Kommentare"), () => { OpenCommentary(_selected is int v ? new VerseRef(_curBook, _curChapter, v) : null); return Task.CompletedTask; });
-        yield return C(L("Geteilte Ansicht an/aus"), () => { SplitTopBtn.IsChecked = SplitTopBtn.IsChecked != true; return Task.CompletedTask; });
-        yield return C(L("Timer stellen"), () => { ShowTimerFlyout(ClockChip.IsVisible ? ClockChip : StatusBar); return Task.CompletedTask; });
+        yield return C(L("Papierkorb"), () => { OpenTrash(); return Task.CompletedTask; }, "M3 6h18 M8 6V4h8v2 M6 6l1 15h10l1-15");
+        yield return C(L("Quick Editor: Ordner und Markierungen ordnen"), () => { OpenQuickEditor(); return Task.CompletedTask; }, IcoFolder);
+        yield return C(L("Statistik"), () => Work("Planen", StatsTab), "M4 20V10 M10 20V4 M16 20v-7 M22 20H2");
+        yield return C(L("Materialien"), () => Work("Material", MaterialsTab), IcoFolder);
+        if (CommentariesOn) yield return C(L("Kommentare"), () => { OpenCommentary(_selected is int v ? new VerseRef(_curBook, _curChapter, v) : null); return Task.CompletedTask; }, IcoChat);
+        if (!IsPhone) yield return C(L("Geteilte Ansicht an/aus"), () => { SplitTopBtn.IsChecked = SplitTopBtn.IsChecked != true; return Task.CompletedTask; });
+        if (!IsPhone) yield return C(L("Timer stellen"), () => { ShowTimerFlyout(ClockChip.IsVisible ? ClockChip : StatusBar); return Task.CompletedTask; }, "M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16z M12 9v4l3 2 M9 2h6");
         yield return _projector is null
-            ? C(L("Beamer: gewählte Verse zeigen"), ProjectChosenVersesAsync)
-            : C(L("Beamer-Ansicht schließen"), () => { CloseProjector(); return Task.CompletedTask; });
-        yield return C(L("In allen Materialien suchen"), () => { Work("Material", MaterialsTab); Dispatcher.UIThread.Post(() => _matSearchBox?.Focus(), DispatcherPriority.Background); return Task.CompletedTask; });
-        yield return C(L("Satzdiagramm"), () => Side(SentenceTab));
+            ? C(L("Präsentation starten (Beamer, Fernseher)"), ProjectChosenVersesAsync, IcoScreen)
+            : C(L("Beamer-Ansicht schließen"), () => { CloseProjector(); return Task.CompletedTask; }, IcoScreen);
+        yield return C(L("In allen Materialien suchen"), () => { Work("Material", MaterialsTab); Dispatcher.UIThread.Post(() => _matSearchBox?.Focus(), DispatcherPriority.Background); return Task.CompletedTask; }, IcoFind);
+        yield return C(L("Satzdiagramm"), () => Side(SentenceTab), IcoHash);
         yield return C(L("Perikopen-Analyse"), () => Side(PericopeTab));
         yield return C(L("Chiasmus-Finder"), ShowChiasmFinderAsync);
-        yield return C(L("Auswendig lernen"), () => Work("Planen", MemoryTab));
-        yield return C(L("Gemeinsam studieren"), () => Side(CollabTab));
-        yield return C(L("Verweis-Netz AT ↔ NT"), async () => { await ShowGraphAsync(); GraphPane.ShowOtNt(); });
-        yield return C(L("Predigt-Editor"), () => Work("Planen", SermonTab));
-        yield return C(L("Analyse"), () => Side(AnalysisTab));
-        yield return C(L("Vers-Übersicht öffnen"), () => Side(GuideTab));
-        yield return C(L("Wissensgraph"), () => { ShowKnowledgeGraph(); return Task.CompletedTask; });
-        yield return C(L("Design wechseln (hell/dunkel)"), () => { ThemeBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); return Task.CompletedTask; });
-        yield return C(L("Fokus-Modus (nur Text)"), () => { ToggleFocusMode(); return Task.CompletedTask; });
-        yield return C(L("Vers mit Stelle kopieren"), CopyVerseAsync);
-        foreach (var name in BuiltInLayouts)
+        yield return C(L("Auswendig lernen"), () => Work("Planen", MemoryTab), IcoStar);
+        yield return C(L("Gemeinsam studieren"), () => Side(CollabTab), IcoUsers);
+        yield return C(L("Verweis-Netz AT ↔ NT"), async () => { await ShowGraphAsync(); GraphPane.ShowOtNt(); }, IcoLink);
+        yield return C(L("Predigt-Editor"), () => Work("Planen", SermonTab), IcoDoc);
+        yield return C(L("Analyse"), () => Side(AnalysisTab), IcoFind);
+        yield return C(L("Vers-Übersicht öffnen"), () => Side(GuideTab), IcoPassage);
+        yield return C(L("Wissensgraph"), () => { ShowKnowledgeGraph(); return Task.CompletedTask; }, IcoLink);
+        yield return C(L("Design wechseln (hell/dunkel)"), () => { ThemeBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); return Task.CompletedTask; }, "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z");
+        if (!IsPhone) yield return C(L("Fokus-Modus (nur Text)"), () => { ToggleFocusMode(); return Task.CompletedTask; });
+        yield return C(L("Vers mit Stelle kopieren"), CopyVerseAsync, IcoCopy);
+        foreach (var name in IsPhone ? [] : BuiltInLayouts)
         {
             var n = name;
             yield return C(L("Layout laden: {0}", LayoutLabel(n)), () => { ApplyLayout(FindLayout(n)!, n); return Task.CompletedTask; });
@@ -141,29 +136,36 @@ public partial class MainWindow
         foreach (var (plugin, command) in _plugins.Commands())
         {
             var p = plugin; var c = command;
-            yield return new PaletteItem(L("Plugin"), c.Title, p.Manifest.Name, () => RunPluginCommandAsync(p, c));
+            yield return new PaletteItem(L("Plugin"), c.Title, p.Manifest.Name, () => RunPluginCommandAsync(p, c), IcoPlug, Id: "plugin:" + p.Manifest.Name + ":" + c.Title);
         }
     }
 
     async Task RefreshPaletteAsync()
     {
         var version = ++_paletteVersion;
-        var text = QuickJumpBox.Text?.Trim() ?? "";
+        var text = _palette.Box.Text?.Trim() ?? "";
         // while typing fast only the last letter starts the search through documents, notes and marks (each key used to start one)
         if (text.Length > 0) { await Task.Delay(140); if (version != _paletteVersion) return; }
         var items = new List<PaletteItem>();
 
-        if (text.Length == 0) items.AddRange(Commands());   // all of them: the list scrolls
+        if (text.Length == 0)
+        {
+            var all = AllCommands();
+            var last = _settings.PaletteRecent.Select(id => all.FirstOrDefault(c => c.Id == id)).OfType<PaletteItem>().ToList();
+            items.AddRange(last.Select(c => c with { Kind = L("Zuletzt benutzt") }));
+            items.AddRange(all.Except(last));   // all of them: the list scrolls
+        }
         else
         {
             if (PassageParser.Parse(text, out var parsed) is { Count: > 0 } p)
-                items.Add(new(L("Stelle"), string.Join("; ", p.Select(x => Label(new VerseRef(x.Book, x.Chapter, x.FromVerse ?? 1)))), L("Gehe zu"), () => GoToAsync(p[0].Book, p[0].Chapter, p[0].FromVerse)));
+                items.Add(new(L("Stelle"), string.Join("; ", p.Select(x => Label(new VerseRef(x.Book, x.Chapter, x.FromVerse ?? 1)))), L("Gehe zu"), () => GoToAsync(p[0].Book, p[0].Chapter, p[0].FromVerse), IcoPassage));
             else if (DocumentLinks.BookId(text) is { } book && _books.FirstOrDefault(b => b.Id == book) is { } bk)
-                items.Add(new(L("Stelle"), bk.CommonName, L("Gehe zu"), () => GoToAsync(book, 1)));
+                items.Add(new(L("Stelle"), bk.CommonName, L("Gehe zu"), () => GoToAsync(book, 1), IcoPassage));
 
             // a command is found by its title, by the plugin it belongs to, and by its category: "plugin" lists all plugin commands, "befehl" all commands
             bool ByKind(PaletteItem c) => text.Length >= 3 && (c.Kind.StartsWith(text, StringComparison.CurrentCultureIgnoreCase) || text.StartsWith(c.Kind, StringComparison.CurrentCultureIgnoreCase) && text.Length <= c.Kind.Length + 2);
-            items.AddRange(Commands().Where(c => c.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase) || c.Sub.Contains(text, StringComparison.CurrentCultureIgnoreCase) || ByKind(c)).Take(25));
+            items.AddRange(AllCommands().Select(c => (Item: c, Score: Math.Max(PaletteRank.Score(c.Title, text), Math.Max(PaletteRank.Score(c.Sub, text) / 2, ByKind(c) ? 100 : 0))))
+                .Where(c => c.Score > 0).OrderByDescending(c => c.Score).Take(25).Select(c => c.Item).GroupBy(c => c.Kind).SelectMany(g => g));
 
             // everything of your own: documents, notes, highlights (with their notes and tags), prayers, to-dos, own cross references
             var vault = _vault;
@@ -172,12 +174,12 @@ public partial class MainWindow
             foreach (var h in own)
             {
                 var hit = h;
-                items.Add(new(OwnKindLabel(hit.Kind), OwnTitle(hit), Shorten(hit.Snippet, 80), () => OpenOwn(hit)));
+                items.Add(new(OwnKindLabel(hit.Kind), OwnTitle(hit), Shorten(hit.Snippet, 80), () => OpenOwn(hit), hit.Kind switch { OwnKind.Document => IcoDoc, OwnKind.Todo => IcoList, OwnKind.MyXref => IcoPassage, _ => IcoNote }));
             }
 
-            items.Add(new(L("Suche"), L("Im Bibeltext suchen: {0}", text), "", () => QuickJumpAsync(text)));
+            items.Add(new(L("Suche"), L("Im Bibeltext suchen: {0}", text), "", () => QuickJumpAsync(text), IcoFind));
         }
-        ShowPalette(items);
+        _palette.Show(items, text);
 
         // Strong's entries come from a dictionary that may need a moment: add them when they arrive
         if (text.Length >= 2 && (System.Text.RegularExpressions.Regex.IsMatch(text, @"^[GgHh]\d{1,4}$") || text.Any(c => c > 0x370)))
@@ -189,9 +191,9 @@ public partial class MainWindow
                 foreach (var e in found.Reverse())
                 {
                     var entry = e;
-                    items.Insert(Math.Min(1, items.Count), new(L("Wort"), $"{entry.Id}  {entry.Lemma}", Shorten(Mean(entry.Definition), 70), () => { SetPanelOpen(true); SideTabs.SelectedIndex = StrongTab; return ShowStrongDetailAsync(entry); }));
+                    items.Insert(Math.Min(1, items.Count), new(L("Wort"), $"{entry.Id}  {entry.Lemma}", Shorten(Mean(entry.Definition), 70), () => { SetPanelOpen(true); SideTabs.SelectedIndex = StrongTab; return ShowStrongDetailAsync(entry); }, IcoHash));
                 }
-                ShowPalette(items);
+                _palette.Show(items, text);
             }
             catch { /* offline: the other results stay */ }
         }
@@ -208,26 +210,11 @@ public partial class MainWindow
                 {
                     var item = it;
                     items.Insert(Math.Min(1, items.Count), new(item.Kind == "places" ? L("Ort") : L("Person"), item.Name, L("{0} Erwähnungen · öffnet das Lexikon", item.References),
-                        () => { OpenWork(NavGroups.First(g => g.Name == "Bücher"), LexiconTab); return ShowLexEntryAsync(item); }));
+                        () => { OpenWork(NavGroups.First(g => g.Name == "Bücher"), LexiconTab); return ShowLexEntryAsync(item); }, item.Kind == "places" ? IcoPlace : IcoPerson));
                 }
-                if (found.Count > 0) ShowPalette(items);
+                if (found.Count > 0) _palette.Show(items, text);
             }
             catch { /* offline: the other results stay */ }
         }
-    }
-
-    void ShowPalette(List<PaletteItem> items)
-    {
-        _paletteItems = items; _paletteText = QuickJumpBox.Text?.Trim() ?? "";
-        _paletteList.ItemsSource = items.Select(i =>
-        {
-            var badge = new Border { Width = 74, CornerRadius = new(6), Padding = new(6, 1), VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 10, 0), Child = new TextBlock { Text = i.Kind, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center } };
-            badge.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
-            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = i.Title, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 400 } } };
-            if (i.Sub.Length > 0) texts.Children.Add(new TextBlock { Text = i.Sub, Classes = { "caption" }, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 400 });
-            return new StackPanel { Orientation = Orientation.Horizontal, Children = { badge, texts }, Margin = new(2, 3) };
-        }).ToList();
-        _paletteList.SelectedIndex = items.Count > 0 ? 0 : -1;
-        _palette.IsOpen = items.Count > 0 && QuickJumpBox.IsFocused;
     }
 }

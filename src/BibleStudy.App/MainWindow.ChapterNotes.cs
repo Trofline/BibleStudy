@@ -26,7 +26,7 @@ public partial class MainWindow
             if (_selected is int v) { SelectVerse(v); return; }
             SaveNoteDraft();
             _noteRef = null; _noteLoaded = "";
-            NoteEditor.Text = "";
+            NoteText = "";
             NoteTarget.Text = L("Vers anklicken, um eine Notiz zu schreiben");
             ShowNoteScope();
             RefreshNotesTreeIfShown();
@@ -41,7 +41,7 @@ public partial class MainWindow
         var r = VerseRef.WholeChapter(_curBook, _curChapter);
         if (_noteRef != r) SaveNoteDraft();
         NoteTarget.Text = L("Notiz zum ganzen Kapitel {0}", Label(r));
-        NoteEditor.Text = _noteLoaded = _vault.GetNote(r)?.Text ?? "";
+        LoadNote(_vault.GetNote(r)?.Text ?? "");
         _noteRef = r;
         LoadNoteFolderBox(r);
         ShowNoteScope();
@@ -82,7 +82,9 @@ public partial class MainWindow
         if (_vault.GetNote(VerseRef.WholeChapter(_curBook, _curChapter)) is not { } note) { _chapterNoteCard.Content = null; _chapterNoteCard.IsVisible = false; return; }
         var icon = new Icon { Data = Geo(IcoNote), IconSize = 14, Margin = new(0, 2, 10, 0), VerticalAlignment = VerticalAlignment.Top };
         icon.Bind(Avalonia.Controls.Documents.TextElement.ForegroundProperty, this.GetResourceObservable("BsAccent"));
-        var text = new TextBlock { Text = note.Text.Trim(), TextWrapping = TextWrapping.Wrap, MaxLines = 4, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 13.5, MaxWidth = 620 };
+        var text = NoteBody(note.Text, maxLines: 4);
+        text.MaxWidth = 620;
+        Avalonia.Controls.Documents.TextElement.SetFontSize(text, 13.5);
         var row = new DockPanel { Children = { icon, text } };
         DockPanel.SetDock(icon, Dock.Left);
         var card = new Border { Child = row, Padding = new(12, 9), CornerRadius = new(12), Margin = new(0, 12, 0, 0), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand) };
