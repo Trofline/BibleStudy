@@ -1,0 +1,181 @@
+# From Adam to Jesus (Core/Models/Lineage.cs): the line as Genesis 5 and 11, Ruth 4, Matthew 1 and Luke 3 give it. Names: German | English | Spanish | French | Russian.
+# E | names                                    an age (heading) before the next person
+# N | id | lane | fathers | verse | years lived | names      the line; lane: c = both gospels, m = Matthew 1, l = Luke 3, k = left out by Matthew, known from Kings
+# S | id | person | kind | verse | names       family beside the line; kind: w = wife, m = mother of the next in the line, c = child
+# D | id | text                                a sentence about a person
+
+E|Von Adam bis Noah|From Adam to Noah|De Adán a Noé|D’Adam à Noé|От Адама до Ноя
+N|adam|c||GEN 2:7|930|Adam|Adam|Adán|Adam|Адам
+N|seth|c|adam|GEN 5:3|912|Set|Seth|Set|Seth|Сиф
+N|enosh|c|seth|GEN 5:6|905|Enosch|Enosh|Enós|Énos|Енос
+N|kenan|c|enosh|GEN 5:9|910|Kenan|Kenan|Cainán|Kénan|Каинан
+N|mahalalel|c|kenan|GEN 5:12|895|Mahalalel|Mahalalel|Mahalaleel|Mahalaleel|Малелеил
+N|jared|c|mahalalel|GEN 5:15|962|Jered|Jared|Jared|Jéred|Иаред
+N|enoch|c|jared|GEN 5:24|365|Henoch|Enoch|Enoc|Hénoc|Енох
+N|methuselah|c|enoch|GEN 5:27|969|Metuschelach|Methuselah|Matusalén|Metuschélah|Мафусал
+N|lamech|c|methuselah|GEN 5:28|777|Lamech|Lamech|Lamec|Lémec|Ламех
+N|noah|c|lamech|GEN 6:9|950|Noah|Noah|Noé|Noé|Ной
+E|Von Sem bis Abraham|From Shem to Abraham|De Sem a Abraham|De Sem à Abraham|От Сима до Авраама
+N|shem|c|noah|GEN 11:10|600|Sem|Shem|Sem|Sem|Сим
+N|arpachshad|c|shem|GEN 11:12|438|Arpachschad|Arpachshad|Arfaxad|Arpacschad|Арфаксад
+N|cainan|l|arpachshad|LUK 3:36||Kainan|Cainan|Cainán|Kaïnam|Каинан
+N|shelah|c|cainan|GEN 11:14|433|Schelach|Shelah|Sala|Schélach|Сала
+N|eber|c|shelah|GEN 11:16|464|Eber|Eber|Heber|Héber|Евер
+N|peleg|c|eber|GEN 11:18|239|Peleg|Peleg|Peleg|Péleg|Фалек
+N|reu|c|peleg|GEN 11:20|239|Regu|Reu|Reu|Rehu|Рагав
+N|serug|c|reu|GEN 11:22|230|Serug|Serug|Serug|Serug|Серух
+N|nahor|c|serug|GEN 11:24|148|Nahor|Nahor|Nacor|Nachor|Нахор
+N|terah|c|nahor|GEN 11:26|205|Terach|Terah|Taré|Térach|Фарра
+E|Von Abraham bis David|From Abraham to David|De Abraham a David|D’Abraham à David|От Авраама до Давида
+N|abraham|c|terah|GEN 12:1|175|Abraham|Abraham|Abraham|Abraham|Авраам
+N|isaac|c|abraham|GEN 21:3|180|Isaak|Isaac|Isaac|Isaac|Исаак
+N|jacob|c|isaac|GEN 25:26|147|Jakob|Jacob|Jacob|Jacob|Иаков
+N|judah|c|jacob|GEN 29:35||Juda|Judah|Judá|Juda|Иуда
+N|perez|c|judah|GEN 38:29||Perez|Perez|Fares|Pérets|Фарес
+N|hezron|c|perez|RUT 4:18||Hezron|Hezron|Esrom|Hetsron|Есром
+N|ram|c|hezron|RUT 4:19||Ram|Ram|Aram|Ram|Арам
+N|amminadab|c|ram|RUT 4:19||Amminadab|Amminadab|Aminadab|Amminadab|Аминадав
+N|nahshon|c|amminadab|RUT 4:20||Nachschon|Nahshon|Naasón|Nachschon|Наассон
+N|salmon|c|nahshon|RUT 4:20||Salmon|Salmon|Salmón|Salmon|Салмон
+N|boaz|c|salmon|RUT 4:21||Boas|Boaz|Booz|Boaz|Вооз
+N|obed|c|boaz|RUT 4:17||Obed|Obed|Obed|Obed|Овид
+N|jesse|c|obed|1SA 16:1||Isai|Jesse|Isaí|Isaï|Иессей
+N|david|c|jesse|1SA 16:13||David|David|David|David|Давид
+E|Zwei Linien: Könige und Nathan|Two lines: the kings and Nathan|Dos líneas: los reyes y Natán|Deux lignées: les rois et Nathan|Две линии: цари и Нафан
+N|solomon|m|david|2SA 12:24||Salomo|Solomon|Salomón|Salomon|Соломон
+N|rehoboam|m|solomon|MAT 1:7||Rehabeam|Rehoboam|Roboam|Roboam|Ровоам
+N|abijah|m|rehoboam|MAT 1:7||Abija|Abijah|Abías|Abija|Авия
+N|asa|m|abijah|MAT 1:7||Asa|Asa|Asa|Asa|Аса
+N|jehoshaphat|m|asa|MAT 1:8||Joschafat|Jehoshaphat|Josafat|Josaphat|Иосафат
+N|joram|m|jehoshaphat|MAT 1:8||Joram|Joram|Joram|Joram|Иорам
+N|ahaziah|k|joram|2KI 8:25||Ahasja|Ahaziah|Ocozías|Achazia|Охозия
+N|joash|k|ahaziah|2KI 11:2||Joasch|Joash|Joás|Joas|Иоас
+N|amaziah|k|joash|2KI 14:1||Amazja|Amaziah|Amasías|Amatsia|Амасия
+N|uzziah|m|amaziah|MAT 1:8||Usija|Uzziah|Uzías|Ozias|Озия
+N|jotham|m|uzziah|MAT 1:9||Jotam|Jotham|Jotam|Jotham|Иоафам
+N|ahaz|m|jotham|MAT 1:9||Ahas|Ahaz|Acaz|Achaz|Ахаз
+N|hezekiah|m|ahaz|MAT 1:9||Hiskia|Hezekiah|Ezequías|Ézéchias|Езекия
+N|manasseh|m|hezekiah|MAT 1:10||Manasse|Manasseh|Manasés|Manassé|Манассия
+N|amon|m|manasseh|MAT 1:10||Amon|Amon|Amón|Amon|Амон
+N|josiah|m|amon|MAT 1:10||Josia|Josiah|Josías|Josias|Иосия
+N|jehoiakim|k|josiah|2KI 23:34||Jojakim|Jehoiakim|Joacim|Jojakim|Иоаким
+N|jechoniah|m|jehoiakim|MAT 1:11||Jojachin|Jeconiah|Jeconías|Jéchonias|Иехония
+N|nathan|l|david|LUK 3:31||Nathan|Nathan|Natán|Nathan|Нафан
+N|mattatha|l|nathan|LUK 3:31||Mattata|Mattatha|Matata|Mattatha|Маттафай
+N|menna|l|mattatha|LUK 3:31||Menna|Menna|Mainán|Menna|Маинан
+N|melea|l|menna|LUK 3:31||Melea|Melea|Melea|Méléa|Мелеай
+N|eliakim|l|melea|LUK 3:30||Eljakim|Eliakim|Eliaquim|Éliakim|Елиаким
+N|jonam|l|eliakim|LUK 3:30||Jonam|Jonam|Jonán|Jonam|Ионан
+N|joseph1|l|jonam|LUK 3:30||Josef|Joseph|José|Joseph|Иосиф
+N|judah1|l|joseph1|LUK 3:30||Juda|Judah|Judá|Juda|Иуда
+N|simeon1|l|judah1|LUK 3:30||Simeon|Simeon|Simeón|Siméon|Симеон
+N|levi1|l|simeon1|LUK 3:29||Levi|Levi|Leví|Lévi|Левий
+N|matthat1|l|levi1|LUK 3:29||Mattat|Matthat|Matat|Matthat|Матфат
+N|jorim|l|matthat1|LUK 3:29||Jorim|Jorim|Jorim|Jorim|Иорим
+N|eliezer|l|jorim|LUK 3:29||Elieser|Eliezer|Eliezer|Éliézer|Елиезер
+N|joshua|l|eliezer|LUK 3:29||Joschua|Joshua|Josué|Jésus|Иосий
+N|er|l|joshua|LUK 3:28||Er|Er|Er|Er|Ир
+N|elmadam|l|er|LUK 3:28||Elmadam|Elmadam|Elmodam|Elmadam|Елмодам
+N|cosam|l|elmadam|LUK 3:28||Kosam|Cosam|Cosam|Kosam|Косам
+N|addi|l|cosam|LUK 3:28||Addi|Addi|Adi|Addi|Аддий
+N|melchi1|l|addi|LUK 3:28||Melchi|Melchi|Melqui|Melchi|Мелхий
+N|neri|l|melchi1|LUK 3:27||Neri|Neri|Neri|Néri|Нирий
+E|Nach dem Exil|After the exile|Después del exilio|Après l’exil|После плена
+N|shealtiel|c|jechoniah,neri|MAT 1:12||Schealtiel|Shealtiel|Salatiel|Salathiel|Салафииль
+N|zerubbabel|c|shealtiel|EZR 3:2||Serubbabel|Zerubbabel|Zorobabel|Zorobabel|Зоровавель
+E|Zwei Linien bis Josef|Two lines to Joseph|Dos líneas hasta José|Deux lignées jusqu’à Joseph|Две линии до Иосифа
+N|abiud|m|zerubbabel|MAT 1:13||Abihud|Abiud|Abiud|Abiud|Авиуд
+N|eliakim2|m|abiud|MAT 1:13||Eljakim|Eliakim|Eliaquim|Éliakim|Елиаким
+N|azor|m|eliakim2|MAT 1:13||Azor|Azor|Azor|Azor|Азор
+N|zadok|m|azor|MAT 1:14||Zadok|Zadok|Sadoc|Sadok|Садок
+N|achim|m|zadok|MAT 1:14||Achim|Achim|Aquim|Achim|Ахим
+N|eliud|m|achim|MAT 1:14||Eliud|Eliud|Eliud|Éliud|Елиуд
+N|eleazar|m|eliud|MAT 1:15||Eleasar|Eleazar|Eleazar|Éléazar|Елеазар
+N|matthan|m|eleazar|MAT 1:15||Mattan|Matthan|Matán|Matthan|Матфан
+N|jacob2|m|matthan|MAT 1:15||Jakob|Jacob|Jacob|Jacob|Иаков
+N|rhesa|l|zerubbabel|LUK 3:27||Resa|Rhesa|Resa|Rhésa|Рисай
+N|joanan|l|rhesa|LUK 3:27||Johanan|Joanan|Joana|Joanan|Иоаннан
+N|joda|l|joanan|LUK 3:26||Joda|Joda|Judá|Joda|Иуда
+N|josech|l|joda|LUK 3:26||Josech|Josech|José|Josech|Иосиф
+N|semein|l|josech|LUK 3:26||Schimi|Semein|Semei|Séméï|Семей
+N|mattathias1|l|semein|LUK 3:26||Mattitja|Mattathias|Matatías|Mattathias|Маттафий
+N|maath|l|mattathias1|LUK 3:26||Maat|Maath|Maat|Maath|Мааф
+N|naggai|l|maath|LUK 3:25||Naggai|Naggai|Nagai|Naggaï|Наггей
+N|esli|l|naggai|LUK 3:25||Hesli|Esli|Esli|Esli|Еслим
+N|nahum|l|esli|LUK 3:25||Nahum|Nahum|Nahúm|Nahum|Наум
+N|amos|l|nahum|LUK 3:25||Amos|Amos|Amós|Amos|Амос
+N|mattathias2|l|amos|LUK 3:25||Mattitja|Mattathias|Matatías|Mattathias|Маттафий
+N|joseph2|l|mattathias2|LUK 3:24||Josef|Joseph|José|Joseph|Иосиф
+N|jannai|l|joseph2|LUK 3:24||Jannai|Jannai|Jana|Jannaï|Ианнай
+N|melchi2|l|jannai|LUK 3:24||Melchi|Melchi|Melqui|Melchi|Мелхий
+N|levi2|l|melchi2|LUK 3:24||Levi|Levi|Leví|Lévi|Левий
+N|matthat2|l|levi2|LUK 3:24||Mattat|Matthat|Matat|Matthat|Матфат
+N|heli|l|matthat2|LUK 3:23||Eli|Heli|Elí|Héli|Илий
+E|Das Ziel|The goal|La meta|L’accomplissement|Исполнение
+N|joseph|c|jacob2,heli|MAT 1:16||Josef|Joseph|José|Joseph|Иосиф
+N|jesus|c|joseph|LUK 2:7||Jesus|Jesus|Jesús|Jésus|Иисус
+
+S|eve|adam|w|GEN 3:20|Eva|Eve|Eva|Ève|Ева
+S|cain|adam|c|GEN 4:1|Kain|Cain|Caín|Caïn|Каин
+S|abel|adam|c|GEN 4:2|Abel|Abel|Abel|Abel|Авель
+S|ham|noah|c|GEN 9:18|Ham|Ham|Cam|Cham|Хам
+S|japheth|noah|c|GEN 9:18|Jafet|Japheth|Jafet|Japhet|Иафет
+S|nahor2|terah|c|GEN 11:27|Nahor|Nahor|Nacor|Nachor|Нахор
+S|haran|terah|c|GEN 11:28|Haran|Haran|Harán|Haran|Аран
+S|sarah|abraham|w|GEN 17:15|Sara|Sarah|Sara|Sara|Сарра
+S|hagar|abraham|w|GEN 16:3|Hagar|Hagar|Agar|Agar|Агарь
+S|ishmael|abraham|c|GEN 16:15|Ismael|Ishmael|Ismael|Ismaël|Измаил
+S|rebekah|isaac|w|GEN 24:67|Rebekka|Rebekah|Rebeca|Rebecca|Ревекка
+S|esau|isaac|c|GEN 25:25|Esau|Esau|Esaú|Ésaü|Исав
+S|leah|jacob|w|GEN 29:23|Lea|Leah|Lea|Léa|Лия
+S|rachel|jacob|w|GEN 29:28|Rahel|Rachel|Raquel|Rachel|Рахиль
+S|reuben|jacob|c|GEN 29:32|Ruben|Reuben|Rubén|Ruben|Рувим
+S|simeon|jacob|c|GEN 29:33|Simeon|Simeon|Simeón|Siméon|Симеон
+S|levi|jacob|c|GEN 29:34|Levi|Levi|Leví|Lévi|Левий
+S|dan|jacob|c|GEN 30:6|Dan|Dan|Dan|Dan|Дан
+S|naphtali|jacob|c|GEN 30:8|Naftali|Naphtali|Neftalí|Nephthali|Неффалим
+S|gad|jacob|c|GEN 30:11|Gad|Gad|Gad|Gad|Гад
+S|asher|jacob|c|GEN 30:13|Ascher|Asher|Aser|Aser|Асир
+S|issachar|jacob|c|GEN 30:18|Issachar|Issachar|Isacar|Issacar|Иссахар
+S|zebulun|jacob|c|GEN 30:20|Sebulon|Zebulun|Zabulón|Zabulon|Завулон
+S|dinah|jacob|c|GEN 30:21|Dina|Dinah|Dina|Dina|Дина
+S|josephj|jacob|c|GEN 30:24|Josef|Joseph|José|Joseph|Иосиф
+S|benjamin|jacob|c|GEN 35:18|Benjamin|Benjamin|Benjamín|Benjamin|Вениамин
+S|tamar|judah|m|MAT 1:3|Tamar|Tamar|Tamar|Tamar|Фамарь
+S|zerah|judah|c|GEN 38:30|Serach|Zerah|Zara|Zérach|Зара
+S|rahab|salmon|w|MAT 1:5|Rahab|Rahab|Rahab|Rahab|Рахава
+S|ruth|boaz|w|RUT 4:13|Rut|Ruth|Rut|Ruth|Руфь
+S|bathsheba|david|w|2SA 12:24|Batseba|Bathsheba|Betsabé|Bath-Schéba|Вирсавия
+S|absalom|david|c|2SA 3:3|Absalom|Absalom|Absalón|Absalom|Авессалом
+S|mary|joseph|m|MAT 1:16|Maria|Mary|María|Marie|Мария
+
+D|adam|Der erste Mensch, von Gott aus Erde gebildet.|The first man, formed by God from the dust.|El primer hombre, formado por Dios del polvo.|Le premier homme, formé par Dieu de la poussière.|Первый человек, созданный Богом из праха земного.
+D|eve|Die Mutter aller Lebenden.|The mother of all the living.|La madre de todos los vivientes.|La mère de tous les vivants.|Мать всех живущих.
+D|enoch|Er lebte mit Gott, und Gott nahm ihn zu sich.|He walked with God, and God took him.|Caminó con Dios, y Dios se lo llevó.|Il marcha avec Dieu, et Dieu le prit.|Он ходил пред Богом, и Бог взял его.
+D|methuselah|Das höchste Alter, das die Bibel nennt.|The greatest age the Bible records.|La edad más alta que menciona la Biblia.|Le plus grand âge mentionné dans la Bible.|Самый большой возраст, упомянутый в Библии.
+D|noah|Er baute die Arche; mit seiner Familie begann alles neu.|He built the ark; with his family everything began anew.|Construyó el arca; con su familia todo comenzó de nuevo.|Il bâtit l’arche; avec sa famille, tout recommença.|Он построил ковчег; с его семьи всё началось заново.
+D|cainan|Nur Lukas nennt ihn (mit der griechischen Übersetzung des Alten Testaments); in 1. Mose 11 fehlt er.|Only Luke names him (as the Greek Old Testament does); he is missing in Genesis 11.|Solo Lucas lo nombra (como el Antiguo Testamento griego); falta en Génesis 11.|Seul Luc le nomme (comme l’Ancien Testament grec); il manque en Genèse 11.|Его называет только Лука (как и греческий перевод Ветхого Завета); в Бытии 11 его нет.
+D|abraham|In ihm sollen alle Völker gesegnet werden.|In him all nations shall be blessed.|En él serán benditas todas las naciones.|En lui toutes les nations seront bénies.|В нём благословятся все народы.
+D|isaac|Der Sohn der Verheißung, geboren, als Abraham hundert war.|The son of the promise, born when Abraham was a hundred.|El hijo de la promesa, nacido cuando Abraham tenía cien años.|Le fils de la promesse, né quand Abraham avait cent ans.|Сын обетования, рождённый, когда Аврааму было сто лет.
+D|jacob|Gott nannte ihn Israel; von ihm stammen die zwölf Stämme.|God named him Israel; the twelve tribes come from him.|Dios lo llamó Israel; de él vienen las doce tribus.|Dieu l’appela Israël; de lui viennent les douze tribus.|Бог назвал его Израилем; от него произошли двенадцать колен.
+D|judah|Aus seinem Stamm kommen die Könige.|The kings come from his tribe.|De su tribu vienen los reyes.|Les rois sont issus de sa tribu.|Из его колена происходят цари.
+D|rahab|Sie versteckte die Kundschafter in Jericho.|She hid the spies in Jericho.|Escondió a los espías en Jericó.|Elle cacha les espions à Jéricho.|Она спрятала разведчиков в Иерихоне.
+D|boaz|Er löste Rut aus und heiratete sie.|He redeemed Ruth and married her.|Redimió a Rut y se casó con ella.|Il racheta Ruth et l’épousa.|Он выкупил Руфь и женился на ней.
+D|ruth|Die Moabiterin: „Dein Gott ist mein Gott.“|The Moabite: “Your God is my God.”|La moabita: «Tu Dios es mi Dios».|La Moabite: « Ton Dieu est mon Dieu ».|Моавитянка: «Твой Бог — моим Богом».
+D|jesse|Der Vater Davids aus Bethlehem.|David’s father, from Bethlehem.|El padre de David, de Belén.|Le père de David, de Bethléhem.|Отец Давида из Вифлеема.
+D|david|Vom Hirten zum König; sein Thron soll für immer bestehen.|From shepherd to king; his throne shall stand forever.|De pastor a rey; su trono será estable para siempre.|De berger à roi; son trône subsistera pour toujours.|Из пастухов в цари; его престол устоит вовеки.
+D|solomon|Er baute den Tempel in Jerusalem.|He built the temple in Jerusalem.|Edificó el templo de Jerusalén.|Il bâtit le temple de Jérusalem.|Он построил храм в Иерусалиме.
+D|nathan|Ein Sohn Davids; über ihn führt die Linie bei Lukas.|A son of David; Luke’s line runs through him.|Hijo de David; por él pasa la línea de Lucas.|Fils de David; la lignée de Luc passe par lui.|Сын Давида; через него идёт линия у Луки.
+D|ahaziah|Matthäus lässt ihn aus; die Königsbücher nennen ihn.|Matthew leaves him out; the books of Kings name him.|Mateo lo omite; los libros de los Reyes lo nombran.|Matthieu l’omet; les livres des Rois le nomment.|Матфей его пропускает; о нём говорят книги Царств.
+D|joash|Matthäus lässt ihn aus; die Königsbücher nennen ihn.|Matthew leaves him out; the books of Kings name him.|Mateo lo omite; los libros de los Reyes lo nombran.|Matthieu l’omet; les livres des Rois le nomment.|Матфей его пропускает; о нём говорят книги Царств.
+D|amaziah|Matthäus lässt ihn aus; die Königsbücher nennen ihn.|Matthew leaves him out; the books of Kings name him.|Mateo lo omite; los libros de los Reyes lo nombran.|Matthieu l’omet; les livres des Rois le nomment.|Матфей его пропускает; о нём говорят книги Царств.
+D|jehoiakim|Matthäus lässt ihn aus; die Königsbücher nennen ihn.|Matthew leaves him out; the books of Kings name him.|Mateo lo omite; los libros de los Reyes lo nombran.|Matthieu l’omet; les livres des Rois le nomment.|Матфей его пропускает; о нём говорят книги Царств.
+D|hezekiah|Er vertraute Gott, als Assyrien vor Jerusalem stand.|He trusted God when Assyria stood before Jerusalem.|Confió en Dios cuando Asiria sitiaba Jerusalén.|Il se confia en Dieu quand l’Assyrie menaçait Jérusalem.|Он уповал на Бога, когда ассирийцы стояли у Иерусалима.
+D|josiah|Unter ihm wurde das Buch des Gesetzes wiedergefunden.|In his time the Book of the Law was found again.|En su tiempo se halló de nuevo el libro de la ley.|Sous son règne, le livre de la loi fut retrouvé.|При нём была вновь найдена книга закона.
+D|jechoniah|Er wurde nach Babylon weggeführt.|He was carried off to Babylon.|Fue llevado cautivo a Babilonia.|Il fut emmené en exil à Babylone.|Он был уведён в Вавилон.
+D|shealtiel|Hier treffen sich beide Linien: Matthäus nennt Jojachin als Vater, Lukas Neri.|Here both lines meet: Matthew names Jeconiah as his father, Luke names Neri.|Aquí se unen las dos líneas: Mateo nombra como padre a Jeconías; Lucas, a Neri.|Ici, les deux lignées se rejoignent: Matthieu nomme Jéchonias comme père, Luc nomme Néri.|Здесь обе линии сходятся: Матфей называет отцом Иехонию, Лука — Нирия.
+D|zerubbabel|Er führte die Heimkehrer an und baute den Tempel neu.|He led the exiles home and rebuilt the temple.|Guio a los que volvieron y reconstruyó el templo.|Il ramena les exilés et rebâtit le temple.|Он привёл изгнанников домой и вновь отстроил храм.
+D|joseph|Er galt als der Vater Jesu (Lukas 3,23). Matthäus nennt Jakob als seinen Vater, Lukas Eli. Warum, ist seit der frühen Kirche ein Thema.|He was thought to be the father of Jesus (Luke 3:23). Matthew names Jacob as his father, Luke names Heli. Why has been discussed since the early church.|Se le tenía por padre de Jesús (Lucas 3:23). Mateo nombra como padre a Jacob; Lucas, a Elí. El porqué se discute desde la iglesia primitiva.|On le tenait pour le père de Jésus (Luc 3:23). Matthieu nomme Jacob comme son père, Luc nomme Héli. La raison est discutée depuis l’Église ancienne.|Его считали отцом Иисуса (Луки 3:23). Матфей называет его отцом Иакова, Лука — Илия. Причину обсуждают со времён ранней церкви.
+D|tamar|Sie wird im Stammbaum bei Matthäus eigens genannt.|Matthew names her in his list of ancestors.|Mateo la nombra en su genealogía.|Matthieu la nomme dans sa généalogie.|Матфей называет её в своём родословии.
+D|mary|Die Mutter Jesu.|The mother of Jesus.|La madre de Jesús.|La mère de Jésus.|Мать Иисуса.
+D|jesus|Der Sohn Davids, der Sohn Abrahams, der Sohn Gottes.|The son of David, the son of Abraham, the Son of God.|Hijo de David, hijo de Abraham, Hijo de Dios.|Fils de David, fils d’Abraham, Fils de Dieu.|Сын Давидов, Сын Авраамов, Сын Божий.

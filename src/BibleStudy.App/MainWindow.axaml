@@ -1419,6 +1419,7 @@
             <local:TimelineView x:Name="TimelinePane" IsVisible="False" Background="{DynamicResource BsBackground}" />
             <local:FamilyView x:Name="FamilyPane" IsVisible="False" Background="{DynamicResource BsBackground}" />
             <local:KnowledgeView x:Name="KnowledgePane" IsVisible="False" Background="{DynamicResource BsBackground}" />
+            <local:WonderView x:Name="WonderPane" IsVisible="False" Background="{DynamicResource BsBackground}" />
             <Grid x:Name="WorkHost" IsVisible="False" Background="{DynamicResource BsBackground}" />
         </Grid>
         <!-- while a tab is dragged in the split view: where letting go puts it -->
