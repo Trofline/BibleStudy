@@ -511,7 +511,7 @@ public sealed class HomeView : UserControl
             Stop();
             if (!over) ChapterChosen?.Invoke(book, chapter);
         }
-        timer.Tick += (_, _) => { over = true; Stop(); ReadChanged?.Invoke(book, [chapter], !_read.Contains((book, chapter))); };
+        timer.Tick += (_, _) => { over = true; Stop(); if (TouchTap.StillRests(pointer)) ReadChanged?.Invoke(book, [chapter], !_read.Contains((book, chapter))); };
         AddHandler(PointerReleasedEvent, Up, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerMovedEvent, Move, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         timer.Start();

@@ -46,6 +46,9 @@ foreach (var (w, h) in sizes)
     Type.GetType("Microsoft.Data.Sqlite.SqliteConnection, Microsoft.Data.Sqlite")?.GetMethod("ClearAllPools")?.Invoke(null, null);
     GC.Collect(); GC.WaitForPendingFinalizers();
     try { if (Directory.Exists(data)) Directory.Delete(data, true); } catch (IOException) { report.Add("  ! data folder still in use: the data of the size before stays"); }
+    // not the very first start: its introduction and setup lie over the app, and no finger reaches anything below them
+    Directory.CreateDirectory(data);
+    File.WriteAllText(Path.Combine(data, "settings.json"), """{"SetupDone":true,"IntroSeen":true,"TourPending":false}""");
     var win = new MainWindow { MinWidth = 0, MinHeight = 0, Width = w, Height = h };
     win.Show();
     Pump(20);
@@ -395,6 +398,33 @@ foreach (var (w, h) in sizes)
             CloseAll();
         }
         else Check("Lesen: Verse gefunden", false, $"{verses.Count}");
+
+        // a commentary in the text: the small menu with "copy" comes only for a finger that rests long, never while the page scrolls
+        // (no main loop runs here: while nothing else happens the timers must be moved on by hand)
+        void Rest(int ms) { for (var until = Environment.TickCount64 + ms; Environment.TickCount64 < until;) { typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle(50); } }
+        CloseAll(); Call("ShowReader"); Settle(400);
+        var scroll = win.FindControl<ScrollViewer>("ReaderScroll")!;
+        var comment = Activator.CreateInstance(typeof(MainWindow).GetNestedType("ChapterComment", All)!, new CommentaryInfo("audit", "Prüfkommentar", "", "de"), 1, 1, string.Join(" ", Enumerable.Repeat("Ein Kommentar zum Prüfen des langen Drückens.", 12)));
+        win.FindControl<Panel>("ReaderPanel")!.Children.Insert(0, (Control)Call("InlineCommentCard", comment, true)!);
+        scroll.Offset = default; Settle(500);
+        var text = win.GetVisualDescendants().OfType<SelectableTextBlock>().First(t => t.IsEffectivelyVisible && t.Text?.StartsWith("Ein Kommentar zum") == true);
+        Point OnComment() => text.TranslatePoint(new Point(text.Bounds.Width / 2, text.Bounds.Height * 0.75), win)!.Value;
+        // slow at first: the page takes the finger after a few pixels, and the window hears nothing of it any more
+        var at = OnComment(); var y = 0.0; var popped = false;
+        T(RawPointerEventType.TouchBegin, at);
+        for (var until = Environment.TickCount64 + 2200; Environment.TickCount64 < until;) { y -= 1; T(RawPointerEventType.TouchUpdate, new Point(at.X, at.Y + y)); Rest(16); popped |= MenuOpen(); }
+        T(RawPointerEventType.TouchEnd, new Point(at.X, at.Y + y)); Settle(300); id++;
+        Check("Kommentar: langsam scrollen öffnet kein Menü", !popped && !MenuOpen() && scroll.Offset.Y > 5, $"Menü {popped || MenuOpen()}, gescrollt {scroll.Offset.Y:0}");
+        CloseAll(); scroll.Offset = default; Settle(500); at = OnComment();
+        T(RawPointerEventType.TouchBegin, at);
+        T(RawPointerEventType.TouchUpdate, new Point(at.X, at.Y - 4)); T(RawPointerEventType.TouchUpdate, new Point(at.X, at.Y - 8)); T(RawPointerEventType.TouchUpdate, new Point(at.X, at.Y - 9));
+        T(RawPointerEventType.TouchEnd, new Point(at.X, at.Y - 9)); id++; Rest(2000);
+        Check("Kommentar: kurz anschieben und loslassen öffnet danach kein Menü", !MenuOpen(), $"Menü {MenuOpen()}");
+        CloseAll(); scroll.Offset = default; Settle(500); at = OnComment();
+        T(RawPointerEventType.TouchBegin, at); Rest(1100);
+        var early = MenuOpen(); Rest(900);
+        Check("Kommentar: Menü erst nach langem Ruhen", !early && MenuOpen(), $"nach 1,1 s {early}, nach 2 s {MenuOpen()}");
+        T(RawPointerEventType.TouchEnd, at); id++; CloseAll();
     }
     catch (Exception e) { report.Add($"  ! touch: {(e.InnerException ?? e).GetType().Name}: {(e.InnerException ?? e).Message}"); }
 

@@ -21,6 +21,18 @@ static class TouchTap
     /// </summary>
     public const int HoldMs = 800;
 
+    /// <summary>
+    /// How long a finger rests on running text (a commentary, an answer, a lexicon entry) before its small menu with "copy" comes: the thumb
+    /// lies on such text most of the time while reading and scrolling, and copying is rare there.
+    /// </summary>
+    public const int HoldTextMs = 1500;
+
+    /// <summary>
+    /// False once the finger scrolls the page (or has lifted). The page takes the finger after only a few pixels, and from then on neither its
+    /// moves nor its lifting reach the handlers of the window: a long press that waits for them alone would still open its menu in mid-scroll.
+    /// </summary>
+    public static bool StillRests(IPointer finger) => finger.Captured is not null;
+
     /// <summary>Like <c>PointerPressed +=</c>, but for a finger only after it lifted without having moved.</summary>
     public static void OnPress(this InputElement control, EventHandler<PointerPressedEventArgs> handler)
     {

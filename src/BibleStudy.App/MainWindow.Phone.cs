@@ -240,6 +240,7 @@ public partial class MainWindow
         {
             if (_longPress != id) return;   // lifted, moved or another press began
             Cancel();
+            if (!TouchTap.StillRests(pointer)) return;   // the page scrolls under the finger
             if (Math.Abs(ReaderScroll.Offset.Y - offset.Y) > 8) return;   // the page was scrolled
             OnLongPress(verse, box, start, pointer);
         }), TaskScheduler.Default);
