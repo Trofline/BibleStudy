@@ -16,7 +16,6 @@ namespace BibleStudy.App;
 /// <summary>Reader appearance settings, accent colors, quick jump, keyboard shortcuts and other comfort features.</summary>
 public partial class MainWindow
 {
-    static readonly string[] ReaderFonts = ["Crimson Text", "Georgia", "Cambria", "Palatino Linotype", "Segoe UI", "Verdana"];
     static readonly string[] HeadingModes = ["All", "Smart", "Mine", "Translation", "None"];
     static readonly string[] VerseNumberModes = ["Small", "Normal", "Hidden"];
     static readonly string[] CommentaryInTextModes = ["", "Verse", "End"];
@@ -33,8 +32,7 @@ public partial class MainWindow
     void InitQol()
     {
         // appearance
-        FontBox.ItemsSource = ReaderFonts;
-        FontBox.SelectedItem = ReaderFonts.Contains(_settings.ReaderFont) ? _settings.ReaderFont : ReaderFonts[0];
+        InitFonts();
         LineSlider.Value = _settings.LineSpacing; WidthSlider.Value = _settings.ReaderWidth; SpeakSlider.Value = _settings.SpeakRate;
         VerseNumberBox.SelectedIndex = Math.Max(0, Array.IndexOf(VerseNumberModes, _settings.VerseNumbers));
         HeadingModeBox.SelectedIndex = Math.Max(0, Array.IndexOf(HeadingModes, _settings.HeadingMode));
@@ -65,7 +63,6 @@ public partial class MainWindow
 
         string WidthText() => _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? L("Textbreite: ganze Breite") : L("Textbreite: {0}", _settings.ReaderWidth);
         async void Redraw() { if (_qolReady) { SaveSettings(); await RedrawChapterAsync(); } }
-        FontBox.SelectionChanged += (_, _) => { if (FontBox.SelectedItem is string f) { _settings.ReaderFont = f; Redraw(); } };
         LineSlider.ValueChanged += (_, e) => { _settings.LineSpacing = Math.Round(e.NewValue, 1); LineLabel.Text = L("Zeilenabstand: {0:0.0}", _settings.LineSpacing); Redraw(); };
         WidthSlider.ValueChanged += (_, e) => { _settings.ReaderWidth = (int)e.NewValue; WidthLabel.Text = WidthText(); if (_qolReady) { FitReader(); SaveSettings(); } };
         HeadingModeBox.SelectionChanged += (_, _) => { _settings.HeadingMode = HeadingModes[Math.Max(0, HeadingModeBox.SelectedIndex)]; Redraw(); };
@@ -148,11 +145,12 @@ public partial class MainWindow
         ClearHistoryBtn.Click += (_, _) => { _settings.SearchHistory.Clear(); SaveSettings(); RefreshSearchHistory(); };
         ResetSettingsBtn.Click += (_, _) =>
         {
-            FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; FontBox.SelectedItem = ReaderFonts[0]; VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0; HeadingSizeSlider.Value = 1.1;
+            FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; ChooseReaderFont(DefaultReaderFont); VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0; HeadingSizeSlider.Value = 1.1;
             JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; SceneDaylightCheck.IsChecked = SceneLifeCheck.IsChecked = LargeInitialCheck.IsChecked = PoetryCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
         };
 
         ReaderScroll.ScrollChanged += (_, _) => MoveReaderScene();
+        InitReadingLine();
 
         // reading: mark as read at the end of the chapter
         ReaderScroll.ScrollChanged += (_, _) =>

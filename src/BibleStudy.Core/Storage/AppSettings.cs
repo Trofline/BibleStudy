@@ -304,6 +304,8 @@ public sealed class AppSettings
     public bool LargeInitial { get; set; } = true;
     /// <summary>Psalms and other poetry are set in lines.</summary>
     public bool PoetryInLines { get; set; } = true;
+    /// <summary>A thin line above the text shows how far one is in the chapter.</summary>
+    public bool ReadingLine { get; set; } = true;
     /// <summary>The paper of the light look: Papier | Pergament | Sepia (the dark ones: <see cref="DarkBackground"/>).</summary>
     public string LightBackground { get; set; } = "Papier";
     public string Accent { get; set; } = DefaultAccent;   // a ready-made name or a colour of the user ("#RRGGBB")
