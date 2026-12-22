@@ -5,7 +5,7 @@ using BibleStudy.Core.Storage;
 
 namespace BibleStudy.App;
 
-/// <summary>The look of the reading page: the large first letter of a chapter, poetry in lines, and marks that are drawn like with a pen.</summary>
+/// <summary>The look of the reading page: the large first letter of a chapter, poetry in lines, and marks that fill from the left.</summary>
 public partial class MainWindow
 {
     void InitPageBeauty()
@@ -43,7 +43,7 @@ public partial class MainWindow
         return line.Height;
     }
 
-    /// <summary>Marks made just now: their strokes are drawn from the first word to the last, a verse marked as a whole fills from the left.</summary>
+    /// <summary>Marks made just now: their color runs from the first word to the last, a verse marked as a whole fills from the left.</summary>
     void DrawNewMarks(HashSet<long> before)
     {
         if (!_settings.Animations || _vault is null) return;
@@ -57,7 +57,7 @@ public partial class MainWindow
                 {
                     var color = MarkColor(m.Color);
                     var strong = Color.FromArgb(80, color.R, color.G, color.B); var full = Color.FromArgb(36, color.R, color.G, color.B); var none = Color.FromArgb(0, color.R, color.G, color.B);
-                    Motion.Run(box, 420, t =>
+                    Motion.Run(box, 560, t =>
                     {
                         var at = t * 1.15;
                         box.Background = new LinearGradientBrush
