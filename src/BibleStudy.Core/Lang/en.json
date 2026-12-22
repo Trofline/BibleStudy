@@ -1025,6 +1025,7 @@
   "Groß-/Kleinschreibung beachten": "Match capitals",
   "Große Propheten": "Major Prophets",
   "Großes Kapitel-Kopfstück (sonst schlicht)": "Large chapter heading (otherwise plain)",
+  "Landschaft des Buches hinter Kapitelkopf und Startseite": "Landscape of the book behind the chapter heading and the start page",
   "Grundform oder Strong-Nummer (optional), z. B. G26": "Base form or Strong's number (optional), e.g. G26",
   "Grundform von …": "base form of …",
   "Grundform: findet ging, gegangen, geht …": "Base form: finds went, gone, goes …",
@@ -4644,5 +4645,7 @@
   "läuft gerade": "running now",
   "neueste": "newest",
   "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choose and install a specific version, also an older one if the new one has a problem. Your data is backed up first.",
+  "{0} ist gelesen": "{0} is finished",
+  "{0} von {1} Büchern gelesen": "{0} of {1} books read",
   "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "The file is damaged or built differently than expected and cannot be read."
 }

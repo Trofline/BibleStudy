@@ -231,7 +231,9 @@ public partial class MainWindow
         }
         // the work areas (books, documents, sermon, planning, settings) are reachable from the rail too: a click opens them as a tab of the main window
         // (Advanced mode only; the "adv" tag lets the easy mode hide them)
-        Rail.Children.Add(new Border { Height = 1, Margin = new(8, 6), Background = Res("BsBorder"), Tag = "adv" });
+        var line = new Border { Height = 1, Margin = new(8, 6), Tag = "adv" };
+        line.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsBorder"));   // (taken once it stayed black or white after a change of the theme)
+        Rail.Children.Add(line);
         foreach (var group in NavGroups.Where(g => g.Windowed && g.OnRail))
         {
             var g = group;
