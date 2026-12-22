@@ -30,7 +30,7 @@ public partial class MainWindow
         ShowStepCheck.IsCheckedChanged += (_, _) => { _settings.ShowStepLexicon = ShowStepCheck.IsChecked == true; SaveSettings(); };
         SourcesNoticeBtn.Click += async (_, _) => await ShowSourcesNoticeAsync();
         // once, after the program has opened: where the data comes from and not to believe everything
-        Avalonia.Threading.DispatcherTimer.RunOnce(async () => { if (_settings.SourcesNoticeSeen != SourcesNoticeVersion && IsVisible) { await ShowSourcesNoticeAsync(); _settings.SourcesNoticeSeen = SourcesNoticeVersion; SaveSettings(); } }, TimeSpan.FromSeconds(3));
+        Avalonia.Threading.DispatcherTimer.RunOnce(async () => { while (FirstIntroDue || _introLayer is not null) await Task.Delay(500); if (_settings.SourcesNoticeSeen != SourcesNoticeVersion && IsVisible) { await ShowSourcesNoticeAsync(); _settings.SourcesNoticeSeen = SourcesNoticeVersion; SaveSettings(); } }, TimeSpan.FromSeconds(3));
         SourcesCopyBtn.Click += async (_, _) =>
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) { await clipboard.SetTextAsync(DataSources.AsText()); StatusText.Text = L("Die Liste der Quellen wurde kopiert."); }

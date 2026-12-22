@@ -12,6 +12,7 @@ class Program
     public static void Main(string[] args)
     {
         if (args.Contains(DeltaFinish.CheckArgument)) { Environment.Exit(DeltaFinish.CheckAndExit()); return; }   // a new version tried out after installing, no window
+        if (args.Contains(UpdateWindow.Argument)) { BuildAvaloniaApp().With(new MacOSPlatformOptions { ShowInDock = false }).StartWithClassicDesktopLifetime(args); return; }   // only the small window that stays while the program updates itself
         // a click on a link biblestudy://Joh3,16 while the program already runs: the open program shows the passage, this start ends
         // (before the update check: a start without a window must not count as a failed try of a new version)
         if (LinkInbox.FromArgs(args) is { } link && LinkInbox.SendToRunning(link)) return;

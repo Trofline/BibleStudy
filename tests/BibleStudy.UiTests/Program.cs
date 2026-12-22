@@ -45,6 +45,8 @@ if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1")
 }
 // the card of the very first start on a computer (how the reading text is used) would lie over the text the whole run: it is tested on its own below
 ((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).ReadGesturesSeen = true;
+// (and the introduction of the first start, also tested on its own below)
+((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).IntroSeen = true;
 win.Show();
 void Pump(int n = 6) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
 Pump(20);
@@ -347,6 +349,32 @@ firstSettings.TabToursAsked = true;
     Check("... OK closes it, the dimmed layer goes and the setup may come", introTask.IsCompleted && typeof(MainWindow).GetField("_gestureCard", All)!.GetValue(win) is null && !readerHost.Children.Any(c => c.ZIndex == 1000 && c.IsHitTestVisible) && firstSettings.ReadGesturesSeen,
         $"task {introTask.IsCompleted}, card {typeof(MainWindow).GetField("_gestureCard", All)!.GetValue(win) is not null}, layers {readerHost.Children.Count(c => c.ZIndex == 1000 && c.IsHitTestVisible)}, seen {firstSettings.ReadGesturesSeen}, ok hit {okHit}");
     firstSettings.ReadGesturesSeen = seenBefore;
+}
+// before that card: the introduction with its moving pictures; the arrows turn its pages (not the chapter behind it), the last page ends it
+{
+    var bookBefore = typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win);
+    object? Layer() => typeof(MainWindow).GetField("_introLayer", All)!.GetValue(win);
+    var intro = (Task)Call("ShowIntroAsync")!; Settle(400);
+    Check("the introduction lies over the window", Layer() is Grid { ZIndex: 2500 } && !intro.IsCompleted);
+    for (var i = 0; i < 3; i++) { win.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null); Settle(200); }
+    Check("... three pages on it is still there, and the chapter behind it did not turn", Layer() is not null && Equals(bookBefore, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)));
+    win.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null); Settle(500);
+    Check("... and after the fourth it is over", Layer() is null && intro.IsCompleted);
+    intro = (Task)Call("ShowIntroAsync")!; Settle(300);
+    win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Settle(500);
+    Check("Esc skips the introduction", Layer() is null && intro.IsCompleted);
+}
+// the page after an update: made from the release notes, its buttons stay in the window however much there is to read
+{
+    var note = new BibleStudy.Core.ReleaseNote("9.9.9", "## New in 9.9.9\n" + string.Join("\n", Enumerable.Range(1, 9).Select(i => $"- **[New feature]** **Thing {i}:** a sentence about it.")) + "\n- **[Bug fix]** Something works again.", null, "");
+    var plain = note with { Notes = "## New in 9.9.9\nJust words." };
+    Check("notes without single changes are left to the patch notes", !(bool)Call("ShowWhatsNew", new List<BibleStudy.Core.ReleaseNote> { plain }, plain, null)!);
+    Check("new in this version opens", (bool)Call("ShowWhatsNew", new List<BibleStudy.Core.ReleaseNote> { note }, note, null)!); Settle(400);
+    var page = (Window)typeof(MainWindow).GetField("_patchNotes", All)!.GetValue(win)!;
+    var go = page.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("primary"));
+    Check("... its button is inside the window", go.TranslatePoint(new Point(0, go.Bounds.Height), page) is { } foot && foot.Y <= page.ClientSize.Height, $"{go.TranslatePoint(new Point(0, go.Bounds.Height), page)} of {page.ClientSize}");
+    Press2(go);
+    Check("... and closes it", typeof(MainWindow).GetField("_patchNotes", All)!.GetValue(win) is null);
 }
 var setupWin = Dlg(() => { firstSettings.SetupDone = false; return Call("RunSetupWizardAsync"); }, out _);
 for (var i = 0; i < 40 && setupWin.Title != "Einrichtung"; i++) { Pump(2); Thread.Sleep(50); setupWin = win.OwnedWindows.FirstOrDefault(w => w.IsVisible && w.Title == "Einrichtung") ?? setupWin; }

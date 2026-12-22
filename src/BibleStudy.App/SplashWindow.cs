@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -13,9 +13,9 @@ using BibleStudy.Core;
 namespace BibleStudy.App;
 
 /// <summary>
-/// Transparent start window: the logo floats on the desktop with a thin progress bar. The bar is animated by the compositor (render
-/// thread), so it keeps growing smoothly while the UI thread is busy building the main window. It never waits for anything: it
-/// closes as soon as the first chapter is on screen (<see cref="Done"/>).
+/// The start window: a small landscape in the light of the hour in which the sun comes up (<see cref="StartScene"/>), with the name and a thin
+/// progress line. Everything in it is animated by the compositor (render thread), so it keeps moving smoothly while the UI thread is busy
+/// building the main window. It never waits for anything: it closes as soon as the first chapter is on screen (<see cref="Done"/>).
 /// </summary>
 sealed class SplashWindow : Window
 {
@@ -25,43 +25,53 @@ sealed class SplashWindow : Window
     // The bar eases from 2 % towards 97 % over this time; Done() finishes it from wherever it is.
     const double GrowSeconds = 3.6;
     const double From = 0.02, To = 0.97;
+    const double CardWidth = 480, CardHeight = 300, Shade = 30;
 
-    readonly Border _fill = new() { Background = new SolidColorBrush(Color.Parse("#E3B65F")), CornerRadius = new(2) };
-    readonly TextBlock _text = new() { Text = L("Starte …"), FontSize = 12.5, Foreground = new SolidColorBrush(Color.Parse("#dfe4ee")), HorizontalAlignment = HorizontalAlignment.Center };
-    readonly Image _logo;
+    readonly Border _fill = new() { Background = new SolidColorBrush(Color.Parse("#F2D08A")) };
+    readonly TextBlock _text = new() { Text = L("Starte …"), FontSize = 12.5, Foreground = new SolidColorBrush(Color.Parse("#d5dbea")) };
     readonly DateTime _started = DateTime.UtcNow;
+    readonly bool _animate;
 
-    public SplashWindow(string logo = "Book")
+    /// <param name="hour">The light of the picture (<see cref="DayLight"/>).</param>
+    /// <param name="strength">How far things move: 1 normally, 0.5 with "Reduced motion", 0 without animations.</param>
+    public SplashWindow(string logo, double hour, double strength)
     {
         _current = this;
-        Width = 440; Height = 360; CanResize = false; ShowInTaskbar = false; Topmost = true;
+        _animate = strength > 0;
+        Width = CardWidth + 2 * Shade; Height = CardHeight + 2 * Shade; CanResize = false; ShowInTaskbar = false; Topmost = true;
         WindowDecorations = WindowDecorations.None;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 #if !MOBILE
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
 #endif
         Background = Brushes.Transparent;
-        Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(160), Easing = new CubicEaseOut() }];
+        Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(260), Easing = new CubicEaseOut() }];
 
-        using var s = AssetLoader.Open(new Uri("avares://BibleStudy.App/Assets/" + (logo == "Circle" ? "app-circle.png" : "app.png")));
-        _logo = new Image { Source = Bitmap.DecodeToWidth(s, 300), Width = 150, Height = 150, HorizontalAlignment = HorizontalAlignment.Center, RenderTransformOrigin = RelativePoint.Center };
-
-        var track = new Border { Width = 280, Height = 4, CornerRadius = new(2), ClipToBounds = true, Background = new SolidColorBrush(Color.Parse("#ffffff"), 0.22), Child = _fill };
-        var panel = new StackPanel
-        {
-            VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 16,
-            Effect = new DropShadowEffect { BlurRadius = 22, OffsetX = 0, OffsetY = 4, Color = Colors.Black, Opacity = 0.75 },
-        };
-        panel.Children.Add(_logo);
-        panel.Children.Add(new TextBlock { Text = L("BibleStudy"), FontSize = 26, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#f4f1e8")), HorizontalAlignment = HorizontalAlignment.Center });
-        panel.Children.Add(track);
-        panel.Children.Add(_text);
-        panel.Children.Add(new TextBlock { Text = L("Version ") + AppPaths.Version, FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#b8c0d0")), HorizontalAlignment = HorizontalAlignment.Center });
+        var scene = new StartScene(hour, strength);
+        scene.Build(new Size(CardWidth, CardHeight));
+        var track = new Border { Height = 3, VerticalAlignment = VerticalAlignment.Bottom, Background = new SolidColorBrush(Colors.White, 0.16), Child = _fill };
+        var card = new Border { CornerRadius = new(26), ClipToBounds = true, Child = new Panel { Children = { scene, Words(logo, _text), track } } };
+        var panel = new Border { Margin = new(Shade), CornerRadius = new(26), BoxShadow = BoxShadows.Parse("0 8 26 0 #66000000"), Child = card };
         Content = panel;
 
-        Opened += (_, _) => StartAnimations(panel);
+        Opened += (_, _) => { if (_animate) StartAnimations(panel); };
         // never stay for good, whatever happens
         DispatcherTimer.RunOnce(Done, TimeSpan.FromSeconds(25));
+    }
+
+    /// <summary>On the nearest hill: the logo with the name, below it what is being loaded, and the version on the right.</summary>
+    internal static Control Words(string logo, TextBlock status)
+    {
+        using var s = AssetLoader.Open(new Uri("avares://BibleStudy.App/Assets/" + (logo == "Circle" ? "app-circle.png" : "app.png")));
+        var picture = new Image { Source = Bitmap.DecodeToWidth(s, 112), Width = 46, Height = 46, VerticalAlignment = VerticalAlignment.Center };
+        var name = new TextBlock { Text = L("BibleStudy"), FontSize = 23, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
+        var version = new TextBlock { Text = AppPaths.Version, FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#aeb8d0")), VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 3) };
+        DockPanel.SetDock(picture, Dock.Left); DockPanel.SetDock(version, Dock.Right);
+        return new DockPanel
+        {
+            VerticalAlignment = VerticalAlignment.Bottom, Margin = new(22, 0, 22, 20), HorizontalSpacing = 13,
+            Children = { picture, version, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 1, Children = { name, status } } },
+        };
     }
 
     /// <summary>Animations that run on the render thread and therefore do not stall while the main window is being built.</summary>
@@ -82,20 +92,9 @@ sealed class SplashWindow : Window
             if (ElementComposition.GetElementVisual(panel) is { } pv)
             {
                 var fade = pv.Compositor.CreateScalarKeyFrameAnimation();
-                fade.Duration = TimeSpan.FromMilliseconds(320);
+                fade.Duration = TimeSpan.FromMilliseconds(420);
                 fade.InsertKeyFrame(0f, 0f); fade.InsertKeyFrame(1f, 1f, new CubicEaseOut());
                 pv.StartAnimation("Opacity", fade);
-            }
-            if (ElementComposition.GetElementVisual(_logo) is { } lv)
-            {
-                lv.CenterPoint = new Avalonia.Vector3D(75, 75, 0);
-                var pulse = lv.Compositor.CreateVector3DKeyFrameAnimation();
-                pulse.Duration = TimeSpan.FromSeconds(2.2);
-                pulse.IterationBehavior = Avalonia.Rendering.Composition.Animations.AnimationIterationBehavior.Forever;
-                pulse.InsertKeyFrame(0f, new Avalonia.Vector3D(1, 1, 1));
-                pulse.InsertKeyFrame(0.5f, new Avalonia.Vector3D(1.04, 1.04, 1), new CubicEaseOut());
-                pulse.InsertKeyFrame(1f, new Avalonia.Vector3D(1, 1, 1), new CubicEaseOut());
-                lv.StartAnimation("Scale", pulse);
             }
         }
         catch { /* animations are decoration only */ }
@@ -126,7 +125,7 @@ sealed class SplashWindow : Window
             s._text.Text = L("Fertig");
             try
             {
-                if (ElementComposition.GetElementVisual(s._fill) is { } fill)
+                if (s._animate && ElementComposition.GetElementVisual(s._fill) is { } fill)
                 {
                     var finish = fill.Compositor.CreateVector3DKeyFrameAnimation();
                     finish.Duration = TimeSpan.FromMilliseconds(170);
@@ -137,7 +136,7 @@ sealed class SplashWindow : Window
             }
             catch { /* the bar just stays where it is */ }
             DispatcherTimer.RunOnce(() => s.Opacity = 0, TimeSpan.FromMilliseconds(200));
-            DispatcherTimer.RunOnce(s.Close, TimeSpan.FromMilliseconds(380));
+            DispatcherTimer.RunOnce(s.Close, TimeSpan.FromMilliseconds(480));
         });
     }
 }

@@ -35,6 +35,9 @@ static class UpdateApply
         catch { return false; }
     }
 
+    /// <summary>The program file of the unpacked portable update (it can show the notice: nothing of the program folder is in use then).</summary>
+    public static string? StagedProgram { get; private set; }
+
     /// <summary>Portable: unpack the zip, then a small script copies the new files over the program folder (never the Data folder).</summary>
     public static void StartPortableUpdate(string zipFile, bool launch)
     {
@@ -46,6 +49,7 @@ static class UpdateApply
         var source = File.Exists(Path.Combine(staging, "BibleStudy.App.exe")) ? staging
             : Directory.GetDirectories(staging).FirstOrDefault(d => File.Exists(Path.Combine(d, "BibleStudy.App.exe")))
               ?? throw new InvalidDataException("BibleStudy.App.exe");
+        StagedProgram = Path.Combine(source, "BibleStudy.App.exe");
         var exe = Path.Combine(AppPaths.ProgramDir, "BibleStudy.App.exe");
         static string Q(string s) => "'" + s.Replace("'", "''") + "'";   // a quote in a folder name must not break the script
         var script = Path.Combine(Path.GetTempPath(), "BibleStudy-Portable-Update.ps1");

@@ -227,6 +227,38 @@ foreach (var (w, h) in sizes)
         CloseAll();
     }
 
+    // ---- the arrows of a row that scrolls sideways ("Weiterarbeiten") stay under a sheet that comes up over it -----------------------------
+    try
+    {
+        report.Add($"== {w}x{h}_arrows");
+        CloseAll(); Call("ShowHome"); Settle(900);
+        var home = win.FindControl<Control>("Home")!;
+        List<Control> Arrows() => win.GetVisualDescendants().OfType<Control>().Where(c => c.GetType().Name == "ScrollHint").ToList();
+        ScrollViewer? Row() => home.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.IsEffectivelyVisible && s.Extent.Width > s.Viewport.Width + 2 && s.VerticalScrollBarVisibility == ScrollBarVisibility.Disabled);
+        var row = Row();
+        var inRow = row is not null && Arrows().Any(a => row.IsVisualAncestorOf(a));
+        report.Add($"  FUNC {(inRow ? "PASS" : "FAIL")}  Startseite: die Pfeile gehören zur Reihe „Weiterarbeiten“  (Reihe {row is not null}, Pfeile {Arrows().Count})");
+        if (row is not null)
+        {
+            foreach (var theme in new[] { Avalonia.Styling.ThemeVariant.Light, Avalonia.Styling.ThemeVariant.Dark })
+            {
+                win.RequestedThemeVariant = theme; Settle(700);
+                // the row where the head of the sheet will lie, moved a little: both arrows show (the page is built anew for each theme)
+                row = Row()!;
+                if (row.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is { } page) page.Offset = new Vector(0, Math.Max(0, page.Offset.Y + row.TranslatePoint(default, win)!.Value.Y - h * 0.55));
+                row.Offset = new Vector(40, 0); Settle(500);
+                Shot($"{w}x{h}_arrows_{theme}", false);
+                Call("ShowToolsSheet"); Settle(900);
+                Shot($"{w}x{h}_arrows_{theme}_sheet", false);
+                var loose = Arrows().Count(a => a.GetVisualAncestors().OfType<AdornerLayer>().Any());
+                report.Add($"  FUNC {(loose == 0 ? "PASS" : "FAIL")}  Werkzeuge-Blatt ({theme}): keine Pfeile in der Ebene über allem  ({loose})");
+                CloseAll(); Settle(500);
+            }
+        }
+        Call("ShowReader");
+    }
+    catch (Exception e) { report.Add($"  ! arrows: {(e.InnerException ?? e).Message}"); }
+
     // ---- what a person does: a passage and a word searched, as typed on the phone (the field, its keyboard, Enter) ----------------------
     {
         void Func(string what, bool ok, string detail) => report.Add($"  FUNC {(ok ? "PASS" : "FAIL")}  {what}  ({detail})");
