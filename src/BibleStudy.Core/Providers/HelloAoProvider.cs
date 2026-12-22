@@ -186,7 +186,9 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
                 {
                     var str = tx.GetString()!;
                     if (lineEnded || part.TryGetProperty("poem", out var _p1)) Gap(str);
-                    segs.AddRange(Split(str, part.TryGetProperty("wordsOfJesus", out var w) && w.ValueKind == JsonValueKind.True, partTags));
+                    var pieces = Split(str, part.TryGetProperty("wordsOfJesus", out var w) && w.ValueKind == JsonValueKind.True, partTags).ToList();
+                    if (pieces.Count > 0 && part.TryGetProperty("poem", out var indent) && indent.ValueKind == JsonValueKind.Number) pieces[0] = pieces[0] with { Line = Math.Max(1, indent.GetInt32()) };
+                    segs.AddRange(pieces);
                     lineEnded = part.TryGetProperty("poem", out var _p2);
                 }
             }

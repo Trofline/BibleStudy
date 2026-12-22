@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.App;
@@ -57,6 +58,9 @@ public sealed class HomeView : UserControl
     IReadOnlyList<BookInfo> _books = [];
     HashSet<(string, int)> _read = [];
     string? _openBook;
+    bool _journey;          // the map of all books is open (a book opened from it leads back to it)
+    double _overviewAt;     // where the page of all books was left
+    Border? _headCard;      // the landscape with the name of the opened book
     readonly ScrollViewer _scroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
 
     StackPanel? _panel;
@@ -128,16 +132,27 @@ public sealed class HomeView : UserControl
     public void Show(IReadOnlyList<BookInfo> books, HashSet<(string, int)> read, string? openBook = null)
     {
         _books = books; _read = read; _openBook = openBook; _tiles.Clear(); _recentTiles.Clear(); _chips.Clear();
-        var key = openBook ?? "";
+        var key = openBook ?? (_journey ? "journey" : "");
+        var before = _shownKey;
         var fresh = key != _shownKey; _shownKey = key; _animateBars = fresh;
         var panel = new StackPanel { Width = 940, HorizontalAlignment = HorizontalAlignment.Center, Margin = _scroll.Bounds.Width is > 0 and < 520 ? new(0, 16, 0, 40) : new(0, 40, 0, 70), Spacing = 6 };
+        _headCard = null;
         if (_openBook is not null && books.FirstOrDefault(b => b.Id == _openBook) is { } book) BuildChapters(panel, book);
+        else if (_journey) BuildJourney(panel, fresh);
         else BuildBooks(panel);
         _panel = panel;
         Fit();
         var offset = _scroll.Offset;
         _scroll.Content = panel;
-        _scroll.Offset = offset; // bulk marking rebuilds the page; stay where we are
+        // bulk marking rebuilds the page: stay where we are; another page starts at its top, and the page of all books where it was left
+        if (fresh && before is not null)
+        {
+            if (before == "") _overviewAt = offset.Y;
+            offset = new Vector(0, key == "" ? _overviewAt : 0);
+            var at = offset;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (_shownKey == key) _scroll.Offset = at; }, Avalonia.Threading.DispatcherPriority.Loaded);
+        }
+        _scroll.Offset = offset;
         // a new page (not a rebuild after marking) comes in: the hero first, then the tiles one after the other
         if (fresh)
         {
@@ -231,6 +246,7 @@ public sealed class HomeView : UserControl
         _hero.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
         panel.Children.Add(_hero);
         BuildDaily(panel);
+        BuildJourneyCard(panel);
         if (Recent.Count > 0)
         {
             panel.Children.Add(new Border { Height = AppPlatform.IsMobile ? 10 : 18 });
@@ -401,7 +417,7 @@ public sealed class HomeView : UserControl
         else fill.GradientStops.AddRange([new GradientStop(Tint(0.05), 0), new GradientStop(Tint(0.01), 0.4)]);
         tile.Background = fill;
         ToolTip.SetTip(tile, L("{0} · {1}/{2} gelesen", b.CommonName, count, b.NumberOfChapters));
-        tile.OnPress((_, e) => { if (e.GetCurrentPoint(tile).Properties.IsLeftButtonPressed) Show(_books, _read, b.Id); });
+        tile.OnPress((_, e) => { if (e.GetCurrentPoint(tile).Properties.IsLeftButtonPressed) OpenFrom(tile, b.Id); });
         return tile;
     }
 
@@ -414,7 +430,7 @@ public sealed class HomeView : UserControl
         var color = MainWindow.BookColorAt(_books, b.Id);
         var count = ReadCount(b);
 
-        var back = new Button { Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(-8, 0, 0, 10), Content = L("←  Alle Bücher") };
+        var back = new Button { Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(-8, 0, 0, 10), Content = _journey ? L("←  Lesereise") : L("←  Alle Bücher") };
         back.Click += (_, _) => Show(_books, _read);
         panel.Children.Add(back);
 
@@ -429,6 +445,7 @@ public sealed class HomeView : UserControl
             var headCard = new Border { CornerRadius = new(AppPlatform.IsMobile ? 18 : 22), Padding = AppPlatform.IsMobile ? new(18, 16) : new(28, 24), BorderThickness = new(1), ClipToBounds = true, Child = head };
             Themed(headCard, Border.BorderBrushProperty, "BsSeparator"); headCard.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
             SceneBehind(headCard, b, Math.Clamp(count, 1, b.NumberOfChapters));
+            _headCard = headCard;
             panel.Children.Add(headCard);
         }
         else panel.Children.Add(head);
@@ -498,5 +515,95 @@ public sealed class HomeView : UserControl
         AddHandler(PointerReleasedEvent, Up, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerMovedEvent, Move, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         timer.Start();
+    }
+
+    // ---- a book opens -------------------------------------------------------------------------------------------------
+
+    /// <summary>The landscape with the name of the opened book, in points of <paramref name="of"/>; null when no book is open.</summary>
+    public Rect? HeadCardIn(Visual of) => _headCard is { } card && card.TranslatePoint(default, of) is { } at ? new Rect(at, card.Bounds.Size) : null;
+
+    /// <summary>
+    /// Opens a book out of its tile: the tile grows into the head of the page of the book. What is seen of the head card grows from the tile to its full
+    /// size while the card moves to its place, and a copy of the tile fades out over it. The page is laid out once, nothing in it is measured again.
+    /// </summary>
+    void OpenFrom(Border tile, string book)
+    {
+        var from = tile.TranslatePoint(default, _scroll) is { } at ? new Rect(at, tile.Bounds.Size) : (Rect?)null;
+        var (fill, line) = (tile.Background, tile.BorderBrush);
+        Show(_books, _read, book);
+        if (from is not { } start || _headCard is not { } card || !Motion.Enabled()) return;
+        card.Opacity = 0;
+        // when the new page has its places
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (!ReferenceEquals(card, _headCard) || card.TranslatePoint(default, _scroll) is not { } to || card.Bounds.Width < 1 || card.Parent is not Panel) { card.Opacity = 1; return; }
+            var size = card.Bounds.Size; var way = new Point(start.X, start.Y) - to;
+            var move = new TranslateTransform(way.X, way.Y);
+            var cover = new Border { Background = fill, BorderBrush = line, BorderThickness = new(1), IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+            var inside = card.Child as Panel;
+            inside?.Children.Add(cover);
+            card.RenderTransform = move; card.ZIndex = 5; card.Opacity = 1;
+            Motion.Run(card, 480, t =>
+            {
+                move.X = way.X * (1 - t); move.Y = way.Y * (1 - t);
+                var seen = new Rect(0, 0, start.Width + (size.Width - start.Width) * t, start.Height + (size.Height - start.Height) * t);
+                card.Clip = t >= 1 ? null : Motion.Between(seen, seen, 12 + (card.CornerRadius.TopLeft - 12) * t, 12 + (card.CornerRadius.TopLeft - 12) * t, 0);
+                cover.Width = seen.Width; cover.Height = seen.Height; cover.CornerRadius = new(12 + 10 * t);
+                cover.Opacity = Math.Clamp(1 - t * 1.25, 0, 1);
+            }, () => { card.RenderTransform = null; card.Clip = null; card.ZIndex = 0; inside?.Children.Remove(cover); });
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
+
+    // ---- the journey --------------------------------------------------------------------------------------------------
+
+    List<JourneyMap.Stop> Journey() => _books.Where(b => BookCategories.Of(b.Id) != BookCategory.Other).OrderBy(b => b.Order).Select(b =>
+    {
+        var done = ReadCount(b);
+        return new JourneyMap.Stop(b.Id, b.CommonName, BookData.ShortName(b.Id, MainWindow.BookNameLanguage) ?? b.CommonName, MainWindow.BookColorAt(_books, b.Id),
+            b.NumberOfChapters == 0 ? 0 : (double)done / b.NumberOfChapters, done, b.NumberOfChapters, BookCategories.IsOldTestament(BookCategories.Of(b.Id)));
+    }).ToList();
+
+    /// <summary>On the page of all books: the way through the Bible in one line; a click opens the map.</summary>
+    void BuildJourneyCard(StackPanel panel)
+    {
+        var stops = Journey();
+        if (stops.Count < 2) return;
+        var phone = AppPlatform.IsMobile;
+        var kind = Themed(new TextBlock { Text = L("Lesereise").ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, LetterSpacing = 1.6 }, TextBlock.ForegroundProperty, "BsAccent");
+        var count = Caption(L("{0} von {1} Büchern gelesen", stops.Count(s => s.Read >= 1), stops.Count));
+        var head = new DockPanel { Children = { count, kind } };
+        DockPanel.SetDock(count, Dock.Right);
+        var rest = Res("BsMuted") is ISolidColorBrush m ? m.Color : Avalonia.Media.Colors.Gray;
+        var card = new Border
+        {
+            CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0), Padding = phone ? new(18, 14) : new(28, 18),
+            Child = new StackPanel { Spacing = 8, Children = { head, new JourneyLine(stops, rest) } },
+        };
+        Themed(card, Border.BackgroundProperty, "BsSurface"); Themed(card, Border.BorderBrushProperty, "BsSeparator"); card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        ToolTip.SetTip(card, L("Karte aller Bücher öffnen"));
+        card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) OpenJourney(); });
+        panel.Children.Add(card);
+    }
+
+    /// <summary>Opens the map of all books.</summary>
+    public void OpenJourney() { _journey = true; Show(_books, _read); }
+
+    void BuildJourney(StackPanel panel, bool fresh)
+    {
+        _hero = _dailyCard = null; _dailyWords = null;
+        var stops = Journey();
+        var total = stops.Sum(s => s.Chapters); var read = stops.Sum(s => s.Done);
+        var back = new Button { Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(-8, 0, 0, 10), Content = L("←  Alle Bücher") };
+        back.Click += (_, _) => { _journey = false; Show(_books, _read); };
+        panel.Children.Add(back);
+        panel.Children.Add(Heading(L("Lesereise"), AppPlatform.IsMobile ? 34 : 50));
+        panel.Children.Add(Caption(L("{0} von {1} Büchern gelesen", stops.Count(s => s.Read >= 1), stops.Count) + (AppPlatform.IsMobile ? "\n" : " · ") + L("{0} von {1} Kapiteln gelesen · {2} %", read, total, total == 0 ? 0 : 100 * read / total), 13));
+        panel.Children.Add(Caption(L("Jedes gelesene Kapitel bringt Licht auf die Karte."), 13));
+        var map = new JourneyMap();
+        map.Show(stops, Resume?.Book, fresh);
+        map.Chosen += id => Show(_books, _read, id);
+        var frame = new Border { CornerRadius = new(AppPlatform.IsMobile ? 18 : 22), BorderThickness = new(1), ClipToBounds = true, Margin = new(0, 14, 0, 0), Child = map };
+        Themed(frame, Border.BorderBrushProperty, "BsSeparator"); frame.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        panel.Children.Add(frame);
     }
 }

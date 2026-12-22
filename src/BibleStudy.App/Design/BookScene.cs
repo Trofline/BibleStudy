@@ -13,26 +13,51 @@ namespace BibleStudy.App;
 /// one for each group of books (Sinai for the Law, a walled city for the history books, a lake for the Gospels, a ship for Acts ...).
 /// The sun (in the dark look: the moon) travels across it with the chapters, from the left at the first to the right at the last.
 /// Nothing is loaded: <see cref="ScenePainter"/> draws it, once per size and off the UI thread; afterwards it is one picture that scrolls
-/// with the text and costs no more than that. It runs out to nothing at the top and the bottom, so it has no edge on the page.
+/// with the text and costs no more than that. The light follows the hour of the day (<see cref="DayLight"/>), and over the picture a few things move very
+/// quietly (<see cref="SceneLife"/>). It runs out to nothing at the top and the bottom, so it has no edge on the page.
 /// </summary>
 public sealed class BookScene : Control
 {
-    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges), Low = the light stands just over the horizon (the sky above it belongs to words).</summary>
-    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card, bool Low = false);
+    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges), Low = the light stands just over the horizon (the sky above it belongs to words), Hour = the time of day (null: no hour, the plain light of the look).</summary>
+    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card, bool Low = false, double? Hour = null);
+
+    /// <summary>Whether the light follows the clock (the setting; set by the main window).</summary>
+    public static Func<bool> FollowsDay { get; set; } = () => true;
+    public static double? HourNow => FollowsDay() ? DayLight.Now : null;
+
+    readonly SceneLife _life = new();
+    double _lifeTop;
+
+    /// <summary>The part at the top where nothing moves (it lies under a glass bar).</summary>
+    public double LifeTop { get => _lifeTop; set { if (_lifeTop == value) return; _lifeTop = value; InvalidateArrange(); Later(0); } }
 
     Spec? _spec;
     WriteableBitmap? _picture;
-    (Spec Spec, PixelSize Size, bool Dark, Color Page)? _shown, _wanted;
+    (Spec Spec, PixelSize Size, bool Dark, Color Page, double LifeTop, bool Life)? _shown, _wanted;
     IDisposable? _wait;
 
     public BookScene()
     {
         IsHitTestVisible = false;
+        LogicalChildren.Add(_life); VisualChildren.Add(_life);
         SizeChanged += (_, _) => Later(_picture is null ? 0 : 160);   // while a window is dragged larger the old picture is stretched
         ActualThemeVariantChanged += (_, _) => Later(0);
         ResourcesChanged += (_, _) => Later(0);   // another dark background
         AttachedToVisualTree += (_, _) => Later(0);
-        DetachedFromVisualTree += (_, _) => { _wait?.Dispose(); _wait = null; };
+        // the light goes on with the day while the page stays open
+        var clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(1) };
+        clock.Tick += (_, _) => { if (_spec is { Hour: { } hour } spec && HourNow is { } now && now != hour) Show(spec with { Hour = now }); };
+        AttachedToVisualTree += (_, _) => clock.Start();
+        DetachedFromVisualTree += (_, _) => { clock.Stop(); _wait?.Dispose(); _wait = null; };
+    }
+
+    protected override Size MeasureOverride(Size availableSize) { _life.Measure(availableSize); return default; }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        // (its places are counted from the top of the picture: moved by the part that is left out, see the Offset given to Life)
+        _life.Arrange(new Rect(0, Math.Min(_lifeTop, finalSize.Height), finalSize.Width, Math.Max(0, finalSize.Height - _lifeTop)));
+        return finalSize;
     }
 
     /// <summary>Sets the picture (null: none).</summary>
@@ -40,7 +65,7 @@ public sealed class BookScene : Control
     {
         if (_spec == spec) return;
         _spec = spec;
-        if (spec is null) { _picture = null; _shown = _wanted = null; InvalidateVisual(); }
+        if (spec is null) { _picture = null; _shown = _wanted = null; _life.Show(null); InvalidateVisual(); }
         else Later(0);
     }
 
@@ -59,24 +84,49 @@ public sealed class BookScene : Control
         var size = new PixelSize((int)Math.Ceiling(Bounds.Width * scale), (int)Math.Ceiling(Bounds.Height * scale));
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         var page = this.TryFindResource(spec.Card ? "BsSurface" : "BsBackground", ActualThemeVariant, out var r) && r is ISolidColorBrush b ? b.Color : dark ? Colors.Black : Colors.White;
-        var want = (spec, size, dark, page);
+        var lifeTop = _lifeTop; var area = Bounds.Size;
+        var want = (spec, size, dark, page, lifeTop, SceneLife.Enabled());
         if (_shown == want || _wanted == want) return;
         _wanted = want;
         try
         {
-            var pixels = await Task.Run(() => ScenePainter.Paint(spec, size.Width, size.Height, scale, dark, page));
-            if (_wanted != want) return;   // the next chapter was faster
+            var (pixels, motion) = await Task.Run(() => (ScenePainter.Paint(spec, size.Width, size.Height, scale, dark, page),
+                want.Item6 ? ScenePainter.Life(spec, (float)area.Width, (float)area.Height, (float)lifeTop, dark, page) : null));
+            if (_wanted != want) { if (motion is not null) foreach (var c in motion.Clouds) c.Picture.Dispose(); return; }   // the next chapter was faster
             var bmp = ToBitmap(pixels, size);
             // (the old one goes when no frame can still draw it; left to the garbage collector it would hold its megabytes for a long time)
             if (_picture is { } old) DispatcherTimer.RunOnce(old.Dispose, TimeSpan.FromSeconds(2));
             _picture = bmp; _shown = want;
+            _life.Show(motion);
             InvalidateVisual();
+            _grow?.Invoke(); _grow = null;
         }
         catch (Exception ex) { ErrorLog.Write(ex); }   // a decoration: the page is complete without it
         finally { if (_wanted == want) _wanted = null; }
     }
 
-    static WriteableBitmap ToBitmap(byte[] pixels, PixelSize size)
+    Action? _grow;
+
+    /// <summary>
+    /// The landscape opens out of a smaller card (<paramref name="from"/>, in points of this control) to its full size, as soon as its picture is
+    /// there. Only what is seen of it grows, the picture itself stays as it is.
+    /// </summary>
+    public void GrowFrom(Rect from, double radius)
+    {
+        if (!Motion.Enabled()) return;
+        Clip = new RectangleGeometry(default);
+        var started = false;
+        void Start()
+        {
+            if (started) return;
+            started = true;
+            Motion.Run(this, 460, t => Clip = t >= 1 ? null : Motion.Between(from, new Rect(Bounds.Size), radius, 0, t));
+        }
+        _grow = Start;
+        DispatcherTimer.RunOnce(Start, TimeSpan.FromMilliseconds(500));   // whatever happens, it does not stay hidden
+    }
+
+    internal static WriteableBitmap ToBitmap(byte[] pixels, PixelSize size)
     {
         var bmp = new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var fb = bmp.Lock();
@@ -106,14 +156,14 @@ static class ScenePainter
     /// <summary>A layer of land: its skyline (y per column, in points) and its color at the ridge and further down.</summary>
     sealed record Layer(float[] Top, Rgb Ridge, Rgb Foot);
 
-    static float Hash(int i, int seed)
+    internal static float Hash(int i, int seed)
     {
         var h = (uint)(i * 374761393 + seed * 668265263);
         h = (h ^ (h >> 13)) * 1274126177;
         return ((h ^ (h >> 16)) & 0xFFFFFF) / 16777215f;
     }
 
-    static float Smooth(float t) { t = Math.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+    internal static float Smooth(float t) { t = Math.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
     /// <summary>Soft noise along a line, 0..1.</summary>
     static float Noise(float x, int seed, int octaves = 4)
@@ -134,6 +184,9 @@ static class ScenePainter
         var W = (float)(w / scale); var H = (float)(h / scale); var s = (float)scale;
         var page = Rgb.Of(pageColor); var tint = Rgb.Of(spec.Tint);
         var glowColor = tint.To(dark ? new Rgb(255, 236, 205) : new Rgb(255, 219, 150), dark ? 0.55f : 0.88f);
+        var day = spec.Hour is { } hour ? DayLight.At(hour) : (DayLight?)null;
+        var moon = spec.Hour is { } mh ? DayLight.IsMoon(mh) : dark;
+        if (day is { } g) glowColor = glowColor.To(Rgb.Of(g.Glow), (float)g.GlowMix * (dark ? 0.8f : 0.9f));
         var water = spec.Kind is BookCategory.Gospels or BookCategory.Acts or BookCategory.Poetry;
         var horizon = H * (spec.Card ? 0.74f : 0.66f);
         var k = H / 300f;   // the size of things grows with the picture
@@ -144,6 +197,8 @@ static class ScenePainter
         var narrow = W < 520;   // on a phone the title and the chips take the left and the middle: the light stays above them on the right
         var sunX = W * (narrow ? 0.68f + 0.22f * way : 0.5f + 0.4f * way);
         var sunY = horizon - (narrow ? spec.Card ? 118 + 16 * high : 88 + 24 * high : 34 + 62 * high) * k;
+        // low in the morning and the evening, high at noon (on a phone not as low: there the chips of the head stand)
+        if (day is { } dh) sunY = horizon - (horizon - sunY) * (float)(narrow ? 0.72 + 0.28 * dh.Height : 0.30 + 0.70 * dh.Height);
         // "the city had no need of the sun": its light stands in the middle of the city itself (Revelation 21:23)
         if (spec.Kind == BookCategory.Revelation) { sunX = W * 0.72f; sunY = horizon - (narrow ? 84 : 78 + 14 * way) * k; }
         if (spec.Low)
@@ -154,11 +209,21 @@ static class ScenePainter
         var sunR = (dark ? 13f : 17f) * k;
 
         var skyLow = page.To(tint, dark ? 0.42f : 0.34f);
-        var layers = Land(spec, W, w, s, horizon, k, page, tint, dark);
+        var skyHigh = page;
+        var landTint = tint;
+        if (day is { } sky1)
+        {
+            skyLow = page.To(tint.To(Rgb.Of(sky1.Low), (float)sky1.LowMix), dark ? 0.44f : 0.36f + 0.16f * (float)sky1.Land);
+            skyHigh = page.To(Rgb.Of(sky1.High), (float)sky1.HighMix * (dark ? 0.75f : 0.9f));
+            if (!dark) landTint = tint.To(new Rgb(38, 49, 94), (float)sky1.Land * 0.8f);
+        }
+        var layers = Land(spec, W, w, s, horizon, k, page, landTint, dark);
         var shapes = Things(spec, W, horizon, k);
-        var near = page.To(tint, dark ? 0.10f : 0.62f);
+        var near = page.To(landTint, dark ? 0.10f : 0.62f);
         if (dark) near = near.To(new Rgb(0, 0, 0), 0.35f);
-        var stars = dark ? Stars(W, horizon, spec.Seed, spec.Kind) : [];
+        var starLight = day is { } st ? (float)st.Stars : dark ? 1 : 0;
+        var stars = starLight > 0.02f ? Stars(W, horizon, spec.Seed, spec.Kind) : [];
+        var crescent = moon && spec.Hour is not null && spec.Kind != BookCategory.Revelation;
         // where something stands at all (asked for every pixel, the shapes would cost most of the picture)
         var thingsTop = horizon - 104 * k; var thingsBottom = horizon + 24 * k; var thingsLeft = W * 0.66f - 186 * k;
         var starRows = stars.ToLookup(a => (int)(a.Y * s) / 4);
@@ -167,7 +232,7 @@ static class ScenePainter
         {
             var y = (row + 0.5f) / s;
             var t = Math.Clamp(y / horizon, 0, 1);
-            var sky = page.To(skyLow, t * t * (0.35f + 0.65f * t));
+            var sky = skyHigh.To(skyLow, t * t * (0.35f + 0.65f * t));
             var rng = (uint)(row * 7919 + 13);
             // runs out at the top and the bottom (a card is filled)
             var fadeY = spec.Card ? 1 : Smooth(y / (H * 0.32f)) * (1 - Smooth((y - H * 0.62f) / (H * 0.38f)));
@@ -186,7 +251,14 @@ static class ScenePainter
                     glow += (dark ? 0.20f : 0.26f) * Smooth(Noise(a * 7 + 40, spec.Seed + 5, 2) * 2.4f - 0.9f) * MathF.Exp(-d / (230 * k));
                 }
                 c = c.To(glowColor, Math.Clamp(glow, 0, 0.9f));
-                c = c.To(dark ? new Rgb(255, 250, 238) : new Rgb(255, 250, 235), Math.Clamp((sunR - d) * s + 0.5f, 0, 1) * 0.96f);
+                var disc = Math.Clamp((sunR - d) * s + 0.5f, 0, 1) * 0.96f;
+                if (crescent && disc > 0)
+                {
+                    // the crescent of the moon; its dark side only just shows
+                    var mx = dx + 0.42f * sunR; var my = dy + 0.16f * sunR;
+                    disc *= 0.10f + 0.90f * Math.Clamp((MathF.Sqrt(mx * mx + my * my) - 0.94f * sunR) * s * 0.7f + 0.5f, 0, 1);
+                }
+                c = c.To(dark ? new Rgb(255, 250, 238) : new Rgb(255, 250, 235), disc);
 
                 var land = false;
                 void Stand()
@@ -229,7 +301,7 @@ static class ScenePainter
                         foreach (var star in starRows[band])
                         {
                             var q = MathF.Sqrt((x - star.X) * (x - star.X) + (y - star.Y) * (y - star.Y));
-                            if (q < star.R + 1) c = c.To(new Rgb(255, 250, 240), Math.Clamp((star.R - q) * s + 0.5f, 0, 1) * star.Light * (1 - Math.Clamp(glow * 1.6f, 0, 1)));
+                            if (q < star.R + 1) c = c.To(new Rgb(255, 250, 240), Math.Clamp((star.R - q) * s + 0.5f, 0, 1) * star.Light * starLight * (1 - Math.Clamp(glow * 1.6f, 0, 1)));
                         }
 
                 // quieter on the left, where the title stands
@@ -242,6 +314,73 @@ static class ScenePainter
             }
         });
         return px;
+    }
+
+    /// <summary>
+    /// What may move over the picture of <see cref="Paint"/> at that size, below <paramref name="top"/>: its places are counted from there.
+    /// </summary>
+    public static SceneMotion Life(BookScene.Spec spec, float W, float H, float top, bool dark, Color pageColor)
+    {
+        var page = Rgb.Of(pageColor); var tint = Rgb.Of(spec.Tint);
+        var horizon = H * (spec.Card ? 0.74f : 0.66f); var k = H / 300f;
+        var day = spec.Hour is { } hour ? DayLight.At(hour) : (DayLight?)null;
+        var starLight = day is { } d0 ? (float)d0.Stars : dark ? 1 : 0;
+        float Fade(float x, float y) => spec.Card ? 1 : Smooth(y / (H * 0.32f)) * (1 - Smooth((y - H * 0.62f) / (H * 0.38f))) * (0.55f + 0.45f * Smooth((x / W - 0.08f) / 0.42f));
+
+        var columns = Math.Max(1, (int)W);
+        var land = Land(spec, W, columns, 1, horizon, k, page, tint, dark);
+        var shapes = Things(spec, W, horizon, k);
+        bool Free(float x, float y) => land.All(l => y < l.Top[Math.Clamp((int)x, 0, columns - 1)] - 3) && shapes.All(f => f(x, y, 1) <= 0);
+
+        // the brightest of the stars that are really seen
+        var stars = starLight < 0.15f ? [] : Stars(W, horizon, spec.Seed, spec.Kind).Select((s, i) => (s, i)).Where(a => a.s.Y > top + 4 && Free(a.s.X, a.s.Y))
+            .OrderByDescending(a => a.s.R * a.s.Light).Take(Math.Clamp((int)(W / 45), 8, 26))
+            .Select(a => new SceneMotion.Spot(a.s.X, a.s.Y - top, a.s.R + 0.25f, Math.Min(1, 0.4f + a.s.Light) * starLight * Fade(a.s.X, a.s.Y), Hash(a.i, spec.Seed + 910))).ToArray();
+
+        var glints = new List<SceneMotion.Spot>();
+        if (spec.Kind is BookCategory.Gospels or BookCategory.Acts or BookCategory.Poetry)
+        {
+            var way = (float)Math.Clamp(spec.Progress, 0, 1);
+            var sunX = W * (W < 520 ? 0.68f + 0.22f * way : 0.5f + 0.4f * way);
+            for (var i = 0; i < 40; i++)
+            {
+                var depth = 0.04f + 0.8f * Hash(i, spec.Seed + 921); var y = horizon + depth * (H - horizon);
+                // most of them on the path of the light, some beside it
+                var x = i % 4 == 0 ? Hash(i, spec.Seed + 922) * W : sunX + (Hash(i, spec.Seed + 922) - 0.5f) * 2.4f * (16 + 70 * depth) * k;
+                if (x < 0 || x > W || y < top + 2 || shapes.Any(f => f(x, y, 1) > 0)) continue;
+                glints.Add(new(x, y - top, (3 + 7 * depth) * k, (i % 4 == 0 ? 0.35f : 0.8f) * Fade(x, y), Hash(i, spec.Seed + 923)));
+            }
+        }
+
+        // clouds: near white by day, in the light of the sky at the other hours
+        var cloudTint = new Rgb(255, 255, 255).To(day is { } d1 ? Rgb.Of(d1.Glow) : tint, 0.35f).To(day is { Land: > 0 } d2 ? Rgb.Of(d2.High) : page, day is { } d3 ? 0.55f * (float)Math.Min(1, d3.Land * 1.4) : 0.2f);
+        var clouds = Enumerable.Range(0, W < 520 ? 3 : 4).Select(i =>
+        {
+            var width = (150 + 110 * Hash(i, spec.Seed + 931)) * k; var height = width * 0.30f;
+            var y = Math.Max(top + 2, horizon * (0.16f + 0.30f * Hash(i, spec.Seed + 932)));
+            var light = (dark ? 0.26f : 0.80f) * (spec.Card ? 1 : Smooth((y + height * 0.5f) / (H * 0.32f)));
+            return new SceneMotion.Cloud(CloudPicture(spec.Seed + i * 7, cloudTint), W * ((i + 0.6f * Hash(i, spec.Seed + 933)) / 4), y - top, width, height, 3.0f + 3.5f * Hash(i, spec.Seed + 934), light);
+        }).ToArray();
+        return new(stars, [.. glints], clouds, dark || starLight > 0.3f ? Color.FromRgb(255, 250, 238) : Color.FromRgb(255, 252, 240));
+    }
+
+    /// <summary>One soft, long cloud.</summary>
+    static Bitmap CloudPicture(int seed, Rgb color)
+    {
+        const int w = 260, h = 78;
+        var px = new byte[w * h * 4];
+        for (var row = 0; row < h; row++)
+            for (var col = 0; col < w; col++)
+            {
+                var u = (col + 0.5f) / w * 2 - 1; var v = (row + 0.5f) / h;
+                // a flat foot and a billowing top
+                var top = 0.62f - (0.52f * (1 - u * u)) * (0.45f + 0.55f * Noise(col / 26f + 50, seed, 3));
+                var body = Smooth((v - top) / 0.34f) * (1 - Smooth((v - 0.66f) / 0.30f)) * Smooth((1 - MathF.Abs(u)) * 2.6f);
+                var grain = 0.55f + 0.45f * Noise(col / 17f + row / 9f + 90, seed + 9, 3);
+                var a = Math.Clamp(body * grain, 0, 1); var p = (row * w + col) * 4;
+                px[p] = (byte)(color.B * a); px[p + 1] = (byte)(color.G * a); px[p + 2] = (byte)(color.R * a); px[p + 3] = (byte)(255 * a);
+            }
+        return BookScene.ToBitmap(px, new PixelSize(w, h));
     }
 
     static byte Put(float v, float a, float noise, float max) => (byte)Math.Clamp(MathF.Round(v * a + noise), 0, max);

@@ -4647,5 +4647,18 @@
   "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choose and install a specific version, also an older one if the new one has a problem. Your data is backed up first.",
   "{0} ist gelesen": "{0} is finished",
   "{0} von {1} Büchern gelesen": "{0} of {1} books read",
-  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "The file is damaged or built differently than expected and cannot be read."
+  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "The file is damaged or built differently than expected and cannot be read.",
+  "Lese-Stimmung": "Reading mood",
+  "Papier": "Paper",
+  "Pergament": "Parchment",
+  "Sepia": "Sepia",
+  "Nachtschwarz": "Night black",
+  "Lesereise": "Reading journey",
+  "←  Lesereise": "←  Reading journey",
+  "Karte aller Bücher öffnen": "Open the map of all books",
+  "Jedes gelesene Kapitel bringt Licht auf die Karte.": "Every chapter you read brings light to the map.",
+  "Großer Anfangsbuchstabe am Beginn des Kapitels": "Large first letter at the beginning of a chapter",
+  "Psalmen und andere Dichtung in Verszeilen setzen": "Set psalms and other poetry in lines",
+  "Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln": "Living landscape: clouds drift, water shimmers, stars twinkle",
+  "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "Landscape follows the time of day (warm mornings, dusk in the evening, stars at night)"
 }

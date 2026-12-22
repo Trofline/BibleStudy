@@ -32,9 +32,10 @@ public partial class MainWindow
         if (_settings.HeadingMode == "Smart" && _headings.Any(m => m.Ref.Verse == verse)) return;   // mine win where both stand in front of one verse
         foreach (var h in list.Where(h => h.BeforeVerse == verse))
         {
-            var text = new TextBlock { Text = h.Text, FontSize = HeadingSize, FontWeight = FontWeight.SemiBold, FontFamily = UiSerif, TextWrapping = TextWrapping.Wrap };
-            text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
-            panel.Children.Add(new Border { Padding = new(10, 16, 10, 2), Child = text });
+            // quiet, as in a printed Bible: slanted, in the color of the text, with air above (the accent color stays with one's own headings)
+            var text = new TextBlock { Text = h.Text, FontSize = HeadingSize, FontStyle = FontStyle.Italic, FontFamily = UiSerif, TextWrapping = TextWrapping.Wrap, Opacity = 0.82 };
+            text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsText"));
+            panel.Children.Add(new Border { Padding = new(10, verse == 1 ? 6 : 26, 10, 6), Child = text });
         }
     }
 
