@@ -631,4 +631,26 @@
     <Style Selector="Border.inglass Button.rail.active /template/ ContentPresenter#PART_ContentPresenter, Border.inglass Button.rail.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource BsAccentGlass}" />
     </Style>
+
+    <!-- menus: quiet symbols, what deletes is red (the class comes from Design/MenuSymbols.cs) -->
+    <Style Selector="local|Icon.menusign"><Setter Property="TextElement.Foreground" Value="{DynamicResource BsMuted}" /></Style>
+    <Style Selector="local|Icon.menusign.danger"><Setter Property="TextElement.Foreground" Value="{DynamicResource BsDanger}" /></Style>
+    <Style Selector="MenuItem:disabled local|Icon.menusign"><Setter Property="Opacity" Value="0.5" /></Style>
+    <Style Selector="MenuItem.danger /template/ ContentPresenter#PART_HeaderPresenter, MenuItem.danger:selected /template/ ContentPresenter#PART_HeaderPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource BsDanger}" />
+    </Style>
+
+    <!-- the button of a question that takes something away for good -->
+    <Style Selector="Button.destructive">
+        <Setter Property="Background" Value="#C23A2B" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="18,8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.destructive:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.destructive:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#A93226" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
 </Styles>

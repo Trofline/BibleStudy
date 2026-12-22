@@ -105,18 +105,11 @@ public partial class MainWindow
         CollabSend(new { t = "mk", book = _curBook, chapter = _curChapter, items, tr });
     }
 
-    /// <summary>While reading aloud: which verse is read now (from the speech progress, or estimated from the time), sent when it changes.</summary>
+    /// <summary>While reading aloud: which verse is read now (see <see cref="SpokenVerse"/>), sent when it changes.</summary>
     void CollabReadTick()
     {
         if (!CollabOpen) return;
-        var now = 0;
-        if (_speechMode && _speakVerses.Count > 0)
-        {
-            var pos = _speakAbs > 0 ? _speakAbs : (int)((DateTime.UtcNow - _speakStartedAt).TotalSeconds * 14 * (1 + _settings.SpeakRate * 0.1));
-            var sum = 0;
-            now = _speakVerses[^1].Verse;
-            foreach (var (verse, length) in _speakVerses) { sum += length; if (pos < sum) { now = verse; break; } }
-        }
+        var now = SpokenVerse();
         if (now == _sentReading) return;
         _sentReading = now;
         CollabSend(new { t = "readv", book = _curBook, chapter = _curChapter, v = now });

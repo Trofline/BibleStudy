@@ -8,12 +8,13 @@ using Avalonia.Threading;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The small "Markierung entfernt. [Rückgängig]" bar at the bottom of the reader: after something was removed, one click takes it back
+/// The small "Markierung entfernt. [Rückgängig]" bar at the bottom of the page: after something was removed, one click takes it back
 /// (as Ctrl+Z does). It goes away by itself after a few seconds.
 /// </summary>
 public partial class MainWindow
 {
-    Border? _undoToast;
+    Border? _undoToast, _undoToastSign;
+    bool _undoToastLeaving;
     TextBlock? _undoToastText;
     Button? _undoToastBtn, _undoToastTrash;
     DispatcherTimer? _undoToastTimer;
@@ -23,9 +24,11 @@ public partial class MainWindow
     {
         if (_undoToast is null)
         {
+            _undoToastSign = MessageSign(IcoInfo, null, 28);
+            _undoToastSign.Margin = new(0, 0, 10, 0); _undoToastSign.VerticalAlignment = VerticalAlignment.Center;
             _undoToastText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 460 };
             _undoToastBtn = new Button { Content = L("Rückgängig"), Classes = { "primary" }, Margin = new(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            var close = new Button { Content = "✕", Classes = { "ghost" }, Margin = new(4, 0, 0, 0), Padding = new(8, 4), VerticalAlignment = VerticalAlignment.Center };
+            var close = new Button { Content = new Icon { Data = Geo(IcoClose), IconSize = 14 }, Classes = { "ghost" }, Margin = new(4, 0, 0, 0), Padding = new(8, 6), VerticalAlignment = VerticalAlignment.Center };
             ToolTip.SetTip(close, L("Schließen"));
             _undoToastBtn.Click += async (_, _) => { var a = _undoToastAction; HideUndoToast(); if (a is not null) await a(); };
             // what went into the trash: one click shows the trash itself, with everything that lies there
@@ -35,25 +38,25 @@ public partial class MainWindow
             close.Click += (_, _) => HideUndoToast();
             _undoToast = new Border
             {
-                CornerRadius = new(10), Padding = new(14, 6, 6, 6), Margin = new(0, 0, 0, 22), BorderThickness = new(1), ZIndex = 60,
+                Padding = new(10, 8, 8, 8), Margin = new(0, 0, 0, 22), ZIndex = 60,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
-                BoxShadow = BoxShadows.Parse("0 4 18 0 #33000000"),
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _undoToastText, _undoToastBtn, _undoToastTrash, close } },
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _undoToastSign, _undoToastText, _undoToastBtn, _undoToastTrash, close } },
             };
-            _undoToast.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
-            _undoToast.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
-            Grid.SetRowSpan(_undoToast, 2);
+            MessageGround(_undoToast);
         }
         // on a phone the bar of the tabs lies at the bottom edge over the text: the toast stands above it (it was hidden behind it, with its
         // undo and its way to the trash)
         _undoToast.Margin = _phone ? new Thickness(10, 0, 10, Math.Max(64, _pNav?.Bounds.Height ?? 0) + 14) : new Thickness(0, 0, 0, 22);
         _undoToast.MaxWidth = _phone ? Math.Max(200, Bounds.Width - 20) : double.PositiveInfinity;   // its ✕ stood beyond the right edge
-        _undoToastText!.MaxWidth = _phone ? Math.Max(90, Bounds.Width - (trash ? 300 : 220)) : 460;
+        _undoToastText!.MaxWidth = _phone ? Math.Max(90, Bounds.Width - (trash ? 338 : 258)) : 460;
         _undoToastText!.Text = text;
+        ((Icon)_undoToastSign!.Child!).Data = Geo(trash ? TrashIcon : IcoInfo);
+        if (_undoToastLeaving) { _undoToastLeaving = false; RemoveUndoToast(); }   // a new one while the last still fades
         _undoToastBtn!.Content = button ?? L("Rückgängig");
         _undoToastTrash!.IsVisible = trash;
         _undoToastAction = undo;
-        if (_undoToast.Parent is null) { ReaderHost.Children.Add(_undoToast); Motion.Enter(_undoToast, 0, 28, 0, 0.92); }   // it rises from the bottom edge
+        // over the text and over any page that is open in place of it (documents …)
+        if (_undoToast.Parent is null) { LeftArea.Children.Add(_undoToast); Motion.Enter(_undoToast, 0, 28, 0, 0.92); }   // it rises from the bottom edge
         else Motion.Pop(_undoToast, 1.03);
         _undoToastTimer?.Stop();
         _undoToastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
@@ -65,8 +68,12 @@ public partial class MainWindow
     {
         _undoToastTimer?.Stop();
         _undoToastAction = null;
-        if (_undoToast?.Parent is not null) ReaderHost.Children.Remove(_undoToast);
+        if (_undoToast is not { Parent: not null } toast || _undoToastLeaving) return;
+        _undoToastLeaving = true;
+        AnimateOut(toast, 0, 14, () => { if (_undoToastLeaving) { _undoToastLeaving = false; RemoveUndoToast(); } });
     }
+
+    void RemoveUndoToast() => (_undoToast?.Parent as Panel)?.Children.Remove(_undoToast!);
 }
 
 public partial class MainWindow

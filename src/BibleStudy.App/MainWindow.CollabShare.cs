@@ -125,6 +125,7 @@ public partial class MainWindow
         notes = notes.Where(n => n.Text.Trim().Length > 0).ToList();
         if (notes.Count == 0) { AddCollabLog(L("Dort gibt es noch keine Notizen von dir."), system: true); return; }
         var items = notes.Take(MaxBulkMarks).Select(n => new { b = n.Ref.Book, c = n.Ref.Chapter, v = n.Ref.Verse, t = Clip(n.Text, 20_000) }).ToList();
+        await SendDocImagesAsync(string.Join("\n", items.Select(i => i.t)));
         await SendBlobAsync("notes", what, JsonSerializer.SerializeToUtf8Bytes(items), L("Du hast {0} Notizen aus {1} gesendet.", items.Count, what));
     }
 
@@ -358,6 +359,7 @@ public partial class MainWindow
                 var mine = _vault.GetNote(r)?.Text ?? "";
                 var theirs = L("{0} schreibt:", who) + "\n" + text;
                 if (mine.Contains(text, StringComparison.Ordinal)) continue;   // taken over before
+                KeepReceivedImages(text);
                 _vault.SetNote(r, mine.Trim().Length == 0 ? theirs : mine.TrimEnd() + "\n\n" + theirs);
             }
             take.IsEnabled = false; take.Content = L("Übernommen ✓");
@@ -371,7 +373,7 @@ public partial class MainWindow
             Children =
             {
                 new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
-                new TextBlock { Text = Shorten(list[0].Text.ReplaceLineEndings(" "), 200), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = Shorten(NotePictures.Plain(list[0].Text).ReplaceLineEndings(" "), 200), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 take,
             },
         }));

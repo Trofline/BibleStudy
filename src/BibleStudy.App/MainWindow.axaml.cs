@@ -174,13 +174,13 @@ public partial class MainWindow : AppWindow
         };
         BookmarkBtn.Click += (_, _) => ToggleBookmark();
         ParallelBtn.Click += (_, _) => AddColumn();
-        NoteSaveBtn.Click += async (_, _) => await SaveNoteAsync(NoteEditor.Text ?? "");
+        NoteSaveBtn.Click += async (_, _) => await SaveNoteAsync(NoteText);
         NoteDeleteBtn.Click += async (_, _) =>
         {
             // a saved note goes into the trash and can come back; a draft that was never saved is just emptied
             var at = _noteRef ?? (_selected is int v ? new VerseRef(_curBook, _curChapter, v) : null);
             if (at is { } r && _vault.GetNotes().Any(x => x.Ref == r)) TrashNoteWithUndo(r);
-            else { NoteEditor.Text = ""; await SaveNoteAsync(""); }
+            else { NoteText = ""; await SaveNoteAsync(""); }
         };
         InitSearch();
         InitKeyboards();
@@ -217,6 +217,7 @@ public partial class MainWindow : AppWindow
         InitTopics();
         InitTimeline();
         InitFamily();
+        InitWonders();
         InitUpdate();
         InitAutoResources();
         InitLogo();
@@ -276,8 +277,12 @@ public partial class MainWindow : AppWindow
         _pendingTranslation = null;
     }
 
-    void ApplyTheme(int index) =>
-        Avalonia.Application.Current!.RequestedThemeVariant = index switch { 1 => Avalonia.Styling.ThemeVariant.Light, 2 => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
+    void ApplyTheme(int index)
+    {
+        var wanted = index switch { 1 => Avalonia.Styling.ThemeVariant.Light, 2 => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
+        if (wanted == ActualThemeVariant) Avalonia.Application.Current!.RequestedThemeVariant = wanted;   // nothing to see: no fade
+        else FadeLook(() => Avalonia.Application.Current!.RequestedThemeVariant = wanted);
+    }
 
     void SaveSettings()
     {
@@ -316,7 +321,7 @@ public partial class MainWindow : AppWindow
         _ = RefreshWidgetsAsync();   // the widgets on the phone show what this page shows
     }
 
-    void ShowReader() { ClosePanelOnPhone(); if (_activeWork is not null) ShowWork(null); EnsureReaderPane(); UpdateReadBar(); Home.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false; ReaderHost.IsVisible = true; OnReaderShown(); }
+    void ShowReader() { ClosePanelOnPhone(); if (_activeWork is not null) ShowWork(null); EnsureReaderPane(); UpdateReadBar(); Home.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false; WonderPane.IsVisible = false; ReaderHost.IsVisible = true; OnReaderShown(); }
 
     async Task GoToAsync(string bookId, int chapter, int? verse = null)
     {
@@ -355,7 +360,7 @@ public partial class MainWindow : AppWindow
 
     async Task GoBackAsync()
     {
-        if (Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
+        if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
         RememberPlace();
         if (_history.Count < 2) return;
         _forward.Add(_history[^1]);
@@ -368,7 +373,7 @@ public partial class MainWindow : AppWindow
     /// <summary>The way back again, after <see cref="GoBackAsync"/>; a new jump somewhere else forgets it (as in a browser).</summary>
     async Task GoForwardAsync()
     {
-        if (Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
+        if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
         if (_forward.Count == 0) return;
         RememberPlace();
         var target = _forward[^1];
@@ -502,6 +507,7 @@ public partial class MainWindow : AppWindow
             var cols = new List<(TranslationInfo T, Chapter? C)> { (t, ch) };
             cols.AddRange(extraTs.Zip(await Task.WhenAll(extraTasks), (c, x) => (c, x)));
             _diffCols = cols;
+            await SlideChapterOutAsync();   // (only now: a chapter that loads slowly, or not at all, leaves the old page where it is)
             if (generation != _showGeneration) return;
 
             var sameChapter = keepScroll && _curBook == b.Id && _curChapter == ch.Number;
@@ -525,7 +531,7 @@ public partial class MainWindow : AppWindow
             var size = cols.Count > 2 ? _fontSize - 3 : _fontSize;
 
             ReaderPanel.Children.Clear(); _verseBoxes.Clear(); _wordCells.Clear(); _cells.Clear(); _headingControls.Clear(); _hoverSpan = null;
-            if (_animKey != $"{_curBook}{_curChapter}") { _animKey = $"{_curBook}{_curChapter}"; if (_resume is null) AnimateChapterIn(); else _chapterStep = 0; }
+            if (_animKey != $"{_curBook}{_curChapter}" || _pageAway) { _animKey = $"{_curBook}{_curChapter}"; if (_resume is null || _pageAway) PlaceChapterAside(); else _chapterStep = 0; }
             _singleColumn = cols.Count == 1;
             // a column with a passage of its own cannot run verse by verse next to the others: it gets its own scroller
             _colPassage = [null, .. extraCols.Select(e => e.Own is { } o ? $"{BookName(o.Book)} {o.Chapter}" : null)];
@@ -576,6 +582,7 @@ public partial class MainWindow : AppWindow
             ApplyWordMarks();
             UpdatePathMargin();
             ShowThread(_threadOn && cols.Count == 1);
+            SlideChapterIn();
             void KeepPlace() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
                 ReaderScroll.Offset = keepOffset;
@@ -600,7 +607,7 @@ public partial class MainWindow : AppWindow
             StatusText.Text = string.Join("  |  ", cols.Select(c =>
                 L("{0}: {1}, Namensnennung: {2}", c.T.Name, (c.T.License.PublicDomain ? L("gemeinfrei") : L("Lizenz ") + c.T.LicenseUrl), AttributionText(c.T.License.Attribution)))) + L(" · Quelle: {0}", _provider.Name);
         }
-        catch (Exception ex) when (generation == _showGeneration) { ChapterFailed(ex, focusVerse); }
+        catch (Exception ex) when (generation == _showGeneration) { _chapterStep = 0; SlideChapterIn(); ChapterFailed(ex, focusVerse); }
         catch (Exception) { }
         finally { SplashWindow.Done(); }
     }
@@ -641,11 +648,7 @@ public partial class MainWindow : AppWindow
 
     // Crimson Text (SIL OFL) is bundled; system serif fonts cover Greek/Hebrew glyphs it lacks.
     static readonly FontFamily UiSerif = new("avares://BibleStudy.App/Assets/Fonts#Crimson Text, Cambria, Georgia, serif");
-    FontFamily ScriptureFont => _settings.ReadableText ? new FontFamily("Verdana, Tahoma, Segoe UI, sans-serif") : _settings.ReaderFont switch
-    {
-        "Crimson Text" => UiSerif,
-        var name => new FontFamily(name + ", Cambria, Georgia, serif"),
-    };
+    FontFamily ScriptureFont => _settings.ReadableText ? new FontFamily("Verdana, Tahoma, Segoe UI, sans-serif") : FontOf(_settings.ReaderFont);
 
     /// <summary>Clickable word range inside a verse cell (for the word study).</summary>
     sealed record WordSpan(int Start, int End, string[] Strongs, string Word, string? Note = null, Run? Run = null, IBrush? Base = null);
@@ -889,6 +892,7 @@ public partial class MainWindow : AppWindow
             TouchTap.Defer(this, e, () => { _verseTapReplay = true; try { OnVersePressed(verse, e, foreign); } finally { _verseTapReplay = false; } });
             return;
         }
+        _noteBeforePress = _noteRef;   // pressing opens the note of this verse: carried away, the verse is meant for the note before (see MainWindow.VerseCarry)
         var props = e.GetCurrentPoint(this).Properties;
         var withKeys = e.KeyModifiers.HasFlag(Mods.Ctrl) || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         var chosenBefore = !foreign && _selVerses.Count > 1 && _selVerses.Contains(verse) ? _selVerses.ToList() : null;   // several chosen verses, one of them clicked
@@ -1198,7 +1202,7 @@ public partial class MainWindow : AppWindow
         var r = new VerseRef(_curBook, _curChapter, n);
         if (_noteRef != r) SaveNoteDraft();
         NoteTarget.Text = L("Notiz zu ") + Label(r);
-        NoteEditor.Text = _noteLoaded = _vault.GetNote(r)?.Text ?? "";
+        LoadNote(_vault.GetNote(r)?.Text ?? "");
         _noteRef = r;
         LoadNoteFolderBox(r);
         ShowNoteScope();
@@ -1288,7 +1292,7 @@ public partial class MainWindow : AppWindow
     /// </summary>
     void SaveNoteDraft()
     {
-        var text = NoteEditor.Text ?? "";
+        var text = NoteText;
         if (_noteRef is not { } r || text == _noteLoaded || string.IsNullOrWhiteSpace(text)) return;
         _vault.SetNote(r, text); if (SelectedNoteFolder() is long f1) _vault.SetNoteFolder(r, f1);
         _noteLoaded = text;

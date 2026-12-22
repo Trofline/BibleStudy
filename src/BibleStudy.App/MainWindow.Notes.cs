@@ -93,7 +93,7 @@ public partial class MainWindow
         if (!_exQuiet && _exBuilt && TabActive(ExplorerTab)) RefreshExplorer();
         var query = NotesSearchBox.Text?.Trim() ?? "";
         var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var shown = words.Length == 0 ? all : all.Where(n => NoteMatches(n.Ref.IsChapter ? Label(n.Ref) + " " + L("Kapitelnotiz") : Label(n.Ref), n.Text, words)).ToList();
+        var shown = words.Length == 0 ? all : all.Where(n => NoteMatches(n.Ref.IsChapter ? Label(n.Ref) + " " + L("Kapitelnotiz") : Label(n.Ref), NotePictures.Plain(n.Text), words)).ToList();
         var folders = FolderTree(_vault.GetFolders());
         NotesEmpty.IsVisible = all.Count == 0;
         NotesCount.Text = all.Count == 0 ? "" : words.Length > 0 ? L("{0} von {1} Notizen", shown.Count, all.Count) : all.Count == 1 ? L("1 Notiz") : L("{0} Notizen", all.Count);
@@ -109,12 +109,13 @@ public partial class MainWindow
         }
         var searching = words.Length > 0;
 
-        void Group(string key, string title, int count, Action<StackPanel> fill, MenuFlyout? menu = null, int depth = 0)
+        void Group(string key, string title, int count, Action<StackPanel> fill, MenuFlyout? menu = null, int depth = 0, Folder? folder = null)
         {
             var open = searching || _noteOpen.Contains(key);
             var head = new Button { Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new(6, 5), Margin = new(depth * 16, 2, 0, 0), Content = $"{(open ? "▾" : "▸")}  {title}   ·   {count}", FontWeight = FontWeight.SemiBold };
             head.Click += (_, _) => { _notesTouched = true; if (!_noteOpen.Remove(key)) _noteOpen.Add(key); RefreshNotesTree(); };
             if (menu is not null) head.ContextFlyout = menu;
+            if (folder is not null) TakesVerses(head, v => VersesIntoFolder(v, folder.Id, folder.Name));
             NotesTree.Children.Add(head);
             if (!open) return;
             var body = new StackPanel { Spacing = 1, Margin = new(14 + depth * 16, 0, 0, 4) };
@@ -131,7 +132,7 @@ public partial class MainWindow
             var delete = new MenuItem { Header = L("Ordner löschen (die Notizen bleiben)") };
             delete.Click += (_, _) => TrashFolderWithUndo(folder.Id, folder.Name);
             menu.Items.Add(delete);
-            Group("f:" + f.Id, f.Name, inFolder.Count, body => { foreach (var n in inFolder) body.Children.Add(NoteRow(n, folders)); }, menu, f.Depth);
+            Group("f:" + f.Id, f.Name, inFolder.Count, body => { foreach (var n in inFolder) body.Children.Add(NoteRow(n, folders)); }, menu, f.Depth, folder);
         }
         // phone: folders with nothing in them (also not further down) go below the notes, so the notes come first
         var (filled, emptyFolders) = IsPhone ? SplitEmptySubtrees(folders, f => f.Depth, f => shown.Any(n => n.FolderId == f.Id)) : (folders, new List<Folder>());
@@ -149,7 +150,7 @@ public partial class MainWindow
 
     Control NoteRow(Note n, List<Folder> folders)
     {
-        var text = n.Text.ReplaceLineEndings(" ").Trim();
+        var text = NotePictures.Plain(n.Text).ReplaceLineEndings(" ").Trim();
         var title = new TextBlock { Text = n.Ref.IsChapter ? L("{0} · ganzes Kapitel", Label(n.Ref)) : Label(n.Ref), FontWeight = FontWeight.SemiBold, FontSize = 12.5 };
         title.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
         var snippet = new TextBlock { Text = Shorten(text, 140), TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12.5, Opacity = 0.9 };
@@ -181,6 +182,7 @@ public partial class MainWindow
         delete.Click += (_, _) => TrashNoteWithUndo(n.Ref);   // into the trash, with "Rückgängig" (no question, as for marks)
         menu.Items.Add(move); menu.Items.Add(new Separator()); menu.Items.Add(delete);
         row.ContextFlyout = menu;
+        TakesVerses(row, v => VersesIntoNote(v, n.Ref));
         return row;
     }
 }

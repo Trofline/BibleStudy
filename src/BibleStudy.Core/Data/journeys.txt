@@ -1,0 +1,175 @@
+# The journeys on the globe (Core/Models/Journeys.cs). Every name and text: German | English | Spanish | French | Russian.
+# P | id | longitude | latitude | how sure the place is (sure; area = only the region is known; disputed = several places come into question;
+#     tradition = the place the tradition names) | names
+# J | id | names of the journey
+# S | place | verse | way there (land, sea) | points of the way (longitude,latitude) | what happened there
+# The places follow the usual identifications (compared with the OpenBible.info Bible Geocoding Data, CC BY 4.0). The ways between them are drawn
+# by hand along the usual roads and sea routes: the Bible names the places, not the way.
+
+P|ur|46.104|30.962|disputed|Ur in Chaldäa|Ur of the Chaldeans|Ur de los caldeos|Ur en Chaldée|Ур Халдейский
+P|haran|39.033|36.864|sure|Haran|Haran|Harán|Charan|Харран
+P|shechem|35.282|32.214|sure|Sichem|Shechem|Siquem|Sichem|Сихем
+P|bethel|35.241|31.923|sure|Bethel|Bethel|Betel|Béthel|Вефиль
+P|egypt|31.60|30.55|area|Ägypten|Egypt|Egipto|Égypte|Египет
+P|mamre|35.105|31.557|sure|Mamre bei Hebron|Mamre near Hebron|Mamre, junto a Hebrón|Mamré près d’Hébron|Мамре близ Хеврона
+P|dan|35.652|33.249|sure|Dan|Dan|Dan|Dan|Дан
+P|salem|35.234|31.777|tradition|Salem|Salem|Salem|Salem|Салим
+P|gerar|34.607|31.382|disputed|Gerar|Gerar|Gerar|Guérar|Герар
+P|beersheba|34.841|31.245|sure|Beerscheba|Beersheba|Beerseba|Beer-Schéba|Вирсавия
+P|moriah|35.236|31.778|tradition|Morija|Moriah|Moriah|Morija|Мориа
+P|hebron|35.111|31.525|sure|Hebron|Hebron|Hebrón|Hébron|Хеврон
+
+P|rameses|31.834|30.799|sure|Ramses in Goschen|Rameses in Goshen|Ramesés, en Gosén|Ramsès en Gosen|Раамсес в земле Гесем
+P|nile|31.55|30.60|area|Am Nil|By the Nile|Junto al Nilo|Au bord du Nil|У Нила
+P|midian|35.012|28.495|area|Midian|Midian|Madián|Madian|Мадиам
+P|sinai|33.975|28.539|tradition|Sinai (Horeb)|Sinai (Horeb)|Sinaí (Horeb)|Sinaï (Horeb)|Синай (Хорив)
+P|succoth|32.099|30.553|disputed|Sukkot|Succoth|Sucot|Succoth|Сокхоф
+P|redsea|32.378|30.338|disputed|Schilfmeer|Red Sea|Mar Rojo|Mer Rouge|Чермное море
+P|marah|32.943|29.346|disputed|Mara|Marah|Mara|Mara|Мерра
+P|elim|32.990|29.255|disputed|Elim|Elim|Elim|Élim|Елим
+P|rephidim|33.612|28.713|disputed|Refidim|Rephidim|Refidim|Rephidim|Рефидим
+P|kadesh|34.422|30.648|sure|Kadesch-Barnea|Kadesh-barnea|Cades-barnea|Kadès-Barnéa|Кадес-Варни
+P|eziongeber|34.980|29.547|disputed|Ezjon-Geber|Ezion-geber|Ezión-geber|Etsjon-Guéber|Ецион-Гавер
+P|hor|35.057|30.832|disputed|Berg Hor|Mount Hor|Monte de Hor|Montagne de Hor|Гора Ор
+P|moab|35.620|31.840|area|Ebene von Moab|Plains of Moab|Llanos de Moab|Plaines de Moab|Равнины Моава
+P|nebo|35.726|31.768|tradition|Berg Nebo|Mount Nebo|Monte Nebo|Mont Nebo|Гора Нево
+
+P|antioch|36.172|36.227|sure|Antiochia|Antioch|Antioquía|Antioche|Антиохия
+P|seleucia|35.922|36.124|sure|Seleuzia|Seleucia|Seleucia|Séleucie|Селевкия
+P|salamis|33.902|35.185|sure|Salamis|Salamis|Salamina|Salamine|Саламин
+P|paphos|32.404|34.756|sure|Paphos|Paphos|Pafos|Paphos|Паф
+P|perga|30.854|36.960|sure|Perge|Perga|Perge|Perge|Пергия
+P|antiochp|31.189|38.306|sure|Antiochia in Pisidien|Pisidian Antioch|Antioquía de Pisidia|Antioche de Pisidie|Антиохия Писидийская
+P|iconium|32.492|37.872|sure|Ikonion|Iconium|Iconio|Icone|Икония
+P|lystra|32.338|37.602|sure|Lystra|Lystra|Listra|Lystre|Листра
+P|derbe|33.361|37.349|sure|Derbe|Derbe|Derbe|Derbe|Дервия
+P|attalia|30.704|36.881|sure|Attalia|Attalia|Atalia|Attalie|Атталия
+P|troas|26.159|39.752|sure|Troas|Troas|Troas|Troas|Троада
+P|samothrace|25.583|40.450|sure|Samothrake|Samothrace|Samotracia|Samothrace|Самофракия
+P|neapolis|24.415|40.935|sure|Neapolis|Neapolis|Neápolis|Néapolis|Неаполь
+P|philippi|24.285|41.012|sure|Philippi|Philippi|Filipos|Philippes|Филиппы
+P|thessalonica|22.946|40.638|sure|Thessalonich|Thessalonica|Tesalónica|Thessalonique|Фессалоника
+P|berea|22.200|40.518|sure|Beröa|Berea|Berea|Bérée|Верия
+P|athens|23.727|37.972|sure|Athen|Athens|Atenas|Athènes|Афины
+P|corinth|22.879|37.906|sure|Korinth|Corinth|Corinto|Corinthe|Коринф
+P|cenchreae|22.997|37.884|sure|Kenchreä|Cenchreae|Cencrea|Cenchrées|Кенхреи
+P|ephesus|27.341|37.939|sure|Ephesus|Ephesus|Éfeso|Éphèse|Ефес
+P|caesarea|34.892|32.500|sure|Cäsarea|Caesarea|Cesarea|Césarée|Кесария
+P|galatia|31.40|38.62|area|Galatien und Phrygien|Galatia and Phrygia|Galacia y Frigia|Galatie et Phrygie|Галатия и Фригия
+P|macedonia|22.55|40.75|area|Mazedonien|Macedonia|Macedonia|Macédoine|Македония
+P|assos|26.337|39.491|sure|Assos|Assos|Asón|Assos|Асс
+P|mitylene|26.547|39.110|sure|Mitylene|Mitylene|Mitilene|Mytilène|Митилина
+P|miletus|27.276|37.531|sure|Milet|Miletus|Mileto|Milet|Милит
+P|cos|27.290|36.893|sure|Kos|Cos|Cos|Cos|Кос
+P|rhodes|28.211|36.440|sure|Rhodos|Rhodes|Rodas|Rhodes|Родос
+P|patara|29.314|36.260|sure|Patara|Patara|Pátara|Patara|Патара
+P|tyre|35.196|33.271|sure|Tyrus|Tyre|Tiro|Tyr|Тир
+P|ptolemais|35.069|32.921|sure|Ptolemais|Ptolemais|Tolemaida|Ptolémaïs|Птолемаида
+P|jerusalem|35.234|31.777|sure|Jerusalem|Jerusalem|Jerusalén|Jérusalem|Иерусалим
+P|sidon|35.372|33.561|sure|Sidon|Sidon|Sidón|Sidon|Сидон
+P|myra|29.985|36.259|sure|Myra|Myra|Mira|Myra|Миры Ликийские
+P|cnidus|27.375|36.686|sure|Knidos|Cnidus|Gnido|Cnide|Книд
+P|fairhavens|24.800|34.930|sure|Guthafen auf Kreta|Fair Havens on Crete|Buenos Puertos, en Creta|Beaux-Ports en Crète|Хорошие Пристани на Крите
+P|cauda|24.083|34.833|sure|Kauda|Cauda|Cauda|Cauda|Клавда
+P|malta|14.400|35.950|sure|Malta|Malta|Malta|Malte|Мелит (Мальта)
+P|syracuse|15.293|37.064|sure|Syrakus|Syracuse|Siracusa|Syracuse|Сиракузы
+P|rhegium|15.644|38.109|sure|Rhegion|Rhegium|Regio|Reggio|Ригия
+P|puteoli|14.121|40.826|sure|Puteoli|Puteoli|Puteoli|Pouzzoles|Путеолы
+P|appius|12.998|41.466|sure|Forum Appii|Forum of Appius|Foro de Apio|Forum d’Appius|Аппиева площадь
+P|rome|12.485|41.892|sure|Rom|Rome|Roma|Rome|Рим
+
+J|abraham|Abraham|Abraham|Abraham|Abraham|Авраам
+S|ur|GEN 11:31|land||Terach bricht mit Abram, Sarai und Lot auf.|Terah sets out with Abram, Sarai and Lot.|Taré parte con Abram, Sarai y Lot.|Térach part avec Abram, Saraï et Lot.|Фарра выходит в путь с Аврамом, Сарой и Лотом.
+S|haran|GEN 12:4|land|44.42,32.54;42.1,34.3;40.89,34.55;39.05,35.95|Gott ruft Abram; mit 75 Jahren zieht er weiter.|God calls Abram; at 75 he moves on.|Dios llama a Abram; a los 75 años sigue adelante.|Dieu appelle Abram; à 75 ans, il repart.|Бог призывает Аврама; в 75 лет он идёт дальше.
+S|shechem|GEN 12:6|land|38.0,36.45;37.16,36.2;36.7,35.0;36.31,33.51;35.75,32.9|Gott verspricht das Land; Abram baut einen Altar.|God promises the land; Abram builds an altar.|Dios promete la tierra; Abram edifica un altar.|Dieu promet le pays; Abram bâtit un autel.|Бог обещает землю; Аврам строит жертвенник.
+S|bethel|GEN 12:8|land||Er zeltet zwischen Bethel und Ai und ruft den Namen des Herrn an.|He camps between Bethel and Ai and calls on the name of the Lord.|Acampa entre Betel y Hai e invoca el nombre del Señor.|Il campe entre Béthel et Aï et invoque le nom de l’Éternel.|Он ставит шатёр между Вефилем и Гаем и призывает имя Господа.
+S|egypt|GEN 12:10|land|35.05,31.5;34.6,31.05;33.6,30.95;32.5,30.8|Eine Hungersnot treibt ihn nach Ägypten.|A famine drives him to Egypt.|El hambre lo lleva a Egipto.|La famine le pousse en Égypte.|Голод заставляет его уйти в Египет.
+S|bethel|GEN 13:3|land|32.5,30.7;33.6,30.75;34.7,31.0;35.0,31.5|Zurück in Bethel trennen sich Abram und Lot.|Back at Bethel, Abram and Lot part ways.|De vuelta en Betel, Abram y Lot se separan.|De retour à Béthel, Abram et Lot se séparent.|По возвращении в Вефиль Аврам и Лот расходятся.
+S|mamre|GEN 13:18|land||Abram wohnt bei den Terebinthen von Mamre.|Abram settles by the oaks of Mamre.|Abram habita en el encinar de Mamre.|Abram s’établit parmi les chênes de Mamré.|Аврам поселяется у дубравы Мамре.
+S|dan|GEN 14:14|land|35.45,31.9;35.55,32.6|Er jagt den Königen nach und befreit Lot (bis Hoba, nördlich von Damaskus).|He pursues the kings and frees Lot (as far as Hobah, north of Damascus).|Persigue a los reyes y libera a Lot (hasta Hoba, al norte de Damasco).|Il poursuit les rois et délivre Lot (jusqu’à Choba, au nord de Damas).|Он преследует царей и освобождает Лота (до Ховы, севернее Дамаска).
+S|salem|GEN 14:18|land|35.4,32.6;35.3,32.2|Melchisedek segnet ihn mit Brot und Wein. Salem gilt meist als Jerusalem.|Melchizedek blesses him with bread and wine. Salem is usually taken to be Jerusalem.|Melquisedec lo bendice con pan y vino. Salem suele identificarse con Jerusalén.|Melchisédek le bénit avec du pain et du vin. Salem est en général identifiée à Jérusalem.|Мелхиседек благословляет его, вынеся хлеб и вино. Салим обычно считают Иерусалимом.
+S|gerar|GEN 20:1|land|35.1,31.5|Abraham lebt als Fremder bei König Abimelech.|Abraham lives as a stranger under King Abimelech.|Abraham vive como forastero junto al rey Abimelec.|Abraham séjourne chez le roi Abimélec.|Авраам живёт странником у царя Авимелеха.
+S|beersheba|GEN 21:33|land||Nach dem Bund mit Abimelech pflanzt er eine Tamariske.|After the covenant with Abimelech he plants a tamarisk.|Tras el pacto con Abimelec planta un tamarisco.|Après l’alliance avec Abimélec, il plante un tamaris.|После союза с Авимелехом он сажает рощу.
+S|moriah|GEN 22:2|land|35.05,31.45|Gott prüft Abraham; an Isaaks Stelle stirbt ein Widder.|God tests Abraham; a ram dies in Isaac’s place.|Dios prueba a Abraham; un carnero muere en lugar de Isaac.|Dieu éprouve Abraham; un bélier meurt à la place d’Isaac.|Бог испытывает Авраама; вместо Исаака в жертву принесён овен.
+S|hebron|GEN 23:19|land||In der Höhle Machpela begräbt er Sara; später liegt auch er dort.|He buries Sarah in the cave of Machpelah; later he is laid there too.|Sepulta a Sara en la cueva de Macpela; después él también es sepultado allí.|Il enterre Sara dans la grotte de Macpéla; plus tard, il y repose aussi.|В пещере Махпела он хоронит Сарру; позже там погребён и он сам.
+
+J|moses|Mose|Moses|Moisés|Moïse|Моисей
+S|nile|EXO 2:3|land||Seine Mutter legt ihn in einem Kästchen ins Schilf des Nils.|His mother lays him in a basket among the reeds of the Nile.|Su madre lo pone en una arquilla entre los juncos del Nilo.|Sa mère le dépose dans une caisse parmi les roseaux du Nil.|Мать кладёт его в корзинке в тростник у берега Нила.
+S|midian|EXO 2:15|land|32.55,30.0;33.6,29.85;34.95,29.55;35.1,29.0|Er flieht vor dem Pharao und wird Hirte.|He flees from Pharaoh and becomes a shepherd.|Huye del faraón y se hace pastor.|Il fuit Pharaon et devient berger.|Он бежит от фараона и становится пастухом.
+S|sinai|EXO 3:1|land|35.05,29.05;34.93,29.5;34.45,29.05|Gott spricht aus dem brennenden Dornbusch.|God speaks out of the burning bush.|Dios habla desde la zarza ardiente.|Dieu parle du milieu du buisson ardent.|Бог говорит из горящего тернового куста.
+S|rameses|EXO 12:37|land|33.25,29.0;32.62,29.95;32.3,30.5|Nach den zehn Plagen zieht Israel aus.|After the ten plagues Israel departs.|Tras las diez plagas, Israel sale.|Après les dix plaies, Israël se met en route.|После десяти казней Израиль выходит из Египта.
+S|succoth|EXO 13:20|land||Von hier geht es an den Rand der Wüste, geführt von Wolke und Feuer.|From here to the edge of the desert, led by cloud and fire.|De aquí al borde del desierto, guiados por la nube y el fuego.|De là au bord du désert, guidés par la nuée et le feu.|Отсюда к краю пустыни, ведомые облаком и огнём.
+S|redsea|EXO 14:22|land||Israel geht auf trockenem Boden mitten durch das Meer.|Israel walks through the midst of the sea on dry ground.|Israel cruza por en medio del mar en seco.|Israël traverse la mer à pied sec.|Израиль проходит посреди моря по суше.
+S|marah|EXO 15:23|land|32.68,29.9|Das bittere Wasser wird süß.|The bitter water becomes sweet.|El agua amarga se vuelve dulce.|L’eau amère devient douce.|Горькая вода становится сладкой.
+S|elim|EXO 15:27|land||Zwölf Quellen und siebzig Palmen.|Twelve springs and seventy palm trees.|Doce fuentes y setenta palmeras.|Douze sources et soixante-dix palmiers.|Двенадцать источников и семьдесят пальм.
+S|rephidim|EXO 17:6|land|33.2,28.95|Wasser aus dem Felsen; Kampf gegen Amalek.|Water from the rock; battle against Amalek.|Agua de la roca; batalla contra Amalec.|L’eau jaillit du rocher; combat contre Amalek.|Вода из скалы; битва с Амаликом.
+S|sinai|EXO 19:20|land||Gott gibt die Zehn Gebote und schließt den Bund.|God gives the Ten Commandments and makes the covenant.|Dios da los Diez Mandamientos y hace el pacto.|Dieu donne les dix commandements et conclut l’alliance.|Бог даёт десять заповедей и заключает завет.
+S|kadesh|NUM 13:26|land|34.4,28.95;34.6,29.5;34.55,30.2|Die Kundschafter kehren zurück; Israel verweigert den Einzug.|The spies return; Israel refuses to enter the land.|Vuelven los espías; Israel se niega a entrar.|Les espions reviennent; Israël refuse d’entrer.|Возвращаются разведчики; Израиль отказывается войти в землю.
+S|eziongeber|NUM 33:35|land|34.75,30.1|Vierzig Jahre in der Wüste.|Forty years in the wilderness.|Cuarenta años en el desierto.|Quarante ans dans le désert.|Сорок лет в пустыне.
+S|kadesh|NUM 20:1|land|34.6,30.0|Mirjam stirbt; Mose schlägt den Felsen.|Miriam dies; Moses strikes the rock.|Muere Miriam; Moisés golpea la roca.|Miriam meurt; Moïse frappe le rocher.|Умирает Мариам; Моисей ударяет в скалу.
+S|hor|NUM 20:28|land||Hier stirbt Aaron.|Aaron dies here.|Aquí muere Aarón.|C’est ici que meurt Aaron.|Здесь умирает Аарон.
+S|moab|NUM 22:1|land|35.02,29.7;35.4,29.75;35.95,30.4;36.0,31.2;35.85,31.75|Um Edom herum bis an den Jordan, gegenüber von Jericho.|Around Edom to the Jordan, across from Jericho.|Rodeando Edom hasta el Jordán, frente a Jericó.|En contournant Édom jusqu’au Jourdain, en face de Jéricho.|В обход Едома к Иордану, напротив Иерихона.
+S|nebo|DEU 34:1|land||Mose sieht das verheißene Land und stirbt.|Moses sees the promised land and dies.|Moisés ve la tierra prometida y muere.|Moïse voit le pays promis et meurt.|Моисей видит обетованную землю и умирает.
+
+J|paul1|Paulus 1|Paul 1|Pablo 1|Paul 1|Павел 1
+S|antioch|ACT 13:3|land||Die Gemeinde sendet Barnabas und Saulus aus.|The church sends out Barnabas and Saul.|La iglesia envía a Bernabé y a Saulo.|L’Église envoie Barnabas et Saul.|Церковь посылает Варнаву и Савла.
+S|seleucia|ACT 13:4|land||Vom Hafen Antiochias fahren sie nach Zypern.|From Antioch’s port they sail to Cyprus.|Del puerto de Antioquía navegan a Chipre.|Du port d’Antioche, ils s’embarquent pour Chypre.|Из гавани Антиохии они плывут на Кипр.
+S|salamis|ACT 13:5|sea|34.85,35.58;34.3,35.28|Sie predigen in den Synagogen.|They preach in the synagogues.|Predican en las sinagogas.|Ils prêchent dans les synagogues.|Они проповедуют в синагогах.
+S|paphos|ACT 13:6|land|33.5,34.85;32.95,34.72|Der Statthalter Sergius Paulus kommt zum Glauben.|The proconsul Sergius Paulus comes to faith.|El procónsul Sergio Paulo cree.|Le proconsul Sergius Paulus devient croyant.|Проконсул Сергий Павел уверовал.
+S|perga|ACT 13:13|sea|31.95,35.25;31.15,36.3|Johannes Markus kehrt nach Jerusalem um.|John Mark returns to Jerusalem.|Juan Marcos regresa a Jerusalén.|Jean-Marc retourne à Jérusalem.|Иоанн Марк возвращается в Иерусалим.
+S|antiochp|ACT 13:14|land|30.75,37.6|Paulus predigt in der Synagoge.|Paul preaches in the synagogue.|Pablo predica en la sinagoga.|Paul prêche dans la synagogue.|Павел проповедует в синагоге.
+S|iconium|ACT 14:1|land||Viele glauben; dann droht ihnen die Steinigung.|Many believe; then they are threatened with stoning.|Muchos creen; luego los amenazan con apedrearlos.|Beaucoup croient; puis on veut les lapider.|Многие уверовали; затем апостолов хотят побить камнями.
+S|lystra|ACT 14:8|land||Ein Gelähmter geht; danach wird Paulus gesteinigt und steht wieder auf.|A lame man walks; then Paul is stoned and gets up again.|Un cojo camina; luego apedrean a Pablo y se levanta.|Un infirme marche; puis Paul est lapidé et se relève.|Хромой ходит; затем Павла побивают камнями, но он встаёт.
+S|derbe|ACT 14:20|land||Viele werden Jünger. Von hier gehen sie denselben Weg zurück.|Many become disciples. From here they go back the same way.|Muchos se hacen discípulos. De aquí vuelven por el mismo camino.|Beaucoup deviennent disciples. De là, ils reviennent par le même chemin.|Многие становятся учениками. Отсюда они возвращаются той же дорогой.
+S|attalia|ACT 14:25|land|32.35,37.55;32.45,37.9;31.2,38.35;30.8,37.6;30.85,36.98|Über Lystra, Ikonion, Antiochia und Perge zum Hafen.|By way of Lystra, Iconium, Antioch and Perga to the port.|Por Listra, Iconio, Antioquía y Perge hasta el puerto.|Par Lystre, Icone, Antioche et Perge jusqu’au port.|Через Листру, Иконию, Антиохию и Пергию к гавани.
+S|antioch|ACT 14:26|sea|31.0,36.3;32.7,35.86;34.6,35.85;35.9,36.1|Zurück berichten sie, was Gott getan hat.|Back home they report what God has done.|De regreso cuentan lo que Dios ha hecho.|De retour, ils racontent ce que Dieu a fait.|Вернувшись, они рассказывают, что сделал Бог.
+
+J|paul2|Paulus 2|Paul 2|Pablo 2|Paul 2|Павел 2
+S|antioch|ACT 15:40|land||Paulus bricht mit Silas auf.|Paul sets out with Silas.|Pablo parte con Silas.|Paul part avec Silas.|Павел отправляется в путь с Силой.
+S|derbe|ACT 16:1|land|36.2,36.85;35.3,37.0;34.89,36.92;34.78,37.35|Durch Syrien und Zilizien zu den Gemeinden der ersten Reise.|Through Syria and Cilicia to the churches of the first journey.|Por Siria y Cilicia a las iglesias del primer viaje.|Par la Syrie et la Cilicie vers les Églises du premier voyage.|Через Сирию и Киликию к церквам первого путешествия.
+S|lystra|ACT 16:3|land||Timotheus kommt mit.|Timothy joins them.|Timoteo se une a ellos.|Timothée se joint à eux.|К ним присоединяется Тимофей.
+S|troas|ACT 16:9|land|32.4,37.9;31.2,38.4;30.4,39.4;28.6,39.75;27.2,39.75|In der Nacht ruft ihn ein Mann aus Mazedonien.|At night a man of Macedonia calls him.|De noche lo llama un varón macedonio.|La nuit, un Macédonien l’appelle.|Ночью его зовёт муж македонянин.
+S|samothrace|ACT 16:11|sea|25.95,39.95|Mit gutem Wind auf dem Weg nach Europa.|With a fair wind on the way to Europe.|Con viento favorable rumbo a Europa.|Par bon vent, en route vers l’Europe.|С попутным ветром по дороге в Европу.
+S|neapolis|ACT 16:11|sea|24.88,40.84|Der Hafen von Philippi.|The port of Philippi.|El puerto de Filipos.|Le port de Philippes.|Гавань города Филиппы.
+S|philippi|ACT 16:12|land||Lydia und der Gefängniswärter kommen zum Glauben.|Lydia and the jailer come to faith.|Lidia y el carcelero creen.|Lydie et le geôlier deviennent croyants.|Уверовали Лидия и темничный страж.
+S|thessalonica|ACT 17:1|land|23.85,40.82;23.47,40.63|Drei Sabbate in der Synagoge, dann ein Aufruhr.|Three Sabbaths in the synagogue, then a riot.|Tres sábados en la sinagoga y luego un alboroto.|Trois sabbats à la synagogue, puis une émeute.|Три субботы в синагоге, затем мятеж.
+S|berea|ACT 17:11|land||Sie prüfen täglich in der Schrift, ob es so ist.|They examine the Scriptures daily to see if it is so.|Escudriñan cada día las Escrituras.|Chaque jour, ils examinent les Écritures.|Они каждый день разбирают Писания.
+S|athens|ACT 17:22|sea|22.68,40.33;23.2,39.8;24.1,39.5;24.28,38.95;24.68,38.08;24.15,37.6;23.68,37.72|Die Rede auf dem Areopag vom unbekannten Gott.|The speech on the Areopagus about the unknown God.|El discurso en el Areópago sobre el Dios no conocido.|Le discours à l’Aréopage sur le Dieu inconnu.|Речь в Ареопаге о неведомом Боге.
+S|corinth|ACT 18:11|land|23.35,37.98|Anderthalb Jahre bei Aquila und Priszilla.|A year and a half with Aquila and Priscilla.|Año y medio con Aquila y Priscila.|Un an et demi avec Aquilas et Priscille.|Полтора года вместе с Акилой и Прискиллой.
+S|cenchreae|ACT 18:18|land||Der Osthafen von Korinth.|The eastern port of Corinth.|El puerto oriental de Corinto.|Le port oriental de Corinthe.|Восточная гавань Коринфа.
+S|ephesus|ACT 18:19|sea|23.35,37.6;24.2,37.5;24.66,37.52;25.22,37.5;25.7,37.68;26.35,37.8;26.85,37.88|Ein kurzer Besuch; er verspricht wiederzukommen.|A short visit; he promises to return.|Una breve visita; promete volver.|Une brève visite; il promet de revenir.|Короткое посещение; он обещает вернуться.
+S|caesarea|ACT 18:22|sea|27.05,37.72;27.08,37.35;27.2,36.96;27.35,36.6;28.25,36.55;29.2,36.05;31.0,35.1;32.3,34.3;33.6,33.3|Er geht hinauf und grüßt die Gemeinde.|He goes up and greets the church.|Sube y saluda a la iglesia.|Il monte saluer l’Église.|Он идёт приветствовать церковь.
+S|antioch|ACT 18:22|land|35.23,31.78;35.4,32.7;36.31,33.51;36.72,35.1|Zurück am Ausgangspunkt.|Back where he began.|De vuelta al punto de partida.|De retour au point de départ.|Снова там, откуда вышел.
+
+J|paul3|Paulus 3|Paul 3|Pablo 3|Paul 3|Павел 3
+S|antioch|ACT 18:23|land||Der dritte Aufbruch.|The third departure.|La tercera partida.|Le troisième départ.|Третье отправление.
+S|galatia|ACT 18:23|land|36.2,36.85;35.3,37.0;34.89,36.92;34.78,37.35;33.36,37.4;32.49,37.87|Er stärkt alle Jünger.|He strengthens all the disciples.|Fortalece a todos los discípulos.|Il affermit tous les disciples.|Он утверждает всех учеников.
+S|ephesus|ACT 19:10|land|30.0,38.3;28.6,38.0|Gut zwei Jahre; das Wort erreicht die ganze Provinz.|More than two years; the word reaches the whole province.|Más de dos años; la palabra llega a toda la provincia.|Plus de deux ans; la parole atteint toute la province.|Более двух лет; слово доходит до всей провинции.
+S|macedonia|ACT 20:1|sea|27.15,38.45;27.0,39.3;26.16,39.75;25.3,40.3;24.6,40.86;24.28,41.0;23.6,40.75|Er ermutigt die Gemeinden.|He encourages the churches.|Anima a las iglesias.|Il encourage les Églises.|Он ободряет церкви.
+S|corinth|ACT 20:3|land|22.4,39.7;22.45,38.85;23.2,38.35;23.3,38.02|Drei Monate in Griechenland, wohl in Korinth.|Three months in Greece, probably in Corinth.|Tres meses en Grecia, probablemente en Corinto.|Trois mois en Grèce, sans doute à Corinthe.|Три месяца в Греции, вероятно, в Коринфе.
+S|philippi|ACT 20:6|land|23.35,38.05;23.1,38.4;22.35,38.9;22.3,39.7;22.6,40.55;23.5,40.68|Wegen eines Anschlags geht er über Land zurück.|Because of a plot he returns by land.|Por un complot regresa por tierra.|À cause d’un complot, il revient par voie de terre.|Из-за заговора он возвращается по суше.
+S|troas|ACT 20:9|sea|24.45,40.86;24.92,40.7;25.4,40.28;25.95,39.95|Eutychus fällt aus dem Fenster und lebt.|Eutychus falls from the window and lives.|Eutico cae de la ventana y vive.|Eutychus tombe de la fenêtre, et il vit.|Евтих падает из окна и остаётся жив.
+S|assos|ACT 20:13|land||Paulus geht zu Fuß, die anderen fahren mit dem Schiff.|Paul goes on foot, the others by ship.|Pablo va a pie; los demás, en barco.|Paul va à pied, les autres en bateau.|Павел идёт пешком, остальные плывут.
+S|mitylene|ACT 20:14|sea|26.5,39.4|Die Hafenstadt auf Lesbos.|The port on Lesbos.|El puerto de Lesbos.|Le port de Lesbos.|Гавань на Лесбосе.
+S|miletus|ACT 20:17|sea|26.72,38.95;26.2,38.68;26.25,38.3;26.5,37.98;27.0,37.72;27.12,37.58|Abschied von den Ältesten aus Ephesus.|Farewell to the elders of Ephesus.|Despedida de los ancianos de Éfeso.|Adieux aux anciens d’Éphèse.|Прощание с пресвитерами Ефеса.
+S|cos|ACT 21:1|sea|27.1,37.3|Weiter von Insel zu Insel.|On from island to island.|De isla en isla.|D’île en île.|Дальше от острова к острову.
+S|rhodes|ACT 21:1|sea|27.35,36.62;27.9,36.55|Am nächsten Tag Rhodos.|The next day Rhodes.|Al día siguiente, Rodas.|Le lendemain, Rhodes.|На следующий день Родос.
+S|patara|ACT 21:1|sea|28.7,36.35|Hier steigen sie um auf ein Schiff nach Phönizien.|Here they change to a ship bound for Phoenicia.|Aquí toman otro barco hacia Fenicia.|Ici, ils changent de navire pour la Phénicie.|Здесь они пересаживаются на корабль в Финикию.
+S|tyre|ACT 21:4|sea|30.4,35.3;32.2,34.35;33.8,33.6|Sieben Tage bei den Jüngern.|Seven days with the disciples.|Siete días con los discípulos.|Sept jours chez les disciples.|Семь дней у учеников.
+S|ptolemais|ACT 21:7|sea|35.05,33.1|Ein Tag bei den Geschwistern.|One day with the believers.|Un día con los hermanos.|Un jour chez les frères.|Один день у братьев.
+S|caesarea|ACT 21:11|land|34.99,32.75|Agabus kündigt die Gefangennahme an.|Agabus foretells the arrest.|Agabo anuncia el arresto.|Agabus annonce l’arrestation.|Агав предсказывает арест.
+S|jerusalem|ACT 21:17|land|34.95,32.05|Die Brüder nehmen ihn freudig auf.|The brothers welcome him gladly.|Los hermanos lo reciben con gozo.|Les frères l’accueillent avec joie.|Братья радушно принимают его.
+
+J|paul4|Nach Rom|To Rome|A Roma|Vers Rome|В Рим
+S|caesarea|ACT 27:1|land||Als Gefangener des Hauptmanns Julius beginnt die Fahrt.|The voyage begins as a prisoner of the centurion Julius.|Comienza el viaje como preso del centurión Julio.|Le voyage commence: il est prisonnier du centurion Julius.|Путь начинается: он узник сотника Юлия.
+S|sidon|ACT 27:3|sea|34.8,32.85;35.02,33.2|Er darf seine Freunde besuchen.|He is allowed to visit his friends.|Le permiten visitar a sus amigos.|Il peut rendre visite à ses amis.|Ему позволяют навестить друзей.
+S|myra|ACT 27:5|sea|35.3,34.4;34.95,35.75;33.4,35.88;31.9,36.0;30.6,36.0|Umstieg auf ein Schiff aus Alexandria.|Change to a ship from Alexandria.|Cambian a un barco de Alejandría.|Ils prennent un navire d’Alexandrie.|Пересадка на александрийский корабль.
+S|cnidus|ACT 27:7|sea|29.4,36.0;28.55,36.52;27.8,36.55|Der Wind lässt sie kaum vorankommen.|The wind barely lets them make headway.|El viento apenas los deja avanzar.|Le vent les laisse à peine avancer.|Ветер почти не даёт им плыть.
+S|fairhavens|ACT 27:8|sea|26.75,36.0;26.45,35.25;25.8,34.88|Paulus warnt vor der Weiterfahrt.|Paul warns against sailing on.|Pablo advierte que no sigan.|Paul déconseille de poursuivre.|Павел предостерегает от дальнейшего плавания.
+S|cauda|ACT 27:16|sea||Der Sturm Eurakylon reißt das Schiff fort.|The storm called the northeaster sweeps the ship away.|El huracán Euroclidón arrastra la nave.|L’ouragan Euraquilon emporte le navire.|Буря эвроклидон уносит корабль.
+S|malta|ACT 28:1|sea|21.5,34.95;18.0,35.55|Nach vierzehn Tagen Schiffbruch; alle 276 überleben.|After fourteen days, shipwreck; all 276 survive.|Tras catorce días, naufragio; los 276 se salvan.|Après quatorze jours, naufrage; les 276 sont sauvés.|Через четырнадцать дней кораблекрушение; все 276 спаслись.
+S|syracuse|ACT 28:12|sea|14.9,36.35;15.35,36.7|Nach drei Monaten geht es weiter.|After three months they sail on.|Después de tres meses siguen adelante.|Après trois mois, ils repartent.|Через три месяца они плывут дальше.
+S|rhegium|ACT 28:13|sea|15.55,37.6|An der Spitze Italiens.|At the tip of Italy.|En la punta de Italia.|À la pointe de l’Italie.|На южной оконечности Италии.
+S|puteoli|ACT 28:13|sea|15.62,38.32;15.1,39.2;14.3,40.45|Sieben Tage bei den Christen am Ort.|Seven days with the believers there.|Siete días con los hermanos del lugar.|Sept jours chez les frères du lieu.|Семь дней у местных братьев.
+S|appius|ACT 28:15|land|14.2,41.1;13.4,41.3|Brüder aus Rom kommen ihm entgegen.|Brothers from Rome come to meet him.|Hermanos de Roma salen a recibirlo.|Des frères de Rome viennent à sa rencontre.|Братья из Рима выходят ему навстречу.
+S|rome|ACT 28:16|land||Zwei Jahre predigt er ungehindert, bewacht im eigenen Quartier.|For two years he preaches unhindered, under guard in his own lodging.|Dos años predica sin impedimento, custodiado en su propia casa.|Deux ans, il prêche sans obstacle, gardé dans son logement.|Два года он беспрепятственно проповедует, под стражей, в своём жилище.
