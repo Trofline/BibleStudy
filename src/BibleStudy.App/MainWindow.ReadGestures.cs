@@ -44,6 +44,7 @@ public partial class MainWindow
             new("right", null, L("Rechtsklick"), L("Menü zum Vers")),
             new("drag", null, L("Über Wörter ziehen"), L("Wörter markieren")),
             new("drag", "12", L("Versnummer gedrückt halten und ziehen"), L("Mehrere Verse auswählen")),
+            new("drag", "12", L("Versnummer zur Seite ziehen"), L("Den Vers mitnehmen und in einer Notiz, einem Dokument oder einem Ordner ablegen")),
             new("key", Pretty("Ctrl"), L("{0}+Klick oder {1}+Klick", Pretty("Ctrl"), Pretty("Shift")), L("Einzelne Verse dazunehmen oder alle bis hier")),
             new("key", "← →", L("Pfeiltasten links und rechts"), L("Kapitel zurück und weiter")),
             new("key", jump, L("{0} drücken", jump), L("Gehe zu: eine Bibelstelle, ein Wort oder einen Befehl tippen")),

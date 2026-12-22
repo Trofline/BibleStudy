@@ -39,9 +39,9 @@ public partial class MainWindow
         public ScrollViewer Across = null!;
         public Control Body = null!;
         public StackPanel Chooser = null!;
-        public Canvas Layer = null!;
-        public Border Ghost = null!;
-        public TextBlock GhostText = null!, Info = null!;
+        /// <summary>What is dragged, as a card in the hand.</summary>
+        public DragCard? Card;
+        public TextBlock Info = null!;
         public TextBox Search = null!;
         public Button NewFolder = null!, Rename = null!, Move = null!, Delete = null!, Undo = null!, Vaults = null!;
         public readonly List<SeItem> Sel = [];
@@ -159,11 +159,6 @@ public partial class MainWindow
         // the question which vaults to show: in place of the columns, the first time and when none is chosen
         se.Chooser = new StackPanel { Spacing = 10, Margin = new(16, 8, 16, 16), MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Left, IsVisible = false };
 
-        se.GhostText = new TextBlock { FontWeight = FontWeight.SemiBold, MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis };
-        se.Ghost = new Border { CornerRadius = new(8), Padding = new(10, 5), BorderThickness = new(1), Child = se.GhostText, IsVisible = false, IsHitTestVisible = false, Opacity = 0.95 };
-        se.Ghost.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
-        se.Ghost.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
-        se.Layer = new Canvas { IsHitTestVisible = false, Children = { se.Ghost } };
 
         var dock = new DockPanel();
         DockPanel.SetDock(bar, Dock.Top);
@@ -180,7 +175,7 @@ public partial class MainWindow
         DockPanel.SetDock(se.Chooser, Dock.Top);
         dock.Children.Add(se.Chooser);
         dock.Children.Add(se.Body);
-        se.Root = new Grid { Children = { dock, se.Layer }, Background = Brushes.Transparent, Focusable = true };
+        se.Root = new Grid { Children = { dock }, Background = Brushes.Transparent, Focusable = true };
         se.Root.KeyDown += (_, e) =>
         {
             if (e.Source is TextBox) return;
@@ -548,10 +543,9 @@ public partial class MainWindow
             {
                 if (Math.Abs(p.X - se.From.X) < 6 && Math.Abs(p.Y - se.From.Y) < 6) return;
                 se.Dragging = true;
-                se.GhostText.Text = se.Drag.Count == 1 ? Shorten(se.Drag[0].Title, 40) : L("{0} Einträge", se.Drag.Count);
-                se.Ghost.IsVisible = true;
+                se.Card = DragCard.Lift(se.Root, null, e.GetPosition, se.Drag.Count > 1 ? IcoCopy : se.Drag[0].Kind == SeKind.Folder ? IcoFolder : IcoMark,
+                    se.Drag.Count == 1 ? Shorten(se.Drag[0].Title, 60) : L("{0} Einträge", se.Drag.Count), null, se.Drag.Count);
             }
-            Canvas.SetLeft(se.Ghost, p.X + 14); Canvas.SetTop(se.Ghost, p.Y + 10);
             var over = SeTargetAt(p);
             if (over != se.Over)
             {
@@ -560,13 +554,16 @@ public partial class MainWindow
                 over?.Highlight(true);
                 SeHoverOpen(over);
             }
+            se.Card?.Move(e.GetPosition, over?.Control);
             SeEdgeScroll(p);
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         se.Root.AddHandler(InputElement.PointerReleasedEvent, (object? _, PointerReleasedEventArgs e) =>
         {
             if (se.Drag is null) return;
             var drag = se.Drag; var dragging = se.Dragging; var over = se.Over; var pressed = se.Press;
-            se.Drag = null; se.Dragging = false; se.Ghost.IsVisible = false; se.Press = null;
+            se.Drag = null; se.Dragging = false; se.Press = null;
+            var card = se.Card; se.Card = null;
+            if (over is not null) card?.Land(card.PlaceOf(over.Control)); else card?.Cancel();
             se.Over?.Highlight(false); se.Over = null; se.Hover?.Stop();
             if (!dragging)
             {

@@ -671,11 +671,6 @@
                             </ScrollViewer>
                             <TextBlock x:Name="DocStatus" Grid.Row="4" Classes="caption" Margin="2,6,0,0" />
                         </Grid>
-                        <Canvas x:Name="DocDragLayer" IsHitTestVisible="False">
-                            <Border x:Name="DocDragGhost" IsVisible="False" Padding="12,7" CornerRadius="8" Opacity="0.95" Background="{DynamicResource BsAccentSoft}" BorderBrush="{DynamicResource BsAccent}" BorderThickness="1">
-                                <TextBlock x:Name="DocDragText" MaxWidth="260" TextTrimming="CharacterEllipsis" />
-                            </Border>
-                        </Canvas>
                     </Grid>
                 </TabItem>
                 <TabItem ToolTip.Tip="KI-Assistent (Claude)">
@@ -1429,6 +1424,7 @@
             <local:TimelineView x:Name="TimelinePane" IsVisible="False" Background="{DynamicResource BsBackground}" />
             <local:FamilyView x:Name="FamilyPane" IsVisible="False" Background="{DynamicResource BsBackground}" />
             <local:KnowledgeView x:Name="KnowledgePane" IsVisible="False" Background="{DynamicResource BsBackground}" />
+            <local:WonderView x:Name="WonderPane" IsVisible="False" Background="{DynamicResource BsBackground}" />
             <Grid x:Name="WorkHost" IsVisible="False" Background="{DynamicResource BsBackground}" />
         </Grid>
         <!-- while a tab is dragged in the split view: where letting go puts it -->

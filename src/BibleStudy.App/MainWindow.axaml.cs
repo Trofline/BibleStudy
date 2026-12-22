@@ -216,6 +216,7 @@ public partial class MainWindow : AppWindow
         InitTopics();
         InitTimeline();
         InitFamily();
+        InitWonders();
         InitUpdate();
         InitAutoResources();
         InitLogo();
@@ -277,8 +278,12 @@ public partial class MainWindow : AppWindow
         _pendingTranslation = null;
     }
 
-    void ApplyTheme(int index) =>
-        Avalonia.Application.Current!.RequestedThemeVariant = index switch { 1 => Avalonia.Styling.ThemeVariant.Light, 2 => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
+    void ApplyTheme(int index)
+    {
+        var wanted = index switch { 1 => Avalonia.Styling.ThemeVariant.Light, 2 => Avalonia.Styling.ThemeVariant.Dark, _ => Avalonia.Styling.ThemeVariant.Default };
+        if (wanted == ActualThemeVariant) Avalonia.Application.Current!.RequestedThemeVariant = wanted;   // nothing to see: no fade
+        else FadeLook(() => Avalonia.Application.Current!.RequestedThemeVariant = wanted);
+    }
 
     void SaveSettings()
     {
@@ -317,7 +322,7 @@ public partial class MainWindow : AppWindow
         _ = RefreshWidgetsAsync();   // the widgets on the phone show what this page shows
     }
 
-    void ShowReader() { ClosePanelOnPhone(); if (_activeWork is not null) ShowWork(null); EnsureReaderPane(); UpdateReadBar(); Home.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false; ReaderHost.IsVisible = true; OnReaderShown(); }
+    void ShowReader() { ClosePanelOnPhone(); if (_activeWork is not null) ShowWork(null); EnsureReaderPane(); UpdateReadBar(); Home.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false; WonderPane.IsVisible = false; ReaderHost.IsVisible = true; OnReaderShown(); }
 
     async Task GoToAsync(string bookId, int chapter, int? verse = null)
     {
@@ -356,7 +361,7 @@ public partial class MainWindow : AppWindow
 
     async Task GoBackAsync()
     {
-        if (Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
+        if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
         RememberPlace();
         if (_history.Count < 2) return;
         _forward.Add(_history[^1]);
@@ -369,7 +374,7 @@ public partial class MainWindow : AppWindow
     /// <summary>The way back again, after <see cref="GoBackAsync"/>; a new jump somewhere else forgets it (as in a browser).</summary>
     async Task GoForwardAsync()
     {
-        if (Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
+        if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
         if (_forward.Count == 0) return;
         RememberPlace();
         var target = _forward[^1];
@@ -886,6 +891,7 @@ public partial class MainWindow : AppWindow
             TouchTap.Defer(this, e, () => { _verseTapReplay = true; try { OnVersePressed(verse, e, foreign); } finally { _verseTapReplay = false; } });
             return;
         }
+        _noteBeforePress = _noteRef;   // pressing opens the note of this verse: carried away, the verse is meant for the note before (see MainWindow.VerseCarry)
         var props = e.GetCurrentPoint(this).Properties;
         var withKeys = e.KeyModifiers.HasFlag(Mods.Ctrl) || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         var chosenBefore = !foreign && _selVerses.Count > 1 && _selVerses.Contains(verse) ? _selVerses.ToList() : null;   // several chosen verses, one of them clicked
