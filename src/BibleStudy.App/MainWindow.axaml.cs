@@ -146,7 +146,7 @@ public partial class MainWindow : AppWindow
         InitHistoryMenu();
         AddHandler(PointerPressedEvent, OnMouseSideButtons, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         ReadBtn.Click += (_, _) => SetRead(_curBook, [_curChapter], ReadBtn.IsChecked == true);
-        Home.ChapterChosen += async (book, chapter) => await GoToAsync(book, chapter);
+        Home.ChapterChosen += async (book, chapter) => { _openedFrom = Home.HeadCardIn(this); await GoToAsync(book, chapter); };
         Home.ReadChanged += (book, chapters, read) => SetRead(book, chapters, read, celebrate: chapters.Count == 1 && Home.OpenBook == book);   // a tick in the grid of a book, not a whole section at once
 
         ActualThemeVariantChanged += async (_, _) => await RedrawChapterAsync(); // highlight opacity depends on the theme
@@ -768,6 +768,15 @@ public partial class MainWindow : AppWindow
             Add(sign);
         }
         (Run Run, object? Mark, bool Selected, bool Jesus)? mergeable = null;
+        var lines = PoetryOf(d, rawText);
+        if (_settings.Justify) tb.TextAlignment = lines.Count > 0 ? TextAlignment.Left : TextAlignment.Justify;
+        var initial = InitialOf(d, rawText);   // the large first letter of the chapter: where it stands in the text, -1 = none
+        if (initial >= 0)
+        {
+            // lines of one fixed height would push the high letter out of the block: here each line is as high as its letters, with the same air between them
+            var air = Math.Max(0, size * _settings.LineSpacing - NaturalLine(tb.FontFamily, size));
+            tb.LineHeight = double.NaN; tb.LineSpacing = air; tb.Margin = new(0, 0, 12, Math.Round(air / 2 - size * 0.35));   // (less what the high letter reaches below the line)
+        }
         foreach (var s in v.Segments)
         {
             if (s.NoteId is int nid)
@@ -785,11 +794,20 @@ public partial class MainWindow : AppWindow
             foreach (var m in marks) { cuts.Add(Math.Clamp(m.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(m.End - raw, 0, s.Text.Length)); }
             if (sel is { } sl) { cuts.Add(Math.Clamp(sl.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(sl.End - raw, 0, s.Text.Length)); }
             foreach (var df in diffs) { cuts.Add(Math.Clamp(df.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(df.End - raw, 0, s.Text.Length)); }
+            foreach (var line in lines) cuts.Add(Math.Clamp(line.Offset - raw, 0, s.Text.Length));
+            if (initial >= 0) { cuts.Add(Math.Clamp(initial - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(initial + 1 - raw, 0, s.Text.Length)); }
             var points = cuts.ToList();
             for (var i = 0; i + 1 < points.Count; i++)
             {
                 var piece = s.Text[points[i]..points[i + 1]];
                 var from = raw + points[i];
+                if (lines.Count > 0 && lines[0].Offset <= from)
+                {
+                    // a new line of the poem (no text of the verse: RunMap leaves it out)
+                    Add(new Run(lines[0].Level > 1 ? IsPhone ? "\n\u00A0\u00A0\u00A0\u00A0" : "\n\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0" : "\n"));
+                    lines.RemoveAt(0); mergeable = null;
+                }
+                var isInitial = from == initial && piece.Length == 1;
                 // Neighbouring pieces with the same background are drawn as one run: two backgrounds that touch leave a thin dark seam
                 // between them (their edges are anti-aliased). Not while the word study is on: there every word is painted on its own.
                 var selected = sel is { } sq && piece.Length > 0 && sq.Start <= from && sq.End >= from + piece.Length;
@@ -798,7 +816,7 @@ public partial class MainWindow : AppWindow
                 // run is an element of its own that is styled and attached (Psalm 119 took 117 ms to build on a fast computer, several times
                 // that on a phone). Avalonia shapes neighbouring runs of the same font together anyway, so the letters are the same.
                 var plain = !selected && markHere is null && !(piece.Length > 0 && diffs.Any(x => x.Start <= from && x.End >= from + piece.Length));
-                if (!study && (selected || markHere is not null || plain) && mergeable is { } mg && mg.Selected == selected && ReferenceEquals(mg.Mark, markHere) && mg.Jesus == s.WordsOfJesus && piece.Length > 0)
+                if (!study && !isInitial && (selected || markHere is not null || plain) && mergeable is { } mg && mg.Selected == selected && ReferenceEquals(mg.Mark, markHere) && mg.Jesus == s.WordsOfJesus && piece.Length > 0)
                 {
                     mg.Run.Text += piece;
                     pos += piece.Length;
@@ -806,14 +824,15 @@ public partial class MainWindow : AppWindow
                     runs[^1] = runs[^1] with { Len = runs[^1].Len + piece.Length };
                     continue;
                 }
-                var run = new Run(piece);
-                mergeable = (selected || markHere is not null || plain && !study) ? (run, markHere, selected, s.WordsOfJesus) : null;
+                var inked = !study && !selected && markHere is not null ? new InkRun(piece) { Ink = MarkColor(markHere.Mark.Color), Core = markHere.Core, MarkId = markHere.Mark.Id } : null;   // a stroke of the marker
+                var run = inked ?? new Run(piece);
+                mergeable = isInitial ? null : (selected || markHere is not null || plain && !study) ? (run, markHere, selected, s.WordsOfJesus) : null;
                 if (s.WordsOfJesus && _settings.JesusRed && Color.TryParse(_settings.JesusColor, out var jesusColor)) run.Foreground = new SolidColorBrush(jesusColor);
                 else if (s.WordsOfJesus && _settings.JesusRed) run.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsJesus"));
                 if (sel is { } sp && piece.Length > 0 && sp.Start <= from && sp.End >= from + piece.Length) run.Background = SelectionBrush();
                 else if (marks.LastOrDefault(m => m.Start <= from && m.End >= from + piece.Length) is { } mark)
                 {
-                    run.Background = HighlightBrush(mark.Mark.Color, mark.Core);
+                    if (inked is null) run.Background = HighlightBrush(mark.Mark.Color, mark.Core);
                     if (mark.Core) run.FontWeight = FontWeight.SemiBold;
                     if (mark.Estimated && !study) run.TextDecorations = EstimatedUnderline;   // only a guess at the place: a click corrects it
                 }
@@ -822,6 +841,11 @@ public partial class MainWindow : AppWindow
                 {
                     spans.Add(new WordSpan(pos, pos + piece.Length, [.. s.Strongs], s.Text, null, run, run.Background));
                     if (study) run.TextDecorations = s.Estimated ? EstimatedUnderline : TextDecorations.Underline;
+                }
+                if (isInitial)
+                {
+                    run.FontSize = Math.Round(size * 2.15); run.FontFamily = UiSerif; run.FontWeight = FontWeight.SemiBold;
+                    if (!(s.WordsOfJesus && _settings.JesusRed)) run.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsAccent"));
                 }
                 runs.Add(new RunMap(pos, from, piece.Length));
                 Add(run);

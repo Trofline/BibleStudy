@@ -57,7 +57,7 @@ public partial class MainWindow
         CloseAnimBox.ItemsSource = new[] { L("Weich (wegzoomen)"), L("Unscharf (verschwimmen)"), L("Dezent (nur ausblenden)"), L("Röhrenfernseher"), L("Keine") };
         CloseAnimBox.SelectedIndex = Math.Max(0, Array.IndexOf(CloseStyles, CloseStyle));
         CloseAnimBox.SelectionChanged += (_, _) => { if (CloseAnimBox.SelectedIndex >= 0) { _settings.CloseAnimation = CloseStyles[CloseAnimBox.SelectedIndex]; SaveSettings(); } };
-        HeadingCheck.IsChecked = _settings.ChapterHeading; SceneCheck.IsChecked = _settings.BookScenes; ScrollReadCheck.IsChecked = _settings.ScrollMarksRead;
+        HeadingCheck.IsChecked = _settings.ChapterHeading; SceneCheck.IsChecked = _settings.BookScenes; InitPageBeauty(); ScrollReadCheck.IsChecked = _settings.ScrollMarksRead;
         LineLabel.Text = L("Zeilenabstand: {0:0.0}", _settings.LineSpacing); WidthLabel.Text = WidthText();
         SpeakLabel.Text = L("Vorlesen: Geschwindigkeit {0:+0;-0;normal}", _settings.SpeakRate);
         BuildAccentPanel();
@@ -138,14 +138,18 @@ public partial class MainWindow
         BuildJesusColors();
         JustifyCheck.IsCheckedChanged += (_, _) => { _settings.Justify = JustifyCheck.IsChecked == true; Redraw(); };
         HeadingCheck.IsCheckedChanged += (_, _) => { _settings.ChapterHeading = HeadingCheck.IsChecked == true; Redraw(); };
-        SceneCheck.IsCheckedChanged += (_, _) => { _settings.BookScenes = SceneCheck.IsChecked == true; Redraw(); };
+        SceneCheck.IsCheckedChanged += (_, _) => { _settings.BookScenes = SceneCheck.IsChecked == true; SceneDaylightCheck.IsEnabled = SceneLifeCheck.IsEnabled = _settings.BookScenes; Redraw(); };
+        SceneDaylightCheck.IsCheckedChanged += (_, _) => { _settings.SceneDaylight = SceneDaylightCheck.IsChecked == true; Redraw(); };
+        SceneLifeCheck.IsCheckedChanged += (_, _) => { _settings.SceneLife = SceneLifeCheck.IsChecked == true; Redraw(); };
+        LargeInitialCheck.IsCheckedChanged += (_, _) => { _settings.LargeInitial = LargeInitialCheck.IsChecked == true; Redraw(); };
+        PoetryCheck.IsCheckedChanged += (_, _) => { _settings.PoetryInLines = PoetryCheck.IsChecked == true; Redraw(); };
         ScrollReadCheck.IsCheckedChanged += (_, _) => { _settings.ScrollMarksRead = ScrollReadCheck.IsChecked == true; SaveSettings(); };
         SpeakSlider.ValueChanged += (_, e) => { _settings.SpeakRate = (int)e.NewValue; SpeakLabel.Text = L("Vorlesen: Geschwindigkeit {0:+0;-0;normal}", _settings.SpeakRate); SaveSettings(); };
         ClearHistoryBtn.Click += (_, _) => { _settings.SearchHistory.Clear(); SaveSettings(); RefreshSearchHistory(); };
         ResetSettingsBtn.Click += (_, _) =>
         {
             FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; FontBox.SelectedItem = ReaderFonts[0]; VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0; HeadingSizeSlider.Value = 1.1;
-            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
+            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; SceneDaylightCheck.IsChecked = SceneLifeCheck.IsChecked = LargeInitialCheck.IsChecked = PoetryCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
         };
 
         ReaderScroll.ScrollChanged += (_, _) => MoveReaderScene();
@@ -297,11 +301,11 @@ public partial class MainWindow
         var res = Application.Current!.Resources;
         // Fluent derives sliders, check boxes and focus rings from the system accent
         var dark = ActualThemeVariant == ThemeVariant.Dark;
-        var baseColor = Color.Parse(dark ? accent.Dark : accent.Light);
+        var baseColor = Color.Parse(dark ? accent.Dark : LightAccent(accent.Light));
         res["SystemAccentColor"] = baseColor;
         res["SystemAccentColorLight1"] = Mix(baseColor, Colors.White, 0.15); res["SystemAccentColorLight2"] = Mix(baseColor, Colors.White, 0.3); res["SystemAccentColorLight3"] = Mix(baseColor, Colors.White, 0.45);
         res["SystemAccentColorDark1"] = Mix(baseColor, Colors.Black, 0.15); res["SystemAccentColorDark2"] = Mix(baseColor, Colors.Black, 0.3); res["SystemAccentColorDark3"] = Mix(baseColor, Colors.Black, 0.45);
-        foreach (var (variant, hex, paper) in new[] { (ThemeVariant.Light, accent.Light, "#FFFCF6"), (ThemeVariant.Dark, accent.Dark, CurrentDark.Surface) })
+        foreach (var (variant, hex, paper) in new[] { (ThemeVariant.Light, LightAccent(accent.Light), CurrentLight.Surface), (ThemeVariant.Dark, accent.Dark, CurrentDark.Surface) })
         {
             if (!res.ThemeDictionaries.TryGetValue(variant, out var provider) || provider is not ResourceDictionary d) continue;
             var c = Color.Parse(hex);

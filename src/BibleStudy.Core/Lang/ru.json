@@ -4647,5 +4647,18 @@
   "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Выбрать и установить определённую версию, в том числе более старую, если с новой что-то не так. Сначала создаётся резервная копия твоих данных.",
   "{0} ist gelesen": "Прочитано: {0}",
   "{0} von {1} Büchern gelesen": "Прочитано книг: {0} из {1}",
-  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "Файл повреждён или устроен иначе, чем ожидалось, и не может быть прочитан."
+  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "Файл повреждён или устроен иначе, чем ожидалось, и не может быть прочитан.",
+  "Lese-Stimmung": "Настроение для чтения",
+  "Papier": "Бумага",
+  "Pergament": "Пергамент",
+  "Sepia": "Сепия",
+  "Nachtschwarz": "Чёрная ночь",
+  "Lesereise": "Путешествие по Библии",
+  "←  Lesereise": "←  Путешествие по Библии",
+  "Karte aller Bücher öffnen": "Открыть карту всех книг",
+  "Jedes gelesene Kapitel bringt Licht auf die Karte.": "Каждая прочитанная глава приносит свет на карту.",
+  "Großer Anfangsbuchstabe am Beginn des Kapitels": "Большая первая буква в начале главы",
+  "Psalmen und andere Dichtung in Verszeilen setzen": "Показывать псалмы и другую поэзию строками",
+  "Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln": "Живой пейзаж: облака плывут, вода мерцает, звёзды мигают",
+  "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "Пейзаж следует времени суток (тёплое утро, вечерние сумерки, ночью звёзды)"
 }

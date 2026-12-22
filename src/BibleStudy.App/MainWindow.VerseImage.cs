@@ -30,7 +30,7 @@ public partial class MainWindow
         var mark = new TextBlock { Text = "BibleStudy", FontSize = 20, Opacity = 0.45, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 40) };
         // the landscape of the book at night, a little darker where the words stand; without the landscapes the plain dark ground
         var scene = _settings.BookScenes && _books.FirstOrDefault(b => b.Id == _curBook) is { } book
-            ? BookScene.Picture(SceneOf(_books, book, _curChapter, card: true) with { Low = true }, new PixelSize(1080, 1080), 2.5, dark: true, Color.Parse("#10141B")) : null;
+            ? BookScene.Picture(SceneOf(_books, book, _curChapter, card: true) with { Low = true, Hour = null }, new PixelSize(1080, 1080), 2.5, dark: true, Color.Parse("#10141B")) : null;
         var root = new Grid
         {
             Width = 1080, Height = 1080,

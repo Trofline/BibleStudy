@@ -126,6 +126,40 @@ var panel = C<StackPanel>("ReaderPanel");
 // headings grow with the reading font and the heading slider: the size comes from the window, own headings (level 2) are 1.1 times larger
 double HeadSize() => (double)typeof(MainWindow).GetProperty("HeadingSize", All)!.GetValue(win)!;
 bool IsHead(TextBlock? t, bool own = false) => t is not null && (Math.Abs(t.FontSize - HeadSize()) < 0.05 || (own && Math.Abs(t.FontSize - HeadSize() * 1.1) < 0.05));
+// the look of the page: the large first letter, the moods, marks drawn like with a pen, the map of all books
+{
+    var pageLook = F<AppSettings>("_settings");
+    List<Avalonia.Controls.Documents.Run> Runs(int verse) => ((Control)F<System.Collections.IDictionary>("_verseBoxes")[verse]!).GetVisualDescendants().OfType<ReaderTextBlock>().First().Inlines!.OfType<Avalonia.Controls.Documents.Run>().ToList();
+    Check("the chapter begins with a large letter", Runs(1).Any(r => r.Text!.Length == 1 && r.FontSize > 1.8 * pageLook.FontSize), string.Join("|", Runs(1).Select(r => r.Text)));
+    Check("only the first verse has one", !Runs(2).Any(r => r.FontSize > 1.8 * pageLook.FontSize));
+    C<CheckBox>("LargeInitialCheck").IsChecked = false; Settle(600);
+    Check("the large letter can be switched off", !Runs(1).Any(r => r.FontSize > 1.8 * pageLook.FontSize));
+    C<CheckBox>("LargeInitialCheck").IsChecked = true; Settle(600);
+
+    var (themeBefore, darkBefore) = (C<ComboBox>("ThemeBox").SelectedIndex, pageLook.DarkBackground);
+    Avalonia.Media.Color Ground() => ((Avalonia.Media.ISolidColorBrush)win.FindResource(win.ActualThemeVariant, "BsBackground")!).Color;
+    Call("ChooseMood", "Sepia", null); Settle(500);
+    Check("sepia: a brown page in the light look", win.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light && Ground() == Avalonia.Media.Color.Parse("#E3CDAF"), Ground().ToString());
+    Call("ChooseMood", null, "Schwarz"); Settle(500);
+    Check("night black: a black page in the dark look", win.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark && Ground() == Avalonia.Media.Colors.Black, Ground().ToString());
+    Call("ChooseMood", "Papier", null); Settle(300);
+    Check("paper is the page as before", Ground() == Avalonia.Media.Color.Parse("#F6F1E6"), Ground().ToString());
+    C<ComboBox>("DarkBackgroundBox").SelectedIndex = 0; pageLook.DarkBackground = darkBefore; Call("ApplyDarkBackground"); C<ComboBox>("ThemeBox").SelectedIndex = themeBefore; Settle(500);
+
+    var pen = F<VaultStore>("_vault"); var penMark = pen.AddMark(tid, new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), 0, 4, "Dies", "#F2C94C", "", null, []);
+    Call("RefreshCollection"); Call("RefreshCells"); Call("DrawNewMarks", new HashSet<long>()); Settle(700);
+    Check("marked words are a stroke of the marker", Runs(2).OfType<InkRun>().Any(r => r.Text == "Dies" && r.Background is null), string.Join("|", Runs(2).Select(r => r.Text)));
+    foreach (var m in pen.GetMarks("GEN", 1).Where(m => m.Ref.Verse == 2).ToList()) pen.DeleteMark(m.Id);
+    Call("RefreshCollection"); Call("RefreshCells"); Settle(200);
+
+    typeof(MainWindow).GetMethod("ShowHome", All, [])!.Invoke(win, null); Settle(500);
+    var start = win.GetVisualDescendants().OfType<HomeView>().First();
+    start.OpenJourney(); Settle(500);
+    Check("the journey shows the map", start.GetVisualDescendants().OfType<JourneyMap>().Any());
+    start.GetVisualDescendants().OfType<Button>().First(b => (b.Content as string)?.StartsWith('←') == true).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(400);
+    Check("and back to the books", !start.GetVisualDescendants().OfType<JourneyMap>().Any());
+    Call("ShowReader"); RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(500);
+}
 var heads = panel.Children.OfType<Border>().Select(b => b.Child as TextBlock).Where(t => IsHead(t)).Select(t => t!.Text).ToList();
 Console.WriteLine("headings shown: " + string.Join(" | ", heads));
 Check("three imported headings shown", heads.Count == 3, heads.Count.ToString());
@@ -468,11 +502,12 @@ var tbx = C<ComboBox>("TranslationBox");
 tbx.SelectedItem = tbx.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == tidB); Settle(700);
 RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(1200);
 var boxes = F<System.Collections.IDictionary>("_verseBoxes");
+bool Marked(Avalonia.Controls.Documents.Run r) => r is InkRun || r.Background is not null;   // marked words: a stroke of the marker, or a plain ground while the word study is on
 IEnumerable<Avalonia.Controls.Documents.Run> RunsOf(Control c) => c.GetVisualDescendants().OfType<TextBlock>().SelectMany(t => t.Inlines ?? []).OfType<Avalonia.Controls.Documents.Run>();
-var coloredB = RunsOf((Control)boxes[3]!).Where(r => r.Background is not null).Select(r => r.Text).ToList();
+var coloredB = RunsOf((Control)boxes[3]!).Where(r => Marked(r)).Select(r => r.Text).ToList();
 Console.WriteLine("colored runs in B verse 3: " + string.Join("|", coloredB));
 Check("mark from translation A shows in translation B", coloredB.Count > 0, "none colored");
-Check("a guessed place is underlined", RunsOf((Control)boxes[3]!).Any(r => r.Background is not null && r.TextDecorations is not null));
+Check("a guessed place is underlined", RunsOf((Control)boxes[3]!).Any(r => Marked(r) && r.TextDecorations is not null));
 // the place is corrected in the real window: first and last word clicked
 {
     foreach (var w0 in win.OwnedWindows.ToList()) w0.Close(); Settle(400);   // the notice about the data sources of the first start
@@ -489,14 +524,14 @@ Check("a guessed place is underlined", RunsOf((Control)boxes[3]!).Any(r => r.Bac
     Pump(4);
     fix.GetLogicalDescendants().OfType<Button>().First(b => b is not Avalonia.Controls.Primitives.ToggleButton).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     Settle(900);
-    var fixedRuns = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[3]!).Where(r => r.Background is not null).ToList();
+    var fixedRuns = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[3]!).Where(r => Marked(r)).ToList();
     Console.WriteLine("after correction: " + string.Join("|", fixedRuns.Select(r => r.Text)));
     Check("the corrected place is used and no longer a guess", fixedRuns.Count == 1 && fixedRuns[0].Text == "ist der" && fixedRuns[0].TextDecorations is null, string.Join("|", fixedRuns.Select(r => r.Text)));
 }
 Shot(win, "marks-follow");
 tbx.SelectedItem = tbx.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == tid); Settle(700);
 RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(1000);
-var coloredA = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[3]!).Where(r => r.Background is not null).Select(r => r.Text).ToList();
+var coloredA = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[3]!).Where(r => Marked(r)).Select(r => r.Text).ToList();
 Console.WriteLine("colored runs in A verse 3: " + string.Join("|", coloredA));
 Check("mark still shows in the translation it was made in", coloredA.Count > 0);
 // choosing what goes along, with a real window
@@ -551,8 +586,8 @@ tbx.SelectedItem = tbx.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().Fi
 vFinal.AddMark("weg_bibel", new BibleStudy.Core.Models.VerseRef("GEN", 1, 4), sIdx, sIdx + 9, "Testbibel", "#43A047", "", null, []);
 vFinal.AddMark("weg_bibel", new BibleStudy.Core.Models.VerseRef("GEN", 1, 5), sIdx, sIdx + 10, "Gibtsnicht", "#43A047", "", null, []);
 RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(1000);
-var gone4 = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[4]!).Where(r => r.Background is not null).Select(r => r.Text).ToList();
-var gone5 = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[5]!).Where(r => r.Background is not null).Select(r => r.Text).ToList();
+var gone4 = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[4]!).Where(r => Marked(r)).Select(r => r.Text).ToList();
+var gone5 = RunsOf((Control)F<System.Collections.IDictionary>("_verseBoxes")[5]!).Where(r => Marked(r)).Select(r => r.Text).ToList();
 Console.WriteLine("missing-translation runs: " + string.Join("|", gone4) + " / " + string.Join("|", gone5));
 Check("mark of a missing translation shows by its words", gone4.Any(t => t!.Contains("Testbibel")), string.Join("|", gone4));
 Check("mark whose words are not in the verse stays away", !gone5.Any(t => t!.Contains("Gibtsnicht")) && gone5.Count == 0, string.Join("|", gone5));
@@ -571,7 +606,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     tbx.SelectedItem = tbx.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == tidB); Settle(700);
     vFinal.AddMark(tid, new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), sIdx, sIdx + 9, "Testbibel", "#43A047", "", null, []);
     RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(1200);
-    var dashed = TbOf(2).Inlines!.OfType<Avalonia.Controls.Documents.Run>().First(r => r.Background is not null && r.TextDecorations is not null);
+    var dashed = TbOf(2).Inlines!.OfType<Avalonia.Controls.Documents.Run>().First(r => Marked(r) && r.TextDecorations is not null);
     foreach (var w0 in win.OwnedWindows.ToList()) w0.Close(); Settle(300);
     ClickRun(TbOf(2), dashed);
     Window? cor = null; var t1 = DateTime.Now;
@@ -850,7 +885,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Check("selected words of that column are marked in its translation", fv.GetMarks(jBook, jCh).Any(m => !m.WholeVerse && m.Ref.Verse == 5 && m.Start == 0 && m.End == 4));
         var cellsNow = ((System.Collections.IEnumerable)F<object>("_cells")).Cast<object>().Select(c => (Data: c.GetType().GetProperty("Data")!.GetValue(c)!, Tb: (SelectableTextBlock)c.GetType().GetProperty("Tb")!.GetValue(c)!))
             .Where(c => (bool)c.Data.GetType().GetProperty("Foreign")!.GetValue(c.Data)! && (int)c.Data.GetType().GetProperty("Number")!.GetValue(c.Data)! == 5).ToList();
-        Check("the words show their color in that column", cellsNow.Any(c => c.Tb.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Any(r => r.Background is Avalonia.Media.ISolidColorBrush { Color: var rc } && rc.B > rc.R)));
+        Check("the words show their color in that column", cellsNow.Any(c => c.Tb.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Any(r => (r is InkRun ink ? ink.Ink : (r.Background as Avalonia.Media.ISolidColorBrush)?.Color) is { } rc && rc.B > rc.R)));
         Call("UnmarkForeign", fv.GetMarks(jBook, jCh).Where(m => m.Ref.Verse == 5 && (m.Color == "#F26D6D" || m.Color == "#6FA8F2")).ToList(), r5); Settle(300);
         Check("removed again", fv.GetMarks(jBook, jCh).Count == before);
     }
