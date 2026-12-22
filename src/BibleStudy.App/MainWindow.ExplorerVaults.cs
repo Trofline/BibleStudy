@@ -43,7 +43,7 @@ public partial class MainWindow
         foreach (var r in notes)
         {
             if (_vault.TrashNote(r) is > 0 and var t) trash.Add(t);
-            if (_noteRef == r) NoteEditor.Text = _noteLoaded = "";
+            if (_noteRef == r) LoadNote("");
         }
         trash.Reverse();
         ExRemember(L("{0} in „{1}“ verschoben", what, name), () => _ = RestoreTrashAsync(trash, quiet: true), marks.Count > 0);

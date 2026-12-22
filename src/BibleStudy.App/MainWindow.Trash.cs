@@ -37,8 +37,8 @@ public partial class MainWindow
         var back = 0;
         foreach (var id in ids) if (_vault.RestoreFromTrash(id)) back++;
         if (back == 0) return;
-        if (kinds.Values.Any(t => t.Kind == "note") && _noteRef is { } r && (NoteEditor.Text ?? "") == (_noteLoaded ?? ""))
-            NoteEditor.Text = _noteLoaded = _vault.GetNotes().FirstOrDefault(n => n.Ref == r)?.Text ?? "";
+        if (kinds.Values.Any(t => t.Kind == "note") && _noteRef is { } r && NoteText == (_noteLoaded ?? ""))
+            LoadNote(_vault.GetNotes().FirstOrDefault(n => n.Ref == r)?.Text ?? "");
         _trSel.Clear();
         AfterExplorerChange();
         RefreshDocs();
@@ -62,7 +62,7 @@ public partial class MainWindow
     void TrashNoteWithUndo(VerseRef r)
     {
         var t = _vault.TrashNote(r);
-        if (_noteRef == r) NoteEditor.Text = _noteLoaded = "";
+        if (_noteRef == r) LoadNote("");
         RefreshLists(); RefreshCells();
         if (t == 0) return;
         ShowUndoToast(L("Notiz zu {0} in den Papierkorb gelegt.", Label(r)), () => RestoreTrashAsync([t], quiet: true), trash: true);

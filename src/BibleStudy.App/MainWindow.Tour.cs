@@ -238,7 +238,7 @@ public partial class MainWindow
         // the whole short tour was gone through: next comes the offer of the deep tour (once)
         if (completed) DispatcherTimer.RunOnce(() => _ = OfferDeepTourAsync(), TimeSpan.FromMilliseconds(600));
         if (_activeWork is not null) ShowReader();   // the tour may have ended inside the settings
-        DispatcherTimer.RunOnce(() => { _palette.IsOpen = false; if (QuickJumpBox.IsFocused) Focus(); }, TimeSpan.FromMilliseconds(250));
+        DispatcherTimer.RunOnce(() => _palette.IsOpen = false, TimeSpan.FromMilliseconds(250));
         if (!_settings.TourPending) return;
         _settings.TourPending = false; SaveSettings();
         if (_settings.AutoUpdate) DispatcherTimer.RunOnce(async () => await CheckForUpdateAsync(manual: false), TimeSpan.FromSeconds(2));   // it waited for the first start to be over
