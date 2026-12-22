@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: macos-26-intel   # GitHub's arm64 Macs ran out, see build.yml
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,8 @@ jobs:
         run: |
           SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
           dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
-          dotnet publish src/BibleStudy.App/BibleStudy.App.csproj -c Release -r osx-arm64 --self-contained true -p:Version=9.9.9 -p:DebugType=none -o stage
+          RID=osx-arm64; [ "$(uname -m)" = x86_64 ] && RID=osx-x64
+          dotnet publish src/BibleStudy.App/BibleStudy.App.csproj -c Release -r $RID --self-contained true -p:Version=9.9.9 -p:DebugType=none -o stage
           APP=BibleStudy.app/Contents; mkdir -p "$APP/MacOS" "$APP/Resources"
           cp -R stage/. "$APP/MacOS/"; mv "$APP/MacOS/BibleStudy.App" "$APP/MacOS/BibleStudy"; chmod +x "$APP/MacOS/BibleStudy"
           sed "s/{VERSION}/9.9.9/g" packaging/macos/Info.plist > "$APP/Info.plist"

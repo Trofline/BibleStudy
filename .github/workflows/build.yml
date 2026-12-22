@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -44,11 +44,13 @@ jobs:
       - name: Test
         run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo
 
+  # The Mac jobs use GitHub's Intel Macs: its arm64 Macs ran out, jobs waited for an hour and were then given up.
   iphone:
     # Code that only the phone builds see (#if MOBILE, iOS APIs, XAML linked from BibleStudy.App) used to break only later, in the
     # "iPhone app (IPA)" run. This builds the iPhone app the same way (fast, interpreted, no widget, nothing signed or uploaded),
     # so such errors show up in the pull request. Read-only token, like the job above.
-    runs-on: macos-latest
+    # (or the owner's own Mac while the repository variable OWN_MAC contains "iphone", see tools/mac-runner/README.md)
+    runs-on: ${{ fromJSON(contains(vars.OWN_MAC, 'iphone') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","macOS","X64"]' || '"macos-26-intel"') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

@@ -24,9 +24,9 @@ permissions:
 
 jobs:
   simulator:
-    # GitHub's Mac, or the owner's own one while the repository variable OWN_MAC contains "simulator" (tools/mac-runner/README.md).
+    # GitHub's Intel Mac (its arm64 Macs ran out: jobs waited for an hour and were then given up), or the owner's own one while the repository variable OWN_MAC contains "simulator" (tools/mac-runner/README.md).
     # Only the owner's own pull requests go there; the Mac checks that again itself.
-    runs-on: ${{ fromJSON(contains(vars.OWN_MAC, 'simulator') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","macOS","X64"]' || '"macos-latest"') }}
+    runs-on: ${{ fromJSON(contains(vars.OWN_MAC, 'simulator') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","macOS","X64"]' || '"macos-26-intel"') }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4

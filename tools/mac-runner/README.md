@@ -18,7 +18,7 @@ workflow. These locks belong together:
 2. GitHub: Settings → Actions → Runners → New self-hosted runner → macOS, x64. Run the commands of "Download" and the `config.sh` line
    there; accept every suggestion with Enter. Do not run `run.sh`. The token on that page belongs in no chat and no file.
 3. Run `setup.sh` from this folder. Without it the lock (point 4) is missing.
-4. GitHub: Settings → Secrets and variables → Actions → Variables → `OWN_MAC` = `simulator`.
+4. GitHub: Settings → Secrets and variables → Actions → Variables → `OWN_MAC` = `simulator iphone` (or only one of the two).
 
 The account has to stay logged in (switching to another user is fine) and the Mac awake; otherwise jobs wait. If the Mac is away for
 longer, delete `OWN_MAC`. To remove the runner: `./svc.sh uninstall` in `~/actions-runner`, then remove it on the GitHub page.
