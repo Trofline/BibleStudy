@@ -65,7 +65,7 @@ public partial class MainWindow
             if (!e.GetCurrentPoint(TopBar).Properties.IsLeftButtonPressed || e.Source is not (Border or StackPanel or DockPanel or TextBlock or Avalonia.Controls.Shapes.Path)) return;
             if (e.ClickCount == 2) ToggleMaximize(); else BeginMoveDrag(e);
         };
-        MinBtn.Click += (_, _) => WindowState = WindowState.Minimized;
+        InitMinimize();
         MaxBtn.Click += (_, _) => ToggleMaximize();
         CloseBtn.Click += (_, _) => Close();
 

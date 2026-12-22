@@ -39,9 +39,6 @@ public partial class MainWindow
     TextBlock _exInfo = null!, _exEmpty = null!;
     TextBox _exSearch = null!;
     Button _exBackBtn = null!, _exUpBtn = null!;
-    Border _exGhost = null!;
-    TextBlock _exGhostText = null!;
-    Canvas _exLayer = null!;
     List<Folder> _exFolders = [];
     List<ExItem> _exRows = [];             // what the list shows, in its order (for the arrow keys)
     ExItem? _exAnchor;                     // where a Shift selection starts
@@ -205,26 +202,19 @@ public partial class MainWindow
         _exInfo = new TextBlock { Classes = { "caption" }, Margin = new(16, 6, 16, 10), TextWrapping = TextWrapping.Wrap };
         // the note after a change: what happened, and a button that takes it back
         _exToastText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
-        _exToastUndo = new Button { Content = L("Rückgängig"), Classes = { "primary" }, Margin = new(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        _exToastUndo = new Button { Content = L("Rückgängig"), Classes = { "primary" }, Margin = new(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         _exToastUndo.Click += (_, _) => ExUndoLast();
         _exToast = new Border
         {
-            CornerRadius = new(10), Padding = new(14, 6, 6, 6), Margin = new(14, 8, 14, 0), BorderThickness = new(1), IsVisible = false, HorizontalAlignment = HorizontalAlignment.Left,
-            Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _exToastText, _exToastUndo } },
+            Padding = new(10, 8, 10, 8), Margin = new(14, 8, 14, 4), IsVisible = false, HorizontalAlignment = HorizontalAlignment.Left,
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { MessageSign(IcoInfo, null, 28), _exToastText, _exToastUndo } },
         };
-        _exToast.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
-        _exToast.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
+        MessageGround(_exToast);
         var root = _exRoot = new DockPanel();
         DockPanel.SetDock(bar, Dock.Top); DockPanel.SetDock(_exInfo, Dock.Bottom); DockPanel.SetDock(_exToast, Dock.Bottom); DockPanel.SetDock(_exPickBar, Dock.Bottom);
         root.Children.Add(bar); root.Children.Add(_exInfo); root.Children.Add(_exToast); root.Children.Add(_exPickBar); root.Children.Add(body);
 
-        _exGhostText = new TextBlock { FontWeight = FontWeight.SemiBold };
-        _exGhost = new Border { CornerRadius = new(8), Padding = new(10, 6), Child = _exGhostText, IsVisible = false, IsHitTestVisible = false, BorderThickness = new(1), Opacity = 0.95 };
-        _exGhost.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
-        _exGhost.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
-        _exLayer = new Canvas { IsHitTestVisible = false, Children = { _exGhost } };
         ExplorerHost.Children.Add(root);
-        ExplorerHost.Children.Add(_exLayer);
         ExplorerHost.Focusable = true;
         ExplorerHost.KeyDown += ExKeyDown;
     }
@@ -353,7 +343,7 @@ public partial class MainWindow
     {
         _exToastText.Text = text;
         _exToastUndo.IsVisible = canUndo;
-        _exToast.IsVisible = true;
+        if (!_exToast.IsVisible) { _exToast.IsVisible = true; Motion.Enter(_exToast, 0, 16, 0, 0.96); }
         _exToastTimer?.Stop();
         _exToastTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(canUndo ? 10 : 6) };
         _exToastTimer.Tick += (_, _) => { _exToastTimer?.Stop(); _exToast.IsVisible = false; };
@@ -539,6 +529,7 @@ public partial class MainWindow
             if (e.ClickCount == 2) FillExplorerTree();
         };
         _exTargets.Add(new ExTarget(box, id, on => { if (on) box.Background = Res("BsAccentSoft") ?? Brushes.Transparent; else Paint(false); }));
+        TakesVerses(box, v => VersesIntoFolder(v, id, name));
         if (folder is not null) box.ContextMenu = FolderContextMenu(new ExItem(ExKind.Folder, folder.Id, folder.Name, "", null, Known(folder.ParentId)), box);
         else box.ContextMenu = new ContextMenu { Items = { MenuAction(L("Neuer Ordner …"), () => AskFolderName(box, L("Neuer Ordner"), "", n => { _vault.AddFolder(n); AfterExplorerChange(); })), ExportMenu(null) } };
         return box;
@@ -702,7 +693,10 @@ public partial class MainWindow
         ExDragSource(row, item);
         // while choosing, the bar below does it all: a slow tap must tick the row, not open its menu
         if (!_exPick) row.ContextMenu = item.Kind == ExKind.Folder ? FolderContextMenu(item, row) : ItemContextMenu(item, row);
-        return row;
+        if (item.Kind == ExKind.Folder) TakesVerses(row, v => VersesIntoFolder(v, item.Id, item.Title));
+        else if (item.Kind == ExKind.Note && !Foreign(item) && item.Ref is { } noteOf) TakesVerses(row, v => VersesIntoNote(v, noteOf));
+        else if (item.Kind == ExKind.Doc && !Foreign(item)) TakesVerses(row, v => VersesIntoDocument(v, item.Id));
+        return row.Keyed((item.Kind, item.Id));
     }
 
     /// <summary>The whole text of an entry (it wraps, nothing is cut off); the most important parts of a verse stand highlighted in their color.</summary>
@@ -750,18 +744,20 @@ public partial class MainWindow
         Items =
         {
             MenuAction(L("Öffnen"), () => ExNavigate(folder.Id)),
+            new Separator(),
             MenuAction(L("Neuer Unterordner …"), () => AskFolderName(anchor, L("Neuer Ordner"), "", n =>
             {
                 var id = _vault.AddFolder(n); _vault.SetFolderParent(id, folder.Id); _exOpen.Add(folder.Id); AfterExplorerChange();
             })),
             MenuAction(L("Umbenennen …"), () => ExRename(folder, anchor)),
-            MoveMenu([folder]),
-            FolderPathsMenu(folder.Id, anchor),
             new Separator(),
-            ExportMenu(folder.Id),
-            MenuAction(L("Geteilte Datei hier importieren …"), () => _ = PickShareFileAsync(folder.Id)),
+            MoveMenu([folder]),
             MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(folder); ExCut(); }),
             MenuAction(L("Hier einfügen (Strg+V)"), () => ExPaste(folder.Id), _exCut is not null && !_exCut.Any(c => c.Kind == ExKind.Folder && Subtree(c.Id).Contains(folder.Id))),
+            new Separator(),
+            FolderPathsMenu(folder.Id, anchor),
+            ExportMenu(folder.Id),
+            MenuAction(L("Geteilte Datei hier importieren …"), () => _ = PickShareFileAsync(folder.Id)),
             new Separator(),
             MenuAction(L("Ordner löschen (der Inhalt bleibt erhalten)"), () => ExDelete([folder])),
         },
@@ -778,17 +774,20 @@ public partial class MainWindow
             return new ContextMenu { Items = { MenuAction(L("Zur Stelle springen"), () => ExOpen(item)), MenuAction(ForeignNote(), () => { }, enabled: false) } };
         var targets = _exSel.Any(s => s.Kind == item.Kind && s.Id == item.Id) && _exSel.Count > 1 ? _exSel.Where(i => !Foreign(i)).ToList() : [item];
         if (item.Kind == ExKind.Doc)
-            return new ContextMenu { Items = { MenuAction(L("Dokument öffnen"), () => ExOpen(item)), MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(item); ExCut(); }), MoveMenu(targets), ShareMenuItem(targets), new Separator(), MenuAction(targets.Count > 1 ? L("{0} Einträge löschen", targets.Count) : L("Dokument löschen"), () => ExDelete(targets)) } };
+            return new ContextMenu { Items = { MenuAction(L("Dokument öffnen"), () => ExOpen(item)), new Separator(), MoveMenu(targets), MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(item); ExCut(); }), new Separator(), ShareMenuItem(targets), new Separator(), MenuAction(targets.Count > 1 ? L("{0} Einträge löschen", targets.Count) : L("Dokument löschen"), () => ExDelete(targets)) } };
         var menu = new ContextMenu
         {
             Items =
             {
                 MenuAction(L("Zur Stelle springen"), () => ExOpen(item)),
-                MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(item); ExCut(); }),
-                MoveMenu(targets),
-                OtherVaultMenu(targets),
+                new Separator(),
                 ColorMenu(targets, anchor),
                 TagMenu(targets, anchor),
+                new Separator(),
+                MoveMenu(targets),
+                MenuAction(L("Ausschneiden (Strg+X)"), () => { ExSelectFor(item); ExCut(); }),
+                OtherVaultMenu(targets),
+                new Separator(),
                 ItemPathMenu(item, targets, anchor),
                 ShareMenuItem(targets),
                 new Separator(),
@@ -945,11 +944,15 @@ public partial class MainWindow
     ExTarget? ExTargetAt(Point p) =>
         _exTargets.FirstOrDefault(t => t.Control.IsEffectivelyVisible && t.Control.TranslatePoint(default, ExplorerHost) is { } tl && new Rect(tl, t.Control.Bounds.Size).Contains(p));
 
+    /// <summary>What is dragged in the explorer, as a card in the hand.</summary>
+    DragCard? _exCard;
+
     void ExDragSource(Control row, ExItem item)
     {
         void Reset()
         {
-            _exDrag = null; _exDragging = false; _exGhost.IsVisible = false;
+            _exDrag = null; _exDragging = false;
+            _exCard?.Cancel(); _exCard = null;
             _exOver?.Highlight(false); _exOver = null;
         }
         row.PointerPressed += (_, e) =>
@@ -995,22 +998,28 @@ public partial class MainWindow
             {
                 if (Math.Abs(p.X - _exFrom.X) + Math.Abs(p.Y - _exFrom.Y) < 8) return;   // a click must not become a drag
                 _exDragging = true;
-                _exGhostText.Text = _exDrag.Count == 1 ? "↳ " + Shorten(_exDrag[0].Title, 40) : "↳ " + L("{0} Einträge", _exDrag.Count);
-                _exGhost.IsVisible = true;
+                var one = _exDrag.Count == 1 ? _exDrag[0] : null;
+                _exCard = DragCard.Lift(ExplorerHost, row, e.GetPosition, one?.Kind switch { ExKind.Folder => FolderIcon, ExKind.Note => NoteIcon, ExKind.Doc => DocIcon, ExKind.Mark => MarkIcon, _ => IcoCopy },
+                    one is null ? L("{0} Einträge", _exDrag.Count) : Shorten(one.Title, 60), one?.Place, _exDrag.Count);
             }
-            Canvas.SetLeft(_exGhost, Math.Min(p.X + 14, Math.Max(0, ExplorerHost.Bounds.Width - 260)));
-            Canvas.SetTop(_exGhost, p.Y + 12);
             var over = ExTargetAt(p);
             if (over is not null && _exDrag.Any(d => d.Kind == ExKind.Folder && Subtree(d.Id).Contains(over.Folder))) over = null;   // not into itself
             if (!ReferenceEquals(over, _exOver)) { _exOver?.Highlight(false); over?.Highlight(true); _exOver = over; }
+            _exCard?.Move(e.GetPosition, over?.Control);
         };
         row.PointerReleased += (_, e) =>
         {
             if (_exDrag is null) return;
             var items = _exDrag; var wasDragging = _exDragging; var target = _exOver;
+            if (target is not null && _exCard is { } card) { _exCard = null; card.Land(card.PlaceOf(target.Control)); }   // into the folder; without one it glides back (Reset)
             e.Pointer.Capture(null);
             Reset();
-            if (wasDragging && target is not null) ExMove(items, target.Folder);
+            if (wasDragging && target is not null)
+            {
+                var before = RowGlide.Places(_exList);
+                ExMove(items, target.Folder);
+                RowGlide.Settle(_exList, before);   // the rows below close the gap
+            }
             else if (!wasDragging && !e.KeyModifiers.HasFlag(Mods.Ctrl) && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && _exSel.Count > 1) { _exSel.Clear(); _exSel.Add(item); ExShowSelection(); }
         };
         row.PointerCaptureLost += (_, _) => { if (_exDrag is not null) Reset(); };

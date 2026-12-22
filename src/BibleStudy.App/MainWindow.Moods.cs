@@ -84,7 +84,9 @@ public partial class MainWindow
         return card;
     }
 
-    void ChooseMood(string? light, string? dark)
+    void ChooseMood(string? light, string? dark) => FadeLook(() => TakeMood(light, dark));
+
+    void TakeMood(string? light, string? dark)
     {
         if (light is not null) { _settings.LightBackground = light; ApplyLightBackground(); }
         if (dark is not null) DarkBackgroundBox.SelectedIndex = Array.FindIndex(DarkPalettes, p => p.Key == dark);   // its own handler applies it

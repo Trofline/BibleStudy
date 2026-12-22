@@ -4660,5 +4660,10 @@
   "Großer Anfangsbuchstabe am Beginn des Kapitels": "Grande lettre initiale au début du chapitre",
   "Psalmen und andere Dichtung in Verszeilen setzen": "Disposer les psaumes et la poésie en vers",
   "Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln": "Paysage vivant : les nuages passent, l’eau miroite, les étoiles scintillent",
-  "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "Le paysage suit l’heure (matin chaud, crépuscule le soir, étoiles la nuit)"
+  "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "Le paysage suit l’heure (matin chaud, crépuscule le soir, étoiles la nuit)",
+  "{0} steht jetzt in der Notiz zu {1}.": "{0} est maintenant dans la note sur {1}.",
+  "{0} steht jetzt in „{1}“.": "{0} est maintenant dans « {1} ».",
+  "{0} liegt jetzt in „{1}“.": "{0} se trouve maintenant dans « {1} ».",
+  "Versnummer zur Seite ziehen": "Tirer le numéro du verset sur le côté",
+  "Den Vers mitnehmen und in einer Notiz, einem Dokument oder einem Ordner ablegen": "Emporter le verset et le déposer dans une note, un document ou un dossier"
 }

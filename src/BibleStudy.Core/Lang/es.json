@@ -4660,5 +4660,10 @@
   "Großer Anfangsbuchstabe am Beginn des Kapitels": "Letra inicial grande al comienzo del capítulo",
   "Psalmen und andere Dichtung in Verszeilen setzen": "Mostrar los salmos y otra poesía en versos",
   "Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln": "Paisaje vivo: las nubes pasan, el agua brilla, las estrellas titilan",
-  "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "El paisaje sigue la hora del día (mañanas cálidas, crepúsculo al anochecer, estrellas de noche)"
+  "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "El paisaje sigue la hora del día (mañanas cálidas, crepúsculo al anochecer, estrellas de noche)",
+  "{0} steht jetzt in der Notiz zu {1}.": "{0} ya está en la nota sobre {1}.",
+  "{0} steht jetzt in „{1}“.": "{0} ya está en «{1}».",
+  "{0} liegt jetzt in „{1}“.": "{0} ya está en «{1}».",
+  "Versnummer zur Seite ziehen": "Arrastrar el número del versículo hacia un lado",
+  "Den Vers mitnehmen und in einer Notiz, einem Dokument oder einem Ordner ablegen": "Llevar el versículo y soltarlo en una nota, un documento o una carpeta"
 }
