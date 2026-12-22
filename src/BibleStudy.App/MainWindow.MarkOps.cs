@@ -137,12 +137,14 @@ public partial class MainWindow
         if (InsideMarkedVerse()) hex = SubMarkColor();
         var target = MarkTargetFolder();
         var before = target is null ? null : MarkIdsHere();
+        var had = _chapterMarks.Concat(_vault.GetMarks(_curBook, _curChapter)).Select(m => m.Id).ToHashSet();
         string what;
         if (_sel is { Parts.Count: > 0 } sel) what = ApplyTextColor(sel, hex);
         else if (_selVerses.Count > 0 || _selected is not null) what = ApplyVerseColor(hex);
         else { StatusText.Text = L("Erst Text auswählen oder einen Vers anklicken."); return Task.CompletedTask; }
         ClearTextSelection(false);
         RefreshCollection(); RefreshCells();
+        DrawNewMarks(had);
         StatusText.Text = target is not null && MarkTargetLabel() is { } into
             ? L("Markiert: {0} · in „{1}“ · Strg+Z macht es rückgängig", what, into)
             : L("Markiert: {0} · Strg+Z macht es rückgängig", what);

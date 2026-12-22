@@ -11,12 +11,12 @@ namespace BibleStudy.App;
 public partial class MainWindow
 {
     /// <summary>A dark background: page, cards, raised parts, hover and lines.</summary>
-    sealed record DarkPalette(string Key, string Background, string Surface, string Surface2, string Hover, string Border);
+    sealed record DarkPalette(string Key, string Background, string Surface, string Surface2, string Hover, string Border, string Text = "#ECE7DA", string Muted = "#9AA2AD", string Card = "#1C2129", string CardInner = "#151920");
 
     static readonly DarkPalette[] DarkPalettes =
     [
         new("Nachtblau", "#0F1216", "#161A20", "#1F252D", "#2A323D", "#262D37"),
-        new("Schwarz", "#000000", "#0B0B0B", "#151515", "#242424", "#1F1F1F"),
+        new("Schwarz", "#000000", "#0B0B0B", "#151515", "#242424", "#1F1F1F", "#CFC8BA", "#938E84", "#141414", "#0D0D0D"),   // the letters a little dimmer too: full white on black glares at night
         new("Grau", "#131313", "#1C1C1C", "#252525", "#313131", "#2D2D2D"),
         new("Warm", "#15110D", "#1D1813", "#27211A", "#342B21", "#2F271E"),
         new("Wald", "#0E1311", "#151B18", "#1D2521", "#28342E", "#232E28"),
@@ -38,6 +38,8 @@ public partial class MainWindow
 
     void InitAppearance()
     {
+        ApplyLightBackground();
+        ThemeBox.SelectionChanged += (_, _) => BuildMoodPanel();
         DarkBackgroundBox.ItemsSource = DarkNames;
         var customDark = Color.TryParse(_settings.DarkBackground, out _);
         DarkBackgroundBox.SelectedIndex = customDark ? DarkPalettes.Length : Math.Max(0, Array.FindIndex(DarkPalettes, p => p.Key == _settings.DarkBackground));
@@ -59,7 +61,7 @@ public partial class MainWindow
             }
             lastDark = i;
             _settings.DarkBackground = DarkPalettes[i].Key; SaveSettings();
-            ApplyDarkBackground(); ApplyAccent(_settings.Accent);
+            ApplyDarkBackground(); ApplyAccent(_settings.Accent); BuildMoodPanel();
         };
         SelectionColorBox.ItemsSource = new[] { L("Akzentfarbe"), L("Grau"), L("Blau") };
         SelectionColorBox.SelectedIndex = _settings.SelectionColor switch { "Gray" => 1, "Blue" => 2, _ => 0 };
@@ -70,6 +72,7 @@ public partial class MainWindow
             Paint(); await RedrawChapterAsync();
         };
         ApplyDarkBackground();
+        BuildMoodPanel();
         SelectModeBox.SelectedIndex = _settings.SelectWholeWords ? 0 : 1;   // word by word (default) or letter by letter
         SelectModeBox.SelectionChanged += (_, _) =>
         {
@@ -150,11 +153,12 @@ public partial class MainWindow
         var p = CurrentDark;
         IBrush B(string hex) => new SolidColorBrush(Color.Parse(hex));
         d["BsBackground"] = B(p.Background); d["BsSurface"] = B(p.Surface); d["BsSurface2"] = B(p.Surface2); d["BsHover"] = B(p.Hover); d["BsBorder"] = B(p.Border);
-        d["BsAccentFg"] = B(p.Surface);
+        d["BsAccentFg"] = B(p.Surface); d["BsCard"] = B(p.Card); d["BsCardInner"] = B(p.CardInner);
         d["ComboBoxBackgroundPointerOver"] = B(p.Hover); d["ComboBoxBackgroundPressed"] = B(p.Hover);
         d["TabItemHeaderBackgroundUnselectedPointerOver"] = B(p.Hover);
         d["MenuFlyoutPresenterBackground"] = B(p.Surface); d["MenuFlyoutPresenterBorderBrush"] = B(p.Border);
         d["MenuFlyoutItemBackgroundPointerOver"] = B(p.Hover); d["MenuFlyoutItemBackgroundPressed"] = B(p.Hover);
+        SetTextColors(d, ThemeVariant.Dark, p.Text, p.Muted, p.Border);
     }
 
     /// <summary>The color that shows what is selected (a verse or text): the accent color of the program unless another one is chosen.</summary>

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Media;
 using BibleStudy.Core.Models;
 
@@ -10,13 +11,22 @@ public partial class MainWindow
     {
         var on = _settings.BookScenes && _settings.ChapterHeading && !_independent;
         ReaderScene.IsVisible = on;
-        ReaderScene.Show(on ? SceneOf(_books, book, chapter, card: false) : null);
         FitReaderScene();
+        ReaderScene.Show(on ? SceneOf(_books, book, chapter, card: false) : null);
+        var from = _openedFrom; _openedFrom = null;
+        if (from is { } card && on)
+        {
+            if (this.TranslatePoint(card.Position, ReaderScroll) is { } at) ReaderScene.GrowFrom(new Rect(at, card.Size), 22);
+        }
         MoveReaderScene();
     }
 
     /// <summary>From the top of the page (under the glass bar, which bends it at its rim) to a little below the chips of the head.</summary>
-    void FitReaderScene() => ReaderScene.Height = ReaderPanel.Margin.Top + (_phone ? 262 : 268);
+    void FitReaderScene()
+    {
+        ReaderScene.Height = ReaderPanel.Margin.Top + (_phone ? 262 : 268);
+        ReaderScene.LifeTop = SceneLife.GlassTop = _glassTop;   // nothing moves under the glass bar: the glass would be made anew for every step
+    }
 
     /// <summary>
     /// While the head scrolls away the landscape stays behind it a little and grows faint, as something far away does. Only its place and
@@ -33,8 +43,11 @@ public partial class MainWindow
         ReaderScene.Opacity = Math.Clamp(1 - y / ReaderScene.Height, 0, 1);
     }
 
+    /// <summary>Where the card of the book stood on the start page (in this window) when a chapter was opened from it: the landscape of the chapter opens out of it.</summary>
+    Rect? _openedFrom;
+
     readonly TranslateTransform _sceneShift = new();
 
     internal static BookScene.Spec SceneOf(IReadOnlyList<BookInfo> books, BookInfo book, int chapter, bool card) =>
-        new(BookCategories.Of(book.Id), BookColorAt(books, book.Id), book.NumberOfChapters <= 1 ? 0.5 : (chapter - 1.0) / (book.NumberOfChapters - 1), book.Order * 31, card);
+        new(BookCategories.Of(book.Id), BookColorAt(books, book.Id), book.NumberOfChapters <= 1 ? 0.5 : (chapter - 1.0) / (book.NumberOfChapters - 1), book.Order * 31, card, Hour: BookScene.HourNow);
 }

@@ -741,6 +741,8 @@
 
                                 <!-- the card held about 35 settings in one row; the small headings group them -->
                                 <TextBlock Classes="subhead" Text="Farben" Margin="0,14,0,0" />
+                                <TextBlock Classes="caption" Text="Lese-Stimmung" />
+                                <WrapPanel x:Name="MoodPanel" />
                                 <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" >
                                     <TextBlock Text="Design" VerticalAlignment="Center" />
                                     <Border Classes="pill" Grid.Column="1" HorizontalAlignment="Left">
@@ -792,6 +794,10 @@
                                 <CheckBox x:Name="JustifyCheck" Content="Blocksatz" />
                                 <CheckBox x:Name="HeadingCheck" Content="Großes Kapitel-Kopfstück (sonst schlicht)" />
                                 <CheckBox x:Name="SceneCheck" Content="Landschaft des Buches hinter Kapitelkopf und Startseite" />
+                                <CheckBox x:Name="SceneDaylightCheck" Content="Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)" Margin="24,0,0,0" />
+                                <CheckBox x:Name="SceneLifeCheck" Content="Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln" Margin="24,0,0,0" />
+                                <CheckBox x:Name="LargeInitialCheck" Content="Großer Anfangsbuchstabe am Beginn des Kapitels" />
+                                <CheckBox x:Name="PoetryCheck" Content="Psalmen und andere Dichtung in Verszeilen setzen" />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <TextBlock Text="Überschriften anzeigen" VerticalAlignment="Center" />
                                     <Border Classes="pill"><ComboBox x:Name="HeadingModeBox" MinWidth="260" SelectedIndex="0" ToolTip.Tip="Eigene Überschriften schreibst du selbst, die der Übersetzung kommen aus dem Import. Hier legst du fest, was im Lesetext erscheint.">

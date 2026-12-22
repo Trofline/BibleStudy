@@ -158,6 +158,31 @@ public static class Motion
         foreach (var c in items.Take(max)) Enter(c, 0, dy, i++ * stepMs, fromScale);
     }
 
+    /// <summary>Calls <paramref name="step"/> with 0..1 (already eased, a soft landing) in every frame for that many milliseconds; at once with 1 when nothing moves.</summary>
+    public static void Run(Visual host, double ms, Action<double> step, Action? done = null)
+    {
+        if (!Enabled() || TopLevel.GetTopLevel(host) is null) { step(1); done?.Invoke(); return; }
+        var ease = EaseOut; TimeSpan? first = null;
+        step(0);
+        void Frame(TimeSpan now)
+        {
+            first ??= now;
+            var t = Math.Min(1, (now - first.Value).TotalMilliseconds / (ms * SlowMo));
+            var on = t < 1 && TopLevel.GetTopLevel(host) is not null;
+            step(on ? ease.Ease(t) : 1);
+            if (on) NextFrame(host, Frame); else done?.Invoke();
+        }
+        NextFrame(host, Frame);
+    }
+
+    /// <summary>The rounded rectangle on the way from one to another (0 = the first, 1 = the second).</summary>
+    public static RectangleGeometry Between(Rect from, Rect to, double fromRadius, double toRadius, double t)
+    {
+        double M(double a, double b) => a + (b - a) * t;
+        var r = Math.Max(0, M(fromRadius, toRadius));
+        return new RectangleGeometry(new Rect(M(from.X, to.X), M(from.Y, to.Y), Math.Max(0, M(from.Width, to.Width)), Math.Max(0, M(from.Height, to.Height))), r, r);
+    }
+
     /// <summary>A bar fills from nothing to its width on a soft curve (progress, statistics).</summary>
     public static void Fill(Control bar, double width, int delayMs = 120)
     {

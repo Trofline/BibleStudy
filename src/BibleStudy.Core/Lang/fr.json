@@ -4647,5 +4647,18 @@
   "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Choisir et installer une version précise, même plus ancienne si la nouvelle a un problème. Tes données sont d'abord sauvegardées.",
   "{0} ist gelesen": "{0} : lecture terminée",
   "{0} von {1} Büchern gelesen": "{0} livres lus sur {1}",
-  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "Le fichier est endommagé ou structuré autrement que prévu et ne peut pas être lu."
+  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "Le fichier est endommagé ou structuré autrement que prévu et ne peut pas être lu.",
+  "Lese-Stimmung": "Ambiance de lecture",
+  "Papier": "Papier",
+  "Pergament": "Parchemin",
+  "Sepia": "Sépia",
+  "Nachtschwarz": "Noir nuit",
+  "Lesereise": "Voyage de lecture",
+  "←  Lesereise": "←  Voyage de lecture",
+  "Karte aller Bücher öffnen": "Ouvrir la carte de tous les livres",
+  "Jedes gelesene Kapitel bringt Licht auf die Karte.": "Chaque chapitre lu apporte de la lumière sur la carte.",
+  "Großer Anfangsbuchstabe am Beginn des Kapitels": "Grande lettre initiale au début du chapitre",
+  "Psalmen und andere Dichtung in Verszeilen setzen": "Disposer les psaumes et la poésie en vers",
+  "Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln": "Paysage vivant : les nuages passent, l’eau miroite, les étoiles scintillent",
+  "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "Le paysage suit l’heure (matin chaud, crépuscule le soir, étoiles la nuit)"
 }
