@@ -70,6 +70,7 @@ public partial class MainWindow
         new DropItem("M3 12h18 M6 8v8 M12 5v14 M18 9v6", L("Zeitleiste"), L("Die Geschichte der Bibel mit Karte"), () => Press(TimelineBtn)),
         new DropItem("M12 3v6 M5 21v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6 M12 9v3 M9 3h6v4H9z M2 21h6v-3H2z M16 21h6v-3h-6z",
             L("Stammbaum"), L("Die Familie einer Person"), () => Press(FamilyBtn)),
+        new DropItem(IcoScreen, L("Präsentation"), L("Den gewählten Vers groß auf Beamer oder Fernseher"), () => _ = ProjectChosenVersesAsync()),
     ], PlacementMode.BottomEdgeAlignedLeft, ViewsChevron);
 
     void ShowListenMenu()

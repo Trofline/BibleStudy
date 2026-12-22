@@ -1996,6 +1996,24 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     fw.Close(); Pump();
 }
 
+// a page written by hand: the X of the window keeps it as the button does, "Abbrechen" throws it away
+{
+    async Task<BibleStudy.Core.Ink.InkDrawing?> Write(InkPad pad) => await pad.ShowDialog<BibleStudy.Core.Ink.InkDrawing?>(win);
+    BibleStudy.Core.Ink.InkDrawing? Page(Action<InkPad> end)
+    {
+        var pad = new InkPad("Test", null, false);
+        var result = Write(pad); Settle(300);
+        var at = pad.Paper.TranslatePoint(new Point(60, 60), pad)!.Value;
+        pad.MouseDown(at, MouseButton.Left); pad.MouseMove(at + new Point(80, 30)); pad.MouseMove(at + new Point(160, 0)); pad.MouseUp(at + new Point(160, 0), MouseButton.Left); Pump();
+        end(pad); Wait(() => result.IsCompleted, 5);
+        return result.IsCompleted ? result.Result : null;
+    }
+    void Push(InkPad pad, string text) => Press2(pad.GetLogicalDescendants().OfType<Button>().First(b => b.Content as string == text));
+    Check("ink: the button keeps the page", Page(p => Push(p, "Fertig")) is { Strokes.Count: 1 });
+    Check("ink: closing the window keeps the page", Page(p => p.Close()) is { Strokes.Count: 1 });
+    Check("ink: cancelled is gone", Page(p => Push(p, "Abbrechen")) is null);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

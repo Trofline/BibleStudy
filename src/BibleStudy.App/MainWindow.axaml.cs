@@ -174,13 +174,13 @@ public partial class MainWindow : AppWindow
         };
         BookmarkBtn.Click += (_, _) => ToggleBookmark();
         ParallelBtn.Click += (_, _) => AddColumn();
-        NoteSaveBtn.Click += async (_, _) => await SaveNoteAsync(NoteEditor.Text ?? "");
+        NoteSaveBtn.Click += async (_, _) => await SaveNoteAsync(NoteText);
         NoteDeleteBtn.Click += async (_, _) =>
         {
             // a saved note goes into the trash and can come back; a draft that was never saved is just emptied
             var at = _noteRef ?? (_selected is int v ? new VerseRef(_curBook, _curChapter, v) : null);
             if (at is { } r && _vault.GetNotes().Any(x => x.Ref == r)) TrashNoteWithUndo(r);
-            else { NoteEditor.Text = ""; await SaveNoteAsync(""); }
+            else { NoteText = ""; await SaveNoteAsync(""); }
         };
         InitSearch();
         InitKeyboards();
@@ -1193,7 +1193,7 @@ public partial class MainWindow : AppWindow
         var r = new VerseRef(_curBook, _curChapter, n);
         if (_noteRef != r) SaveNoteDraft();
         NoteTarget.Text = L("Notiz zu ") + Label(r);
-        NoteEditor.Text = _noteLoaded = _vault.GetNote(r)?.Text ?? "";
+        LoadNote(_vault.GetNote(r)?.Text ?? "");
         _noteRef = r;
         LoadNoteFolderBox(r);
         ShowNoteScope();
@@ -1283,7 +1283,7 @@ public partial class MainWindow : AppWindow
     /// </summary>
     void SaveNoteDraft()
     {
-        var text = NoteEditor.Text ?? "";
+        var text = NoteText;
         if (_noteRef is not { } r || text == _noteLoaded || string.IsNullOrWhiteSpace(text)) return;
         _vault.SetNote(r, text); if (SelectedNoteFolder() is long f1) _vault.SetNoteFolder(r, f1);
         _noteLoaded = text;

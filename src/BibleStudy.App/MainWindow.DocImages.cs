@@ -110,6 +110,13 @@ public partial class MainWindow
         if (bitmap is null) return new TextBlock { Text = L("Bild fehlt: {0}", name), Classes = { "caption" } };
         var panel = new StackPanel { Spacing = 4, Margin = new(0, 6) };
         panel.Children.Add(new Image { Source = bitmap, MaxWidth = 720, MaxHeight = 720, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
+        if (_vault.GetImage(id) is { } data && BibleStudy.Core.Ink.InkDrawing.FromPng(data.Data) is not null)
+        {
+            // a handwritten page: a click opens it to write on
+            panel.Background = Brushes.Transparent; panel.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand);
+            ToolTip.SetTip(panel, L("Anklicken, um weiterzuschreiben"));
+            panel.Tapped += (_, _) => _ = RewriteInDocumentAsync(id);
+        }
         if (name.Length > 0) panel.Children.Add(new TextBlock { Text = name, Classes = { "caption" } });
         return panel;
     }

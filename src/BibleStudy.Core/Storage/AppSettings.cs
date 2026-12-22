@@ -394,6 +394,14 @@ public sealed class AppSettings
     public bool MotionDefaulted { get; set; }
     /// <summary>"Reduced motion": every animation moves half as far (distances, growing, leaning, wobbling); off by default.</summary>
     public bool ReducedMotion { get; set; }
+
+    /// <summary>The commands used last in the command palette, the newest first.</summary>
+    public List<string> PaletteRecent { get; set; } = [];
+
+    /// <summary>The projector view: "Scene" (the landscape of the book), "Night" or "Paper", and how large its letters are (1 = normal).</summary>
+    public string ProjectorLook { get; set; } = "Scene";
+    public double ProjectorSize { get; set; } = 1;
+
     /// <summary>Older settings only: the former choice "Stärke der Animationen" (0 = subtle, 1 = big). Subtle becomes
     /// <see cref="ReducedMotion"/> once when the settings are read, then this is cleared.</summary>
     public int? AnimationLevel { get; set; }
