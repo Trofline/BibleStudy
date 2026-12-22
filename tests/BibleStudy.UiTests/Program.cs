@@ -148,7 +148,7 @@ bool IsHead(TextBlock? t, bool own = false) => t is not null && (Math.Abs(t.Font
 
     var pen = F<VaultStore>("_vault"); var penMark = pen.AddMark(tid, new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), 0, 4, "Dies", "#F2C94C", "", null, []);
     Call("RefreshCollection"); Call("RefreshCells"); Call("DrawNewMarks", new HashSet<long>()); Settle(700);
-    Check("marked words are a stroke of the marker", Runs(2).OfType<InkRun>().Any(r => r.Text == "Dies" && r.Background is null), string.Join("|", Runs(2).Select(r => r.Text)));
+    Check("marked words have one ground with round corners", Runs(2).OfType<InkRun>().Any(r => r.Text == "Dies" && r.Background is null), string.Join("|", Runs(2).Select(r => r.Text)));
     foreach (var m in pen.GetMarks("GEN", 1).Where(m => m.Ref.Verse == 2).ToList()) pen.DeleteMark(m.Id);
     Call("RefreshCollection"); Call("RefreshCells"); Settle(200);
 
@@ -885,7 +885,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Check("selected words of that column are marked in its translation", fv.GetMarks(jBook, jCh).Any(m => !m.WholeVerse && m.Ref.Verse == 5 && m.Start == 0 && m.End == 4));
         var cellsNow = ((System.Collections.IEnumerable)F<object>("_cells")).Cast<object>().Select(c => (Data: c.GetType().GetProperty("Data")!.GetValue(c)!, Tb: (SelectableTextBlock)c.GetType().GetProperty("Tb")!.GetValue(c)!))
             .Where(c => (bool)c.Data.GetType().GetProperty("Foreign")!.GetValue(c.Data)! && (int)c.Data.GetType().GetProperty("Number")!.GetValue(c.Data)! == 5).ToList();
-        Check("the words show their color in that column", cellsNow.Any(c => c.Tb.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Any(r => (r is InkRun ink ? ink.Ink : (r.Background as Avalonia.Media.ISolidColorBrush)?.Color) is { } rc && rc.B > rc.R)));
+        Check("the words show their color in that column", cellsNow.Any(c => c.Tb.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Any(r => ((r is InkRun ink ? ink.Ink : r.Background) as Avalonia.Media.ISolidColorBrush)?.Color is { } rc && rc.B > rc.R)));
         Call("UnmarkForeign", fv.GetMarks(jBook, jCh).Where(m => m.Ref.Verse == 5 && (m.Color == "#F26D6D" || m.Color == "#6FA8F2")).ToList(), r5); Settle(300);
         Check("removed again", fv.GetMarks(jBook, jCh).Count == before);
     }

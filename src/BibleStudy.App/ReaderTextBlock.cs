@@ -28,18 +28,18 @@ public class ReaderTextBlock : SelectableTextBlock
         return base.ArrangeOverride(finalSize);
     }
 
-    // ---- the strokes of the marker ----------------------------------------------------------------------------------------
+    // ---- marked words ----------------------------------------------------------------------------------------
 
     HashSet<long>? _drawing;   // the marks that are being drawn right now
     double _drawn = 1;
 
-    /// <summary>The marks <paramref name="ids"/> are drawn as if with a pen, from the first word to the last.</summary>
+    /// <summary>The marks <paramref name="ids"/> fill with their color from the left to the right, from the first word to the last.</summary>
     public void DrawMarks(HashSet<long> ids)
     {
         var letters = Inlines?.OfType<InkRun>().Where(r => ids.Contains(r.MarkId)).Sum(r => r.Text?.Length ?? 0) ?? 0;
         if (letters == 0 || !Motion.Enabled()) return;
         _drawing = ids; _drawn = 0;
-        Motion.Run(this, Math.Clamp(180 + letters * 5, 260, 720), t => { _drawn = t; InvalidateVisual(); }, () => { _drawing = null; InvalidateVisual(); });
+        Motion.Run(this, Math.Clamp(240 + letters * 6, 340, 900), t => { _drawn = t; InvalidateVisual(); }, () => { _drawing = null; InvalidateVisual(); });
     }
 
     protected override void RenderTextLayout(DrawingContext context, Point origin)
@@ -65,23 +65,23 @@ public class ReaderTextBlock : SelectableTextBlock
             at += text.Length;
         }
         _breaks.Clear();
-        var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
-        // the text block draws without smoothing (see VerseCell); a stroke has soft edges
+        // the text block draws without smoothing (see VerseCell); round corners need it
         using var smooth = context.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Antialias });
         var fresh = _drawing is { } d ? strokes.Where(s => d.Contains(s.Run.MarkId)).Sum(s => s.End - s.Start) * _drawn : 0;   // letters the pen has passed
+        var font = new Typeface(FontFamily, FontStyle, FontWeight);
         foreach (var (run, start, end) in strokes)
         {
             var shown = 1.0;
             if (_drawing?.Contains(run.MarkId) == true) { shown = Math.Clamp(fresh / Math.Max(1, end - start), 0, 1); fresh -= end - start; }
             if (shown <= 0) continue;
-            var rects = MarkerInk.Lines(TextLayout, start, end - start, FontSize);
+            var rects = MarkerInk.Lines(TextLayout, start, end - start, font, FontSize);
             var left = rects.Sum(r => r.Width) * shown;
             for (var i = 0; i < rects.Count && left > 0; i++)
             {
                 var r = rects[i];
                 var part = Math.Min(1, left / Math.Max(1, r.Width)); left -= r.Width;
                 var rtl = FlowDirection == Avalonia.Media.FlowDirection.RightToLeft;
-                MarkerInk.Draw(context, r.Translate(origin), rtl ? 1 : part, run.Ink, run.Core, dark, (int)(run.MarkId * 31 + i * 7));
+                MarkerInk.Draw(context, r.Translate(origin), origin.X, rtl ? 1 : part, run.Ink);
             }
         }
     }

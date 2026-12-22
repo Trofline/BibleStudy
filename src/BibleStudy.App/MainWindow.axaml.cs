@@ -824,7 +824,7 @@ public partial class MainWindow : AppWindow
                     runs[^1] = runs[^1] with { Len = runs[^1].Len + piece.Length };
                     continue;
                 }
-                var inked = !study && !selected && markHere is not null ? new InkRun(piece) { Ink = MarkColor(markHere.Mark.Color), Core = markHere.Core, MarkId = markHere.Mark.Id } : null;   // a stroke of the marker
+                var inked = !study && !selected && markHere is not null ? new InkRun(piece) { Ink = HighlightBrush(markHere.Mark.Color, markHere.Core), Core = markHere.Core, MarkId = markHere.Mark.Id } : null;   // a stroke of the marker
                 var run = inked ?? new Run(piece);
                 mergeable = isInitial ? null : (selected || markHere is not null || plain && !study) ? (run, markHere, selected, s.WordsOfJesus) : null;
                 if (s.WordsOfJesus && _settings.JesusRed && Color.TryParse(_settings.JesusColor, out var jesusColor)) run.Foreground = new SolidColorBrush(jesusColor);
