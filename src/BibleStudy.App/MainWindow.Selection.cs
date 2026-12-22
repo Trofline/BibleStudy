@@ -64,6 +64,7 @@ public partial class MainWindow
         ReaderScroll.AddHandler(PointerCaptureLostEvent, (_, _) => EndDrag(false), RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnSelKeyDown, RoutingStrategies.Tunnel);
         InitQuickMark();
+        InitVerseCarry();
         // the colors belong to the text: when the reader is left (settings, another page) they go
         ReaderHost.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && !ReaderHost.IsVisible) HideSelectionPopup(); };
         SideTabs.SelectionChanged += (_, e) => { if (ReferenceEquals(e.Source, SideTabs)) HideSelectionPopup(); };
@@ -195,6 +196,7 @@ public partial class MainWindow
             d.Timer.Start();
         }
         e.Handled = true;
+        if (TryCarryVerses(d, e)) return;
         UpdateDragSelection(d);
         if (d.TouchWord) MoveLoupe(p);
     }

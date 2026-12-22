@@ -189,8 +189,9 @@ public partial class MainWindow
         box.PointerEntered += (_, _) => { if (!_dragging) box.Background = Res("BsSurface2") ?? Brushes.Transparent; };
         box.PointerExited += (_, _) => { if (!_dragging) box.Background = Brushes.Transparent; };
         _dropTargets.Add(new DropTarget(box, d => MoveDocument(d, id == 0 ? null : id, name), Light));
+        TakesVerses(box, v => VersesIntoFolder(v, id == 0 ? null : id, name));
         if (id > 0) box.ContextMenu = FolderMenu(id, name, box);
-        return box;
+        return box.Keyed("f" + id);
     }
 
     ContextMenu FolderMenu(long id, string name, Control anchor)
@@ -241,7 +242,8 @@ public partial class MainWindow
         ToolTip.SetTip(row, L("Klicken zum Öffnen, ziehen zum Einordnen"));
         MakeDragSource(row, d, () => OpenDocument(d));
         row.ContextMenu = DocRowMenu(d, row);
-        return row;
+        if (d.Path is null) TakesVerses(row, v => VersesIntoDocument(v, d.Id));
+        return row.Keyed(d.Id);
     }
 
     /// <summary>
@@ -306,7 +308,7 @@ public partial class MainWindow
 
         var delete = new MenuItem { Header = L("Löschen") };
         delete.Click += (_, _) => TrashDocumentWithUndo(d);
-        return new ContextMenu { Items = { open, move, category, copy, new Separator(), delete } };
+        return new ContextMenu { Items = { open, new Separator(), move, category, new Separator(), copy, new Separator(), delete } };
     }
 
     // ---- actions -------------------------------------------------------------------------------------------------------
@@ -335,11 +337,15 @@ public partial class MainWindow
     DropTarget? TargetAt(Point p) =>
         _dropTargets.FirstOrDefault(t => t.Control.IsEffectivelyVisible && t.Control.TranslatePoint(default, DocHost) is { } tl && new Rect(tl, t.Control.Bounds.Size).Contains(p));
 
+    /// <summary>The document in the hand while it is dragged.</summary>
+    DragCard? _docCard;
+
     void MakeDragSource(Control row, Document d, Action click)
     {
         void Reset()
         {
-            _dragDoc = null; _dragging = false; DocDragGhost.IsVisible = false;
+            _dragDoc = null; _dragging = false;
+            _docCard?.Cancel(); _docCard = null;
             _dragOver?.Highlight(false); _dragOver = null;
         }
         row.PointerPressed += (_, e) =>
@@ -358,21 +364,30 @@ public partial class MainWindow
             {
                 if (Math.Abs(p.X - _dragFrom.X) + Math.Abs(p.Y - _dragFrom.Y) < 8) return;   // a click must not become a drag
                 _dragging = true;
-                DocDragText.Text = "↳ " + d.Title;
-                DocDragGhost.IsVisible = true;
+                _docCard = DragCard.Lift(DocHost, row, e.GetPosition, IcoDoc, d.Title.Length > 0 ? d.Title : L("(ohne Titel)"));
             }
-            Canvas.SetLeft(DocDragGhost, Math.Min(p.X + 14, Math.Max(0, DocHost.Bounds.Width - 200)));
-            Canvas.SetTop(DocDragGhost, p.Y + 10);
             var over = TargetAt(p);
             if (!ReferenceEquals(over, _dragOver)) { _dragOver?.Highlight(false); over?.Highlight(true); _dragOver = over; }
+            _docCard?.Move(e.GetPosition, over?.Control);
         };
         row.PointerReleased += (_, e) =>
         {
             if (_dragDoc != d) return;
             var wasDragging = _dragging; var target = _dragOver;
+            var card = target is null ? null : _docCard;   // with a place to go to it does not glide back
+            if (card is not null) _docCard = null;
+            var place = target is null ? null : card?.PlaceOf(target.Control);
             e.Pointer.Capture(null);
             Reset();
-            if (wasDragging) target?.Drop(d); else if (e.InitialPressMouseButton == MouseButton.Left) click();
+            if (wasDragging && target is not null)
+            {
+                var before = RowGlide.Places(DocTree);
+                target.Drop(d);
+                RowGlide.Settle(DocTree, before);
+                // into its new place in the list; a closed folder (or a category) takes it in itself
+                card?.Land(RowGlide.Row(DocTree, d.Id) is { } now ? card.PlaceOf(now) : place);
+            }
+            else if (!wasDragging && e.InitialPressMouseButton == MouseButton.Left) click();
         };
         row.PointerCaptureLost += (_, _) => { if (_dragDoc == d) Reset(); };
     }

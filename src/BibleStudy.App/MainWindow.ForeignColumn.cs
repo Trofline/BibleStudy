@@ -324,12 +324,13 @@ public partial class MainWindow
     /// <summary>A small editor for the note of a verse of such a column (the notes tab keeps the verse of the main text).</summary>
     void ShowForeignNote(VerseRef r, Control anchor)
     {
-        var box = new TextBox { Text = _vault.GetNote(r)?.Text ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, MaxHeight = 320, Width = 340, PlaceholderText = L("Deine Notiz …") };
+        var (words, pictures) = NotePictures.Split(_vault.GetNote(r)?.Text ?? "");
+        var box = new TextBox { Text = words, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, MaxHeight = 320, Width = 340, PlaceholderText = L("Deine Notiz …") };
         var save = new Button { Content = L("Speichern"), Classes = { "primary" } };
         var fly = new Flyout { Placement = PlacementMode.Bottom };
         save.Click += (_, _) =>
         {
-            _vault.SetNote(r, box.Text ?? "");
+            _vault.SetNote(r, NotePictures.Join(box.Text ?? "", pictures));
             fly.Hide();
             RefreshLists(); AfterForeignChange();
             StatusText.Text = L("Notiz zu {0} gespeichert.", Label(r));

@@ -168,6 +168,7 @@ public partial class MainWindow
         DocRibbon.Children.Add(table);
         DocRibbon.Children.Add(RibbonButton(new TextBlock { Text = "{ }", FontFamily = MonoFont, FontSize = 12 }, L("Codeblock: mehrere Zeilen in fester Schriftbreite"), InsertCodeBlock, 38));
         DocRibbon.Children.Add(RibbonButton(new Icon { Data = Geometry.Parse("M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M21 15l-5-5L5 21"), IconSize = 15 }, L("Bild einfügen"), () => _ = InsertImageAsync()));
+        DocRibbon.Children.Add(RibbonButton(new Icon { Data = Geometry.Parse(IcoWrite), IconSize = 15 }, L("Von Hand schreiben oder zeichnen"), () => _ = WriteInDocumentAsync()));
         DocRibbon.Children.Add(RibbonSeparator());
         ImageUri = id => _vault.GetImage(id) is { } img ? $"data:{img.Mime};base64,{Convert.ToBase64String(img.Data)}" : null;
 

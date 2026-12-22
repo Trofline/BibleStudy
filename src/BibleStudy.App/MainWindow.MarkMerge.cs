@@ -39,7 +39,8 @@ public partial class MainWindow
             var ids = targets.Where(i => i.Kind == ExKind.Mark && !Foreign(i)).Select(i => i.Id).ToHashSet();
             if (ids.Count == 0 || ids.Count != targets.Count) return;
             var marks = _vault.GetMarks().Where(m => ids.Contains(m.Id)).ToList();
-            var at = menu.Items.OfType<Separator>().Select(s => menu.Items.IndexOf(s)).DefaultIfEmpty(menu.Items.Count).First();
+            var lines = menu.Items.OfType<Separator>().Select(s => menu.Items.IndexOf(s)).ToList();
+            var at = lines.Count > 1 ? lines[1] : menu.Items.Count;   // to color and tags: the group in front of the second line
             if (VaultStore.CanMergeMarks(marks)) { var i = MenuAction(L("Zu einer Markierung zusammenfassen"), () => _ = ExMergeMarksAsync(marks)); menu.Items.Insert(at++, i); added.Add(i); }
             if (marks.Count == 1 && marks[0].WholeVerse && marks[0].MultiVerse) { var i = MenuAction(L("In einzelne Verse trennen"), () => _ = ExSplitMarkAsync(marks[0])); menu.Items.Insert(at++, i); added.Add(i); }
         };

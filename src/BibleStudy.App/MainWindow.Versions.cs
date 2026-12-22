@@ -43,7 +43,7 @@ public partial class MainWindow
             ShowVersions(_noteVersionsBtn, L("Frühere Fassungen der Notiz zu {0}", Label(r)), _vault.GetNote(r)?.Text ?? "", _vault.GetNoteVersions(r), v =>
             {
                 if (!_vault.RestoreNoteVersion(r, v.Id)) return;
-                if (_noteRef == r) NoteEditor.Text = _noteLoaded = _vault.GetNote(r)?.Text ?? "";
+                if (_noteRef == r) LoadNote(_vault.GetNote(r)?.Text ?? "");
                 RefreshLists(); RefreshCells();
                 StatusText.Text = L("Fassung vom {0} wiederhergestellt. Der Text davor ist unter „Frühere Fassungen“ zu finden.", v.Saved.ToString("g", Loc.Culture));
             });

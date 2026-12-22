@@ -13,12 +13,20 @@ on:
       - "src/BibleStudy.iOS/**"
       - ".github/workflows/ios-sim.yml"
 
+# A new push to a pull request stops the checks of the push before it: only five Mac jobs run at once on GitHub, and outdated runs
+# kept the others waiting. Runs on main and runs started by hand are never stopped.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   simulator:
-    runs-on: macos-latest
+    # GitHub's Intel Mac (its arm64 Macs ran out: jobs waited for an hour and were then given up), or the owner's own one while the repository variable OWN_MAC contains "simulator" (tools/mac-runner/README.md).
+    # Only the owner's own pull requests go there; the Mac checks that again itself.
+    runs-on: ${{ fromJSON(contains(vars.OWN_MAC, 'simulator') && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","macOS","X64"]' || '"macos-26-intel"') }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -32,16 +40,20 @@ jobs:
           APP=/Applications/Xcode_26.6.app
           [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_26.6*.app 2>/dev/null | sort -V | tail -1)
           [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          echo "Using $APP"; sudo xcode-select -s "$APP/Contents/Developer"; xcodebuild -version
+          echo "Using $APP"
+          # (an own Mac has it chosen already: no administrator there)
+          [ "$(xcode-select -p)" = "$APP/Contents/Developer" ] || sudo -n xcode-select -s "$APP/Contents/Developer"
+          xcodebuild -version
           SDKS="$APP/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs"
           if [ ! -e "$SDKS/MacOSX.sdk" ]; then NEW=$(ls -d "$SDKS"/MacOSX*.sdk 2>/dev/null | sort -V | tail -1); [ -n "$NEW" ] && sudo ln -s "$NEW" "$SDKS/MacOSX.sdk"; fi
           echo '{"microsoft.net.sdk.ios": "26.5.10318/10.0.100"}' > rollback.json
           dotnet workload install ios --from-rollback-file rollback.json
       - name: Build for the simulator
         run: |
-          dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r iossimulator-arm64 \
+          RID=iossimulator-arm64; [ "$(uname -m)" = x86_64 ] && RID=iossimulator-x64
+          dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r $RID \
             -p:EnableCodeSigning=false -p:UseInterpreter=true -p:MtouchInterpreter=all -v:m
-          APP=$(find src/BibleStudy.iOS/bin/Release -path "*iossimulator-arm64*" -name "*.app" -maxdepth 6 -type d | head -1)
+          APP=$(find src/BibleStudy.iOS/bin/Release -path "*$RID*" -name "*.app" -maxdepth 6 -type d | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
           # unsigned, the simulator kills the app at once (SIGKILL, Code Signature Invalid): sign it ad hoc, no certificate needed
           # a library of the iOS workload brings a signature that codesign will not replace on some runners ("timestamps differ by
@@ -53,6 +65,8 @@ jobs:
           xcrun simctl list runtimes
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name']]; print(ids[0])")
           echo "DEV=$DEV" >> "$GITHUB_ENV"; echo "Device: $DEV"
+          # (on an own Mac the simulator is still there from the run before: start clean)
+          xcrun simctl shutdown "$DEV" 2>/dev/null || true; xcrun simctl erase "$DEV"
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl install "$DEV" "$APP"
           # the terms are taken as read (else the app waits on them and the reading view is never seen); the data folder is set
@@ -71,9 +85,16 @@ jobs:
               xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
               SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG_SHOW=$SHOW \
                 xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > "shots/console-$MODE-$SHOW.txt" 2>&1 &
-              sleep 40
+              PID=$!
+              # GlassDiag writes its first line when the reading view stands. How long the start takes depends on the Mac (on GitHub's
+              # Intel Macs longer than the 40 seconds waited here before: every picture showed only the start screen).
+              T=0; until [ -s "$DATADIR/glassdiag.log" ] || [ $T -ge 240 ]; do sleep 2; T=$((T+2)); done
+              if [ -s "$DATADIR/glassdiag.log" ]; then echo "$MODE/$SHOW: ready after about $T s"; else echo "::error::$MODE/$SHOW: still on the start screen after $T s"; touch shots/stuck; fi
+              if [ $SHOW = read ]; then sleep 12; else sleep 35; fi   # (a sheet opens 25 seconds after the start)
               xcrun simctl io "$DEV" screenshot "shots/$SHOW-$MODE.png"
-              kill $! 2>/dev/null || true
+              kill $PID 2>/dev/null || true
+              xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
+              mv "$DATADIR/glassdiag.log" "shots/glassdiag-$MODE-$SHOW.log" 2>/dev/null || true
             done
           done
           cp shots/console-dark-read.txt shots/console-dark.txt
@@ -87,8 +108,13 @@ jobs:
           ls -la shots
           # the screenshots small and in the log too (the artifact store is not always reachable for whoever reads the run)
           for f in shots/*.png; do sips -Z 700 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; echo "==== IMG ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "==== END"; done
+          for f in shots/glassdiag-*.log; do echo "---- $f"; tail -3 "$f"; done
+          [ ! -e shots/stuck ]
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: iphone-simulator
           path: shots
+      - name: Stop the simulator
+        if: always()
+        run: if [ -n "$DEV" ]; then xcrun simctl shutdown "$DEV" || true; fi

@@ -28,7 +28,7 @@ public partial class MainWindow
             K("Starten"), ShowQuiz, () => _settings.DeepTourDone),
         new("quickjump", K("Gehe zu … (Strg+K)"),
             K("Ein Feld für alles: Bibelstellen („Röm 8,28“), Wörter, Befehle, Dokumente und Strong-Nummern. Tippen, mit den Pfeilen wählen, Enter."),
-            K("Ausprobieren"), () => { ShowReader(); QuickJumpBox.Focus(); }, () => !_phone),
+            K("Ausprobieren"), () => { ShowReader(); OpenPalette(); }, () => !_phone),
         new("word-study", K("Wortstudie"),
             K("Schalte die Wortstudie ein und tippe ein unterstrichenes Wort an: Du siehst das hebräische oder griechische Grundwort, seine Bedeutung und alle Stellen, an denen es vorkommt."),
             K("Einschalten"), () => { ShowReader(); StudyBtn.IsChecked = true; }, () => !_phone),

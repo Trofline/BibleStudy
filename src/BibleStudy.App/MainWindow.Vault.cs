@@ -112,7 +112,7 @@ public partial class MainWindow
         if (!alreadySaved) { CloseEditor(); CloseDocument(); SaveNoteDraft(); SaveSermonBeforeVaultChange(); }
         HideUndoToast();   // its "undo" belongs to the vault left now: in the other one it would restore something else
         EndQueueRun();   // what was read goes off the list of the vault it was read in
-        _noteRef = null; NoteEditor.Text = _noteLoaded = "";
+        _noteRef = null; LoadNote("");
         _vault = OpenVault(name);
         RefreshHiddenXrefs();
         if (!IsGuestVault(name)) { _settings.Vault = name; SaveSettings(); }   // a guest vault is never the one that opens next time

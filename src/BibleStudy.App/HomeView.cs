@@ -247,6 +247,7 @@ public sealed class HomeView : UserControl
         panel.Children.Add(_hero);
         BuildDaily(panel);
         BuildJourneyCard(panel);
+        if (Discover is { } discover) panel.Children.Add(new DiscoverRow(discover, ArtOf));
         if (Recent.Count > 0)
         {
             panel.Children.Add(new Border { Height = AppPlatform.IsMobile ? 10 : 18 });
@@ -584,6 +585,10 @@ public sealed class HomeView : UserControl
         card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) OpenJourney(); });
         panel.Children.Add(card);
     }
+
+    /// <summary>Opens the globe, the line from Adam to Jesus or the personal picture (the cards "Entdecken").</summary>
+    public Action<Wonder>? Discover;
+    public Func<BibleArt.Data>? ArtOf;
 
     /// <summary>Opens the map of all books.</summary>
     public void OpenJourney() { _journey = true; Show(_books, _read); }

@@ -23,7 +23,7 @@ public partial class MainWindow
         void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         _keyActions =
         [
-            new("quickjump", L("Gehe zu Stelle oder suchen"), "Ctrl+K", () => Sync(() => { QuickJumpBox.Focus(); QuickJumpBox.SelectAll(); if (!_palette.IsOpen) _ = RefreshPaletteAsync(); }), true),
+            new("quickjump", L("Gehe zu Stelle oder suchen"), "Ctrl+K", () => Sync(OpenPalette), true),
             new("search", L("Suche öffnen"), "Ctrl+F", () => Sync(() => { SetPanelOpen(true); SideTabs.SelectedIndex = 0; SearchBox.Focus(); SearchBox.SelectAll(); }), true),
             new("back", L("Zurück zur vorherigen Stelle"), "Alt+Left", GoBackAsync, true),
             new("forward", L("Vorwärts zur nächsten Stelle"), "Alt+Right", GoForwardAsync, true),
@@ -39,6 +39,7 @@ public partial class MainWindow
             new("panel", L("Seitenleiste ein/aus"), "Ctrl+B", () => Sync(() => SetPanelOpen(!SideShown)), true),
             new("theme", L("Design wechseln (hell/dunkel)"), "Ctrl+T", () => Sync(() => Click(ThemeBtn)), true),
             new("focus", L("Fokus-Modus (nur Text)"), "F11", () => Sync(ToggleFocusMode), true),
+            new("present", L("Präsentation starten (Beamer, Fernseher)"), "F5", () => ProjectChosenVersesAsync(), true),
             new("guide", L("Vers-Übersicht öffnen"), "Ctrl+G", () => Sync(() => { SetPanelOpen(true); SideTabs.SelectedIndex = GuideTab; }), true),
             new("docs", L("Dokumente öffnen"), "Ctrl+Shift+D", () => Sync(() => OpenWork(NavGroups.First(g => g.Name == "Dokumente"))), true),
             new("popout", L("Aktuelles Seitenfenster auslagern"), "Ctrl+Shift+O", () => Sync(() => PopOutTab(SideTabs.SelectedIndex)), true),

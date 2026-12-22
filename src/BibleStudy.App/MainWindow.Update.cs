@@ -84,7 +84,7 @@ public partial class MainWindow
         InitLanguageImport();
         InitFeedback(); InitSettingsLayout(); InitMac();
         InitPlugins();
-        InitNotes(); InitChapterNotes(); InitChapterSwipe();
+        InitNotes(); InitNotePictures(); InitChapterNotes(); InitChapterSwipe();
         InitSources();
         InitHiddenXrefs();
         // once per start, right after the window is up (the check itself runs in the background and never blocks the reader)
@@ -123,30 +123,6 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); }
 #endif
-    }
-
-    // ---- small dialogs -----------------------------------------------------------------------------------------------------
-
-    /// <summary>A modal question with buttons; returns the index of the clicked button (-1 when closed).</summary>
-    async Task<int> AskAsync(string title, string text, params string[] buttons)
-    {
-        var result = -1;
-        var win = new Window { Title = title, Width = 520, SizeToContent = SizeToContent.Height, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, CanResize = false };
-        var row = new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0) };
-        for (var i = 0; i < buttons.Length; i++)
-        {
-            var k = i;
-            var b = new Button { Content = buttons[i], Margin = new(8, 0, 0, 0) };
-            if (i == 0) b.Classes.Add("primary");
-            // Enter answers only a window with one button: the first of several is sometimes the far-reaching one ("delete")
-            if (buttons.Length == 1) b.IsDefault = true;
-            b.Click += (_, _) => { result = k; win.Close(); };
-            row.Children.Add(b);
-        }
-        win.Content = new StackPanel { Margin = new(22), Children = { new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 10) }, new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, row } };
-        win.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { e.Handled = true; win.Close(); } };   // Esc: no answer, as the ✕ of the window
-        await ShowModalAsync(win);
-        return result;
     }
 
     // ---- backup of the user's data -----------------------------------------------------------------------------------------

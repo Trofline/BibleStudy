@@ -39,7 +39,7 @@ public static class OwnSearch
             if (Match(d.Title, d.Body, string.Join(" ", d.Tags)))
                 hits.Add(new(OwnKind.Document, d.Title, Excerpt(DocumentLinks.WithLinkTexts(d.Body), Has(d.Body, first) ? first : "", 90), null, d.Id));
         foreach (var n in vault.GetNotes())
-            if (Match(n.Text)) hits.Add(new(OwnKind.Note, "", Excerpt(n.Text, first), n.Ref, 0));
+            if (NotePictures.Plain(n.Text) is var plain && Match(plain)) hits.Add(new(OwnKind.Note, "", Excerpt(plain, first), n.Ref, 0));
         foreach (var m in vault.GetMarks())
         {
             var tags = string.Join(" ", m.Tags);
@@ -67,8 +67,8 @@ public static class OwnSearch
     {
         var hits = new List<OwnHit>();
         foreach (var n in vault.GetNotes())
-            if (n.Ref == r) hits.Add(new(OwnKind.Note, "", n.Text.ReplaceLineEndings(" ").Trim(), n.Ref, 0));
-            else if (Mentions(n.Text, r)) hits.Add(new(OwnKind.Note, "", Excerpt(n.Text, ""), n.Ref, 0));
+            if (n.Ref == r) hits.Add(new(OwnKind.Note, "", NotePictures.Plain(n.Text).ReplaceLineEndings(" ").Trim(), n.Ref, 0));
+            else if (Mentions(n.Text, r)) hits.Add(new(OwnKind.Note, "", Excerpt(NotePictures.Plain(n.Text), ""), n.Ref, 0));
         foreach (var m in vault.GetMarks(r.Book, r.Chapter))
             if (m.Covers(r.Verse) && (m.Note.Length > 0 || m.Tags.Count > 0)) hits.Add(new(OwnKind.Mark, "", Excerpt(m.Note.Length > 0 ? m.Note : m.Text, "") + (m.Tags.Count > 0 ? "  #" + string.Join(" #", m.Tags) : ""), m.Ref, m.Id));
         foreach (var m in vault.GetMarks())

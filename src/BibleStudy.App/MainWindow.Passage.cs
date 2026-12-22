@@ -221,7 +221,7 @@ public partial class MainWindow
         // what you already have
         var mine = new StackPanel { Spacing = 8 };
         if (_vault.GetNotes().FirstOrDefault(n => n.Ref == r) is { } note)
-            mine.Children.Add(new DockPanel { Children = { Docked(new Icon { Data = Geo(IcoNote), IconSize = 14, Margin = new(0, 2, 8, 0), VerticalAlignment = VerticalAlignment.Top }, Dock.Left), new TextBlock { Text = note.Text, TextWrapping = TextWrapping.Wrap } } });
+            mine.Children.Add(new DockPanel { Children = { Docked(new Icon { Data = Geo(IcoNote), IconSize = 14, Margin = new(0, 2, 8, 0), VerticalAlignment = VerticalAlignment.Top }, Dock.Left), NoteBody(note.Text) } });
         foreach (var m in _vault.GetMarks(r.Book, r.Chapter).Where(m => m.Covers(r.Verse)))
         {
             var dot = new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(MarkColor(m.Color)), VerticalAlignment = VerticalAlignment.Top, Margin = new(2, 5, 10, 0) };

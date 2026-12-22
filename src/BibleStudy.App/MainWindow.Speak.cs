@@ -137,6 +137,7 @@ public partial class MainWindow
         _speakVerses = mainText ? verses.Select(x => (x.Number, x.Text.Length + 1)).ToList() : []; _speakStartedAt = DateTime.UtcNow; _speakAbs = 0;   // which verse is read now (studying together)
         if (string.IsNullOrWhiteSpace(text)) { SpeakBtn.IsChecked = false; return; }
         StopAudio();
+        StartReadAlong();
         var culture = CultureInfo.GetCultures(CultureTypes.NeutralCultures).FirstOrDefault(c => c.ThreeLetterISOLanguageName == t.Language || c.Name == t.Language);
         if (_settings.SpeakVoice == "natural" && NaturalVoice.IsAvailable)
         {
@@ -154,7 +155,7 @@ public partial class MainWindow
             {
                 _speech = new SpeechSynthesizer();
                 _speech.SpeakCompleted += OnSpeakCompleted;
-                _speech.SpeakProgress += (_, e) => _speakAbs = _speakOffset + e.CharacterPosition;
+                _speech.SpeakProgress += (_, e) => { _speakAbs = _speakOffset + e.CharacterPosition; Avalonia.Threading.Dispatcher.UIThread.Post(ReadAlong); };
             }
             _speech.Rate = Math.Clamp(_settings.SpeakRate, -10, 10);
             if (culture is not null)
@@ -211,6 +212,7 @@ public partial class MainWindow
             if (Directory.Exists(dir)) try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             Directory.CreateDirectory(dir);
             var chunks = NaturalVoice.Chunks(text);
+            var starts = ChunkStarts(text, chunks);
             var ready = chunks.Select(_ => new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously)).ToArray();
             // the next pieces are made while one is played, so there is hardly a wait
             _ = Task.Run(async () =>
@@ -241,6 +243,8 @@ public partial class MainWindow
                 {
                     await Task.Delay(100, ct);
                     _voice.Poll();
+                    // where the voice is in the text: the piece, and how much of its recording has been played
+                    _speakAbs = starts[i] + (_voice.Length > TimeSpan.Zero ? (int)(chunks[i].Length * Math.Clamp(_voice.Position / _voice.Length, 0, 1)) : 0);
                     if (_voice.State != AudioPlayer.PlayState.Playing) break;
                 }
                 try { File.Delete(wav); } catch (IOException) { } catch (UnauthorizedAccessException) { }
