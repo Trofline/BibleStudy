@@ -129,7 +129,7 @@ public partial class MainWindow
             var md = new StringBuilder(Front((n.Ref.IsChapter ? "chapter" : "verse", Yaml(Label(n.Ref)))));
             md.Append("# ").Append(Label(n.Ref)).Append("\n\n");
             if (await Text(n.Ref, n.Ref.Verse) is { Length: > 0 } verse) md.Append("> ").Append(verse).Append("\n\n");
-            md.Append(Linked(DocumentLinks.WithoutNumbers(n.Text).Trim())).Append('\n');
+            md.Append(Linked(WithImageFiles(DocumentLinks.WithoutNumbers(n.Text).Trim(), Dir(n.FolderId)))).Append('\n');
             var from = notes.Where(o => o.Ref != n.Ref && BibleStudy.Core.Storage.OwnSearch.Mentions(o.Text, n.Ref)).ToList();
             if (from.Count > 0)
             {
@@ -144,7 +144,7 @@ public partial class MainWindow
         {
             var md = new StringBuilder(Front(("tags", TagList(d.Tags))));
             if (d.Path is not null) md.Append(L("Verknüpfte Datei:")).Append($" [{BibleStudy.Core.AnyPath.FileName(d.Path)}](<file://{(d.Path.StartsWith('/') ? "" : "/")}{d.Path.Replace('\\', '/')}>)\n\n");
-            md.Append(Linked(DocumentLinks.WithoutNumbers(d.Body)));
+            md.Append(Linked(WithImageFiles(DocumentLinks.WithoutNumbers(d.Body), Dir(d.FolderId))));
             Write(Path.Combine(Dir(d.FolderId), docFiles[d.Id] + ".md"), md.ToString());
         }
 

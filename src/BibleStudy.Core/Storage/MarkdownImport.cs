@@ -167,7 +167,7 @@ public static partial class MarkdownImport
             if (++done % 20 == 0) progress?.Invoke($"{done} / {files.Count}");
             try
             {
-                var text = File.ReadAllText(file);
+                var text = PicturesBack(File.ReadAllText(file), Path.GetDirectoryName(file)!, store);
                 var name = Path.GetFileNameWithoutExtension(file);
                 if (IsGeneratedList(text, name, listNames)) { skipped++; continue; }
                 var page = Parse(text, name);
@@ -202,6 +202,18 @@ public static partial class MarkdownImport
         }
         return new Report(added, merged, same, notes, skipped, madeFolders, problems);
     }
+
+    /// <summary>The pictures the export wrote as files ("images/id.png") go back into the vault, and the text points to them there again.</summary>
+    static string PicturesBack(string text, string dir, VaultStore store) => ImageFile().Replace(text, m =>
+    {
+        var id = m.Groups["id"].Value;
+        var file = Path.Combine(dir, "images", id + "." + m.Groups["e"].Value);
+        try { if (store.GetImage(id) is null && File.Exists(file) && File.ReadAllBytes(file) is var data && VaultStore.ImageId(data) == id) store.AddImage(data, m.Groups["e"].Value == "jpg" ? "image/jpeg" : "image/png"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* the text comes without it */ }
+        return store.GetImage(id) is null ? m.Value : $"![{m.Groups["n"].Value}](bild:{id})";
+    });
+
+    [GeneratedRegex(@"!\[(?<n>[^\]]*)\]\(images/(?<id>[0-9a-f]{16})\.(?<e>png|jpg)\)")] private static partial Regex ImageFile();
 
     static string L(string file, string reason) => $"{file}: {reason}";
 

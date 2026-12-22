@@ -93,7 +93,7 @@ public partial class MainWindow
         if (!_exQuiet && _exBuilt && TabActive(ExplorerTab)) RefreshExplorer();
         var query = NotesSearchBox.Text?.Trim() ?? "";
         var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var shown = words.Length == 0 ? all : all.Where(n => NoteMatches(n.Ref.IsChapter ? Label(n.Ref) + " " + L("Kapitelnotiz") : Label(n.Ref), n.Text, words)).ToList();
+        var shown = words.Length == 0 ? all : all.Where(n => NoteMatches(n.Ref.IsChapter ? Label(n.Ref) + " " + L("Kapitelnotiz") : Label(n.Ref), NotePictures.Plain(n.Text), words)).ToList();
         var folders = FolderTree(_vault.GetFolders());
         NotesEmpty.IsVisible = all.Count == 0;
         NotesCount.Text = all.Count == 0 ? "" : words.Length > 0 ? L("{0} von {1} Notizen", shown.Count, all.Count) : all.Count == 1 ? L("1 Notiz") : L("{0} Notizen", all.Count);
@@ -150,7 +150,7 @@ public partial class MainWindow
 
     Control NoteRow(Note n, List<Folder> folders)
     {
-        var text = n.Text.ReplaceLineEndings(" ").Trim();
+        var text = NotePictures.Plain(n.Text).ReplaceLineEndings(" ").Trim();
         var title = new TextBlock { Text = n.Ref.IsChapter ? L("{0} · ganzes Kapitel", Label(n.Ref)) : Label(n.Ref), FontWeight = FontWeight.SemiBold, FontSize = 12.5 };
         title.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
         var snippet = new TextBlock { Text = Shorten(text, 140), TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12.5, Opacity = 0.9 };

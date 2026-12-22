@@ -127,6 +127,16 @@ public partial class MainWindow
         return result;
     }
 
+    /// <summary>A text with its pictures as files in the folder "images" of <paramref name="dir"/>.</summary>
+    string WithImageFiles(string text, string dir) => DocImageRef().Replace(text, m =>
+    {
+        if (_vault.GetImage(m.Groups["id"].Value) is not { } img) return "";
+        var name = m.Groups["id"].Value + (img.Mime.Contains("jpeg") ? ".jpg" : ".png");
+        Directory.CreateDirectory(Path.Combine(dir, "images"));
+        File.WriteAllBytes(Path.Combine(dir, "images", name), img.Data);
+        return $"![{m.Groups["n"].Value}](images/{name})";
+    });
+
     async Task WriteDocumentMarkdownAsync(string dir, string title, string body, string tags, long selfId, List<Document> linked)
     {
         Directory.CreateDirectory(dir);
@@ -134,14 +144,7 @@ public partial class MainWindow
         foreach (var (file, text0) in await MarkdownFilesAsync(title, body, tags, selfId, linked))
         {
             // a picture of the vault is saved in the folder "images" next to the files; the file points to it
-            var text = DocImageRef().Replace(text0, m =>
-            {
-                if (_vault.GetImage(m.Groups["id"].Value) is not { } img) return "";
-                var name = m.Groups["id"].Value + (img.Mime.Contains("jpeg") ? ".jpg" : ".png");
-                Directory.CreateDirectory(Path.Combine(dir, "images"));
-                File.WriteAllBytes(Path.Combine(dir, "images", name), img.Data);
-                return $"![{m.Groups["n"].Value}](images/{name})";
-            });
+            var text = WithImageFiles(text0, dir);
             await File.WriteAllTextAsync(Path.Combine(dir, file), text, utf8);
         }
     }

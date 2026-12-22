@@ -271,7 +271,7 @@ public partial class MainWindow
             items.Add(new SeItem(vault, SeKind.Mark, m.Id, m.Ref, title.Length > 0 ? title : place, place, m.Color, m.FolderId));
         }
         foreach (var n in store.GetNotes())
-            items.Add(new SeItem(vault, SeKind.Note, NoteKey(n.Ref), n.Ref, n.Text.ReplaceLineEndings(" ").Trim(), Label(n.Ref), null, n.FolderId));
+            items.Add(new SeItem(vault, SeKind.Note, NoteKey(n.Ref), n.Ref, NotePictures.Plain(n.Text).ReplaceLineEndings(" ").Trim(), Label(n.Ref), null, n.FolderId));
         // documents in folders (one without a folder stays in the document list: all of them here would bury the marks)
         foreach (var d in store.GetDocuments().Where(d => d.FolderId is not null && !d.IsTemplate))
             items.Add(new SeItem(vault, SeKind.Doc, d.Id, null, d.Title.Trim(), L("Dokument"), null, d.FolderId));

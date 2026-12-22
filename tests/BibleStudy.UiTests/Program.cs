@@ -154,6 +154,58 @@ bool IsHead(TextBlock? t, bool own = false) => t is not null && (Math.Abs(t.Font
     foreach (var m in pen.GetMarks("GEN", 1).Where(m => m.Ref.Verse == 2).ToList()) pen.DeleteMark(m.Id);
     Call("RefreshCollection"); Call("RefreshCells"); Settle(200);
 
+    // turning the chapter: the page glides away and the next one is there, whole, also when paged to and fro before anything was drawn
+    void Turn(int by) { var turn = (Task)Call("StepChapterAsync", by)!; Wait(() => turn.IsCompleted); }
+    bool AtRest() => panel.Opacity == 1 && Math.Abs(panel.RenderTransform?.Value.M31 ?? 0) < 0.5;
+    var twoId = local.Save(new BibleStudy.Core.Import.ParsedBible("Testbibel zwei Kapitel", "TZK", "de", [.. new[] { 1, 2 }.SelectMany(c => Enumerable.Range(1, 40).Select(n => new BibleStudy.Core.Import.ParsedVerse("GEN", c, n, [new BibleStudy.Core.Models.Segment($"Kapitel {c}, Vers {n}.")])))], [], []));
+    RunTask("ReloadTranslationsAsync", twoId); Settle(600);
+    RunTask("GoToAsync", "GEN", 1, (int?)null); Settle(700);
+    Turn(1); Wait(() => pageChapter() == 2 && AtRest(), 10);
+    Check("next chapter: the page has glided in", pageChapter() == 2 && AtRest(), $"{pageChapter()} {panel.Opacity} {panel.RenderTransform?.Value}");
+    _ = Call("StepChapterAsync", -1); Pump(1); _ = Call("StepChapterAsync", 1); Settle(1200);
+    Check("paged to and fro at once: the page is not left aside", AtRest(), $"{pageChapter()} {panel.Opacity} {panel.RenderTransform?.Value}");
+    int pageChapter() => (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)!;
+
+    // the line above the text: how far one is in the chapter
+    var readScroll = C<ScrollViewer>("ReaderScroll"); var readLine = F<Border>("_readingLine");
+    double LineAt() => ((Avalonia.Media.ScaleTransform)readLine.RenderTransform!).ScaleX;
+    readScroll.Offset = default; Settle(300);
+    Check("reading line: empty at the top", readLine.IsVisible && LineAt() < 0.01, $"{readLine.IsVisible} {LineAt()}");
+    readScroll.ScrollToEnd(); Settle(400);
+    Check("reading line: full at the end", LineAt() > 0.99, LineAt().ToString());
+    C<CheckBox>("ReadingLineCheck").IsChecked = false; Settle(200);
+    Check("reading line: can be switched off", !readLine.IsVisible);
+    C<CheckBox>("ReadingLineCheck").IsChecked = true; readScroll.Offset = default; Settle(300);
+
+    // reading aloud: the verse of the voice is lit, and the page goes along (the voice is only pretended here)
+    void Put(string field, object value) => typeof(MainWindow).GetField(field, All)!.SetValue(win, value);
+    var spoken = F<BibleStudy.Core.Models.Chapter>("_curChapterData").Verses;
+    Put("_speakVerses", spoken.Select(v => (v.Number, v.Text.Length + 1)).ToList()); Put("_speechMode", true);
+    void Say(int verse) { Put("_speakAbs", spoken.Where(v => v.Number < verse).Sum(v => v.Text.Length + 1) + 1); Call("ReadAlong"); Settle(1100); }
+    Call("StartReadAlong"); Say(3);
+    var light = F<Border>("_alongLight");
+    double LightTop() => light.RenderTransform!.Value.M32;
+    double VerseTop(int verse) => ((Border)F<System.Collections.IDictionary>("_verseBoxes")[verse]!).Bounds.Y + panel.Bounds.Y;
+    Check("reading aloud: verse 3 is lit", light.Opacity == 1 && Math.Abs(LightTop() - VerseTop(3)) < 1, $"{light.Opacity} {LightTop()} {VerseTop(3)}");
+    for (var verse = 4; verse <= 30; verse++) { Put("_speakAbs", spoken.Where(v => v.Number < verse).Sum(v => v.Text.Length + 1) + 1); Call("ReadAlong"); Settle(150); }
+    Say(31);
+    Check("reading aloud: the page goes along", LightTop() > readScroll.Offset.Y && LightTop() < readScroll.Offset.Y + readScroll.Viewport.Height, $"{LightTop()} {readScroll.Offset.Y}");
+    readScroll.Offset = default; Settle(300); Say(32);
+    Check("reading aloud: whoever scrolled away is left there", readScroll.Offset.Y < 1, readScroll.Offset.Y.ToString());
+    Put("_speechMode", false); Call("ReadAlong"); Settle(500);
+    Check("reading aloud: the light goes out at the end", light.Opacity == 0);
+    var pieceText = "Eins  zwei. Drei vier."; var pieceAt = (int[])Call("ChunkStarts", pieceText, new List<string> { "Eins zwei.", "Drei vier." })!;
+    Check("reading aloud: where a piece begins", pieceAt.SequenceEqual([0, 12]), string.Join(",", pieceAt));
+
+    // the typefaces that come with the program: the chosen one sets the text
+    foreach (var face in new[] { "Literata", "Source Serif 4", "EB Garamond", "Lora", "Inter" })
+        Check($"typeface {face} is there", Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface((Avalonia.Media.FontFamily)Call("FontOf", face)!), out var glyphs) && glyphs.FamilyName.StartsWith(face), "");
+    var faceBefore = pageLook.ReaderFont;
+    Call("ChooseReaderFont", "Literata"); Settle(500);
+    Check("typeface: the text is set in it", TbOf(1).FontFamily.ToString().Contains("Literata") && pageLook.ReaderFont == "Literata", TbOf(1).FontFamily.ToString());
+    Call("ChooseReaderFont", faceBefore); Settle(300);
+    RunTask("ReloadTranslationsAsync", tid); Settle(600); RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(500);
+
     typeof(MainWindow).GetMethod("ShowHome", All, [])!.Invoke(win, null); Settle(500);
     var start = win.GetVisualDescendants().OfType<HomeView>().First();
     start.OpenJourney(); Settle(500);
@@ -1817,7 +1869,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var keepBounds = st.WindowBounds;
     typeof(MainWindow).GetMethod("MergeAppData", All)!.Invoke(win, [theirs, mine]); Pump(10);
     Check("settings sync: the theme shows at once", C<ComboBox>("ThemeBox").SelectedIndex == 1 && st.Theme == "Light", $"{C<ComboBox>("ThemeBox").SelectedIndex} {st.Theme}");
-    Check("settings sync: font size and font", st.FontSize == 29 && (int)C<Slider>("FontSlider").Value == 29 && st.ReaderFont == "Georgia" && (string?)C<ComboBox>("FontBox").SelectedItem == "Georgia", $"{st.FontSize} {st.ReaderFont}");
+    Check("settings sync: font size and font", st.FontSize == 29 && (int)C<Slider>("FontSlider").Value == 29 && st.ReaderFont == "Georgia" && ((Avalonia.Media.FontFamily)typeof(MainWindow).GetProperty("ScriptureFont", All)!.GetValue(win)!).Name == "Georgia", $"{st.FontSize} {st.ReaderFont}");
     Check("settings sync: favourite translations", st.FavoriteTranslations.SequenceEqual(["eng_kjv", "own:xyz"]), string.Join(",", st.FavoriteTranslations));
     Check("settings sync: this device's window stays", Equals(keepBounds, st.WindowBounds));
     // back as it was for whatever comes after
@@ -2078,6 +2130,24 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     foreach (var m in carryVault.GetMarks("GEN", 1).Where(m => m.FolderId == folder).ToList()) carryVault.DeleteMark(m.Id);
     carryVault.DeleteFolder(folder); carryVault.DeleteDocument(docId); carryVault.SetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), "");
     Call("RefreshCollection"); Call("RefreshCells"); Call("RefreshDocs"); Call("ShowReader"); win.Height = oldHeight; Settle(400);
+}
+
+// a page written by hand: the X of the window keeps it as the button does, "Abbrechen" throws it away
+{
+    async Task<BibleStudy.Core.Ink.InkDrawing?> Write(InkPad pad) => await pad.ShowDialog<BibleStudy.Core.Ink.InkDrawing?>(win);
+    BibleStudy.Core.Ink.InkDrawing? Page(Action<InkPad> end)
+    {
+        var pad = new InkPad("Test", null, false);
+        var result = Write(pad); Settle(300);
+        var at = pad.Paper.TranslatePoint(new Point(60, 60), pad)!.Value;
+        pad.MouseDown(at, MouseButton.Left); pad.MouseMove(at + new Point(80, 30)); pad.MouseMove(at + new Point(160, 0)); pad.MouseUp(at + new Point(160, 0), MouseButton.Left); Pump();
+        end(pad); Wait(() => result.IsCompleted, 5);
+        return result.IsCompleted ? result.Result : null;
+    }
+    void Push(InkPad pad, string text) => Press2(pad.GetLogicalDescendants().OfType<Button>().First(b => b.Content as string == text));
+    Check("ink: the button keeps the page", Page(p => Push(p, "Fertig")) is { Strokes.Count: 1 });
+    Check("ink: closing the window keeps the page", Page(p => p.Close()) is { Strokes.Count: 1 });
+    Check("ink: cancelled is gone", Page(p => Push(p, "Abbrechen")) is null);
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");

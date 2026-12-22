@@ -86,7 +86,7 @@ public partial class MainWindow
                     md.Append("**").Append(e.Place).Append("**").Append(e.IsNote ? " · " + L("Notiz") : "").Append("\n\n");
                     if (e.VerseText.Length > 0) md.Append("> ").Append(Emphasized(e.VerseText, e.Marked, "**", "**")).Append("\n\n");
                     else if (e.Marked.Length > 0) md.Append("> ").Append(e.Marked).Append("\n\n");
-                    if (e.Note.Length > 0) md.Append(e.Note).Append("\n\n");
+                    if (e.Note.Length > 0) md.Append(WithImageFiles(e.Note, ExportFolder)).Append("\n\n");
                 }
             }
             var path = Path.Combine(ExportFolder, SafeName(title, L("Markierungen")) + ".md");
