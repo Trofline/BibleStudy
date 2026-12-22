@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request stops the checks of the push before it: only five Mac jobs run at once on GitHub, and outdated runs
+# kept the others waiting. Runs on main and runs started by hand are never stopped.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
