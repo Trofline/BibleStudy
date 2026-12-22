@@ -103,7 +103,9 @@ jobs:
           xcrun simctl ui "$DEV" appearance dark
           xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
           SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-live.txt 2>&1 &
-          sleep 60
+          # (it begins after 20 seconds of reading; the start itself takes long on some Macs)
+          T=0; until grep -q "\[live\] show: 0" shots/console-live.txt || [ $T -ge 300 ]; do sleep 2; T=$((T+2)); done; sleep 5
+          grep -q "\[live\] show: 0" shots/console-live.txt || { echo "::error::the Live Activity did not start"; touch shots/stuck; }
           xcrun simctl launch "$DEV" com.apple.Preferences; sleep 5
           xcrun simctl io "$DEV" screenshot shots/live-island.png
           open -a Simulator; sleep 8
@@ -126,7 +128,7 @@ jobs:
           # the screenshots small and in the log too (the artifact store is not always reachable for whoever reads the run)
           for f in shots/*.png; do sips -Z 700 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; echo "==== IMG ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "==== END"; done
           for f in shots/glassdiag-*.log; do echo "---- $f"; tail -3 "$f"; done
-          [ ! -e shots/stuck ]
+          [ ! -e shots/stuck ]   # the app stayed on the start screen, or no Live Activity
       - uses: actions/upload-artifact@v4
         if: always()
         with:

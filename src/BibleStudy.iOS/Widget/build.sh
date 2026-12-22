@@ -5,11 +5,12 @@
 set -euo pipefail
 APP=$(cd "$1" && pwd); SDK=${2:-iphoneos}
 SRC=$(cd "$(dirname "$0")" && pwd); OUT=$(mktemp -d)
+ARCH=$(lipo -archs "$APP/$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist")")   # as the app: x86_64 in the simulator of an Intel Mac
 command -v xcodegen >/dev/null || brew install xcodegen
 # XcodeGen writes the project from project.yml: a real Xcode build of the extension
 xcodegen generate --spec "$SRC/project.yml" --project "$SRC"
 for TARGET in BibleStudyWidget BibleStudyLive; do
-  xcodebuild -quiet -project "$SRC/BibleStudyWidget.xcodeproj" -target $TARGET -configuration Release -sdk "$SDK" -arch arm64 \
+  xcodebuild -quiet -project "$SRC/BibleStudyWidget.xcodeproj" -target $TARGET -configuration Release -sdk "$SDK" -arch "$ARCH" \
     CODE_SIGNING_ALLOWED=NO SYMROOT="$OUT" build
 done
 EXT="$APP/PlugIns/BibleStudyWidget.appex"; LIB="$APP/Frameworks/BibleStudyLive.framework"
