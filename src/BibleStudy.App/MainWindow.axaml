@@ -772,17 +772,21 @@
                                 <CheckBox x:Name="HighContrastCheck" Content="Hoher Kontrast (Text, Rahmen und Hinweise kräftiger)" />
 
                                 <TextBlock Classes="subhead" Text="Schrift und Text" Margin="0,14,0,0" />
+                                <TextBlock Classes="caption" Text="Schriftart" />
+                                <WrapPanel x:Name="FontPanel" />
+                                <!-- the beginning of the open chapter as the page will show it (MainWindow.Fonts.cs) -->
+                                <Border x:Name="FontPreview" MaxWidth="640" HorizontalAlignment="Left" CornerRadius="14" Padding="18,12" BorderThickness="1" BorderBrush="{DynamicResource BsBorder}" Background="{DynamicResource BsBackground}" IsVisible="False">
+                                    <TextBlock x:Name="FontPreviewText" TextWrapping="Wrap" Foreground="{DynamicResource BsText}" />
+                                </Border>
                                 <TextBlock x:Name="FontLabel" Text="Schriftgröße" Margin="0,4,0,0" />
                                 <Slider x:Name="FontSlider" Classes="setting" Minimum="14" Maximum="40" Value="22" TickFrequency="1" IsSnapToTickEnabled="True" />
                                 <TextBlock x:Name="LineLabel" Text="Zeilenabstand" Margin="0,8,0,0" />
                                 <Slider x:Name="LineSlider" Classes="setting" Minimum="1.2" Maximum="2.4" Value="1.7" TickFrequency="0.1" IsSnapToTickEnabled="True" />
                                 <TextBlock x:Name="WidthLabel" Text="Textbreite" Margin="0,8,0,0" />
                                 <Slider x:Name="WidthSlider" Classes="setting" Minimum="480" Maximum="1800" Value="960" TickFrequency="20" IsSnapToTickEnabled="True" />
-                                <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto" >
-                                    <TextBlock Text="Schriftart" VerticalAlignment="Center" />
-                                    <Border Classes="pill" Grid.Column="1" HorizontalAlignment="Left"><ComboBox x:Name="FontBox" Width="180" /></Border>
-                                    <TextBlock Grid.Row="1" Text="Versnummern" VerticalAlignment="Center" Margin="0,8,0,0" />
-                                    <Border Classes="pill" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" Margin="0,8,0,0">
+                                <Grid ColumnDefinitions="170,*">
+                                    <TextBlock Text="Versnummern" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                    <Border Classes="pill" Grid.Column="1" HorizontalAlignment="Left" Margin="0,8,0,0">
                                         <ComboBox x:Name="VerseNumberBox" Width="180" SelectedIndex="0">
                                             <ComboBoxItem Content="Klein, hochgestellt" />
                                             <ComboBoxItem Content="Normal im Text" />
@@ -800,6 +804,7 @@
                                 <CheckBox x:Name="SceneWeatherCheck" Content="Wetter: ab und zu Regen oder Schnee, passend zur Bibelstelle" Margin="24,0,0,0" />
                                 <CheckBox x:Name="LargeInitialCheck" Content="Großer Anfangsbuchstabe am Beginn des Kapitels" />
                                 <CheckBox x:Name="PoetryCheck" Content="Psalmen und andere Dichtung in Verszeilen setzen" />
+                                <CheckBox x:Name="ReadingLineCheck" Content="Dünne Linie oben zeigt, wie weit du im Kapitel bist" />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <TextBlock Text="Überschriften anzeigen" VerticalAlignment="Center" />
                                     <Border Classes="pill"><ComboBox x:Name="HeadingModeBox" MinWidth="260" SelectedIndex="0" ToolTip.Tip="Eigene Überschriften schreibst du selbst, die der Übersetzung kommen aus dem Import. Hier legst du fest, was im Lesetext erscheint.">
