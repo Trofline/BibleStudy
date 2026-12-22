@@ -23,10 +23,15 @@ public class AppDelegate : AvaloniaAppDelegate<BibleStudy.App.App>
     static NSObject? _linkPause, _linkResume;
     static double _frameAt, _frameTime;   // seconds: when the frame being made is shown, and how long one frame lasts now (written by the display link's thread)
 
-    const uint UserInteractive = 0x21;    // QOS_CLASS_USER_INTERACTIVE, the class of the main thread
+    static DrawingThread? _drawing;
 
-    [System.Runtime.InteropServices.DllImport("/usr/lib/libSystem.dylib", EntryPoint = "pthread_set_qos_class_self_np")]
-    static extern int SetThreadClass(uint qosClass, int relativePriority);
+    sealed class DrawingThread(Action run) : NSThread
+    {
+        public override void Main() => run();
+    }
+
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libSystem.dylib", EntryPoint = "qos_class_self")]
+    static extern uint CurrentClass();
 
     /// <summary>
     /// ProMotion: an iPhone draws an app at only 60 frames a second unless the app says it wants more (Info.plist CADisableMinimumFrameDurationOnPhone)
@@ -69,16 +74,16 @@ public class AppDelegate : AvaloniaAppDelegate<BibleStudy.App.App>
             });
             // at least 80: with 60 as the lowest, iOS was free to go down to it while the page moves
             if (max > 60) link.PreferredFrameRateRange = new CAFrameRateRange { Minimum = Math.Min(80, max), Maximum = max, Preferred = max };
-            var worker = new Thread(() =>
+            // Avalonia draws on this thread. A .NET thread gets no class from iOS and refuses one later ([hz] in the simulator), so iOS could let
+            // it wait or put it on a slow core while the phone is busy: the frame is late. An NSThread can be given the main thread's class
+            _drawing = new DrawingThread(() =>
             {
-                // Avalonia draws on this thread. A plain thread ranks below the main thread, so iOS may let it wait or put it on a slow core
-                // while the phone is busy: the frame is late. Best effort (0 = done)
-                try { Console.WriteLine($"[hz] drawing thread: class {(SetThreadClass(UserInteractive, 0) == 0 ? "set" : "refused")}"); } catch (Exception e) { Console.WriteLine("[hz] drawing thread: " + e.Message); }
+                thread?.SetValue(timer, Thread.CurrentThread);
+                Console.WriteLine($"[hz] drawing thread: class 0x{CurrentClass():x} (the main thread's is 0x21)");
                 link.AddToRunLoop(NSRunLoop.Current, NSRunLoopMode.Common);
                 NSRunLoop.Current.Run();
-            }) { IsBackground = true, Name = "BibleStudy display link" };
-            thread?.SetValue(timer, worker);
-            worker.Start();
+            }) { Name = "BibleStudy display link", QualityOfService = NSQualityOfService.UserInteractive };
+            _drawing.Start();
             // in the background nothing is drawn: the link rests (as Avalonia's own does)
             _linkPause = UIApplication.Notifications.ObserveDidEnterBackground((_, _) => link.Paused = true);
             _linkResume = UIApplication.Notifications.ObserveWillEnterForeground((_, _) => link.Paused = false);
