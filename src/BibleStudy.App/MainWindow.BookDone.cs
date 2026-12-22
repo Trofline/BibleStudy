@@ -23,6 +23,7 @@ public partial class MainWindow
     {
         if (_books.FirstOrDefault(b => b.Id == bookId) is not { } book) return;
         HideBookDone();
+        BookDoneSound();
         var color = BookColorAt(_books, book.Id);
         var title = new TextBlock { Text = L("{0} ist gelesen", book.CommonName), FontSize = _phone ? 24 : 28, FontWeight = FontWeight.SemiBold, FontFamily = (FontFamily)Application.Current!.FindResource("UiSerif")!, TextWrapping = TextWrapping.Wrap };
         title.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsText"));

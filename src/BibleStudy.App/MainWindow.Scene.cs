@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using BibleStudy.Core;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.App;
@@ -48,6 +49,14 @@ public partial class MainWindow
 
     readonly TranslateTransform _sceneShift = new();
 
-    internal static BookScene.Spec SceneOf(IReadOnlyList<BookInfo> books, BookInfo book, int chapter, bool card) =>
-        new(BookCategories.Of(book.Id), BookColorAt(books, book.Id), book.NumberOfChapters <= 1 ? 0.5 : (chapter - 1.0) / (book.NumberOfChapters - 1), book.Order * 31, card, Hour: BookScene.HourNow);
+    internal static BookScene.Spec SceneOf(IReadOnlyList<BookInfo> books, BookInfo book, int chapter, bool card)
+    {
+        Season? season = BookScene.FollowsSeason() ? Season.Now : null;
+        return new(BookCategories.Of(book.Id), BookColorAt(books, book.Id), book.NumberOfChapters <= 1 ? 0.5 : (chapter - 1.0) / (book.NumberOfChapters - 1), book.Order * 31, card, Hour: BookScene.HourNow,
+            Season: season, Weather: WeatherOf(book.Id, chapter));
+    }
+
+    /// <summary>Rain or snow in the landscape of a chapter; it belongs to what moves there, so without movement there is none.</summary>
+    internal static Weather WeatherOf(string book, int chapter) =>
+        BookScene.HasWeather() && SceneLife.Enabled() && Motion.Enabled() ? SceneWeather.Of(book, chapter, Season.Now, DateTime.Today) : Weather.None;
 }

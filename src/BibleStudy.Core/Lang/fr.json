@@ -4660,5 +4660,14 @@
   "Großer Anfangsbuchstabe am Beginn des Kapitels": "Grande lettre initiale au début du chapitre",
   "Psalmen und andere Dichtung in Verszeilen setzen": "Disposer les psaumes et la poésie en vers",
   "Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln": "Paysage vivant : les nuages passent, l’eau miroite, les étoiles scintillent",
+  "Landschaft folgt der Jahreszeit (Frühlingsgrün, Sommergold, Herbstlaub, Schnee)": "Le paysage suit la saison (vert du printemps, or de l’été, feuilles d’automne, neige)",
+  "Wetter: ab und zu Regen oder Schnee, passend zur Bibelstelle": "Météo : de temps en temps pluie ou neige, selon le passage",
+  "Ruhemodus: nach 3 Minuten ohne Eingabe Landschaft mit Vers des Tages": "Mode repos : après 3 minutes sans activité, un paysage avec le verset du jour",
+  "Füllt den ganzen Bildschirm. Eine Taste, die Maus oder ein Tippen bringt alles zurück, wie es war. Kommt nicht beim Vorlesen, in einem Gespräch, mit Beamer oder wenn ein anderes Programm vorne ist.": "Remplit tout l’écran. Une touche, la souris ou un appui ramène tout comme avant. N’apparaît pas pendant la lecture à voix haute, un appel, avec le projecteur ou quand un autre programme est au premier plan.",
+  "Ruhemodus jetzt ansehen": "Voir le mode repos maintenant",
+  "Leise Töne beim Abhaken und wenn ein Buch fertig gelesen ist": "Sons doux en cochant et quand un livre est terminé",
+  "Klangkulisse: jedes Buch klingt leise nach seinem Ort (Wüstenwind, See, Bach, Feuer, Regen)": "Ambiance sonore : chaque livre évoque doucement son lieu (vent du désert, lac, ruisseau, feu, pluie)",
+  "Läuft leise im Hintergrund, solange BibleStudy offen ist. Beim Vorlesen, bei der Hörbibel und in einem Gespräch schweigt sie.": "Joue doucement tant que BibleStudy est ouvert. Elle se tait pendant la lecture à voix haute, la Bible audio et un appel.",
+  "Lautstärke der Klänge": "Volume des sons",
   "Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)": "Le paysage suit l’heure (matin chaud, crépuscule le soir, étoiles la nuit)"
 }

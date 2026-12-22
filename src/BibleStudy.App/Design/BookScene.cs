@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using BibleStudy.Core;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.App;
@@ -18,11 +19,14 @@ namespace BibleStudy.App;
 /// </summary>
 public sealed class BookScene : Control
 {
-    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges), Low = the light stands just over the horizon (the sky above it belongs to words), Hour = the time of day (null: no hour, the plain light of the look).</summary>
-    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card, bool Low = false, double? Hour = null);
+    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges), Low = the light stands just over the horizon (the sky above it belongs to words), Hour = the time of day (null: no hour, the plain light of the look), Season = the colors of the land (null: those of the book alone), Weather = rain or snow, Size = how large the things in it are (smaller: a wider view, for a whole screen).</summary>
+    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card, bool Low = false, double? Hour = null, Season? Season = null, Weather Weather = Weather.None, double Size = 1);
 
     /// <summary>Whether the light follows the clock (the setting; set by the main window).</summary>
     public static Func<bool> FollowsDay { get; set; } = () => true;
+    /// <summary>Whether the land changes with the seasons, and whether it rains or snows now and then (the settings).</summary>
+    public static Func<bool> FollowsSeason { get; set; } = () => true;
+    public static Func<bool> HasWeather { get; set; } = () => true;
     public static double? HourNow => FollowsDay() ? DayLight.Now : null;
 
     readonly SceneLife _life = new();
@@ -186,10 +190,13 @@ static class ScenePainter
         var glowColor = tint.To(dark ? new Rgb(255, 236, 205) : new Rgb(255, 219, 150), dark ? 0.55f : 0.88f);
         var day = spec.Hour is { } hour ? DayLight.At(hour) : (DayLight?)null;
         var moon = spec.Hour is { } mh ? DayLight.IsMoon(mh) : dark;
+        // clouds before the light: it only just comes through
+        var wet = spec.Weather != Weather.None;
+        var veil = wet ? 0.34f : 1f;
         if (day is { } g) glowColor = glowColor.To(Rgb.Of(g.Glow), (float)g.GlowMix * (dark ? 0.8f : 0.9f));
         var water = spec.Kind is BookCategory.Gospels or BookCategory.Acts or BookCategory.Poetry;
         var horizon = H * (spec.Card ? 0.74f : 0.66f);
-        var k = H / 300f;   // the size of things grows with the picture
+        var k = H / 300f * (float)spec.Size;   // the size of things grows with the picture
 
         // the light: rises on the left with the first chapter, stands high in the middle, sets on the right with the last
         var way = (float)Math.Clamp(spec.Progress, 0, 1);
@@ -217,11 +224,22 @@ static class ScenePainter
             skyHigh = page.To(Rgb.Of(sky1.High), (float)sky1.HighMix * (dark ? 0.75f : 0.9f));
             if (!dark) landTint = tint.To(new Rgb(38, 49, 94), (float)sky1.Land * 0.8f);
         }
+        if (wet)
+        {
+            var cloud = dark ? new Rgb(92, 104, 126) : new Rgb(120, 134, 156);
+            var night = day is { } dn ? (float)dn.Land : dark ? 0.55f : 0;
+            skyHigh = skyHigh.To(cloud, (dark ? 0.30f : 0.42f) * (1 - 0.5f * night)); skyLow = skyLow.To(cloud, (dark ? 0.34f : 0.40f) * (1 - 0.5f * night));
+        }
         var layers = Land(spec, W, w, s, horizon, k, page, landTint, dark);
+        // snow lies on the land: thick on the ridges, thinner further down
+        var white = spec.Kind == BookCategory.Revelation ? 0 : spec.Season is { } cold ? Math.Max(cold.Winter, spec.Weather == Weather.Snow ? 0.75f : 0) : spec.Weather == Weather.Snow ? 0.75f : 0;
+        var snow = dark ? new Rgb(176, 192, 220) : new Rgb(252, 253, 255);
+        if (dark && day is { } dsn) snow = snow.To(Rgb.Of(dsn.High), 0.35f * (float)dsn.Land);
+        if (!dark && day is { } lsn) snow = snow.To(Rgb.Of(lsn.High), 0.55f * (float)lsn.Land);
         var shapes = Things(spec, W, horizon, k);
         var near = page.To(landTint, dark ? 0.10f : 0.62f);
         if (dark) near = near.To(new Rgb(0, 0, 0), 0.35f);
-        var starLight = day is { } st ? (float)st.Stars : dark ? 1 : 0;
+        var starLight = (day is { } st ? (float)st.Stars : dark ? 1 : 0) * (wet ? 0.12f : 1);
         var stars = starLight > 0.02f ? Stars(W, horizon, spec.Seed, spec.Kind) : [];
         var crescent = moon && spec.Hour is not null && spec.Kind != BookCategory.Revelation;
         // where something stands at all (asked for every pixel, the shapes would cost most of the picture)
@@ -250,8 +268,8 @@ static class ScenePainter
                     var a = MathF.Atan2(dy, dx);
                     glow += (dark ? 0.20f : 0.26f) * Smooth(Noise(a * 7 + 40, spec.Seed + 5, 2) * 2.4f - 0.9f) * MathF.Exp(-d / (230 * k));
                 }
-                c = c.To(glowColor, Math.Clamp(glow, 0, 0.9f));
-                var disc = Math.Clamp((sunR - d) * s + 0.5f, 0, 1) * 0.96f;
+                c = c.To(glowColor, Math.Clamp(glow * veil, 0, 0.9f));
+                var disc = Math.Clamp((sunR - d) * s + 0.5f, 0, 1) * 0.96f * (wet ? 0.30f : 1);
                 if (crescent && disc > 0)
                 {
                     // the crescent of the moon; its dark side only just shows
@@ -278,7 +296,14 @@ static class ScenePainter
                     if (cover <= 0) continue;
                     land = true;
                     var body = l.Ridge.To(l.Foot, Smooth((y - horizon + 90 * k) / (150 * k)));
-                    body = body.To(glowColor, 0.30f * MathF.Exp(-d / (110 * k)));   // the light spills over the ridge
+                    if (white > 0.01f)
+                    {
+                        // fields lie under it entirely, on a steep mountain the rock comes through in soft patches
+                        var below = y - l.Top[col]; var steep = spec.Kind is BookCategory.Law or BookCategory.MajorProphets && i < layers.Length - 1;
+                        var lies = steep ? 0.42f + 0.58f * (1 - Smooth((below - (4 + 46 * Noise(x / (24 * k) + 9 * i, spec.Seed + 61 + i, 3)) * k) / (34 * k))) : 1 - 0.34f * Smooth(below / (85 * k));
+                        body = body.To(snow, white * (dark ? 0.60f : 0.70f + 0.20f * i / Math.Max(1, layers.Length - 1)) * lies);
+                    }
+                    body = body.To(glowColor, veil * 0.30f * MathF.Exp(-d / (110 * k)));   // the light spills over the ridge
                     c = c.To(body, cover);
                 }
                 if (water && y > horizon)
@@ -292,7 +317,8 @@ static class ScenePainter
                     float Wave(int i) => Noise(x / ((13 + 16 * depth) * k) + 100, spec.Seed + 31 + i * 17, 2);
                     var ripple = Wave(li) + (Wave(li + 1) - Wave(li)) * Smooth(line - li);
                     var path = MathF.Exp(-(dx * dx) / (2 * width * width)) * Smooth(ripple * 3f - 0.85f);
-                    lake = lake.To(glowColor, 0.75f * path + 0.05f * Smooth(ripple * 4 - 2.4f));
+                    if (wet) lake = lake.To(skyLow, 0.35f);
+                    lake = lake.To(glowColor, 0.75f * veil * path + 0.05f * Smooth(ripple * 4 - 2.4f));
                     c = c.To(lake, Math.Clamp((y - horizon) * s, 0, 1));
                 }
                 if (water) Stand();
@@ -322,9 +348,10 @@ static class ScenePainter
     public static SceneMotion Life(BookScene.Spec spec, float W, float H, float top, bool dark, Color pageColor)
     {
         var page = Rgb.Of(pageColor); var tint = Rgb.Of(spec.Tint);
-        var horizon = H * (spec.Card ? 0.74f : 0.66f); var k = H / 300f;
+        var horizon = H * (spec.Card ? 0.74f : 0.66f); var k = H / 300f * (float)spec.Size;
         var day = spec.Hour is { } hour ? DayLight.At(hour) : (DayLight?)null;
-        var starLight = day is { } d0 ? (float)d0.Stars : dark ? 1 : 0;
+        var wet = spec.Weather != Weather.None;
+        var starLight = (day is { } d0 ? (float)d0.Stars : dark ? 1 : 0) * (wet ? 0.12f : 1);
         float Fade(float x, float y) => spec.Card ? 1 : Smooth(y / (H * 0.32f)) * (1 - Smooth((y - H * 0.62f) / (H * 0.38f))) * (0.55f + 0.45f * Smooth((x / W - 0.08f) / 0.42f));
 
         var columns = Math.Max(1, (int)W);
@@ -348,20 +375,41 @@ static class ScenePainter
                 // most of them on the path of the light, some beside it
                 var x = i % 4 == 0 ? Hash(i, spec.Seed + 922) * W : sunX + (Hash(i, spec.Seed + 922) - 0.5f) * 2.4f * (16 + 70 * depth) * k;
                 if (x < 0 || x > W || y < top + 2 || shapes.Any(f => f(x, y, 1) > 0)) continue;
-                glints.Add(new(x, y - top, (3 + 7 * depth) * k, (i % 4 == 0 ? 0.35f : 0.8f) * Fade(x, y), Hash(i, spec.Seed + 923)));
+                glints.Add(new(x, y - top, (3 + 7 * depth) * k, (i % 4 == 0 ? 0.35f : 0.8f) * (wet ? 0.35f : 1) * Fade(x, y), Hash(i, spec.Seed + 923)));
             }
         }
 
         // clouds: near white by day, in the light of the sky at the other hours
         var cloudTint = new Rgb(255, 255, 255).To(day is { } d1 ? Rgb.Of(d1.Glow) : tint, 0.35f).To(day is { Land: > 0 } d2 ? Rgb.Of(d2.High) : page, day is { } d3 ? 0.55f * (float)Math.Min(1, d3.Land * 1.4) : 0.2f);
+        if (wet) cloudTint = cloudTint.To(dark ? new Rgb(120, 132, 156) : new Rgb(150, 162, 182), 0.6f);
         var clouds = Enumerable.Range(0, W < 520 ? 3 : 4).Select(i =>
         {
             var width = (150 + 110 * Hash(i, spec.Seed + 931)) * k; var height = width * 0.30f;
             var y = Math.Max(top + 2, horizon * (0.16f + 0.30f * Hash(i, spec.Seed + 932)));
-            var light = (dark ? 0.26f : 0.80f) * (spec.Card ? 1 : Smooth((y + height * 0.5f) / (H * 0.32f)));
+            var light = (dark ? wet ? 0.5f : 0.26f : 0.80f) * (spec.Card ? 1 : Smooth((y + height * 0.5f) / (H * 0.32f)));
             return new SceneMotion.Cloud(CloudPicture(spec.Seed + i * 7, cloudTint), W * ((i + 0.6f * Hash(i, spec.Seed + 933)) / 4), y - top, width, height, 3.0f + 3.5f * Hash(i, spec.Seed + 934), light);
         }).ToArray();
-        return new(stars, [.. glints], clouds, dark || starLight > 0.3f ? Color.FromRgb(255, 250, 238) : Color.FromRgb(255, 252, 240));
+        return new(stars, [.. glints], clouds, dark || starLight > 0.3f ? Color.FromRgb(255, 250, 238) : Color.FromRgb(255, 252, 240)) { Fall = Falling(spec, W, H, top, horizon, k, dark, day, Fade) };
+    }
+
+    /// <summary>What falls or floats through the picture: rain or snow, else a few petals in spring, fireflies on a summer night, leaves in autumn.</summary>
+    static SceneMotion.Falling? Falling(BookScene.Spec spec, float W, float H, float top, float horizon, float k, bool dark, DayLight? day, Func<float, float, float> fade)
+    {
+        var size = Math.Clamp(k, 0.8f, 2.4f);
+        var night = day is { } d ? (float)d.Land / 0.55f : dark ? 1 : 0;
+        SceneMotion.Bit[] Bits(int count, int salt) => [.. Enumerable.Range(0, count).Select(i => new SceneMotion.Bit(Hash(i, spec.Seed + salt), Hash(i, spec.Seed + salt + 1), Hash(i, spec.Seed + salt + 2), Hash(i, spec.Seed + salt + 3)))];
+        float Seen(float x, float y) => fade(x, y + top);
+        var area = W * (H - top) / (size * size);
+        if (spec.Weather == Weather.Rain)
+            return new(SceneMotion.FallKind.Rain, Bits((int)Math.Clamp(area / 1500, 30, 190), 941), size, dark || night > 0.5f ? [Color.FromRgb(196, 212, 238)] : [Color.FromRgb(74, 92, 124)], dark ? 0.42f : 0.40f, Seen);
+        if (spec.Weather == Weather.Snow)
+            return new(SceneMotion.FallKind.Snow, Bits((int)Math.Clamp(area / 1700, 26, 170), 945), size, [Color.FromRgb(255, 255, 255)], dark ? 0.72f : 0.95f, Seen);
+        if (spec.Season is not { } season || spec.Kind == BookCategory.Revelation) return null;
+        var few = (int)Math.Clamp(W / 130, 4, 11);
+        if (season.Spring > 0.5f) return new(SceneMotion.FallKind.Petals, Bits(few, 951), size, [Color.FromRgb(246, 190, 205), Color.FromRgb(252, 224, 230)], dark ? 0.5f : 0.9f, Seen);
+        if (season.Autumn > 0.5f) return new(SceneMotion.FallKind.Leaves, Bits(few, 955), size, [Color.FromRgb(201, 104, 44), Color.FromRgb(222, 158, 62), Color.FromRgb(158, 74, 44)], dark ? 0.7f : 0.85f, Seen);
+        if (season.Summer > 0.5f && night > 0.5f) return new(SceneMotion.FallKind.Fireflies, Bits(few + 3, 959), size, [Color.FromRgb(236, 240, 140)], 0.9f, Seen) { Ground = horizon - top };
+        return null;
     }
 
     /// <summary>One soft, long cloud.</summary>
@@ -412,6 +460,9 @@ static class ScenePainter
             BookCategory.Revelation => [(44, 280, 3), (22, 300, 2)],
             _ => [(52, 240, 3), (36, 200, 2), (20, 260, 2)],
         };
+        // the season on the land: fresh green, ripe gold, copper, the pale blue of the cold; the color of the book stays the ground of it
+        if (spec.Season is { } season && spec.Kind != BookCategory.Revelation)
+            tint = tint.To(new Rgb(112, 172, 96), 0.62f * season.Spring).To(new Rgb(214, 176, 84), 0.55f * season.Summer).To(new Rgb(190, 96, 44), 0.72f * season.Autumn).To(new Rgb(150, 172, 204), 0.42f * season.Winter);
         var layers = new Layer[plan.Length];
         for (var i = 0; i < plan.Length; i++)
         {
@@ -434,7 +485,8 @@ static class ScenePainter
             }
             var near = plan.Length == 1 ? 0.5f : (float)i / (plan.Length - 1);
             // haze: far hills melt into the sky, near ones are deeper
-            var ridge = dark ? page.To(tint, 0.36f - 0.22f * near) : page.To(tint, 0.30f + 0.24f * near);
+            var more = spec.Season is null ? 0 : 0.08f;   // a little stronger, so that the season is seen
+            var ridge = dark ? page.To(tint, 0.36f - 0.22f * near + more) : page.To(tint, 0.30f + 0.24f * near + more);
             var foot = dark ? page.To(tint, 0.24f - 0.18f * near) : page.To(tint, 0.18f + 0.12f * near);
             layers[i] = new Layer(top, ridge, foot);
         }

@@ -28,11 +28,16 @@ Your language is missing? Save the **template with the AI instruction**, have an
 - **Animations:** sidebar, tabs, and chapters slide in smoothly; strength from *Subtle* to *Big*.
 - **Closing animation:** how the program says goodbye: *Soft* (zoom out), *Blur* (drift out of focus), *Subtle* (fade only), *Tube TV* or *None*.
 - **Large chapter header** (otherwise plain).
+- **Landscape:** follows the time of day and the **season** (spring green, summer gold, autumn leaves, snow), and now and then there is **weather**: rain or snow, always where the text itself tells of it (Genesis 7 or Psalm 147, for example), otherwise rarely. Each can be switched off by itself.
+- **Quiet mode:** after 3 minutes without input, a landscape with the verse of the day fills the screen. A key, the mouse or a tap brings everything back. *See quiet mode now* shows it at once.
 - **Program icon** for window, taskbar, title bar, and splash screen.
 - **Reset appearance.**
 
 ## 13.3 Behavior
 
+- **Soft tones** when ticking off and when a book is finished (on).
+- **Background sounds:** each book quietly sounds like its place, for example desert wind, lake, brook or fire (off). They are silent while reading aloud, with the audio Bible and in a call.
+- **Volume of the sounds** for both, on each device by itself.
 - Show the **Home** page at start.
 - Mark chapters as **read** when you page forward (▶).
 - Mark chapters as read when you have **scrolled** to the end.

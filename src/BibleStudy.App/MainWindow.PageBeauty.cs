@@ -13,8 +13,20 @@ public partial class MainWindow
         BookScene.FollowsDay = () => _settings.SceneDaylight;
         SceneLife.Enabled = () => _settings.SceneLife;
         SceneDaylightCheck.IsChecked = _settings.SceneDaylight; SceneLifeCheck.IsChecked = _settings.SceneLife;
-        SceneDaylightCheck.IsEnabled = SceneLifeCheck.IsEnabled = _settings.BookScenes;
+        BookScene.FollowsSeason = () => _settings.SceneSeasons;
+        BookScene.HasWeather = () => _settings.SceneWeather;
+        SceneSeasonsCheck.IsChecked = _settings.SceneSeasons; SceneWeatherCheck.IsChecked = _settings.SceneWeather;
+        EnableSceneChecks();
+        SceneSeasonsCheck.IsCheckedChanged += (_, _) => { _settings.SceneSeasons = SceneSeasonsCheck.IsChecked == true; SaveSettings(); _ = RedrawChapterAsync(); };
+        SceneWeatherCheck.IsCheckedChanged += (_, _) => { _settings.SceneWeather = SceneWeatherCheck.IsChecked == true; SaveSettings(); _ = RedrawChapterAsync(); };
         LargeInitialCheck.IsChecked = _settings.LargeInitial; PoetryCheck.IsChecked = _settings.PoetryInLines;
+    }
+
+    /// <summary>What belongs to the landscape can be chosen only while there is one, the weather only while something moves in it.</summary>
+    void EnableSceneChecks()
+    {
+        SceneDaylightCheck.IsEnabled = SceneLifeCheck.IsEnabled = SceneSeasonsCheck.IsEnabled = _settings.BookScenes;
+        SceneWeatherCheck.IsEnabled = _settings.BookScenes && _settings.SceneLife;
     }
 
     /// <summary>The lines of a verse of poetry (without the first); empty for prose, beside other columns (verse stands next to verse there) and when switched off.</summary>

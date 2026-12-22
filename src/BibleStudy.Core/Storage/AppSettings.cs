@@ -300,6 +300,15 @@ public sealed class AppSettings
     public bool SceneDaylight { get; set; } = true;
     /// <summary>Clouds drift, stars twinkle and water glitters in the landscapes.</summary>
     public bool SceneLife { get; set; } = true;
+    /// <summary>The land changes with the seasons; now and then it rains or snows there.</summary>
+    public bool SceneSeasons { get; set; } = true;
+    public bool SceneWeather { get; set; } = true;
+    /// <summary>Small tones when something is ticked off; the quiet background of the open book (off until it is wanted); how loud both are (0-100).</summary>
+    public bool SoundTones { get; set; } = true;
+    public bool BookAmbience { get; set; }
+    public int SoundVolume { get; set; } = 50;
+    /// <summary>After three minutes without a touch the landscape with the verse of the day fills the screen.</summary>
+    public bool QuietMode { get; set; } = true;
     /// <summary>A large first letter at the beginning of a chapter.</summary>
     public bool LargeInitial { get; set; } = true;
     /// <summary>Psalms and other poetry are set in lines.</summary>
