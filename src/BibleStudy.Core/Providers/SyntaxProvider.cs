@@ -81,6 +81,26 @@ public sealed class SyntaxProvider(HttpClient http, string cacheDir)
         return xml;
     }
 
+    /// <summary>Fetches all books of the Greek New Testament that are not here yet, without reading them (that takes time and memory and is only needed by the search).</summary>
+    public Task DownloadGreekAsync(IProgress<(int Done, int Total)>? progress = null, CancellationToken ct = default) =>
+        DownloadFilesAsync(GreekBooks.Select(b => b.Split(':')[1] + ".xml").ToList(), GreekBase, 4, progress, ct);
+
+    /// <summary>The same for the 929 chapters of the Hebrew Old Testament.</summary>
+    public Task DownloadHebrewAsync(IProgress<(int Done, int Total)>? progress = null, CancellationToken ct = default) =>
+        DownloadFilesAsync(HebrewChapters.SelectMany(b => Enumerable.Range(1, b.Chapters).Select(c => $"{Find(HebrewBooks, b.Id)}-{c:D3}-lowfat.xml")).ToList(), HebrewBase, 8, progress, ct);
+
+    async Task DownloadFilesAsync(List<string> files, string from, int atOnce, IProgress<(int Done, int Total)>? progress, CancellationToken ct)
+    {
+        var done = 0;
+        await Parallel.ForEachAsync(files, new ParallelOptions { MaxDegreeOfParallelism = atOnce, CancellationToken = ct }, async (file, c) =>
+        {
+            var path = Path.Combine(cacheDir, "macula", file);
+            try { if (!File.Exists(path)) await SafeFile.WriteAllBytesAsync(path, await http.GetByteArrayAsync(from + file, c)); }
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { }   // a chapter the source does not have
+            progress?.Report((Interlocked.Increment(ref done), files.Count));
+        });
+    }
+
     public async Task<SyntaxVerse?> GetVerseAsync(string book, int chapter, int verse, CancellationToken ct = default)
     {
         string url, file;

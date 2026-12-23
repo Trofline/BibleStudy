@@ -20,7 +20,8 @@ public partial class MainWindow
     /// <paramref name="SizeMb"/> is about what it takes on the device (measured); <paramref name="OnlyOnRequest"/>: "Select all" leaves it out on a phone (big, for few).
     /// <paramref name="Basic"/>: part of the basic equipment the program loads by itself in the background (cross references, dictionaries, original
     /// text, FFmpeg on Windows), see MainWindow.AutoResources.cs; on a phone what is <paramref name="OnlyOnRequest"/> stays out of it.
-    sealed record DownloadItem(string Label, string Note, Func<IProgress<string>, CancellationToken, Task> Run, string Group, Func<bool> Installed, Action? Remove, int SizeMb = 0, bool OnlyOnRequest = false, bool Basic = false);
+    /// <paramref name="First"/>: loaded before everything else (what one reads and searches in from the first minute).
+    sealed record DownloadItem(string Label, string Note, Func<IProgress<string>, CancellationToken, Task> Run, string Group, Func<bool> Installed, Action? Remove, int SizeMb = 0, bool OnlyOnRequest = false, bool Basic = false, bool First = false);
 
     /// <summary>"12 MB" or "1.3 GB".</summary>
     static string MbText(double mb) => SizeText((long)(mb * 1048576));
@@ -56,10 +57,12 @@ public partial class MainWindow
 
         // a translation counts as loaded when all its chapters were fetched (a marker file says so) or nearly all of them are in the cache
         bool Loaded(TranslationInfo t) => File.Exists(Path.Combine(CacheDir("api", t.Id), OfflineMarker)) || CachedChapters(t.Id) >= 1100;
-        DownloadItem Translation(TranslationInfo t, string label, string note) => new(label, note, (p, ct) => Chapters(t, p, ct), group, () => Loaded(t), () => DeleteDir(CacheDir("api", t.Id)), 12);
+        DownloadItem Translation(TranslationInfo t, string label, string note, bool chosen = false) => new(label, note, (p, ct) => Chapters(t, p, ct), group, () => Loaded(t), () => DeleteDir(CacheDir("api", t.Id)), 12, Basic: chosen, First: chosen);
 
         if (TranslationBox.SelectedItem is TranslationInfo cur && !PluginOwns(cur))
-            items.Add(Translation(cur, L("Gewählte Übersetzung: {0}", cur.Name), L("Alle Kapitel, danach lesbar ohne Netz.")));
+            items.Add(Translation(cur, L("Gewählte Übersetzung: {0}", cur.Name), L("Alle Kapitel, danach lesbar ohne Netz."), chosen: true));
+        if (TranslationBox.SelectedItem is TranslationInfo searched && !BibleStudy.Core.Plugins.PluginBibleProvider.Owns(searched.Id))
+            items.Add(new(L("Suche in: {0}", searched.Name), L("Einmal vorbereitet, dann kommt die erste Suche sofort."), (p, ct) => PrepareSearchAsync(searched, p, ct), group, () => SearchPrepared(searched), null, 6, Basic: true, First: true));
         var wanted = LanguageNames.GetValueOrDefault(Loc.Code, "English");
         foreach (var t in _all.Where(x => x.LanguageName == wanted && x.Id != (TranslationBox.SelectedItem as TranslationInfo)?.Id && !PluginOwns(x)))
             items.Add(Translation(t, t.Name, L("Dauert länger und braucht mehr Platz.")));
@@ -67,27 +70,43 @@ public partial class MainWindow
         items.Add(new(L("Querverweise"), L("Für Graphen und die Vers-Übersicht."), async (p, ct) =>
         {
             p.Report(L("wird geladen …"));
-            await BuildGraphAsync();
+            await BuildGraphAsync(p);
         }, group, CrossRefDataCached, () => DeleteDir(xrefDir), 27, Basic: true));
 
+        // the places of every chapter, the lists of people, places and events, and the base map
+        var theo = CacheDir("api", "d", "theographic"); var map = CacheDir("map");
+        items.Add(new(L("Personen, Orte und Karte"), L("Für Landkarte, Zeitleiste, Lexikon und Stammbaum."), (p, ct) => Task.Run(async () =>
+        {
+            await _hello.DownloadDatasetAsync("theographic", Steps(p), ct);
+            await _hello.GetLexiconIndexAsync(ct); await _hello.GetTimelineAsync(ct);
+            await WorldMap.LoadAsync(_http, CacheDir(), ct);
+            MarkComplete(theo);
+        }, ct), group, () => File.Exists(Path.Combine(theo, OfflineMarker)) && HasFiles(map), () => { DeleteDir(theo); DeleteDir(map); }, 11, Basic: true));
+
         group = L("Wörterbücher und Grundtext");
+        var inter = CacheDir("api", "d", "bsb-interlinear");
+        items.Add(new(L("Grundtext Wort für Wort"), L("Hebräisch und Griechisch zu jedem Vers."), (p, ct) => Task.Run(async () =>
+        {
+            await _hello.DownloadDatasetAsync("bsb-interlinear", Steps(p), ct);
+            MarkComplete(inter);
+        }, ct), group, () => File.Exists(Path.Combine(inter, OfflineMarker)), () => DeleteDir(inter), 97, Basic: true));
         var strongs = CacheDir("strongs"); var step = CacheDir("step"); var bdb = CacheDir("bdb"); var lsj = CacheDir("lsj"); var tagnt = CacheDir("tagnt"); var macula = CacheDir("macula");
         items.Add(new(L("Strong-Wörterbuch"), "", async (p, ct) => { await _strongs.LookupAsync("G1", ct); await _strongs.LookupAsync("H1", ct); }, group, () => HasFiles(strongs), () => DeleteDir(strongs), 3, Basic: true));
         items.Add(new(L("Kurzlexikon (STEPBible)"), "", async (p, ct) => { await _step.LookupAsync("G1", ct); await _step.LookupAsync("H1", ct); }, group, () => HasFiles(step), () => DeleteDir(step), 8, Basic: true));
-        items.Add(new(L("BDB-Lexikon (Hebräisch)"), "", async (p, ct) => { _bdb ??= new BdbLexicon(_http, CacheDir()); await _bdb.GetAsync("H1", ct); }, group, () => HasFiles(bdb), () => DeleteDir(bdb), 5, Basic: true));
-        items.Add(new(L("LSJ-Lexikon (Griechisch)"), "", async (p, ct) => { _lsj ??= new GreekLsj(_http, CacheDir()); await _lsj.GetAsync("G1", ct); }, group, () => HasFiles(lsj), () => DeleteDir(lsj), 24, Basic: true));
+        items.Add(new(L("BDB-Lexikon (Hebräisch)"), "", async (p, ct) => { _bdb ??= new BdbLexicon(_http, CacheDir()); await _bdb.DownloadAsync(ct); }, group, () => HasFiles(bdb), () => DeleteDir(bdb), 5, Basic: true));
+        items.Add(new(L("LSJ-Lexikon (Griechisch)"), "", async (p, ct) => { _lsj ??= new GreekLsj(_http, CacheDir()); await _lsj.DownloadAsync(ct); }, group, () => HasFiles(lsj), () => DeleteDir(lsj), 24, Basic: true));
         items.Add(new(L("Textkritik (Neues Testament)"), "", async (p, ct) =>
         {
             _variants ??= new TextVariants(_http, CacheDir());
-            await _variants.GetAsync("MAT", 1, 1, ct); await _variants.GetAsync("ACT", 1, 1, ct);
+            await _variants.DownloadAsync(ct);
         }, group, () => File.Exists(Path.Combine(tagnt, "mat-jhn.txt")) && File.Exists(Path.Combine(tagnt, "act-rev.txt")), () => DeleteDir(tagnt), 29, Basic: true));
         items.Add(new(L("Syntax und Morphologie (Griechisch)"), L("Für Syntaxbaum, Satzdiagramm, Grammatiksuche."), async (p, ct) =>
         {
-            await _syntax.LoadGreekWordsAsync(new Progress<(int Done, int Total)>(x => p.Report($"{x.Done}/{x.Total}")), ct);
+            await _syntax.DownloadGreekAsync(Steps(p), ct);
         }, group, () => CountFiles(macula, n => n.EndsWith(".xml") && !n.Contains("lowfat")) >= 27, () => DeleteFiles(macula, n => n.EndsWith(".xml") && !n.Contains("lowfat")), 98, Basic: true));
         items.Add(new(L("Syntax und Morphologie (Hebräisch)"), _phone ? L("Für Syntaxbaum, Satzdiagramm, Grammatiksuche im Alten Testament. Sehr groß: nur laden, wenn du es brauchst.") : L("Für Syntaxbaum, Satzdiagramm, Grammatiksuche."), async (p, ct) =>
         {
-            await _syntax.LoadHebrewWordsAsync(new Progress<(int Done, int Total)>(x => p.Report($"{x.Done}/{x.Total}")), ct);
+            await _syntax.DownloadHebrewAsync(Steps(p), ct);
         }, group, () => CountFiles(macula, n => n.Contains("lowfat")) >= 900, () => DeleteFiles(macula, n => n.Contains("lowfat")), 406, OnlyOnRequest: true, Basic: true));
 
         group = L("Vorlesen");
@@ -133,8 +152,39 @@ public partial class MainWindow
 
     async Task Chapters(TranslationInfo t, IProgress<string> p, CancellationToken ct)
     {
-        await OfflineDownloader.DownloadAsync(_provider, t.Id, new Progress<(int Done, int Total)>(x => p.Report(L("{0}/{1} Kapitel", x.Done, x.Total))), ct);
-        try { Directory.CreateDirectory(CacheDir("api", t.Id)); File.WriteAllText(Path.Combine(CacheDir("api", t.Id), OfflineMarker), ""); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        var steps = new Progress<(int Done, int Total)>(x => p.Report(L("{0}/{1} Kapitel", x.Done, x.Total)));
+        var (expected, loaded) = await Task.Run(async () => ((await _provider.GetBooksAsync(t.Id, ct)).Sum(b => b.NumberOfChapters), (await OfflineDownloader.DownloadAsync(_provider, t.Id, steps, ct)).Count), ct);
+        // chapters that did not come (no network) must not count as loaded; a handful may be missing in the source itself
+        if (expected - loaded > Math.Max(2, expected / 100))
+            throw new IOException(L("{0} von {1} Kapiteln konnten nicht geladen werden. Bitte versuche es noch einmal, wenn die Verbindung steht.", expected - loaded, expected));
+        MarkComplete(CacheDir("api", t.Id));
+    }
+
+    static void MarkComplete(string dir)
+    {
+        try { Directory.CreateDirectory(dir); File.WriteAllText(Path.Combine(dir, OfflineMarker), ""); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+
+    static Progress<(int Done, int Total)> Steps(IProgress<string> p) => new(x => p.Report($"{x.Done}/{x.Total}"));
+
+    /// <summary>The translation marks its words with Strong's numbers (the files with them lie next to its chapters).</summary>
+    bool HasWordTags(TranslationInfo t) => CacheDir("api", t.Id) is var dir && Directory.Exists(dir) && Directory.EnumerateFiles(dir, "*.words.json", SearchOption.AllDirectories).Any();
+
+    bool SearchPrepared(TranslationInfo t) => _store.IsIndexed(t.Id) && (!HasWordTags(t) || _store.IsStrongsIndexed(t.Id));
+
+    /// <summary>What the first search and the first concordance otherwise do while one waits: the index of all words, and of the Strong's numbers where there are any.</summary>
+    async Task PrepareSearchAsync(TranslationInfo t, IProgress<string> p, CancellationToken ct)
+    {
+        if (!_store.IsIndexed(t.Id))
+        {
+            await Task.Run(async () => _store.Index(t.Id, await _provider.GetAllVersesAsync(t.Id, ct)), ct);
+            _corpora.Remove(t.Id);
+        }
+        if (!HasWordTags(t) || _store.IsStrongsIndexed(t.Id)) return;
+        if (_building) throw new InvalidOperationException(L("Die Konkordanz wird gerade aufgebaut – bitte kurz warten."));
+        _building = true;
+        try { var steps = Steps(p); await Task.Run(() => ConcordanceBuilder.BuildAsync(_provider, _store, t.Id, steps, ct), ct); }
+        finally { _building = false; }
     }
 
     void ShowDownloadAll()
@@ -162,8 +212,8 @@ public partial class MainWindow
 
         var info = new TextBlock { Text = L("Ein Haken heißt: ist auf diesem Computer. Setze einen Haken und klicke auf „Anwenden“, um etwas zu laden; nimm ihn weg, um es wieder zu entfernen. Alles wird nacheinander erledigt; du kannst weiterarbeiten. Nichts davon ist im Programm eingebaut, es kommt von den Quellen unter „Quellen und Lizenzen“."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
         // the basic equipment (cross references, dictionaries, original text, FFmpeg) comes by itself; whoever wants to decide alone switches it off
-        var auto = new CheckBox { Content = L("Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})", OperatingSystem.IsWindows() && !_phone ? ", FFmpeg" : ""), IsChecked = _settings.AutoBasics, Margin = new(0, 0, 0, 4) };
-        auto.IsCheckedChanged += (_, _) => { _settings.AutoBasics = auto.IsChecked == true; SaveSettings(); if (_settings.AutoBasics) _ = LoadBasicsAsync(); };
+        var auto = new CheckBox { Content = L("Alles automatisch laden (Übersetzung, Querverweise, Wörterbücher, Grundtext, Karte{0})", OperatingSystem.IsWindows() && !_phone ? ", FFmpeg" : ""), IsChecked = _settings.AutoBasics, Margin = new(0, 0, 0, 4) };
+        auto.IsCheckedChanged += (_, _) => { _settings.AutoBasics = auto.IsChecked == true; SaveSettings(); if (_settings.AutoBasics) _ = LoadBasicsAsync(); else _prepStop?.Cancel(); };
         var all = new Button { Content = L("Alles auswählen"), Margin = new(0, 0, 6, 0) };
         var none = new Button { Content = L("Nichts auswählen"), Margin = new(0, 0, 6, 0) };
         var go = new Button { Content = L("Anwenden"), Classes = { "primary" } };
@@ -235,7 +285,7 @@ public partial class MainWindow
         go.Click += async (_, _) =>
         {
             if (running) return;
-            if (_basicsRunning) { summary.Text = L("Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal."); return; }
+            if (_basicsRunning) { summary.Text = L("Es wird gerade alles im Hintergrund geladen. Versuch es gleich noch einmal."); return; }
             var todo = new List<(int Index, bool Load)>();
             for (var i = 0; i < boxes.Count; i++)
             {

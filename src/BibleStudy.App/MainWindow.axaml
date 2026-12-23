@@ -264,7 +264,11 @@
         <Border x:Name="StatusBar" DockPanel.Dock="Bottom" Padding="16,6" Height="32" Background="{DynamicResource BsSurface}"
                 BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,1,0,0">
             <Border.Transitions><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15" /></Transitions></Border.Transitions>
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <!-- everything is loaded in the background (MainWindow.AutoResources.cs) -->
+                <Button x:Name="PrepChip" Grid.Column="8" Classes="ghost" Padding="8,0" MinHeight="0" Height="22" Margin="4,0,0,0" IsVisible="False" ToolTip.Tip="Texte und Daten werden geladen, damit du später nicht wartest. Klicken: Fortschritt zeigen.">
+                    <TextBlock x:Name="PrepChipText" Classes="caption" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </Button>
                 <Button x:Name="ProjectorChip" Grid.Column="5" Classes="ghost" Padding="8,0" MinHeight="0" Height="22" Margin="4,0,0,0" IsVisible="False" ToolTip.Tip="Die Beamer-Ansicht ist offen. Klicken: weiter, zurück, schwarz oder beenden.">
                     <TextBlock x:Name="ProjectorChipText" Classes="caption" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </Button>
