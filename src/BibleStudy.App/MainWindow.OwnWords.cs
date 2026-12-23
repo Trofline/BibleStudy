@@ -155,7 +155,8 @@ public partial class MainWindow
                 if (_meaningDownload is null or { IsCompleted: true })
                 {
                     _meaningDownloadStop = new CancellationTokenSource();
-                    _meaningDownload = MeaningPack.EnsureAsync(_http, _root, new Progress<string>(m => { foreach (var p in _meaningWaiting.ToArray()) p.Report(m); }), _meaningDownloadStop.Token);
+                    var (all, stop) = (new Progress<string>(m => { foreach (var p in _meaningWaiting.ToArray()) p.Report(m); }), _meaningDownloadStop.Token);
+                    _meaningDownload = Task.Run(() => MeaningPack.EnsureAsync(_http, _root, all, stop));   // thousands of small pieces: not on the thread of the window
                 }
             }
             await _meaningDownload.WaitAsync(ct);
