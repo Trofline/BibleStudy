@@ -605,6 +605,8 @@ async function start() {
   // the list of translations gives names and licences; the chapter does not wait for it
   const names = api.translations().then(l => { list = l; }, () => {});
   if (!store.get("tr")) await Promise.race([names, new Promise(r => setTimeout(r, 2500))]);
+  // the text font first (it comes from this site): when it arrived later the lines moved and a linked verse slid out of sight
+  await Promise.race([document.fonts.load('20px "Crimson Text"').catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
   await route();
   await names;
   if (!list.length) return;
