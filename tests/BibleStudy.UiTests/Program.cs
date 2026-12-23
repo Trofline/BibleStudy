@@ -2206,6 +2206,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var checks = F<Dictionary<string, CheckBox>>("_homeChecks");
     var rows = F<Dictionary<string, (Control Row, Button Up, Button Down)>>("_homeRows");
     void Tick(string id, bool on) { checks[id].IsChecked = on; Pump(4); }
+    // a Bible with all books: the journey needs more than one, the verse of the day needs its own
+    RunTask("ReloadTranslationsAsync", F<BibleStudy.Core.Import.LocalBibleStore>("_local").Save(new BibleStudy.Core.Import.ParsedBible("Testbibel aller Bücher", "TAB", "de",
+        [.. BibleStudy.Core.Import.BookData.UsfmIds.Take(66).Select(b => new BibleStudy.Core.Import.ParsedVerse(b, 1, 1, [new BibleStudy.Core.Models.Segment("Ein Vers.")]))], []))); Settle(600);
     set.HomeHintSeen = false; Show();
     Check("start page: the note is there", Btn("Startseite anpassen") is not null);
     Click(Btn("Startseite anpassen")!); Thread.Sleep(500); Pump(10);
