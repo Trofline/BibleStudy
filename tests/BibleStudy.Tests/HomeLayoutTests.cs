@@ -38,6 +38,6 @@ public class HomeLayoutTests
     {
         Assert.False(HomeLayout.Shows([HomeLayout.Discover], HomeLayout.Globe));
         Assert.True(HomeLayout.Shows([HomeLayout.Globe], HomeLayout.Discover));
-        Assert.False(HomeLayout.Shows([HomeLayout.Globe, HomeLayout.Lineage, HomeLayout.Art], HomeLayout.Discover));
+        Assert.False(HomeLayout.Shows([HomeLayout.Globe, HomeLayout.Lineage, HomeLayout.Art, HomeLayout.Rooms], HomeLayout.Discover));
     }
 }

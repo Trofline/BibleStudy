@@ -2,16 +2,19 @@ using Avalonia.Controls;
 
 namespace BibleStudy.App;
 
-public enum Wonder { Globe, Lineage, Art, Canvas, Translate }
+public enum Wonder { Globe, Lineage, Art, Rooms, Canvas, Translate }
 
-/// <summary>One page of the main area for the globe of the journeys, the line from Adam to Jesus, the personal picture and the canvases; each is built when it is first opened.</summary>
+/// <summary>One page of the main area for the globe of the journeys, the line from Adam to Jesus, the personal picture, the places in 3D, the canvases and the own translation; each is built when it is first opened.</summary>
 public sealed class WonderView : UserControl
 {
-    GlobeView? _globe; LineageView? _lineage; ArtView? _art; CanvasView? _canvas; TranslateView? _translate;
+    GlobeView? _globe; LineageView? _lineage; ArtView? _art; RoomsView? _rooms; CanvasView? _canvas; TranslateView? _translate;
 
     public GlobeView Globe => _globe ??= Made(new GlobeView());
     public LineageView Lineage => _lineage ??= Made(new LineageView());
     public ArtView Art => _art ??= Made(new ArtView());
+    public RoomsView Rooms => _rooms ??= Made(new RoomsView());
+    /// <summary>A tour through a place goes on by itself: the quiet mode waits.</summary>
+    public bool Touring => _rooms?.Canvas.Playing == true;
     public TranslateView Translate => _translate ??= Made(new TranslateView());
     /// <summary>The page of the own translation when it was opened already.</summary>
     public TranslateView? OpenedTranslate => _translate;
@@ -31,5 +34,5 @@ public sealed class WonderView : UserControl
     }
 
     /// <summary>Nothing moves any more on a page that nobody sees.</summary>
-    public void Rest() { _globe?.Pause(); _lineage?.Stop(); _canvas?.Leave(); _translate?.Leave(); }
+    public void Rest() { _globe?.Pause(); _lineage?.Stop(); _rooms?.Rest(); _canvas?.Leave(); _translate?.Leave(); }
 }

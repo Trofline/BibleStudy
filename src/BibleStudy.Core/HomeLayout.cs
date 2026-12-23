@@ -8,7 +8,7 @@ public static class HomeLayout
 {
     public const string Hero = "hero", Greeting = "hero.greeting", Continue = "hero.continue", Progress = "hero.progress";
     public const string Daily = "daily", Journey = "journey";
-    public const string Discover = "discover", Globe = "discover.globe", Lineage = "discover.lineage", Art = "discover.art";
+    public const string Discover = "discover", Globe = "discover.globe", Lineage = "discover.lineage", Art = "discover.art", Rooms = "discover.rooms";
     public const string Recent = "recent", Due = "recent.due", Documents = "recent.documents", Marks = "recent.marks";
 
     /// <summary>The blocks in their usual order, each with the parts that can be left out of it.</summary>
@@ -17,7 +17,7 @@ public static class HomeLayout
         (Hero, [Greeting, Continue, Progress]),
         (Daily, []),
         (Journey, []),
-        (Discover, [Globe, Lineage, Art]),
+        (Discover, [Globe, Lineage, Art, Rooms]),
         (Recent, [Due, Documents, Marks]),
     ];
 

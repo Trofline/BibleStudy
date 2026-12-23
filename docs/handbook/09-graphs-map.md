@@ -59,7 +59,20 @@ The **Timeline** button shows the timeline of the Bible with map. If you select 
 
 The **Family tree** button shows a person's family tree. Choose a person, and the relationships (parents, children, spouses) are drawn as a tree.
 
-## 9.7 Strategies
+## 9.7 Places in 3D (beta)
+
+With **Views → Places in 3D**, or the card on the start page, you walk through the tabernacle, Solomon's temple, the temple in Jesus' day, Ezekiel's temple and Noah's ark.
+
+- **Look around:** drag with the mouse or a finger.
+- **Walk:** click or tap the floor; on a PC also with **W A S D** or the arrow keys (faster with Shift), on a phone with the circle at the lower left.
+- **Go there:** tap a number or an object. The card tells what stands there and opens the Bible passages.
+- **Tour:** leads you from station to station. The space bar pauses.
+- **View from above:** shows the whole place without roofs.
+- The **ⓘ** button says what is handed down and what is assumed.
+
+When you open a place for the first time, it takes a few seconds to build, longer on older phones. Nothing is loaded from the internet.
+
+## 9.8 Strategies
 
 - **Understanding a term:** Open the Word network, look at the neighbors, and double-click whatever surprises you.
 - **Understanding a passage:** The chapter's network; strongly connected verses are often key passages.
