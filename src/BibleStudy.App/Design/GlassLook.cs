@@ -185,7 +185,8 @@ public partial class MainWindow
             S(x => x.OfType<Button>().Class("tinted").Class(":pointerover").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"),
                 (Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, Pane(Mix(soft, dark ? Colors.White : Colors.Black, 0.06), 1)), (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, rim())),
             // the chosen piece of a segmented choice (the program icon, the theme ...) sits as glass in its track
-            S(x => x.OfType<Button>().Class("seg").Class("active").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"),
+            // (not the conversations of the AI panel: a rim there would be a second frame inside the flat pill)
+            S(x => x.OfType<Button>().Class("seg").Class("active").Not(y => y.Class("chattab")).Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"),
                 (Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, rim()), (Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(1)),
                 (Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, small)),
             // text fields (the settings search, the search of the panels): a pane with a rim while not typed in (the focus keeps its accent glow)
