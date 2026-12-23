@@ -61,7 +61,7 @@ public partial class MainWindow
         AiInput.TextChanged += (_, _) => UpdateSendButton();
         AiStatus.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) AiStatus.IsVisible = !string.IsNullOrEmpty(AiStatus.Text); };
         AiStatus.IsVisible = false;
-        AddGlide(AiChatTrack, AiChatBar, "segthumb");
+        AddGlide(AiChatTrack, AiChatBar, "chatthumb");
         // a narrower or wider panel shows more or fewer conversations
         var lastWidth = 0.0;
         if (AiChatTrack.Parent is Control head) head.SizeChanged += (_, e) => { if (Math.Abs(e.NewSize.Width - lastWidth) > 8) { lastWidth = e.NewSize.Width; RebuildChatBar(); } };
@@ -139,12 +139,13 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// The conversations as one segmented control: a lifted pill slides to the chosen one, which carries a small ✕; one that is still
-    /// answering shows a softly pulsing dot.
+    /// The conversations as quiet tabs: one flat pill (no track around it, no rim) slides to the chosen one, which carries a small ✕; one that
+    /// is still answering shows a softly pulsing dot. A single conversation is only its title: there is nothing to choose, so nothing looks like a button.
     /// </summary>
     void RebuildChatBar()
     {
         AiChatBar.Children.Clear();
+        AiChatTrack.Classes.Set("single", _chats.Count == 1);
         var tabs = _chats.Select(c => (Chat: c, Tab: ChatTab(c))).ToList();
         // more conversations than fit: the chosen one and as many others as fit stay, the rest wait behind "+N" (no title is cut off)
         var room = AiChatTrack.Parent is Grid head ? head.ColumnDefinitions[0].ActualWidth - 8 : 0;
@@ -155,7 +156,7 @@ public partial class MainWindow
         if (room > 40 && wants.Values.Sum() > room)
         {
             var hidden = tabs.Where(t => t.Chat != _chat).ToList();
-            var more = new Button { Classes = { "seg" }, Content = "+" + hidden.Count };
+            var more = new Button { Classes = { "seg", "chattab" }, Content = "+" + hidden.Count };
             AiChatBar.Children.Add(more);
             var used = wants[_chat];
             var moreWidth = Want(more);
@@ -170,7 +171,7 @@ public partial class MainWindow
             }
             // new buttons for the ones that stay (one taken out of the bar and put back can keep the look of a plain button)
             foreach (var t in tabs.Where(t => !hidden.Contains(t))) AiChatBar.Children.Add(ChatTab(t.Chat));
-            more = new Button { Classes = { "seg" } };
+            more = new Button { Classes = { "seg", "chattab" } };
             if (hidden.Count > 0)
             {
                 more.Content = "+" + hidden.Count;
@@ -204,7 +205,7 @@ public partial class MainWindow
         }
         if (c.Busy) { var dot = new Avalonia.Controls.Shapes.Ellipse { Classes = { "aibusy" } }; DockPanel.SetDock(dot, Dock.Left); row.Children.Add(dot); }
         row.Children.Add(new TextBlock { Text = c.Title, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 150, VerticalAlignment = VerticalAlignment.Center });
-        var tab = new Button { Classes = { "seg" }, Content = row };
+        var tab = new Button { Classes = { "seg", "chattab" }, Content = row };
         tab.Classes.Set("active", active);
         ToolTip.SetTip(tab, c.Title);
         tab.Click += (_, _) => { if (c != _chat) SwitchChat(c); };
