@@ -47,6 +47,19 @@ public class MarkdownImportTests : IDisposable
     }
 
     [Fact]
+    public void A_note_of_the_browser_version_comes_in()
+    {
+        // the same text as in tests/web/app.test.mjs (docs/app/text.js, noteFile)
+        var p = MarkdownImport.Parse("---\nverse: \"1 Corinthians 13:4\"\n---\n\n# 1 Corinthians 13:4\n\nLove\nis patient\n", "1 Corinthians 13_4.md");
+        Assert.Equal(MarkdownImport.PageKind.Note, p.Kind);
+        Assert.Equal(new VerseRef("1CO", 13, 4), p.Verse);
+        Assert.Equal("Love\nis patient", p.Body);
+        // every English book name the page writes is understood
+        foreach (var (name, id) in BibleStudy.Core.Import.BookData.EnglishNames.Select(n => n == "Song of Solomon" ? "Song" : n).Zip(BibleStudy.Core.Import.BookData.UsfmIds))
+            Assert.Equal(new VerseRef(id, 1, 2), MarkdownImport.Parse($"---\nverse: \"{name} 1:2\"\n---\n\n# {name} 1:2\n\nx\n", "x.md").Verse);
+    }
+
+    [Fact]
     public void Folder_becomes_vault_folders_documents_merge_instead_of_copying()
     {
         var store = new VaultStore(Path.Combine(_dir, "v.db"), "t");
