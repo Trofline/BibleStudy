@@ -6,6 +6,7 @@ using Avalonia.Media;
 using BibleStudy.Core;
 using BibleStudy.Core.Models;
 using BibleStudy.Core.Providers;
+using BibleStudy.Core.Search.Meaning;
 
 namespace BibleStudy.App;
 
@@ -108,6 +109,10 @@ public partial class MainWindow
         {
             await _syntax.DownloadHebrewAsync(Steps(p), ct);
         }, group, () => CountFiles(macula, n => n.Contains("lowfat")) >= 900, () => DeleteFiles(macula, n => n.Contains("lowfat")), 406, OnlyOnRequest: true, Basic: true));
+
+        group = L("Suche");
+        items.Add(new(L("Suche in eigenen Worten"), L("Findet Stellen dem Sinn nach, ohne Internet."), EnsureMeaningAsync, group,
+            () => MeaningPack.IsReady(_root), () => { ForgetMeaning(); MeaningPack.Remove(_root); }, MeaningSource.SizeMb, Basic: true));
 
         group = L("Vorlesen");
         if (NaturalVoice.IsAvailable)
