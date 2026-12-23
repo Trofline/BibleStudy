@@ -219,6 +219,7 @@ public partial class MainWindow : AppWindow
         InitTimeline();
         InitFamily();
         InitWonders();
+        InitCanvasKeys();   // the tunnel handler added last is asked first: Ctrl+Z on a canvas must not take back a mark in the text
         InitUpdate();
         InitAutoResources();
         InitLogo();

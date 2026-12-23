@@ -125,6 +125,7 @@ public partial class MainWindow
         yield return C(L("Analyse"), () => Side(AnalysisTab), IcoFind);
         yield return C(L("Vers-Übersicht öffnen"), () => Side(GuideTab), IcoPassage);
         yield return C(L("Wissensgraph"), () => { ShowKnowledgeGraph(); return Task.CompletedTask; }, IcoLink);
+        yield return C(L("Canvas"), () => ShowWonderAsync(Wonder.Canvas), CanvasView.IcoCanvas);
         yield return C(L("Design wechseln (hell/dunkel)"), () => { ThemeBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); return Task.CompletedTask; }, "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z");
         if (!IsPhone) yield return C(L("Fokus-Modus (nur Text)"), () => { ToggleFocusMode(); return Task.CompletedTask; });
         yield return C(L("Vers mit Stelle kopieren"), CopyVerseAsync, IcoCopy);
