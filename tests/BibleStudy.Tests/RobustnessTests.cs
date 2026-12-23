@@ -59,7 +59,7 @@ public class RobustnessTests
                 Assert.InRange(s.Length, 1, t.Length - s.Index);
                 Assert.True(s.Ref.Chapter >= 1 && s.Ref.Verse >= 1, $"no chapter or verse 0: {s.Ref}");
             }
-            DocumentLinks.VerseRefs(t); DocumentLinks.VerseRanges(t); DocumentLinks.VerseSpans(t);
+            DocumentLinks.VerseRefs(t); DocumentLinks.LinkPieces(t); DocumentLinks.VerseSpans(t);
             DocumentLinks.ReplaceVerses(t, s => "<" + s + ">");
             LocalBibleStore.LeadingReferences(t);
             PassageParser.Parse(t, out _);

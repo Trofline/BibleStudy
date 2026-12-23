@@ -546,6 +546,7 @@ public static partial class MaterialReader
             var li = Regex.Match(line, @"^\s*(?:[-*+]|\d+[.)])\s+(.*)$");
             if (line.Trim().Length == 0) Flush();
             else if (h.Success) { Flush(); blocks.Add(new Block(h.Groups[1].Length == 1 ? BlockKind.Heading1 : h.Groups[1].Length == 2 ? BlockKind.Heading2 : BlockKind.Heading3, MarkdownSpans(h.Groups[2].Value))); }
+            else if (li.Success && BibleStudy.Core.Models.DocumentLinks.StartsWithNumberedBook(line)) { Flush(); blocks.Add(new Block(BlockKind.Paragraph, MarkdownSpans(line.Trim()))); }
             else if (li.Success) { Flush(); blocks.Add(new Block(BlockKind.ListItem, MarkdownSpans(li.Groups[1].Value))); }
             else para.Append(line.Trim()).Append(' ');
         }

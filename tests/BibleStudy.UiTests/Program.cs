@@ -348,12 +348,36 @@ Click(C<Button>("QueueBarNextBtn")); Settle(500);
 Check("done empties the list and ends", qVault.GetQueue().Count == 0 && !C<Border>("QueueBar").IsVisible);
 // a link to several verses chooses all of them
 var rangeBook = (string)typeof(MainWindow).GetField("_curBook", All)!.GetValue(win)!; var rangeCh = (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)!;
-var rangeTask = (Task)Call("GoToRangeAsync", new BibleStudy.Core.Models.VerseRef(rangeBook, rangeCh, 3), 6)!;
+var rangeTask = (Task)Call("GoToRangeAsync", new BibleStudy.Core.Models.VerseRef(rangeBook, rangeCh, 3), 6, null)!;
 for (var i = 0; i < 40 && !rangeTask.IsCompleted; i++) { Pump(2); Thread.Sleep(50); }
 Settle(300);
 var chosen = ((HashSet<int>)typeof(MainWindow).GetField("_selVerses", All)!.GetValue(win)!).Order().ToList();
 Check("a range link chooses every verse of it", chosen.SequenceEqual(new[] { 3, 4, 5, 6 }), string.Join(",", chosen));
 Check("the side panel follows the first verse", Selected() == 3, Selected().ToString());
+// a list of verses ("3,2.5-6") chooses exactly the verses it names
+var listTask = (Task)Call("GoToRangeAsync", new BibleStudy.Core.Models.VerseRef(rangeBook, rangeCh, 2), 2, new List<(int, int)> { (5, 6) })!;
+for (var i = 0; i < 40 && !listTask.IsCompleted; i++) { Pump(2); Thread.Sleep(50); }
+Settle(300);
+chosen = ((HashSet<int>)typeof(MainWindow).GetField("_selVerses", All)!.GetValue(win)!).Order().ToList();
+Check("a link to a list of verses chooses each of them and none between", chosen.SequenceEqual(new[] { 2, 5, 6 }) && Selected() == 2, string.Join(",", chosen));
+// the same with a real click in a text of the materials, on the last number of the list
+{
+    Call("SelectVerse", 1);
+    var listLine = new SelectableTextBlock { FontSize = 20 };
+    var listText = $"{rangeBook} {rangeCh},3.6";
+    Call("FillMaterialText", listLine, new BibleStudy.Core.Materials.Block(BibleStudy.Core.Materials.BlockKind.Paragraph, [new BibleStudy.Core.Materials.Span(listText)]), 0, "liste.md", 0);
+    var listWin = new Window { Width = 500, Height = 120, Content = listLine }; listWin.Show(); Settle(200);
+    var lastNumber = listLine.TextLayout.HitTestTextPosition(listText.Length - 1);
+    var at = listLine.TranslatePoint(lastNumber.Center, listWin)!.Value;
+    listWin.MouseDown(at, MouseButton.Left); listWin.MouseUp(at, MouseButton.Left); Settle(800);
+    chosen = ((HashSet<int>)typeof(MainWindow).GetField("_selVerses", All)!.GetValue(win)!).Order().ToList();
+    Check("materials: a click on a list of verses chooses all of them", chosen.SequenceEqual(new[] { 3, 6 }), listText + " -> " + string.Join(",", chosen));
+    // beside the end of the line is not on the link
+    Call("SelectVerse", 1);
+    var beside = new Point(at.X + 200, at.Y); listWin.MouseDown(beside, MouseButton.Left); listWin.MouseUp(beside, MouseButton.Left); Settle(800);
+    Check("materials: a click beside a link at the end of a line is no click on it", Selected() == 1, Selected().ToString());
+    listWin.Close(); Settle(200);
+}
 // the first start: no update question, and the setup counts only when it was finished
 var firstSettings = F<AppSettings>("_settings"); var setupBefore = firstSettings.SetupDone;
 // (only for a moment, without pumping: the program's own timer would otherwise start a setup of its own)

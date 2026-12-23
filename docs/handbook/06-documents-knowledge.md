@@ -119,7 +119,7 @@ What opens:
 - **Text, Markdown, web pages, pictures** (PNG, JPG, GIF, BMP, WebP).
 - Everything else, such as spreadsheets or audio, opens **in its own program**.
 
-New, renamed or deleted files in the folder appear by themselves; an open file that was just changed is shown anew. Bible references in the text ("Rom 8:28") are colored and underlined; a click opens the passage in the Read tab, for "Rom 8:28-30" with all three verses chosen. The same references also stand as buttons above the text. The button left of the file tabs hides the folder list and shows it again, so the file gets the whole width, above all in the split view. Together with the **split view** (chapter 2.12) it then stands right beside the file.
+New, renamed or deleted files in the folder appear by themselves; an open file that was just changed is shown anew. Bible references in the text ("Rom 8:28") are colored and underlined; a click opens the passage in the Read tab, for "Rom 8:28-30" with all three verses chosen, for "Num 18:21.24" with verses 21 and 24. The same references also stand as buttons above the text. The button left of the file tabs hides the folder list and shows it again, so the file gets the whole width, above all in the split view. Together with the **split view** (chapter 2.12) it then stands right beside the file.
 
 **Tables** from Word, OpenDocument and Markdown are shown as tables, with clickable Bible references in their cells. A table that is too wide (on a phone, in the split view) moves sideways. Right-click (on a phone: press and hold) → **Copy table for a document** takes it into the editor: paste it there and it is a table again.
 
