@@ -284,7 +284,8 @@ function select(v, end, scroll) {
   }
   if (!first) { closeSide(true); return; }
   showSide();
-  if (scroll) first.scrollIntoView({ block: "center" });
+  // on the phone the panel covers the lower half: the beginning of the verse goes to the top of what is left
+  if (scroll) first.scrollIntoView({ block: matchMedia("(max-width:820px)").matches ? "start" : "center" });
 }
 function choose(v, end) {
   history.replaceState(null, "", readHash(at.tr, at.book, at.chapter, v, end));
