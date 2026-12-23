@@ -27,6 +27,18 @@ jobs:
       - name: Test (includes the check that every text is translated)
         run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo --no-build
 
+  web:
+    # The browser version (docs/app, served by GitHub Pages): its tests need nothing but Node.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: node --test tests/web/*.test.mjs
+
   test-unix:
     # The same tests on Linux and macOS: paths, file names and processes behave differently there (a Windows path made on the PC
     # was not split into its file name on a Mac, so marks in the materials never showed). Only the tests, the app itself is built above.
