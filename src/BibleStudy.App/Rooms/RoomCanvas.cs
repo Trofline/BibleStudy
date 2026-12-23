@@ -52,12 +52,16 @@ public sealed class RoomCanvas : Control
             if (!Alive) { _flames.Stop(); return; }
             _time += 0.08f * (float)(1 / Motion.SlowMo); InvalidateVisual();
         };
+        _next.Tick += (_, _) => { _next.Stop(); if (!_playing || _running) return; _rest = double.MaxValue; Run(); };
         DetachedFromVisualTree += (_, _) => Rest();
         LostFocus += (_, _) => _keys.Clear();
     }
 
+    readonly DispatcherTimer _next = new();   // wakes a tour that stands still
+    bool Lively => _brush.Fast && !AppPlatform.IsMobile;
+
     /// <summary>Flames move by themselves only where that costs nothing worth mentioning: not on a phone, and not without a graphics card.</summary>
-    bool Alive => _room is { Puffs.Count: > 0 } && _brush.Fast && !AppPlatform.IsMobile && Motion.Enabled() && IsEffectivelyVisible && TopLevel.GetTopLevel(this) is Window { IsActive: true };
+    bool Alive => _room is { Puffs.Count: > 0 } && Lively && Motion.Enabled() && IsEffectivelyVisible && TopLevel.GetTopLevel(this) is Window { IsActive: true };
 
     public Room? Shown => _room;
     public int Station => _station;
@@ -123,7 +127,7 @@ public sealed class RoomCanvas : Control
         Lead(_station >= StationCount - 1 ? 0 : _station); _rest = 0; Run();
     }
 
-    public void Pause() { if (!_playing) return; _playing = false; PlayingChanged?.Invoke(); }
+    public void Pause() { _next.Stop(); if (!_playing) return; _playing = false; PlayingChanged?.Invoke(); }
 
     /// <summary>How long one stays at a station (seconds); set by the page that knows its text.</summary>
     public Func<int, double> StayAt { get; set; } = _ => 6;
@@ -147,7 +151,7 @@ public sealed class RoomCanvas : Control
     void Frame(TimeSpan now)
     {
         if (TopLevel.GetTopLevel(this) is null || !IsEffectivelyVisible) { _running = false; Rest(); return; }
-        var dt = (float)(Math.Clamp((now - (_last ?? now)).TotalSeconds, 0, 0.12) / Motion.SlowMo); _last = now;
+        var dt = (float)(Math.Clamp((now - (_last ?? now)).TotalSeconds, 0, 0.25) / Motion.SlowMo); _last = now;
         var more = Step(dt);
         InvalidateVisual();
         if (more) Motion.NextFrame(this, Frame); else { _running = false; if (Alive) _flames.Start(); }
@@ -194,7 +198,9 @@ public sealed class RoomCanvas : Control
             more = true; _since += dt; var t = (float)Math.Min(1, _since / _seconds);
             // sets out and arrives softly, evenly in between
             const float r = 0.22f; var k = 1 / (1 - r); var e = t < r ? k * t * t / (2 * r) : t > 1 - r ? 1 - k * (1 - t) * (1 - t) / (2 * r) : k * (t - r / 2);
-            _gone = e * _whole; var p = On(_gone); _feet = new(p.X, room.FloorAt(p.X, p.Z, _feet.Y + 0.4f), p.Z);
+            var to = e * _whole;
+            // in short paces, so that no step of a stair is left out when the frames come slowly
+            var p = On(_gone); for (var paces = Math.Max(1, (int)MathF.Ceiling((to - _gone) / 0.15f)); paces > 0; paces--) { _gone += (to - _gone) / paces; p = On(_gone); _feet = new(p.X, room.FloorAt(p.X, p.Z, _feet.Y), p.Z); }
             if (_look is { } look)
             {
                 float yaw = look.Yaw, pitch = look.Pitch; var left = _whole - _gone;
@@ -209,11 +215,14 @@ public sealed class RoomCanvas : Control
 
         if (_playing)
         {
-            more = true;
-            if (_way.Count == 0 && _dip == 0 && _high < 0.05f)
+            if (_way.Count > 0 || _dip > 0 || _high >= 0.05f) more = true;
+            else
             {
-                _rest += dt;
-                if (_rest > StayAt(_station)) { _rest = 0; if (_station >= StationCount - 1) Pause(); else Lead(_station + 1); }
+                _rest += dt; var stay = StayAt(_station);
+                if (_rest > stay) { more = true; _rest = 0; if (_station >= StationCount - 1) Pause(); else Lead(_station + 1); }
+                // while the words are read nothing is painted again and again on a device that has to work for it
+                else if (Lively) more = true;
+                else if (!more) { _next.Interval = TimeSpan.FromSeconds(Math.Max(0.1, stay - _rest) * Motion.SlowMo); _next.Start(); }
             }
         }
         return more;
@@ -405,7 +414,7 @@ public sealed class RoomCanvas : Control
     {
         var all = new Rect(Bounds.Size); context.FillRectangle(Brushes.Transparent, all);
         if (_room is not { } room || all.Width < 10 || all.Height < 10) return;
-        var eye = Eye; var moving = _running && (_way.Count > 0 || _fingers.Count > 0 || _drift != default || _keys.Count > 0 || _stick != default || _push is > 0.05f or < -0.05f || _high is > 0 and < 1);
+        var eye = Eye; var moving = _running;
         context.Custom(new RoomGround(all, _brush, new RoomShot(room, eye, _time, _litFor > 0 ? _station : -1, NoRoof, moving)));
 
         var font = new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);

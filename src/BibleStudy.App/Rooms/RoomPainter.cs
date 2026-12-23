@@ -299,6 +299,14 @@ sealed class RoomPainter
 
     void Room4(int points, int indices) { if (_n + points > Most || _i + indices > _index.Length) { Flush(); _round++; } }
     void Put(SKPoint at, SKPoint uv, SKColor c) { _at[_n] = at; _uv[_n] = uv; _color[_n++] = c; }
+    // The canvas has a shorter way that takes the arrays, but it leaves the native copy to the garbage collector,
+    // which may free it while it is still being drawn, and that ends the whole app. Held here, it stays until the end.
+    void Put(SKPoint[] at, SKPoint[] uv, SKColor[] color, ushort[] index)
+    {
+        using var all = SKVertices.CreateCopy(SKVertexMode.Triangles, at, uv, color, index);
+        _canvas.DrawVertices(all, SKBlendMode.Modulate, _paint);
+    }
+
     void Tri(int a, int b, int c) { _index[_i++] = (ushort)a; _index[_i++] = (ushort)b; _index[_i++] = (ushort)c; Triangles++; }
 
     /// <summary>The arrays always have the same length (their rest: triangles without a surface), so nothing is thrown away with each picture.</summary>
@@ -308,9 +316,9 @@ sealed class RoomPainter
         if (_n <= Few && _i <= _index2.Length)
         {
             Array.Copy(_at, _at2, _n); Array.Copy(_uv, _uv2, _n); Array.Copy(_color, _color2, _n); Array.Copy(_index, _index2, _i); Array.Clear(_index2, _i, _index2.Length - _i);
-            _canvas.DrawVertices(SKVertexMode.Triangles, _at2, _uv2, _color2, SKBlendMode.Modulate, _index2, _paint);
+            Put(_at2, _uv2, _color2, _index2);
         }
-        else { Array.Clear(_index, _i, _index.Length - _i); _canvas.DrawVertices(SKVertexMode.Triangles, _at, _uv, _color, SKBlendMode.Modulate, _index, _paint); }
+        else { Array.Clear(_index, _i, _index.Length - _i); Put(_at, _uv, _color, _index); }
         _n = _i = 0;
     }
 }
