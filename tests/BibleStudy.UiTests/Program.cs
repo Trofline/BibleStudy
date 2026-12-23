@@ -1812,6 +1812,18 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("settings search: simple mode hides under \"No setting found\"", !easy.IsVisible && none.IsVisible, $"easy {easy.IsVisible}, none {none.IsVisible}");
     search.Text = ((string)C<CheckBox>("EasyModeCheck").Content!).Split(' ', ':')[0].ToLowerInvariant(); Pump(6);
     Check("settings search: simple mode is found by its name", easy.IsVisible && !none.IsVisible, $"easy {easy.IsVisible}, none {none.IsVisible}");
+    // the audio settings are found by the other words for them, and by Ctrl+K as well
+    foreach (var word in new[] { "audio", "klang", "Klänge", "sound" })
+    {
+        search.Text = word; Pump(6);
+        var labels = F<StackPanel>("_settingsResults").Children.OfType<Button>().Select(b => ((TextBlock)((StackPanel)b.Content!).Children[0]).Text).ToList();
+        Check($"settings search: \"{word}\" finds the audio settings", labels.Contains(C<TextBlock>("AudioHeading").Text) && labels.Contains(C<TextBlock>("SoundVolumeLabel").Text), string.Join(" | ", labels));
+        Call("OpenPalette"); Pump(4);
+        var palette = F<CommandPalette>("_palette"); palette.Box.Text = word;
+        for (var i = 0; i < 40 && palette.MadeFor != word; i++) { Thread.Sleep(25); Pump(2); }
+        Check($"palette: \"{word}\" finds Audio", palette.GetLogicalDescendants().OfType<Button>().Any(b => Avalonia.Automation.AutomationProperties.GetName(b) == C<TextBlock>("AudioHeading").Text), $"made for {palette.MadeFor}");
+        palette.IsOpen = false; Pump(4);
+    }
     search.Text = ""; Pump(6);
     Check("settings search: empty search shows simple mode again", easy.IsVisible);
 }

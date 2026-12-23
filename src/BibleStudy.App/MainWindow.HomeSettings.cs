@@ -61,7 +61,6 @@ public partial class MainWindow
                     new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Schalte aus, was du nicht brauchst, und ordne den Rest mit den Pfeilen.") },
                     StartHomeCheck,
                     _homeRowList,
-                    HomeBooksRow(),
                     new ButtonRow { Children = { look, reset } },
                 },
             },
@@ -118,17 +117,6 @@ public partial class MainWindow
         b.Click += (_, _) => { _settings.HomeOrder = HomeLayout.Move(_settings.HomeOrder, id, by); HomeLayoutChanged(); };
         return b;
     }
-
-    /// <summary>The last row, without a switch: the books cannot be left out.</summary>
-    Border HomeBooksRow() => HomeFrame(new StackPanel
-    {
-        Spacing = 1,
-        Children =
-        {
-            new TextBlock { Text = L("Altes und Neues Testament"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
-            new TextBlock { Text = L("Immer da: Hier wählst du die Bücher aus."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-        },
-    });
 
     Border HomeFrame(Control child)
     {

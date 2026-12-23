@@ -197,6 +197,15 @@ public partial class MainWindow
 
     readonly HashSet<string> _resultSeen = [];
 
+    /// <summary>Other words for the audio settings: whoever types "Klang" or "Sound" finds them too (here and in the command palette).</summary>
+    static readonly string AudioWords = K("Audio Klang Klänge Ton Töne Geräusche Sound Sounds");
+
+    /// <summary>The words of the program's language and the German and English ones, which people type in any language.</summary>
+    static string AudioSearchWords => AudioWords + " " + L(AudioWords);
+
+    /// <summary>Words a setting is found by besides its label.</summary>
+    string AlsoCalled(Control c) => c == AudioHeading || c == SoundTonesCheck || c == AmbienceCheck || c == SoundVolumeLabel ? AudioSearchWords : "";
+
     /// <summary>
     /// The settings of a card whose label has all the words: one row each (the label, under it the area), a tap opens the area there.
     /// Labels are the texts of switches and buttons and the headings and captions before a choice.
@@ -219,7 +228,7 @@ public partial class MainWindow
                 _ => null,
             };
             if (string.IsNullOrWhiteSpace(text)) continue;
-            var low = text.ToLowerInvariant();
+            var low = (text + " " + AlsoCalled(d)).ToLowerInvariant();
             if (!words.All(w => low.Contains(w, StringComparison.Ordinal)) || !_resultSeen.Add(text)) continue;
             var target = d;
             var row = new Button

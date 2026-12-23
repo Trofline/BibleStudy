@@ -35,9 +35,6 @@ Deine Sprache fehlt? Speichere die **Vorlage mit der KI-Anweisung**, lass sie vo
 
 ## 13.3 Verhalten
 
-- **Leise Töne** beim Abhaken und wenn ein Buch fertig gelesen ist (an).
-- **Klangkulisse:** Jedes Buch klingt leise nach seinem Ort, zum Beispiel Wüstenwind, See, Bach oder Feuer (aus). Sie schweigt beim Vorlesen, bei der Hörbibel und in einem Gespräch.
-- **Lautstärke der Klänge** für beides, auf jedem Gerät für sich.
 - Beim Start die **Startseite** zeigen.
 - Kapitel beim Weiterblättern (▶) als **gelesen** markieren.
 - Kapitel als gelesen markieren, wenn du bis zum Ende **gescrollt** hast.
@@ -47,6 +44,10 @@ Deine Sprache fehlt? Speichere die **Vorlage mit der KI-Anweisung**, lass sie vo
 - **Markierungen aus anderen Übersetzungen mitzeigen** (gleiche Wörter oder Strong-Nummern).
 - **Namen der Bibelbücher:** wie in der Übersetzung, immer Deutsch oder immer Englisch (auch die Kürzel in Auswahl und Diagrammen).
 - **Farbe der Untermarkierung:** Akzentfarbe, eine feste Farbe oder eine eigene (**+**).
+- **Audio** (die Suche findet es auch unter „Klang“ und „Sound“):
+  - **Leise Töne** beim Abhaken und wenn ein Buch fertig gelesen ist (an).
+  - **Audio im Hintergrund:** Jedes Buch klingt leise nach seinem Ort, zum Beispiel Wüstenwind, See, Bach oder Feuer (aus). Es schweigt beim Vorlesen, bei der Hörbibel und in einem Gespräch.
+  - **Audio-Lautstärke** für beides, auf jedem Gerät für sich.
 - **Vorlesen: Geschwindigkeit.**
 - **Vorlesen: Stimme.** Windows-Stimme oder natürliche Stimme (Piper, wird beim ersten Mal geladen).
 - **Suchverlauf löschen.**

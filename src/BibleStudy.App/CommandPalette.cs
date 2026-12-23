@@ -14,8 +14,8 @@ using BibleStudy.Core.Search;
 
 namespace BibleStudy.App;
 
-/// <summary>One line of the palette: what kind of thing it is, its title, a line below it, the drawing beside it and the shortcut that does the same.</summary>
-public sealed record PaletteItem(string Kind, string Title, string Sub, Func<Task> Run, string? Icon = null, string? Keys = null, string? Id = null);
+/// <summary>One line of the palette: what kind of thing it is, its title, a line below it, the drawing beside it, the shortcut that does the same, and other words it is found by.</summary>
+public sealed record PaletteItem(string Kind, string Title, string Sub, Func<Task> Run, string? Icon = null, string? Keys = null, string? Id = null, string Words = "");
 
 /// <summary>
 /// The command palette: one large field in the middle of the window over the dimmed program, below it what fits. It lies in the overlay layer
