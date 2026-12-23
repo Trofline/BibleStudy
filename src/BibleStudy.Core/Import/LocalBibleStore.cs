@@ -298,11 +298,15 @@ public sealed class CompositeProvider(IBibleProvider web, LocalBibleStore local,
     /// <summary>Strong's numbers added afterwards to translations that have none (see StrongsOverlay).</summary>
     public StrongsOverlay? Overlay { get; set; }
 
-    IBibleProvider For(string id) => LocalBibleStore.Owns(id) ? local : plugins is not null && Plugins.PluginBibleProvider.Owns(id) ? plugins : web;
+    /// <summary>The translation the person makes in the program (see OwnTranslationStore).</summary>
+    public OwnTranslationStore? Own { get; set; }
+
+    IBibleProvider For(string id) => Own is not null && OwnTranslationStore.Owns(id) ? Own : LocalBibleStore.Owns(id) ? local : plugins is not null && Plugins.PluginBibleProvider.Owns(id) ? plugins : web;
 
     public async Task<IReadOnlyList<TranslationInfo>> GetTranslationsAsync(CancellationToken ct = default)
     {
         var mine = (await local.GetTranslationsAsync(ct)).ToList();
+        if (Own is not null) mine.InsertRange(0, await Own.GetTranslationsAsync(ct));
         if (plugins is not null) mine.AddRange(await plugins.GetTranslationsAsync(ct));
         try { return [.. mine, .. await web.GetTranslationsAsync(ct)]; }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException && mine.Count > 0) { return mine; } // offline or timed out: imported translations still work

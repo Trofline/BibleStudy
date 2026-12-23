@@ -385,7 +385,7 @@ public partial class MainWindow
     async Task<List<(string Name, string Text)>> CompareTranslationsAsync(VerseRef r, TranslationInfo? current)
     {
         var picks = _all.Where(t => t.Id != current?.Id && (t.LanguageName == current?.LanguageName || t.Id == "eng_kjv"))
-            .OrderBy(t => (t.Id.StartsWith("local:") || t.Id.StartsWith("plugin:")) ? 0 : t.Id == "eng_kjv" ? 2 : 1).Take(6).ToList();
+            .OrderBy(t => (t.Id.StartsWith("local:") || BibleStudy.Core.Storage.OwnTranslationStore.Owns(t.Id) || t.Id.StartsWith("plugin:")) ? 0 : t.Id == "eng_kjv" ? 2 : 1).Take(6).ToList();
         var tasks = picks.Select(async t =>
         {
             try

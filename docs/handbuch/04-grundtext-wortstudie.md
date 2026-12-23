@@ -194,3 +194,15 @@ BibleStudy bringt **keine Kommentare mit** und lädt auch keine aus dem Netz: Wa
 - **Lesen:** Der Reiter zeigt die Einträge des offenen Kapitels; der angeklickte Vers wird hervorgehoben. Die Vers-Übersicht zeigt den Eintrag zum Vers, **In Dokument zitieren** übernimmt ihn, das Suchfeld oben findet Wörter im ganzen Kommentar.
 - **Entfernen:** Der Knopf **Entfernen** nimmt den gewählten Kommentar aus BibleStudy; deine Datei bleibt. Liest du dieselbe Datei erneut ein, ersetzt sie den Kommentar gleichen Namens.
 - **Als Notizen:** *Notizen aus e-Sword importieren …* macht aus den Einträgen eines e-Sword- oder MySword-Kommentars stattdessen deine eigenen Notizen zu den Versen (siehe [Kapitel 6.15](06-dokumente-wissen.md)).
+
+## 4.18 Meine Übersetzung
+
+Hier übersetzt du die Bibel **selbst aus dem Grundtext**, Vers für Vers. Dein Text steht danach als eigene Bibel in der Übersetzungsliste und lässt sich lesen, durchsuchen, markieren und neben andere Bibeln stellen.
+
+- **Öffnen:** *Ansichten → Meine Übersetzung*, die Befehlspalette (**Strg+K**, „Meine Übersetzung“) oder im Reiter **Grundtext** der Knopf **Selbst übersetzen**. Es öffnet sich der gewählte Vers, sonst die Stelle, an der du aufgehört hast.
+- **Ein Vers:** Oben stehen die hebräischen oder griechischen Wörter mit Umschrift und Bedeutung. Farbig darunter steht, wie eine Bibel mit Strong-Nummern das Wort hier wiedergibt (Deutsch: Luther 1912). Tippe ein Wort an für Grammatik, Wörterbuch und die Verse, in denen du dasselbe Wort schon übersetzt hast. Ein Knopf mit **+** setzt das Wort in deinen Text.
+- **Schreiben:** Alles wird von selbst gespeichert. **Fertig, weiter** (oder **Enter**) schließt den Vers ab und öffnet den nächsten, **Strg+↑/↓** wechselt den Vers, ohne ihn abzuschließen. Verse ohne „Fertig“ gelten als Entwurf, stehen aber schon in deiner Bibel.
+- **Anmerkung:** Was du hier schreibst, steht beim Lesen als Fußnote am Vers.
+- **Name, Sprache, Vergleichsbibel:** über den Knopf mit den Reglern. Mit **Keine (erst selbst übersetzen)** siehst du nur den Grundtext. Dort speicherst du die Übersetzung auch **als Datei** (.txt), die sich wieder einlesen lässt.
+- **Verszählung:** Zählt deine Bibel anders als der Grundtext (oft in den Psalmen, wo die Überschrift Vers 1 ist), zeigt BibleStudy die Wörter des passenden Verses und nennt dessen Zählung.
+- **Geräte:** Bei der Synchronisation gehen die Verse mit. Hast du denselben Vers auf zwei Geräten geändert, gilt die spätere Änderung.

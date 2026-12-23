@@ -194,3 +194,15 @@ BibleStudy brings **no commentaries** and loads none from the net: what a commen
 - **Reading:** The tab shows the entries of the open chapter; the verse clicked is highlighted. The verse overview shows the entry for the verse, **Quote in document** takes it over, and the search box above finds words in the whole commentary.
 - **Removing:** The **Remove** button takes the chosen commentary out of BibleStudy; your file stays. Reading the same file in again replaces the commentary of the same name.
 - **As notes:** *Import notes from e-Sword …* turns the entries of an e-Sword or MySword commentary into your own notes on the verses instead (see [Chapter 6.15](06-documents-knowledge.md)).
+
+## 4.18 My translation
+
+Here you translate the Bible **yourself from the original text**, verse by verse. Your text then stands in the list of translations as a Bible of its own: you can read it, search it, highlight in it and put it next to other Bibles.
+
+- **Opening:** *Views → My translation*, the command palette (**Ctrl+K**, "My translation") or the button **Translate it yourself** in the **Original text** tab. It opens the chosen verse, otherwise the place where you left off.
+- **A verse:** At the top stand the Hebrew or Greek words with transliteration and meaning. In color below them you see how a Bible with Strong's numbers translates the word here (English: KJV). Tap a word for its grammar, the dictionary and the verses in which you have already translated the same word. A button with **+** puts the word into your text.
+- **Writing:** Everything is saved by itself. **Done, next** (or **Enter**) finishes the verse and opens the next one, **Ctrl+↑/↓** changes the verse without finishing it. Verses without "Done" count as drafts, but already stand in your Bible.
+- **Note:** What you write here is shown as a footnote of the verse when reading.
+- **Name, language, Bible to compare:** with the slider button. With **None (translate it yourself first)** you see only the original text. There you also save the translation **as a file** (.txt) that can be imported again.
+- **Verse numbers:** If your Bible counts differently from the original text (often in the Psalms, where the title is verse 1), BibleStudy shows the words of the matching verse and names its number.
+- **Devices:** The verses go along when your devices sync. If you changed the same verse on two devices, the later change counts.

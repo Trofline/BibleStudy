@@ -84,7 +84,8 @@ public partial class MainWindow : AppWindow
         _ownCommentaries = new LocalCommentaryStore(Path.Combine(_root, "commentaries.db"));
         CreatePlugins();
         _overlay = new StrongsOverlay(Path.Combine(_root, "strongs-overlay"));
-        _provider = new CompositeProvider(_hello, _local, _pluginProvider) { Overlay = _overlay, JesusFromReference = () => _settings is { JesusRed: true, JesusFromKjv: true } };
+        _own = new OwnTranslationStore(Path.Combine(_root, "own-translation.db"));
+        _provider = new CompositeProvider(_hello, _local, _pluginProvider) { Own = _own, Overlay = _overlay, JesusFromReference = () => _settings is { JesusRed: true, JesusFromKjv: true } };
         Closed += (_, _) => { try { EndQueueRun(); DeleteGuestVaults(_root); RemoveGuestBibles(); } catch (Exception ex) { ErrorLog.Write(ex); } };
         Closed += (_, _) => { try { _overlay.CommitAll(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); } };
         Closed += (_, _) => { _live?.Dispose(); _live = null; };
@@ -219,6 +220,7 @@ public partial class MainWindow : AppWindow
         InitTimeline();
         InitFamily();
         InitWonders();
+        InitTranslate();
         InitUpdate();
         InitAutoResources();
         InitLogo();
@@ -554,6 +556,7 @@ public partial class MainWindow : AppWindow
             if (_settings.ChapterHeading && !_independent) ReaderPanel.Children.Add(kicker);
             ReaderPanel.Children.Add(numeral);
             if (!_independent) ReaderPanel.Children.Add(ChapterMeta(ch));
+            if (OwnTranslationCard(t, ch) is { } ownCard) ReaderPanel.Children.Add(ownCard);
             ShowReaderScene(b, ch.Number);
             if (StudiedHint(_curBook, _curChapter) is { } studied) ReaderPanel.Children.Add(studied);
             if (cols.Count > 1 && !_independent) BuildStickyHeader(cols);
@@ -610,8 +613,8 @@ public partial class MainWindow : AppWindow
             LibraryFollowReader();
             if (_startupHome) { _startupHome = false; ShowHome(); }
 
-            StatusText.Text = string.Join("  |  ", cols.Select(c =>
-                L("{0}: {1}, Namensnennung: {2}", c.T.Name, (c.T.License.PublicDomain ? L("gemeinfrei") : L("Lizenz ") + c.T.LicenseUrl), AttributionText(c.T.License.Attribution)))) + L(" · Quelle: {0}", _provider.Name);
+            StatusText.Text = string.Join("  |  ", cols.Select(c => OwnTranslationStore.Owns(c.T.Id) ? $"{c.T.Name}: {c.T.LicenseUrl}" :
+                L("{0}: {1}, Namensnennung: {2}", c.T.Name, (c.T.License.PublicDomain ? L("gemeinfrei") : L("Lizenz ") + c.T.LicenseUrl), AttributionText(c.T.License.Attribution)))) + (cols.All(c => OwnTranslationStore.Owns(c.T.Id)) ? "" : L(" · Quelle: {0}", _provider.Name));
         }
         catch (Exception ex) when (generation == _showGeneration) { _chapterStep = 0; SlideChapterIn(); ChapterFailed(ex, focusVerse); }
         catch (Exception) { }
@@ -1096,7 +1099,7 @@ public partial class MainWindow : AppWindow
             // a translation one works with (starred), else a well-known one; before, simply the first by name (in English "AAB")
             trans.SelectedItem = list.FirstOrDefault(x => preset is not null && x.Id == preset.Id)
                 ?? list.FirstOrDefault(x => x.Id != main && _settings.FavoriteTranslations.Contains(x.Id))
-                ?? list.FirstOrDefault(x => x.Id != main && (x.Id.StartsWith("local:") || x.Id.StartsWith("plugin:")))   // one the user brought in (also offline)
+                ?? list.FirstOrDefault(x => x.Id != main && (x.Id.StartsWith("local:") || OwnTranslationStore.Owns(x.Id) || x.Id.StartsWith("plugin:")))   // one the user brought in (also offline)
                 ?? WellKnownSecond.Select(id => list.FirstOrDefault(x => x.Id != main && x.Id == id)).FirstOrDefault(x => x is not null)
                 ?? list.FirstOrDefault(x => x.Id != main) ?? list.FirstOrDefault();
         };

@@ -18,6 +18,7 @@ public partial class MainWindow
     async Task<ParsedBible?> CurrentTranslationAsync(IProgress<string> progress)
     {
         if (TranslationBox.SelectedItem is not TranslationInfo t) return null;
+        if (BibleStudy.Core.Storage.OwnTranslationStore.Owns(t.Id)) return await Task.Run(_own.ToBible);
         if (LocalBibleStore.Owns(t.Id)) return await Task.Run(() => _local.Load(t.Id));
         BibleStudy.Core.Providers.IBibleProvider source = BibleStudy.Core.Plugins.PluginBibleProvider.Owns(t.Id) ? _pluginProvider : _hello;
         return await BibleTextFile.FromProviderAsync(source, t, progress);

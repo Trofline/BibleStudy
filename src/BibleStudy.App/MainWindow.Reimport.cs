@@ -85,7 +85,7 @@ public partial class MainWindow
             {
                 try
                 {
-                    var chapter = await _local.GetChapterAsync(translationId, m.Ref.Book, m.Ref.Chapter);
+                    var chapter = await (OwnTranslationStore.Owns(translationId) ? (BibleStudy.Core.Providers.IBibleProvider)_own : _local).GetChapterAsync(translationId, m.Ref.Book, m.Ref.Chapter);
                     if (chapter.Verses.FirstOrDefault(v => v.Number == m.Ref.Verse) is not { } verse) continue;
                     if (MarkLogic.Realign(m.Text, m.Start, MarkLogic.RawText(verse.Segments)) is { } at && (at.Start != m.Start || at.End != m.End)) store.SetMarkRange(m.Id, at.Start, at.End);
                 }

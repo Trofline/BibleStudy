@@ -370,6 +370,7 @@ public partial class MainWindow
         if (SidePanel.IsVisible) title = SideGroupTitle();
         else if (_activeWork is not null && _windows.TryGetValue(_activeWork, out var w)) title = L(w.Title);
         else if (Home.IsVisible) title = L("Bibel");
+        else if (WonderPane is { IsVisible: true, Content: TranslateView }) title = L("Meine Übersetzung");
         else title = BookBtnText();
         if (_pTitleText.Text != title) _pTitleText.Text = title;
         _pTrans.IsVisible = _pPrev.IsVisible = _pNext.IsVisible = reader;
