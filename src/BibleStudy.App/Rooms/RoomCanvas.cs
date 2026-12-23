@@ -31,6 +31,7 @@ public sealed class RoomCanvas : Control
     int _station; bool _playing; double _rest;
     float _time, _litFor;
     bool _above; float _high;                 // 0 = the eye of the walker, 1 = from above
+    float _opened;                            // 1 = the lid of what one looks into is gone
     float _aboveYaw, _abovePitch, _aboveFar;  // the view from above turns around the middle of the place
     Vector3 _aboveAt;
 
@@ -77,7 +78,7 @@ public sealed class RoomCanvas : Control
     /// <summary>Shows a place from its first station; the view comes down from above.</summary>
     public void Show(Room? room, IEnumerable<string> names)
     {
-        Rest(); _room = room; _names = [.. names]; _station = 0; _way = []; _drift = default; _push = 0; _stick = default; _dip = 0; _above = false; _high = 0; _litFor = 0;
+        Rest(); _room = room; _names = [.. names]; _station = 0; _way = []; _drift = default; _push = 0; _stick = default; _dip = 0; _above = false; _high = 0; _litFor = 0; _opened = 0;
         if (room is not null)
         {
             var s = room.Spots[0]; Stand(s);
@@ -169,6 +170,9 @@ public sealed class RoomCanvas : Control
         var goal = _above ? 1f : 0f;
         if (_high != goal) { more = true; _high = MathF.Abs(goal - _high) < 0.002f ? goal : _high + (goal - _high) * (1 - MathF.Exp(-dt * 2.6f)); }
 
+        var open = room.Opens >= 0 && _station == room.Opens && !_above && _dip == 0 && Vector3.Distance(_feet, room.Spots[room.Opens].At) < 0.7f ? 1f : 0f;
+        if (_opened != open) { more = true; _opened = !Motion.Enabled() ? open : _opened + Math.Clamp(open - _opened, -dt * 1.6f, dt * 1.6f); }
+
         if (_dip > 0)
         {
             more = true; _dip += dt * 3.2f;
@@ -237,8 +241,10 @@ public sealed class RoomCanvas : Control
     /// <summary>Who walks up to a station on their own sees its words too.</summary>
     void Meet(Room room)
     {
-        for (var i = 0; i < room.Spots.Count; i++)
-            if (i != _station && (room.Spots[i].At - _feet).Length() < 1.3f) { _station = i; _litFor = 1.6f; Arrived?.Invoke(i); return; }
+        // the nearest: where two stand close together it must not change back and forth
+        int best = -1; var near = 1.3f;
+        for (var i = 0; i < room.Spots.Count; i++) if ((room.Spots[i].At - _feet).Length() is var far && far < near) { near = far; best = i; }
+        if (best >= 0 && best != _station) { _station = best; _litFor = 1.6f; Arrived?.Invoke(best); }
     }
 
     (Vector2 Go, float Turn) Hands()
@@ -331,7 +337,7 @@ public sealed class RoomCanvas : Control
         Touched?.Invoke();
         if (PinAt(p, _touch ? 26 : 16) is >= 0 and var pin) { GoTo(pin); return; }
         var eye = Eye; var end = eye.At + eye.Ray((float)p.X, (float)p.Y) * 400;
-        if (room.Tree.Hit(eye.At, end, out var t, NoRoof) is not { } face) return;
+        if (room.Tree.Hit(eye.At, end, out var t, NoRoof, _opened > 0.5f) is not { } face) return;
         var at = Vector3.Lerp(eye.At, end, t);
         if (face.Normal.Y > 0.85f && at.Y < (_above ? 100 : _feet.Y + 1.2f))
         {
@@ -343,7 +349,8 @@ public sealed class RoomCanvas : Control
             if (!Motion.Enabled()) { _feet = end2; Meet(room); Run(); return; }
             Go([_feet, end2], null); Run(); return;
         }
-        if (face.Thing >= 0) GoTo(face.Thing);
+        // who stands before the ark and taps on it wants to see what is in it
+        if (face.Thing >= 0) GoTo(face.Thing == _station && face.Thing == room.Opens - 1 ? room.Opens : face.Thing);
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
@@ -395,7 +402,7 @@ public sealed class RoomCanvas : Control
         for (var i = 0; i < room.Spots.Count; i++)
         {
             var pin = room.Spots[i].Pin; if (eye.See(pin) is not { } s || s.Point.X < 8 || s.Point.Y < 8 || s.Point.X > Bounds.Width - 8 || s.Point.Y > Bounds.Height - 8) continue;
-            if (!NoRoof && room.Tree.Hit(eye.At, Vector3.Lerp(eye.At, pin, 0.985f), out _) is not null) continue;
+            if (!NoRoof && room.Tree.Hit(eye.At, Vector3.Lerp(eye.At, pin, 0.985f), out _, false, _opened > 0.5f) is not null) continue;
             pins.Add((i, new Point(s.Point.X, s.Point.Y), s.Far));
         }
         return pins;
@@ -415,7 +422,7 @@ public sealed class RoomCanvas : Control
         var all = new Rect(Bounds.Size); context.FillRectangle(Brushes.Transparent, all);
         if (_room is not { } room || all.Width < 10 || all.Height < 10) return;
         var eye = Eye; var moving = _running;
-        context.Custom(new RoomGround(all, _brush, new RoomShot(room, eye, _time, _litFor > 0 ? _station : -1, NoRoof, moving)));
+        context.Custom(new RoomGround(all, _brush, new RoomShot(room, eye, _time, _litFor > 0 ? _station : -1, NoRoof, _opened, moving)));
 
         var font = new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
         FormattedText Words(string text, double size, IBrush brush) => new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, font, size, brush);

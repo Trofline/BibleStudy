@@ -29,6 +29,8 @@ public sealed class Room
     public required IReadOnlyList<Solid> Solids { get; init; }
     public required IReadOnlyList<Ground> Grounds { get; init; }
     public required IReadOnlyList<Spot> Spots { get; init; }
+    /// <summary>The station where one looks into the ark, its lid taken away; -1 where there is none.</summary>
+    public int Opens { get; init; } = -1;
     /// <summary>The view from above: where the eye is and where it looks (degrees).</summary>
     public required (Vector3 At, float Yaw, float Pitch) Above { get; init; }
     /// <summary>Meters per second at a walk; large places are crossed faster.</summary>
@@ -46,7 +48,7 @@ public sealed class Room
         var tree = new RoomTree(b.Faces);
         stop.ThrowIfCancellationRequested();
         if (light) RoomLight.Compute(tree, sky, b.Lamps, stop, progress);
-        return new Room { Id = id, Tree = tree, Sky = sky, Puffs = b.Puffs, Solids = b.Solids, Grounds = b.Grounds, Spots = b.Spots, Above = above, Pace = pace };
+        return new Room { Id = id, Tree = tree, Sky = sky, Puffs = b.Puffs, Solids = b.Solids, Grounds = b.Grounds, Spots = b.Spots, Above = above, Pace = pace, Opens = b.Spots.FindIndex(s => s.Id == "inside") };
     }
 
     /// <summary>The floor under a point: the highest one that can be stepped on from the height <paramref name="feet"/>.</summary>

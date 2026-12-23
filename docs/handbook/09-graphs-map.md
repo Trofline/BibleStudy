@@ -66,6 +66,7 @@ With **Views → Places in 3D**, or the card on the start page, you walk through
 - **Look around:** drag with the mouse or a finger.
 - **Walk:** click or tap the floor; on a PC also with **W A S D** or the arrow keys (faster with Shift), on a phone with the circle at the lower left.
 - **Go there:** tap a number or an object. The card tells what stands there and opens the Bible passages.
+- **Look into the ark of the covenant:** the last station in the tabernacle and in Solomon's temple takes the lid away. The temple in Jesus' day no longer had an ark.
 - **Tour:** leads you from station to station. The space bar pauses.
 - **View from above:** shows the whole place without roofs.
 - The **ⓘ** button says what is handed down and what is assumed.

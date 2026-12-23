@@ -99,10 +99,39 @@ static class RoomTextures
         using var path = PathOf(svg); c.Save(); c.Translate(x, y); c.Scale(size / 128); c.DrawPath(path, p); c.Restore();
     }
 
+    // the letters as they were written before the exile (Old Hebrew), as strokes in a field of 10 x 10; a = alef … t = taw
+    static readonly Dictionary<char, string> Letters = new()
+    {
+        ['a'] = "M9 1L1 5L9 9M6 0L6 10", ['b'] = "M7 5L3 4L6 1L7 5L7 8L3 9", ['g'] = "M7 9L7 1L3 4", ['d'] = "M6 1L2 6L8 6Z", ['h'] = "M7 0L7 10M7 1L2 2M7 4L2 5M7 7L2 8", ['w'] = "M6 10L6 5L3 1M6 5L9 2", ['z'] = "M2 2L8 2M5 2L5 8M2 8L8 8",
+        ['x'] = "M2 0L2 10M8 0L8 10M2 2L8 2M2 5L8 5M2 8L8 8", ['j'] = "M3 2L8 1L7 5L3 5M7 5L6 9L2 9", ['k'] = "M7 10L6 4L3 1M6 4L8 0", ['l'] = "M6 0L5 8L8 9", ['m'] = "M8 10L7 3L5 5L4 2L2 5L1 2", ['n'] = "M7 10L6 4L3 5L3 1", ['o'] = "M5 2A3 3 0 1 1 4.9 2Z",
+        ['p'] = "M7 10C6 6 7 2 3 2", ['c'] = "M7 10L7 1L5 4L3 1L2 4", ['q'] = "M5 0L5 10M5 0.5A2.6 2.6 0 1 1 4.9 0.5Z", ['r'] = "M7 10L7 1L2 4L7 6", ['s'] = "M1 2L3 8L5 3L7 8L9 2", ['t'] = "M2 2L8 8M8 2L2 8",
+    };
+
+    /// <summary>Stone with the first words of five commandments (Exodus 20) cut into it, read from the right to the left.</summary>
+    static SKBitmap Written(string[] lines)
+    {
+        var bmp = Paint((x, y) => { var n = Cloudy(x, y, 6, 201, 5); var k = Math.Min(Math.Min(x, y), Math.Min(Size - 1 - x, Size - 1 - y)) < 5 ? 0.86f : 1; var (r, g, b) = Mix(C(0xB7A88C), C(0xE2D7BF), n * 0.85f + Hash(x, y, 202) * 0.15f); return (r * k, g * k, b * k); });
+        using var canvas = new SKCanvas(bmp); using var p = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round };
+        foreach (var (by, color, wide) in new[] { (0.9f, new SKColor(255, 250, 235, 170), 3.0f), (0, new SKColor(58, 42, 28), 3.2f) })
+            for (var row = 0; row < lines.Length; row++)
+            {
+                // the tablet is higher than wide: letters in the square picture are drawn wider
+                const float w = 21, h = 23; var x = 236f;
+                foreach (var letter in lines[row])
+                {
+                    if (letter == ' ') { x -= w * 0.45f; continue; }
+                    x -= w; using var path = PathOf(Letters[letter]); canvas.Save(); canvas.Translate(x + by, 24 + row * 45 + by); canvas.Scale(w * 0.082f, h * 0.1f); p.Color = color; p.StrokeWidth = wide / 2; canvas.DrawPath(path, p); canvas.Restore();
+                }
+            }
+        return bmp;
+    }
+
     static SKBitmap Tile(Stuff kind)
     {
         switch (kind)
         {
+            case Stuff.LawOne: return Written(["ankj jhwh", "la jhjh lk", "la tsa", "zkwr at jwm", "kbd at abjk"]);
+            case Stuff.LawTwo: return Written(["la trcx", "la tnap", "la tgnb", "la tonh", "la txmd"]);
             case Stuff.Sand: return Paint((x, y) =>
             {
                 float n = Cloudy(x, y, 4, 1), g = Hash(x, y, 3), r = MathF.Sin((y + 26 * Noise(x, y, 4, 4, 9)) / Size * MathF.Tau * 14) * 0.5f + 0.5f;

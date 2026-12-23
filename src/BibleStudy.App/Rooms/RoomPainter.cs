@@ -35,7 +35,7 @@ sealed class RoomPainter
     Vector3[] _cam = new Vector3[4096];
     int _n, _i;
     SKCanvas _canvas = null!; SKPaint _paint = null!;
-    RoomEye _eye; Vector3 _r, _u, _f; float _w, _h, _left, _right, _top, _bottom, _cut, _under, _mid, _tiny; bool _noRoof; int _lit; float _pulse;
+    RoomEye _eye; Vector3 _r, _u, _f; float _w, _h, _left, _right, _top, _bottom, _cut, _under, _mid, _tiny; bool _noRoof; float _opened; int _lit; float _pulse;
     Vector3 _nl, _nr, _nt, _nb;   // the four sides of what is seen
     readonly List<(Puff Puff, Vector3 At, float Size, float Alpha)> _puffs = [];
     /// <summary>Triangles of the last picture (to measure).</summary>
@@ -43,10 +43,10 @@ sealed class RoomPainter
     /// <summary>How finely light and pictures are drawn: 1 = as fine as they are, towards 0 coarser and faster (while one walks on a slow device).</summary>
     public float Detail { get; set; } = 1;
 
-    /// <param name="time">Seconds, for flames and smoke.</param><param name="lit">The station whose things are lifted out, or -1.</param>
-    public void Paint(SKCanvas canvas, Room room, RoomEye eye, float width, float height, float time, int lit, bool noRoof, bool gpu)
+    /// <param name="time">Seconds, for flames and smoke.</param><param name="lit">The station whose things are lifted out, or -1.</param><param name="opened">How far a lid is gone (0…1).</param>
+    public void Paint(SKCanvas canvas, Room room, RoomEye eye, float width, float height, float time, int lit, bool noRoof, float opened, bool gpu)
     {
-        _canvas = canvas; _eye = eye; (_r, _u, _f) = (eye.Right, eye.Up, eye.Front); (_w, _h) = (width, height); _noRoof = noRoof; _lit = lit; _pulse = 0.5f + 0.5f * MathF.Sin(time * 3.2f); Triangles = 0;
+        _canvas = canvas; _eye = eye; (_r, _u, _f) = (eye.Right, eye.Up, eye.Front); (_w, _h) = (width, height); _noRoof = noRoof; _opened = opened; _lit = lit; _pulse = 0.5f + 0.5f * MathF.Sin(time * 3.2f); Triangles = 0;
         (_left, _right, _top, _bottom) = (-eye.Middle.X, width - eye.Middle.X, -eye.Middle.Y, height - eye.Middle.Y);
         _nl = Vector3.Normalize(new(eye.Focus, 0, -_left)); _nr = Vector3.Normalize(new(-eye.Focus, 0, _right)); _nt = Vector3.Normalize(new(0, -eye.Focus, -_top)); _nb = Vector3.Normalize(new(0, eye.Focus, _bottom));
         // how much longer on the screen an edge may be before its picture is cut finer
@@ -191,7 +191,7 @@ sealed class RoomPainter
 
     void Draw(Face f)
     {
-        if (_noRoof && f.Roof) return;
+        if (_noRoof && f.Roof || _opened >= 1 && f.Lid) return;
         if (Vector3.Dot(f.Normal, _eye.At - f.Points[0]) <= 0 || !Seen(ToEye(f.Center), f.Reach)) return;
         var n = f.Points.Length; if (_cam.Length < n) _cam = new Vector3[Math.Max(n, _cam.Length * 2)];
         for (var i = 0; i < n; i++) _cam[i] = ToEye(f.Points[i]);
@@ -228,6 +228,7 @@ sealed class RoomPainter
             }
             if (lit) { var q = 1.10f + 0.14f * _pulse; c = Bright(c.Red * q + 10, c.Green * q + 8, c.Blue * q); }
             if (fade) { var far = Vector3.Distance(f.Points[k], _eye.At); if (far > 90) c = c.WithAlpha((byte)(255 * Math.Clamp(1 - (far - 90) / 170, 0, 1))); }
+            if (f.Lid && _opened > 0) c = c.WithAlpha((byte)(c.Alpha * (1 - _opened)));
             return c;
         }
         int Point(int k)

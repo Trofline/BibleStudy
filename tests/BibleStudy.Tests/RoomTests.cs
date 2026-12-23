@@ -48,6 +48,19 @@ public class RoomTests
         }
     }
 
+    /// <summary>The ark can be looked into in the tabernacle and in Solomon's temple; the later temple had none.</summary>
+    [Theory, InlineData("tabernacle", true), InlineData("solomon", true), InlineData("herod", false), InlineData("ezekiel", false), InlineData("ark", false)]
+    public void TheArkOpens(string id, bool opens)
+    {
+        var room = Room.Build(id, light: false);
+        Assert.Equal(opens, room.Opens >= 0);
+        if (!opens) return;
+        var spot = room.Spots[room.Opens]; var eye = spot.At + new System.Numerics.Vector3(0, Room.Eye, 0); var tablets = room.Tree.All.First(f => f.Look.Stuff == Stuff.LawOne);
+        Assert.Equal("ark", room.Spots[room.Opens - 1].Id);
+        Assert.True(room.Tree.Hit(eye, tablets.Corners.Aggregate(System.Numerics.Vector3.Zero, (s, c) => s + c.P) / tablets.Corners.Length, out _)!.Lid);
+        Assert.Contains(room.Tree.Hit(eye, eye + (tablets.Corners.Aggregate(System.Numerics.Vector3.Zero, (s, c) => s + c.P) / tablets.Corners.Length - eye) * 1.1f, out _, false, true)!.Look.Stuff, new[] { Stuff.LawOne, Stuff.LawTwo });
+    }
+
     [Fact]
     public void WallsHold()
     {

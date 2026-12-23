@@ -159,10 +159,10 @@ public sealed class RoomTree
 
     // ---- rays -----------------------------------------------------------------------------------------------------------
 
-    /// <summary>The first face between two points, and how far on the way it is (0…1). Faces that give light, and with <paramref name="noRoof"/> the roofs, are passed through.</summary>
-    public Face? Hit(Vector3 a, Vector3 b, out float at, bool noRoof = false) => Hit(Root, a, b, 0, 1, a, b - a, noRoof, out at);
+    /// <summary>The first face between two points, and how far on the way it is (0…1). Faces that give light, and with <paramref name="noRoof"/> the roofs, with <paramref name="noLid"/> the lids, are passed through.</summary>
+    public Face? Hit(Vector3 a, Vector3 b, out float at, bool noRoof = false, bool noLid = false) => Hit(Root, a, b, 0, 1, a, b - a, (noRoof, noLid), out at);
 
-    static Face? Hit(Node? node, Vector3 a, Vector3 b, float ta, float tb, Vector3 from, Vector3 way, bool noRoof, out float at)
+    static Face? Hit(Node? node, Vector3 a, Vector3 b, float ta, float tb, Vector3 from, Vector3 way, (bool Roof, bool Lid) no, out float at)
     {
         while (true)
         {
@@ -175,7 +175,7 @@ public sealed class RoomTree
                 {
                     var down = Vector3.Dot(f.Normal, way); if (MathF.Abs(down) < 1e-9f) continue;
                     var t = (f.D - Vector3.Dot(f.Normal, from)) / down;
-                    if (t >= ta - 1e-5f && t <= tb + 1e-5f && t < at && Stops(f, noRoof) && Inside(f, from + way * t)) { at = t; first = f; }
+                    if (t >= ta - 1e-5f && t <= tb + 1e-5f && t < at && Stops(f, no) && Inside(f, from + way * t)) { at = t; first = f; }
                 }
                 return first;
             }
@@ -184,13 +184,13 @@ public sealed class RoomTree
             if (sa < 0 && sb < 0) { node = node.Back; continue; }
             var k = sa / (sa - sb); var mid = a + (b - a) * k; var tm = ta + (tb - ta) * k;
             var (near, far) = sa >= 0 ? (node.Front, node.Back) : (node.Back, node.Front);
-            if (Hit(near, a, mid, ta, tm, from, way, noRoof, out at) is { } hit) return hit;
-            foreach (var f in node.Faces) if (Stops(f, noRoof) && Inside(f, mid)) { at = tm; return f; }
+            if (Hit(near, a, mid, ta, tm, from, way, no, out at) is { } hit) return hit;
+            foreach (var f in node.Faces) if (Stops(f, no) && Inside(f, mid)) { at = tm; return f; }
             node = far; a = mid; ta = tm;
         }
     }
 
-    static bool Stops(Face f, bool noRoof) => f.Look.Glow <= 0 && !(noRoof && f.Roof);
+    static bool Stops(Face f, (bool Roof, bool Lid) no) => f.Look.Glow <= 0 && !(no.Roof && f.Roof) && !(no.Lid && f.Lid);
 
     static bool Inside(Face f, Vector3 p)
     {

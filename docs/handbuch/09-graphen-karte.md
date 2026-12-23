@@ -66,6 +66,7 @@ Unter **Ansichten → Orte in 3D** oder über die Karte auf der Startseite gehst
 - **Umsehen:** mit der Maus oder dem Finger ziehen.
 - **Gehen:** auf den Boden klicken oder tippen, am PC auch mit **W A S D** oder den Pfeiltasten (mit Umschalt schneller), am Handy mit dem Kreis unten links.
 - **Hingehen:** auf eine Nummer oder ein Gerät tippen. Die Karte sagt, was dort steht, und öffnet die Bibelstellen.
+- **In die Bundeslade sehen:** Die letzte Station in der Stiftshütte und in Salomos Tempel nimmt den Deckel weg. Im Tempel zur Zeit Jesu gab es keine Lade mehr.
 - **Rundgang:** führt dich von Station zu Station. Die Leertaste hält an.
 - **Von oben ansehen:** zeigt den ganzen Ort ohne Dächer.
 - Der Knopf **ⓘ** sagt, was überliefert und was angenommen ist.

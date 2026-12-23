@@ -118,13 +118,20 @@ static class RoomParts
             }
     }
 
-    /// <summary>The ark with the mercy seat, the two cherubim and the poles (Exodus 25:10-22); its length along z, as one sees it from the east.</summary>
-    public static void Ark(this RoomBuilder b, Vector3 at, float scale = 1, bool cherubim = true)
+    /// <summary>The ark with the mercy seat, the two cherubim and the poles (Exodus 25:10-22); its length along z, as one sees it from the east.
+    /// What lies in it belongs to the station "inside": the two tablets, and with <paramref name="all"/> also Aaron's staff and the jar of manna (Hebrews 9:4; in the temple only the tablets, 1 Kings 8:9).</summary>
+    public static void Ark(this RoomBuilder b, Vector3 at, bool all)
     {
         b.At(at, 90, () =>
         {
             b.Box(GoldWall with { Cell = 0.3f }, -0.56f, 0.10f, -0.34f, 0.56f, 0.70f, 0.34f, "t", false);
-            b.Box(Gold, -0.60f, 0.70f, -0.38f, 0.60f, 0.78f, 0.38f, "", false);
+            // overlaid with gold inside too (25:11): the rim, the four walls and the floor
+            var inner = Gold with { Cell = 0.15f }; const float x1 = 0.53f, z1 = 0.31f, y0 = 0.13f, y1 = 0.70f;
+            b.Shape(); b.Flat(inner, V(-x1, y0, -z1), V(-x1, y0, z1), V(x1, y0, z1), V(x1, y0, -z1));
+            b.Shape(); b.Flat(inner, V(-x1, y0, z1), V(-x1, y1, z1), V(x1, y1, z1), V(x1, y0, z1)); b.Flat(inner, V(-x1, y0, -z1), V(x1, y0, -z1), V(x1, y1, -z1), V(-x1, y1, -z1));
+            b.Flat(inner, V(-x1, y0, -z1), V(-x1, y1, -z1), V(-x1, y1, z1), V(-x1, y0, z1)); b.Flat(inner, V(x1, y0, -z1), V(x1, y0, z1), V(x1, y1, z1), V(x1, y1, -z1));
+            b.Shape(); foreach (var z in new[] { -1, 1 }) b.Flat(Gold, V(-0.56f, y1, z < 0 ? -0.34f : z1), V(-0.56f, y1, z < 0 ? -z1 : 0.34f), V(0.56f, y1, z < 0 ? -z1 : 0.34f), V(0.56f, y1, z < 0 ? -0.34f : z1));
+            foreach (var x in new[] { -1, 1 }) b.Flat(Gold, V(x < 0 ? -0.56f : x1, y1, -z1), V(x < 0 ? -0.56f : x1, y1, z1), V(x < 0 ? -x1 : 0.56f, y1, z1), V(x < 0 ? -x1 : 0.56f, y1, -z1));
             foreach (var x in new[] { -1, 1 })
                 foreach (var z in new[] { -1, 1 })
                 {
@@ -132,9 +139,58 @@ static class RoomParts
                     b.Turned(Gold, V(x * 0.45f, 0.16f, z * 0.39f), 8, false, (0.06f, 0), (0.06f, 0.1f));
                 }
             foreach (var z in new[] { -1, 1 }) b.Rod(Gold, 0.028f, 8, V(-1.25f, 0.21f, z * 0.39f), V(1.25f, 0.21f, z * 0.39f));
-            if (cherubim) foreach (var x in new[] { -1, 1 }) b.At(V(x * 0.44f, 0.78f, 0), x < 0 ? 90 : 270, () => Kneeling(b), 1.25f);
-        }, scale);
-        b.Block(at.X - 0.45f * scale, at.Z - 0.65f * scale, at.X + 0.45f * scale, at.Z + 0.65f * scale, at.Y, at.Y + 1.2f);
+            b.Lid(() =>
+            {
+                b.Box(Gold, -0.60f, 0.705f, -0.38f, 0.60f, 0.78f, 0.38f, "", false);
+                foreach (var x in new[] { -1, 1 }) b.At(V(x * 0.44f, 0.78f, 0), x < 0 ? 90 : 270, () => Kneeling(b), 1.25f);
+            });
+            b.Thing("inside", () =>
+            {
+                // the first tablet on the right, as Hebrew is read
+                Tablet(b, Stuff.LawOne, all ? -0.29f : -0.20f); Tablet(b, Stuff.LawTwo, all ? 0.06f : 0.20f);
+                if (all) { Staff(b); Manna(b, V(0.39f, y0, 0.12f)); }
+            });
+        });
+        b.Lamps.Add(new Lamp(at + V(0.12f, 0.64f, 0), V(0.62f, 0.54f, 0.42f), 1.2f));   // so that something is seen in it
+        b.Block(at.X - 0.36f, at.Z - 0.65f, at.X + 0.36f, at.Z + 0.65f, at.Y, at.Y + 1.2f);
+    }
+
+    /// <summary>A tablet of stone, leaning against the back of the ark, its writing to the one who looks in.</summary>
+    static void Tablet(RoomBuilder b, Stuff writing, float x)
+    {
+        const float w = 0.155f, thick = 0.045f; var rock = new Look(Stuff.Plain, Rgb(0xC9BBA2), Cell: 0.1f);
+        Vector3 low = V(x, 0.135f, 0.08f), up = Vector3.Normalize(V(0, 0.36f, 0.19f)) * 0.42f, back = Vector3.Normalize(V(0, -0.19f, 0.36f)) * thick, side = V(w, 0, 0);
+        // as one looks at it from the front, x runs to the left
+        Vector3 ul = low + side + up, ll = low + side, lr = low - side, ur = low - side + up;
+        b.Shape(); b.Panel(new Look(writing, Vector3.One, Cell: 0.1f), ul, ll, lr, ur, 1, 1);
+        b.Flat(rock, ul + back, ul, ur, ur + back); b.Flat(rock, ul + back, ll + back, ll, ul); b.Flat(rock, ur, lr, lr + back, ur + back); b.Flat(rock, ur + back, lr + back, ll + back, ul + back);
+    }
+
+    /// <summary>Aaron's staff that had budded, blossomed and borne almonds (Numbers 17).</summary>
+    static void Staff(RoomBuilder b)
+    {
+        Look bark = new(Stuff.Plain, Rgb(0x7A5636), Cell: 0.1f), leaf = new(Stuff.Plain, Rgb(0x6E8F45), Both: true, Cell: 0.1f), petal = new(Stuff.Plain, Rgb(0xFBEDF0), Cell: 0.1f), heart = new(Stuff.Plain, Rgb(0xD9728C), Cell: 0.1f), almond = new(Stuff.Plain, Rgb(0xB98850), Cell: 0.1f);
+        Vector3[] line = [V(-0.50f, 0.16f, 0.03f), V(-0.30f, 0.165f, 0.005f), V(-0.08f, 0.175f, -0.01f), V(0.12f, 0.17f, -0.03f), V(0.32f, 0.175f, -0.05f), V(0.50f, 0.165f, -0.09f)];
+        b.Rod(bark, 0.017f, 8, line);
+        Vector3 On(float t) { t *= line.Length - 1; var i = Math.Min((int)t, line.Length - 2); return Vector3.Lerp(line[i], line[i + 1], t - i); }
+        for (var i = 0; i < 7; i++)
+        {
+            var at = On(0.30f + i * 0.108f); var s = i % 2 == 0 ? 1 : -1; var tip = at + V(0.03f, 0.045f + 0.012f * (i % 3), s * 0.045f);
+            b.Rod(bark, 0.005f, 4, at, tip);
+            b.Shape(); b.Flat(leaf, at + V(0.005f, 0.018f, 0), at + V(0.045f, 0.040f, s * -0.022f), at + V(0.095f, 0.036f, s * -0.030f), at + V(0.050f, 0.020f, s * -0.040f));
+            if (i % 3 == 2) { b.Ball(almond, tip, V(0.022f, 0.014f, 0.014f), 8); continue; }
+            for (var k = 0; k < 5; k++) { var (sn, cs) = MathF.SinCos(k * MathF.Tau / 5); b.Ball(petal, tip + V(cs * 0.017f, 0.004f, sn * 0.017f), V(0.013f, 0.006f, 0.013f), 6); }
+            b.Ball(heart, tip + V(0, 0.008f, 0), V(0.007f, 0.006f, 0.007f), 6);
+        }
+    }
+
+    /// <summary>The golden jar with an omer of manna, white like coriander seed (Exodus 16:31-34).</summary>
+    static void Manna(RoomBuilder b, Vector3 at)
+    {
+        b.Turned(Gold with { Cell = 0.1f }, at, 18, false, (0.050f, 0), (0.046f, 0.015f), (0.085f, 0.07f), (0.098f, 0.14f), (0.085f, 0.21f), (0.060f, 0.25f), (0.064f, 0.27f), (0.076f, 0.29f), (0.066f, 0.288f), (0.056f, 0.262f));
+        var seed = new Look(Stuff.Plain, Rgb(0xFFFDF4), Cell: 0.1f);
+        b.Turned(seed, at + V(0, 0.262f, 0), 14, false, (0.058f, 0), (0.035f, 0.014f), (0, 0.02f));
+        for (var i = 0; i < 22; i++) { var r = 0.052f * MathF.Sqrt((i + 0.5f) / 22); var (sn, cs) = MathF.SinCos(i * 2.39996f); b.Ball(seed, at + V(cs * r, 0.280f - r * 0.22f, sn * r), V(0.009f, 0.008f, 0.009f), 5); }
     }
 
     /// <summary>A cherub on the mercy seat, looking north before it is turned: kneeling, bowed, its wings spread forward over the seat.</summary>
