@@ -20,7 +20,7 @@ permissions:
 jobs:
   dmg:
     # the rolling beta release (beta.yml) has no disk images: beta users update through the program
-    if: ${{ github.event_name != 'release' || github.event.release.tag_name != 'beta' }}
+    if: ${{ github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v') }}
     runs-on: macos-latest
     strategy:
       matrix:

@@ -159,3 +159,14 @@ The *Go to …* field also searches Bible passages, books, commands, documents, 
 3. Too few? Use wildcards (`*`), the base form (`L=`) or the original-text search.
 4. A topic instead of a word? Search the Strong's numbers of the important terms together.
 5. Save the good search with ☆.
+
+## 3.14 Searching in Your Own Words
+
+You know what a passage says, but not a single word of it? Below the search field, switch from **Words** to **In your own words** and describe what you are looking for: "God comforts me in the night", "I am afraid of the future", "Jesus walks on water". It finds verses that say this in meaning, even if they share no word with your sentence. The best matches come first, 100 at most.
+
+- **Downloaded once:** the first time, the program downloads a small language model after a click. After that the search works without internet. What you type stays on your device. You can remove the model again in the download manager.
+- **Every translation:** the search works with every translation, your own ones included, and understands English, German, Spanish, French and Russian.
+- **Range:** the choice of the range (for example poetry and wisdom, only the words of Jesus) and `in:"Mt 5-7"` apply here too.
+- **Everywhere:** when the word search finds nothing for a sentence, a button offers this search. In Ctrl+K it is listed below the results. In the history and in saved searches it begins with `≈`.
+
+**Good to know:** describe a thought rather than a keyword; for single words the word search is better. The model compares meaning, it does not interpret. Some of the hits only sound similar: always read the context.
