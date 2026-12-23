@@ -6,8 +6,9 @@ public sealed partial class VaultStore
     /// A plain list of a vault for the three-way merge: <paramref name="Key"/> says which rows are the same entry (an SQL expression over the row "t"),
     /// <paramref name="Columns"/> are what can change about it. <paramref name="Later"/> is a column that came in a later version: a copy of an older version
     /// does not have it (or lost it), so its being empty there says nothing; the list is compared all the same, and an empty value there never wins over a filled one.
+    /// <paramref name="Stamped"/>: the columns "changed" (when) and "gone" (deleted) are among them, so an entry changed on both sides can be settled, see <see cref="Settle"/>.
     /// </summary>
-    sealed record ListSpec(string Table, string Key, string[] Columns, string? Later = null);
+    sealed record ListSpec(string Table, string Key, string[] Columns, string? Later = null, bool Stamped = false);
 
     static readonly ListSpec[] Lists =
     [
@@ -25,6 +26,10 @@ public sealed partial class VaultStore
         new("reading_paths", "t.name", ["color", "steps", "folder", "grow"]),
         // a spoken note is its sound; its name and its verse can change
         new("voice_notes", "t.uid", ["title", "book", "chapter", "verse"]),
+        // a canvas, its cards and its arrows: deleting is a change like any other ("gone")
+        new("canvases", "t.uid", ["title", "gone", "changed"], Stamped: true),
+        new("canvas_cards", "t.uid", ["kind", "x", "y", "w", "h", "z", "text", "ref", "color", "gone", "changed"], Stamped: true),
+        new("canvas_arrows", "t.uid", ["a", "b", "text", "color", "ends", "gone", "changed"], Stamped: true),
     ];
 
     sealed record ListRow(long Id, object?[] Values);
@@ -38,6 +43,34 @@ public sealed partial class VaultStore
             if ((copy.Values[i]?.ToString() ?? "") != (was.Values[i]?.ToString() ?? "")) return false;
         }
         return true;
+    }
+
+    /// <summary>
+    /// An entry changed on both sides, with the time of each change: what is still there wins over what was deleted, else the later change wins; words written on
+    /// both sides are joined, none are lost. Both devices come to the same result, whichever compares first.
+    /// </summary>
+    static object?[] Settle(ListSpec spec, ListRow mine, ListRow theirs, ListRow was)
+    {
+        int At(string column) => Array.IndexOf(spec.Columns, column);
+        static string S(object? v) => v?.ToString() ?? "";
+        var gone = At("gone"); var changed = At("changed"); var text = At("text");
+        bool mineWins;
+        if ((mine.Values[gone] is null) != (theirs.Values[gone] is null)) mineWins = mine.Values[gone] is null;
+        else
+        {
+            var order = string.CompareOrdinal(S(mine.Values[changed]), S(theirs.Values[changed]));
+            if (order == 0) order = string.CompareOrdinal(string.Join('|', mine.Values.Select(S)), string.Join('|', theirs.Values.Select(S)));
+            mineWins = order >= 0;
+        }
+        var settled = (object?[])(mineWins ? mine : theirs).Values.Clone();
+        if (text >= 0 && mine.Values[gone] is null && theirs.Values[gone] is null)
+        {
+            string m = S(mine.Values[text]), t = S(theirs.Values[text]), b = S(was.Values[text]);
+            if (m != b && t != b && m != t) settled[text] = MergeLines(m, t, out _) ?? MergeText(m, t, out _);
+            else if (m != b) settled[text] = m;
+            else if (t != b) settled[text] = t;
+        }
+        return settled;
     }
 
     Dictionary<string, ListRow> ListRows(ListSpec spec)
@@ -110,6 +143,7 @@ public sealed partial class VaultStore
                 else if (mineSame && !theirSame) { SetListRow(spec, m!.Id, t!.Values); taken++; }
                 else if (theirSame && m is null) other.DeleteListRow(spec, t!.Id);          // deleted here: it must not come back
                 else if (theirSame && !mineSame) other.SetListRow(spec, t!.Id, m!.Values);   // changed here: the old state there must not win
+                else if (spec.Stamped && m is not null && t is not null && Settle(spec, m, t, b) is { } settled && !Unchanged(spec, m, new ListRow(0, settled))) { SetListRow(spec, m.Id, settled); taken++; }
             }
         }
         return total;

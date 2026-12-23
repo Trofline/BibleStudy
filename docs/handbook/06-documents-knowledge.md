@@ -179,3 +179,43 @@ The questions stand under "Questions for discussion"; in the **handout** they be
 ## 6.15 Taking over notes from e-Sword
 
 Under **Settings → Backup and sharing → Import notes from e-Sword …** you choose your e-Sword files (`.notx`, `.cmtx`, `.topx`) or MySword commentaries (`.mybible`). Notes on verses become notes in the active vault (if one is already there, the new one goes below it); topics and notes on whole books or chapters become documents with the tag "e-Sword". Formatting (RTF, HTML) becomes plain text. Importing the same file a second time creates nothing twice. Notes from Logos can be exported there as a Word file and then opened in the **Materials** tab.
+
+## 6.16 Canvas: thoughts on a free surface
+
+A **canvas** is an endless free surface. You put verses, notes, documents, pictures and cards of your own on it, move them around and join them with arrows. That way you see a line of thought, a topic or the outline of a sermon at a glance.
+
+**Opening:** *Views → Canvas* in the reading bar, or Ctrl+K and "Canvas". First you see all your canvases as small pictures. The button with the three dots renames, duplicates and deletes. A deleted canvas can be brought back for 30 days under **Recently deleted**.
+
+**Putting something on it** (bar at the bottom):
+
+| Button | What it does |
+|---|---|
+| Text | a card with your own words; `# ` at the start of a line makes a heading, `- ` a bullet, `**bold**` and `*italic*` work too |
+| Verse | one or more passages, e.g. `John 3:16-18; Eph 2:8` |
+| Note | one of your verse notes or a document; the card always shows it as it is now |
+| Picture | pictures from your device; with Ctrl+V also from the clipboard |
+| Handwriting | a sheet to write and draw on; on the phone the button is called "Pen" |
+| Area | a surface with a name; when you drag it, the cards on it come along. If cards are chosen, it is laid around them |
+
+**From the reading text:** right-click a verse (long press on the phone), then *More with this verse → Put on a canvas …*.
+
+**Joining:** Click a card and drag from one of the four dots at its edge to another card. Let go on the free surface and a new card appears there, already joined. An arrow you click can be labelled, coloured, turned around or deleted.
+
+**Moving:** Drag to move the surface, use the mouse wheel to zoom (on a Mac two fingers on the trackpad move it, with Cmd you zoom). Cards snap to the edges of the others; hold Alt to keep them free. On the phone you tap a card to choose it and then drag it, two fingers zoom.
+
+| Key | What it does on the canvas |
+|---|---|
+| Double-click on the surface | new card |
+| Double-click on a card | edit or open |
+| Shift+drag | choose several cards with a frame |
+| Shift or Ctrl+click | choose one more card |
+| Del | delete what is chosen |
+| Arrow keys | move what is chosen (further with Shift) |
+| Ctrl+Z, Ctrl+Y | undo, redo |
+| Ctrl+A | choose everything |
+| Ctrl++, Ctrl+−, Ctrl+0 | larger, smaller, show everything |
+| Esc | stop writing, choose nothing |
+
+**More** (three dots at the top): export as a picture, duplicate, and on the PC *Open in its own window*, so that the canvas stands beside the reading text.
+
+**Saving and syncing:** Everything is saved in the vault at once, is part of every backup and reaches your other devices through the sync. Each card is compared on its own, so you can work on the same canvas on the PC and on the phone.

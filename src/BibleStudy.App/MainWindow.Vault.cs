@@ -110,10 +110,12 @@ public partial class MainWindow
         // an open document is saved into the vault it belongs to, before the other vault takes over
         // (saved afterwards it went into the new vault and could overwrite a document there that has the same number)
         if (!alreadySaved) { CloseEditor(); CloseDocument(); SaveNoteDraft(); SaveSermonBeforeVaultChange(); }
+        LeaveCanvases();
         HideUndoToast();   // its "undo" belongs to the vault left now: in the other one it would restore something else
         EndQueueRun();   // what was read goes off the list of the vault it was read in
         _noteRef = null; LoadNote("");
         _vault = OpenVault(name);
+        CanvasVaultChanged();
         RefreshHiddenXrefs();
         if (!IsGuestVault(name)) { _settings.Vault = name; SaveSettings(); }   // a guest vault is never the one that opens next time
         _read = _vault.GetReadChapters();

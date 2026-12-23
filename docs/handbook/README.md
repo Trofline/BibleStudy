@@ -9,7 +9,7 @@ The complete manual for BibleStudy: every shortcut, every feature, usage, and st
 3. [Search](03-search.md): Syntax, Strong's numbers, People, Places, Build a search
 4. [Original text, word study and analysis](04-original-text-word-study.md): Strong, lexicons, Morphology, grammar search, Cross-references
 5. [Notes, Highlights and Bookmarks](05-notes-highlights-bookmarks.md)
-6. [Documents and knowledge](06-documents-knowledge.md): Editor, links, folders, Knowledge graph
+6. [Documents and knowledge](06-documents-knowledge.md): Editor, links, folders, Knowledge graph, canvas
 7. [Planning](07-planning.md): Reading list, to-dos, Prayers, Reading plans, memorization, Languages
 8. [The Sermon editor](08-sermon.md)
 9. [Graphs, Map, Timeline and Family tree](09-graphs-map.md)

@@ -24,6 +24,7 @@ public partial class MainWindow
         WonderPane.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && !WonderPane.IsVisible) WonderPane.Rest(); };
         Home.Discover = w => _ = ShowWonderAsync(w);
         Home.ArtOf = ArtData;
+        InitCanvas();
     }
 
     async void OpenWonderVerse(string book, int chapter, int verse)
@@ -34,12 +35,13 @@ public partial class MainWindow
 
     async Task ShowWonderAsync(Wonder what)
     {
-        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, _ => WonderPane.Art };
+        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Canvas => WonderPane.Canvas, _ => WonderPane.Art };
         WonderPane.Show(view);
         foreach (var pane in new Control[] { Home, ReaderHost, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane }) pane.IsVisible = false;
         WonderPane.IsVisible = true;
         if (view is GlobeView globe) await globe.OpenAsync();
         if (view is ArtView art) art.Open(ArtData());
+        if (view is CanvasView canvas) canvas.Enter();
     }
 
     /// <summary>The Bible as it was read and marked so far, for the picture.</summary>
