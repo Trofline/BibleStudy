@@ -75,17 +75,17 @@ public partial class MainWindow
     }
 
     /// <summary>After a Bible was read again: marks in it keep their words, also where the text moved (a letter more or less before them).</summary>
-    async Task RealignMarksAsync(string translationId)
+    async Task RealignMarksAsync(string translationId, IReadOnlyCollection<VerseRef>? only = null)
     {
         foreach (var name in VaultNames().Where(n => !IsGuestVault(n)))
         {
             VaultStore store;
             try { store = StoreOf(name); } catch { continue; }
-            foreach (var m in store.GetMarks().Where(m => m.TranslationId == translationId && !m.WholeVerse && m.EndVerse <= m.Ref.Verse && m.Text.Length > 0))
+            foreach (var m in store.GetMarks().Where(m => m.TranslationId == translationId && !m.WholeVerse && m.EndVerse <= m.Ref.Verse && m.Text.Length > 0 && (only is null || only.Contains(m.Ref))))
             {
                 try
                 {
-                    var chapter = await (OwnTranslationStore.Owns(translationId) ? (BibleStudy.Core.Providers.IBibleProvider)_own : _local).GetChapterAsync(translationId, m.Ref.Book, m.Ref.Chapter);
+                    var chapter = await _provider.GetChapterAsync(translationId, m.Ref.Book, m.Ref.Chapter);
                     if (chapter.Verses.FirstOrDefault(v => v.Number == m.Ref.Verse) is not { } verse) continue;
                     if (MarkLogic.Realign(m.Text, m.Start, MarkLogic.RawText(verse.Segments)) is { } at && (at.Start != m.Start || at.End != m.End)) store.SetMarkRange(m.Id, at.Start, at.End);
                 }

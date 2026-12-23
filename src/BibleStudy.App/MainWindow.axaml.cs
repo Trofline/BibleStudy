@@ -85,7 +85,8 @@ public partial class MainWindow : AppWindow
         CreatePlugins();
         _overlay = new StrongsOverlay(Path.Combine(_root, "strongs-overlay"));
         _own = new OwnTranslationStore(Path.Combine(_root, "own-translation.db"));
-        _provider = new CompositeProvider(_hello, _local, _pluginProvider) { Own = _own, Overlay = _overlay, JesusFromReference = () => _settings is { JesusRed: true, JesusFromKjv: true } };
+        _edits = new VerseEditStore(Path.Combine(_root, "verse-edits.db"));
+        _provider = new CompositeProvider(_hello, _local, _pluginProvider) { Own = _own, Edits = _edits, Overlay = _overlay, JesusFromReference = () => _settings is { JesusRed: true, JesusFromKjv: true } };
         Closed += (_, _) => { try { EndQueueRun(); DeleteGuestVaults(_root); RemoveGuestBibles(); } catch (Exception ex) { ErrorLog.Write(ex); } };
         Closed += (_, _) => { try { _overlay.CommitAll(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); } };
         Closed += (_, _) => { _live?.Dispose(); _live = null; };
@@ -775,6 +776,13 @@ public partial class MainWindow : AppWindow
         var num = new Run(_settings.VerseNumbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : number + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
         num.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsVerseNumber"));
         Add(num);
+        if (v.Change is { } change)
+        {
+            var sign = new Run(ChangedSign + " ") { FontSize = Math.Max(13, size * 0.85), FontWeight = FontWeight.Bold, FontFamily = FontFamily.Default };
+            sign.Bind(TextElement.ForegroundProperty, this.GetResourceObservable(change.Shown ? "BsAccent" : "BsMuted"));
+            spans.Add(new WordSpan(pos, pos + sign.Text!.Length, [], ChangedSign, ChangedTip(change)));
+            Add(sign);
+        }
         if (UnplacedMarks(d, rawText) is { Count: > 0 } unplaced)
         {
             var sign = new Run("° ") { FontSize = size * 0.62, FontWeight = FontWeight.Bold, BaselineAlignment = BaselineAlignment.Superscript };
@@ -995,7 +1003,7 @@ public partial class MainWindow : AppWindow
 
     void ShowFootnote(Control anchor, WordSpan span)
     {
-        var title = new TextBlock { Text = span.Word == "°" ? L("Markierung") : L("Fußnote {0}", span.Word), FontWeight = FontWeight.SemiBold };
+        var title = new TextBlock { Text = span.Word == "°" ? L("Markierung") : span.Word == ChangedSign ? L("Geänderter Vers") : L("Fußnote {0}", span.Word), FontWeight = FontWeight.SemiBold };
         title.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
         var body = new TextBlock { Text = span.Note, TextWrapping = TextWrapping.Wrap, MaxWidth = 340 };
         new Flyout { Content = new StackPanel { Spacing = 4, Children = { title, body } }, Placement = PlacementMode.Pointer }.ShowAt(anchor);

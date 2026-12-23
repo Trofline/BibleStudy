@@ -123,6 +123,7 @@ public partial class MainWindow
             if (existed) await RealignMarksAsync(id);   // the text may have moved by a letter: marks keep their words
             _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id);   // text changed: rebuild search index and concordance on demand
             await RefreshLocalBibleBoxAsync();
+            if (bible.Changes is { Count: > 0 }) await TakeChangesAsync(id, bible, ask: confirm is not null);
             await ReloadTranslationsAsync(id);
             ImportBibleInfo.Text = L("„{0}“ importiert: {1} Verse, {2} Fußnoten. Sie steht jetzt in der Übersetzungsliste ({3}).", bible.Name, bible.Verses.Count, bible.Footnotes.Count, bible.ShortName);
             try

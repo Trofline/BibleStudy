@@ -206,3 +206,15 @@ Here you translate the Bible **yourself from the original text**, verse by verse
 - **Name, language, Bible to compare:** with the slider button. With **None (translate it yourself first)** you see only the original text. There you also save the translation **as a file** (.txt) that can be imported again.
 - **Verse numbers:** If your Bible counts differently from the original text (often in the Psalms, where the title is verse 1), BibleStudy shows the words of the matching verse and names its number.
 - **Devices:** The verses go along when your devices sync. If you changed the same verse on two devices, the later change counts.
+
+## 4.19 Changing single verses
+
+You can word single verses of **any** Bible differently without translating the whole Bible yourself. The original is always kept.
+
+- **Change:** right-click the verse (long-press on a phone) → **Change verse …**. The original is at the top, your wording below it. A note appears as a footnote of the verse.
+- **Sign:** **≠** stands beside the verse number. In colour, you are reading your version. Pale, you are reading the original. Point at it (tap it on a phone) to see the other version.
+- **Switch:** right-click → **Show original** or **Show changed verse**. The command palette (**Ctrl+K**) lists all changed verses of a Bible under “Changed verses”.
+- **Saving as a file:** in the .txt export every changed verse has its original, the new wording and the note.
+- **Importing:** when a file brings changed verses along, BibleStudy shows original and change one below the other, and you decide for each verse. Both versions are kept.
+- **Copying:** a changed verse copied with its reference says “changed by me”.
+- **Devices:** changes travel with the sync. The later change wins.

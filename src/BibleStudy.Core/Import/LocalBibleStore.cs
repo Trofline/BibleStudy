@@ -10,7 +10,11 @@ namespace BibleStudy.Core.Import;
 /// <summary>A Bible read from a file the user owns, before it is stored.</summary>
 public sealed record ParsedVerse(string Book, int Chapter, int Verse, IReadOnlyList<Segment> Segments);
 public sealed record ParsedBible(string Name, string ShortName, string LanguageCode, IReadOnlyList<ParsedVerse> Verses, IReadOnlyList<(string Book, int Chapter, Footnote Note)> Footnotes,
-    IReadOnlyList<(string Book, int Chapter, int Verse, string Text)>? Headings = null);
+    IReadOnlyList<(string Book, int Chapter, int Verse, string Text)>? Headings = null)
+{
+    /// <summary>Verses someone worded differently; <see cref="Verses"/> always hold the original.</summary>
+    public IReadOnlyList<VerseChange>? Changes { get; init; }
+}
 
 /// <summary>
 /// Translations imported from the user's own files (private use). Stored only on this computer in one SQLite file.
@@ -301,6 +305,9 @@ public sealed class CompositeProvider(IBibleProvider web, LocalBibleStore local,
     /// <summary>The translation the person makes in the program (see OwnTranslationStore).</summary>
     public OwnTranslationStore? Own { get; set; }
 
+    /// <summary>Single verses the person worded differently (see VerseEditStore).</summary>
+    public VerseEditStore? Edits { get; set; }
+
     IBibleProvider For(string id) => Own is not null && OwnTranslationStore.Owns(id) ? Own : LocalBibleStore.Owns(id) ? local : plugins is not null && Plugins.PluginBibleProvider.Owns(id) ? plugins : web;
 
     public async Task<IReadOnlyList<TranslationInfo>> GetTranslationsAsync(CancellationToken ct = default)
@@ -318,7 +325,7 @@ public sealed class CompositeProvider(IBibleProvider web, LocalBibleStore local,
         var result = await For(translationId).GetChapterAsync(translationId, bookId, chapter, ct);
         if (Overlay is not null && Overlay.Has(translationId)) result = Overlay.Apply(result);
         if (JesusFromReference?.Invoke() == true && Providers.JesusTransfer.Wanted(result)) result = await WithJesusFromReferenceAsync(result, ct);
-        return result;
+        return Edits is null ? result : Edits.Apply(result);   // last: the words that stayed keep what was added above
     }
 
     /// <summary>When it gives true, a chapter that does not mark the words of Jesus gets them estimated from the KJV (see JesusTransfer).</summary>
@@ -340,5 +347,9 @@ public sealed class CompositeProvider(IBibleProvider web, LocalBibleStore local,
             return chapter;
         }
     }
-    public Task<IReadOnlyList<VerseText>> GetAllVersesAsync(string translationId, CancellationToken ct = default) => For(translationId).GetAllVersesAsync(translationId, ct);
+    public async Task<IReadOnlyList<VerseText>> GetAllVersesAsync(string translationId, CancellationToken ct = default)
+    {
+        var verses = await For(translationId).GetAllVersesAsync(translationId, ct);
+        return Edits is null ? verses : Edits.Apply(translationId, verses);
+    }
 }

@@ -105,12 +105,16 @@ public partial class MainWindow
         var times = AppDataTimes.Touch(sets);
         times[DeviceKindKey] = AppPlatform.IsMobile ? "phone" : "desktop";
         sets[AppDataTimes.SetName] = times;
+        sets[VerseEditSet] = _edits.Export();
         sets[OwnTranslationSet] = _own.Export();   // (each verse carries the time of its change itself)
         return sets;
     }
 
     /// <summary>The verses of "Meine Übersetzung": merged by the time of the change of each verse (see OwnTranslationStore.Merge), not in three ways.</summary>
     const string OwnTranslationSet = "translation";
+
+    /// <summary>The verses worded differently in other Bibles, merged in the same way (see VerseEditStore.Merge).</summary>
+    const string VerseEditSet = "verse-edits";
 
     /// <summary>In the times: what kind of device sent them ("desktop" or "phone"); its settings win when no side knows when a value changed.</summary>
     const string DeviceKindKey = "@device";
@@ -119,6 +123,7 @@ public partial class MainWindow
     void MergeAppData(Dictionary<string, Dictionary<string, string>> theirs, Dictionary<string, Dictionary<string, string>>? bas)
     {
         if (theirs.GetValueOrDefault(OwnTranslationSet) is { } verses) MergeOwnTranslation(verses);
+        if (theirs.GetValueOrDefault(VerseEditSet) is { } edits) MergeVerseEdits(edits);
         var mine = CollectAppData();
         Dictionary<string, string> Merged(string set)
         {

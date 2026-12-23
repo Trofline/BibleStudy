@@ -126,5 +126,7 @@ public sealed class OwnTranslationTests : IDisposable
         static InterlinearWord W(string s) => new(1, "greek", "x", "", "", "", s, "");
         var verse = new Verse(16, [new("Also", Strongs: ["G3779"]), new(" hat ", Strongs: null), new("Gott,", Strongs: ["G2316"]), new(" Gott", Strongs: ["G02316"]), new("", NoteId: 1)]);
         Assert.Equal(["Gott", "Also", "Gott", "", ""], WordRenderings.Match([W("G2316"), W("G3779"), W("G2316"), W("G2316"), W("")], verse));
+        // "Juda's": only the "s" carries the number
+        Assert.Equal(["Juda's"], WordRenderings.Match([W("H3063")], new Verse(1, [new("wann ich das Gefängnis Juda'"), new("s", Strongs: ["H3063"])])));
     }
 }

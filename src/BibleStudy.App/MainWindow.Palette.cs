@@ -115,6 +115,7 @@ public partial class MainWindow
             ? C(L("Präsentation starten (Beamer, Fernseher)"), ProjectChosenVersesAsync, IcoScreen)
             : C(L("Beamer-Ansicht schließen"), () => { CloseProjector(); return Task.CompletedTask; }, IcoScreen);
         yield return C(L("In allen Materialien suchen"), () => { Work("Material", MaterialsTab); Dispatcher.UIThread.Post(() => _matSearchBox?.Focus(), DispatcherPriority.Background); return Task.CompletedTask; }, IcoFind);
+        yield return C(L("Geänderte Verse"), () => ShowVerseEditsAsync(), IcoEditVerse) with { Sub = L("Verse dieser Bibel, die du anders formuliert hast") };
         yield return C(L("Meine Übersetzung"), () => ShowTranslateAsync(), IcoTranslate) with { Sub = L("Die Bibel selbst aus dem Grundtext übersetzen") };
         yield return C(L("Satzdiagramm"), () => Side(SentenceTab), IcoHash);
         yield return C(L("Perikopen-Analyse"), () => Side(PericopeTab));

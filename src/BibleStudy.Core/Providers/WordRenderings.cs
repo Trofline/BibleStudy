@@ -12,11 +12,15 @@ public static class WordRenderings
     public static string[] Match(IReadOnlyList<InterlinearWord> words, Verse verse)
     {
         var byStrong = new Dictionary<string, Queue<string>>();
+        var before = "";
         foreach (var s in verse.Segments)
         {
+            var last = before;
+            if (s.NoteId is null) before = s.Text;
             if (s.NoteId is not null || s.Strongs is not { Count: > 0 }) continue;
             var text = s.Text.Trim().Trim('.', ',', ';', ':', '!', '?', '(', ')', '[', ']', '„', '“', '”', '"', '»', '«', '–').Trim();
             if (text.Length == 0) continue;
+            if (text == "s" && (last.EndsWith('\'') || last.EndsWith('’'))) text = last[(last.LastIndexOf(' ') + 1)..] + text;   // "Juda's": in the Luther Bible only the "s" has the number
             foreach (var id in s.Strongs.Select(WordAnalyzer.Normalize).OfType<string>().Distinct())
             {
                 if (!byStrong.TryGetValue(id, out var queue)) byStrong[id] = queue = [];

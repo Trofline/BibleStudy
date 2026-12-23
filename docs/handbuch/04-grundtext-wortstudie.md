@@ -206,3 +206,15 @@ Hier übersetzt du die Bibel **selbst aus dem Grundtext**, Vers für Vers. Dein 
 - **Name, Sprache, Vergleichsbibel:** über den Knopf mit den Reglern. Mit **Keine (erst selbst übersetzen)** siehst du nur den Grundtext. Dort speicherst du die Übersetzung auch **als Datei** (.txt), die sich wieder einlesen lässt.
 - **Verszählung:** Zählt deine Bibel anders als der Grundtext (oft in den Psalmen, wo die Überschrift Vers 1 ist), zeigt BibleStudy die Wörter des passenden Verses und nennt dessen Zählung.
 - **Geräte:** Bei der Synchronisation gehen die Verse mit. Hast du denselben Vers auf zwei Geräten geändert, gilt die spätere Änderung.
+
+## 4.19 Einzelne Verse ändern
+
+Du kannst in **jeder** Bibel einzelne Verse anders formulieren, ohne die ganze Bibel selbst zu übersetzen. Das Original bleibt dabei immer erhalten.
+
+- **Ändern:** Rechtsklick auf den Vers (am Handy lange drücken) → **Vers ändern …**. Oben steht das Original, darunter dein Wortlaut. Eine Anmerkung steht später als Fußnote am Vers.
+- **Zeichen:** Neben der Versnummer steht **≠**. Farbig heißt: Du liest deine Fassung. Blass heißt: Du liest gerade das Original. Zeigst du darauf (am Handy: antippen), siehst du die jeweils andere Fassung.
+- **Wechseln:** Rechtsklick → **Original anzeigen** oder **Geänderten Vers anzeigen**. Alle geänderten Verse einer Bibel zeigt die Befehlspalette (**Strg+K**) unter „Geänderte Verse“.
+- **Speichern als Datei:** Beim Export als .txt steht jeder geänderte Vers mit Original, neuem Wortlaut und Anmerkung in der Datei.
+- **Einlesen:** Bringt eine Datei geänderte Verse mit, zeigt BibleStudy Original und Änderung untereinander, und du entscheidest bei jedem Vers. Beide Fassungen bleiben erhalten.
+- **Kopieren:** Kopierst du einen geänderten Vers mit Stelle, steht „von mir geändert“ dabei.
+- **Geräte:** Die Änderungen gehen bei der Synchronisation mit. Es gilt die spätere Änderung.

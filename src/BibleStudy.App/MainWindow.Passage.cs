@@ -63,6 +63,7 @@ public partial class MainWindow
         overview.FontWeight = Avalonia.Media.FontWeight.SemiBold;
         menu.Items.Add(overview);
         menu.Items.Add(MakeI(L("Markieren (Farbe wählen) …"), IcoMark, ShowColorFlyout));
+        foreach (var edit in VerseEditItems(verse)) menu.Items.Add(edit);
 
         // copying: everything that puts the verse on the clipboard
         var picked = SelectedText().Length > 0 ? SelectedText() : PickedText(anchor);

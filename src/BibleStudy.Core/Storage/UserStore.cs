@@ -50,6 +50,14 @@ public sealed partial class UserStore : SqliteDb
         tx.Commit();
     }
 
+    /// <summary>The words of one verse changed: the search finds the new ones (a translation without an index stays without).</summary>
+    public void UpdateVerse(string translationId, VerseRef r, string text) =>
+        Exec("UPDATE fts SET text=$x WHERE translation=$t AND book=$b AND chapter=$c AND verse=$v", c =>
+        {
+            c.Parameters.AddWithValue("$x", text); c.Parameters.AddWithValue("$t", translationId);
+            c.Parameters.AddWithValue("$b", r.Book); c.Parameters.AddWithValue("$c", r.Chapter); c.Parameters.AddWithValue("$v", r.Verse);
+        });
+
     /// <summary>Drops index and concordance of a translation whose text changed.</summary>
     public void ForgetTranslation(string translationId)
     {
