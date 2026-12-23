@@ -2230,8 +2230,36 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var files = Directory.Exists(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!) ? Directory.GetFiles(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!, "*.png").Length : 0;
     Click(wonder.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("primary"))); Pump();
     Check("picture: is saved", Directory.GetFiles(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!, "*.png").Length == files + 1);
+    Open(Wonder.Rooms);
+    {
+        // the places in 3D: choose one, go by button, key and tap, look from above, open a verse
+        var rooms = (RoomsView)wonder.Content!; var room = (RoomCanvas)typeof(RoomsView).GetProperty("Canvas", All)!.GetValue(rooms)!;
+        Button Of(string name) => rooms.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == name || ToolTip.GetTip(b) as string == name || b.Content as string == name);
+        T R<T>(string field) => (T)typeof(RoomCanvas).GetField(field, All)!.GetValue(room)!;
+        void Still() => Wait(() => !R<bool>("_running"), 30);
+        Check("places: five cards", rooms.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b)?.Length > 0) >= 5);
+        Click(Of("Die Stiftshütte")); Wait(() => room.Shown is not null, 60); Still();
+        Check("places: the tabernacle stands", room.Shown?.Id == "tabernacle" && room.Station == 0 && !room.FromAbove);
+        Click(Of("Nächste Station")); Still();
+        System.Numerics.Vector3 Feet() => R<System.Numerics.Vector3>("_feet");
+        Check("places: next leads to the second station", room.Station == 1 && (Feet() - room.Shown!.Spots[1].At).Length() < 0.3f, Feet().ToString());
+        var stood = Feet(); room.Focus(); win.KeyPress(Key.S, RawInputModifiers.None, PhysicalKey.S, "s"); Settle(500); win.KeyRelease(Key.S, RawInputModifiers.None, PhysicalKey.S, "s"); Still();
+        Check("places: the keys walk", (Feet() - stood).Length() > 0.2f, Feet().ToString());
+        var c0 = Center(room, win); var yaw = R<float>("_yaw");
+        win.MouseMove(c0); win.MouseDown(c0, MouseButton.Left); win.MouseMove(c0 + new Point(60, 0)); win.MouseMove(c0 + new Point(120, 0)); Pump(2); win.MouseUp(c0 + new Point(120, 0), MouseButton.Left); Still();
+        Check("places: dragging looks around", Math.Abs(R<float>("_yaw") - yaw) > 3);
+        Click(Of("Von oben ansehen")); Still();
+        Check("places: from above", room.FromAbove);
+        Click(Of("Wieder hineingehen")); Still();
+        Check("places: down again", !room.FromAbove);
+        Shot(win, "rooms");
+        Click(Of("Alle Orte")); Check("places: back to the cards", Of("Salomos Tempel").IsEffectivelyVisible);
+        Click(Of("Die Stiftshütte")); Pump(); Check("places: what stands is not built again", room.Shown?.Id == "tabernacle");
+        var verse = rooms.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && (ToolTip.GetTip(b) as string)?.EndsWith("lesen") == true);
+        Click(verse); Wait(() => !wonder.IsVisible, 10); Check("places: a verse opens the text", !wonder.IsVisible && C<Control>("ReaderHost").IsVisible);
+    }
     Click(C<Button>("HomeBtn")); Pump();
-    Check("start page: ends the page and shows the three cards", !wonder.IsVisible && C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().FirstOrDefault()?.Children.Count == 3);
+    Check("start page: ends the page and shows the four cards", !wonder.IsVisible && C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().FirstOrDefault()?.Children.Count == 4);
     Click(C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().First().Children[1]);
     Check("start page: a card opens its page", wonder.IsVisible && wonder.Content is LineageView && !C<HomeView>("Home").IsVisible);
     var backTask = (Task)Call("GoBackAsync")!; Pump();
@@ -2269,7 +2297,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     Show();
-    Check("start page: parts are left out", home.GetVisualDescendants().OfType<DiscoverRow>().First().Children.Count == 2 && !Texts().Any(t => t.StartsWith("GUTEN ")));
+    Check("start page: parts are left out", home.GetVisualDescendants().OfType<DiscoverRow>().First().Children.Count == 3 && !Texts().Any(t => t.StartsWith("GUTEN ")));
     double Top(string s) => home.GetVisualDescendants().OfType<TextBlock>().First(t => string.Equals(t.Text, s, StringComparison.OrdinalIgnoreCase)).TranslatePoint(default, home)!.Value.Y;
     Check("start page: a block moved to the top", Top("Lesereise") < Top("Bibel") && !rows["journey"].Up.IsEnabled && ((Panel)rows["journey"].Row.Parent!).Children[0] == rows["journey"].Row);
     var reset = win.GetLogicalDescendants().OfType<Button>().First(b => b.Content as string == "Standard wiederherstellen");

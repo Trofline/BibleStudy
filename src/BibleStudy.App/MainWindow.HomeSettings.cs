@@ -25,6 +25,7 @@ public partial class MainWindow
         [HomeLayout.Globe] = (K("Bibel-Globus"), ""),
         [HomeLayout.Lineage] = (K("Von Adam bis Jesus"), ""),
         [HomeLayout.Art] = (K("Mein Kunstwerk"), ""),
+        [HomeLayout.Rooms] = (K("Orte in 3D (Beta)"), ""),
         [HomeLayout.Recent] = (K("Weiterarbeiten"), K("Woran du zuletzt gearbeitet hast")),
         [HomeLayout.Due] = (K("Leseplan und fällige Verse"), ""),
         [HomeLayout.Documents] = (K("Dokumente"), ""),

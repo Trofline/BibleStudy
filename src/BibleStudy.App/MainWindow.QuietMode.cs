@@ -58,7 +58,7 @@ public partial class MainWindow
         if (Environment.TickCount64 - _lastInput >= QuietAfter.TotalMilliseconds) ShowQuiet();
     }
 
-    bool MayRest() =>
+    bool MayRest() => !WonderPane.Touring &&
         _books.Count > 0 && _settings.SetupDone && !_appAway && !OtherSound && !_updating && _updateBlocker is null && _bookDone is null && _introLayer is null && !_camOn && !_screenOn && _projector is null
         && (AppPlatform.IsMobile || IsVisible && IsActive && WindowState != WindowState.Minimized) && !OwnedWindows.Any(w => w.IsVisible);
 

@@ -6,7 +6,7 @@ using BibleStudy.Core.Models;
 
 namespace BibleStudy.App;
 
-/// <summary>The globe of the journeys, the line from Adam to Jesus and "Meine Bibel als Kunstwerk": opened from the menu "Ansichten" and from the start page.</summary>
+/// <summary>The globe of the journeys, the line from Adam to Jesus "Meine Bibel als Kunstwerk" and the places in 3D: opened from the menu "Ansichten" and from the start page.</summary>
 public partial class MainWindow
 {
     void InitWonders()
@@ -15,6 +15,7 @@ public partial class MainWindow
         {
             if (view is GlobeView globe) { globe.Label = r => Label(r); globe.OpenVerse += OpenWonderVerse; globe.CloseRequested += ShowReader; }
             if (view is LineageView line) { line.Label = r => Label(r); line.OpenVerse += OpenWonderVerse; line.CloseRequested += ShowReader; }
+            if (view is RoomsView rooms) { rooms.Label = r => Label(r); rooms.OpenVerse += OpenWonderVerse; rooms.CloseRequested += ShowReader; }
             if (view is ArtView art) { art.CloseRequested += ShowReader; art.ShareRequested += ShareArt; }
         };
         // whatever else takes the main area ends this page (so that the other pages need not know it)
@@ -34,7 +35,7 @@ public partial class MainWindow
 
     async Task ShowWonderAsync(Wonder what)
     {
-        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, _ => WonderPane.Art };
+        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, _ => WonderPane.Art };
         WonderPane.Show(view);
         foreach (var pane in new Control[] { Home, ReaderHost, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane }) pane.IsVisible = false;
         WonderPane.IsVisible = true;

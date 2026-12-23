@@ -230,7 +230,7 @@ public sealed class HomeView : UserControl
                 case HomeLayout.Daily: BuildDaily(panel); break;
                 case HomeLayout.Journey: BuildJourneyCard(panel); break;
                 case HomeLayout.Discover when Discover is { } discover:
-                    panel.Children.Add(new DiscoverRow(discover, ArtOf, w => Shows(w switch { Wonder.Globe => HomeLayout.Globe, Wonder.Lineage => HomeLayout.Lineage, _ => HomeLayout.Art })));
+                    panel.Children.Add(new DiscoverRow(discover, ArtOf, w => Shows(w switch { Wonder.Globe => HomeLayout.Globe, Wonder.Lineage => HomeLayout.Lineage, Wonder.Rooms => HomeLayout.Rooms, _ => HomeLayout.Art })));
                     break;
                 case HomeLayout.Recent: BuildRecent(panel); break;
             }

@@ -8,12 +8,12 @@ using Avalonia.Platform;
 
 namespace BibleStudy.App;
 
-/// <summary>"Entdecken" on the start page: up to three cards in a row, each with a little picture of what it opens.</summary>
+/// <summary>"Entdecken" on the start page: up to four cards, each with a little picture of what it opens.</summary>
 public sealed class DiscoverRow : Grid
 {
     readonly Action<Wonder> _open;
     readonly (Wonder What, string Title, string Text, Control Picture)[] _cards;
-    bool? _narrow;
+    bool? _narrow; int _columns;
 
     public DiscoverRow(Action<Wonder> open, Func<BibleArt.Data>? art, Func<Wonder, bool> shows)
     {
@@ -23,21 +23,23 @@ public sealed class DiscoverRow : Grid
             (Wonder.Globe, L("Bibel-Globus"), L("Die Reisen von Abraham, Mose und Paulus"), new Image { Source = GlobePicture(), Stretch = Stretch.Uniform }),
             (Wonder.Lineage, L("Von Adam bis Jesus"), L("Der Stammbaum zum Antippen"), new LineagePicture()),
             (Wonder.Art, L("Mein Kunstwerk"), L("Ein Bild aus allem, was du gelesen und markiert hast"), new ArtPicture(art)),
+            (Wonder.Rooms, L("Orte in 3D (Beta)"), L("Durch Stiftshütte, Tempel und Arche gehen"), new Border { CornerRadius = new(16), ClipToBounds = true, Child = new Image { Source = RoomsView.Picture("tabernacle"), Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center } }),
         ];
         _cards = [.. _cards.Where(c => shows(c.What))];
-        ColumnDefinitions = new ColumnDefinitions(string.Join(',', _cards.Select(_ => "*")));
-        Lay(AppPlatform.IsMobile);
-        SizeChanged += (_, e) => { if (e.NewSize.Width > 1) Lay(e.NewSize.Width < 620); };
+        Lay(AppPlatform.IsMobile ? 360 : 900);
+        SizeChanged += (_, e) => { if (e.NewSize.Width > 1) Lay(e.NewSize.Width); };
     }
 
-    /// <summary>Narrow (a phone, or a small window): the name under the picture; else the picture on the left and the words beside it.</summary>
-    void Lay(bool narrow)
+    /// <summary>Narrow (a phone, or a small window): the name under the picture; else the picture on the left and the words beside it. Four cards stand in two rows until there is room for all.</summary>
+    void Lay(double width)
     {
-        if (_narrow == narrow) return;
-        _narrow = narrow;
+        var narrow = width < 620; var columns = _cards.Length > 3 && width < 1100 ? 2 : Math.Max(1, _cards.Length);
+        if (_narrow == narrow && _columns == columns) return;
+        _narrow = narrow; _columns = columns;
+        ColumnDefinitions = new ColumnDefinitions(string.Join(',', Enumerable.Repeat("*", columns))); RowDefinitions = new RowDefinitions(string.Join(',', Enumerable.Repeat("Auto", (_cards.Length + columns - 1) / columns)));
         foreach (var c in _cards) (c.Picture.Parent as Panel)?.Children.Remove(c.Picture);
         Children.Clear();
-        ColumnSpacing = narrow ? 8 : 12; Margin = new(0, narrow ? 8 : 12, 0, 0);
+        ColumnSpacing = RowSpacing = narrow ? 8 : 12; Margin = new(0, narrow ? 8 : 12, 0, 0);
         for (var i = 0; i < _cards.Length; i++)
         {
             var (what, title, text, picture) = _cards[i];
@@ -62,7 +64,7 @@ public sealed class DiscoverRow : Grid
             card.Bind(Button.BackgroundProperty, this.GetResourceObservable("BsSurface")); card.Bind(Button.BorderBrushProperty, this.GetResourceObservable("BsSeparator"));
             Avalonia.Automation.AutomationProperties.SetName(card, title);
             card.Click += (_, _) => _open(what);
-            SetColumn(card, i); Children.Add(card);
+            SetColumn(card, i % columns); SetRow(card, i / columns); Children.Add(card);
         }
     }
 

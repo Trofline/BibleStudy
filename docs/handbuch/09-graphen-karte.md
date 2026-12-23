@@ -59,7 +59,20 @@ Der Knopf **Zeitleiste** zeigt die Zeitleiste der Bibel mit Karte. Wählst du ei
 
 Der Knopf **Stammbaum** zeigt den Stammbaum einer Person. Wähle eine Person, und die Beziehungen (Eltern, Kinder, Ehepartner) werden als Baum gezeichnet.
 
-## 9.7 Strategien
+## 9.7 Orte in 3D (Beta)
+
+Unter **Ansichten → Orte in 3D** oder über die Karte auf der Startseite gehst du durch die Stiftshütte, Salomos Tempel, den Tempel zur Zeit Jesu, Hesekiels Tempel und die Arche Noah.
+
+- **Umsehen:** mit der Maus oder dem Finger ziehen.
+- **Gehen:** auf den Boden klicken oder tippen, am PC auch mit **W A S D** oder den Pfeiltasten (mit Umschalt schneller), am Handy mit dem Kreis unten links.
+- **Hingehen:** auf eine Nummer oder ein Gerät tippen. Die Karte sagt, was dort steht, und öffnet die Bibelstellen.
+- **Rundgang:** führt dich von Station zu Station. Die Leertaste hält an.
+- **Von oben ansehen:** zeigt den ganzen Ort ohne Dächer.
+- Der Knopf **ⓘ** sagt, was überliefert und was angenommen ist.
+
+Beim ersten Öffnen wird ein Ort einige Sekunden lang aufgebaut, auf älteren Handys länger. Es wird nichts aus dem Internet geladen.
+
+## 9.8 Strategien
 
 - **Einen Begriff verstehen:** Wort-Netz öffnen, die Nachbarn ansehen, doppelklicken, was überrascht.
 - **Eine Stelle verstehen:** Netzwerk des Kapitels; stark verbundene Verse sind oft Schlüsselstellen.

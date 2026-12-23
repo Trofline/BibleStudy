@@ -78,6 +78,8 @@ public partial class MainWindow
             L("Von Adam bis Jesus"), L("Der Stammbaum zum Antippen"), () => _ = ShowWonderAsync(Wonder.Lineage)),
         new DropItem("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z M12 3v6 M12 15v6 M3 12h6 M15 12h6 M5.6 5.6l4.3 4.3 M14.1 14.1l4.3 4.3 M18.4 5.6l-4.3 4.3 M9.9 14.1l-4.3 4.3",
             L("Mein Kunstwerk"), L("Ein Bild aus allem, was du gelesen und markiert hast"), () => _ = ShowWonderAsync(Wonder.Art)),
+        new DropItem("M3 20h18 M5 20v-9 M10 20v-9 M14 20v-9 M19 20v-9 M3 11h18 M12 4l9 5v2H3V9z",
+            L("Orte in 3D (Beta)"), L("Durch Stiftshütte, Tempel und Arche gehen"), () => _ = ShowWonderAsync(Wonder.Rooms)),
     ], PlacementMode.BottomEdgeAlignedLeft, ViewsChevron);
 
     void ShowListenMenu()
