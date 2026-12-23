@@ -210,6 +210,13 @@ public static partial class DocumentLinks
         return result;
     }
 
+    /// <summary>True for a line like "2. Chronik 31,4–12: …": its number belongs to the book and is not that of a numbered list.</summary>
+    public static bool StartsWithNumberedBook(string line)
+    {
+        var start = line.Length - line.TrimStart().Length;
+        return start < line.Length && line[start] is >= '1' and <= '5' && Spans(line) is { Count: > 0 } spans && spans[0].Index == start;
+    }
+
     static bool NoPlace(Match m) => int.Parse(m.Groups["c"].Value) == 0 || int.Parse(m.Groups["v"].Value) == 0;
 
     static VerseSpan SpanOf(Match m, int index, int length, string book)
@@ -280,6 +287,9 @@ public static partial class DocumentLinks
             ("Act", "ACT"), ("Rö", "ROM"), ("1Ko", "1CO"), ("2Ko", "2CO"), ("1Cor", "1CO"), ("2Cor", "2CO"), ("Phl", "PHP"), ("Php", "PHP"), ("Col", "COL"),
             ("1Th", "1TH"), ("2Th", "2TH"), ("1Thes", "1TH"), ("2Thes", "2TH"), ("1Ti", "1TI"), ("2Ti", "2TI"), ("Phm", "PHM"), ("Philem", "PHM"), ("Jas", "JAS"),
             ("1Pe", "1PE"), ("2Pe", "2PE"), ("1Pet", "1PE"), ("2Pet", "2PE"), ("1Jo", "1JN"), ("2Jo", "2JN"), ("3Jo", "3JN"), ("1Jn", "1JN"), ("2Jn", "2JN"), ("3Jn", "3JN"),
+            // full names other than the ones this program shows: "2. Chronik" (Luther, Elberfelder), Catholic and ecumenical Bibles
+            ("1Chronik", "1CH"), ("2Chronik", "2CH"), ("1Chroniken", "1CH"), ("2Chroniken", "2CH"), ("Levitikus", "LEV"), ("Numeri", "NUM"), ("Deuteronomium", "DEU"),
+            ("Ester", "EST"), ("Sprichwörter", "PRO"), ("Kohelet", "ECC"), ("Hohelied", "SNG"), ("Ezechiel", "EZK"), ("Zefanja", "ZEP"), ("Apokalypse", "REV"),
             ("Jude", "JUD"), ("Offbg", "REV"), ("Offenb", "REV"),
         }) map.TryAdd(Normalize(alt), id);
         return map;

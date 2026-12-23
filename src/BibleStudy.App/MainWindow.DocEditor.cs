@@ -580,7 +580,7 @@ public partial class MainWindow
                 grid.Children.Add(body);
                 DocPreview.Children.Add(grid);
             }
-            else if (m.Success)
+            else if (m.Success && !(m.Groups["n"].Success && DocumentLinks.StartsWithNumberedBook(line)))   // "2. Chronik 31,4" is a book, not point 2
             {
                 FlushPara();
                 var marker = m.Groups["n"].Success ? m.Groups["n"].Value + "." : "•";

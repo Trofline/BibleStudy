@@ -19,6 +19,31 @@ public class VerseSpellingTests
         Assert.Equal(["EZK 37,1"], Refs("Ezek 37:1"));
     }
 
+    [Theory]
+    [InlineData("2. Chronik 31,4–12: Das Volk gibt wieder", "2CH 31,4–12")]   // the materials "Der Zehnte": only "Chronika" was known
+    [InlineData("1. Chronik 29,14", "1CH 29,14")]
+    [InlineData("Levitikus 27,30", "LEV 27,30")]
+    [InlineData("Numeri 18,21", "NUM 18,21")]
+    [InlineData("Deuteronomium 14,22", "DEU 14,22")]
+    [InlineData("Ester 4,14", "EST 4,14")]
+    [InlineData("Kohelet 3,1", "ECC 3,1")]
+    [InlineData("Hohelied 8,6", "SNG 8,6")]
+    [InlineData("Ezechiel 36,26", "EZK 36,26")]
+    [InlineData("Zefanja 3,17", "ZEP 3,17")]
+    public void Full_names_of_other_bibles_are_known(string text, string reference) => Assert.Equal([reference], Refs(text));
+
+    [Fact]
+    public void The_number_of_a_book_at_the_start_of_a_line_is_no_list_number()
+    {
+        Assert.True(DocumentLinks.StartsWithNumberedBook("2. Chronik 31,4–12: Das Volk"));
+        Assert.True(DocumentLinks.StartsWithNumberedBook("  1. Könige 17,13"));
+        Assert.False(DocumentLinks.StartsWithNumberedBook("1. Matthäus 6,24"));
+        Assert.False(DocumentLinks.StartsWithNumberedBook("2. Gott lädt ein (2. Chronik 31,4)"));
+        Assert.False(DocumentLinks.StartsWithNumberedBook("Joh 3,16"));
+        var blocks = BibleStudy.Core.Materials.MaterialReader.ReadMarkdown("2. Chronik 31,4: a\n1. Könige 17,3: b\n\n1. Matthäus 6,24");
+        Assert.Equal(["2. Chronik 31,4: a", "1. Könige 17,3: b", "Matthäus 6,24"], blocks.Select(b => b.Text));
+    }
+
     [Fact]
     public void A_range_into_another_chapter_is_one_link()
     {

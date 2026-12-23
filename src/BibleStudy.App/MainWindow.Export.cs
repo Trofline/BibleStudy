@@ -157,7 +157,7 @@ public partial class MainWindow
             if (line.TrimStart().StartsWith('>')) { FlushPara(); CloseList(); quote.Add(Regex.Replace(line.TrimStart(), @"^(>\s?)+", "")); continue; }
             FlushQuote();
             var li = Regex.Match(line, @"^(?<ind>\s*)(?<m>[-*+•]|\d+[.)])\s+(?<task>\[[ xX]\]\s+)?(?<t>.*)$");
-            if (li.Success)
+            if (li.Success && !DocumentLinks.StartsWithNumberedBook(line))
             {
                 FlushPara();
                 var indent = li.Groups["ind"].Value.Replace("\t", "    ").Length;
