@@ -28,7 +28,7 @@ Your language is missing? Save the **template with the AI instruction**, have an
 - **Animations:** sidebar, tabs, and chapters slide in smoothly; strength from *Subtle* to *Big*.
 - **Closing animation:** how the program says goodbye: *Soft* (zoom out), *Blur* (drift out of focus), *Subtle* (fade only), *Tube TV* or *None*.
 - **Large chapter header** (otherwise plain).
-- **Landscape:** follows the time of day and the **season** (spring green, summer gold, autumn leaves, snow), and now and then there is **weather**: rain or snow, always where the text itself tells of it (Genesis 7 or Psalm 147, for example), otherwise rarely. Each can be switched off by itself.
+- **Landscape:** follows the time of day and the **season** (spring green, summer gold, autumn leaves, snow), and now and then there is **weather**: rain or snow, always where the text itself tells of it (Genesis 7 or Psalm 147, for example), otherwise rarely and as it suits the place shown: snow is rare on Mount Sinai and in Jerusalem, there is none at the Sea of Galilee or at sea, and the high mountains are white all winter. Each can be switched off by itself.
 - **Quiet mode:** after 3 minutes without input, a landscape with the verse of the day fills the screen. A key, the mouse or a tap brings everything back. *See quiet mode now* shows it at once.
 - **Program icon** for window, taskbar, title bar, and splash screen.
 - **Reset appearance.**

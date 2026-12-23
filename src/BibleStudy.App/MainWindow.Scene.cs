@@ -1,5 +1,7 @@
 using Avalonia;
+using Avalonia.Controls.Presenters;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using BibleStudy.Core;
 using BibleStudy.Core.Models;
 
@@ -26,7 +28,21 @@ public partial class MainWindow
     void FitReaderScene()
     {
         ReaderScene.Height = ReaderPanel.Margin.Top + (_phone ? 262 : 268);
+        SpreadReaderScene();
         ReaderScene.LifeTop = SceneLife.GlassTop = _glassTop;   // nothing moves under the glass bar: the glass would be made anew for every step
+    }
+
+    /// <summary>
+    /// Beside the graph of the cross references the landscape runs on behind the threads to the edge of the reader, as one picture; it ended
+    /// there with a hard edge. It scrolls with the text, so the view of the text lets it through on that side, and only on that side.
+    /// </summary>
+    void SpreadReaderScene()
+    {
+        if (ReaderScroll.GetVisualDescendants().OfType<ScrollContentPresenter>().FirstOrDefault() is not { } view) return;   // not laid out yet
+        var beside = ThreadPane.IsVisible && ReaderScene.IsVisible ? Math.Max(0, ReaderHost.Bounds.Width - ReaderScroll.Bounds.Right) : 0;
+        ReaderScene.Margin = new Thickness(0, 0, -beside, 0); ReaderScene.Beside = beside;
+        ReaderScroll.ClipToBounds = view.ClipToBounds = beside <= 0;
+        ReaderScroll.Clip = beside <= 0 ? null : new RectangleGeometry(new Rect(0, 0, ReaderScroll.Bounds.Width + beside, ReaderScroll.Bounds.Height));
     }
 
     /// <summary>

@@ -19,8 +19,8 @@ namespace BibleStudy.App;
 /// </summary>
 public sealed class BookScene : Control
 {
-    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges), Low = the light stands just over the horizon (the sky above it belongs to words), Hour = the time of day (null: no hour, the plain light of the look), Season = the colors of the land (null: those of the book alone), Weather = rain or snow, Size = how large the things in it are (smaller: a wider view, for a whole screen).</summary>
-    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card, bool Low = false, double? Hour = null, Season? Season = null, Weather Weather = Weather.None, double Size = 1);
+    /// <summary>What is shown; Progress = how far into the book (0..1), Card = fills a card (no fading at the edges), Low = the light stands just over the horizon (the sky above it belongs to words), Hour = the time of day (null: no hour, the plain light of the look), Season = the colors of the land (null: those of the book alone), Weather = rain or snow, Size = how large the things in it are (smaller: a wider view, for a whole screen), Beside = so many points on the right lie under something else: sky and hills run on there, the light and what stands in the land keep clear of it.</summary>
+    public sealed record Spec(BookCategory Kind, Color Tint, double Progress, int Seed, bool Card, bool Low = false, double? Hour = null, Season? Season = null, Weather Weather = Weather.None, double Size = 1, double Beside = 0);
 
     /// <summary>Whether the light follows the clock (the setting; set by the main window).</summary>
     public static Func<bool> FollowsDay { get; set; } = () => true;
@@ -34,6 +34,11 @@ public sealed class BookScene : Control
 
     /// <summary>The part at the top where nothing moves (it lies under a glass bar).</summary>
     public double LifeTop { get => _lifeTop; set { if (_lifeTop == value) return; _lifeTop = value; InvalidateArrange(); Later(0); } }
+
+    double _beside;
+
+    /// <summary>The part on the right that lies under something else (the graph of the cross references).</summary>
+    public double Beside { get => _beside; set { if (_beside == value) return; _beside = value; Later(0); } }
 
     Spec? _spec;
     WriteableBitmap? _picture;
@@ -82,6 +87,7 @@ public sealed class BookScene : Control
     async Task MakeAsync()
     {
         if (_spec is not { } spec || TopLevel.GetTopLevel(this) is not { } top || Bounds.Width < 8 || Bounds.Height < 8) return;
+        spec = spec with { Beside = _beside };
         // soft shapes: more than two pixels per point cannot be seen, and a wide screen stays below 1.6 million of them
         var scale = Math.Min(2, top.RenderScaling);
         scale = Math.Min(scale, Math.Sqrt(1_600_000 / (Bounds.Width * Bounds.Height)));
@@ -182,6 +188,9 @@ static class ScenePainter
         return sum / all;
     }
 
+    /// <summary>The width in which the light and the things have their places.</summary>
+    static float Free(BookScene.Spec spec, float W) => MathF.Max(W * 0.4f, W - (float)spec.Beside);
+
     public static byte[] Paint(BookScene.Spec spec, int w, int h, double scale, bool dark, Color pageColor)
     {
         var px = new byte[w * h * 4];
@@ -196,22 +205,23 @@ static class ScenePainter
         if (day is { } g) glowColor = glowColor.To(Rgb.Of(g.Glow), (float)g.GlowMix * (dark ? 0.8f : 0.9f));
         var water = spec.Kind is BookCategory.Gospels or BookCategory.Acts or BookCategory.Poetry;
         var horizon = H * (spec.Card ? 0.74f : 0.66f);
+        var free = Free(spec, W);
         var k = H / 300f * (float)spec.Size;   // the size of things grows with the picture
 
         // the light: rises on the left with the first chapter, stands high in the middle, sets on the right with the last
         var way = (float)Math.Clamp(spec.Progress, 0, 1);
         var high = MathF.Sin(MathF.PI * (0.12f + 0.76f * way));
         var narrow = W < 520;   // on a phone the title and the chips take the left and the middle: the light stays above them on the right
-        var sunX = W * (narrow ? 0.68f + 0.22f * way : 0.5f + 0.4f * way);
+        var sunX = free * (narrow ? 0.68f + 0.22f * way : 0.5f + 0.4f * way);
         var sunY = horizon - (narrow ? spec.Card ? 118 + 16 * high : 88 + 24 * high : 34 + 62 * high) * k;
         // low in the morning and the evening, high at noon (on a phone not as low: there the chips of the head stand)
         if (day is { } dh) sunY = horizon - (horizon - sunY) * (float)(narrow ? 0.72 + 0.28 * dh.Height : 0.30 + 0.70 * dh.Height);
         // "the city had no need of the sun": its light stands in the middle of the city itself (Revelation 21:23)
-        if (spec.Kind == BookCategory.Revelation) { sunX = W * 0.72f; sunY = horizon - (narrow ? 84 : 78 + 14 * way) * k; }
+        if (spec.Kind == BookCategory.Revelation) { sunX = free * 0.72f; sunY = horizon - (narrow ? 84 : 78 + 14 * way) * k; }
         if (spec.Low)
         {
             sunY = horizon - 42 * k;
-            if (spec.Kind == BookCategory.Law) sunX = W * 0.16f;   // beside the mountain, not behind it
+            if (spec.Kind == BookCategory.Law) sunX = free * 0.16f;   // beside the mountain, not behind it
         }
         var sunR = (dark ? 13f : 17f) * k;
 
@@ -231,8 +241,8 @@ static class ScenePainter
             skyHigh = skyHigh.To(cloud, (dark ? 0.30f : 0.42f) * (1 - 0.5f * night)); skyLow = skyLow.To(cloud, (dark ? 0.34f : 0.40f) * (1 - 0.5f * night));
         }
         var layers = Land(spec, W, w, s, horizon, k, page, landTint, dark);
-        // snow lies on the land: thick on the ridges, thinner further down
-        var white = spec.Kind == BookCategory.Revelation ? 0 : spec.Season is { } cold ? Math.Max(cold.Winter, spec.Weather == Weather.Snow ? 0.75f : 0) : spec.Weather == Weather.Snow ? 0.75f : 0;
+        // snow lies on the land: thick on the ridges, thinner further down; all winter only where it does stay, elsewhere while it snows
+        var white = Math.Max((spec.Season?.Winter ?? 0) * SceneWeather.ClimateOf(spec.Kind).Lying, spec.Weather == Weather.Snow ? 0.75f : 0);
         var snow = dark ? new Rgb(176, 192, 220) : new Rgb(252, 253, 255);
         if (dark && day is { } dsn) snow = snow.To(Rgb.Of(dsn.High), 0.35f * (float)dsn.Land);
         if (!dark && day is { } lsn) snow = snow.To(Rgb.Of(lsn.High), 0.55f * (float)lsn.Land);
@@ -243,7 +253,7 @@ static class ScenePainter
         var stars = starLight > 0.02f ? Stars(W, horizon, spec.Seed, spec.Kind) : [];
         var crescent = moon && spec.Hour is not null && spec.Kind != BookCategory.Revelation;
         // where something stands at all (asked for every pixel, the shapes would cost most of the picture)
-        var thingsTop = horizon - 104 * k; var thingsBottom = horizon + 24 * k; var thingsLeft = W * 0.66f - 186 * k;
+        var thingsTop = horizon - 104 * k; var thingsBottom = horizon + 24 * k; var thingsLeft = free * 0.66f - 186 * k;
         var starRows = stars.ToLookup(a => (int)(a.Y * s) / 4);
 
         Parallel.For(0, h, row =>
@@ -301,6 +311,7 @@ static class ScenePainter
                         // fields lie under it entirely, on a steep mountain the rock comes through in soft patches
                         var below = y - l.Top[col]; var steep = spec.Kind is BookCategory.Law or BookCategory.MajorProphets && i < layers.Length - 1;
                         var lies = steep ? 0.42f + 0.58f * (1 - Smooth((below - (4 + 46 * Noise(x / (24 * k) + 9 * i, spec.Seed + 61 + i, 3)) * k) / (34 * k))) : 1 - 0.34f * Smooth(below / (85 * k));
+                        if (spec.Kind == BookCategory.Law && i == layers.Length - 1) lies *= 0.35f;   // on Sinai it is the peaks that turn white, hardly the plain
                         body = body.To(snow, white * (dark ? 0.60f : 0.70f + 0.20f * i / Math.Max(1, layers.Length - 1)) * lies);
                     }
                     body = body.To(glowColor, veil * 0.30f * MathF.Exp(-d / (110 * k)));   // the light spills over the ridge
@@ -357,10 +368,10 @@ static class ScenePainter
         var columns = Math.Max(1, (int)W);
         var land = Land(spec, W, columns, 1, horizon, k, page, tint, dark);
         var shapes = Things(spec, W, horizon, k);
-        bool Free(float x, float y) => land.All(l => y < l.Top[Math.Clamp((int)x, 0, columns - 1)] - 3) && shapes.All(f => f(x, y, 1) <= 0);
+        bool InSky(float x, float y) => land.All(l => y < l.Top[Math.Clamp((int)x, 0, columns - 1)] - 3) && shapes.All(f => f(x, y, 1) <= 0);
 
         // the brightest of the stars that are really seen
-        var stars = starLight < 0.15f ? [] : Stars(W, horizon, spec.Seed, spec.Kind).Select((s, i) => (s, i)).Where(a => a.s.Y > top + 4 && Free(a.s.X, a.s.Y))
+        var stars = starLight < 0.15f ? [] : Stars(W, horizon, spec.Seed, spec.Kind).Select((s, i) => (s, i)).Where(a => a.s.Y > top + 4 && InSky(a.s.X, a.s.Y))
             .OrderByDescending(a => a.s.R * a.s.Light).Take(Math.Clamp((int)(W / 45), 8, 26))
             .Select(a => new SceneMotion.Spot(a.s.X, a.s.Y - top, a.s.R + 0.25f, Math.Min(1, 0.4f + a.s.Light) * starLight * Fade(a.s.X, a.s.Y), Hash(a.i, spec.Seed + 910))).ToArray();
 
@@ -368,7 +379,7 @@ static class ScenePainter
         if (spec.Kind is BookCategory.Gospels or BookCategory.Acts or BookCategory.Poetry)
         {
             var way = (float)Math.Clamp(spec.Progress, 0, 1);
-            var sunX = W * (W < 520 ? 0.68f + 0.22f * way : 0.5f + 0.4f * way);
+            var sunX = Free(spec, W) * (W < 520 ? 0.68f + 0.22f * way : 0.5f + 0.4f * way);
             for (var i = 0; i < 40; i++)
             {
                 var depth = 0.04f + 0.8f * Hash(i, spec.Seed + 921); var y = horizon + depth * (H - horizon);
@@ -476,7 +487,7 @@ static class ScenePainter
                 if (spec.Kind == BookCategory.Law && i == 1)
                 {
                     // (a broad massif with a shoulder on either side; one straight slope looked like a pyramid)
-                    float Peak(float at, float half, float high) { var m = MathF.Abs(x - W * 0.74f - at * k) / (half * k); return m >= 1 ? 0 : high * k * MathF.Pow(0.5f + 0.5f * MathF.Cos(MathF.PI * m), 0.8f); }
+                    float Peak(float at, float half, float high) { var m = MathF.Abs(x - Free(spec, W) * 0.74f - at * k) / (half * k); return m >= 1 ? 0 : high * k * MathF.Pow(0.5f + 0.5f * MathF.Cos(MathF.PI * m), 0.8f); }
                     var rock = MathF.Abs(Noise(x / (46 * k), spec.Seed + 77, 5) - 0.5f) * 2;
                     var massif = MathF.Max(Peak(0, 150, 122), MathF.Max(Peak(-88, 110, 74), Peak(96, 130, 88)));
                     y = MathF.Max(y, massif * (1.08f - 0.42f * rock));
@@ -500,7 +511,8 @@ static class ScenePainter
     {
         static float Edge(float inside, float s) => Math.Clamp(inside * s + 0.5f, 0, 1);
         static float Box(float x, float y, float l, float t, float r, float b) => MathF.Min(MathF.Min(x - l, r - x), MathF.Min(y - t, b - y));
-        var at = W * 0.72f;
+        var free = Free(spec, W);
+        var at = free * 0.72f;
         switch (spec.Kind)
         {
             case BookCategory.History:   // a walled city with its towers
@@ -541,7 +553,7 @@ static class ScenePainter
             case BookCategory.Gospels:   // a fishing boat on the lake
             {
                 var big = spec.Kind == BookCategory.Acts ? 1.55f : 0.8f;
-                var bx = W * (spec.Kind == BookCategory.Acts ? 0.66f : 0.84f); var by = horizon + (spec.Kind == BookCategory.Acts ? 13 : 15) * k; var u = big * k;
+                var bx = free * (spec.Kind == BookCategory.Acts ? 0.66f : 0.84f); var by = horizon + (spec.Kind == BookCategory.Acts ? 13 : 15) * k; var u = big * k;
                 return
                 [
                     (x, y, s) =>   // hull: a bowl cut off at the top, its ends drawn up
