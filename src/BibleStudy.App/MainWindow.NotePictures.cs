@@ -17,8 +17,8 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    const string IcoPicture = "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M21 15l-5-5L5 21";
-    const string IcoWrite = "M3 17c3-6 5-9 7-9s-2 8 0 8 3-5 5-5 0 4 2 4 2-1 4-2 M3 21h18";
+    internal const string IcoPicture = "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M21 15l-5-5L5 21";
+    internal const string IcoWrite = "M3 17c3-6 5-9 7-9s-2 8 0 8 3-5 5-5 0 4 2 4 2-1 4-2 M3 21h18";
 
     List<NotePictures.Picture> _notePics = [];
     WrapPanel? _notePicsPanel;

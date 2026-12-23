@@ -122,6 +122,7 @@ public sealed partial class VaultStore : SqliteDb
         InitVoice();
         Exec("CREATE TABLE IF NOT EXISTS studies(id INTEGER PRIMARY KEY, day TEXT NOT NULL, title TEXT NOT NULL, passages TEXT, notes TEXT, questions TEXT, created TEXT)");
         InitReadingPaths();
+        InitCanvas();
         Exec("CREATE TABLE IF NOT EXISTS material_marks(id INTEGER PRIMARY KEY, path TEXT NOT NULL, name TEXT NOT NULL, block INT, start_off INT, text TEXT NOT NULL, color TEXT, note TEXT, created TEXT)");
         InitMaterialSync();
         // links from older versions lead by title: they get the number of their document
@@ -652,7 +653,7 @@ public sealed partial class VaultStore : SqliteDb
     /// </summary>
     public void Wipe()
     {
-        InTransaction(0, [.. new[] { "notes", "read_chapters", "folders", "marks", "mark_tags", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "prayers", "bookmarks", "last_position", "headings", "mark_places", "studies", "reading_paths", "trash", "material_marks", "material_gone", "images", "voice_notes" }
+        InTransaction(0, [.. new[] { "notes", "read_chapters", "folders", "marks", "mark_tags", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "prayers", "bookmarks", "last_position", "headings", "mark_places", "studies", "reading_paths", "trash", "material_marks", "material_gone", "images", "voice_notes", "canvases", "canvas_cards", "canvas_arrows" }
             .Select(table => $"DELETE FROM {table}")]);
         SharedRead?.Clear();
     }
@@ -827,6 +828,7 @@ public sealed partial class VaultStore : SqliteDb
         // first with the old title, so a link that only has that title gets the number before the title goes
         NumberAllLinks(con);
         KeepDocumentVersion(con, id, title, body);   // the text as it was, before it is overwritten
+        RenameOnCanvases(con, id, title);
         using (var cmd = con.CreateCommand())
         {
             cmd.CommandText = "UPDATE documents SET title=$t, body=$b, path=$p, template=$m, updated=$n, folder_id=$f WHERE id=$i";

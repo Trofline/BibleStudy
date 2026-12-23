@@ -9,7 +9,7 @@ Das vollständige Handbuch zu BibleStudy: jedes Kürzel, jede Funktion, Anwendun
 3. [Suche](03-suche.md): Syntax, Strong-Nummern, Personen, Orte, Suche bauen
 4. [Grundtext, Wortstudie und Analyse](04-grundtext-wortstudie.md): Strong, Lexika, Morphologie, Grammatiksuche, Querverweise
 5. [Notizen, Markierungen und Lesezeichen](05-notizen-markierungen-lesezeichen.md)
-6. [Dokumente und Wissen](06-dokumente-wissen.md): Editor, Verknüpfungen, Ordner, Wissensgraph
+6. [Dokumente und Wissen](06-dokumente-wissen.md): Editor, Verknüpfungen, Ordner, Wissensgraph, Canvas
 7. [Planen](07-planen.md): Leseliste, To-dos, Gebete, Lesepläne, Auswendiglernen, Sprachen
 8. [Der Predigt-Editor](08-predigt.md)
 9. [Graphen, Karte, Zeitleiste und Stammbaum](09-graphen-karte.md)
