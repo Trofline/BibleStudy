@@ -39,13 +39,14 @@ public partial class MainWindow
     }
 
     /// <summary>The runs of a paragraph: its bold and italic parts, links on Bible references, marks with their color; and what the pointer does on it.</summary>
-    void FillMaterialText(SelectableTextBlock tb, Block b, int textNo, string path)
+    /// <param name="offset">Where this text begins in the paragraph the marks count in: a cell is a piece of its row.</param>
+    void FillMaterialText(SelectableTextBlock tb, Block b, int textNo, string path, int offset = 0)
     {
         // found and chosen words keep their letters readable: a light tint of the accent, not a full bar
         if (Res("BsAccent") is ISolidColorBrush accent) { tb.SelectionBrush = new SolidColorBrush(accent.Color, 0.3); tb.SelectionForegroundBrush = Res("BsText"); }
         var whole = string.Concat(b.Spans.Select(s => s.Text));
         var links = DocumentLinks.LinkPieces(whole).Select(v => (Start: v.Index, End: v.Index + v.Length, v.Ref, To: v.EndInChapter, v.More)).ToList();   // "2,9.16": one link that chooses 9 and 16
-        var marks = _matMarks.Where(m => m.TextNo == textNo && m.Start + m.Mark.Text.Length <= whole.Length).Select(m => (Start: m.Start, End: m.Start + m.Mark.Text.Length, m.Mark)).ToList();
+        var marks = _matMarks.Where(m => m.TextNo == textNo).Select(m => (Start: Math.Max(0, m.Start - offset), End: Math.Min(whole.Length, m.Start - offset + m.Mark.Text.Length), m.Mark)).Where(m => m.End > m.Start).ToList();
 
         // the text is cut wherever a span, a link or a mark begins or ends; each piece gets its looks
         var cuts = new SortedSet<int> { 0, whole.Length };
@@ -143,8 +144,8 @@ public partial class MainWindow
             var title = Path.GetFileNameWithoutExtension(path);
             if (chosen.Length > 0)
             {
-                menu.Items.Add(Colors(L("Markieren"), hex => AddMaterialMark(path, textNo, s0, chosen, hex, null, tb)));
-                menu.Items.Add(Item(L("Markieren mit Notiz …"), () => AddMaterialMark(path, textNo, s0, chosen, _settings.DefaultColor, "", tb)));
+                menu.Items.Add(Colors(L("Markieren"), hex => AddMaterialMark(path, textNo, offset + s0, chosen, hex, null, tb)));
+                menu.Items.Add(Item(L("Markieren mit Notiz …"), () => AddMaterialMark(path, textNo, offset + s0, chosen, _settings.DefaultColor, "", tb)));
                 menu.Items.Add(Item(L("Auf dem Beamer zeigen"), () => ProjectText(title, chosen)));
                 menu.Items.Add(Item(L("Kopieren"), async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } c) await c.SetTextAsync(chosen); }));
             }
@@ -160,6 +161,11 @@ public partial class MainWindow
                 if (menu.Items.Count > 0) menu.Items.Add(new Separator());
                 menu.Items.Add(Item(L("Bibelstelle öffnen"), () => _ = OpenMaterialRefAsync(link.Ref, link.To, link.More)));
                 menu.Items.Add(Item(L("Bibelstelle auf dem Beamer zeigen"), () => _ = ProjectVersesAsync(link.Ref, link.To, more: link.More)));
+            }
+            if (b.Row is { } row)
+            {
+                if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+                menu.Items.Add(Item(L("Tabelle für ein Dokument kopieren"), () => _ = CopyMaterialTableAsync(row.Shape, path)));
             }
             if (chosen.Length == 0)
             {
@@ -206,7 +212,7 @@ public partial class MainWindow
         ReloadMaterialMarks();
         StatusText.Text = L("Markiert. Die Datei selbst bleibt unverändert.");
         if (note is not null && _matMarks.FirstOrDefault(m => m.Mark.Id == id).Mark is { } made)
-            EditMaterialNote(_matBlocks.FirstOrDefault(x => x.TextNo == textNo).Text ?? anchor, made);
+            EditMaterialNote(_matBlocks.FirstOrDefault(x => x.TextNo == textNo).Control is { } c ? MaterialTextAt(c, start).Text ?? anchor : anchor, made);
     }
 
     void RemoveMaterialMark(MaterialMark mark)
@@ -236,10 +242,9 @@ public partial class MainWindow
         var i = _matBlocks.FindIndex(x => x.TextNo == textNo);
         if (i < 0) return;
         var old = _matBlocks[i];
-        var made = BlockControl(old.Block, path, _matShowVersion, textNo);
-        var at = _matView.Children.IndexOf(old.Control);
-        if (at < 0) return;
-        _matView.Children[at] = made;
+        if (old.Control.Parent is not Panel panel || panel.Children.IndexOf(old.Control) is not (>= 0 and var at)) return;
+        var made = old.Block.Row is { } row ? MaterialTableRow(old.Block, row, path, textNo, first: at == 0) : BlockControl(old.Block, path, _matShowVersion, textNo);
+        panel.Children[at] = made;
         _matBlocks[i] = (old.Block, made, textNo, TextOf(made));
     }
 

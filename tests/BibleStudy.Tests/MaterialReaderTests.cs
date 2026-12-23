@@ -139,6 +139,83 @@ public class MaterialReaderTests : IDisposable
         Assert.Contains("Thema", doc.Blocks[3].Text);
     }
 
+    static string Cell(string text, string props = "", string look = "") => $"<w:tc><w:tcPr>{props}</w:tcPr><w:p>{(look == "center" ? "<w:pPr><w:jc w:val=\"center\"/></w:pPr>" : "")}<w:r>{(look == "b" ? "<w:rPr><w:b/></w:rPr>" : "")}<w:t xml:space=\"preserve\">{text}</w:t></w:r></w:p></w:tc>";
+    static List<string> Cells(Block row) => row.Row!.Cells.Select(c => row.Text.Substring(c.Start, c.Length)).ToList();
+
+    [Fact]
+    public void Word_tables_know_their_cells_columns_and_heading()
+    {
+        var xml = $"""
+            <w:document xmlns:w="{Wns}"><w:body>
+              <w:tbl><w:tblGrid><w:gridCol w:w="1000"/><w:gridCol w:w="3000"/><w:gridCol w:w="2000"/></w:tblGrid>
+                <w:tr>{Cell("Bereich", look: "b")}{Cell("Altes Testament", look: "b")}{Cell("Neues Testament", look: "b")}</w:tr>
+                <w:sdt><w:sdtContent><w:tr>{Cell("Empfänger", "<w:vMerge w:val=\"restart\"/>", "b")}<w:tc><w:p><w:r><w:t>Leviten</w:t></w:r></w:p><w:p><w:r><w:t>(4. Mose 18,21)</w:t></w:r></w:p></w:tc>{Cell("1. Kor 9,14", look: "center")}</w:tr></w:sdtContent></w:sdt>
+                <w:tr>{Cell("", "<w:vMerge/>")}{Cell("über zwei Spalten", "<w:gridSpan w:val=\"2\"/>")}</w:tr>
+                <w:tr>{Cell("")}{Cell("")}{Cell("")}</w:tr>
+              </w:tbl>
+              <w:p><w:r><w:t>Danach</w:t></w:r></w:p>
+              <w:tbl><w:tr>{Cell("Kasten")}</w:tr></w:tbl>
+              <w:tbl><w:tr>{Cell("")}</w:tr></w:tbl>
+            </w:body></w:document>
+            """;
+        var blocks = MaterialReader.Read(Zip("Tabellen.docx", ("word/document.xml", xml))).Blocks;
+        Assert.Equal([BlockKind.TableRow, BlockKind.TableRow, BlockKind.TableRow, BlockKind.TableRow, BlockKind.Paragraph, BlockKind.TableRow], blocks.Select(b => b.Kind));
+        var rows = blocks.Take(4).ToList();
+        Assert.Equal([1000, 3000, 2000], rows[0].Row!.Shape.Widths);
+        Assert.All(rows, r => Assert.Same(rows[0].Row!.Shape, r.Row!.Shape));
+        Assert.NotSame(rows[0].Row!.Shape, blocks[5].Row!.Shape);
+        Assert.Equal([true, false, false, false], rows.Select(r => r.Row!.Header));
+        Assert.Equal(["Empfänger", "Leviten\n(4. Mose 18,21)", "1. Kor 9,14"], Cells(rows[1]));
+        Assert.Equal(CellAlign.Center, rows[1].Row!.Cells[2].Align);
+        Assert.True(Assert.Single(MaterialTables.CellSpans(rows[1], rows[1].Row!.Cells[0])).Bold);
+        Assert.True(rows[2].Row!.Cells[0].Continued);
+        Assert.Equal((1, 2), (rows[2].Row!.Cells[1].Column, rows[2].Row!.Cells[1].Across));
+        Assert.False(blocks[5].Row!.Header);   // a single row is no heading of anything
+        // the text of a row stays as it was, so marks made before are still at their place
+        Assert.Equal("Bereich  │  Altes Testament  │  Neues Testament", rows[0].Text);
+
+        var md = MaterialTables.ToMarkdown(rows);
+        Assert.Equal("| Bereich | Altes Testament | Neues Testament |\n| --- | --- | --- |\n| **Empfänger** | Leviten (4. Mose 18,21) | 1. Kor 9,14 |\n|   | über zwei Spalten |   |\n|   |   |   |\n", md);
+        var back = MaterialReader.ReadMarkdown(md + "\nDanach");
+        Assert.Equal(["Empfänger", "Leviten (4. Mose 18,21)", "1. Kor 9,14"], Cells(back[1]));
+        Assert.Equal("Danach", back[^1].Text);
+    }
+
+    [Fact]
+    public void A_table_over_two_pages_stays_one_table()
+    {
+        var xml = $"""
+            <w:document xmlns:w="{Wns}"><w:body><w:tbl>
+              <w:tr>{Cell("A")}{Cell("B")}</w:tr>
+              <w:tr><w:tc><w:p><w:r><w:lastRenderedPageBreak/><w:t>C</w:t></w:r></w:p></w:tc>{Cell("D")}</w:tr>
+            </w:tbl></w:body></w:document>
+            """;
+        var blocks = MaterialReader.Read(Zip("Zwei.docx", ("word/document.xml", xml))).Blocks;
+        Assert.Equal([BlockKind.Page, BlockKind.TableRow, BlockKind.Page, BlockKind.TableRow], blocks.Select(b => b.Kind));
+        Assert.Same(blocks[1].Row!.Shape, blocks[3].Row!.Shape);
+    }
+
+    [Fact]
+    public void OpenDocument_tables_keep_their_cells_and_pages()
+    {
+        const string content = """
+            <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"><office:body><office:text>
+              <text:p>Davor</text:p>
+              <table:table><table:table-column table:number-columns-repeated="3"/>
+                <table:table-header-rows><table:table-row><table:table-cell><text:p>A</text:p></table:table-cell><table:table-cell table:number-columns-spanned="2"><text:p>B</text:p></table:table-cell><table:covered-table-cell/></table:table-row></table:table-header-rows>
+                <text:soft-page-break/>
+                <table:table-row><table:table-cell><text:p>Röm 8,28</text:p><text:p>Zeile 2</text:p></table:table-cell><table:table-cell/><table:table-cell><text:p>D</text:p></table:table-cell></table:table-row>
+              </table:table>
+              <text:p>Danach</text:p>
+            </office:text></office:body></office:document-content>
+            """;
+        var blocks = MaterialReader.Read(Zip("Tabelle.odt", ("content.xml", content))).Blocks;
+        Assert.Equal([BlockKind.Page, BlockKind.Paragraph, BlockKind.TableRow, BlockKind.Page, BlockKind.TableRow, BlockKind.Paragraph], blocks.Select(b => b.Kind));
+        Assert.Equal(["A", "B"], Cells(blocks[2]));
+        Assert.Equal((true, 3), (blocks[2].Row!.Header, blocks[2].Row!.Shape.Widths.Count));
+        Assert.Equal(["Röm 8,28\nZeile 2", "", "D"], Cells(blocks[4]));
+    }
+
     [Fact]
     public void Word_pictures_are_taken_out_after_their_paragraph()
     {
@@ -255,6 +332,7 @@ public class MaterialReaderTests : IDisposable
         Assert.Contains(doc.Blocks, b => b.Text == head && b.Anchors!.Contains("_Toc1"));
         Assert.Contains(doc.Blocks, b => b.Text == "Text des Kapitels.");
         Assert.Contains(doc.Blocks, b => b.Kind == BlockKind.TableRow && b.Text.Contains("Zelle A") && b.Text.Contains("Zelle B"));
+        Assert.Equal(["Zelle A", "Zelle B"], Cells(doc.Blocks.Single(b => b.Kind == BlockKind.TableRow)));
         Assert.True(MaterialReader.CanShow("Mappe.DOC"));
     }
 

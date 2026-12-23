@@ -114,12 +114,14 @@ Der Reiter **Materialien** (in der Leiste „Material“) zeigt Unterlagen, die 
 
 Was sich öffnet:
 
-- **Word (.docx und das alte .doc)**, **OpenDocument (.odt)**, **RTF**, **PowerPoint (.pptx)**: Text mit Überschriften, Listen, Tabellenzeilen, Fett und Kursiv, dazu die Bilder aus der Datei (beim alten .doc nur der Text). Auch große Mappen mit Hunderten von Seiten öffnen sich in ein, zwei Sekunden.
+- **Word (.docx und das alte .doc)**, **OpenDocument (.odt)**, **RTF**, **PowerPoint (.pptx)**: Text mit Überschriften, Listen, Tabellen, Fett und Kursiv, dazu die Bilder aus der Datei (beim alten .doc nur der Text). Auch große Mappen mit Hunderten von Seiten öffnen sich in ein, zwei Sekunden.
 - **PDF**: als **Seitenbilder**, also so, wie es gedruckt aussieht, auch eingescannte Blätter. „Nur Text zeigen“ schaltet auf den Text um, der sich markieren und kopieren lässt.
 - **Text, Markdown, Webseiten, Bilder** (PNG, JPG, GIF, BMP, WebP).
 - Alles andere, etwa Tabellen oder Audio, öffnet **mit seinem eigenen Programm**.
 
 Neue, umbenannte oder gelöschte Dateien im Ordner erscheinen von selbst; eine geöffnete Datei, die gerade geändert wurde, wird neu gezeigt. Bibelstellen im Text („Röm 8,28“) sind farbig unterstrichen; ein Klick darauf öffnet die Stelle im Lesen-Tab, bei „Röm 8,28-30“ mit allen drei Versen gewählt, bei „4. Mose 18,21.24“ mit Vers 21 und 24. Dieselben Stellen stehen auch als Knöpfe über dem Text. Der Knopf links neben den Dateireitern blendet die Ordnerliste aus und wieder ein; so hat das Dokument die ganze Breite, gerade in der geteilten Ansicht. Zusammen mit der **geteilten Ansicht** (Kapitel 2.12) steht sie dann direkt neben der Datei.
+
+**Tabellen** aus Word, OpenDocument und Markdown stehen als Tabellen da, mit anklickbaren Bibelstellen in den Zellen. Ist eine Tabelle zu breit (am Handy, in der geteilten Ansicht), lässt sie sich seitlich schieben. Ein Rechtsklick (am Handy: lange drücken) → **Tabelle für ein Dokument kopieren** übernimmt sie in den Editor: dort einfügen, und sie ist wieder eine Tabelle.
 
 **Inhaltsverzeichnis:** Hat eine Datei ein eigenes Inhaltsverzeichnis, steht es im Text; jede Zeile ist anklickbar und springt zu ihrem Abschnitt. Der Knopf **Inhalt** über der Datei zeigt das Verzeichnis jederzeit als Liste mit Suchfeld, auch weit unten im Dokument. Hat eine Datei kein Verzeichnis, listet „Inhalt“ ihre Überschriften; bei einem PDF seine Lesezeichen (ein Klick springt zur Seite).
 

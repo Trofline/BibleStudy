@@ -62,6 +62,7 @@ public partial class MainWindow
         // another window (notice, update question) is open: try again a little later
         if (OwnedWindows.Count > 0 || SplashWindow.IsShowing) { DispatcherTimer.RunOnce(() => OfferTour(), TimeSpan.FromSeconds(FirstIntroDue ? 0.5 : 5)); return; }
         if (_settings.TourPending && !_settings.SetupDone) { _ = RunSetupThenTourAsync(); return; }
+        if (!_prepAsked) { _ = PrepareThenGoOnAsync(); return; }   // everything is loaded once, visibly, before the questions and the patch notes
         if (_settings.TourPending) { _settings.LastSeenVersion = AppPaths.Version; _ = FirstStartToursAsync(); return; }   // a new installation has nothing "new" to read
         if (!_settings.BackupAsked && _settings.BackupSchedule == "off") { _ = AskForBackupAsync(); return; }
         if (!_settings.TabToursAsked) { _ = AskTabToursThenGoOnAsync(); return; }

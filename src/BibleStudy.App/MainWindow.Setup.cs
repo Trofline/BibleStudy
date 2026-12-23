@@ -44,9 +44,9 @@ public partial class MainWindow
             note.Text = chosenCode == Loc.Code ? "" : LText(chosenCode, "Die neue Sprache gilt nach einem Neustart des Programms.");
         };
 
-        var offline = new CheckBox { Content = L("Diese Übersetzung jetzt für die Offline-Nutzung laden (einige Minuten, geht auch später)"), IsChecked = false };
-        var refs = new CheckBox { Content = L("Querverweise laden (für Graphen und die Vers-Übersicht)"), IsChecked = false };
-        var status = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
+        // everything is loaded right after the setup, on a page with its progress (MainWindow.AutoResources.cs)
+        var load = new CheckBox { Content = new TextBlock { Text = L("Alles gleich laden (empfohlen)"), TextWrapping = TextWrapping.Wrap }, IsChecked = _settings.AutoBasics };
+        var loadNote = new TextBlock { Text = L("Übersetzung, Suche, Querverweise, Wörterbücher, Grundtext und Karte kommen einmal am Anfang (ca. {0}). Danach wartest du nicht mehr, und fast alles geht ohne Internet.", MbText(BasicMb())), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
         var go = new Button { Content = L("Los geht’s"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
         var skip = new Button { Content = L("Überspringen"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 8, 0) };
 
@@ -69,7 +69,7 @@ public partial class MainWindow
         stack.Children.Add(new TextBlock { Text = L("5. Übersetzung zum Lesen"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(transBox);
         stack.Children.Add(new TextBlock { Text = L("6. Daten gleich laden"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
-        stack.Children.Add(offline); stack.Children.Add(refs); stack.Children.Add(status);
+        stack.Children.Add(load); stack.Children.Add(loadNote);
         stack.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { skip, go } });
 
         Window? win = null;
@@ -103,24 +103,16 @@ public partial class MainWindow
         void WireSetup()
         {
             skip.Click += (_, _) => Finish();
-            go.Click += async (_, _) =>
+            go.Click += (_, _) =>
             {
                 go.IsEnabled = skip.IsEnabled = langBox.IsEnabled = transBox.IsEnabled = false;
-                try
+                if (transBox.SelectedItem is TranslationInfo t)
                 {
-                    if (transBox.SelectedItem is TranslationInfo t)
-                    {
-                        LanguageBox.SelectedItem = t.LanguageName;
-                        TranslationBox.SelectedItem = _all.FirstOrDefault(x => x.Id == t.Id) ?? t;
-                        if (offline.IsChecked == true)
-                        {
-                            var progress = new Progress<(int Done, int Total)>(p => status.Text = L("{0}: {1}/{2} Kapitel geladen …", t.ShortName, p.Done, p.Total));
-                            await OfflineDownloader.DownloadAsync(_provider, t.Id, progress);
-                        }
-                    }
-                    if (refs.IsChecked == true) { status.Text = L("Querverweise werden geladen …"); await BuildGraphAsync(); }
+                    LanguageBox.SelectedItem = t.LanguageName;
+                    TranslationBox.SelectedItem = _all.FirstOrDefault(x => x.Id == t.Id) ?? t;
+                    _settings.TranslationId = t.Id;   // the restart for a new language may come before its first chapter is there
                 }
-                catch (Exception ex) { status.Text = L("Fehler: ") + NetError.Describe(ex); await Task.Delay(2500); }
+                _settings.AutoBasics = load.IsChecked == true;
                 _settings.Language = chosenCode; _settings.SetupDone = true; SaveSettings();
                 Finish();
                 if (chosenCode != Loc.Code) Restart();

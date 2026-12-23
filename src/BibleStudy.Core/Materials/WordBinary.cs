@@ -113,7 +113,7 @@ public static class WordBinary
     static int I32(byte[] b, int i) => i + 4 <= b.Length ? BitConverter.ToInt32(b, i) : 0;
 
     sealed record Piece(int CpStart, int CpEnd, int Fc, bool Compressed);
-    sealed record ParaProps(int FcStart, int FcEnd, int Istd, bool List);
+    sealed record ParaProps(int FcStart, int FcEnd, int Istd, bool List, bool InTable = false, bool RowEnd = false);
 
     public static List<Block> Read(string path) => Read(File.ReadAllBytes(path));
 
@@ -182,6 +182,21 @@ public static class WordBinary
         var markAt = 0;
         var anchors = new List<string>();
 
+        // the rows of a table are kept until it is over: only then it is known how many columns it has
+        var rows = new List<List<string>>();
+        var cellLines = new List<string>();
+        void EndTable()
+        {
+            if (cellLines.Count > 0) { cells.Add(string.Join("\n", cellLines)); cellLines.Clear(); }
+            if (cells.Count > 0) { rows.Add(cells.ToList()); cells.Clear(); }
+            if (rows.Any(r => r.Any(c => c.Length > 0)))
+            {
+                var shape = MaterialTables.Shape(rows.Max(r => r.Count));
+                blocks.AddRange(rows.Select(r => MaterialTables.Row(shape, r.Select(c => new RawCell(c.Length > 0 ? [new Span(c.Replace('\t', ' '))] : [])).ToList(), header: false)));
+            }
+            rows.Clear();
+        }
+
         void EndParagraph(int cp, bool cell)
         {
             var line = Regex.Replace(cur.ToString().Replace('\u000B', '\n'), @" +", " ").Trim(' ', '\t');   // tabs stay: a line of the table of contents is "title<TAB>page"
@@ -189,12 +204,20 @@ public static class WordBinary
             cur.Clear();
             if (cell)
             {
-                // a cell ends with \x07; an empty "cell" right after the cells ends the row
-                if (line.Length == 0 && cells.Count > 0) { if (cells.Any(c => c.Length > 0)) blocks.Add(Block.Of(BlockKind.TableRow, string.Join("  │  ", cells))); cells.Clear(); }
-                else cells.Add(line);
+                // a cell ends with \x07, and so does the row (Word marks that one; without its mark: an empty "cell" right after the cells)
+                var end = PropsAt(cp);
+                if (cells.Count > 0 && (end is { InTable: true } ? end.RowEnd : line.Length == 0 && cellLines.Count == 0)) { rows.Add(cells.ToList()); cells.Clear(); cellLines.Clear(); }
+                else
+                {
+                    if (line.Length > 0) cellLines.Add(line);
+                    cells.Add(string.Join("\n", cellLines)); cellLines.Clear();
+                }
                 paraStart = cp + 1;
                 return;
             }
+            // a paragraph inside a cell that has more of them: a line of the cell
+            if (tocDepth == 0 && PropsAt(cp) is { InTable: true }) { if (line.Length > 0) cellLines.Add(line); link = null; paraStart = cp + 1; return; }
+            EndTable();
             if (line.Length > 0)
             {
                 var props = PropsAt(cp);
@@ -316,7 +339,7 @@ public static class WordBinary
                 var fcStart = I32(wd, page + r * 4);
                 var fcEnd = I32(wd, page + (r + 1) * 4);
                 var bOffset = wd[page + (crun + 1) * 4 + r * 13];
-                var istd = 0; var isList = false;
+                var istd = 0; var isList = false; var inTable = false; var rowEnd = false;
                 if (bOffset != 0)
                 {
                     var p = page + bOffset * 2;
@@ -331,12 +354,14 @@ public static class WordBinary
                     {
                         var sprm = U16(wd, q);
                         if (sprm is 0x460B or 0x260A) { if (sprm == 0x260A || U16(wd, q + 2) != 0) isList = true; }
+                        else if (sprm == 0x2416) inTable = wd[q + 2] != 0;   // sprmPFInTable, sprmPFTtp: a paragraph in a table, the end of a row
+                        else if (sprm == 0x2417) rowEnd = wd[q + 2] != 0;
                         var size = (sprm >> 13) switch { 0 or 1 => 1, 2 or 4 or 5 => 2, 3 => 4, 7 => 3, _ => -1 };
                         if (size < 0) size = sprm == 0xD608 ? U16(wd, q + 2) + 1 : wd[q + 2] + 1;   // variable length
                         q += 2 + size;
                     }
                 }
-                list.Add(new ParaProps(fcStart, fcEnd, istd, isList));
+                list.Add(new ParaProps(fcStart, fcEnd, istd, isList, inTable, rowEnd));
             }
         }
         list.Sort((a, b) => a.FcStart.CompareTo(b.FcStart));

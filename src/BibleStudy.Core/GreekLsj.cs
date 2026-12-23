@@ -31,13 +31,20 @@ public sealed partial class GreekLsj(HttpClient http, string cacheDir)
         return path;
     }
 
+    /// <summary>Only fetches the file, without reading it into the memory (the download manager and the first start).</summary>
+    public async Task DownloadAsync(CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+        try { await FileAsync(ct); } finally { _gate.Release(); }
+    }
+
     /// <summary>The entries for a Strong number such as "G2316" (empty when the lexicon has none).</summary>
     public async Task<IReadOnlyList<LsjEntry>> GetAsync(string strongId, CancellationToken ct = default)
     {
         if (_byStrong is null)
         {
             await _gate.WaitAsync(ct);
-            try { _byStrong ??= Parse(await File.ReadAllTextAsync(await FileAsync(ct), ct)); }
+            try { if (_byStrong is null) { var file = await FileAsync(ct); _byStrong = await Task.Run(() => Parse(File.ReadAllText(file)), ct); } }   // 24 MB: not on the thread of the window, which stood still meanwhile
             finally { _gate.Release(); }
         }
         var digits = new string(strongId.Skip(1).TakeWhile(char.IsAsciiDigit).ToArray());   // 0-9 only: int.Parse reads no digits of other scripts

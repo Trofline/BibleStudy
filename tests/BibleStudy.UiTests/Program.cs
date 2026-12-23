@@ -365,7 +365,7 @@ Check("a link to a list of verses chooses each of them and none between", chosen
     Call("SelectVerse", 1);
     var listLine = new SelectableTextBlock { FontSize = 20 };
     var listText = $"{rangeBook} {rangeCh},3.6";
-    Call("FillMaterialText", listLine, new BibleStudy.Core.Materials.Block(BibleStudy.Core.Materials.BlockKind.Paragraph, [new BibleStudy.Core.Materials.Span(listText)]), 0, "liste.md");
+    Call("FillMaterialText", listLine, new BibleStudy.Core.Materials.Block(BibleStudy.Core.Materials.BlockKind.Paragraph, [new BibleStudy.Core.Materials.Span(listText)]), 0, "liste.md", 0);
     var listWin = new Window { Width = 500, Height = 120, Content = listLine }; listWin.Show(); Settle(200);
     var lastNumber = listLine.TextLayout.HitTestTextPosition(listText.Length - 1);
     var at = listLine.TranslatePoint(lastNumber.Center, listWin)!.Value;
@@ -2254,8 +2254,37 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var files = Directory.Exists(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!) ? Directory.GetFiles(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!, "*.png").Length : 0;
     Click(wonder.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("primary"))); Pump();
     Check("picture: is saved", Directory.GetFiles(Environment.GetEnvironmentVariable("BIBLESTUDY_EXPORTDIR")!, "*.png").Length == files + 1);
+    Open(Wonder.Rooms);
+    {
+        // the places in 3D: choose one, go by button, key and tap, look from above, open a verse
+        var rooms = (RoomsView)wonder.Content!; var room = (RoomCanvas)typeof(RoomsView).GetProperty("Canvas", All)!.GetValue(rooms)!;
+        Button Of(string name) => rooms.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == name || ToolTip.GetTip(b) as string == name || b.Content as string == name);
+        T R<T>(string field) => (T)typeof(RoomCanvas).GetField(field, All)!.GetValue(room)!;
+        void Still() => Wait(() => !R<bool>("_running"), 30);
+        Check("places: five cards", rooms.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b)?.Length > 0) >= 5);
+        Click(Of("Die Stiftshütte")); Wait(() => room.Shown is not null, 60); Still();
+        Check("places: the tabernacle stands", room.Shown?.Id == "tabernacle" && room.Station == 0 && !room.FromAbove);
+        Click(Of("Nächste Station")); Still();
+        System.Numerics.Vector3 Feet() => R<System.Numerics.Vector3>("_feet");
+        Check("places: next leads to the second station", room.Station == 1 && (Feet() - room.Shown!.Spots[1].At).Length() < 0.3f, Feet().ToString());
+        var stood = Feet(); room.Focus(); win.KeyPress(Key.S, RawInputModifiers.None, PhysicalKey.S, "s"); Settle(500); win.KeyRelease(Key.S, RawInputModifiers.None, PhysicalKey.S, "s"); Still();
+        Check("places: the keys walk", (Feet() - stood).Length() > 0.2f, Feet().ToString());
+        var c0 = Center(room, win); var yaw = R<float>("_yaw");
+        win.MouseMove(c0); win.MouseDown(c0, MouseButton.Left); win.MouseMove(c0 + new Point(60, 0)); win.MouseMove(c0 + new Point(120, 0)); Pump(2); win.MouseUp(c0 + new Point(120, 0), MouseButton.Left); Still();
+        Check("places: dragging looks around", Math.Abs(R<float>("_yaw") - yaw) > 3);
+        Click(Of("Von oben ansehen")); Still();
+        Check("places: from above", room.FromAbove);
+        Click(Of("Wieder hineingehen")); Still();
+        Check("places: down again", !room.FromAbove);
+        Shot(win, "rooms");
+        Click(Of("Alle Orte")); Check("places: back to the cards", Of("Salomos Tempel").IsEffectivelyVisible);
+        Click(Of("Die Stiftshütte")); Pump(); Check("places: what stands is not built again", room.Shown?.Id == "tabernacle");
+        var verse = rooms.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && (ToolTip.GetTip(b) as string)?.EndsWith("lesen") == true);
+        var asked = ""; rooms.OpenVerse += (b, c, v) => asked = $"{b} {c}:{v}";
+        Click(verse); Settle(300); Check("places: a verse is opened", asked == "EXO 27:16" || asked == "EXO 27:9", asked);   // (the test Bible itself has only Genesis 1)
+    }
     Click(C<Button>("HomeBtn")); Pump();
-    Check("start page: ends the page and shows the three cards", !wonder.IsVisible && C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().FirstOrDefault()?.Children.Count == 3);
+    Check("start page: ends the page and shows the four cards", !wonder.IsVisible && C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().FirstOrDefault()?.Children.Count == 4);
     Click(C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().First().Children[1]);
     Check("start page: a card opens its page", wonder.IsVisible && wonder.Content is LineageView && !C<HomeView>("Home").IsVisible);
     var backTask = (Task)Call("GoBackAsync")!; Pump();
@@ -2333,13 +2362,45 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     Show();
-    Check("start page: parts are left out", home.GetVisualDescendants().OfType<DiscoverRow>().First().Children.Count == 2 && !Texts().Any(t => t.StartsWith("GUTEN ")));
+    Check("start page: parts are left out", home.GetVisualDescendants().OfType<DiscoverRow>().First().Children.Count == 3 && !Texts().Any(t => t.StartsWith("GUTEN ")));
     double Top(string s) => home.GetVisualDescendants().OfType<TextBlock>().First(t => string.Equals(t.Text, s, StringComparison.OrdinalIgnoreCase)).TranslatePoint(default, home)!.Value.Y;
     Check("start page: a block moved to the top", Top("Lesereise") < Top("Bibel") && !rows["journey"].Up.IsEnabled && ((Panel)rows["journey"].Row.Parent!).Children[0] == rows["journey"].Row);
     var reset = win.GetLogicalDescendants().OfType<Button>().First(b => b.Content as string == "Standard wiederherstellen");
     reset.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Show();
     Check("start page: as it was", set.HomeOrder.Count == 0 && set.HomeHidden.Count == 0 && checks.Values.All(c => c.IsChecked == true && c.IsEnabled) && Top("Bibel") < Top("Lesereise"));
     Call("ShowReader"); Pump();
+}
+
+// a table of a Word file is a table: cells beside each other, references to click, marks and search inside a cell (MainWindow.MaterialTables)
+{
+    var dir = Path.Combine(Path.GetTempPath(), "bs_test_materials"); Directory.CreateDirectory(dir);
+    var file = Path.Combine(dir, "Tabelle.docx"); File.Delete(file);
+    using (var zip = System.IO.Compression.ZipFile.Open(file, System.IO.Compression.ZipArchiveMode.Create))
+    using (var w = new StreamWriter(zip.CreateEntry("word/document.xml").Open()))
+    {
+        string Row(params string[] cells) => "<w:tr>" + string.Concat(cells.Select(c => $"<w:tc><w:p><w:r><w:t>{c}</w:t></w:r></w:p></w:tc>")) + "</w:tr>";
+        w.Write("<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl><w:tblPr><w:tblLook w:firstRow=\"1\"/></w:tblPr>"
+            + Row("Bereich", "Altes Testament", "Neues Testament") + Row("Empfänger", "Leviten in Jerusalem (4. Mose 18,21)", "Bedürftige (1. Kor 9,14)") + "</w:tbl></w:body></w:document>");
+    }
+    var host = C<Panel>("MaterialsHost");
+    Call("BuildMaterials"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("MaterialsTab", All)!.GetValue(win)!); Settle(300);
+    Call("OpenMaterial", file); Settle(600);
+    List<SelectableTextBlock> CellsOf() => host.GetVisualDescendants().OfType<SelectableTextBlock>().Where(t => t.Tag is int).ToList();
+    string Words(SelectableTextBlock t) => string.Concat(t.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text));
+    double X(int i) => CellsOf()[i].TranslatePoint(default, host)!.Value.X; double Y(int i) => CellsOf()[i].TranslatePoint(default, host)!.Value.Y;
+    Check("materials: a Word table has its cells", CellsOf().Select(Words).SequenceEqual(["Bereich", "Altes Testament", "Neues Testament", "Empfänger", "Leviten in Jerusalem (4. Mose 18,21)", "Bedürftige (1. Kor 9,14)"]), string.Join(" / ", CellsOf().Select(Words)));
+    if (CellsOf().Count == 6)
+    {
+        Check("materials: the columns stand below each other", Math.Abs(X(1) - X(4)) < 1 && Math.Abs(X(2) - X(5)) < 1 && X(1) > X(0) && Math.Abs(Y(3) - Y(5)) < 1 && Y(3) > Y(0));
+        Check("materials: the reference in a cell is a link", CellsOf()[4].Inlines!.OfType<Avalonia.Controls.Documents.Run>().Any(r => r.Text == "4. Mose 18,21" && r.TextDecorations is not null));
+        var start = (int)CellsOf()[4].Tag!;
+        Call("AddMaterialMark", file, 1, start, "Leviten", "#FFD54F", null, host); Settle(300);
+        Check("materials: a mark lies in its cell", CellsOf().Count == 6 && CellsOf()[4].Inlines!.OfType<Avalonia.Controls.Documents.Run>().Single(r => r.Background is not null).Text == "Leviten");
+        Call("ShowMaterialPlace", 1, start + 11, 9); Settle(200);
+        Check("materials: a place found is chosen in its cell", CellsOf()[4].SelectedText == "Jerusalem", CellsOf()[4].SelectedText);
+        Shot(win, "material-table");
+    }
+    Call("CloseMaterial", file); Call("ShowReader"); Pump();
 }
 
 // single verses changed: the sign beside the number, changing back to the original, the file with both, and the question when it is read in

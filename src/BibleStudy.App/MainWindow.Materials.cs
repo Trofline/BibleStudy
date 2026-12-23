@@ -389,7 +389,7 @@ public partial class MainWindow
         }
         _matInfo.Text = doc.Problem is { } problem && !(isPdf && !_matPdfText) ? problem
             : isPdf && !_matPdfText ? ""
-            : MaterialReader.Pictures.Contains(Path.GetExtension(path)) ? "" : L("Nur Text und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.");
+            : MaterialReader.Pictures.Contains(Path.GetExtension(path)) ? "" : L("Text, Tabellen und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.");
 
         // the Bible references of the file: a few stand above the text, all of them behind a button (a big file has hundreds;
         // as chips they pushed the text out of sight); a click opens the passage (in the split view beside the file)
@@ -418,7 +418,7 @@ public partial class MainWindow
         _matView.Children.Clear();
         AnimateIn(_matView, 0, 14);   // the opened file rises softly into place
         _matScroll.Offset = default;
-        _matBlocks.Clear(); _pdfPageMarks.Clear(); _pdfNextPage = 0; _pdfMore = null;
+        _matBlocks.Clear(); _matColumns.Clear(); _pdfPageMarks.Clear(); _pdfNextPage = 0; _pdfMore = null;
         _matSelected = null;
         LoadMaterialMarks(path, doc);
         UpdateMarksButton(path);
@@ -436,9 +436,19 @@ public partial class MainWindow
         SetMaterialPages(doc, isPdf && !_matPdfText, path, version);
         if (isPdf && !_matPdfText) { await ShowPdfPagesAsync(path, 0, version); MaterialArrived(path, version); return; }
         var textNo = 0;
+        StackPanel? rows = null; TableShape? table = null;   // the table whose rows come now
         foreach (var b in doc.Blocks)
         {
             var n = b.Kind == BlockKind.Image ? -1 : textNo++;   // pictures are not counted: a place found in the text alone fits here too
+            if (b.Row is { } row)
+            {
+                if (rows is null || !ReferenceEquals(row.Shape, table)) { _matView.Children.Add(MaterialTableFrame(table = row.Shape, doc.Blocks, out rows)); }
+                var line = MaterialTableRow(b, row, path, n, first: rows.Children.Count == 0);
+                _matBlocks.Add((b, line, n, TextOf(line)));
+                rows.Children.Add(line);
+                continue;
+            }
+            rows = null;   // a new page inside a table: it goes on below in a frame of its own
             var c = BlockControl(b, path, version, n);
             _matBlocks.Add((b, c, n, TextOf(c)));
             _matView.Children.Add(c);
@@ -683,7 +693,6 @@ public partial class MainWindow
                 tb.FontSize = 16;
                 result = new DockPanel { Margin = new(10, 0, 0, 0), Children = { new TextBlock { Text = "•", FontSize = 16, Width = 18, [DockPanel.DockProperty] = Dock.Left }, tb } };
                 break;
-            case BlockKind.TableRow: tb.FontSize = 15; tb.Opacity = 0.95; break;
             default: tb.FontSize = 16; tb.LineHeight = 26; break;
         }
         return WithMaterialNotes(result, textNo);

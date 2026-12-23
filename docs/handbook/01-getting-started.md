@@ -16,7 +16,7 @@ BibleStudy is a free, open-source Bible study program for Windows, Linux, and ma
 
 The guiding principle is **Scripture alone**: the Bible text comes first. BibleStudy brings **no commentaries**; if you like, you read in your own (see [Chapter 4.17](04-original-text-word-study.md)).
 
-**The program contains no Bible texts.** Translations, dictionaries, and data are downloaded from their original source only when you need them, and are then kept in the cache on your computer. You can see the license and origin in the footer and under *Settings → Sources and licenses*.
+**The program contains no Bible texts.** Translations, dictionaries, and data are downloaded once from their original source after the setup (with a progress page) and are then kept in the cache on your computer. You can see the license and origin in the footer and under *Settings → Sources and licenses*.
 
 ## 1.2 Installation
 
@@ -64,7 +64,9 @@ The data folder contains, among other things:
 
 On first start, the program asks you to agree to short terms of use. After that you see the **Home** page with all the books of the Bible. Click a book to see its chapters, and click a chapter to open it.
 
-The first time you open a translation, it is downloaded. If you want to work without internet, turn on offline availability for the selected translation under *Settings* (see [Chapter 13](13-settings.md)).
+After the setup the page **Getting everything ready** appears: BibleStudy loads once what you will need later, namely the chosen translation with its search (also the one in your own words), cross references, dictionaries, original text, syntax and the map. That is about 900 MB on a computer and about 400 MB on a phone. The translation comes first; with **Start reading** you go on right away and the rest loads in the background (on a computer the footer shows how far it is, on a phone *More* does). If it breaks off, it goes on later where it stopped. A phone asks before it uses mobile data for this. After an update the page only comes when something bigger is new. If you do not want this, untick *Load everything now* in the setup.
+
+Another translation is loaded chapter by chapter as soon as you open it, and is complete after the next start (see [Chapter 13](13-settings.md)).
 
 ### The Tour
 

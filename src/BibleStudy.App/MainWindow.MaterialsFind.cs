@@ -211,9 +211,12 @@ public partial class MainWindow
         var entry = _matBlocks.FirstOrDefault(x => x.TextNo == textNo);
         if (entry.Control is null) return;
         ScrollToControl(entry.Control);
-        if (_matSelected is { } old && old != entry.Text) old.SelectionEnd = old.SelectionStart;
-        if (entry.Text is { } tb)
+        var (text, from) = MaterialTextAt(entry.Control, start);
+        start -= from;
+        if (_matSelected is { } old && old != text) old.SelectionEnd = old.SelectionStart;
+        if (text is { } tb)
         {
+            if (entry.Block.Row is not null) tb.BringIntoView();   // a wide table may have to move sideways
             var len = (tb.Text ?? string.Concat(tb.Inlines?.OfType<Run>().Select(r => r.Text) ?? [])).Length;
             tb.SelectionStart = Math.Clamp(start, 0, len);
             tb.SelectionEnd = Math.Clamp(start + length, 0, len);
