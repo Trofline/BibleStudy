@@ -8,23 +8,24 @@ using Avalonia.Platform;
 
 namespace BibleStudy.App;
 
-/// <summary>"Entdecken" on the start page: three cards in a row, each with a little picture of what it opens.</summary>
+/// <summary>"Entdecken" on the start page: up to three cards in a row, each with a little picture of what it opens.</summary>
 public sealed class DiscoverRow : Grid
 {
     readonly Action<Wonder> _open;
     readonly (Wonder What, string Title, string Text, Control Picture)[] _cards;
     bool? _narrow;
 
-    public DiscoverRow(Action<Wonder> open, Func<BibleArt.Data>? art)
+    public DiscoverRow(Action<Wonder> open, Func<BibleArt.Data>? art, Func<Wonder, bool> shows)
     {
         _open = open;
-        ColumnDefinitions = new ColumnDefinitions("*,*,*");
         _cards =
         [
             (Wonder.Globe, L("Bibel-Globus"), L("Die Reisen von Abraham, Mose und Paulus"), new Image { Source = GlobePicture(), Stretch = Stretch.Uniform }),
             (Wonder.Lineage, L("Von Adam bis Jesus"), L("Der Stammbaum zum Antippen"), new LineagePicture()),
             (Wonder.Art, L("Mein Kunstwerk"), L("Ein Bild aus allem, was du gelesen und markiert hast"), new ArtPicture(art)),
         ];
+        _cards = [.. _cards.Where(c => shows(c.What))];
+        ColumnDefinitions = new ColumnDefinitions(string.Join(',', _cards.Select(_ => "*")));
         Lay(AppPlatform.IsMobile);
         SizeChanged += (_, e) => { if (e.NewSize.Width > 1) Lay(e.NewSize.Width < 620); };
     }

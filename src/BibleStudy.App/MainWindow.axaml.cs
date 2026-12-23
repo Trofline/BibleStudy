@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using BibleStudy.Core;
 using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
 using BibleStudy.Core.Providers;
@@ -302,22 +303,25 @@ public partial class MainWindow : AppWindow
         Home.Resume = _vault.GetLastPosition() is { } last && _books.Any(b => b.Id == last.Book) ? (last.Book, last.Chapter, $"{BookName(last.Book)} {last.Chapter}") : null;
         Home.ReadingLine = ReadingLine();
         var recent = new List<(string, string, string, Action)>();
-        if (PlanTodayCard() is { } planCard) recent.Add((L("Heute dran"), planCard.Label, planCard.Hint, planCard.Go));   // the running reading plan comes first
+        bool Shows(string part) => HomeLayout.Shows(_settings.HomeHidden, part);
+        if (Shows(HomeLayout.Due) && PlanTodayCard() is { } planCard) recent.Add((L("Heute dran"), planCard.Label, planCard.Hint, planCard.Go));   // the running reading plan comes first
         PrepareDaily();
-        var dueCards = Memory.Ids.Count(i => Memory.IsDue(i, DateTime.Now));
+        var dueCards = !Shows(HomeLayout.Due) ? 0 : Memory.Ids.Count(i => Memory.IsDue(i, DateTime.Now));
         if (dueCards > 0) recent.Add((L("Auswendig lernen"), L("{0} Verse fällig", dueCards), L("Klicken zum Üben"), () => OpenWork(NavGroups.First(g => g.Name == "Planen"), MemoryTab)));
-        foreach (var d in _vault.GetDocuments().OrderByDescending(d => d.Updated).Take(4))
+        foreach (var d in Shows(HomeLayout.Documents) ? _vault.GetDocuments().OrderByDescending(d => d.Updated).Take(4) : [])
         {
             var doc = d;
             recent.Add((L("Dokument"), d.Title, Shorten(string.Join(" ", DocumentLinks.WithLinkTexts(d.Body).Split((char)10).Where(l => !l.TrimStart().StartsWith("#") && !l.StartsWith("**Quelle")).Take(6)).Trim(), 80), () => { SetPanelOpen(true); SideTabs.SelectedIndex = KnowledgeTab; OpenDocument(doc); }));
         }
-        foreach (var m in _vault.GetMarks().OrderByDescending(m => m.Id).Take(4))
+        foreach (var m in Shows(HomeLayout.Marks) ? _vault.GetMarks().OrderByDescending(m => m.Id).Take(4) : [])
         {
             var mark = m;
             recent.Add((L("Markierung"), Label(m.Ref), m.Note.Length > 0 ? Shorten(m.Note.ReplaceLineEndings(" "), 80) : Shorten(m.Text, 80), () => _ = GoToAsync(mark.Ref.Book, mark.Ref.Chapter, mark.Ref.Verse)));
         }
         Home.Recent = recent;
         Home.Scenes = _settings.BookScenes;
+        (Home.Order, Home.Hidden) = (HomeLayout.Order(_settings.HomeOrder), _settings.HomeHidden);
+        PrepareHomeHint();
         Home.Show(_books, _read, Home.OpenBook);
         Home.IsVisible = true; ReaderHost.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false;
         _ = RefreshWidgetsAsync();   // the widgets on the phone show what this page shows

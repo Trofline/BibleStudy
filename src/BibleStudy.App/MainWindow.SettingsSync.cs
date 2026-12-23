@@ -15,6 +15,8 @@ public partial class MainWindow
         [nameof(AppSettings.Theme)] = () => ThemeBox.SelectedIndex = _settings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 },
         [nameof(AppSettings.FontSize)] = () => FontSlider.Value = _settings.FontSize,
         [nameof(AppSettings.StartOnHome)] = () => StartHomeCheck.IsChecked = _settings.StartOnHome,
+        [nameof(AppSettings.HomeOrder)] = HomeLayoutChanged,
+        [nameof(AppSettings.HomeHidden)] = HomeLayoutChanged,
         [nameof(AppSettings.AutoMarkRead)] = () => AutoReadCheck.IsChecked = _settings.AutoMarkRead,
         [nameof(AppSettings.AutoTagBook)] = () => AutoTagCheck.IsChecked = _settings.AutoTagBook,
         [nameof(AppSettings.ReaderFont)] = () => { BuildFontPanel(); _ = RedrawChapterAsync(); },

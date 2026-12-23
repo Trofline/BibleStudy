@@ -9,19 +9,20 @@ using Avalonia.Threading;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The settings start with an overview: a search field and thirteen tiles (Appearance, Reading, Download Bibles, Backup …; the ones only for a computer are left out on a phone). A tile shows the cards of its
+/// The settings start with an overview: a search field and fifteen tiles (Appearance, Reading, Download Bibles, Backup …; the ones only for a computer are left out on a phone). A tile shows the cards of its
 /// area, the search shows every card that has the words. The cards themselves are the ones of the page as before: nothing is left out.
 /// </summary>
 public partial class MainWindow
 {
     /// <summary>
     /// The areas with the cards they hold, by their position on the page (0 Display, 1 Reading, 2 Windows and layouts, 3 Shortcuts, 4 Program and start,
-    /// 5 Vault, 6 Own translation, 7 Download manager, 8 Offline, 9 Sources, 10 Plugins, 11 Feedback, 12 Backup, 13 Sync, 14 AI, 15 Updates, 16 Help, 17 Favourite translations: added in code, see InitTranslationFavorites).
+    /// 5 Vault, 6 Own translation, 7 Download manager, 8 Offline, 9 Sources, 10 Plugins, 11 Feedback, 12 Backup, 13 Sync, 14 AI, 15 Updates, 16 Help, 17 Favourite translations: added in code, see InitTranslationFavorites, 18 Start page: see InitHomeSettings).
     /// </summary>
     static readonly (string Name, string Hint, string Icon, int[] Cards)[] SettingsAreas =
     [
         (K("Aussehen"), K("Sprache, Farben, Schrift"), "M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3-3.5 3H16a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z M7.5 10.5h.01 M10.5 7.5h.01 M14.5 7.5h.01 M17.5 10.5h.01", [0]),
         (K("Lesen"), K("Markieren, Vorlesen, Verhalten"), "M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z", [1]),
+        (K("Startseite"), K("Was sie zeigt, Reihenfolge"), "M3 11l9-8 9 8 M5 9.5V20h14V9.5 M10 20v-6h4v6", [18]),
         (K("Bibeln herunterladen"), K("Download-Manager, offline lesen"), "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3", [7, 8]),
         (K("Übersetzungen und Quellen"), K("Lieblingsübersetzungen, Import, Quellen"), "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20 M9 7h7 M9 11h5", [17, 6, 9]),
         (K("Plugins"), K("Bibel-Plugins"), "M12 2v4 M9 2v4 M15 2v4 M7 6h10v5a5 5 0 0 1-10 0z M12 16v6", [10]),

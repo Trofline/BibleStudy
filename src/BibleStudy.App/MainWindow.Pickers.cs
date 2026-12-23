@@ -55,6 +55,7 @@ public partial class MainWindow
         ChapterBox.ValueChanged += (_, _) => UpdatePickerLabels();
         UpdatePickerLabels();
         InitTranslationFavorites();
+        InitHomeSettings();
     }
 
     static Control PickerLabel(string text, Control? lead = null)
