@@ -48,7 +48,7 @@ foreach (var (w, h) in sizes)
     try { if (Directory.Exists(data)) Directory.Delete(data, true); } catch (IOException) { report.Add("  ! data folder still in use: the data of the size before stays"); }
     // not the very first start: its introduction and setup lie over the app, and no finger reaches anything below them
     Directory.CreateDirectory(data);
-    File.WriteAllText(Path.Combine(data, "settings.json"), """{"SetupDone":true,"IntroSeen":true,"TourPending":false}""");
+    File.WriteAllText(Path.Combine(data, "settings.json"), """{"SetupDone":true,"IntroSeen":true,"ScenesAsked":true,"TourPending":false}""");
     var win = new MainWindow { MinWidth = 0, MinHeight = 0, Width = w, Height = h };
     win.Show();
     Pump(20);

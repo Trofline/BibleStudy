@@ -88,13 +88,15 @@ public partial class MainWindow
         var head = new Border { Height = 132, ClipToBounds = true, Child = new Panel { Children = { scene, new StackPanel { Margin = new(24, 20), Spacing = 3, VerticalAlignment = VerticalAlignment.Top, Children = { title, sub } } } } };
 
         var rows = new StackPanel { Spacing = 16, Margin = new(24, 18, 24, 14) };
+        var askScenes = SceneQuestionDue;
+        if (askScenes) rows.Children.Add(SceneQuestionCard());
         foreach (var c in shown) rows.Children.Add(ChangeRow(c));
         var rest = new List<string>();
         if (more > 0) rest.Add(more == 1 ? L("1 weitere Neuerung") : L("{0} weitere Neuerungen", more));
         if (fixes > 0) rest.Add(fixes == 1 ? L("1 behobener Fehler") : L("{0} behobene Fehler", fixes));
         if (rest.Count > 0) rows.Children.Add(new TextBlock { Text = L("Außerdem: {0}", string.Join(", ", rest)), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
 
-        var win = new Window { Title = L("Neu in dieser Version"), Width = 600, Height = Math.Min(680, 230 + 92 * shown.Count), MinWidth = 380, MinHeight = 320, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        var win = new Window { Title = L("Neu in dieser Version"), Width = 600, Height = Math.Min(680, 230 + 92 * shown.Count + (askScenes ? 220 : 0)), MinWidth = 380, MinHeight = 320, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner };
         var ok = new Button { Content = L("Weiterlesen"), Classes = { "primary" }, IsDefault = true };
         var all = new Button { Content = L("Alle Änderungen"), Classes = { "ghost" } };
         ok.Click += (_, _) => win.Close();
@@ -103,7 +105,7 @@ public partial class MainWindow
         DockPanel.SetDock(head, Dock.Top); DockPanel.SetDock(bar, Dock.Bottom);
         win.Content = new DockPanel { Children = { head, bar, new FillScroll { Content = rows } } };
         win.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { e.Handled = true; win.Close(); } };
-        win.Closed += (_, _) => { if (_patchNotes == win) _patchNotes = null; };
+        win.Closed += (_, _) => { if (_patchNotes == win) _patchNotes = null; if (askScenes) SceneQuestionAnswered(); };
         _patchNotes = win;
         win.Show(this);
         Stagger(rows.Children.OfType<Control>(), 55);

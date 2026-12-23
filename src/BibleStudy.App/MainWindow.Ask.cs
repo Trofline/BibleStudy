@@ -62,7 +62,10 @@ public partial class MainWindow
         [L("Löschen"), L("Endgültig löschen"), L("Alles löschen"), L("Daten löschen"), L("Papierkorb leeren"), L("Leeren"), L("Entfernen"), L("Sicherung anlegen und löschen")]).Contains(text);
 
     /// <summary>A modal question with buttons; returns the index of the clicked button (-1 when closed).</summary>
-    async Task<int> AskAsync(string title, string text, params string[] buttons)
+    Task<int> AskAsync(string title, string text, params string[] buttons) => AskWithAsync(title, text, null, buttons);
+
+    /// <summary>The same with something to choose between the text and the buttons.</summary>
+    async Task<int> AskWithAsync(string title, string text, Control? choice, params string[] buttons)
     {
         var result = -1;
         var danger = buttons.Any(IsDangerButton);
@@ -79,7 +82,7 @@ public partial class MainWindow
             row.Children.Add(b);
         }
         var red = Res("BsDanger") is ISolidColorBrush { Color: var d } ? d : Color.Parse("#C23A2B");
-        var sign = danger ? MessageSign(TrashIcon, red, 40) : MessageSign(buttons.Length == 1 ? IcoInfo : IcoQuestion, null, 40);
+        var sign = danger ? MessageSign(TrashIcon, red, 40) : MessageSign(buttons.Length == 1 && choice is null ? IcoInfo : IcoQuestion, null, 40);
         var words = new StackPanel
         {
             Spacing = 8, Margin = new(16, 0, 0, 0),
@@ -91,6 +94,7 @@ public partial class MainWindow
         };
         DockPanel.SetDock(sign, Dock.Left);
         var body = new StackPanel { Margin = new(22, 20, 22, 20), Children = { new DockPanel { Children = { sign, words } }, row } };
+        if (choice is not null) { choice.Margin = new(0, 16, 0, 0); body.Children.Insert(1, choice); }
         win.Content = body;
         win.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; win.Close(); } };   // Esc: no answer, as the ✕ of the window
 #if !MOBILE

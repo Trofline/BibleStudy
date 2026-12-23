@@ -47,6 +47,8 @@ if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1")
 ((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).ReadGesturesSeen = true;
 // (and the introduction of the first start, also tested on its own below)
 ((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).IntroSeen = true;
+// (and the question about the landscapes after an update: a window of its own in the middle of the run; tested below)
+((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).ScenesAsked = true;
 win.Show();
 void Pump(int n = 6) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
 Pump(20);
@@ -405,6 +407,34 @@ firstSettings.TabToursAsked = true;
     Check("... its button is inside the window", go.TranslatePoint(new Point(0, go.Bounds.Height), page) is { } foot && foot.Y <= page.ClientSize.Height, $"{go.TranslatePoint(new Point(0, go.Bounds.Height), page)} of {page.ClientSize}");
     Press2(go);
     Check("... and closes it", typeof(MainWindow).GetField("_patchNotes", All)!.GetValue(win) is null);
+}
+// the landscapes, for whoever had the program before: asked once, within the page after an update or by itself when that page does not come
+{
+    object? Notes() => typeof(MainWindow).GetField("_patchNotes", All)!.GetValue(win);
+    Button Choice(Window w, string name) => w.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == name);
+    firstSettings.ScenesAsked = false; firstSettings.BookScenes = true;
+    var note = new BibleStudy.Core.ReleaseNote("9.9.9", "## New in 9.9.9\n- **[New feature]** **Thing:** a sentence about it.", null, "");
+    Call("ShowWhatsNew", new List<BibleStudy.Core.ReleaseNote> { note }, note, null); Settle(400);
+    Check("after an update the landscapes can be chosen", Notes() is Window w0 && Choice(w0, "Ohne Landschaften") is not null);
+    Press2(Choice((Window)Notes()!, "Ohne Landschaften")); Settle(200);
+    Check("... without them: applied at once, also in the settings", !firstSettings.BookScenes && C<CheckBox>("SceneCheck").IsChecked == false);
+    Press2(Choice((Window)Notes()!, "Mit Landschaften")); Settle(200);
+    Check("... and back", firstSettings.BookScenes && C<CheckBox>("SceneCheck").IsChecked == true);
+    ((Window)Notes()!).Close(); Settle(200);
+    Check("... closed, it counts as asked", firstSettings.ScenesAsked);
+    Call("ShowWhatsNew", new List<BibleStudy.Core.ReleaseNote> { note }, note, null); Settle(300);
+    Check("... and does not come again", !((Window)Notes()!).GetVisualDescendants().OfType<Button>().Any(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Ohne Landschaften"));
+    ((Window)Notes()!).Close(); Settle(200);
+
+    firstSettings.ScenesAsked = false;
+    var alone = Dlg(() => Call("OfferScenesAsync"), out _);
+    Check("without that page the question comes by itself", alone.Title == "Möchtest du Landschaften sehen?", alone.Title ?? "");
+    Press2(Choice(alone, "Ohne Landschaften")); Press2(Plain(alone).First(b => (b.Content as string) == "Fertig")); Settle(300);
+    Check("... and its answer holds", firstSettings.ScenesAsked && !firstSettings.BookScenes);
+    firstSettings.ScenesAsked = false;
+    var silent = (Task)Call("OfferScenesAsync")!; Settle(200);
+    Check("whoever switched them off before is not asked", silent.IsCompleted && firstSettings.ScenesAsked && !win.OwnedWindows.Any(w => w.IsVisible));
+    C<CheckBox>("SceneCheck").IsChecked = true; Settle(200);
 }
 var setupWin = Dlg(() => { firstSettings.SetupDone = false; return Call("RunSetupWizardAsync"); }, out _);
 for (var i = 0; i < 40 && setupWin.Title != "Einrichtung"; i++) { Pump(2); Thread.Sleep(50); setupWin = win.OwnedWindows.FirstOrDefault(w => w.IsVisible && w.Title == "Einrichtung") ?? setupWin; }
@@ -2209,7 +2239,10 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     // a Bible with all books: the journey needs more than one, the verse of the day needs its own
     RunTask("ReloadTranslationsAsync", F<BibleStudy.Core.Import.LocalBibleStore>("_local").Save(new BibleStudy.Core.Import.ParsedBible("Testbibel aller Bücher", "TAB", "de",
         [.. BibleStudy.Core.Import.BookData.UsfmIds.Take(66).Select(b => new BibleStudy.Core.Import.ParsedVerse(b, 1, 1, [new BibleStudy.Core.Models.Segment("Ein Vers.")]))], []))); Settle(600);
-    set.HomeHintSeen = false; Show();
+    var asked = typeof(MainWindow).GetField("_sceneQuestionShown", All)!;
+    set.HomeHintSeen = false; asked.SetValue(win, true); Show();
+    Check("start page: the note waits when this start already asked about the landscapes", Btn("Startseite anpassen") is null && !set.HomeHintSeen);
+    asked.SetValue(win, false); Show();
     Check("start page: the note is there", Btn("Startseite anpassen") is not null);
     Click(Btn("Startseite anpassen")!); Thread.Sleep(500); Pump(10);
     Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite");
