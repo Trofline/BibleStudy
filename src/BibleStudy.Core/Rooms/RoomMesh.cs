@@ -3,7 +3,7 @@ using System.Numerics;
 namespace BibleStudy.Core.Rooms;
 
 /// <summary>What a face is made of; each has its own little picture (drawn by the program, see RoomTextures) that repeats.</summary>
-public enum Stuff : byte { Plain, Sand, Earth, Paving, Ashlar, Marble, Planks, Cedar, Metal, Carved, Linen, Woven, Veil, Goat, Hide, Water, Rock, Grass, Straw, Inlay, Feather, Bricks, Glow, Flame, Smoke, Blob }
+public enum Stuff : byte { Plain, Sand, Earth, Paving, Ashlar, Marble, Planks, Cedar, Metal, Carved, Linen, Woven, Veil, Goat, Hide, Water, Rock, Grass, Straw, Inlay, Feather, Bricks, Glow, Flame, Smoke, Blob, LawOne, LawTwo }
 
 public static class StuffSize
 {
@@ -34,6 +34,7 @@ public sealed class Face
     public int Thing = -1;       // the station it belongs to
     public int Cluster;          // faces of one simple shape: kept together when the tree is built
     public bool Roof;            // left out when one looks from above
+    public bool Lid;             // fades away where one looks into something (Room.Opens)
     public float D => Vector3.Dot(Normal, Corners[0].P);
 
     // filled when the light is computed (RoomLight)
@@ -51,7 +52,7 @@ public sealed class Face
         return a.Length() / 2;
     }
 
-    public Face Part(Corner[] corners) => new() { Corners = corners, Normal = Normal, Look = Look, Thing = Thing, Cluster = Cluster, Roof = Roof };
+    public Face Part(Corner[] corners) => new() { Corners = corners, Normal = Normal, Look = Look, Thing = Thing, Cluster = Cluster, Roof = Roof, Lid = Lid };
 }
 
 /// <summary>Something one cannot walk through, between two heights: a rectangle, or a circle (<paramref name="Round"/> = its radius around the middle).</summary>
@@ -85,7 +86,7 @@ public sealed class RoomBuilder
     public readonly List<Puff> Puffs = [];
     public readonly List<Lamp> Lamps = [];
     public readonly List<Spot> Spots = [];
-    int _thing = -1, _cluster; bool _roof;
+    int _thing = -1, _cluster; bool _roof, _lid;
     Matrix4x4 _place = Matrix4x4.Identity; bool _placed;
 
     public static Vector3 V(float x, float y, float z) => new(x, y, z);
@@ -99,6 +100,7 @@ public sealed class RoomBuilder
     }
     readonly List<string> _names = [];
     public void Roof(Action build) { _roof = true; build(); _roof = false; }
+    public void Lid(Action build) { _lid = true; build(); _lid = false; }
     public void At(Vector3 at, float yaw, Action build, float scale = 1)
     {
         var (before, placed) = (_place, _placed);
@@ -123,8 +125,8 @@ public sealed class RoomBuilder
         for (var i = 2; i < c.Length; i++) n += Vector3.Cross(c[i - 1].P - c[0].P, c[i].P - c[0].P);
         if (n.Length() < 1e-8f) return;
         n = Vector3.Normalize(n);
-        Faces.Add(new Face { Corners = c, Normal = n, Look = look, Thing = _thing, Cluster = _cluster, Roof = _roof });
-        if (look.Both) Faces.Add(new Face { Corners = [.. c.Reverse().Select(x => x with { N = -x.N })], Normal = -n, Look = look, Thing = _thing, Cluster = _cluster, Roof = _roof });
+        Faces.Add(new Face { Corners = c, Normal = n, Look = look, Thing = _thing, Cluster = _cluster, Roof = _roof, Lid = _lid });
+        if (look.Both) Faces.Add(new Face { Corners = [.. c.Reverse().Select(x => x with { N = -x.N })], Normal = -n, Look = look, Thing = _thing, Cluster = _cluster, Roof = _roof, Lid = _lid });
     }
 
     /// <summary>A flat face; its corners go around against the clock as one looks at it. The picture lies in it as it does in the world.</summary>

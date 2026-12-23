@@ -131,7 +131,7 @@ static partial class RoomPlans
             foreach (var z in new[] { -1.95f, -0.65f, 0.65f, 1.95f }) { b.Turned(Gold, V(veil + 0.12f, 0, z), 10, false, (0.08f, 0.18f), (0.08f, th)); b.Box(Silver, veil - 0.02f, 0, z - 0.14f, veil + 0.26f, 0.18f, z + 0.14f, "b", false); }
             foreach (var i in new[] { 0, 1 }) b.Cloth(new Look(Stuff.Veil, Vector3.One, Cell: 0.35f), V(veil, 0, -s + i * s), V(veil, 0, i * s), 0.03f, th - 0.02f, 0.56f, 0.05f, 1, 2);
         });
-        b.Thing("ark", () => b.Ark(V(-16.1f, 0, 0)));
+        b.Thing("ark", () => b.Ark(V(-16.1f, 0, 0), all: true));
         b.Lamps.Add(new Lamp(V(-16.1f, 2.0f, 0), V(1.5f, 1.25f, 0.85f), 7));
         b.Puffs.Add(new Puff(PuffKind.Glow, V(-16.1f, 1.45f, 0), 2.3f, Rgb(0xFFE3A6), 0.55f, 0));
         // the cloud over the tent (Exodus 40:34-38)
@@ -153,6 +153,7 @@ static partial class RoomPlans
         b.See("incense", V(-10.6f, 0, -0.35f), V(-12.6f, 1.1f, 0.05f), V(-12.5f, 1.75f, 0));
         b.See("veil", V(-10.4f, 0, 0.15f), V(-13.5f, 2.7f, -0.3f), V(veil, 3.3f, 0));
         b.See("ark", V(-13.95f, 0, 0.35f), V(-16.1f, 0.85f, 0), V(-16.1f, 1.9f, 0), V(-11.7f, 0, 1.15f), V(-13.2f, 0, 1.25f), V(-13.75f, 0, 1.25f));
+        b.See("inside", V(-15.44f, 0, 0), V(-16.02f, 0.26f, 0), V(-15.74f, 0.46f, 0));
         return (Day, (V(20, 17, 21), 312, -33), 2.4f);
     }
 
@@ -283,7 +284,7 @@ static partial class RoomPlans
             b.Roof(() => { b.Shape(); b.Panel(gold, V(w, dt, -hz), V(deb - 0.5f, dt, -hz), V(deb - 0.5f, dt, hz), V(w, dt, hz), 4, 4); });
             foreach (var z in new[] { -1, 1 }) { b.At(V(-19.2f, f, z * 2.25f), 90, () => b.Cherub(Gold), 4.5f); b.Pillar(-19.2f, z * 2.25f, 0.6f, f, f + 4); }
         });
-        b.Thing("ark", () => b.Ark(V(-18.3f, f, 0), 1.0f));
+        b.Thing("ark", () => b.Ark(V(-18.3f, f, 0), all: false));
         b.Lamps.Add(new Lamp(V(-15.6f, f + 5.5f, 0), V(1.5f, 1.2f, 0.75f), 11)); b.Lamps.Add(new Lamp(V(-17.0f, f + 1.9f, 0), V(0.7f, 0.58f, 0.4f), 5));
         b.Puffs.Add(new Puff(PuffKind.Glow, V(-18.3f, f + 1.4f, 0), 2.6f, Rgb(0xFFE3A6), 0.5f, 0));
         b.Thing("priest", () => { b.Person(V(19, 0, -5.2f), 100, Linen, Linen, Linen); b.Person(V(12, 0, 9.5f), 190, Linen, Linen, Linen); b.Person(V(33.5f, 0, 6.2f), 280, Linen, Linen, Linen); });
@@ -300,6 +301,7 @@ static partial class RoomPlans
         b.See("inner", V(-8.6f, f, 0.5f), V(-13.5f, 3.6f, 0), V(deb, 6.8f, 0));
         b.See("cherubim", V(-14.4f, f, 0.3f), V(-19.3f, 3.6f, -0.3f), V(-19.2f, 5.9f, -2.25f), V(-10.6f, f, 1.0f), V(-12.6f, f, 0.95f));
         b.See("ark", V(-15.9f, f, 0.5f), V(-18.3f, 1.7f, 0), V(-18.3f, 2.8f, 0));
+        b.See("inside", V(-17.64f, f, 0), V(-18.22f, f + 0.26f, 0), V(-17.94f, f + 0.46f, 0));
         return (Day with { Hills = Rgb(0x9FA37E), HillHeight = 0.07f }, (V(38, 30, 34), 312, -34), 3.4f);
     }
 

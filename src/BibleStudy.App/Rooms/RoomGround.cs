@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace BibleStudy.App;
 
 /// <summary>What the picture of a place shows at one moment.</summary>
-readonly record struct RoomShot(Room Room, RoomEye Eye, float Time, int Lit, bool NoRoof, bool Moving);
+readonly record struct RoomShot(Room Room, RoomEye Eye, float Time, int Lit, bool NoRoof, float Opened, bool Moving);
 
 /// <summary>The brush of a place and how long its last picture took: with it the next one is made as fine as the device can paint in time.</summary>
 sealed class RoomBrush
@@ -63,12 +63,12 @@ sealed class RoomGround(Rect bounds, RoomBrush brush, RoomShot shot) : ICustomDr
         {
             if (surface is null)   // the card cannot do it: straight onto the window
             {
-                canvas.Save(); canvas.ClipRect(full); brush.Painter.Paint(canvas, shot.Room, shot.Eye, w, h, shot.Time, shot.Lit, shot.NoRoof, gpu); canvas.Restore();
+                canvas.Save(); canvas.ClipRect(full); brush.Painter.Paint(canvas, shot.Room, shot.Eye, w, h, shot.Time, shot.Lit, shot.NoRoof, shot.Opened, gpu); canvas.Restore();
             }
             else
             {
                 surface.Canvas.Scale(info.Width / w, info.Height / h);
-                brush.Painter.Paint(surface.Canvas, shot.Room, shot.Eye, w, h, shot.Time, shot.Lit, shot.NoRoof, gpu);
+                brush.Painter.Paint(surface.Canvas, shot.Room, shot.Eye, w, h, shot.Time, shot.Lit, shot.NoRoof, shot.Opened, gpu);
                 using var picture = surface.Snapshot(); canvas.DrawImage(picture, full, new SKSamplingOptions(SKFilterMode.Linear));
             }
         }

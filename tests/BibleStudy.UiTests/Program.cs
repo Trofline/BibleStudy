@@ -2277,11 +2277,13 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Click(Of("Wieder hineingehen")); Still();
         Check("places: down again", !room.FromAbove);
         Shot(win, "rooms");
+        room.GoTo(room.Shown!.Opens - 1); Still(); Check("places: the ark is closed", R<float>("_opened") == 0);
+        Click(Of("Nächste Station")); Still(); Check("places: one looks into the ark", room.Station == room.Shown!.Opens && R<float>("_opened") == 1);
         Click(Of("Alle Orte")); Check("places: back to the cards", Of("Salomos Tempel").IsEffectivelyVisible);
         Click(Of("Die Stiftshütte")); Pump(); Check("places: what stands is not built again", room.Shown?.Id == "tabernacle");
         var verse = rooms.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && (ToolTip.GetTip(b) as string)?.EndsWith("lesen") == true);
         var asked = ""; rooms.OpenVerse += (b, c, v) => asked = $"{b} {c}:{v}";
-        Click(verse); Settle(300); Check("places: a verse is opened", asked == "EXO 27:16" || asked == "EXO 27:9", asked);   // (the test Bible itself has only Genesis 1)
+        Click(verse); Settle(300); Check("places: a verse is opened", asked == "HEB 9:4", asked);   // (the test Bible itself has only Genesis 1)
     }
     Click(C<Button>("HomeBtn")); Pump();
     Check("start page: ends the page and shows the four cards", !wonder.IsVisible && C<HomeView>("Home").GetVisualDescendants().OfType<DiscoverRow>().FirstOrDefault()?.Children.Count == 4);
