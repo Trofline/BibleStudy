@@ -72,6 +72,7 @@ public partial class MainWindow
             L("Stammbaum"), L("Die Familie einer Person"), () => Press(FamilyBtn)),
         new DropItem(IcoScreen, L("Präsentation"), L("Den gewählten Vers groß auf Beamer oder Fernseher"), () => _ = ProjectChosenVersesAsync()),
         new DropItem(IcoTranslate, L("Meine Übersetzung"), L("Die Bibel selbst aus dem Grundtext übersetzen"), () => _ = ShowTranslateAsync()),
+        new DropItem(CanvasView.IcoCanvas, L("Canvas"), L("Verse, Notizen und Bilder auf einer freien Fläche verbinden"), () => _ = ShowWonderAsync(Wonder.Canvas)),
         L("Entdecken"),
         new DropItem("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z M3 12h18 M12 3c2.5 2.5 4 5.5 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.5-4-9s1.5-6.5 4-9z",
             L("Bibel-Globus"), L("Die Reisen von Abraham, Mose und Paulus"), () => _ = ShowWonderAsync(Wonder.Globe)),

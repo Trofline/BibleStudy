@@ -42,7 +42,7 @@ public sealed partial class VaultStore
             marks.Where(m => !m.WholeVerse && m.TranslationId != Mark.AnyTranslation).Select(m => m.TranslationId).Distinct().Order().ToList());
     }
 
-    static readonly string[] ContentTables = ["notes", "read_chapters", "folders", "marks", "mark_tags", "mark_places", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "bookmarks", "prayers", "headings", "studies", "reading_paths", "material_marks", "material_gone", "voice_notes"];
+    static readonly string[] ContentTables = ["notes", "read_chapters", "folders", "marks", "mark_tags", "mark_places", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "bookmarks", "prayers", "headings", "studies", "reading_paths", "material_marks", "material_gone", "voice_notes", "canvases", "canvas_cards", "canvas_arrows"];
 
     /// <summary>A fingerprint of what the user wrote in this vault. Reading (the last position) and the time stamps of a save without a change do not count.</summary>
     public string Fingerprint()
@@ -289,6 +289,14 @@ public sealed partial class VaultStore
                         cmd.CommandText = $"INSERT INTO main.reading_paths(name,color,steps,folder,grow,created,updated) SELECT name,color,steps,{folder},{grow},created,updated FROM g.reading_paths o WHERE NOT EXISTS(SELECT 1 FROM main.reading_paths m WHERE m.name IS o.name)";
                         others += cmd.ExecuteNonQuery();
                     }
+                }
+
+                // the canvases, card by card (the other copy was opened as a vault: it has the tables)
+                foreach (var (table, columns) in new[] { ("canvases", "uid,title,gone,created,changed"), ("canvas_cards", "uid,canvas,kind,x,y,w,h,z,text,ref,color,gone,changed"), ("canvas_arrows", "uid,canvas,a,b,text,color,ends,gone,changed") })
+                {
+                    using var cmd = con.CreateCommand();
+                    cmd.CommandText = $"INSERT OR IGNORE INTO main.{table}({columns}) SELECT {columns} FROM g.{table}";
+                    others += cmd.ExecuteNonQuery();
                 }
 
                 // to-dos: a sub-task goes under the same task here; ticking off counts, an open one does not untick

@@ -2238,6 +2238,46 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("back: from there to the text", !wonder.IsVisible && C<Control>("ReaderHost").IsVisible);
 }
 
+// the canvas: cards, arrows and undo with a real mouse, saved in the vault, verses from the text (CanvasView, CanvasSurface, MainWindow.Canvas)
+{
+    var boards = F<VaultStore>("_vault"); var wonder = C<WonderView>("WonderPane");
+    Call("ShowWonderAsync", Wonder.Canvas); Settle(400);
+    var view = (CanvasView)wonder.Content!; var surf = view.GetVisualDescendants().OfType<CanvasSurface>().First();
+    Check("canvas: opens with the list", view.IsEffectivelyVisible && view.OpenUid is null);
+    Press2(view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Erste Canvas anlegen"));
+    var uid = view.OpenUid!;
+    BibleStudy.Core.Canvas.CanvasBoard Saved() => boards.GetBoard(uid);
+    Point S(Point p) => surf.TranslatePoint(p, win)!.Value;
+    void Drag(Point a, Point b, RawInputModifiers m = default) { win.MouseMove(a, m); win.MouseDown(a, MouseButton.Left, m); for (var i = 1; i <= 8; i++) { win.MouseMove(a + (b - a) * (i / 8.0), m); Pump(1); } win.MouseUp(b, MouseButton.Left, m); Settle(200); }
+    void Key2(Key k, RawInputModifiers m = default) { win.KeyPress(k, m, PhysicalKey.None, null); win.KeyRelease(k, m, PhysicalKey.None, null); Settle(120); }
+    var spot = S(new Point(400, 250));
+    for (var i = 0; i < 2; i++) { win.MouseMove(spot); win.MouseDown(spot, MouseButton.Left); win.MouseUp(spot, MouseButton.Left); }
+    Settle(300); win.KeyTextInput("# Gnade"); Key2(Key.Escape);
+    Check("canvas: a double click makes a card, Esc keeps its words", Saved().Cards.Values.SingleOrDefault()?.Text == "# Gnade");
+    var card = Saved().Cards.Values.First(); var at = S(surf.ToScreen(new Point(card.X + 30, card.Y + 20)));
+    Drag(at, at + new Vector(-120, 50));
+    Check("canvas: a card is pulled", Saved().Cards.Values.First().X == card.X - 120, Saved().Cards.Values.First().ToString());
+    card = Saved().Cards.Values.First(); var frame = surf.ToScreen(new Rect(card.X, card.Y, card.W, card.H)); var dot = S(new Point(frame.Right + 18, frame.Center.Y));
+    Drag(dot, dot + new Vector(240, 40)); win.KeyTextInput("Geschenk"); Key2(Key.Enter, RawInputModifiers.Control);
+    Check("canvas: an arrow let go on the ground makes a joined card", Saved().Cards.Count == 2 && Saved().Arrows.Count == 1);
+    // a change of marks that could be taken back in the text: Ctrl+Z on the canvas leaves it alone
+    typeof(MainWindow).GetMethod("PushUndo", All, [])!.Invoke(win, null); var markSteps = F<System.Collections.ICollection>("_markUndo"); var steps = markSteps.Count;
+    Key2(Key.Z, RawInputModifiers.Control); Key2(Key.Z, RawInputModifiers.Control);
+    Check("canvas: undo, and only there", Saved().Cards.Count == 1 && Saved().Arrows.Count == 0 && markSteps.Count == steps, $"{Saved().Cards.Count} cards, {steps} steps of marks, then {markSteps.Count}");
+    Key2(Key.Y, RawInputModifiers.Control); Key2(Key.Y, RawInputModifiers.Control);
+    Check("canvas: redo", Saved().Cards.Values.Any(c => c.Text == "Geschenk") && Saved().Arrows.Count == 1);
+    Key2(Key.A, RawInputModifiers.Control); Key2(Key.Delete);
+    Check("canvas: choose all, delete", Saved().Cards.IsEmpty);
+    Call("ShowReader"); Pump();
+    Call("PutOnCanvas", boards.GetCanvases()[0], new List<(string, string)> { ("GEN 1:1", "Dies ist der Vers 1"), ("GEN 1:3-4", "Verse 3 und 4") }); Settle(300);
+    var verses = Saved().Cards.Values.ToList();
+    Check("canvas: verses from the text lie side by side", verses.Count == 2 && !new Rect(verses[0].X, verses[0].Y, verses[0].W, verses[0].H).Intersects(new Rect(verses[1].X, verses[1].Y, verses[1].W, verses[1].H)));
+    Call("ShowWonderAsync", Wonder.Canvas); Settle(400);
+    Check("canvas: comes back where it was left, with the new cards", view.OpenUid == uid && surf.Board.Cards.Count == 2);
+    Shot(win, "canvas");
+    Call("ShowReader"); Pump();
+}
+
 // the start page can be arranged: the note about it once, blocks left out and moved, the books always there (MainWindow.HomeSettings)
 {
     var set = F<AppSettings>("_settings"); var home = C<HomeView>("Home");
