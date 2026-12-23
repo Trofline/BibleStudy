@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src https:; connect-src 'self' https://bible.helloao.org https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>BibleStudy in the browser</title>
+<meta name="description" content="Read, compare and search the Bible in your browser, with the Greek and Hebrew, cross-references and your own notes. Free, no account, nothing to install.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F1E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1216" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="boot.js"></script>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" id="skip" href="#main">Skip to the text</a>
+<header id="bar"></header>
+<div id="layout">
+  <main id="main" tabindex="-1"><noscript><p class="message">BibleStudy in the browser needs JavaScript. <a href="../">Project page</a></p></noscript></main>
+  <aside id="side" hidden></aside>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

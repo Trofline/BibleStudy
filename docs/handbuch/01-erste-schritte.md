@@ -35,6 +35,15 @@ Hinweise:
 - Die Linux- und macOS-Pakete werden unter Windows gebaut. Das Programm wurde bisher nur auf einem Intel-Mac gestartet, andere Systeme sind ungetestet. In den Paketen liegt eine Anleitung (`README-macOS.txt`, `README-Linux.txt`). Auf dem Mac startest du `Start-BibleStudy.command`.
 - Der Windows-Installer ist nicht signiert. Windows (SmartScreen) kann deshalb warnen. Das ist bei kostenloser Software ohne Zertifikat normal; du kannst die Prüfsumme aus `SHA256SUMS.txt` mit der deiner Datei vergleichen.
 
+### Ohne Installation: BibleStudy im Browser
+
+Unter [trofline.github.io/BibleStudy/app](https://trofline.github.io/BibleStudy/app/) gibt es eine kleine Version für den Browser, am Computer und am Handy:
+
+- **Das geht:** in allen freien Übersetzungen lesen, zwei nebeneinander zeigen, eine ganze Übersetzung durchsuchen (dafür wird sie einmal geladen), Grundtext mit Wörterbuch, Querverweise, Personen und Orte, dazu Markierungen, Lesezeichen und Notizen. Schon geöffnete Kapitel gehen auch ohne Internet auf.
+- **Das kann nur die App:** alles andere, zum Beispiel Vaults mit Dokumenten, Wortstudie über die ganze Bibel, Graphen, Karte, Predigten, Pläne, Zusammen studieren, Synchronisieren, KI, Plugins und eigene importierte Bibeln.
+- **Deine Einträge** bleiben in diesem Browser und werden nicht synchronisiert. Wer die Browserdaten löscht, löscht sie mit, und Safari kann sie nach einer Woche ohne Besuch löschen. Speichere deshalb unter *Meine Notizen* ab und zu eine Sicherung.
+- **Notizen in die App holen:** *Meine Notizen → Notizen für die App* speichert ein ZIP. Entpacke es und wähle im Programm *Einstellungen → Meine Daten → Markdown-Ordner einlesen …*. Jede Notiz landet bei ihrem Vers. Markierungen und Lesezeichen kommen nicht mit.
+
 ## 1.3 Wo deine Daten liegen
 
 Deine Daten sind vom Programm getrennt:
