@@ -12,7 +12,21 @@ public static class WordDiff
         var a = Words(other); var b = Words(text);
         var result = new List<(int, int)>();
         if (b.Count == 0) return result;
-        var keep = new bool[b.Count];
+        var pair = Pair(a, b);
+        for (var j = 0; j < b.Count; j++)
+        {
+            if (pair[j] >= 0) continue;
+            if (result.Count > 0 && result[^1].Item2 <= b[j].Start && text[result[^1].Item2..b[j].Start].All(char.IsWhiteSpace) && j > 0 && pair[j - 1] < 0)
+                result[^1] = (result[^1].Item1, b[j].End);
+            else result.Add((b[j].Start, b[j].End));
+        }
+        return result;
+    }
+
+    /// <summary>For each word of <paramref name="b"/> the word of <paramref name="a"/> it is (both in their order), -1 = a new one.</summary>
+    internal static int[] Pair(List<(string Key, int Start, int End)> a, List<(string Key, int Start, int End)> b)
+    {
+        var pair = Enumerable.Repeat(-1, b.Count).ToArray();
         if (a.Count > 0)
         {
             // longest common subsequence of the normalised words
@@ -22,22 +36,15 @@ public static class WordDiff
                     len[i, j] = a[i].Key == b[j].Key ? len[i + 1, j + 1] + 1 : Math.Max(len[i + 1, j], len[i, j + 1]);
             for (int i = 0, j = 0; i < a.Count && j < b.Count;)
             {
-                if (a[i].Key == b[j].Key) { keep[j] = true; i++; j++; }
+                if (a[i].Key == b[j].Key) { pair[j] = i; i++; j++; }
                 else if (len[i + 1, j] >= len[i, j + 1]) i++;
                 else j++;
             }
         }
-        for (var j = 0; j < b.Count; j++)
-        {
-            if (keep[j]) continue;
-            if (result.Count > 0 && result[^1].Item2 <= b[j].Start && text[result[^1].Item2..b[j].Start].All(char.IsWhiteSpace) && j > 0 && !keep[j - 1])
-                result[^1] = (result[^1].Item1, b[j].End);
-            else result.Add((b[j].Start, b[j].End));
-        }
-        return result;
+        return pair;
     }
 
-    static List<(string Key, int Start, int End)> Words(string s)
+    internal static List<(string Key, int Start, int End)> Words(string s)
     {
         var list = new List<(string, int, int)>();
         for (var i = 0; i < s.Length;)

@@ -134,7 +134,7 @@ public partial class MainWindow
     }
 
     /// <summary>Translations that are not downloaded: from a plugin or imported by the user (they are on this computer anyway and are not the manager's to remove).</summary>
-    static bool PluginOwns(TranslationInfo t) => BibleStudy.Core.Plugins.PluginBibleProvider.Owns(t.Id) || BibleStudy.Core.Import.LocalBibleStore.Owns(t.Id);
+    static bool PluginOwns(TranslationInfo t) => BibleStudy.Core.Plugins.PluginBibleProvider.Owns(t.Id) || BibleStudy.Core.Import.LocalBibleStore.Owns(t.Id) || BibleStudy.Core.Storage.OwnTranslationStore.Owns(t.Id);
 
     async Task Chapters(TranslationInfo t, IProgress<string> p, CancellationToken ct)
     {

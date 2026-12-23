@@ -359,6 +359,7 @@ public partial class MainWindow
         var place = PlaceOf(verses);
         var info = TranslationBox.SelectedItem as TranslationInfo;
         var tr = info?.ShortName ?? "";
+        if (verses.Any(n => _curChapterData?.Verses.FirstOrDefault(v => v.Number == n)?.Change is { Shown: true })) tr += ", " + L("von mir geändert");   // never as if the Bible read so
         // source with the license: the address of the license text unless the translation is public domain
         var license = info is { License.PublicDomain: false, LicenseUrl: { Length: > 0 } url } ? "\n" + url : "";
         await clipboard.SetTextAsync($"{Loc.Quote(PassageQuote(verses))} – {place} ({tr}){license}");

@@ -237,6 +237,7 @@ public partial class MainWindow
         }
         menu.Items.Add(Colors(L("Vers markieren"), hex => MarkForeign(col, r, t, hex, null)));
         if (marksHere.Count > 0) Item(L("Markierung entfernen"), () => UnmarkForeign(marksHere, r));
+        foreach (var edit in VerseEditItems(r, t, _diffCols.ElementAtOrDefault(col).C, false)) menu.Items.Add(edit);
         Item(L("Notiz schreiben"), () => ShowForeignNote(r, box));
         if (QuickPathItem(verse, r) is { } quickPath) menu.Items.Add(quickPath);
         menu.Items.Add(PathMenu(verse, box, r));   // reading paths: this verse of this column as a step

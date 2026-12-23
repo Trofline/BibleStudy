@@ -492,6 +492,11 @@ public sealed class AppSettings
     public string? PlanStart { get; set; }
     public List<string> PlanDoneDays { get; set; } = [];
     public WindowBounds? WindowBounds { get; set; }
+    // "Meine Übersetzung": its name and language ("" = the program's), the Bible shown for comparison ("" = the one being read, "-" = none), and the verse open last
+    public string OwnTranslationName { get; set; } = "";
+    public string OwnTranslationLanguage { get; set; } = "";
+    public string OwnTranslationCompare { get; set; } = "";
+    public string OwnTranslationPlace { get; set; } = "";
     public ResumeState? Resume { get; set; }   // set just before the restart after an update
     public string XrefDirection { get; set; } = "Out";   // Out | In | Both
     public bool XrefClickOpensTab { get; set; }   // a click on a cross reference opens it in context in a tab instead of going there
