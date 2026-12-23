@@ -2,16 +2,20 @@ using Avalonia.Controls;
 
 namespace BibleStudy.App;
 
-public enum Wonder { Globe, Lineage, Art }
+public enum Wonder { Globe, Lineage, Art, Canvas }
 
-/// <summary>One page of the main area for the globe of the journeys, the line from Adam to Jesus and the personal picture; each is built when it is first opened.</summary>
+/// <summary>One page of the main area for the globe of the journeys, the line from Adam to Jesus, the personal picture and the canvases; each is built when it is first opened.</summary>
 public sealed class WonderView : UserControl
 {
-    GlobeView? _globe; LineageView? _lineage; ArtView? _art;
+    GlobeView? _globe; LineageView? _lineage; ArtView? _art; CanvasView? _canvas;
 
     public GlobeView Globe => _globe ??= Made(new GlobeView());
     public LineageView Lineage => _lineage ??= Made(new LineageView());
     public ArtView Art => _art ??= Made(new ArtView());
+    /// <summary>The canvases; made by the window, which gives them what they need.</summary>
+    public Func<CanvasView>? NewCanvas;
+    public CanvasView Canvas => _canvas ??= NewCanvas!();
+    public bool HasCanvas => _canvas is not null;
     /// <summary>Called once for each view, to connect it.</summary>
     public Action<Control>? Connect;
 
@@ -24,5 +28,5 @@ public sealed class WonderView : UserControl
     }
 
     /// <summary>Nothing moves any more on a page that nobody sees.</summary>
-    public void Rest() { _globe?.Pause(); _lineage?.Stop(); }
+    public void Rest() { _globe?.Pause(); _lineage?.Stop(); _canvas?.Leave(); }
 }

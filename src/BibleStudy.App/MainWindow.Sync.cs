@@ -375,6 +375,7 @@ public partial class MainWindow
             ShowSyncState();
             var first = !_greeted.Contains(r.PeerName);
             Greet(r.PeerName);
+            if (r.Changed > 0) ReloadCanvases();
             if (r.Changed > 0) StatusText.Text = L("Synchronisiert mit {0}: Neues übernommen.", r.PeerName);
             // the end of a round that moved something (or the first one): it is all over, the app on the other device may be closed now
             if (first || r.Changed + r.Sent + r.Bibles > 0 || _syncAsked || InSyncNotice(r.PeerName)) ShowSynced(r.PeerName);
