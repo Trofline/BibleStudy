@@ -4151,7 +4151,7 @@
   "Diese Einstellung gilt erst nach einem Neustart des Programms. Jetzt neu starten?": "Ce réglage prend effet après un redémarrage du programme. Redémarrer maintenant ?",
   "Neue Markierungen in Ordner …": "Nouveaux surlignages dans le dossier …",
   "In keinen Ordner (ganzer Vault)": "Dans aucun dossier (tout le vault)",
-  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})": "Charger automatiquement l’équipement de base (références croisées, dictionnaires, texte original{0})",
+  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext, Suche in eigenen Worten{0})": "Charger automatiquement l’équipement de base (références croisées, dictionnaires, texte original, recherche avec vos mots{0})",
   "Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal.": "L’équipement de base est en cours de chargement en arrière-plan. Réessaie dans un instant.",
   "Grundausstattung: {0} wird geladen …": "Équipement de base : chargement de {0} …",
   "Grundausstattung: {0} wird geladen … {1}": "Équipement de base : chargement de {0} … {1}",

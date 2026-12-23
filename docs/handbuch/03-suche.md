@@ -164,7 +164,7 @@ Das Feld *Gehe zu …* sucht zusätzlich Bibelstellen, Bücher, Befehle, Dokumen
 
 Du weißt, was eine Stelle sagt, aber kein einziges Wort daraus? Schalte unter dem Suchfeld von **Wörter** auf **In eigenen Worten** und beschreibe, was du suchst: „Gott tröstet mich in der Nacht“, „Ich habe Angst vor der Zukunft“, „Jesus geht auf dem Wasser“. Gefunden werden Verse, die es dem Sinn nach sagen, auch wenn sie kein Wort mit deinem Satz gemeinsam haben. Die passendsten stehen oben, höchstens 100.
 
-- **Einmal laden:** Beim ersten Mal lädt das Programm nach einem Klick ein kleines Sprachmodell. Danach geht die Suche ohne Internet. Was du eingibst, bleibt auf deinem Gerät. Im Download-Manager kannst du das Modell wieder entfernen.
+- **Kommt von selbst:** Das kleine Sprachmodell dafür (62 MB) lädt das Programm einmalig im Hintergrund, zusammen mit der Grundausstattung (am Android-Handy erst im WLAN). Suchst du schon vorher, lädst du es mit einem Klick. Danach geht die Suche ohne Internet. Was du eingibst, bleibt auf deinem Gerät. Im Download-Manager kannst du das Modell wieder entfernen.
 - **Jede Übersetzung:** Die Suche geht mit jeder Übersetzung, auch mit eigenen, und versteht Deutsch, Englisch, Spanisch, Französisch und Russisch.
 - **Bereich:** Die Auswahl des Bereichs (zum Beispiel Psalmen und Weisheit, nur Worte Jesu) und `in:"Mt 5-7"` gelten auch hier.
 - **Überall:** Findet die Wortsuche zu einem Satz nichts, bietet ein Knopf diese Suche an. In Strg+K steht sie unter den Ergebnissen. Im Verlauf und in gemerkten Suchen beginnt sie mit `≈`.

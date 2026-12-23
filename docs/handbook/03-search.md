@@ -164,7 +164,7 @@ The *Go to …* field also searches Bible passages, books, commands, documents, 
 
 You know what a passage says, but not a single word of it? Below the search field, switch from **Words** to **In your own words** and describe what you are looking for: "God comforts me in the night", "I am afraid of the future", "Jesus walks on water". It finds verses that say this in meaning, even if they share no word with your sentence. The best matches come first, 100 at most.
 
-- **Downloaded once:** the first time, the program downloads a small language model after a click. After that the search works without internet. What you type stays on your device. You can remove the model again in the download manager.
+- **Comes by itself:** the program downloads the small language model for it (62 MB) once in the background, together with the basic equipment (on an Android phone only on Wi-Fi). If you search before that, one click downloads it. After that the search works without internet. What you type stays on your device. You can remove the model again in the download manager.
 - **Every translation:** the search works with every translation, your own ones included, and understands English, German, Spanish, French and Russian.
 - **Range:** the choice of the range (for example poetry and wisdom, only the words of Jesus) and `in:"Mt 5-7"` apply here too.
 - **Everywhere:** when the word search finds nothing for a sentence, a button offers this search. In Ctrl+K it is listed below the results. In the history and in saved searches it begins with `≈`.

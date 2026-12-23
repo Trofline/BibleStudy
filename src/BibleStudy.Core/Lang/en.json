@@ -4151,7 +4151,7 @@
   "Diese Einstellung gilt erst nach einem Neustart des Programms. Jetzt neu starten?": "This setting takes effect after the program restarts. Restart now?",
   "Neue Markierungen in Ordner …": "New highlights into folder …",
   "In keinen Ordner (ganzer Vault)": "Into no folder (whole vault)",
-  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})": "Load the basic equipment automatically (cross references, dictionaries, original text{0})",
+  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext, Suche in eigenen Worten{0})": "Load the basic equipment automatically (cross references, dictionaries, original text, search in your own words{0})",
   "Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal.": "The basic equipment is being loaded in the background right now. Try again in a moment.",
   "Grundausstattung: {0} wird geladen …": "Basic equipment: loading {0} …",
   "Grundausstattung: {0} wird geladen … {1}": "Basic equipment: loading {0} … {1}",

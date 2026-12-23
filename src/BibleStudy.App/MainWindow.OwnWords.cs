@@ -11,8 +11,8 @@ namespace BibleStudy.App;
 
 /// <summary>
 /// The search in one's own words: "God comforts me in the night" finds the verses that say it, also in quite other words. A switch under the
-/// search box chooses between it and the search for words. The language model behind it is downloaded once, after a click; the question never
-/// leaves the device. In the history and in saved searches such a search begins with ≈.
+/// search box chooses between it and the search for words. The language model behind it comes once with the basic equipment (MainWindow.AutoResources.cs), or after a click
+/// when it is not there yet; the question never leaves the device. In the history and in saved searches such a search begins with ≈.
 /// </summary>
 public partial class MainWindow
 {
@@ -139,6 +139,34 @@ public partial class MainWindow
         finally { _searching = false; ShowSearchSkeleton(false); }
     }
 
+    Task? _meaningDownload;
+    CancellationTokenSource? _meaningDownloadStop;
+    readonly List<IProgress<string>> _meaningWaiting = [];
+
+    /// <summary>One download for all who want the file (the basic equipment, the card, the download manager). It stops when nobody waits for it any more.</summary>
+    async Task EnsureMeaningAsync(IProgress<string> progress, CancellationToken ct)
+    {
+        _meaningWaiting.Add(progress);
+        try
+        {
+            if (_meaningDownload is null or { IsCompleted: true } || _meaningDownloadStop is { IsCancellationRequested: true })
+            {
+                if (_meaningDownload is { IsCompleted: false } stopping) await Task.WhenAny(stopping).WaitAsync(ct);   // it still holds the file
+                if (_meaningDownload is null or { IsCompleted: true })
+                {
+                    _meaningDownloadStop = new CancellationTokenSource();
+                    _meaningDownload = MeaningPack.EnsureAsync(_http, _root, new Progress<string>(m => { foreach (var p in _meaningWaiting.ToArray()) p.Report(m); }), _meaningDownloadStop.Token);
+                }
+            }
+            await _meaningDownload.WaitAsync(ct);
+        }
+        finally
+        {
+            _meaningWaiting.Remove(progress);
+            if (_meaningWaiting.Count == 0 && _meaningDownload is { IsCompleted: false }) _meaningDownloadStop?.Cancel();
+        }
+    }
+
     void ForgetMeaning() { _meaning = null; _meaningRows = null; }
 
     /// <summary>The card that says what is downloaded and loads it after a click, then searches at once.</summary>
@@ -162,7 +190,7 @@ public partial class MainWindow
             var ready = false;
             try
             {
-                await MeaningPack.EnsureAsync(_http, _root, new Progress<string>(m => { if (double.TryParse(m.TrimEnd('%', ' '), out var pct)) bar.Value = pct; }), cts.Token);
+                await EnsureMeaningAsync(new Progress<string>(m => { if (double.TryParse(m.TrimEnd('%', ' '), out var pct)) bar.Value = pct; }), cts.Token);
                 ready = true;
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
@@ -175,6 +203,8 @@ public partial class MainWindow
         _ownWordsCard.Children.Add(new TextBlock { Text = L("Suchen, wie du es sagen würdest"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         _ownWordsCard.Children.Add(info); _ownWordsCard.Children.Add(bar);
         _ownWordsCard.Children.Add(new ButtonRow { Children = { load, cancel } });
+        // it is on its way already with the basic equipment: show how far, without a click
+        if (_meaningDownload is { IsCompleted: false }) load.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     }
 
     /// <summary>A sentence that found nothing word by word: one click tries it by its meaning.</summary>

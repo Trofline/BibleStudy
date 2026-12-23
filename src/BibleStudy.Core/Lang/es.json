@@ -4151,7 +4151,7 @@
   "Diese Einstellung gilt erst nach einem Neustart des Programms. Jetzt neu starten?": "Este ajuste se aplica tras reiniciar el programa. ¿Reiniciar ahora?",
   "Neue Markierungen in Ordner …": "Nuevos resaltados en la carpeta …",
   "In keinen Ordner (ganzer Vault)": "En ninguna carpeta (todo el vault)",
-  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})": "Cargar el equipamiento básico automáticamente (referencias cruzadas, diccionarios, texto original{0})",
+  "Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext, Suche in eigenen Worten{0})": "Cargar el equipamiento básico automáticamente (referencias cruzadas, diccionarios, texto original, búsqueda con tus palabras{0})",
   "Die Grundausstattung wird gerade im Hintergrund geladen. Versuch es gleich noch einmal.": "El equipamiento básico se está cargando en segundo plano. Inténtalo de nuevo en un momento.",
   "Grundausstattung: {0} wird geladen …": "Equipamiento básico: cargando {0} …",
   "Grundausstattung: {0} wird geladen … {1}": "Equipamiento básico: cargando {0} … {1}",
