@@ -14,7 +14,7 @@ public partial class MainWindow
 
     /// <summary>
     /// Puts a sliding pill under the buttons of <paramref name="items"/>, which sits as the child of <paramref name="track"/>.
-    /// <paramref name="thumbClass"/>: "segthumb" (white lifted pill) or "railthumb" (soft accent).
+    /// <paramref name="thumbClass"/>: "segthumb" (white lifted pill), "chatthumb" (flat pill without a track) or "railthumb" (soft accent).
     /// </summary>
     void AddGlide(Decorator track, Panel items, string thumbClass)
     {
