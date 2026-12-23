@@ -854,12 +854,6 @@
 
                             <Border Classes="card"><StackPanel Spacing="8">
                                 <TextBlock Classes="eyebrow" Text="LESEN UND VERHALTEN" />
-                                <CheckBox x:Name="SoundTonesCheck" Content="Leise Töne beim Abhaken und wenn ein Buch fertig gelesen ist" />
-                                <CheckBox x:Name="AmbienceCheck" Content="Klangkulisse: jedes Buch klingt leise nach seinem Ort (Wüstenwind, See, Bach, Feuer, Regen)" ToolTip.Tip="Läuft leise im Hintergrund, solange BibleStudy offen ist. Beim Vorlesen, bei der Hörbibel und in einem Gespräch schweigt sie." />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Lautstärke der Klänge" VerticalAlignment="Center" />
-                                    <Slider x:Name="SoundVolumeSlider" Width="200" Minimum="0" Maximum="100" Value="50" SmallChange="5" LargeChange="20" TickFrequency="5" IsSnapToTickEnabled="True" />
-                                </StackPanel>
                                 <CheckBox x:Name="StartHomeCheck" Content="Beim Start die Startseite zeigen" />
                                 <CheckBox x:Name="AutoReadCheck" Content="Kapitel beim Weiterblättern (▶) als gelesen markieren" />
                                 <CheckBox x:Name="ScrollReadCheck" Content="Kapitel als gelesen markieren, wenn ich bis zum Ende gescrollt habe" />
@@ -887,6 +881,13 @@
                                 <TextBlock Text="Standard-Markierfarbe" Margin="0,4,0,0" />
                                 <WrapPanel x:Name="DefaultColorPanel" />
                                 <StackPanel x:Name="ColorNamesPanel" Spacing="6" />
+                                <TextBlock x:Name="AudioHeading" Text="Audio" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                <CheckBox x:Name="SoundTonesCheck" Content="Leise Töne beim Abhaken und wenn ein Buch fertig gelesen ist" />
+                                <CheckBox x:Name="AmbienceCheck" Content="Audio im Hintergrund: jedes Buch klingt leise nach seinem Ort (Wüstenwind, See, Bach, Feuer, Regen)" ToolTip.Tip="Läuft leise im Hintergrund, solange BibleStudy offen ist. Beim Vorlesen, bei der Hörbibel und in einem Gespräch schweigt es." />
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock x:Name="SoundVolumeLabel" Text="Audio-Lautstärke" VerticalAlignment="Center" />
+                                    <Slider x:Name="SoundVolumeSlider" Width="200" Minimum="0" Maximum="100" Value="50" SmallChange="5" LargeChange="20" TickFrequency="5" IsSnapToTickEnabled="True" />
+                                </StackPanel>
                                 <TextBlock x:Name="SpeakLabel" Text="Vorlesen: Geschwindigkeit" Margin="0,4,0,0" />
                                 <Slider x:Name="SpeakSlider" Classes="setting" Minimum="-5" Maximum="8" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" />
                                 <TextBlock Text="Vorlesen: Stimme" Margin="0,4,0,0" />

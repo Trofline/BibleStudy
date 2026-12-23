@@ -35,9 +35,6 @@ Your language is missing? Save the **template with the AI instruction**, have an
 
 ## 13.3 Behavior
 
-- **Soft tones** when ticking off and when a book is finished (on).
-- **Background sounds:** each book quietly sounds like its place, for example desert wind, lake, brook or fire (off). They are silent while reading aloud, with the audio Bible and in a call.
-- **Volume of the sounds** for both, on each device by itself.
 - Show the **Home** page at start.
 - Mark chapters as **read** when you page forward (▶).
 - Mark chapters as read when you have **scrolled** to the end.
@@ -47,6 +44,10 @@ Your language is missing? Save the **template with the AI instruction**, have an
 - **Show highlights from other translations** (same words or Strong numbers).
 - **Names of the Bible books:** as in the translation, always German or always English (also the short names in the picker and charts).
 - **Sub-highlight color:** accent color, a fixed color or your own (**+**).
+- **Audio** (the search also finds it under “sound”):
+  - **Soft tones** when ticking off and when a book is finished (on).
+  - **Background audio:** each book quietly sounds like its place, for example desert wind, lake, brook or fire (off). It is silent while reading aloud, with the audio Bible and in a call.
+  - **Audio volume** for both, on each device by itself.
 - **Read aloud: speed.**
 - **Read aloud: voice.** Windows voice or natural voice (Piper, downloaded the first time).
 - **Clear search history.**

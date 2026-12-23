@@ -97,6 +97,7 @@ public partial class MainWindow
         yield return C(L("Mitteilungen und Vorschläge"), () => { ShowMessageCenter(); return Task.CompletedTask; }, IcoChat);
         yield return C(L("Projekt auf GitHub öffnen"), () => { OpenUrl(ProjectUrl); return Task.CompletedTask; }, IcoLink);
         yield return C(L("Einstellungen"), () => Work("Mehr", SettingsTab), IcoSliders);
+        yield return C(L("Audio"), async () => { await Work("Mehr", SettingsTab); RevealSetting(AudioHeading); }, "M11 5L6 9H2v6h4l5 4z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14") with { Sub = L("Einstellungen"), Words = AudioSearchWords };
         yield return C(L("Neue Notiz"), () => { OpenWork(NavGroups.First(g => g.Name == "Dokumente"), KnowledgeTab); OpenDocument(new Document(0, "", "", null, false, DateTime.Now, [])); return Task.CompletedTask; }, IcoNote);
         yield return C(L("Lesepläne"), () => Work("Planen", PlanTab), IcoList);
         yield return C(L("Gebete"), () => Work("Planen", PrayerTab), IcoKey);
@@ -162,9 +163,9 @@ public partial class MainWindow
             else if (DocumentLinks.BookId(text) is { } book && _books.FirstOrDefault(b => b.Id == book) is { } bk)
                 items.Add(new(L("Stelle"), bk.CommonName, L("Gehe zu"), () => GoToAsync(book, 1), IcoPassage));
 
-            // a command is found by its title, by the plugin it belongs to, and by its category: "plugin" lists all plugin commands, "befehl" all commands
+            // a command is found by its title, by the plugin it belongs to, by other words for it, and by its category: "plugin" lists all plugin commands, "befehl" all commands
             bool ByKind(PaletteItem c) => text.Length >= 3 && (c.Kind.StartsWith(text, StringComparison.CurrentCultureIgnoreCase) || text.StartsWith(c.Kind, StringComparison.CurrentCultureIgnoreCase) && text.Length <= c.Kind.Length + 2);
-            items.AddRange(AllCommands().Select(c => (Item: c, Score: Math.Max(PaletteRank.Score(c.Title, text), Math.Max(PaletteRank.Score(c.Sub, text) / 2, ByKind(c) ? 100 : 0))))
+            items.AddRange(AllCommands().Select(c => (Item: c, Score: Math.Max(PaletteRank.Score(c.Title, text), Math.Max(Math.Max(PaletteRank.Score(c.Sub, text), PaletteRank.Score(c.Words, text)) / 2, ByKind(c) ? 100 : 0))))
                 .Where(c => c.Score > 0).OrderByDescending(c => c.Score).Take(25).Select(c => c.Item).GroupBy(c => c.Kind).SelectMany(g => g));
 
             // everything of your own: documents, notes, highlights (with their notes and tags), prayers, to-dos, own cross references
