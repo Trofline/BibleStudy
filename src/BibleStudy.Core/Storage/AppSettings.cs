@@ -71,6 +71,11 @@ public sealed class AppSettings
     public string Theme { get; set; } = "Dark";      // Default | Light | Dark (dark for a fresh install)
     public int FontSize { get; set; } = 22;
     public bool StartOnHome { get; set; } = true;
+    /// <summary>The start page above the books: the order of its blocks (empty: the usual one) and what is left out (see <see cref="HomeLayout"/>).</summary>
+    public List<string> HomeOrder { get; set; } = [];
+    public List<string> HomeHidden { get; set; } = [];
+    /// <summary>The note on the start page that it can be arranged was answered.</summary>
+    public bool HomeHintSeen { get; set; }
     public bool AutoMarkRead { get; set; }
     public string? TranslationId { get; set; }
     public string? BookId { get; set; }

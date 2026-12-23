@@ -2196,6 +2196,40 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("back: from there to the text", !wonder.IsVisible && C<Control>("ReaderHost").IsVisible);
 }
 
+// the start page can be arranged: the note about it once, blocks left out and moved, the books always there (MainWindow.HomeSettings)
+{
+    var set = F<AppSettings>("_settings"); var home = C<HomeView>("Home");
+    void Show() { typeof(MainWindow).GetMethod("ShowHome", All, [])!.Invoke(win, null); Pump(8); }
+    List<string> Texts() => home.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+    bool Has(string s) => Texts().Any(t => t.Equals(s, StringComparison.OrdinalIgnoreCase));
+    Button? Btn(string s) => home.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Content as string == s);
+    var checks = F<Dictionary<string, CheckBox>>("_homeChecks");
+    var rows = F<Dictionary<string, (Control Row, Button Up, Button Down)>>("_homeRows");
+    void Tick(string id, bool on) { checks[id].IsChecked = on; Pump(4); }
+    set.HomeHintSeen = false; Show();
+    Check("start page: the note is there", Btn("Startseite anpassen") is not null);
+    Click(Btn("Startseite anpassen")!); Thread.Sleep(500); Pump(10);
+    Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite");
+    Shot(win, "home-settings");
+    Show();
+    Check("start page: the note comes once", Btn("Startseite anpassen") is null && Has("Lesereise") && Has("Vers des Tages"));
+    foreach (var id in new[] { "hero", "daily", "journey", "discover", "recent" }) Tick(id, false);
+    Show();
+    Check("start page: all left out, the books stay", !Has("Lesereise") && !Has("Vers des Tages") && !home.GetVisualDescendants().OfType<DiscoverRow>().Any() && !Has("Bibel") && Has("Altes Testament") && Has("Neues Testament"), string.Join("|", Texts().Take(12)));
+    foreach (var id in new[] { "hero", "daily", "journey", "discover" }) Tick(id, true);
+    Tick("discover.globe", false); Tick("hero.greeting", false);
+    rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+    rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+    Show();
+    Check("start page: parts are left out", home.GetVisualDescendants().OfType<DiscoverRow>().First().Children.Count == 2 && !Texts().Any(t => t.StartsWith("GUTEN ")));
+    double Top(string s) => home.GetVisualDescendants().OfType<TextBlock>().First(t => string.Equals(t.Text, s, StringComparison.OrdinalIgnoreCase)).TranslatePoint(default, home)!.Value.Y;
+    Check("start page: a block moved to the top", Top("Lesereise") < Top("Bibel") && !rows["journey"].Up.IsEnabled && ((Panel)rows["journey"].Row.Parent!).Children[0] == rows["journey"].Row);
+    var reset = win.GetLogicalDescendants().OfType<Button>().First(b => b.Content as string == "Standard wiederherstellen");
+    reset.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Show();
+    Check("start page: as it was", set.HomeOrder.Count == 0 && set.HomeHidden.Count == 0 && checks.Values.All(c => c.IsChecked == true && c.IsEnabled) && Top("Bibel") < Top("Lesereise"));
+    Call("ShowReader"); Pump();
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

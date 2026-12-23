@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using BibleStudy.Core;
 using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
 
@@ -54,6 +55,15 @@ public sealed class HomeView : UserControl
 
     /// <summary>Whether the landscapes of the books are drawn (settings).</summary>
     public bool Scenes { get; set; } = true;
+
+    /// <summary>The blocks above the books in their order, and what is left out (settings, see <see cref="HomeLayout"/>).</summary>
+    public IReadOnlyList<string> Order { get; set; } = HomeLayout.Order(null);
+    public IReadOnlyCollection<string> Hidden { get; set; } = [];
+
+    /// <summary>The note that this page can be arranged, called with true for "arrange it" and false for "understood"; null: no note.</summary>
+    public Action<bool>? Hint { get; set; }
+
+    bool Shows(string id) => HomeLayout.Shows(Hidden, id);
 
     IReadOnlyList<BookInfo> _books = [];
     HashSet<(string, int)> _read = [];
@@ -209,12 +219,57 @@ public sealed class HomeView : UserControl
 
     void BuildBooks(StackPanel panel)
     {
+        _hero = _dailyCard = null; _dailyWords = null;
+        BuildHint(panel);
+        foreach (var block in Order)
+        {
+            if (!Shows(block)) continue;
+            switch (block)
+            {
+                case HomeLayout.Hero: BuildHero(panel); break;
+                case HomeLayout.Daily: BuildDaily(panel); break;
+                case HomeLayout.Journey: BuildJourneyCard(panel); break;
+                case HomeLayout.Discover when Discover is { } discover:
+                    panel.Children.Add(new DiscoverRow(discover, ArtOf, w => Shows(w switch { Wonder.Globe => HomeLayout.Globe, Wonder.Lineage => HomeLayout.Lineage, _ => HomeLayout.Art })));
+                    break;
+                case HomeLayout.Recent: BuildRecent(panel); break;
+            }
+        }
+        Section(panel, L("Altes Testament"), _books.Where(b => BookCategories.IsOldTestament(BookCategories.Of(b.Id))));
+        Section(panel, L("Neues Testament"), _books.Where(b => BookCategories.IsNewTestament(BookCategories.Of(b.Id))));
+        Section(panel, L("Weitere Bücher"), _books.Where(b => BookCategories.Of(b.Id) == BookCategory.Other));
+    }
+
+    /// <summary>Says once that this page can be arranged, and leads to where.</summary>
+    void BuildHint(StackPanel panel)
+    {
+        if (Hint is not { } answer) return;
+        var phone = AppPlatform.IsMobile;
+        var title = new TextBlock { Text = L("Richte dir deine Startseite ein"), FontSize = 16, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        var text = Caption(L("Du kannst Karten ausblenden und ihre Reihenfolge ändern. Das geht jederzeit in den Einstellungen unter „Startseite“."), 13);
+        var adjust = new Button { Classes = { "primary" }, Content = L("Startseite anpassen") };
+        var ok = new Button { Classes = { "ghost" }, Content = L("Verstanden"), VerticalAlignment = VerticalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center };
+        var card = new Border
+        {
+            CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), Padding = phone ? new(18, 14) : new(28, 18), Margin = new(0, 0, 0, phone ? 8 : 12),
+            Child = new StackPanel { Spacing = 6, Children = { title, text, new ButtonRow { Margin = new(0, 6, 0, 0), Children = { adjust, ok } } } },
+        };
+        Themed(card, Border.BackgroundProperty, "BsAccentSoft"); Themed(card, Border.BorderBrushProperty, "BsAccent");
+        void Done(bool open) { Hint = null; panel.Children.Remove(card); answer(open); }
+        adjust.Click += (_, _) => Done(true);
+        ok.Click += (_, _) => Done(false);
+        panel.Children.Add(card);
+    }
+
+    /// <summary>The large card: the greeting, the way back to where one read, the progress.</summary>
+    void BuildHero(StackPanel panel)
+    {
         var total = _books.Sum(b => b.NumberOfChapters);
         var read = _books.Sum(ReadCount);
         var accent = Res("BsAccent") is ISolidColorBrush sb ? sb.Color : Colors[BookCategory.Law];
 
         var hero = new DockPanel { Margin = new(0, 0, 0, 4) };
-        if (Resume is { } r)
+        if (Resume is { } r && Shows(HomeLayout.Continue))
         {
             var go = new Button { Classes = { "primary" }, VerticalAlignment = VerticalAlignment.Center, Content = L("Weiterlesen: {0}  →", r.Label) };
             go.Click += (_, _) => ChapterChosen?.Invoke(r.Book, r.Chapter);
@@ -224,8 +279,11 @@ public sealed class HomeView : UserControl
         }
         var hour = DateTime.Now.Hour;
         var greet = Themed(new TextBlock { Text = (hour < 11 ? L("Guten Morgen") : hour < 18 ? L("Guten Tag") : L("Guten Abend")).ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, LetterSpacing = 1.6, Margin = new(0, 0, 0, 2) }, TextBlock.ForegroundProperty, "BsMuted");
-        var heroText = new StackPanel { Children = { greet, Heading(L("Bibel"), AppPlatform.IsMobile ? 34 : 52, Scenes ? "BsText" : "BsAccent"), Caption(L("{0} von {1} Kapiteln gelesen · {2} %", read, total, (total == 0 ? 0 : 100 * read / total)), 13) } };
-        if (ReadingLine is { } line) { var c = Caption(line, 13); c.FontWeight = FontWeight.SemiBold; c.Margin = new(0, 2, 0, 0); heroText.Children.Add(c); }
+        var heroText = new StackPanel { Children = { Heading(L("Bibel"), AppPlatform.IsMobile ? 34 : 52, Scenes ? "BsText" : "BsAccent") } };
+        if (Shows(HomeLayout.Greeting)) heroText.Children.Insert(0, greet);
+        var progress = Shows(HomeLayout.Progress);
+        if (progress) heroText.Children.Add(Caption(L("{0} von {1} Kapiteln gelesen · {2} %", read, total, (total == 0 ? 0 : 100 * read / total)), 13));
+        if (progress && ReadingLine is { } line) { var c = Caption(line, 13); c.FontWeight = FontWeight.SemiBold; c.Margin = new(0, 2, 0, 0); heroText.Children.Add(c); }
         hero.Children.Add(heroText);
         // the hero: one soft card with a glow of the accent (iOS widgets), the progress of the whole Bible at its foot
         _hero = new Border
@@ -236,8 +294,10 @@ public sealed class HomeView : UserControl
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Color.FromArgb(46, accent.R, accent.G, accent.B), 0), new GradientStop(Color.FromArgb(10, accent.R, accent.G, accent.B), 0.6), new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1) },
             },
-            Child = new StackPanel { Spacing = Scenes ? (AppPlatform.IsMobile ? 26 : 34) : 14, Children = { hero, Bar(total == 0 ? 0 : (double)read / total, accent, 6) } },
+            Child = new StackPanel { Spacing = Scenes ? (AppPlatform.IsMobile ? 26 : 34) : 14, Children = { hero } },
         };
+        if (progress) ((StackPanel)_hero.Child).Children.Add(Bar(total == 0 ? 0 : (double)read / total, accent, 6));
+        if (panel.Children.Count > 0 && Hint is null) _hero.Margin = new(0, AppPlatform.IsMobile ? 8 : 12, 0, 0);   // another card stands above it
         // the glow drawn with a little noise: a wash this faint over a wide card shows steps (lines) otherwise
         if (_hero.Background is LinearGradientBrush glow) { var h = _hero; Dither.Ground(h, glow, b => h.Background = b); }
         // over the glow the landscape of the book that is read right now
@@ -245,9 +305,11 @@ public sealed class HomeView : UserControl
         _hero.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSeparator"));
         _hero.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
         panel.Children.Add(_hero);
-        BuildDaily(panel);
-        BuildJourneyCard(panel);
-        if (Discover is { } discover) panel.Children.Add(new DiscoverRow(discover, ArtOf));
+    }
+
+    /// <summary>"Weiterarbeiten": the reading plan, verses that are due, the last documents and marks.</summary>
+    void BuildRecent(StackPanel panel)
+    {
         if (Recent.Count > 0)
         {
             panel.Children.Add(new Border { Height = AppPlatform.IsMobile ? 10 : 18 });
@@ -275,10 +337,6 @@ public sealed class HomeView : UserControl
                 ? new ScrollViewer { Content = wrap, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }
                 : wrap);
         }
-
-        Section(panel, L("Altes Testament"), _books.Where(b => BookCategories.IsOldTestament(BookCategories.Of(b.Id))));
-        Section(panel, L("Neues Testament"), _books.Where(b => BookCategories.IsNewTestament(BookCategories.Of(b.Id))));
-        Section(panel, L("Weitere Bücher"), _books.Where(b => BookCategories.Of(b.Id) == BookCategory.Other));
     }
 
     /// <summary>The verse of the day with its words, on a plain card: the landscape above it stays the only one on the page.</summary>
