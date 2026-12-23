@@ -39,11 +39,13 @@ public partial class MainWindow
         };
     }
 
+    bool _patchNotesWaiting;    // the notes of a new version wait until another window is closed
     bool _patchNotesChecking;   // the check after an update runs once at a time (after a quick update and from the start offers)
 
     /// <summary>After an update (or the first start with this feature) the notes of the running version appear once, unless switched off in the settings.</summary>
     async Task ShowPatchNotesIfNewAsync(int attempt = 0)
     {
+        _patchNotesWaiting = false;
         // only a version newer than the last one seen counts: two copies of the program (installed and portable, or a test build) sharing the
         // data used to overwrite each other's "last seen" and showed the notes again at every change between them
         var current = Updater.Parse(AppPaths.Version);
@@ -68,7 +70,8 @@ public partial class MainWindow
             if (!IsVisible || OwnedWindows.Count > 0 || SplashWindow.IsShowing || _touring || _introLayer is not null)
             {
                 // another window (a question, the tour) is open: try again a little later, the version is only remembered once its notes were on screen
-                if (attempt < 24) DispatcherTimer.RunOnce(() => _ = ShowPatchNotesIfNewAsync(attempt + 1), TimeSpan.FromSeconds(5));
+                _patchNotesWaiting = attempt < 24;
+                if (_patchNotesWaiting) DispatcherTimer.RunOnce(() => _ = ShowPatchNotesIfNewAsync(attempt + 1), TimeSpan.FromSeconds(5));
                 return;
             }
             _settings.LastSeenVersion = AppPaths.Version; SaveSettings();

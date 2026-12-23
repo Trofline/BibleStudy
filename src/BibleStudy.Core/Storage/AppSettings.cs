@@ -305,6 +305,8 @@ public sealed class AppSettings
     public bool ChapterHeading { get; set; } = true;
     /// <summary>The landscape in the color of the book behind the head of a chapter, the start page and the page of a book.</summary>
     public bool BookScenes { get; set; } = true;
+    /// <summary>Whether to show landscapes was asked (in the setup, or once after the update for whoever had the program before).</summary>
+    public bool ScenesAsked { get; set; }
     /// <summary>The light of the landscapes follows the hour of the day.</summary>
     public bool SceneDaylight { get; set; } = true;
     /// <summary>Clouds drift, stars twinkle and water glitters in the landscapes.</summary>
