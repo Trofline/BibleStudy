@@ -3032,7 +3032,7 @@
   "In einem neuen Bereich daneben zeigen": "Show in a new area beside",
   "Mehr als {0} Bereiche gehen nicht; der Reiter ersetzt den Bereich.": "No more than {0} areas; the tab replaces the area.",
   "Mit der Tastatur lesen und markieren": "Reading and marking with the keyboard",
-  "Nur Text und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Only text and pictures are shown; its own program shows the exact layout.",
+  "Text, Tabellen und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Text, tables and pictures are shown; its own program shows the exact layout.",
   "Nur Text zeigen": "Show text only",
   "Reiter von oben hierher ziehen: Mitte ersetzt diesen Bereich, Rand legt ihn daneben.": "Drag a tab here from the top: the middle replaces this area, the edge puts it beside.",
   "Seiten werden vorbereitet …": "Preparing pages …",
@@ -4844,5 +4844,7 @@
   "Verse, Notizen und Bilder auf einer freien Fläche verbinden": "Connect verses, notes and pictures on a free surface",
   "Was verbindet die beiden?": "What connects the two?",
   "Weiterschreiben": "Keep writing",
-  "Zuletzt gelöscht": "Recently deleted"
+  "Zuletzt gelöscht": "Recently deleted",
+  "Tabelle für ein Dokument kopieren": "Copy table for a document",
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Table copied. Pasted into a document, it is a table again there."
 }

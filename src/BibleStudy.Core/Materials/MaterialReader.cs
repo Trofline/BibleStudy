@@ -18,7 +18,8 @@ public sealed record Span(string Text, bool Bold = false, bool Italic = false);
 /// <param name="LinkTo">For a line of the table of contents: the bookmark it jumps to.</param>
 /// <param name="Level">For a line of the table of contents: its level (1 = top).</param>
 /// <param name="Page">For a PDF outline: the page it points to.</param>
-public sealed record Block(BlockKind Kind, IReadOnlyList<Span> Spans, string? ImagePath = null, IReadOnlyList<string>? Anchors = null, string? LinkTo = null, int Level = 0, int Page = 0)
+/// <param name="Row">For a row of a table: its cells and the table it belongs to.</param>
+public sealed record Block(BlockKind Kind, IReadOnlyList<Span> Spans, string? ImagePath = null, IReadOnlyList<string>? Anchors = null, string? LinkTo = null, int Level = 0, int Page = 0, TableRowInfo? Row = null)
 {
     public bool IsHeading => Kind is BlockKind.Heading1 or BlockKind.Heading2 or BlockKind.Heading3;
     public int HeadingLevel => Kind switch { BlockKind.Heading1 => 1, BlockKind.Heading2 => 2, BlockKind.Heading3 => 3, _ => 0 };
@@ -214,14 +215,13 @@ public static partial class MaterialReader
                 }
                 else if (e.Name == W + "tbl")
                 {
-                    foreach (var row in e.Elements(W + "tr"))
+                    foreach (var (row, block) in DocxTable(e))
                     {
                         // a row that goes over a page boundary has the break in each of its cells: it is one new page
-                        var (before, after) = row.Elements(W + "tc").Select(PageBreaks).DefaultIfEmpty().MaxBy(x => x.Before + x.After);
+                        var (before, after) = Wrapped(row, "tc").Select(PageBreaks).DefaultIfEmpty().MaxBy(x => x.Before + x.After);
                         AddPages(before);
                         seen = true;
-                        var cells = row.Elements(W + "tc").Select(c => Spaces().Replace(string.Join(" ", c.Descendants(W + "p").Select(p => string.Concat(p.Descendants(W + "t").Select(t => t.Value)))), " ").Trim()).ToList();
-                        if (cells.Any(c => c.Length > 0)) blocks.Add(Block.Of(BlockKind.TableRow, string.Join("  │  ", cells)));
+                        if (block is not null) blocks.Add(block);
                         AddPages(after);
                     }
                     Pictures(e);
@@ -234,6 +234,58 @@ public static partial class MaterialReader
         Walk(body);
         if (page > 1) blocks.Insert(0, Block.Of(BlockKind.Page, L("Seite {0}", 1)));
         return blocks;
+    }
+
+    /// <summary>The rows of a table or the cells of a row, also those inside a content control or another wrapper.</summary>
+    static IEnumerable<XElement> Wrapped(XElement parent, string name) => parent.Elements().SelectMany(e =>
+        e.Name == W + name ? [e]
+        : e.Name == W + "sdt" ? e.Element(W + "sdtContent") is { } content ? Wrapped(content, name) : []
+        : e.Name.LocalName is "customXml" or "smartTag" or "ins" ? Wrapped(e, name) : []);
+
+    static bool IsOn(XElement? e) => e is not null && (string?)e.Attribute(W + "val") is not ("0" or "false" or "off");
+
+    /// <summary>The rows of a Word table with their blocks; a table without any words (only pictures, say) has no blocks.</summary>
+    static List<(XElement Row, Block? Block)> DocxTable(XElement table)
+    {
+        static int Number(XElement? e) => int.TryParse((string?)e?.Attribute(W + "val"), out var n) ? Math.Clamp(n, 0, 63) : 0;   // Word has at most 63 columns
+        var rows = new List<(XElement Row, List<RawCell> Cells, int Before, List<string> Anchors)>();
+        foreach (var row in Wrapped(table, "tr"))
+        {
+            var anchors = new List<string>();
+            var cells = new List<RawCell>();
+            foreach (var cell in Wrapped(row, "tc"))
+            {
+                var props = cell.Element(W + "tcPr");
+                var spans = new List<Span>();
+                string? align = null;
+                // the paragraphs of the cell, each on its own line (a table inside the cell comes as its paragraphs)
+                foreach (var p in cell.Descendants(W + "p").Where(p => !p.Ancestors().TakeWhile(a => a != cell).Any(a => a.Name == W + "p")))
+                {
+                    var toc = 0;
+                    if (DocxParagraph(p, ref toc) is not { } b) continue;
+                    if (b.Anchors is { } names) anchors.AddRange(names);
+                    align ??= (string?)p.Element(W + "pPr")?.Element(W + "jc")?.Attribute(W + "val") ?? "";
+                    if (spans.Count > 0) spans.Add(new Span("\n"));
+                    if (b.Kind == BlockKind.ListItem) spans.Add(new Span("• "));
+                    spans.AddRange(b.Spans);
+                }
+                var merge = props?.Element(W + "vMerge");
+                cells.Add(new RawCell(Merge(spans), Math.Max(1, Number(props?.Element(W + "gridSpan"))), merge is not null && (string?)merge.Attribute(W + "val") != "restart",
+                    align switch { "center" => CellAlign.Center, "right" or "end" => CellAlign.Right, _ => CellAlign.Left }));
+            }
+            rows.Add((row, cells, Number(row.Element(W + "trPr")?.Element(W + "gridBefore")), anchors));
+        }
+        if (rows.All(r => r.Cells.All(c => c.Empty))) return rows.Select(r => (r.Row, (Block?)null)).ToList();
+        var columns = rows.Max(r => r.Before + r.Cells.Sum(c => c.Across));
+        var shape = MaterialTables.Shape(columns, table.Element(W + "tblGrid")?.Elements(W + "gridCol").Select(g => double.TryParse((string?)g.Attribute(W + "w"), System.Globalization.CultureInfo.InvariantCulture, out var w) ? w : 0).ToList());
+        // the first row is a heading if Word repeats it on every page, if the look of the table sets it off, or if all of it is bold
+        var look = table.Element(W + "tblPr")?.Element(W + "tblLook");
+        var setOff = (string?)look?.Attribute(W + "firstRow") is { } on ? on is "1" or "true" or "on"
+            : int.TryParse((string?)look?.Attribute(W + "val"), System.Globalization.NumberStyles.HexNumber, null, out var bits) && (bits & 0x20) != 0;
+        var first = rows[0];
+        var header = rows.Count > 1 && first.Cells.Any(c => !c.Empty)
+            && (setOff || IsOn(first.Row.Element(W + "trPr")?.Element(W + "tblHeader")) || first.Cells.SelectMany(c => c.Spans).Where(s => !string.IsNullOrWhiteSpace(s.Text)).All(s => s.Bold));
+        return rows.Select((r, i) => (r.Row, r.Cells.Count == 0 ? null : (Block?)MaterialTables.Row(shape, r.Cells, header && i == 0, r.Before, r.Anchors))).ToList();
     }
 
     static readonly Regex TocStyle = new(@"^(?:TOC|toc|Verzeichnis|Inhaltsverzeichnis|Contents)\s*([0-9])", RegexOptions.IgnoreCase);
@@ -324,14 +376,53 @@ public static partial class MaterialReader
         var blocks = new List<Block>();
         var page = 1;
         var seen = false;   // a paragraph came before (no page begins before the first one)
-        foreach (var e in doc.Descendants().Where(e => (e.Name == text + "p" || e.Name == text + "h") && !e.Ancestors(text + "note").Any()))
+        void OdtTable(XElement e)
+        {
+            static string Line(XElement p, XNamespace draw) => Spaces().Replace(string.Concat(p.DescendantNodes().OfType<XText>().Where(t => !t.Ancestors(draw + "frame").Any()).Select(t => t.Value)), " ").Trim();
+            int Across(XElement c, string name) => int.TryParse((string?)c.Attribute(e.Name.Namespace + name), out var n) ? Math.Clamp(n, 1, 100) : 1;
+            var ns = e.Name.Namespace;
+            var rows = e.Descendants(ns + "table-row").Where(r => r.Ancestors(ns + "table").First() == e).Select(r =>
+            {
+                var cells = new List<RawCell>();
+                var covered = 0;   // the cells after a wide one stand in the file as covered: they are part of it
+                foreach (var c in r.Elements().Where(c => c.Name == ns + "table-cell" || c.Name == ns + "covered-table-cell"))
+                {
+                    var times = Across(c, "number-columns-repeated");
+                    if (c.Name == ns + "covered-table-cell")
+                    {
+                        for (var i = 0; i < times; i++) if (covered > 0) covered--; else cells.Add(new RawCell([], Continued: true));
+                        continue;
+                    }
+                    var words = string.Join("\n", c.Descendants().Where(p => p.Name == text + "p" || p.Name == text + "h").Select(p => (p.Ancestors(text + "list-item").Any() ? "• " : "") + Line(p, draw)).Where(l => l is not ("" or "• ")));
+                    var across = Across(c, "number-columns-spanned");
+                    for (var i = 0; i < times; i++) cells.Add(new RawCell(words.Length > 0 ? [new Span(words)] : [], across));
+                    covered = across - 1;
+                }
+                return (Row: r, Cells: cells);
+            }).ToList();
+            var any = rows.Any(r => r.Cells.Any(c => !c.Empty));
+            var shape = MaterialTables.Shape(rows.Select(r => r.Cells.Sum(c => c.Across)).DefaultIfEmpty(1).Max());
+            foreach (var (row, cells) in rows)
+            {
+                // a page can begin between two rows or inside one; one line "Seite n" for each
+                var breaks = (row.ElementsBeforeSelf().LastOrDefault()?.Name == text + "soft-page-break" ? 1 : 0) + row.Descendants(text + "soft-page-break").Count();
+                for (var i = 0; i < breaks; i++) blocks.Add(Block.Of(BlockKind.Page, L("Seite {0}", ++page)));
+                if (any && cells.Count > 0) blocks.Add(MaterialTables.Row(shape, cells, row.Parent?.Name == ns + "table-header-rows" && row == rows[0].Row));
+            }
+            foreach (var img in e.Descendants(draw + "image"))
+                if ((string?)img.Attribute(xlink + "href") is { } href && Picture(zip, Normalize(href), mediaDir) is { } pic) blocks.Add(pic);
+        }
+        XNamespace table = "urn:oasis:names:tc:opendocument:xmlns:table:1.0";
+        bool Outer(XElement e) => !e.Ancestors(table + "table").Any();
+        foreach (var e in doc.Descendants().Where(e => (e.Name == text + "p" || e.Name == text + "h" || e.Name == table + "table") && Outer(e) && !e.Ancestors(text + "note").Any()))
         {
             // where LibreOffice last saw a page begin: a soft page break just before this paragraph (or its list) or inside it;
             // one line "Seite n" for each, so the n-th line is page n
             var before = e.ElementsBeforeSelf().LastOrDefault() ?? e.Ancestors().TakeWhile(a => a.Name != text + "p" && a.Name != text + "h").Select(a => a.ElementsBeforeSelf().LastOrDefault()).FirstOrDefault(x => x is not null);
-            var breaks = (before?.Name == text + "soft-page-break" ? 1 : 0) + e.Elements(text + "soft-page-break").Count();
+            var breaks = (before?.Name == text + "soft-page-break" ? 1 : 0) + (e.Name == table + "table" ? 0 : e.Elements(text + "soft-page-break").Count());   // those inside a table come between its rows
             if (seen) for (var i = 0; i < breaks; i++) blocks.Add(Block.Of(BlockKind.Page, L("Seite {0}", ++page)));
             seen = true;
+            if (e.Name == table + "table") { OdtTable(e); continue; }
             var line = Spaces().Replace(string.Concat(e.DescendantNodes().OfType<XText>().Where(t => !t.Ancestors(draw + "frame").Any()).Select(t => t.Value)), " ").Trim();
             if (line.Length > 0)
             {
@@ -434,9 +525,23 @@ public static partial class MaterialReader
         var blocks = new List<Block>();
         var para = new StringBuilder();
         void Flush() { if (para.Length > 0) { blocks.Add(new Block(BlockKind.Paragraph, MarkdownSpans(para.ToString().Trim()))); para.Clear(); } }
-        foreach (var raw in md.Replace("\r", "").Split('\n'))
+        var lines = md.Replace("\r", "").Split('\n');
+        for (var i = 0; i < lines.Length; i++)
         {
-            var line = raw.TrimEnd();
+            var line = lines[i].TrimEnd();
+            if (line.Contains('|') && i + 1 < lines.Length && lines[i + 1].Contains('-') && MarkdownRule().IsMatch(lines[i + 1].Trim()))
+            {
+                // a table: the heading, the line of dashes (with colons for the alignment), then rows until a line without "|"
+                Flush();
+                var align = MarkdownCells(lines[i + 1]).Select(c => c.EndsWith(':') ? c.StartsWith(':') ? CellAlign.Center : CellAlign.Right : CellAlign.Left).ToList();
+                var rows = new List<List<string>> { MarkdownCells(line) };
+                for (i += 2; i < lines.Length && lines[i].Contains('|'); i++) rows.Add(MarkdownCells(lines[i]));
+                i--;
+                var shape = MaterialTables.Shape(rows.Max(r => r.Count));
+                for (var n = 0; n < rows.Count; n++)
+                    blocks.Add(MaterialTables.Row(shape, rows[n].Select((c, k) => new RawCell(MarkdownSpans(c), Align: k < align.Count ? align[k] : CellAlign.Left)).ToList(), n == 0));
+                continue;
+            }
             var h = Regex.Match(line, @"^(#{1,6})\s+(.*)$");
             var li = Regex.Match(line, @"^\s*(?:[-*+]|\d+[.)])\s+(.*)$");
             if (line.Trim().Length == 0) Flush();
@@ -446,6 +551,17 @@ public static partial class MaterialReader
         }
         Flush();
         return blocks;
+    }
+
+    [GeneratedRegex(@"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")] private static partial Regex MarkdownRule();
+
+    /// <summary>The cells of a row; a "\|" stays a sign inside its cell.</summary>
+    static List<string> MarkdownCells(string row)
+    {
+        row = row.Trim();
+        if (row.StartsWith('|')) row = row[1..];
+        if (row.EndsWith('|') && !row.EndsWith("\\|", StringComparison.Ordinal)) row = row[..^1];
+        return Regex.Split(row, @"(?<!\\)\|").Select(c => c.Trim().Replace("\\|", "|")).ToList();
     }
 
     /// <summary>**bold** and *italic* (also with underscores) as spans.</summary>

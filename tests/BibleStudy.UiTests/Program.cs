@@ -2318,6 +2318,38 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("ShowReader"); Pump();
 }
 
+// a table of a Word file is a table: cells beside each other, references to click, marks and search inside a cell (MainWindow.MaterialTables)
+{
+    var dir = Path.Combine(Path.GetTempPath(), "bs_test_materials"); Directory.CreateDirectory(dir);
+    var file = Path.Combine(dir, "Tabelle.docx"); File.Delete(file);
+    using (var zip = System.IO.Compression.ZipFile.Open(file, System.IO.Compression.ZipArchiveMode.Create))
+    using (var w = new StreamWriter(zip.CreateEntry("word/document.xml").Open()))
+    {
+        string Row(params string[] cells) => "<w:tr>" + string.Concat(cells.Select(c => $"<w:tc><w:p><w:r><w:t>{c}</w:t></w:r></w:p></w:tc>")) + "</w:tr>";
+        w.Write("<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl><w:tblPr><w:tblLook w:firstRow=\"1\"/></w:tblPr>"
+            + Row("Bereich", "Altes Testament", "Neues Testament") + Row("Empfänger", "Leviten in Jerusalem (4. Mose 18,21)", "Bedürftige (1. Kor 9,14)") + "</w:tbl></w:body></w:document>");
+    }
+    var host = C<Panel>("MaterialsHost");
+    Call("BuildMaterials"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("MaterialsTab", All)!.GetValue(win)!); Settle(300);
+    Call("OpenMaterial", file); Settle(600);
+    List<SelectableTextBlock> CellsOf() => host.GetVisualDescendants().OfType<SelectableTextBlock>().Where(t => t.Tag is int).ToList();
+    string Words(SelectableTextBlock t) => string.Concat(t.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text));
+    double X(int i) => CellsOf()[i].TranslatePoint(default, host)!.Value.X; double Y(int i) => CellsOf()[i].TranslatePoint(default, host)!.Value.Y;
+    Check("materials: a Word table has its cells", CellsOf().Select(Words).SequenceEqual(["Bereich", "Altes Testament", "Neues Testament", "Empfänger", "Leviten in Jerusalem (4. Mose 18,21)", "Bedürftige (1. Kor 9,14)"]), string.Join(" / ", CellsOf().Select(Words)));
+    if (CellsOf().Count == 6)
+    {
+        Check("materials: the columns stand below each other", Math.Abs(X(1) - X(4)) < 1 && Math.Abs(X(2) - X(5)) < 1 && X(1) > X(0) && Math.Abs(Y(3) - Y(5)) < 1 && Y(3) > Y(0));
+        Check("materials: the reference in a cell is a link", CellsOf()[4].Inlines!.OfType<Avalonia.Controls.Documents.Run>().Any(r => r.Text == "4. Mose 18,21" && r.TextDecorations is not null));
+        var start = (int)CellsOf()[4].Tag!;
+        Call("AddMaterialMark", file, 1, start, "Leviten", "#FFD54F", null, host); Settle(300);
+        Check("materials: a mark lies in its cell", CellsOf().Count == 6 && CellsOf()[4].Inlines!.OfType<Avalonia.Controls.Documents.Run>().Single(r => r.Background is not null).Text == "Leviten");
+        Call("ShowMaterialPlace", 1, start + 11, 9); Settle(200);
+        Check("materials: a place found is chosen in its cell", CellsOf()[4].SelectedText == "Jerusalem", CellsOf()[4].SelectedText);
+        Shot(win, "material-table");
+    }
+    Call("CloseMaterial", file); Call("ShowReader"); Pump();
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

@@ -3032,7 +3032,7 @@
   "In einem neuen Bereich daneben zeigen": "Mostrar en un área nueva al lado",
   "Mehr als {0} Bereiche gehen nicht; der Reiter ersetzt den Bereich.": "No caben más de {0} áreas; la pestaña reemplaza el área.",
   "Mit der Tastatur lesen und markieren": "Leer y marcar con el teclado",
-  "Nur Text und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Solo se muestran texto e imágenes; su propio programa muestra el aspecto exacto.",
+  "Text, Tabellen und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Se muestran texto, tablas e imágenes; su propio programa muestra el aspecto exacto.",
   "Nur Text zeigen": "Mostrar solo texto",
   "Reiter von oben hierher ziehen: Mitte ersetzt diesen Bereich, Rand legt ihn daneben.": "Arrastra aquí una pestaña desde arriba: el centro reemplaza esta área, el borde la pone al lado.",
   "Seiten werden vorbereitet …": "Preparando páginas …",
@@ -4844,5 +4844,7 @@
   "Verse, Notizen und Bilder auf einer freien Fläche verbinden": "Une versículos, notas e imágenes en una superficie libre",
   "Was verbindet die beiden?": "¿Qué une a los dos?",
   "Weiterschreiben": "Seguir escribiendo",
-  "Zuletzt gelöscht": "Eliminados recientemente"
+  "Zuletzt gelöscht": "Eliminados recientemente",
+  "Tabelle für ein Dokument kopieren": "Copiar la tabla para un documento",
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Tabla copiada. Al pegarla en un documento, allí vuelve a ser una tabla."
 }

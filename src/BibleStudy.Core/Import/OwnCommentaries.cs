@@ -345,7 +345,7 @@ public static partial class OwnCommentaries
             foreach (var b in doc.Blocks)
             {
                 var text = b.Text.Trim();
-                if (text.Length == 0) continue;
+                if (text.Length == 0 || b.Row is { } row && row.Cells.All(c => c.Length == 0)) continue;
                 if (b.IsHeading) { lines.Add(new string('#', b.HeadingLevel) + " " + text); continue; }
                 // a paragraph that begins in bold keeps the mark, so that a reference there is found ("**16** Denn also …")
                 if (b.Spans.Count > 1 && b.Spans[0].Bold && b.Spans[0].Text.Trim() is { Length: > 0 and <= 40 } lead && lead.Any(char.IsDigit))

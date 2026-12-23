@@ -3032,7 +3032,7 @@
   "In einem neuen Bereich daneben zeigen": "Afficher dans une nouvelle zone à côté",
   "Mehr als {0} Bereiche gehen nicht; der Reiter ersetzt den Bereich.": "Pas plus de {0} zones ; l'onglet remplace la zone.",
   "Mit der Tastatur lesen und markieren": "Lire et marquer au clavier",
-  "Nur Text und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Seuls le texte et les images sont affichés ; son propre programme montre la mise en page exacte.",
+  "Text, Tabellen und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Le texte, les tableaux et les images sont affichés ; son propre programme montre la mise en page exacte.",
   "Nur Text zeigen": "Afficher le texte seul",
   "Reiter von oben hierher ziehen: Mitte ersetzt diesen Bereich, Rand legt ihn daneben.": "Glissez un onglet ici depuis le haut : le milieu remplace cette zone, le bord le place à côté.",
   "Seiten werden vorbereitet …": "Préparation des pages …",
@@ -4844,5 +4844,7 @@
   "Verse, Notizen und Bilder auf einer freien Fläche verbinden": "Relier versets, notes et images sur une surface libre",
   "Was verbindet die beiden?": "Qu’est-ce qui relie les deux ?",
   "Weiterschreiben": "Continuer à écrire",
-  "Zuletzt gelöscht": "Supprimés récemment"
+  "Zuletzt gelöscht": "Supprimés récemment",
+  "Tabelle für ein Dokument kopieren": "Copier le tableau pour un document",
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Tableau copié. Collé dans un document, il y redevient un tableau."
 }

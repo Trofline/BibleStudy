@@ -3032,7 +3032,7 @@
   "In einem neuen Bereich daneben zeigen": "Показать в новой области рядом",
   "Mehr als {0} Bereiche gehen nicht; der Reiter ersetzt den Bereich.": "Не больше {0} областей; вкладка заменяет область.",
   "Mit der Tastatur lesen und markieren": "Чтение и пометки с клавиатуры",
-  "Nur Text und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Показаны только текст и изображения; точный вид — в собственной программе.",
+  "Text, Tabellen und Bilder werden gezeigt; das genaue Aussehen zeigt das eigene Programm.": "Показаны текст, таблицы и изображения; точный вид — в собственной программе.",
   "Nur Text zeigen": "Показать только текст",
   "Reiter von oben hierher ziehen: Mitte ersetzt diesen Bereich, Rand legt ihn daneben.": "Перетащите сюда вкладку сверху: середина заменяет область, край ставит рядом.",
   "Seiten werden vorbereitet …": "Подготовка страниц …",
@@ -4844,5 +4844,7 @@
   "Verse, Notizen und Bilder auf einer freien Fläche verbinden": "Соединяй стихи, заметки и картинки на свободной поверхности",
   "Was verbindet die beiden?": "Что их связывает?",
   "Weiterschreiben": "Писать дальше",
-  "Zuletzt gelöscht": "Недавно удалённые"
+  "Zuletzt gelöscht": "Недавно удалённые",
+  "Tabelle für ein Dokument kopieren": "Копировать таблицу для документа",
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Таблица скопирована. Вставленная в документ, она снова станет таблицей."
 }
