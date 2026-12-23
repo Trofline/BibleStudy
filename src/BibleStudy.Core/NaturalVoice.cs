@@ -79,7 +79,7 @@ public static class NaturalVoice
         }
     }
 
-    static async Task DownloadAsync(HttpClient http, string url, string part, string label, IProgress<string>? progress, CancellationToken ct, string? final = null)
+    internal static async Task DownloadAsync(HttpClient http, string url, string part, string label, IProgress<string>? progress, CancellationToken ct, string? final = null)
     {
         try
         {
@@ -95,7 +95,7 @@ public static class NaturalVoice
                 {
                     await dst.WriteAsync(buf.AsMemory(0, n), ct);
                     done += n;
-                    if (total > 0 && done * 100 / total is var pct && pct != last) { last = (int)pct; progress?.Report($"{label} {pct} %"); }
+                    if (total > 0 && done * 100 / total is var pct && pct != last) { last = (int)pct; progress?.Report($"{label} {pct} %".TrimStart()); }
                 }
             }
             if (final is not null) File.Move(part, final, overwrite: true);

@@ -16,6 +16,7 @@ public partial class MainWindow
             if (view is GlobeView globe) { globe.Label = r => Label(r); globe.OpenVerse += OpenWonderVerse; globe.CloseRequested += ShowReader; }
             if (view is LineageView line) { line.Label = r => Label(r); line.OpenVerse += OpenWonderVerse; line.CloseRequested += ShowReader; }
             if (view is RoomsView rooms) { rooms.Label = r => Label(r); rooms.OpenVerse += OpenWonderVerse; rooms.CloseRequested += ShowReader; }
+            if (view is TranslateView own) ConnectTranslate(own);
             if (view is ArtView art) { art.CloseRequested += ShowReader; art.ShareRequested += ShareArt; }
         };
         // whatever else takes the main area ends this page (so that the other pages need not know it)
@@ -36,7 +37,7 @@ public partial class MainWindow
 
     async Task ShowWonderAsync(Wonder what)
     {
-        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, Wonder.Canvas => WonderPane.Canvas, _ => WonderPane.Art };
+        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, Wonder.Canvas => WonderPane.Canvas, Wonder.Translate => WonderPane.Translate, _ => WonderPane.Art };
         WonderPane.Show(view);
         foreach (var pane in new Control[] { Home, ReaderHost, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane }) pane.IsVisible = false;
         WonderPane.IsVisible = true;

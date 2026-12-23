@@ -63,6 +63,7 @@ public partial class MainWindow
         overview.FontWeight = Avalonia.Media.FontWeight.SemiBold;
         menu.Items.Add(overview);
         menu.Items.Add(MakeI(L("Markieren (Farbe wählen) …"), IcoMark, ShowColorFlyout));
+        foreach (var edit in VerseEditItems(verse)) menu.Items.Add(edit);
 
         // copying: everything that puts the verse on the clipboard
         var picked = SelectedText().Length > 0 ? SelectedText() : PickedText(anchor);
@@ -386,7 +387,7 @@ public partial class MainWindow
     async Task<List<(string Name, string Text)>> CompareTranslationsAsync(VerseRef r, TranslationInfo? current)
     {
         var picks = _all.Where(t => t.Id != current?.Id && (t.LanguageName == current?.LanguageName || t.Id == "eng_kjv"))
-            .OrderBy(t => (t.Id.StartsWith("local:") || t.Id.StartsWith("plugin:")) ? 0 : t.Id == "eng_kjv" ? 2 : 1).Take(6).ToList();
+            .OrderBy(t => (t.Id.StartsWith("local:") || BibleStudy.Core.Storage.OwnTranslationStore.Owns(t.Id) || t.Id.StartsWith("plugin:")) ? 0 : t.Id == "eng_kjv" ? 2 : 1).Take(6).ToList();
         var tasks = picks.Select(async t =>
         {
             try

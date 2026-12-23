@@ -6,6 +6,7 @@ using Avalonia.Media;
 using BibleStudy.Core;
 using BibleStudy.Core.Models;
 using BibleStudy.Core.Providers;
+using BibleStudy.Core.Search.Meaning;
 
 namespace BibleStudy.App;
 
@@ -90,6 +91,10 @@ public partial class MainWindow
             await _syntax.LoadHebrewWordsAsync(new Progress<(int Done, int Total)>(x => p.Report($"{x.Done}/{x.Total}")), ct);
         }, group, () => CountFiles(macula, n => n.Contains("lowfat")) >= 900, () => DeleteFiles(macula, n => n.Contains("lowfat")), 406, OnlyOnRequest: true, Basic: true));
 
+        group = L("Suche");
+        items.Add(new(L("Suche in eigenen Worten"), L("Findet Stellen dem Sinn nach, ohne Internet."), EnsureMeaningAsync, group,
+            () => MeaningPack.IsReady(_root), () => { ForgetMeaning(); MeaningPack.Remove(_root); }, MeaningSource.SizeMb, Basic: true));
+
         group = L("Vorlesen");
         if (NaturalVoice.IsAvailable)
             foreach (var v in NaturalVoice.Voices)
@@ -129,7 +134,7 @@ public partial class MainWindow
     }
 
     /// <summary>Translations that are not downloaded: from a plugin or imported by the user (they are on this computer anyway and are not the manager's to remove).</summary>
-    static bool PluginOwns(TranslationInfo t) => BibleStudy.Core.Plugins.PluginBibleProvider.Owns(t.Id) || BibleStudy.Core.Import.LocalBibleStore.Owns(t.Id);
+    static bool PluginOwns(TranslationInfo t) => BibleStudy.Core.Plugins.PluginBibleProvider.Owns(t.Id) || BibleStudy.Core.Import.LocalBibleStore.Owns(t.Id) || BibleStudy.Core.Storage.OwnTranslationStore.Owns(t.Id);
 
     async Task Chapters(TranslationInfo t, IProgress<string> p, CancellationToken ct)
     {
@@ -162,7 +167,7 @@ public partial class MainWindow
 
         var info = new TextBlock { Text = L("Ein Haken heißt: ist auf diesem Computer. Setze einen Haken und klicke auf „Anwenden“, um etwas zu laden; nimm ihn weg, um es wieder zu entfernen. Alles wird nacheinander erledigt; du kannst weiterarbeiten. Nichts davon ist im Programm eingebaut, es kommt von den Quellen unter „Quellen und Lizenzen“."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
         // the basic equipment (cross references, dictionaries, original text, FFmpeg) comes by itself; whoever wants to decide alone switches it off
-        var auto = new CheckBox { Content = L("Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext{0})", OperatingSystem.IsWindows() && !_phone ? ", FFmpeg" : ""), IsChecked = _settings.AutoBasics, Margin = new(0, 0, 0, 4) };
+        var auto = new CheckBox { Content = L("Grundausstattung automatisch laden (Querverweise, Wörterbücher, Grundtext, Suche in eigenen Worten{0})", OperatingSystem.IsWindows() && !_phone ? ", FFmpeg" : ""), IsChecked = _settings.AutoBasics, Margin = new(0, 0, 0, 4) };
         auto.IsCheckedChanged += (_, _) => { _settings.AutoBasics = auto.IsChecked == true; SaveSettings(); if (_settings.AutoBasics) _ = LoadBasicsAsync(); };
         var all = new Button { Content = L("Alles auswählen"), Margin = new(0, 0, 6, 0) };
         var none = new Button { Content = L("Nichts auswählen"), Margin = new(0, 0, 6, 0) };

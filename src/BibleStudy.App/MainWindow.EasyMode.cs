@@ -85,6 +85,7 @@ public partial class MainWindow
 
     void ApplyEasyMode()
     {
+        if (_ownWords) SetOwnWords(false);   // it keeps in mind which buttons of the search to bring back
         var easy = _settings.EasyMode;
         if (EasyModeCheck.IsChecked != easy) EasyModeCheck.IsChecked = easy;
         // the way back is always in sight: in simple mode the top bar says how to see everything (in the full program the switch lives in the settings)
