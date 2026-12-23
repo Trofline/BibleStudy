@@ -44,7 +44,7 @@ public partial class MainWindow
         // found and chosen words keep their letters readable: a light tint of the accent, not a full bar
         if (Res("BsAccent") is ISolidColorBrush accent) { tb.SelectionBrush = new SolidColorBrush(accent.Color, 0.3); tb.SelectionForegroundBrush = Res("BsText"); }
         var whole = string.Concat(b.Spans.Select(s => s.Text));
-        var links = DocumentLinks.LinkPieces(whole).Select(v => (Start: v.Index, End: v.Index + v.Length, v.Ref, To: v.EndInChapter)).ToList();   // "2,9.16": 9 and 16 each a link of its own
+        var links = DocumentLinks.LinkPieces(whole).Select(v => (Start: v.Index, End: v.Index + v.Length, v.Ref, To: v.EndInChapter, v.More)).ToList();   // "2,9.16": one link that chooses 9 and 16
         var marks = _matMarks.Where(m => m.TextNo == textNo && m.Start + m.Mark.Text.Length <= whole.Length).Select(m => (Start: m.Start, End: m.Start + m.Mark.Text.Length, m.Mark)).ToList();
 
         // the text is cut wherever a span, a link or a mark begins or ends; each piece gets its looks
@@ -70,9 +70,9 @@ public partial class MainWindow
         {
             var pt = e.GetPosition(tb);
             if (pt.X < 0 || pt.Y < 0 || pt.Y > tb.TextLayout.Height || pt.X > tb.Bounds.Width) return null;
-            return tb.TextLayout.HitTestPoint(pt).TextPosition;
+            return LetterAt(tb.TextLayout, pt);
         }
-        (int Start, int End, VerseRef Ref, int To)? LinkAt(int? pos) { if (pos is int p) foreach (var l in links) if (p >= l.Start && p < l.End) return l; return null; }
+        (int Start, int End, VerseRef Ref, int To, IReadOnlyList<(int From, int To)> More)? LinkAt(int? pos) { if (pos is int p) foreach (var l in links) if (p >= l.Start && p < l.End) return l; return null; }
         MaterialMark? MarkAt(int? pos) => pos is int p ? marks.LastOrDefault(m => p >= m.Start && p < m.End).Mark : null;
 
         // resting on a Bible reference shows the verse; on a mark with a note, the note
@@ -99,7 +99,7 @@ public partial class MainWindow
             var pos = PosAt(e);
             var link = LinkAt(pos);
             tb.Cursor = link is null ? null : new Cursor(StandardCursorType.Hand);
-            if (link is { } l) Hover(("link", l.Start), () => VersePreview(l.Ref, l.To));
+            if (link is { } l) Hover(("link", l.Start), () => VersePreview(l.Ref, l.To, l.More));
             else if (MarkAt(pos) is { Note.Length: > 0 } m) Hover(("mark", m.Id), () => Task.FromResult<Control>(new TextBlock { Text = m.Note, TextWrapping = TextWrapping.Wrap, MaxWidth = 380 }));
             else Hover(null, null);
         };
@@ -108,7 +108,7 @@ public partial class MainWindow
             tb.AddHandler(PointerReleasedEvent, (object? _, PointerReleasedEventArgs e) =>
             {
                 if (e.InitialPressMouseButton != MouseButton.Left || !string.IsNullOrEmpty(tb.SelectedText)) return;   // dragging to select text is not a click
-                if (LinkAt(PosAt(e)) is { } l) { Hover(null, null); _ = OpenMaterialRefAsync(l.Ref, l.To); }
+                if (LinkAt(PosAt(e)) is { } l) { Hover(null, null); _ = OpenMaterialRefAsync(l.Ref, l.To, l.More); }
             }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
         // right click: mark, note, projector
@@ -117,7 +117,7 @@ public partial class MainWindow
         {
             e.Handled = true;
             Hover(null, null);
-            int? pos = e.TryGetPosition(tb, out var pt) && pt.Y >= 0 && pt.Y <= tb.TextLayout.Height ? tb.TextLayout.HitTestPoint(pt).TextPosition : null;
+            int? pos = e.TryGetPosition(tb, out var pt) && pt.Y >= 0 && pt.Y <= tb.TextLayout.Height ? LetterAt(tb.TextLayout, pt) : null;
             var (s0, s1) = (Math.Min(tb.SelectionStart, tb.SelectionEnd), Math.Max(tb.SelectionStart, tb.SelectionEnd));
             s0 = Math.Clamp(s0, 0, whole.Length); s1 = Math.Clamp(s1, 0, whole.Length);
             while (s0 < s1 && char.IsWhiteSpace(whole[s0])) s0++;
@@ -158,8 +158,8 @@ public partial class MainWindow
             if (LinkAt(pos) is { } link)
             {
                 if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-                menu.Items.Add(Item(L("Bibelstelle öffnen"), () => _ = OpenMaterialRefAsync(link.Ref, link.To)));
-                menu.Items.Add(Item(L("Bibelstelle auf dem Beamer zeigen"), () => _ = ProjectVersesAsync(link.Ref, link.To)));
+                menu.Items.Add(Item(L("Bibelstelle öffnen"), () => _ = OpenMaterialRefAsync(link.Ref, link.To, link.More)));
+                menu.Items.Add(Item(L("Bibelstelle auf dem Beamer zeigen"), () => _ = ProjectVersesAsync(link.Ref, link.To, more: link.More)));
             }
             if (chosen.Length == 0)
             {
@@ -171,21 +171,29 @@ public partial class MainWindow
         };
     }
 
+    /// <summary>The letter under the pointer. (TextPosition is already the next one on the right half of a letter, so the last letter of a link was only half a link.)</summary>
+    static int LetterAt(Avalonia.Media.TextFormatting.TextLayout layout, Point p)
+    {
+        var hit = layout.HitTestPoint(p);
+        var letter = hit.CharacterHit.FirstCharacterIndex;
+        return p.X <= layout.HitTestTextPosition(letter).Right ? letter : hit.TextPosition;   // beside the line: behind its last letter (IsInside is unreliable with a line height set)
+    }
+
     /// <summary>The verse of a reference in the translation read now, for resting the pointer on it.</summary>
-    async Task<Control> VersePreview(VerseRef r, int end)
+    async Task<Control> VersePreview(VerseRef r, int end, IReadOnlyList<(int From, int To)> more)
     {
         var translation = CurrentTranslationId;
         string s;
         try
         {
             var ch = await Task.Run(() => _provider.GetChapterAsync(translation, r.Book, r.Chapter));
-            var verses = ch.Verses.Where(v => v.Number >= r.Verse && v.Number <= Math.Max(r.Verse, end)).ToList();
+            var verses = ch.Verses.Where(v => InRanges(v.Number, r, end, more)).ToList();
             s = verses.Count == 1 ? verses[0].Text : string.Join(" ", verses.Select(v => v.Number + " " + v.Text));
             if (s.Length > 700) s = s[..700].TrimEnd() + " …";
             if (s.Length == 0) s = L("Diesen Vers gibt es in der gewählten Übersetzung nicht.");
         }
         catch (Exception ex) { s = NetError.Describe(ex); }
-        var head = new TextBlock { Text = Label(r) + (end > r.Verse ? "–" + end : ""), FontWeight = FontWeight.SemiBold };
+        var head = new TextBlock { Text = RangeLabel(Label, r, end, more), FontWeight = FontWeight.SemiBold };
         var text = new TextBlock { Text = s, TextWrapping = TextWrapping.Wrap, FontFamily = ScriptureFont, FontSize = 15, LineHeight = 22 };
         return new StackPanel { Spacing = 4, Width = 440, Children = { head, text, new TextBlock { Text = L("Klicken öffnet die Stelle."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } };
     }

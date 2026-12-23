@@ -10,27 +10,33 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    static string RangeLabel(Func<VerseRef, string> label, VerseRef r, int end) => label(r) + (end > r.Verse ? "–" + end : "");
+    static string RangeLabel(Func<VerseRef, string> label, VerseRef r, int end, IReadOnlyList<(int From, int To)>? more = null) =>
+        label(r) + (end > r.Verse ? "–" + end : "") + string.Concat((more ?? []).Select(m => "." + m.From + (m.To > m.From ? "–" + m.To : "")));
 
-    Button LinkChip(string text, string tip, VerseRef go, int end = 0)
+    Button LinkChip(string text, string tip, VerseRef go, int end = 0, IReadOnlyList<(int From, int To)>? more = null)
     {
         var b = new Button { Content = text, Classes = { "ghost" }, Padding = new(8, 3), Margin = new(0, 0, 6, 4), FontSize = 12.5 };
         ToolTip.SetTip(b, tip);
-        b.Click += async (_, _) => await GoToRangeAsync(go, end);
+        b.Click += async (_, _) => await GoToRangeAsync(go, end, more);
         return b;
     }
 
-    /// <summary>Goes to a place and chooses all its verses: "2. Mose 20,8-11" chooses 8 to 11, not only 8.</summary>
-    async Task GoToRangeAsync(VerseRef first, int end)
+    /// <summary>Goes to a place and chooses all its verses: "2. Mose 20,8-11" chooses 8 to 11, not only 8; "4. Mose 18,21.24" chooses 21 and 24.</summary>
+    async Task GoToRangeAsync(VerseRef first, int end, IReadOnlyList<(int From, int To)>? more = null)
     {
         await GoToAsync(first.Book, first.Chapter, first.Verse);
-        if (end <= first.Verse || _curBook != first.Book || _curChapter != first.Chapter) return;
+        if (end <= first.Verse && more is not { Count: > 0 } || _curBook != first.Book || _curChapter != first.Chapter) return;
         _selVerses.Clear();
-        foreach (var n in _verseBoxes.Keys.Where(n => n >= first.Verse && n <= end)) _selVerses.Add(n);
+        foreach (var n in _verseBoxes.Keys.Where(n => InRanges(n, first, end, more))) _selVerses.Add(n);
+        if (_selVerses.Count == 0) _selVerses.Add(first.Verse);
         if (_selVerses.Count < 2) return;
         _anchorVerse = first.Verse;
         FinishVerseChoice(first.Verse);   // the side panel shows the first verse, as before
     }
+
+    /// <summary>True for a verse from the first to the last one, or in one of the further ranges of a list.</summary>
+    static bool InRanges(int verse, VerseRef first, int end, IReadOnlyList<(int From, int To)>? more) =>
+        verse >= first.Verse && verse <= Math.Max(first.Verse, end) || more?.Any(m => verse >= m.From && verse <= m.To) == true;
 
     static TextBlock LinkCaption(string text) => new() { Text = text, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 8, 4) };
 
@@ -38,12 +44,13 @@ public partial class MainWindow
     {
         // what this note points to
         NoteLinksPanel.Children.Clear();
-        var seen = new HashSet<(VerseRef, int)>();
-        foreach (var (first, end) in DocumentLinks.VerseRanges(NoteEditor.Text ?? ""))
+        var seen = new HashSet<string>();
+        foreach (var (_, _, first, end, more) in DocumentLinks.LinkPieces(NoteEditor.Text ?? ""))
         {
-            if (first == _noteRef || !seen.Add((first, end))) continue;
+            var label = RangeLabel(Label, first, end, more);
+            if (first == _noteRef && more.Count == 0 || !seen.Add(label)) continue;
             if (NoteLinksPanel.Children.Count == 0) NoteLinksPanel.Children.Add(LinkCaption(L("Verweist auf:")));
-            NoteLinksPanel.Children.Add(LinkChip("→ " + RangeLabel(Label, first, end), L("Zu dieser Stelle springen"), first, end));
+            NoteLinksPanel.Children.Add(LinkChip("→ " + label, L("Zu dieser Stelle springen"), first, end, more));
             if (seen.Count >= 30) break;
         }
         NoteLinksPanel.IsVisible = NoteLinksPanel.Children.Count > 0;

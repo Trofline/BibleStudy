@@ -120,9 +120,9 @@ public class OwnSearchTests : IDisposable
     }
 
     [Fact]
-    public void VerseRanges_KnowTheEnd()
+    public void LinkPieces_KnowTheEnd()
     {
-        var r = DocumentLinks.VerseRanges("Siehe Joh 3,14-18 und Röm 8,28.").ToList();
+        var r = DocumentLinks.LinkPieces("Siehe Joh 3,14-18 und Röm 8,28.").Select(p => (p.Ref, p.EndInChapter)).ToList();
         Assert.Equal([(new VerseRef("JHN", 3, 14), 18), (new VerseRef("ROM", 8, 28), 28)], r);
     }
 

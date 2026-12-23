@@ -26,7 +26,7 @@ public class VerseSpellingTests
         Assert.Equal(["ISA 44,27–45,3"], Refs("Jes 44,27–45,3"));
         Assert.Equal(["Dan 2,4b–7,28"], Found("Dan 2,4b–7,28 aramäisch"));
         Assert.Equal(["Dan 1,1–2,4a"], Found("Sprache: Dan 1,1–2,4a hebräisch"));
-        Assert.Equal(999, DocumentLinks.VerseRanges("Jes 44,27–45,3")[0].EndVerse);   // to the end of chapter 44
+        Assert.Equal(999, DocumentLinks.LinkPieces("Jes 44,27–45,3")[0].EndInChapter);   // to the end of chapter 44
     }
 
     [Fact]
@@ -38,7 +38,8 @@ public class VerseSpellingTests
     }
 
     static List<string> Pieces(string text) => DocumentLinks.LinkPieces(text)
-        .Select(p => $"{text.Substring(p.Index, p.Length)}={p.Ref.Book} {p.Ref.Chapter},{p.Ref.Verse}" + (p.EndInChapter != p.Ref.Verse ? $"–{p.EndInChapter}" : "")).ToList();
+        .Select(p => $"{text.Substring(p.Index, p.Length)}={p.Ref.Book} {p.Ref.Chapter},{p.Ref.Verse}" + (p.EndInChapter != p.Ref.Verse ? $"–{p.EndInChapter}" : "")
+            + string.Concat(p.More.Select(m => "." + m.From + (m.To != m.From ? $"–{m.To}" : "")))).ToList();
 
     [Fact]
     public void A_list_with_a_colon_after_it_is_still_a_list()
@@ -53,20 +54,19 @@ public class VerseSpellingTests
     }
 
     [Fact]
-    public void Each_part_of_a_list_is_its_own_link()
+    public void A_list_is_one_link_that_names_all_its_verses()
     {
-        // "2,9.16" is verse 9 and verse 16, not 9 to 16
-        Assert.Equal(["1. Mose 1,29–30=GEN 1,29–30", "2,9=GEN 2,9", "16=GEN 2,16"], Pieces("1. Mose 1,29–30; 2,9.16: Nahrung"));
-        Assert.Equal(["1. Mose 7,2–3=GEN 7,2–3", "8=GEN 7,8"], Pieces("1. Mose 7,2–3.8: Noah"));
-        Assert.Equal(["5. Mose 14,4–6=DEU 14,4–6", "9=DEU 14,9"], Pieces("(5. Mose 14,4–6.9)"));
-        Assert.Equal(["Dan 4,13=DAN 4,13", "20=DAN 4,20", "22–23=DAN 4,22–23"], Pieces("Dan 4,13.20.22–23"));
-        Assert.Equal(["Gen 2:9=GEN 2,9", "16=GEN 2,16"], Pieces("See Gen 2:9.16: food."));
-        Assert.Equal(["Joh 3,14=JHN 3,14", "16f.=JHN 3,16"], Pieces("Joh 3,14.16f. sagt"));
-        Assert.Equal(["Jes 44,27–45,3=ISA 44,27–999", "7=ISA 45,7"], Pieces("Jes 44,27–45,3.7"));
-        // a range without a list stays one link that opens the verses together
+        // the materials "Der Zehnte": a click chooses verse 21 and verse 24, not 21 to 24 and not only 21
+        Assert.Equal(["4. Mose 18,21.24=NUM 18,21.24"], Pieces("4. Mose 18,21.24: Unterhalt der Leviten"));
+        Assert.Equal(["1. Mose 1,29–30=GEN 1,29–30", "2,9.16=GEN 2,9.16"], Pieces("1. Mose 1,29–30; 2,9.16: Nahrung"));
+        Assert.Equal(["1. Mose 7,2–3.8=GEN 7,2–3.8"], Pieces("1. Mose 7,2–3.8: Noah"));
+        Assert.Equal(["5. Mose 14,4–6.9=DEU 14,4–6.9"], Pieces("(5. Mose 14,4–6.9)"));
+        Assert.Equal(["Dan 4,13.20.22–23=DAN 4,13.20.22–23"], Pieces("Dan 4,13.20.22–23"));
+        Assert.Equal(["Gen 2:9.16=GEN 2,9.16"], Pieces("See Gen 2:9.16: food."));
+        Assert.Equal(["Joh 3,14.16f.=JHN 3,14.16"], Pieces("Joh 3,14.16f. sagt"));
+        // a list that goes on in the next chapter is a link of its own: one click opens one chapter
+        Assert.Equal(["Jes 44,27–45,3=ISA 44,27–999", "7.9=ISA 45,7.9"], Pieces("Jes 44,27–45,3.7.9"));
         Assert.Equal(["Joh 3,14-18=JHN 3,14–18"], Pieces("Joh 3,14-18"));
-        // the note's "points to" chips get each part as well
-        Assert.Equal([(new VerseRef("GEN", 2, 9), 9), (new VerseRef("GEN", 2, 16), 16)], DocumentLinks.VerseRanges("1Mo 2,9.16"));
     }
 
     [Fact]

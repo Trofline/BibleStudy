@@ -99,11 +99,11 @@ public partial class MainWindow
     }
 
     /// <summary>The projector (or the "send" button) shows something: the phones show it too, and verses count for the archive.</summary>
-    void LiveMirror(string title, string text, StudyPassage? passage)
+    void LiveMirror(string title, string text, IReadOnlyList<StudyPassage> passages)
     {
         if (_live is not { } room) return;
         room.Show(title, text);
-        if (passage is not null) _livePassages = StudyPassage.Add(_livePassages, passage);
+        foreach (var passage in passages) _livePassages = StudyPassage.Add(_livePassages, passage);
         QueueLiveRefresh();
     }
 
@@ -116,7 +116,7 @@ public partial class MainWindow
         try
         {
             if (await VersesToShowAsync(first, chosen[^1], CurrentTranslationId) is { } shown)
-                LiveMirror(shown.Title, shown.Text, new(first.Book, first.Chapter, chosen[0], chosen[^1]));
+                LiveMirror(shown.Title, shown.Text, [new(first.Book, first.Chapter, chosen[0], chosen[^1])]);
         }
         catch (Exception ex) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", NetError.Describe(ex)); }
     }

@@ -393,12 +393,12 @@ public partial class MainWindow
 
         // the Bible references of the file: a few stand above the text, all of them behind a button (a big file has hundreds;
         // as chips they pushed the text out of sight); a click opens the passage (in the split view beside the file)
-        var refs = doc.Blocks.SelectMany(b => DocumentLinks.VerseSpans(b.Text)).Select(s => s.Ref).Distinct().ToList();
-        Button Chip(VerseRef r)
+        var refs = doc.Blocks.SelectMany(b => DocumentLinks.LinkPieces(b.Text)).DistinctBy(p => RangeLabel(Label, p.Ref, p.EndInChapter, p.More)).ToList();
+        Button Chip(DocumentLinks.LinkPiece p)
         {
-            var chip = new Button { Classes = { "seg" }, Content = Label(r), Margin = new(0, 0, 4, 4), FontSize = 12 };
+            var chip = new Button { Classes = { "seg" }, Content = RangeLabel(Label, p.Ref, p.EndInChapter, p.More), Margin = new(0, 0, 4, 4), FontSize = 12 };
             ToolTip.SetTip(chip, L("Bibelstelle öffnen"));
-            chip.Click += async (_, _) => await OpenMaterialRefAsync(r);
+            chip.Click += async (_, _) => await OpenMaterialRefAsync(p.Ref, p.EndInChapter, p.More);
             return chip;
         }
         const int FewRefs = 6;
@@ -643,10 +643,10 @@ public partial class MainWindow
         }
     }
 
-    async Task OpenMaterialRefAsync(VerseRef r, int end = 0)
+    async Task OpenMaterialRefAsync(VerseRef r, int end = 0, IReadOnlyList<(int From, int To)>? more = null)
     {
         if (!_settings.SplitView) StatusText.Text = L("Tipp: Mit der geteilten Ansicht (oben) steht die Bibelstelle neben der Datei.");
-        await GoToRangeAsync(r, end);
+        await GoToRangeAsync(r, end, more);
     }
 
     Control BlockControl(Block b, string path, int version, int textNo)

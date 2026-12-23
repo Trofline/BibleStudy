@@ -126,17 +126,20 @@ public static partial class DocumentLinks
         return result;
     }
 
-    /// <summary>
-    /// Verse references with their last verse ("Joh 3,14-18" → 3,14 to 18; a single verse ends where it starts). A range into a later chapter
-    /// ("Jes 44,27–45,3") runs to the end of the first chapter here (999). Each part of a list is one of its own ("2,9.16" → 9 and 16).
-    /// </summary>
-    public static IReadOnlyList<(VerseRef First, int EndVerse)> VerseRanges(string body) => LinkPieces(body).Select(p => (p.Ref, p.EndInChapter)).ToList();
-
     /// <summary>Where verse references stand in the text: position, length and the (first) verse, for making them clickable.</summary>
     public static IReadOnlyList<(int Index, int Length, VerseRef Ref)> VerseSpans(string text) => Spans(text).Select(s => (s.Index, s.Length, s.Ref)).ToList();
 
-    /// <summary>The clickable pieces of the references in a text: each verse or range of a list on its own ("2,9.16" → 9 and 16), with its last verse in the chapter.</summary>
-    public static IReadOnlyList<(int Index, int Length, VerseRef Ref, int EndInChapter)> LinkPieces(string text) => Spans(text).SelectMany(s => s.Pieces()).ToList();
+    /// <summary>
+    /// The links of a text: each reference is one, with all its verses ("2,9.16" → 9 and 16), so a click can choose them together.
+    /// Only a list that goes on in a later chapter ("44,27–45,3.7") is a second link, because one click opens one chapter.
+    /// </summary>
+    public static IReadOnlyList<LinkPiece> LinkPieces(string text) => Spans(text).SelectMany(s => s.Pieces()).ToList();
+
+    /// <summary>
+    /// A clickable reference: where it stands, its first verse, the last verse of the range that begins there (999: to the end of the chapter)
+    /// and the further verses or ranges of a list in the same chapter ("7,2–3.8" → 2 to 3, and 8).
+    /// </summary>
+    public sealed record LinkPiece(int Index, int Length, VerseRef Ref, int EndInChapter, IReadOnlyList<(int From, int To)> More);
 
     /// <summary>A reference in a text: where it stands, its first verse, where it ends (chapter and verse) and the further verses of a list ("4,13.20.22" → 20, 22).</summary>
     public sealed record VerseSpan(int Index, int Length, VerseRef Ref, int EndChapter, int EndVerse, IReadOnlyList<int> MoreVerses)
@@ -144,23 +147,17 @@ public static partial class DocumentLinks
         /// <summary>Where the further verses of a list stand in the text (".16" in "2,9.16" → the "16"), with the last verse of each (".2-3" → 3).</summary>
         public IReadOnlyList<(int Index, int Length, int Verse, int End)> MoreParts { get; init; } = [];
 
-        /// <summary>
-        /// The reference cut into the pieces a reader clicks on: "1. Mose 2,9.16" is "1. Mose 2,9" (verse 9) and "16" (verse 16), not verses 9 to 16;
-        /// "7,2–3.8" is "7,2–3" (verses 2 to 3) and "8". Without a list it is the one piece of the whole reference.
-        /// </summary>
-        public IReadOnlyList<(int Index, int Length, VerseRef Ref, int EndInChapter)> Pieces()
+        /// <summary>The reference as links, one for each chapter it names verses of: "1. Mose 2,9.16" is one (verses 9 and 16, not 9 to 16), "44,27–45,3.7" two.</summary>
+        public IReadOnlyList<LinkPiece> Pieces()
         {
-            if (MoreParts.Count == 0) return [(Index, Length, Ref, EndInChapter)];
-            var result = new List<(int, int, VerseRef, int)> { (Index, MoreParts[0].Index - 1 - Index, Ref, EndInChapter) };
-            var chapter = Math.Max(Ref.Chapter, EndChapter);   // "44,27–45,3.7": the 7 is in chapter 45
-            for (var i = 0; i < MoreParts.Count; i++)
-            {
-                var p = MoreParts[i];
-                // the last piece takes what follows it in the reference too ("16f.")
-                var length = i + 1 < MoreParts.Count ? p.Length : Index + Length - p.Index;
-                result.Add((p.Index, length, new VerseRef(Ref.Book, chapter, p.Verse), Math.Max(p.Verse, p.End)));
-            }
-            return result;
+            var parts = MoreParts.Select(p => (From: p.Verse, To: Math.Max(p.Verse, p.End))).ToList();
+            if (parts.Count == 0 || EndChapter <= Ref.Chapter) return [new(Index, Length, Ref, EndInChapter, parts)];
+            var list = MoreParts[0].Index;   // the list belongs to the later chapter
+            return
+            [
+                new(Index, list - 1 - Index, Ref, EndInChapter, []),
+                new(list, Index + Length - list, new VerseRef(Ref.Book, EndChapter, parts[0].From), parts[0].To, parts.Skip(1).ToList()),
+            ];
         }
 
         /// <summary>The last verse in the first chapter (999: the range goes on into a later chapter).</summary>

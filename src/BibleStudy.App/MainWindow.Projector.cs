@@ -3,6 +3,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BibleStudy.Core.Models;
+using BibleStudy.Core.Storage;
 
 namespace BibleStudy.App;
 
@@ -40,33 +41,33 @@ public partial class MainWindow
     string CurrentTranslationId => (TranslationBox.SelectedItem as TranslationInfo)?.Id ?? "";
 
     /// <summary>Verses (first to end) of the translation that is read now, large on the projector.</summary>
-    async Task ProjectVersesAsync(VerseRef first, int end = 0, string? translation = null, int dir = 0)
+    async Task ProjectVersesAsync(VerseRef first, int end = 0, string? translation = null, int dir = 0, IReadOnlyList<(int From, int To)>? more = null)
     {
         translation ??= CurrentTranslationId;
         if (translation.Length == 0) return;
         try
         {
-            if (await VersesToShowAsync(first, end, translation) is not { } shown) return;
+            if (await VersesToShowAsync(first, end, translation, more) is not { } shown) return;
             _projectVerses = (first, Math.Max(end, first.Verse), translation);
             var p = Projector();
             p.SetScene(_books.FirstOrDefault(b => b.Id == first.Book) is { } book ? SceneOf(_books, book, first.Chapter, card: true) with { Low = true } : null);
             p.Show(shown.Title, shown.Text, verses: true, dir);
-            LiveMirror(shown.Title, shown.Text, new(first.Book, first.Chapter, first.Verse, Math.Max(end, first.Verse)));
+            LiveMirror(shown.Title, shown.Text, [new(first.Book, first.Chapter, first.Verse, Math.Max(end, first.Verse)), .. (more ?? []).Select(m => new StudyPassage(first.Book, first.Chapter, m.From, m.To))]);
             UpdateProjectorChip();
         }
         catch (Exception ex) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", NetError.Describe(ex)); }
     }
 
     /// <summary>The verses (first to end) as the projector and the phones show them: a title with reference and translation, and the text.</summary>
-    async Task<(string Title, string Text)?> VersesToShowAsync(VerseRef first, int end, string translation)
+    async Task<(string Title, string Text)?> VersesToShowAsync(VerseRef first, int end, string translation, IReadOnlyList<(int From, int To)>? more = null)
     {
         var ch = await _provider.GetChapterAsync(translation, first.Book, first.Chapter);
         end = Math.Max(end, first.Verse);
-        var verses = ch.Verses.Where(v => v.Number >= first.Verse && v.Number <= end).ToList();
+        var verses = ch.Verses.Where(v => InRanges(v.Number, first, end, more)).ToList();
         if (verses.Count == 0) return null;
         var text = verses.Count == 1 ? verses[0].Text : string.Join("  ", verses.Select(v => Superscript(v.Number) + " " + v.Text));
         var short_ = (TranslationBox.Items.OfType<TranslationInfo>().FirstOrDefault(t => t.Id == translation)?.ShortName) is { Length: > 0 } s ? s : translation.ToUpperInvariant();
-        return (Label(first) + (end > first.Verse ? "–" + end : "") + "  ·  " + short_, text);
+        return (RangeLabel(Label, first, end, more) + "  ·  " + short_, text);
     }
 
     static string Superscript(int n) => string.Concat(n.ToString().Select(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c - '0']));
@@ -78,7 +79,7 @@ public partial class MainWindow
         if (text.Length == 0) return;
         _projectVerses = null;
         Projector().Show(title, text);
-        LiveMirror(title, text, null);
+        LiveMirror(title, text, []);
         UpdateProjectorChip();
     }
 

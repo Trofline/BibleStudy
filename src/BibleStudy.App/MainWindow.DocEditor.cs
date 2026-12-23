@@ -727,8 +727,8 @@ public partial class MainWindow
         {
             var pt = e.GetPosition(block);
             if (pt.X < 0 || pt.Y < 0 || pt.Y > block.TextLayout.Height) return null;   // IsInside is unreliable with a line height set, so the text area is checked here
-            var hit = block.TextLayout.HitTestPoint(pt);
-            return builder.Links.FirstOrDefault(l => hit.TextPosition >= l.Start && hit.TextPosition < l.End).Click;
+            var hit = LetterAt(block.TextLayout, pt);
+            return builder.Links.FirstOrDefault(l => hit >= l.Start && hit < l.End).Click;
         }
         block.PointerMoved += (_, e) => block.Cursor = LinkAt(e) is null ? null : new Cursor(StandardCursorType.Hand);
         block.AddHandler(PointerReleasedEvent, (object? _, PointerReleasedEventArgs e) =>
@@ -803,11 +803,11 @@ public partial class MainWindow
     void AddPlain(InlineBuilder b, string text, TextStyle st)
     {
         var pos = 0;
-        foreach (var (index, length, r, end) in DocumentLinks.LinkPieces(text))   // "2,9.16": 9 and 16 each a link of its own
+        foreach (var (index, length, r, end, more) in DocumentLinks.LinkPieces(text))   // "2,9.16": one link that chooses 9 and 16
         {
             if (index > pos) AddRun(b, text[pos..index], st);
             var span = text.Substring(index, length);
-            AddLink(b, span, st, () => _ = GoToRangeAsync(r, end));
+            AddLink(b, span, st, () => _ = GoToRangeAsync(r, end, more));
             pos = index + length;
         }
         if (pos < text.Length) AddRun(b, text[pos..], st);
