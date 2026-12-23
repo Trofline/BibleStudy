@@ -64,7 +64,7 @@ public partial class MainWindow
         fly.Opening += (_, _) => { name.Text = Shorten((SearchBox.Text ?? "").Trim(), 40); info.Text = ""; };
         void Do()
         {
-            var query = (SearchBox.Text ?? "").Trim();
+            var query = RememberedQuery();
             var title = (name.Text ?? "").Trim();
             if (query.Length == 0) { info.Text = L("Erst eine Suche eingeben."); return; }
             if (title.Length == 0) title = query;

@@ -13,6 +13,8 @@ static class Licenses
         (L("Easton's Bible Dictionary"), L("Bibellexikon"), L("Gemeinfrei (1897)")),
         (L("STEPBible Lexikon (Tyndale House)"), L("Strong-Wörterbuch"), L("CC BY 4.0")),
         (L("STEPBible TAHOT (Tyndale House)"), L("Wort für Wort im hebräischen Neuen Testament"), L("CC BY 4.0")),
+        ("paraphrase-multilingual-MiniLM-L12-v2 (Sentence-Transformers)", L("Bibelstellen dem Sinn nach finden"), "Apache-2.0"),
+        (L("Freie Bibelübersetzungen (eBible.org, Berean)"), L("Sinn-Index der Verse für die Suche in eigenen Worten"), L("Gemeinfrei")),
         ("OpenThesaurus", L("Deutsche Synonyme"), L("CC BY-SA 4.0 / LGPL")),
         (L("Natural Earth"), L("Weltkarte"), L("Gemeinfrei")),
         ("NOAA ETOPO1, USGS/NGA GMTED2010", L("Relief des Bibel-Globus"), L("Gemeinfrei")),

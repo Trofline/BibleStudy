@@ -135,9 +135,9 @@ public partial class MainWindow
             box.SelectionChanged += async (_, _) => { if (!string.IsNullOrWhiteSpace(SearchBox.Text) && _hits.Count > 0 && IsLoaded) await SearchAsync(); };
         foreach (var check in new[] { SearchOriginalCheck, SearchCaseCheck, SearchAccentsCheck })
             check.IsCheckedChanged += async (_, _) => { if (!string.IsNullOrWhiteSpace(SearchBox.Text) && _hits.Count > 0 && IsLoaded) await SearchAsync(); };
-        SearchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await SearchAsync(); };
-        SearchGoBtn.Click += async (_, _) => await SearchAsync();
-        SearchScopeBox.SelectionChanged += async (_, _) => { if (!string.IsNullOrWhiteSpace(SearchBox.Text) && IsLoaded) await SearchAsync(); };
+        SearchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await SearchTypedAsync(); };
+        SearchGoBtn.Click += async (_, _) => await SearchTypedAsync();
+        SearchScopeBox.SelectionChanged += async (_, _) => { if (!string.IsNullOrWhiteSpace(SearchBox.Text) && IsLoaded) await SearchTypedAsync(); };
         SearchHelpBtn.IsCheckedChanged += (_, _) => SearchHelp.IsVisible = SearchHelpBtn.IsChecked == true;
         SearchQueueBtn.Click += (_, _) => AddToQueue(_queueRefs.Count > 0 ? _queueRefs : CurrentHits().Take(150).Select(h => h.Ref));
         foreach (var (query, text) in Examples)
@@ -147,6 +147,7 @@ public partial class MainWindow
             SearchHelpList.Children.Add(new StackPanel { Spacing = 2, Children = { b, new TextBlock { Text = text, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } });
         }
         RefreshSearchHistory();
+        InitOwnWords();
     }
 
     // ---- search builder: pick the kind of condition from a list instead of knowing the syntax -------------------------------
@@ -275,15 +276,32 @@ public partial class MainWindow
 
     [GeneratedRegex(@"[\p{IsGreek}\p{IsGreekExtended}\p{IsHebrew}]")] private static partial Regex OriginalScript();
 
+    /// <summary>What belongs to the last search goes before a new one begins.</summary>
+    void ClearSearchResults()
+    {
+        SearchQueueBtn.IsVisible = false; UpdateHitActions(false);
+        SearchBooksPanel.Children.Clear(); SearchStrongsPanel.Children.Clear(); SearchFormsPanel.Children.Clear();
+        _hitBook = null; _hitForm = null; _formsAll = false; _queueRefs = [];
+        _hitNotes.Clear(); _searchExtra = "";
+    }
+
     async Task SearchAsync()
     {
         var text = SearchBox.Text?.Trim() ?? "";
         if (text.Length == 0 || _searching || TranslationBox.SelectedItem is not TranslationInfo t) return;
+        if (text.StartsWith(OwnWordsMark))   // from the history or a saved search
+        {
+            SearchBox.Text = text = text[OwnWordsMark.Length..].Trim();
+            SetOwnWords(true);
+            if (text.Length > 0) await SearchOwnWordsAsync(text);
+            return;
+        }
+        SetOwnWords(false);
         _searchCount++;
         _searching = true;
         try
         {
-            SearchQueueBtn.IsVisible = false; UpdateHitActions(false); SearchBooksPanel.Children.Clear(); _hitBook = null; _hitForm = null; _formsAll = false; _queueRefs = []; SearchStrongsPanel.Children.Clear(); SearchFormsPanel.Children.Clear();
+            ClearSearchResults();
             var narrowTo = SearchInHitsCheck.IsChecked == true && _hits.Count > 0 ? _hits.Select(h => h.Ref).ToHashSet() : null;
 
             // 1. passages: "Joh 3,16" opens, several passages become a list of verses
@@ -312,8 +330,6 @@ public partial class MainWindow
             }
 
             // 2b. Person:… / Ort:… / Bezug:"…": what a text is about; the rest of the query is an ordinary search within those verses
-            _hitNotes.Clear();
-            _searchExtra = "";
             var query = text;
             HashSet<VerseRef>? entityFilter = null;
             Dictionary<VerseRef, int>? entityBest = null;
@@ -408,6 +424,7 @@ public partial class MainWindow
             if (entityBest is { Count: > 0 }) _hits = _hits.OrderByDescending(h => entityBest.GetValueOrDefault(h.Ref)).ToList();   // strongest references first
             ShowHits(t);
             ShowSearchStrongs(outcome.Strongs);
+            SuggestOwnWords(text);
         }
         catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { _searching = false; ShowSearchSkeleton(false); }

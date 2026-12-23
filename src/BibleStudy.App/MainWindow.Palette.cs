@@ -182,6 +182,7 @@ public partial class MainWindow
             }
 
             items.Add(new(L("Suche"), L("Im Bibeltext suchen: {0}", text), "", () => QuickJumpAsync(text), IcoFind));
+            if (text.Contains(' ')) items.Add(new(L("Suche"), L("In eigenen Worten suchen: {0}", text), "", () => QuickJumpAsync(OwnWordsMark + " " + text), IcoFind));
         }
         _palette.Show(items, text);
 
