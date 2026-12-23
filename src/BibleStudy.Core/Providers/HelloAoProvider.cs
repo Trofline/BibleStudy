@@ -120,6 +120,31 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
             .Select(b => (Str(b, "id"), b.GetProperty("numberOfChapters").GetInt32())).ToList();
     }
 
+    /// <summary>
+    /// Puts all chapters of a data set ("bsb-interlinear", "theographic") into the cache, so that none has to be waited for later. What is there
+    /// already is not fetched again, so a download that was broken off goes on where it stopped. Throws when more than a handful is missing.
+    /// </summary>
+    public async Task DownloadDatasetAsync(string dataset, IProgress<(int Done, int Total)>? progress = null, CancellationToken ct = default)
+    {
+        var jobs = (await GetCrossRefBooksAsync(ct).ConfigureAwait(false)).SelectMany(b => Enumerable.Range(1, b.Chapters).Select(c => $"/api/d/{dataset}/{b.Book}/{c}.json")).ToList();
+        int done = 0, failed = 0;
+        await Parallel.ForEachAsync(jobs, new ParallelOptions { MaxDegreeOfParallelism = 16, CancellationToken = ct }, async (path, c) =>
+        {
+            try
+            {
+                if (!File.Exists(Path.Combine(cacheDir, path.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)))) (await GetJsonAsync(path, c).ConfigureAwait(false)).Dispose();
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { }   // a chapter without data (no places in it)
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or IOException || ex is TaskCanceledException && !c.IsCancellationRequested)
+            {
+                // without a connection every further one would fail too
+                if (Interlocked.Increment(ref failed) > 8) throw;
+            }
+            progress?.Report((Interlocked.Increment(ref done), jobs.Count));
+        }).ConfigureAwait(false);
+        if (failed > 0) throw new IOException(L("{0} von {1} Kapiteln konnten nicht geladen werden. Bitte versuche es noch einmal, wenn die Verbindung steht.", failed, jobs.Count));
+    }
+
     /// <summary>Per-word Strong's tags; only some translations have them, so a miss is remembered per session.</summary>
     async Task<JsonDocument?> TryGetWordsAsync(string translationId, string bookId, int chapter, CancellationToken ct)
     {

@@ -443,6 +443,8 @@ public sealed class AppSettings
     public bool BetaUpdates { get; set; }
     /// <summary>The basic equipment (cross references, Strong, short lexicon, original text, FFmpeg on Windows) is loaded by itself in the background.</summary>
     public bool AutoBasics { get; set; } = true;
+    /// <summary>The version whose page "Everything is being prepared" was shown to the end or put into the background (it comes once after an installation and once after an update).</summary>
+    public string? PreparedFor { get; set; }
     public string? LastUpdateCheck { get; set; }
     public string BackupSchedule { get; set; } = "off";   // off | daily | weekly | monthly
     public string? BackupFolder { get; set; }              // null = Documents\BibleStudy-Backup

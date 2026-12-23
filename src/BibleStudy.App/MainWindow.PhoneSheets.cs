@@ -254,7 +254,7 @@ public partial class MainWindow
 
         var status = new TextBlock
         {
-            Text = string.Join("  ·  ", new[] { StatusText.Text, UpdateChipText.Text }.Where(s => !string.IsNullOrWhiteSpace(s))),
+            Text = string.Join("  ·  ", new[] { StatusText.Text, PrepChip.IsVisible ? PrepChipText.Text : null, UpdateChipText.Text }.Where(s => !string.IsNullOrWhiteSpace(s))),
             Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(14, 10, 14, 0),
         };
         var parts = new List<Control> { SheetGroupTitle(L("Bereiche")), TileGroup(areas), SheetGroupTitle(L("Programm")), ListGroup(rows), new Border { Height = 18 }, ListGroup(help) };

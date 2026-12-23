@@ -42,6 +42,13 @@ public sealed class BdbLexicon(HttpClient http, string cacheDir)
         return path;
     }
 
+    /// <summary>Only fetches the two files, without reading them into the memory.</summary>
+    public async Task DownloadAsync(CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+        try { await FileAsync("LexicalIndex.xml", ct); await FileAsync("BrownDriverBriggs.xml", ct); } finally { _gate.Release(); }
+    }
+
     async Task LoadAsync(CancellationToken ct)
     {
         if (_entries is not null) return;
@@ -52,8 +59,8 @@ public sealed class BdbLexicon(HttpClient http, string cacheDir)
             var index = await FileAsync("LexicalIndex.xml", ct);
             var bdb = await FileAsync("BrownDriverBriggs.xml", ct);
             var indexDoc = await Task.Run(() => XDocument.Load(index), ct);
-            _byStrong = ParseIndex(indexDoc);
-            _strongsOf = ParseStrongsByEntry(indexDoc);
+            _byStrong = await Task.Run(() => ParseIndex(indexDoc), ct);
+            _strongsOf = await Task.Run(() => ParseStrongsByEntry(indexDoc), ct);
             _entries = await Task.Run(() => ParseEntries(XDocument.Load(bdb, LoadOptions.PreserveWhitespace)), ct);
         }
         finally { _gate.Release(); }

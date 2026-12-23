@@ -97,7 +97,7 @@ Ein **Vault** ist wie eine eigene Mappe für ein Studienprojekt: Markierungen, N
 
 *Gewählte Übersetzung offline verfügbar machen* lädt sie komplett. Es werden nur Texte geladen, die die Quelle zur freien Nutzung anbietet; Lizenz und Namensnennung stehen in der Fußzeile. Die Daten liegen lokal und gehören dir.
 
-**Alles herunterladen:** Der Knopf *Alles herunterladen …* (oben bei den Einstellungen für Daten) öffnet ein Fenster mit Haken für alles, was sonst erst beim Gebrauch geladen wird: die gewählte Übersetzung oder alle in deiner Sprache, Querverweise, Strong-, STEPBible-, BDB- und LSJ-Wörterbuch, Textkritik, die Syntaxdaten für Griechisch und Hebräisch, die Stimmen zum Vorlesen und ein lokales KI-Modell für Ollama. Alles wird nacheinander geladen, du kannst weiterarbeiten. So wartest du später nie.
+**Alles herunterladen:** Der Knopf *Alles herunterladen …* (oben bei den Einstellungen für Daten) öffnet ein Fenster mit Haken für alles, was BibleStudy laden kann. Das meiste davon kommt nach der Einrichtung von selbst (Haken *Alles automatisch laden*); hier siehst du, was da ist, holst mehr dazu oder nimmst etwas weg: die gewählte Übersetzung oder alle in deiner Sprache, Querverweise, Personen und Orte, den Grundtext Wort für Wort, Strong-, STEPBible-, BDB- und LSJ-Wörterbuch, Textkritik, die Syntaxdaten für Griechisch und Hebräisch, die Stimmen zum Vorlesen und ein lokales KI-Modell für Ollama. Alles wird nacheinander geladen, du kannst weiterarbeiten. So wartest du später nie.
 
 **Übersetzen ohne Internet:** Wählst du unter *KI und MCP* den Motor *Ollama*, übersetzt das Programm auch die englischen Wortbedeutungen (zum Beispiel im Satzdiagramm) mit dem lokalen Modell, ohne Netz und ohne Claude Code. Die Qualität hängt vom Modell ab.
 

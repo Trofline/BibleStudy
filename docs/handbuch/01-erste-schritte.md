@@ -16,7 +16,7 @@ BibleStudy ist ein kostenloses, quelloffenes Programm zum Bibelstudium für Wind
 
 Das Leitprinzip heißt **Scripture alone**: Der Bibeltext steht an erster Stelle. BibleStudy bringt **keine Kommentare** mit; wer möchte, liest eigene ein (siehe [Kapitel 4.17](04-grundtext-wortstudie.md)).
 
-**Das Programm enthält keine Bibeltexte.** Übersetzungen, Wörterbücher und Daten werden erst von ihrer Originalquelle geladen, wenn du sie brauchst, und liegen dann im Zwischenspeicher auf deinem Computer. Lizenz und Herkunft siehst du in der Fußzeile und unter *Einstellungen → Quellen und Lizenzen*.
+**Das Programm enthält keine Bibeltexte.** Übersetzungen, Wörterbücher und Daten werden nach der Einrichtung einmal von ihrer Originalquelle geladen (mit Fortschrittsanzeige) und liegen dann im Zwischenspeicher auf deinem Computer. Lizenz und Herkunft siehst du in der Fußzeile und unter *Einstellungen → Quellen und Lizenzen*.
 
 ## 1.2 Installation
 
@@ -64,7 +64,9 @@ Im Datenordner liegen unter anderem:
 
 Beim ersten Start fragt das Programm nach der Zustimmung zu kurzen Nutzungsbedingungen. Danach siehst du die **Startseite** mit allen Büchern der Bibel. Ein Klick auf ein Buch zeigt die Kapitel, ein Klick auf ein Kapitel öffnet es.
 
-Beim ersten Öffnen einer Übersetzung wird sie heruntergeladen. Willst du ohne Internet arbeiten, schalte unter *Einstellungen* die Offline-Verfügbarkeit der gewählten Übersetzung ein (siehe [Kapitel 13](13-einstellungen.md)).
+Nach der Einrichtung erscheint die Seite **Alles wird vorbereitet**: BibleStudy lädt einmal, was du später brauchst, nämlich die gewählte Übersetzung samt Suche (auch der in eigenen Worten), Querverweise, Wörterbücher, Grundtext, Syntax und die Karte. Am PC sind das rund 900 MB, am Handy rund 400 MB. Die Übersetzung kommt zuerst; mit **Schon lesen** machst du gleich weiter, der Rest lädt im Hintergrund (am PC steht der Fortschritt unten in der Fußzeile, am Handy unter *Mehr*). Bricht es ab, geht es später dort weiter, wo es aufgehört hat. Das Handy fragt, bevor es dafür mobile Daten nimmt. Nach einem Update kommt die Seite nur, wenn etwas Größeres dazugekommen ist. Wer das nicht möchte, nimmt in der Einrichtung den Haken bei *Alles gleich laden* weg.
+
+Eine andere Übersetzung wird Kapitel für Kapitel geladen, sobald du sie öffnest, und ist nach dem nächsten Start ganz da (siehe [Kapitel 13](13-einstellungen.md)).
 
 ### Der Rundgang
 

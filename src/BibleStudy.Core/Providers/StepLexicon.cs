@@ -32,7 +32,7 @@ public sealed partial class StepLexicon(HttpClient http, string cacheDir)
         await _gate.WaitAsync(ct);
         try
         {
-            if (!_data.TryGetValue(lang, out var table)) _data[lang] = table = Parse(await LoadAsync(lang, ct), lang);
+            if (!_data.TryGetValue(lang, out var table)) { var text = await LoadAsync(lang, ct); _data[lang] = table = await Task.Run(() => Parse(text, lang), ct); }
             return table.GetValueOrDefault(number);
         }
         finally { _gate.Release(); }

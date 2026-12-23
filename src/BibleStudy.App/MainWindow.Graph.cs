@@ -367,16 +367,16 @@ public partial class MainWindow
         if (cached >= 1150) await BuildGraphAsync(); else GraphPane.ShowBuildPrompt();
     }
 
-    async Task BuildGraphAsync()
+    async Task BuildGraphAsync(IProgress<string>? also = null)
     {
         if (_graphBuilding) return;
         _graphBuilding = true;
         try
         {
-            var progress = new Progress<(int Done, int Total)>(p => { GraphPane.ReportProgress(p.Done, p.Total); StatusText.Text = L("Querverweise werden geladen … {0}/{1}", p.Done, p.Total); });
+            var progress = new Progress<(int Done, int Total)>(p => { GraphPane.ReportProgress(p.Done, p.Total); if (also is null) StatusText.Text = L("Querverweise werden geladen … {0}/{1}", p.Done, p.Total); else also.Report($"{p.Done}/{p.Total}"); });
             _graph = await Task.Run(() => CrossRefGraphBuilder.BuildAsync(_hello, progress));
             GraphPane.SetGraph(_graph, BookName);
-            StatusText.Text = "";
+            if (also is null) StatusText.Text = "";
             UpdateThread();
             GraphPane.FocusChapter(_curBook, _curChapter);
         }
