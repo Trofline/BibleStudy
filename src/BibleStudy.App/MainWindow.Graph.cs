@@ -72,7 +72,7 @@ public partial class MainWindow
         // the threads are never under the glass of the bars (they start below the reading bar), but the backdrop of that glass reaches
         // a little beyond it and touched them: every capture drew all threads again on the processor while the text scrolled
         if (!AppPlatform.IsMobile) LiquidGlassAvaloniaUI.LiquidGlassBackdrop.SetIsExcludedFromCapture(ThreadPane, true);
-        ReaderHost.SizeChanged += (_, _) => UpdateThread();
+        ReaderHost.SizeChanged += (_, _) => { SpreadReaderScene(); UpdateThread(); };
     }
 
     /// <summary>The reader was hidden (start page or graph) while it was measured as empty, so positions must be recomputed.</summary>

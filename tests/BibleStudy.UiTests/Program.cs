@@ -126,6 +126,16 @@ if ((tb.SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id != tid) tb.S
 Settle(600);
 RunTask("GoToAsync", "GEN", 1, (int?)1);
 Settle(900);
+// the landscape of the chapter runs on behind the graph of the cross references beside the text, instead of ending there with an edge
+{
+    var paneWas = C<ThreadGraph>("ThreadPane").IsVisible;
+    Call("ShowThread", true); Settle(500);
+    var (host, page, scene) = (C<Grid>("ReaderHost"), C<ScrollViewer>("ReaderScroll"), C<BookScene>("ReaderScene"));
+    Check("Landschaft: läuft hinter dem Querverweis-Graphen weiter", page.Bounds.Width < host.Bounds.Width - 100 && Math.Abs(scene.Bounds.Width - host.Bounds.Width) < 1 && !page.ClipToBounds, $"{scene.Bounds.Width} / {host.Bounds.Width}");
+    Call("ShowThread", false); Settle(500);
+    Check("Landschaft: ohne Graph wieder so breit wie der Text", Math.Abs(scene.Bounds.Width - page.Bounds.Width) < 1 && page.Clip is null && page.ClipToBounds, $"{scene.Bounds.Width} / {page.Bounds.Width}");
+    Call("ShowThread", paneWas); Settle(300);
+}
 var panel = C<StackPanel>("ReaderPanel");
 // headings grow with the reading font and the heading slider: the size comes from the window, own headings (level 2) are 1.1 times larger
 double HeadSize() => (double)typeof(MainWindow).GetProperty("HeadingSize", All)!.GetValue(win)!;

@@ -46,10 +46,29 @@ public class SceneWeatherTests
     public void ElsewhereOnlyNowAndThenAndTheSameForTheWholeDay()
     {
         var winter = new Season(0, 0, 0, 1); var spring = new Season(1, 0, 0, 0);
-        var days = Enumerable.Range(0, 2000).Select(i => SceneWeather.Of("ROM", 1 + i % 16, winter, Day.AddDays(i / 16))).ToList();
-        Assert.InRange(days.Count(w => w == Weather.Snow), 120, 290);
-        Assert.DoesNotContain(Weather.Rain, days);
+        var days = Winter("1PE", 5, 8000);
+        Assert.InRange(days.Count(w => w != Weather.None), 600, 1000);
+        Assert.Contains(Weather.Snow, days);
         Assert.Contains(Weather.Rain, Enumerable.Range(0, 200).Select(i => SceneWeather.Of("ROM", 8, spring, Day.AddDays(i))));
         Assert.Equal(SceneWeather.Of("ROM", 8, spring, Day), SceneWeather.Of("ROM", 8, spring, Day.AddHours(5)));
+    }
+
+    /// <summary>The weather of the chapters of a book over many days of winter.</summary>
+    static List<Weather> Winter(string book, int chapters, int count) =>
+        [.. Enumerable.Range(0, count).Select(i => SceneWeather.Of(book, 1 + i % chapters, new Season(0, 0, 0, 1), Day.AddDays(i / chapters)))];
+
+    [Fact]
+    public void ItSnowsOnlyAsThePlaceInThePictureHasIt()
+    {
+        // Sinai: a desert, snow only now and then
+        var sinai = Winter("NUM", 36, 20000).Count(w => w == Weather.Snow);
+        Assert.InRange(sinai, 1, 400);
+        Assert.True(Winter("NEH", 13, 20000).Count(w => w == Weather.Snow) is > 0 and < 600);   // Jerusalem
+        foreach (var book in new[] { "JHN", "ACT", "MAL" })   // the Sea of Galilee, the open sea, the steppe
+            Assert.DoesNotContain(Weather.Snow, Winter(book, 3, 6000));
+        Assert.True(Winter("DAN", 12, 20000).Count(w => w == Weather.Snow) > 3 * sinai);   // the high mountains
+        // and snow lies all winter only up there
+        Assert.Equal(0, SceneWeather.ClimateOf(BibleStudy.Core.Models.BookCategory.Law).Lying);
+        Assert.True(SceneWeather.ClimateOf(BibleStudy.Core.Models.BookCategory.MajorProphets).Lying > 0.5);
     }
 }

@@ -1418,9 +1418,12 @@
                     <Panel>
                         <!-- the landscape of the book behind the head of the chapter (MainWindow.Scene.cs) -->
                         <local:BookScene x:Name="ReaderScene" VerticalAlignment="Top" IsVisible="False" />
-                        <StackPanel x:Name="ReaderPanel" Margin="0,36,0,80" HorizontalAlignment="Center" Spacing="2" />
-                        <!-- the arrows of the reading paths in the margin (MainWindow.Paths) -->
-                        <local:PathGutter x:Name="PathMargin" />
+                        <!-- (cut off at its sides: the landscape may reach under the graph beside the text, a page that slides away may not) -->
+                        <Panel ClipToBounds="True">
+                            <StackPanel x:Name="ReaderPanel" Margin="0,36,0,80" HorizontalAlignment="Center" Spacing="2" />
+                            <!-- the arrows of the reading paths in the margin (MainWindow.Paths) -->
+                            <local:PathGutter x:Name="PathMargin" />
+                        </Panel>
                     </Panel>
                 </ScrollViewer>
                 <local:ThreadGraph x:Name="ThreadPane" Grid.Column="1" Grid.RowSpan="2" IsVisible="False" Margin="0,0,8,0" />

@@ -48,7 +48,7 @@ public enum Weather { None, Rain, Snow }
 
 /// <summary>
 /// The weather in the landscape of a chapter: where the text itself tells of rain or snow it rains or snows, always; elsewhere only now and
-/// then, another chapter every day, in winter as snow.
+/// then, another chapter every day, as often and as white as the place in the picture has it (<see cref="ClimateOf"/>).
 /// </summary>
 public static class SceneWeather
 {
@@ -61,6 +61,29 @@ public static class SceneWeather
     static HashSet<(string, int)> Build(string places) =>
         [.. places.Split('|').SelectMany(p => { var w = p.Split(' '); return w.Skip(1).Select(c => (w[0], int.Parse(c, CultureInfo.InvariantCulture))); })];
 
+    /// <summary>What the place shown for a group of books is like: how often a day there is wet, how many of its wet winter days bring snow, and how much snow lies there all winter (0..1).</summary>
+    public readonly record struct Climate(double Wet, double Snow, float Lying);
+
+    /// <summary>
+    /// The climate of the landscape in the picture, not of the reader's home. Mount Sinai: a desert with some 20 mm of rain a year, where snow falls
+    /// now and then in December to February and does not stay. Jerusalem and its hills: wet winters, snow on a few days at most. Around the
+    /// Sea of Galilee, on the open sea and in the dry steppe it does not snow, in Rome once in several years. High mountains (Lebanon, Hermon)
+    /// and the uplands of Asia Minor are white in winter.
+    /// </summary>
+    public static Climate ClimateOf(BookCategory kind) => kind switch
+    {
+        BookCategory.Law => new(0.02, 0.5, 0),              // Mount Sinai
+        BookCategory.History => new(0.10, 0.15, 0),         // the walled city
+        BookCategory.Poetry => new(0.10, 0.10, 0),          // hills by still waters
+        BookCategory.MajorProphets => new(0.10, 0.6, 0.8f), // the high mountains
+        BookCategory.MinorProphets => new(0.04, 0, 0),      // the watchtower in the steppe
+        BookCategory.Gospels => new(0.10, 0, 0),            // the Sea of Galilee, 200 m below the sea
+        BookCategory.Acts => new(0.10, 0, 0),               // the Mediterranean
+        BookCategory.Paul => new(0.10, 0.03, 0),            // the Roman aqueduct
+        BookCategory.Revelation => new(0, 0, 0),            // the city that needs no sun
+        _ => new(0.10, 0.5, 0.6f),                          // cypresses on the hills of Asia Minor (1 Peter 1:1)
+    };
+
     /// <summary>A fixed weather for pictures and tests (environment variable BIBLESTUDY_WEATHER: none, rain, snow).</summary>
     public static Weather? Fixed { get; set; } = Environment.GetEnvironmentVariable("BIBLESTUDY_WEATHER") switch { "none" => Weather.None, "rain" => Weather.Rain, "snow" => Weather.Snow, _ => null };
 
@@ -69,11 +92,16 @@ public static class SceneWeather
         if (Fixed is { } f) return f;
         if (Rain.Contains((book, chapter))) return Weather.Rain;
         if (Snow.Contains((book, chapter))) return Weather.Snow;
-        if (Dry.Contains((book, chapter)) || BookCategories.Of(book) == BookCategory.Revelation) return Weather.None;
-        // (not GetHashCode: that one is different in every run of the program)
-        uint h = 2166136261; foreach (var c in $"{book}{chapter}|{day:yyyyMMdd}") h = (h ^ c) * 16777619; h ^= h >> 15; h *= 2246822519; h ^= h >> 13;
-        var chance = 0.10 - 0.06 * season.Summer;
-        if (h / (double)uint.MaxValue >= chance) return Weather.None;
-        return season.Winter > 0.5f ? Weather.Snow : Weather.Rain;
+        var climate = ClimateOf(BookCategories.Of(book));
+        if (Dry.Contains((book, chapter)) || climate.Wet <= 0) return Weather.None;
+        if (Roll($"{book}{chapter}|{day:yyyyMMdd}") >= climate.Wet * (1 - 0.6 * season.Summer)) return Weather.None;
+        return season.Winter > 0.5f && Roll($"{day:yyyyMMdd}|{book}{chapter}|snow") < climate.Snow ? Weather.Snow : Weather.Rain;
+    }
+
+    /// <summary>A number from 0 to 1 that is always the same for the same words (not GetHashCode: that one is different in every run of the program).</summary>
+    static double Roll(string of)
+    {
+        uint h = 2166136261; foreach (var c in of) h = (h ^ c) * 16777619; h ^= h >> 15; h *= 2246822519; h ^= h >> 13;
+        return h / (double)uint.MaxValue;
     }
 }
