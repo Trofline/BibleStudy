@@ -4797,7 +4797,6 @@
   "Tagesgruß („Guten Tag“)": "Saludo («Buenas tardes»)",
   "Was sie zeigt, Reihenfolge": "Qué muestra, orden",
   "Woran du zuletzt gearbeitet hast": "En lo que trabajaste por última vez",
-<<<<<<< HEAD
   "In eigenen Worten": "En tus palabras",
   "Verse finden, in denen genau diese Wörter stehen": "Encontrar versículos que contienen exactamente estas palabras",
   "Beschreibe, was du suchst: Gefunden werden Stellen, die es dem Sinn nach sagen, auch mit ganz anderen Wörtern": "Describe lo que buscas: encuentra pasajes con ese sentido, aunque usen palabras muy distintas",
@@ -4815,8 +4814,7 @@
   "Die heruntergeladene Datei ist nicht die erwartete (Prüfsumme weicht ab).": "El archivo descargado no es el esperado (la suma de comprobación no coincide).",
   "Bibelstellen dem Sinn nach finden": "Encontrar pasajes por su sentido",
   "Freie Bibelübersetzungen (eBible.org, Berean)": "Traducciones bíblicas libres (eBible.org, Berean)",
-  "Sinn-Index der Verse für die Suche in eigenen Worten": "Índice de sentido de los versículos para la búsqueda con tus palabras"
-=======
+  "Sinn-Index der Verse für die Suche in eigenen Worten": "Índice de sentido de los versículos para la búsqueda con tus palabras",
   "„{0}“ öffnen": "Abrir «{0}»",
   "{0} (Kopie)": "{0} (copia)",
   "{0} liegt jetzt auf „{1}“.": "{0} está ahora en «{1}».",
@@ -4865,5 +4863,4 @@
   "Was verbindet die beiden?": "¿Qué une a los dos?",
   "Weiterschreiben": "Seguir escribiendo",
   "Zuletzt gelöscht": "Eliminados recientemente"
->>>>>>> origin/main
 }

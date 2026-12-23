@@ -4797,7 +4797,6 @@
   "Tagesgruß („Guten Tag“)": "Приветствие по времени дня («Добрый день»)",
   "Was sie zeigt, Reihenfolge": "Что показывать, порядок",
   "Woran du zuletzt gearbeitet hast": "То, над чем вы работали в последний раз",
-<<<<<<< HEAD
   "In eigenen Worten": "Своими словами",
   "Verse finden, in denen genau diese Wörter stehen": "Найти стихи, в которых стоят именно эти слова",
   "Beschreibe, was du suchst: Gefunden werden Stellen, die es dem Sinn nach sagen, auch mit ganz anderen Wörtern": "Опишите, что вы ищете: находятся места, близкие по смыслу, даже если слова совсем другие",
@@ -4815,8 +4814,7 @@
   "Die heruntergeladene Datei ist nicht die erwartete (Prüfsumme weicht ab).": "Загруженный файл не тот, что ожидался (контрольная сумма не совпадает).",
   "Bibelstellen dem Sinn nach finden": "Поиск мест по смыслу",
   "Freie Bibelübersetzungen (eBible.org, Berean)": "Свободные переводы Библии (eBible.org, Berean)",
-  "Sinn-Index der Verse für die Suche in eigenen Worten": "Смысловой индекс стихов для поиска своими словами"
-=======
+  "Sinn-Index der Verse für die Suche in eigenen Worten": "Смысловой индекс стихов для поиска своими словами",
   "„{0}“ öffnen": "Открыть «{0}»",
   "{0} (Kopie)": "{0} (копия)",
   "{0} liegt jetzt auf „{1}“.": "{0} теперь на холсте «{1}».",
@@ -4865,5 +4863,4 @@
   "Was verbindet die beiden?": "Что их связывает?",
   "Weiterschreiben": "Писать дальше",
   "Zuletzt gelöscht": "Недавно удалённые"
->>>>>>> origin/main
 }

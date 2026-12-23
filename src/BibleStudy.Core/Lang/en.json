@@ -4797,7 +4797,6 @@
   "Tagesgruß („Guten Tag“)": "Greeting (“Good afternoon”)",
   "Was sie zeigt, Reihenfolge": "What it shows, order",
   "Woran du zuletzt gearbeitet hast": "What you worked on last",
-<<<<<<< HEAD
   "In eigenen Worten": "In your own words",
   "Verse finden, in denen genau diese Wörter stehen": "Find verses that contain exactly these words",
   "Beschreibe, was du suchst: Gefunden werden Stellen, die es dem Sinn nach sagen, auch mit ganz anderen Wörtern": "Describe what you are looking for: it finds passages that say it in meaning, even with quite different words",
@@ -4815,8 +4814,7 @@
   "Die heruntergeladene Datei ist nicht die erwartete (Prüfsumme weicht ab).": "The downloaded file is not the expected one (checksum differs).",
   "Bibelstellen dem Sinn nach finden": "Finding passages by meaning",
   "Freie Bibelübersetzungen (eBible.org, Berean)": "Free Bible translations (eBible.org, Berean)",
-  "Sinn-Index der Verse für die Suche in eigenen Worten": "Meaning index of the verses for the search in your own words"
-=======
+  "Sinn-Index der Verse für die Suche in eigenen Worten": "Meaning index of the verses for the search in your own words",
   "„{0}“ öffnen": "Open “{0}”",
   "{0} (Kopie)": "{0} (copy)",
   "{0} liegt jetzt auf „{1}“.": "{0} is now on “{1}”.",
@@ -4865,5 +4863,4 @@
   "Was verbindet die beiden?": "What connects the two?",
   "Weiterschreiben": "Keep writing",
   "Zuletzt gelöscht": "Recently deleted"
->>>>>>> origin/main
 }
