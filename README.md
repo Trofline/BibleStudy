@@ -15,7 +15,7 @@ Works offline. No account. No ads. Open source.</p>
   <img alt="Platforms" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android%20%C2%B7%20iPhone-555">
 </p>
 
-<p align="center"><a href="https://trofline.github.io/BibleStudy/">Website</a> · <a href="https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4">Video tour</a> · <a href="docs/handbook/README.md">Handbook</a> · <a href="https://github.com/Trofline/BibleStudy/issues">Report a problem</a></p>
+<p align="center"><a href="https://trofline.github.io/BibleStudy/">Website</a> · <a href="https://trofline.github.io/BibleStudy/app/">In the browser</a> · <a href="https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4">Video tour</a> · <a href="docs/handbook/README.md">Handbook</a> · <a href="https://github.com/Trofline/BibleStudy/issues">Report a problem</a></p>
 
 <br>
 
@@ -41,6 +41,8 @@ Works offline. No account. No ads. Open source.</p>
 </table>
 
 All files are in the **[latest release](https://github.com/Trofline/BibleStudy/releases/latest)**. Your PC and your phone can [sync with each other](#sync-your-devices), with no account.
+
+🌐 **Want to look first?** [Open BibleStudy in the browser](https://trofline.github.io/BibleStudy/app/): read, compare, search, original text, cross-references and notes, with nothing to install. It is only a small extra and by far not the focus: **the app looks different, more modern and much more polished**, and it can do a lot more.
 
 <p align="center"><a href="#️-what-it-looks-like">Screenshots</a> · <a href="#-what-you-can-do">Features</a> · <a href="#-installation">Installation</a> · <a href="#sync-your-devices">Sync</a> · <a href="#️-build-it-yourself">Build</a> · <a href="#-licenses-and-sources">Licenses</a> · <a href="#-contributing">Contributing</a></p>
 
