@@ -69,7 +69,7 @@ async function route() {
   }
   if (!at.tr) at.tr = store.get("tr") || startTranslation();
   drawBar();
-  if (at.view === "read") await showChapter(); else { closeSide(true); at.view === "search" ? await showSearch() : showMine(); }
+  if (at.view === "read") await showChapter(); else { closeSide(true); main.removeAttribute("aria-busy"); at.view === "search" ? await showSearch() : showMine(); }
 }
 
 // ---- bar ----------------------------------------------------------------------------------------------------------------
@@ -179,7 +179,8 @@ async function showChapter() {
   const my = ++run;
   shown = "";
   if (!main.querySelector(".chapter")) main.replaceChildren(message(t("loading")));
-  main.setAttribute("aria-busy", "true");
+  // until the new chapter is there the old one is still on the page: a tap on it must not mark a verse of the new one
+  closeSide(true); main.setAttribute("aria-busy", "true");
   let one, two = null;
   try {
     const [books, first, second] = await Promise.all([api.books(at.tr).catch(e => { if (e instanceof api.NotFound) throw e; return []; }), chapterOf(at.tr, at.book, at.chapter), tr2 ? chapterOf(tr2, at.book, at.chapter).catch(() => ({ blocks: [], notes: [] })) : null]);
@@ -298,7 +299,7 @@ main.addEventListener("click", e => {
     return;
   }
   const p = e.target.closest(".verse[data-v]");
-  if (!p || e.target.closest("a, .fntext") || !getSelection().isCollapsed) return;   // selecting text to copy is no tap
+  if (!p || main.hasAttribute("aria-busy") || e.target.closest("a, .fntext") || !getSelection().isCollapsed) return;   // selecting text to copy is no tap
   const v = +p.dataset.v, word = e.target.closest("[data-s]");
   if (e.shiftKey && at.verse) return choose(Math.min(v, at.verse), Math.max(v, at.end));
   if (word && store.get("words")) {

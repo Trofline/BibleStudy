@@ -100,7 +100,7 @@ main:focus,.sbody:focus{outline:0}
 .swatch.yellow::before{background:var(--yellow)}.swatch.green::before{background:var(--green)}.swatch.blue::before{background:var(--blue)}.swatch.pink::before{background:var(--pink)}.swatch.purple::before{background:var(--purple)}
 .swatch[aria-pressed=true]::before{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .stabs{display:flex;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto;scrollbar-width:none;flex:none}
-.stabs button{min-height:42px;padding:0 9px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;font-size:.92rem}
+.stabs button{min-height:42px;padding:0 7px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;font-size:.88rem}
 .stabs [aria-selected=true]{color:var(--accent);border-color:var(--accent);font-weight:600}
 .stabs button:focus-visible{outline-offset:-3px}
 .sbody{flex:1;overflow:auto;padding:16px 20px calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
