@@ -22,7 +22,13 @@ public sealed record Verse(int Number, IReadOnlyList<Segment> Segments)
     /// <summary>Plain text; a footnote marker stands where the source has no space, so it counts as one.</summary>
     public string Text => System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(
         string.Concat(Segments.Select(s => s.NoteId is null ? s.Text : " ")), @"\s+", " "), @" ([.,;:!?])", "$1").Trim();
+
+    /// <summary>The person worded this verse differently (see VerseEditStore); null = as in the Bible.</summary>
+    public VerseChange? Change { get; init; }
 }
+
+/// <summary>A verse of a Bible in the words of the person: the original, the new words, why (a footnote), and which of the two is shown.</summary>
+public sealed record VerseChange(VerseRef Ref, string Original, string Text, string Note, bool Shown);
 
 /// <summary>A footnote of a chapter; referenced from verse segments by <see cref="Segment.NoteId"/>.</summary>
 public sealed record Footnote(int NoteId, int Verse, string Text);

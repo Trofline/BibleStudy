@@ -253,7 +253,7 @@ public static partial class SwordModule
         return d;
     }
 
-    static Dictionary<string, List<(string Osis, int[] Counts)>>? Canon(string name) => Canons.Value.GetValueOrDefault(name.Trim());
+    internal static Dictionary<string, List<(string Osis, int[] Counts)>>? Canon(string name) => Canons.Value.GetValueOrDefault(name.Trim());
 
     // ---- markup ------------------------------------------------------------------------------------------------------------
 

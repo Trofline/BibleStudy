@@ -2350,6 +2350,84 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("CloseMaterial", file); Call("ShowReader"); Pump();
 }
 
+// single verses changed: the sign beside the number, changing back to the original, the file with both, and the question when it is read in
+{
+    var edits = F<VerseEditStore>("_edits");
+    RunTask("ReloadTranslationsAsync", tid); RunTask("GoToAsync", "GEN", 1, (int?)2); Settle(600);
+    string Cell(int n) => string.Concat(((Control)F<Dictionary<int, Border>>("_verseBoxes")[n]).GetVisualDescendants().OfType<SelectableTextBlock>().First().Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text));
+    BibleStudy.Core.Models.TranslationInfo Bible() => (BibleStudy.Core.Models.TranslationInfo)C<ComboBox>("TranslationBox").SelectedItem!;
+    BibleStudy.Core.Models.Verse Now(int n) => F<BibleStudy.Core.Models.Chapter>("_curChapterData").Verses.First(v => v.Number == n);
+    List<MenuItem> Menu(int n) => ((IEnumerable<MenuItem>)typeof(MainWindow).GetMethods(All).First(m => m.Name == "VerseEditItems" && m.GetParameters().Length == 1).Invoke(win, [n])!).ToList();
+    var before = Now(2).Text;
+    Check("changed verse: no sign without a change", !Cell(2).Contains('≠') && Menu(2).Count == 1, Cell(2));
+    var editing = (Task)typeof(MainWindow).GetMethod("EditVerseAsync", All)!.Invoke(win, [Bible(), new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), Now(2)])!; Settle(400);
+    var ask = F<Window>("_modal"); ask.UpdateLayout();
+    ask.GetVisualDescendants().OfType<TextBox>().First().Text = "Mein eigener Wortlaut"; Pump(); Shot(ask, "verse-edit");
+    Click(ask.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Speichern")); Wait(() => editing.IsCompleted); Settle(300);
+    Check("changed verse: new words and the sign", Now(2).Text == "Mein eigener Wortlaut" && Cell(2).Contains('≠') && Cell(2).Contains("Mein eigener"), Cell(2));
+    Shot(win, "verse-changed");
+    Check("changed verse: the menu offers the original", Menu(2).Count == 2 && Menu(2)[0].Header as string == "Original anzeigen");
+    Menu(2)[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Settle(600);
+    Check("changed verse: the original again, the sign stays", Now(2).Text == before && Cell(2).Contains('≠') && Menu(2)[0].Header as string == "Geänderten Vers anzeigen", Cell(2));
+    Menu(2)[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); Settle(600);
+    var made = (Task<BibleStudy.Core.Import.ParsedBible?>)typeof(MainWindow).GetMethod("CurrentTranslationAsync", All)!.Invoke(win, [new Progress<string>()])!; Wait(() => made.IsCompleted);
+    var text = BibleStudy.Core.Import.BibleTextFile.Write(made.Result! with { Name = "Bibel mit Änderungen", ShortName = "BMA" });
+    Check("changed verse: the file has the original and the change", text.Contains($"GEN 1:2\t{before}\n#CHANGED\tGEN 1:2\t1\tMein eigener Wortlaut"));
+    var path = Path.Combine(Path.GetTempPath(), "bs_changed.txt"); File.WriteAllText(path, text);
+    Task<BibleStudy.Core.Import.ParsedBible?> Keep(string id, BibleStudy.Core.Import.ParsedBible b) => Task.FromResult<BibleStudy.Core.Import.ParsedBible?>(b);
+    var reading = (Task<string>)typeof(MainWindow).GetMethod("ImportBibleCoreAsync", All)!.Invoke(win, [path, "de", (Func<string, BibleStudy.Core.Import.ParsedBible, Task<BibleStudy.Core.Import.ParsedBible?>>)Keep])!;
+    Wait(() => typeof(MainWindow).GetField("_modal", All)!.GetValue(win) is Window { Title: "Diese Bibel enthält geänderte Verse" }); Settle(300);
+    var review = F<Window>("_modal"); Shot(review, "verse-review");
+    var said = string.Join(" ", review.GetVisualDescendants().OfType<SelectableTextBlock>().Select(b => string.Concat(b.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text))));
+    Check("changed verse: the import shows both", said.Contains(before) && said.Contains("Mein eigener Wortlaut"), said);
+    Click(review.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Nur Originale"));
+    Click(review.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Übernehmen")); Wait(() => reading.IsCompleted);
+    RunTask("GoToAsync", "GEN", 1, (int?)2); Settle(500);
+    Check("changed verse: imported with the original shown", Bible().Name == "Bibel mit Änderungen" && Now(2).Text == before && Now(2).Change is { Shown: false, Text: "Mein eigener Wortlaut" }, Cell(2));
+    var other = Now(2).Change!;
+    Call("MergeVerseEdits", new Dictionary<string, string> { [$"{Bible().Id}\tGEN\t1\t3"] = $$"""{"O":"x","T":"vom Handy","N":"","S":true,"C":{{DateTime.UtcNow.Ticks}}}""" }); Settle(700);
+    Check("changed verse: one from another device is drawn", Now(3).Text == "vom Handy", Cell(3));
+    edits.Remove(tid, new("GEN", 1, 2));
+    F<BibleStudy.Core.Import.LocalBibleStore>("_local").Remove(Bible().Id); RunTask("ReloadTranslationsAsync", tid); Settle(400);
+}
+
+// "Meine Übersetzung": a verse is written, saved by itself, and then read as a Bible of its own (MainWindow.Translate)
+{
+    var own = F<OwnTranslationStore>("_own"); var pane = C<WonderView>("WonderPane");
+    ((System.Collections.IDictionary)F<object>("_interlinear"))[("JHN", 3)] = Enumerable.Range(1, 36).ToDictionary(n => n, n => new List<BibleStudy.Core.Models.InterlinearWord>
+        { new(1, "greek", "Οὕτως", "Houtōs", "Adv", "Adverb", "G3779", "Thus"), new(2, "greek", "Θεὸς", "Theos", "N", "Noun", "G2316", "God") });
+    RunTask("ReloadTranslationsAsync", F<BibleStudy.Core.Import.LocalBibleStore>("_local").Save(new BibleStudy.Core.Import.ParsedBible("Testbibel Johannes 3", "TJ3", "de",
+        [.. Enumerable.Range(1, 36).Select(n => new BibleStudy.Core.Import.ParsedVerse("JHN", 3, n, [new BibleStudy.Core.Models.Segment($"Vers {n}.")]))], []))); Settle(400);
+    RunTask("ShowTranslateAsync", new BibleStudy.Core.Models.VerseRef("JHN", 3, 16)); Settle(900);
+    var view = pane.Translate;
+    TextBox Field(string name) => view.GetVisualDescendants().OfType<TextBox>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == name);
+    Border Tile(string start) => view.GetVisualDescendants().OfType<Border>().First(b => Avalonia.Automation.AutomationProperties.GetName(b)?.StartsWith(start) == true);
+    Check("own translation: opens at the verse", pane.IsVisible && pane.Content == view && view.OpenVerse == 16 && Field("Deine Übersetzung").IsFocused);
+    Field("Deine Übersetzung").Text = "Denn so hat"; Field("Anmerkung").Text = "eine Anmerkung"; Settle(1200);
+    typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle();   // no main loop runs here: the timer of the page must be moved on by hand
+    Check("own translation: saved by itself as a draft", own.GetVerses("JHN", 3).GetValueOrDefault(16) is { Text: "Denn so hat", Note: "eine Anmerkung", Done: false });
+    Field("Deine Übersetzung").Focus(); Field("Deine Übersetzung").CaretIndex = 11;
+    Click(Tile("Theos")); Pump();
+    Click(view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "+ God"));
+    Check("own translation: a word is put in", Field("Deine Übersetzung").Text == "Denn so hat God", Field("Deine Übersetzung").Text ?? "");
+    Field("Deine Übersetzung").Focus(); win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Settle(500);
+    Check("own translation: Enter finishes and goes on", view.OpenVerse == 17 && own.GetVerses("JHN", 3)[16].Done);
+    Check("own translation: the same word in earlier verses", own.WithWord("G2316", new("JHN", 3, 17)).Count == 1);
+    // a newer verse of another device comes in while one is writing another
+    Field("Deine Übersetzung").Text = "Ich schreibe gerade";
+    Call("MergeOwnTranslation", new Dictionary<string, string> { ["JHN 3 1"] = $$"""{"T":"vom Handy","N":"","D":true,"S":"","C":{{DateTime.UtcNow.AddMinutes(1).Ticks}}}""" }); Pump();
+    Check("own translation: sync leaves what is being written", Field("Deine Übersetzung").Text == "Ich schreibe gerade" && own.GetVerses("JHN", 3)[17].Text == "Ich schreibe gerade" && own.GetVerses("JHN", 3)[1].Text == "vom Handy");
+    Shot(win, "own-translation");
+    Click(view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Lesen")); Settle(1500);
+    Check("own translation: read as a Bible", !pane.IsVisible && (C<ComboBox>("TranslationBox").SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id == OwnTranslationStore.Id && F<Dictionary<int, Border>>("_verseBoxes").Keys.Order().SequenceEqual([1, 16, 17]));
+    Check("own translation: the search is told of the new text", !own.Stale);
+    Click(win.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Weiter übersetzen")); Settle(700);
+    Check("own translation: on to the first open verse", pane.IsVisible && view.OpenVerse == 2);
+    // an empty chapter can be opened and leads on as well
+    RunTask("GoToAsync", "JHN", 4, null); Settle(700);
+    Check("own translation: an empty chapter says so", win.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Kapitel übersetzen" && b.IsEffectivelyVisible));
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
