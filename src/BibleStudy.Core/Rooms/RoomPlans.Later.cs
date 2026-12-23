@@ -48,7 +48,7 @@ static partial class RoomPlans
                 for (var i = 0; i <= n; i++) { var p = Vector3.Lerp(a, c, (float)i / n); b.Box(pale, p.X - 0.2f, 0, p.Z - 0.2f, p.X + 0.2f, 1.5f, p.Z + 0.2f, "b", false); }
                 b.Block(Math.Min(x0, x1) - 0.12f, Math.Min(z0, z1) - 0.12f, Math.Max(x0, x1) + 0.12f, Math.Max(z0, z1) + 0.12f, 0, 1.4f);
             }
-            Rail(98, -43, 98, -3); Rail(98, 3, 98, 43); Rail(-62, -43, 98, -43); Rail(-62, 43, 98, 43); Rail(-62, -43, -62, 43);
+            Rail(98, -43, 98, -3); Rail(98, 3, 98, 43); Rail(-73.5f, -43, 98, -43); Rail(-73.5f, 43, 98, 43); Rail(-73.5f, -43, -73.5f, 43);
             foreach (var z in new[] { -4.4f, 4.4f }) { b.Box(pale, 97.6f, 0, z - 0.7f, 98.4f, 2.3f, z + 0.7f); b.Shape(); b.Panel(new Look(Stuff.Bricks, Rgb(0xC9A080)), V(98.42f, 2.0f, z + 0.5f), V(98.42f, 0.7f, z + 0.5f), V(98.42f, 0.7f, z - 0.5f), V(98.42f, 2.0f, z - 0.5f), 0.5f, 1.6f); }
         });
         // the court of the women: 135 cubits square, three steps... up to the inner court fifteen
@@ -98,10 +98,10 @@ static partial class RoomPlans
             foreach (var z in new[] { -1, 1 }) { b.Box(stone, g - 2, iy, z * 3.4f, g, 17, z * 7.5f); b.Box(pale, g - 2.1f, 17, z * 3.4f, g + 0.1f, 17.6f, z * 7.6f, "", false); Wall(g - 1.5f, z * 7.5f, g, z * wz, 14); b.Box(Bronze with { Stuff = Stuff.Carved }, g - 4.6f, iy + 0.03f, z * 3.4f, g - 1.8f, iy + 8.4f, z * 3.56f, "", false); }
             b.Box(stone, g - 2, iy + 8.6f, -3.4f, g, 17, 3.4f, ""); b.Box(Bronze with { Stuff = Stuff.Carved }, g, iy + 8.6f, -3.4f, g + 0.05f, 15.8f, 3.4f, "", false);
         });
-        // the inner court with altar and house
-        b.Box(stone, -72 + 14, 0, -wz, g, iy, wz, "b", false); b.Floor(-58, -wz, g, wz, iy);
-        b.Shape(); b.Flat(new Look(Stuff.Marble, Rgb(0xF4ECDD), Cell: 1.5f), V(-58, iy + 0.01f, -wz), V(-58, iy + 0.01f, wz), V(g, iy + 0.01f, wz), V(g, iy + 0.01f, -wz));
-        Wall(-59.5f, -wz - 1.5f, g, -wz, 14); Wall(-59.5f, wz, g, wz + 1.5f, 14); Wall(-59.5f, -wz, -58, wz, 14);
+        // the inner court with altar and house: 187 by 135 cubits (Middot 5:1)
+        b.Box(stone, -69.5f, 0, -wz, g, iy, wz, "b", false); b.Floor(-69.5f, -wz, g, wz, iy);
+        b.Shape(); b.Flat(new Look(Stuff.Marble, Rgb(0xF4ECDD), Cell: 1.5f), V(-69.5f, iy + 0.01f, -wz), V(-69.5f, iy + 0.01f, wz), V(g, iy + 0.01f, wz), V(g, iy + 0.01f, -wz));
+        Wall(-71, -wz - 1.5f, g, -wz, 14); Wall(-71, wz, g, wz + 1.5f, 14); Wall(-71, -wz, -69.5f, wz, 14);
         b.Thing("altar", () =>
         {
             var rough = new Look(Stuff.Rock, Rgb(0xFFF8EC), Cell: 1);

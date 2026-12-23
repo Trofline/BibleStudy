@@ -91,8 +91,10 @@ static partial class RoomPlans
                 float x0 = w + i * 0.675f, x1 = x0 + 0.655f;
                 foreach (var z in new[] { -1, 1 }) { b.Box(Gold with { Cell = 0.5f }, x0, 0.22f, z * s, x1, th, z * (s + 0.12f), "bt", false); b.Box(Silver, x0, 0, z * (s - 0.03f), x1, 0.22f, z * (s + 0.15f), "b", false); }
             }
-            for (var i = 0; i < 7; i++) { b.Box(Gold with { Cell = 0.5f }, w - 0.12f, 0.22f, -s + i * 0.643f, w, th, -s + i * 0.643f + 0.625f, "bt", false); b.Box(Silver, w - 0.15f, 0, -s + i * 0.643f, w + 0.03f, 0.22f, -s + i * 0.643f + 0.625f, "b", false); }
-            foreach (var y in new[] { 1.1f, 2.25f, 3.4f }) foreach (var z in new[] { -1, 1 }) b.Rod(Gold, 0.035f, 6, V(w, y, z * (s + 0.17f)), V(e, y, z * (s + 0.17f)));
+            // eight at the back, the two of the corners among them (26:22-25)
+            for (var i = 0; i < 8; i++) { var z0 = -2.4f + i * 0.6f; b.Box(Gold with { Cell = 0.5f }, w - 0.12f, 0.22f, z0, w, th, z0 + 0.585f, "bt", false); b.Box(Silver, w - 0.15f, 0, z0, w + 0.03f, 0.22f, z0 + 0.585f, "b", false); }
+            // five bars to each side (26:26-28)
+            foreach (var y in new[] { 0.75f, 1.5f, 2.25f, 3.0f, 3.75f }) { foreach (var z in new[] { -1, 1 }) b.Rod(Gold, 0.035f, 6, V(w, y, z * (s + 0.17f)), V(e, y, z * (s + 0.17f))); b.Rod(Gold, 0.035f, 6, V(w - 0.17f, y, -2.35f), V(w - 0.17f, y, 2.35f)); }
             b.Block(w, s, e, s + 0.2f, 0, th); b.Block(w, -s - 0.2f, e, -s, 0, th); b.Block(w - 0.2f, -s, w, s, 0, th);
             Land2(b, w, -s, e, s);
         });
@@ -208,7 +210,7 @@ static partial class RoomPlans
                 }
         });
         // the house: 60 x 20 x 30 cubits inside, the porch 10 cubits deep before it
-        const float hz = 4.5f, wall = 1.2f, e = 4.5f, deb = -13.5f, w = -22.5f, top = f + 13.5f, porch = 9.4f;
+        const float hz = 4.5f, wall = 1.2f, e = 4.5f, deb = -13.5f, w = -22.5f, top = f + 13.5f, porch = e + wall + 4.5f;
         var gold = GoldWall with { Cell = 1.2f }; var floor = new Look(Stuff.Inlay, Rgb(0xFFDFA0), 0.35f);
         b.Thing("house", () =>
         {
@@ -220,10 +222,10 @@ static partial class RoomPlans
             // the wall between porch and hall, with its door
             foreach (var z in new[] { -1, 1 }) b.Box(Stone, e, f, z * 2.25f, e + wall, top, z * hz);
             b.Box(Stone, e, f + 6.2f, -2.25f, e + wall, top, 2.25f, "");
-            // chambers in three stories around it, each wider than the one below (1 Kings 6:5-6)
+            // chambers in three stories of five cubits around it; the upper ones are wider inwards, where the wall of the house steps back (1 Kings 6:5-10)
             for (var k = 0; k < 3; k++)
             {
-                float y0 = f + k * 2.4f, y1 = y0 + 2.4f, o = 3.2f - (2 - k) * 0.25f;
+                const float o = 3.2f; float y0 = f + k * 2.25f, y1 = y0 + 2.25f;
                 foreach (var z in new[] { -1, 1 }) b.Box(Stone with { Tint = Rgb(0xF3E8D6) }, w - wall - o, y0, z * (hz + wall), e + wall, y1, z * (hz + wall + o), k == 2 ? "b" : "bt");
                 b.Box(Stone with { Tint = Rgb(0xF3E8D6) }, w - wall - o, y0, -hz - wall, w - wall, y1, hz + wall, k == 2 ? "b" : "bt");
                 foreach (var z in new[] { -1, 1 }) for (var i = 0; i < 9; i++) { float x = w + 0.6f + i * 3; b.Box(new Look(Stuff.Plain, Rgb(0x3B2E25)), x, y0 + 0.9f, z * (hz + wall + o), x + 0.45f, y0 + 1.7f, z * (hz + wall + o + 0.015f), "b", false); }
