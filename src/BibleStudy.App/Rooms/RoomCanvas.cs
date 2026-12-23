@@ -61,7 +61,7 @@ public sealed class RoomCanvas : Control
     bool Lively => _brush.Fast && !AppPlatform.IsMobile;
 
     /// <summary>Flames move by themselves only where that costs nothing worth mentioning: not on a phone, and not without a graphics card.</summary>
-    bool Alive => _room is { Puffs.Count: > 0 } && Lively && Motion.Enabled() && IsEffectivelyVisible && TopLevel.GetTopLevel(this) is Window { IsActive: true };
+    bool Alive => _room is { Puffs.Count: > 0 } && Lively && Motion.Enabled() && IsEffectivelyVisible && (object?)TopLevel.GetTopLevel(this) is Window { IsActive: true };   // object: on a phone Window is a class of our own, no TopLevel
 
     public Room? Shown => _room;
     public int Station => _station;

@@ -108,6 +108,7 @@ public partial class MainWindow
             MakeI(L("Zum Auswendiglernen"), IcoSchool, () => AddVersesToMemory(verses)),
             MakeI(L("Zur Leseliste"), IcoList, () => AddVersesToQueue(verses)),
             MakeI(L("In neuem Lese-Reiter öffnen"), IcoBook, () => _ = NewReadTabAsync(new VerseRef(_curBook, _curChapter, verses[0])), !AppPlatform.IsMobile),
+            MakeI(L("Auf eine Canvas legen …"), CanvasView.IcoCanvas, () => ShowCanvasChoice(verses)),
             MakeI(L("Zum To-do hinzufügen"), IcoPlus, () => AddVersesTodo(verses)),
             new Separator(),
             MakeI(several ? L("Neues Dokument aus den gewählten Versen") : L("Neues Dokument aus diesem Vers"), IcoDoc, () => { Open(KnowledgeTab); NewDocumentFromVerse(); }),

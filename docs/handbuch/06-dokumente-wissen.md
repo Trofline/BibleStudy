@@ -179,3 +179,43 @@ Die Fragen stehen unter „Fragen zum Gespräch“; im **Handout** werden sie zu
 ## 6.15 Notizen aus e-Sword übernehmen
 
 Unter **Einstellungen → Sicherung und Austausch → Notizen aus e-Sword importieren …** wählst du deine e-Sword-Dateien (`.notx`, `.cmtx`, `.topx`) oder MySword-Kommentare (`.mybible`). Notizen zu Versen werden Notizen im aktiven Vault (steht dort schon eine, kommt die neue darunter), Themen und Notizen zu ganzen Büchern oder Kapiteln werden Dokumente mit dem Tag „e-Sword“. Formatierungen (RTF, HTML) werden zu einfachem Text. Ein zweiter Import derselben Datei legt nichts doppelt an. Notizen aus Logos lassen sich dort als Word-Datei exportieren und dann im Reiter **Materialien** öffnen.
+
+## 6.16 Canvas: Gedanken auf einer freien Fläche
+
+Eine **Canvas** ist eine endlose freie Fläche. Du legst Verse, Notizen, Dokumente, Bilder und eigene Karten darauf, schiebst sie zurecht und verbindest sie mit Pfeilen. So siehst du einen Gedankengang, ein Thema oder den Aufbau einer Predigt auf einen Blick.
+
+**Öffnen:** *Ansichten → Canvas* in der Leseleiste oder Strg+K und „Canvas“. Zuerst siehst du alle deine Canvas als kleine Bilder. Der Knopf mit den drei Punkten benennt um, dupliziert und löscht. Eine gelöschte Canvas kannst du 30 Tage lang unter **Zuletzt gelöscht** zurückholen.
+
+**Etwas darauf legen** (Leiste unten):
+
+| Knopf | Was er macht |
+|---|---|
+| Text | eine Karte mit eigenen Worten; `# ` am Zeilenanfang macht eine Überschrift, `- ` einen Punkt, `**fett**` und `*kursiv*` gehen auch |
+| Vers | eine oder mehrere Stellen, z. B. `Joh 3,16-18; Eph 2,8` |
+| Notiz | eine deiner Versnotizen oder ein Dokument; die Karte zeigt immer den heutigen Stand |
+| Bild | Bilder von deinem Gerät; mit Strg+V auch aus der Zwischenablage |
+| Handschrift | ein Blatt zum Schreiben und Zeichnen; auf dem Handy heißt der Knopf „Stift“ |
+| Bereich | eine Fläche mit Namen; ziehst du sie, kommen die Karten darauf mit. Sind Karten gewählt, legt sie sich um diese |
+
+**Aus dem Lesetext:** Rechtsklick auf einen Vers (am Handy lange drücken), dann *Mehr mit diesem Vers → Auf eine Canvas legen …*.
+
+**Verbinden:** Klicke eine Karte an und ziehe von einem der vier Punkte an ihrem Rand zu einer anderen Karte. Lässt du auf freier Fläche los, entsteht dort eine neue, schon verbundene Karte. Ein angeklickter Pfeil lässt sich beschriften, färben, umdrehen oder löschen.
+
+**Bewegen:** Die Fläche verschiebst du durch Ziehen, das Mausrad zoomt (am Mac verschieben zwei Finger auf dem Trackpad, mit Cmd zoomst du). Karten rasten an den Kanten der anderen ein; mit gedrückter Alt-Taste bleiben sie frei. Am Handy wählst du eine Karte erst durch Antippen und ziehst sie dann, zwei Finger zoomen.
+
+| Taste | Wirkung auf der Canvas |
+|---|---|
+| Doppelklick auf die Fläche | neue Karte |
+| Doppelklick auf eine Karte | bearbeiten oder öffnen |
+| Umschalt+Ziehen | mehrere Karten mit einem Rahmen wählen |
+| Umschalt- oder Strg+Klick | eine Karte dazu wählen |
+| Entf | Gewähltes löschen |
+| Pfeiltasten | Gewähltes verschieben (mit Umschalt weiter) |
+| Strg+Z, Strg+Y | rückgängig, wiederholen |
+| Strg+A | alles wählen |
+| Strg++, Strg+−, Strg+0 | größer, kleiner, alles zeigen |
+| Esc | Schreiben beenden, Auswahl aufheben |
+
+**Mehr** (drei Punkte oben): als Bild exportieren, duplizieren und am PC *In eigenem Fenster öffnen*, damit die Canvas neben dem Lesetext steht.
+
+**Speichern und Synchronisieren:** Alles wird sofort im Vault gespeichert, ist in jeder Sicherung dabei und kommt über die Synchronisation auf deine anderen Geräte. Jede Karte wird dabei für sich verglichen: Du kannst am PC und am Handy an derselben Canvas arbeiten.

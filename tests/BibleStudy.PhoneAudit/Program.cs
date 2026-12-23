@@ -48,7 +48,7 @@ foreach (var (w, h) in sizes)
     try { if (Directory.Exists(data)) Directory.Delete(data, true); } catch (IOException) { report.Add("  ! data folder still in use: the data of the size before stays"); }
     // not the very first start: its introduction and setup lie over the app, and no finger reaches anything below them
     Directory.CreateDirectory(data);
-    File.WriteAllText(Path.Combine(data, "settings.json"), """{"SetupDone":true,"IntroSeen":true,"ScenesAsked":true,"TourPending":false}""");
+    File.WriteAllText(Path.Combine(data, "settings.json"), """{"SetupDone":true,"IntroSeen":true,"ReadGesturesSeen":true,"ScenesAsked":true,"TourPending":false}""");
     var win = new MainWindow { MinWidth = 0, MinHeight = 0, Width = w, Height = h };
     win.Show();
     Pump(20);
@@ -224,6 +224,11 @@ foreach (var (w, h) in sizes)
         var knowledge = (int)typeof(MainWindow).GetField("KnowledgeTab", All)!.GetValue(null)!;
         Call("RevealSideTab", knowledge);
         var doc = new BibleStudy.Core.Storage.Document(0, "Ein ziemlich langer Titel für ein Dokument zum Ausprobieren", "Text mit Joh 3,16\n\n" + string.Concat(Enumerable.Repeat("Ein Absatz zum Ausprobieren, damit der Editor voll ist. ", 40)), null, false, DateTime.Now, []);
+        // the canvas: its list, and one with cards
+        Call("ShowWonderAsync", Wonder.Canvas); Screen("canvas_list");
+        var boards = (BibleStudy.Core.Storage.VaultStore)Get("_vault")!; var boardUid = boards.AddCanvas("Aus Gnade").Uid;
+        CloseAll(); Call("PutOnCanvas", boards.GetCanvases().First(c => c.Uid == boardUid), new List<(string, string)> { ("JHN 3:16", "Denn also hat Gott die Welt geliebt"), ("EPH 2:8", "Denn aus Gnade seid ihr selig geworden") });
+        Call("ShowWonderAsync", Wonder.Canvas); Screen("canvas"); Call("ShowReader");
         Call("OpenDocument", doc); Screen("doc_editor");
         CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("ExplorerTab", All)!.GetValue(null)!); Call("SetExPick", true, null); Screen("explorer_pick");
         Call("SetExPick", false, null);

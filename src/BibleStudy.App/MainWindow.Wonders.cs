@@ -6,7 +6,7 @@ using BibleStudy.Core.Models;
 
 namespace BibleStudy.App;
 
-/// <summary>The globe of the journeys, the line from Adam to Jesus "Meine Bibel als Kunstwerk" and the places in 3D: opened from the menu "Ansichten" and from the start page.</summary>
+/// <summary>The globe of the journeys, the line from Adam to Jesus, "Meine Bibel als Kunstwerk" and the places in 3D: opened from the menu "Ansichten" and from the start page.</summary>
 public partial class MainWindow
 {
     void InitWonders()
@@ -25,6 +25,7 @@ public partial class MainWindow
         WonderPane.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && !WonderPane.IsVisible) WonderPane.Rest(); };
         Home.Discover = w => _ = ShowWonderAsync(w);
         Home.ArtOf = ArtData;
+        InitCanvas();
     }
 
     async void OpenWonderVerse(string book, int chapter, int verse)
@@ -35,12 +36,13 @@ public partial class MainWindow
 
     async Task ShowWonderAsync(Wonder what)
     {
-        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, _ => WonderPane.Art };
+        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, Wonder.Canvas => WonderPane.Canvas, _ => WonderPane.Art };
         WonderPane.Show(view);
         foreach (var pane in new Control[] { Home, ReaderHost, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane }) pane.IsVisible = false;
         WonderPane.IsVisible = true;
         if (view is GlobeView globe) await globe.OpenAsync();
         if (view is ArtView art) art.Open(ArtData());
+        if (view is CanvasView canvas) canvas.Enter();
     }
 
     /// <summary>The Bible as it was read and marked so far, for the picture.</summary>
