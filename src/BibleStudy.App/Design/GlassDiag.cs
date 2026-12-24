@@ -13,6 +13,9 @@ public partial class MainWindow
 {
     void StartGlassDiag()
     {
+        // BIBLESTUDY_LIVETEST=1: some verses are read aloud by themselves, so the simulator run can show the Live Activity and see it go again
+        if (Environment.GetEnvironmentVariable("BIBLESTUDY_LIVETEST") == "1")
+            DispatcherTimer.RunOnce(() => { ShowReader(); _ = ToggleSpeakAsync([1, 2, 3, 4, 5, 6]); }, TimeSpan.FromSeconds(25));
         if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG") != "1") return;
         // BIBLESTUDY_GLASSDIAG_SHOW=tools|more: a sheet of the phone opens by itself after a while, so the simulator run can show it
         var show = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG_SHOW");

@@ -12,6 +12,8 @@ sealed class AudioPlayer : IDisposable
     AVAudioPlayer? _player;
 
     public PlayState State { get; private set; } = PlayState.Idle;
+    /// <summary>Whether it is really heard: iOS pauses the player by itself (a phone call, the headphones pulled out), the state does not know that.</summary>
+    public bool Sounding => State == PlayState.Playing && _player?.Playing == true;
     public string? Error { get; private set; }
     public TimeSpan Position { get; private set; }
     public TimeSpan Length { get; private set; }

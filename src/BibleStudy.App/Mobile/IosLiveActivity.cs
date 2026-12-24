@@ -1,5 +1,6 @@
 #if IOS
 using System.Runtime.InteropServices;
+using AVFoundation;
 using Foundation;
 
 namespace BibleStudy.App;
@@ -16,6 +17,7 @@ static class IosLiveActivity
     [DllImport(Lib)] static extern int bs_live_available();
     [DllImport(Lib)] static extern int bs_live_show([MarshalAs(UnmanagedType.LPUTF8Str)] string json);
     [DllImport(Lib)] static extern void bs_live_end();
+    [DllImport(Lib)] static extern void bs_live_end_now();
 
     /// <summary>iOS 17 or later, and the app carries the library and the extension that draws it (SideStore can leave the extension out).</summary>
     public static bool Supported { get; } = Look();
@@ -46,10 +48,44 @@ static class IosLiveActivity
         catch (Exception ex) { ErrorLog.Write(ex); return false; }
     }
 
+    /// <summary>Takes the activity away. iOS does that beside this thread: the app asks for the moment it needs, for it may be silent in the background now.</summary>
     public static void End()
     {
-        try { bs_live_end(); Console.WriteLine("[live] end"); }
+        try
+        {
+            var app = UIKit.UIApplication.SharedApplication;
+            nint task = 0;
+            void Done() { if (task != 0) app.EndBackgroundTask(task); task = 0; }
+            task = app.BeginBackgroundTask("BibleStudy live end", Done);
+            bs_live_end(); Console.WriteLine("[live] end");
+            Task.Delay(1500).ContinueWith(_ => app.InvokeOnMainThread(Done));
+        }
         catch (Exception ex) { ErrorLog.Write(ex); }
+    }
+
+    /// <summary>The same while the app is being closed: comes back when iOS has done it (two seconds at most).</summary>
+    public static void EndNow()
+    {
+        try { bs_live_end_now(); Console.WriteLine("[live] end, app closed"); }
+        catch (Exception ex) { ErrorLog.Write(ex); }
+    }
+
+    static Action<bool>? _interrupted;
+    static NSObject? _interruptObserver;
+
+    /// <summary>True: something else took the sound (a phone call), iOS has paused the voice. False: that is over. Told on the main thread.</summary>
+    public static event Action<bool> Interrupted
+    {
+        add
+        {
+            _interrupted += value;
+            _interruptObserver ??= AVAudioSession.Notifications.ObserveInterruption((_, e) =>
+            {
+                var began = e.InterruptionType == AVAudioSessionInterruptionType.Began;
+                UIKit.UIApplication.SharedApplication.InvokeOnMainThread(() => _interrupted?.Invoke(began));
+            });
+        }
+        remove => _interrupted -= value;
     }
 }
 #endif

@@ -49,7 +49,7 @@ Deine Sprache fehlt? Speichere die **Vorlage mit der KI-Anweisung**, lass sie vo
 - **Farben über dem Text** beim Auswählen (standardmäßig an) und **Text markieren** wahlweise **Wort für Wort** (Standard) oder **Buchstabe für Buchstabe**.
 - **Markierungen aus anderen Übersetzungen mitzeigen** (gleiche Wörter oder Strong-Nummern).
 - **Klick auf einen Querverweis** öffnet ihn im Zusammenhang in einem neuen Reiter (aus).
-- **Kurzes Tippen spüren** beim Markieren und Abhaken und **Lesezeit auf dem Sperrbildschirm** (nur am Handy, siehe [Kapitel 19](19-handy.md)).
+- **Kurzes Tippen spüren** beim Markieren und Abhaken und **Vorlesen auf dem Sperrbildschirm** (nur am Handy, siehe [Kapitel 19](19-handy.md)).
 - **Namen der Bibelbücher:** wie in der Übersetzung, immer Deutsch oder immer Englisch (auch die Kürzel in Auswahl und Diagrammen).
 - **Farbe der Untermarkierung:** Akzentfarbe, eine feste Farbe oder eine eigene (**+**).
 - **Audio** (die Suche findet es auch unter „Klang“ und „Sound“):
