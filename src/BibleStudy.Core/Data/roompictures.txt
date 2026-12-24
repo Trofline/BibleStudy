@@ -1,0 +1,82 @@
+# The pictures of the places in 3D (Core/Rooms/RoomPictures.cs), compiled for this program from the Bible. Texts: German | English | Spanish | French | Russian
+# P | place/picture | verses | names | texts          (pictures of one thing use the words of its station in rooms.txt)
+# W | word | names
+
+P|tabernacle/open|EXO 26:33, EXO 40:20|Die Stiftshütte, aufgeschnitten|The tabernacle, cut open|El tabernáculo, abierto|Le tabernacle, en coupe|Скиния в разрезе|Die Südseite ist hier weggenommen. Vorn das Heilige mit Tisch, Leuchter und Räucheraltar, hinter dem Vorhang das Allerheiligste mit der Lade. Darüber liegen die vier Decken.|The south side is taken away here. In front the Holy Place with table, lampstand and altar of incense, behind the veil the Most Holy Place with the ark. Over it lie the four coverings.|Aquí se ha quitado el lado sur. Delante, el Lugar Santo con la mesa, el candelabro y el altar del incienso; tras el velo, el Lugar Santísimo con el arca. Encima están las cuatro cubiertas.|Le côté sud est enlevé ici. Devant, le Lieu saint avec la table, le chandelier et l’autel des parfums ; derrière le voile, le Lieu très saint avec l’arche. Au-dessus, les quatre couvertures.|Южная сторона здесь снята. Впереди святилище со столом, светильником и жертвенником курения, за завесой Святое святых с ковчегом. Сверху четыре покрова.
+P|tabernacle/plan|EXO 27:9, EXO 40:20, EXO 40:30|Grundriss|Floor plan|Plano|Plan|План|Norden ist oben, der Eingang im Osten. Die Maße des Hofes nennt die Bibel, die des Zeltes ergeben sich aus seinen Brettern. Die Abstände zwischen den Geräten sind angenommen.|North is at the top, the entrance in the east. The Bible gives the measures of the court; those of the tent follow from its boards. The distances between the furnishings are assumed.|El norte está arriba, la entrada al este. La Biblia da las medidas del atrio; las de la tienda resultan de sus tablas. Las distancias entre los objetos son supuestas.|Le nord est en haut, l’entrée à l’est. La Bible donne les mesures du parvis ; celles de la tente résultent de ses planches. Les distances entre les objets sont supposées.|Север вверху, вход с востока. Размеры двора названы в Библии, размеры шатра следуют из его брусьев. Расстояния между предметами предположены.
+P|solomon/open|1KI 6:2, 1KI 6:19|Salomos Tempel, aufgeschnitten|Solomon’s temple, cut open|El templo de Salomón, abierto|Le temple de Salomon, en coupe|Храм Соломона в разрезе|Dach und Südwand sind hier weggenommen. Rechts die Vorhalle mit den zwei Säulen, dann das Heilige und ganz hinten das Allerheiligste, 20 Ellen lang, breit und hoch.|Roof and south wall are taken away here. On the right the porch with the two pillars, then the Holy Place, and at the far end the Most Holy Place, 20 cubits long, wide and high.|Aquí se han quitado el techo y la pared sur. A la derecha, el pórtico con las dos columnas; luego el Lugar Santo y al fondo el Lugar Santísimo, de 20 codos de largo, ancho y alto.|Le toit et le mur sud sont enlevés ici. À droite le portique avec les deux colonnes, puis le Lieu saint et, tout au fond, le Lieu très saint, long, large et haut de 20 coudées.|Крыша и южная стена здесь сняты. Справа притвор с двумя столбами, затем святилище и в глубине Святое святых: 20 локтей в длину, ширину и высоту.
+P|solomon/plan|1KI 6:2, 1KI 7:39, 2CH 4:10|Grundriss|Floor plan|Plano|Plan|План|Norden ist oben, der Eingang im Osten. Das Meer steht im Südosten, je fünf Kesselwagen rechts und links vom Haus. Die Größe des Hofes nennt die Bibel nicht.|North is at the top, the entrance in the east. The sea stands in the southeast, five stands on each side of the house. The Bible does not give the size of the court.|El norte está arriba, la entrada al este. El mar está al sureste, cinco basas a cada lado de la casa. La Biblia no da el tamaño del atrio.|Le nord est en haut, l’entrée à l’est. La mer se trouve au sud-est, cinq bases de chaque côté de la maison. La Bible ne donne pas la taille de la cour.|Север вверху, вход с востока. Море стоит на юго-востоке, по пять подстав с каждой стороны дома. Размер двора Библия не называет.
+P|herod/open|HEB 9:2, MAT 27:51|Das Tempelhaus, aufgeschnitten|The temple house, cut open|La casa del templo, abierta|La maison du temple, en coupe|Дом храма в разрезе|Dach und Südwand sind hier weggenommen. Aus der Bibel kennen wir das Heilige, den Vorhang und den Raum dahinter. Die Maße folgen außerbiblischen Berichten.|Roof and south wall are taken away here. From the Bible we know the Holy Place, the curtain and the room behind it. The measures follow reports from outside the Bible.|Aquí se han quitado el techo y la pared sur. Por la Biblia conocemos el Lugar Santo, el velo y la sala de detrás. Las medidas siguen relatos extrabíblicos.|Le toit et le mur sud sont enlevés ici. La Bible nous fait connaître le Lieu saint, le voile et la salle derrière. Les mesures suivent des récits extérieurs à la Bible.|Крыша и южная стена здесь сняты. Из Библии мы знаем святилище, завесу и помещение за ней. Размеры следуют внебиблейским сообщениям.
+P|herod/plan|JHN 10:23, ACT 3:2|Übersicht von oben|Overview from above|Vista desde arriba|Vue d’en haut|Вид сверху|Norden ist oben. Die Bibel nennt Orte wie die Halle Salomos und das Schöne Tor, aber keine Maße. Die Anordnung folgt Josephus und der Mischna und ist nicht gesichert.|North is at the top. The Bible names places such as Solomon’s Porch and the Beautiful Gate, but no measures. The layout follows Josephus and the Mishnah and is not certain.|El norte está arriba. La Biblia nombra lugares como el pórtico de Salomón y la puerta Hermosa, pero no medidas. La disposición sigue a Josefo y la Misná y no es segura.|Le nord est en haut. La Bible nomme des lieux comme le portique de Salomon et la Belle Porte, mais aucune mesure. La disposition suit Josèphe et la Mishna et n’est pas assurée.|Север вверху. Библия называет такие места, как притвор Соломонов и Красные ворота, но не размеры. Расположение следует Иосифу Флавию и Мишне и не является твёрдо установленным.
+P|ezekiel/open|EZK 41:1, EZK 41:13|Das Tempelhaus, aufgeschnitten|The temple house, cut open|La casa del templo, abierta|La maison du temple, en coupe|Дом храма в разрезе|Dach und Südwand sind hier weggenommen. Das Haus ist mit seinen Mauern 100 Ellen lang: Vorhalle, Tempelhalle von 40 Ellen und das Allerheiligste von 20 Ellen.|Roof and south wall are taken away here. With its walls the house is 100 cubits long: the porch, the nave of 40 cubits and the Most Holy Place of 20 cubits.|Aquí se han quitado el techo y la pared sur. Con sus muros la casa mide 100 codos de largo: el pórtico, la nave de 40 codos y el Lugar Santísimo de 20 codos.|Le toit et le mur sud sont enlevés ici. Avec ses murs, la maison a 100 coudées de long : le portique, la grande salle de 40 coudées et le Lieu très saint de 20 coudées.|Крыша и южная стена здесь сняты. Со стенами дом имеет 100 локтей в длину: притвор, зал в 40 локтей и Святое святых в 20 локтей.
+P|ezekiel/plan|EZK 42:16, EZK 40:47, EZK 46:21|Grundriss|Floor plan|Plano|Plan|План|Norden ist oben. Ein Quadrat von 500 Ellen, in der Mitte der innere Vorhof mit dem Altar, 100 mal 100 Ellen. Eine Elle ist hier eine Handbreit länger.|North is at the top. A square of 500 cubits, in the middle the inner court with the altar, 100 by 100 cubits. The cubit here is a handbreadth longer.|El norte está arriba. Un cuadrado de 500 codos; en el centro, el atrio interior con el altar, de 100 por 100 codos. Aquí el codo es un palmo menor más largo.|Le nord est en haut. Un carré de 500 coudées, au milieu la cour intérieure avec l’autel, 100 coudées sur 100. La coudée est ici plus longue d’une paume.|Север вверху. Квадрат в 500 локтей, посередине внутренний двор с жертвенником, 100 на 100 локтей. Локоть здесь на ладонь длиннее.
+P|ezekiel/gateopen|EZK 40:7, EZK 40:15, EZK 40:16|Das Osttor, aufgeschnitten|The east gate, cut open|La puerta oriental, abierta|La porte de l’est, en coupe|Восточные ворота в разрезе|Dach und Südwand sind hier weggenommen. Sieben Stufen führen hinauf, dann liegen auf jeder Seite drei Wachkammern. Zum Vorhof hin folgt die Vorhalle des Tores.|Roof and south wall are taken away here. Seven steps lead up, then three guardrooms lie on each side. Towards the court follows the porch of the gate.|Aquí se han quitado el techo y la pared sur. Siete gradas suben; luego hay tres cámaras de guardia a cada lado. Hacia el atrio sigue el pórtico de la puerta.|Le toit et le mur sud sont enlevés ici. Sept marches montent, puis trois loges de garde s’ouvrent de chaque côté. Vers la cour vient le portique de la porte.|Крыша и южная стена здесь сняты. Вверх ведут семь ступеней, затем с каждой стороны по три сторожевые комнаты. К двору выходит притвор ворот.
+P|ark/open|GEN 6:14, GEN 6:16|Die Arche, aufgeschnitten|The ark, cut open|El arca, abierta|L’arche, en coupe|Ковчег в разрезе|Dach und ein Teil der Seitenwand sind hier weggenommen: drei Decks mit Kammern. Welche Tiere wo standen, sagt die Bibel nicht.|Roof and a part of the side wall are taken away here: three decks with rooms. The Bible does not say which animals stood where.|Aquí se han quitado el techo y parte del costado: tres pisos con cámaras. La Biblia no dice qué animales estaban dónde.|Le toit et une partie du côté sont enlevés ici : trois étages avec des cellules. La Bible ne dit pas quels animaux étaient à quel endroit.|Крыша и часть борта здесь сняты: три яруса с отделениями. Какие животные где стояли, Библия не говорит.
+P|ark/plan|GEN 6:15|Das obere Deck von oben|The upper deck from above|El piso superior desde arriba|L’étage supérieur vu d’en haut|Верхний ярус сверху|300 Ellen lang und 50 breit nennt die Bibel. Gang, Rampen und die Aufteilung der Kammern sind angenommen.|The Bible gives 300 cubits in length and 50 in width. The aisle, the ramps and the layout of the rooms are assumed.|La Biblia da 300 codos de largo y 50 de ancho. El pasillo, las rampas y la distribución de las cámaras son supuestos.|La Bible donne 300 coudées de long et 50 de large. L’allée, les rampes et la répartition des cellules sont supposées.|Библия называет 300 локтей в длину и 50 в ширину. Проход, сходни и расположение отделений предположены.
+P|ark/section|GEN 6:15, GEN 6:16|Querschnitt|Cross-section|Corte transversal|Coupe transversale|Поперечный разрез|50 Ellen breit, 30 Ellen hoch, drei Stockwerke. Unter dem Dach bleibt rundum eine Elle für das Licht offen. Die Dachform ist angenommen.|50 cubits wide, 30 cubits high, three decks. Under the roof one cubit stays open all around for the light. The shape of the roof is assumed.|50 codos de ancho, 30 de alto, tres pisos. Bajo el techo queda abierto un codo alrededor para la luz. La forma del techo es supuesta.|50 coudées de large, 30 de haut, trois étages. Sous le toit, une coudée reste ouverte tout autour pour la lumière. La forme du toit est supposée.|50 локтей в ширину, 30 в высоту, три яруса. Под крышей вокруг остаётся открытым один локоть для света. Форма крыши предположена.
+
+W|holyplace|Das Heilige|Holy Place|Lugar Santo|Lieu saint|Святилище
+W|holiest|Das Allerheiligste|Most Holy Place|Lugar Santísimo|Lieu très saint|Святое святых
+W|holy|Eingang|Entrance|Entrada|Entrée|Вход
+W|cherubs|Cherubim|Cherubim|Querubines|Chérubins|Херувимы
+W|mercyseat|Sühnedeckel|Mercy seat|Propiciatorio|Propitiatoire|Крышка искупления
+W|poles|Tragstangen|Carrying poles|Varas|Barres|Шесты
+W|lawbook|Buch des Gesetzes|Book of the Law|Libro de la Ley|Livre de la Loi|Книга закона
+W|tablets|Zehn Gebote|Ten Commandments|Diez Mandamientos|Dix Commandements|Десять заповедей
+W|staff|Aarons Stab|Aaron’s staff|Vara de Aarón|Bâton d’Aaron|Жезл Аарона
+W|manna|Krug mit Manna|Jar of manna|Vasija con maná|Vase de manne|Сосуд с манной
+W|tachash|Tachasch-Felle|Tachash skins|Pieles de tajash|Peaux de tachash|Кожи тахаш
+W|ramskins|Rote Widderfelle|Red ram skins|Pieles rojas de carnero|Peaux de bélier rouges|Красные бараньи кожи
+W|goathair|Ziegenhaar|Goat hair|Pelo de cabra|Poil de chèvre|Козья шерсть
+W|linen|Leinen mit Cherubim|Linen with cherubim|Lino con querubines|Lin avec chérubins|Виссон с херувимами
+W|horns|Hörner|Horns|Cuernos|Cornes|Рога
+W|grating|Gitter|Grating|Rejilla|Grille|Решётка
+W|ashes|Asche|Ashes|Ceniza|Cendres|Пепел
+W|vessels|Töpfe und Schalen|Pots and bowls|Ollas y tazones|Pots et coupes|Горшки и чаши
+W|bread|Schaubrote|Bread of the Presence|Panes de la proposición|Pains de proposition|Хлебы предложения
+W|tables|Zehn Tische|Ten tables|Diez mesas|Dix tables|Десять столов
+W|lamps|Sieben Lampen|Seven lamps|Siete lámparas|Sept lampes|Семь лампад
+W|blossoms|Mandelblüten|Almond blossoms|Flores de almendro|Fleurs d’amandier|Цветы миндаля
+W|shaft|Schaft|Shaft|Tronco|Tige|Стебель
+W|plate|„Heilig dem HERRN“|“Holy to the LORD”|«Santidad al SEÑOR»|« Sainteté à l’Éternel »|«Святыня Господня»
+W|breastpiece|Brustschild|Breastpiece|Pectoral|Pectoral|Наперсник
+W|ephod|Ephod|Ephod|Efod|Éphod|Ефод
+W|robe|Blaues Obergewand|Blue robe|Manto azul|Robe bleue|Голубая риза
+W|bells|Glöckchen und Granatäpfel|Bells and pomegranates|Campanillas y granadas|Clochettes et grenades|Колокольчики и гранаты
+W|porch|Vorhalle|Porch|Pórtico|Portique|Притвор
+W|porch2|Vorhalle|Porch|Pórtico|Portique|Притвор
+W|incense|Räucheraltar|Altar of incense|Altar del incienso|Autel des parfums|Жертвенник курения
+W|incensealtar|Räucheraltar|Altar of incense|Altar del incienso|Autel des parfums|Жертвенник курения
+W|lampstand|Leuchter|Lampstand|Candelabro|Chandelier|Светильник
+W|siderooms|Seitenräume|Side rooms|Cámaras laterales|Chambres latérales|Боковые комнаты
+W|brim|Rand wie eine Lilie|Brim like a lily|Borde como un lirio|Bord comme un lis|Край как лилия
+W|buds|Zwei Reihen Knospen|Two rows of buds|Dos filas de brotes|Deux rangs de boutons|Два ряда бутонов
+W|oxen|Zwölf Rinder|Twelve oxen|Doce bueyes|Douze bœufs|Двенадцать волов
+W|basin|Becken|Basin|Fuente|Cuve|Чаша
+W|panels|Cherubim und Palmen|Cherubim and palm trees|Querubines y palmeras|Chérubins et palmes|Херувимы и пальмы
+W|wheels|Räder|Wheels|Ruedas|Roues|Колёса
+W|jachin|Jachin|Jachin|Jaquín|Jakin|Иахин
+W|boaz|Boas|Boaz|Boaz|Boaz|Воаз
+W|nets|Netze und Granatäpfel|Nets and pomegranates|Redes y granadas|Treillis et grenades|Сетки и гранаты
+W|lilies|Lilien|Lilies|Lirios|Lis|Лилии
+W|gentiles|Äußerer Vorhof|Outer court|Atrio exterior|Cour extérieure|Внешний двор
+W|outercourt|Äußerer Vorhof|Outer court|Atrio exterior|Cour extérieure|Внешний двор
+W|innercourt|Innerer Vorhof|Inner court|Atrio interior|Cour intérieure|Внутренний двор
+W|northgate|Nordtor|North gate|Puerta norte|Porte du nord|Северные ворота
+W|southgate|Südtor|South gate|Puerta sur|Porte du sud|Южные ворота
+W|priestrooms|Priesterkammern|Priests’ chambers|Cámaras de los sacerdotes|Chambres des prêtres|Комнаты священников
+W|west|Gebäude im Westen|Western building|Edificio del oeste|Bâtiment de l’ouest|Западное здание
+W|steps|Sieben Stufen|Seven steps|Siete gradas|Sept marches|Семь ступеней
+W|guardrooms|Wachkammern|Guardrooms|Cámaras de guardia|Loges de garde|Сторожевые комнаты
+W|palms|Palmen an den Pfeilern|Palm trees on the posts|Palmeras en los pilares|Palmes sur les piliers|Пальмы на столбах
+W|gateporch|Vorhalle des Tores|Porch of the gate|Pórtico de la puerta|Portique de la porte|Притвор ворот
+W|hearth|Opferherd|Altar hearth|Hogar del altar|Foyer de l’autel|Очаг жертвенника
+W|altarsteps|Stufen nach Osten|Steps to the east|Gradas al oriente|Marches vers l’est|Ступени на восток
+W|lower|Unteres Deck|Lower deck|Piso inferior|Étage inférieur|Нижний ярус
+W|middle|Mittleres Deck|Middle deck|Piso medio|Étage du milieu|Средний ярус
+W|upper|Oberes Deck|Upper deck|Piso superior|Étage supérieur|Верхний ярус
+W|ramp|Rampe|Ramp|Rampa|Rampe|Сходня
+W|aisle|Gang|Aisle|Pasillo|Allée|Проход
+W|nests|Kammern|Rooms|Cámaras|Cellules|Отделения
+W|opening|Lichtöffnung, eine Elle|Opening for light, one cubit|Abertura de luz, un codo|Ouverture de lumière, une coudée|Отверстие для света, локоть
+W|pitch|Mit Pech bestrichen|Covered with pitch|Cubierta de brea|Enduite de poix|Покрыт смолой

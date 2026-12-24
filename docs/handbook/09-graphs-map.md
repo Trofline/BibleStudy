@@ -75,6 +75,7 @@ With **Views → Places in 3D**, or the card on the start page, you walk through
 - **Look into the ark of the covenant:** the last station in the tabernacle and in Solomon's temple takes the lid away. The temple in Jesus' day no longer had an ark.
 - **Tour:** leads you from station to station. The space bar pauses.
 - **View from above:** shows the whole place without roofs.
+- **Pictures:** shows cut-open views, floor plans and close-ups with names and measures. Zoom with the mouse wheel or two fingers, **Text on the picture** hides the names, and **Save as picture** (**Share** on a phone) passes the picture on. **Go back inside** leads back.
 - **What is handed down, what is assumed?** on the card tells which measures come from the Bible and what is assumed because it says nothing about it.
 
 When you open a place for the first time, it takes a few seconds to build, longer on older phones. Nothing is loaded from the internet.

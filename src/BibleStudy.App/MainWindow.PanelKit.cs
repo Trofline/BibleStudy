@@ -116,6 +116,7 @@ public partial class MainWindow
         if (accessory is not null) { Grid.SetColumn(accessory, 3); accessory.Margin = new(6, 0, 6, 0); head.Children.Add(accessory); }
         Grid.SetColumn(chevron, 4);
         head.Children.Add(chevron);
+        head.AddHandler(Button.ClickEvent, (_, e) => e.Handled = true);   // the button of the accessory does its own job: its click must not fold the section too
         var headBtn = new Button { Classes = { "sectionhead" }, Content = head };
         var body = new Border { Padding = new(14, 2, 14, 14), Child = content };
         var root = new Border { Classes = { "section" }, Child = new StackPanel { Children = { headBtn, body } } };
