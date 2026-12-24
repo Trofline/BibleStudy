@@ -70,7 +70,7 @@ public partial class MainWindow
 
     void UpdateReadQuick()
     {
-        var wide = Bounds.Width;
+        var wide = Bounds.Width - PresenterWidth;   // (the speaker's view of a presentation stands beside everything else)
         if (!IsPhone) SidePanel.MaxWidth = Math.Max(300, wide - 460);   // a narrow window keeps room for the text: the panel gives way
         // below about 1000 wide the open panel took half of the window: it folds away by itself and comes back when there is room again
         // (the choice saved in the settings stays the user's)

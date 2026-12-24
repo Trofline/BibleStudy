@@ -149,11 +149,26 @@ The button with the split rectangle at the top right turns on the **split view**
 - Turning it on folds the side panel away so the areas have room (**Ctrl+B** brings it back).
 - Whether the split view is on, its areas and their widths are kept for the next start.
 
-## 2.13 Projector view
+## 2.13 Presentation on a projector or TV
 
-For a Bible study with a projector or TV: **right-click a verse → "More with this verse" → "Show on the projector"** (or **Ctrl+K** → "Projector"). The chosen verses appear large and calm, light on dark, on the second screen; the program itself stays on your screen as it is. With only one screen, a window of its own opens that you drag to the projector (**F11** makes it full screen). Long passages get smaller so that all of it fits.
+For a Bible study with a projector or TV: **right-click a verse → "More with this verse" → "Show on the projector"** (or **Ctrl+K** → "Projector"). The chosen verses appear large and calm on the second screen; the program stays on your screen. If you connect the projector later, the presentation moves there by itself. With only one screen, a window of its own opens (**F11** makes it full screen). Long passages get smaller so that all of it fits.
 
-- **Arrow keys, space, Page up/down:** on and back (with several verses, by as many verses as are shown).
-- **B:** black screen and back. **Esc:** close.
-- The bar at the bottom shows **"Projector: …"** with what is shown; a click on it offers next, back, black, full screen and close.
+**The presentation follows your selection.** Whatever you choose in the text, everyone sees at once: another verse, several verses (Ctrl or Shift and click, or drag over the verse numbers) or single words, which then light up. If you want to look something up in peace, clear **"Show my selection at once"** in the presenter view; with **"Show selection"** you then send your selection out yourself.
+
+**The presenter view** stands to the right of the text, on your screen only:
+
+- at the top the time since the start (pause, back to zero) and the clock,
+- the slide everyone sees now, with **Back** and **Next** (with several verses it goes on by as many verses as are shown; at the end of a chapter into the next one),
+- **pointer** (a red dot), **pen**, **highlighter** and **eraser**: point or draw on the picture of the slide, and everyone sees it on the projector,
+- **black** and **white** for moments without text; under **…** the letter size, the background (landscape, night, paper), full screen and the other screen,
+- **Next:** the slide that comes next,
+- **Notes:** your notes on the verses shown, in the size you need,
+- all verses of the chapter to click; Ctrl and click adds a verse.
+
+The button at the top makes the presenter view as large as the whole window, the arrow folds it away. The bar at the bottom shows **"Presentation: …"**; a click on it opens the view again.
+
+**My slides:** for an evening with a fixed order, put slides together with **"Add this slide"**, or in the text with a right-click → "More with this verse" → **"To my slides"**. "Next" then goes through your list. If you show something else in between, it goes on with the next slide of the list afterwards. For each slide you can write down what you want to say. The list stays for the next time.
+
+- **A presenter remote:** it sends Page up/down and the full stop; this works while you work in the program too. All keys are in chapter 14.6.
 - From the **materials** (chapter 6.11), a right-click shows selected text, a whole paragraph or a Bible reference on the projector.
+- **On a phone** the presentation fills the screen; with HDMI or screen casting it appears on the TV. Swiping turns the slides, a tap shows the bar with overview, pointer, pen and black.

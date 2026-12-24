@@ -35,6 +35,9 @@ public sealed class BookScene : Control
     /// <summary>The part at the top where nothing moves (it lies under a glass bar).</summary>
     public double LifeTop { get => _lifeTop; set { if (_lifeTop == value) return; _lifeTop = value; InvalidateArrange(); Later(0); } }
 
+    /// <summary>Only the picture, nothing moves in it (the small screens of the speaker's view).</summary>
+    public bool Still { get; init; }
+
     double _beside;
 
     /// <summary>The part on the right that lies under something else (the graph of the cross references).</summary>
@@ -95,7 +98,7 @@ public sealed class BookScene : Control
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         var page = this.TryFindResource(spec.Card ? "BsSurface" : "BsBackground", ActualThemeVariant, out var r) && r is ISolidColorBrush b ? b.Color : dark ? Colors.Black : Colors.White;
         var lifeTop = _lifeTop; var area = Bounds.Size;
-        var want = (spec, size, dark, page, lifeTop, SceneLife.Enabled());
+        var want = (spec, size, dark, page, lifeTop, !Still && SceneLife.Enabled());
         if (_shown == want || _wanted == want) return;
         _wanted = want;
         try

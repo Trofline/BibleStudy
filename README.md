@@ -86,7 +86,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 | 🔎 **Search** | Words, phrases, base forms, Strong's numbers, people and places, words of Jesus only, topic search, a search builder, results on a map or as a graph |
 | 🏛️ **Study the original** | Greek and Hebrew word by word, Strong's dictionary, grammar of every word, sentence structure, sentence diagrams |
 | 🖍️ **Your own notes** | Highlights, notes, documents, folders, categories, tags, wiki links and a knowledge graph, in vaults like Obsidian |
-| 👥 **Lead a Bible study** | Your Word/PDF/PowerPoint files inside the program with clickable Bible references, split view, handouts in eight looks, a projector view, a timer with a program for the evening |
+| 👥 **Lead a Bible study** | Your Word/PDF/PowerPoint files inside the program with clickable Bible references, split view, handouts in eight looks, a presentation on the second screen that follows your selection, with a presenter view, a timer with a program for the evening |
 | 🎤 **Sermons** | Editor with outline, verses, time plan, handout, slides and PDF export |
 | 📅 **Plan** | Reading plans with progress, reading list, tasks, prayer list |
 | 🎓 **Learn** | Greek and Hebrew alphabets, vocabulary trainer, verses by heart |
