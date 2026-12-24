@@ -468,6 +468,9 @@ public sealed class AppSettings
     public string? LastSeenVersion { get; set; }
     /// <summary>After an update the patch notes of the new version open by themselves (off: only a short note with a button to open them).</summary>
     public bool ShowPatchNotesAfterUpdate { get; set; } = true;
+    /// <summary>Messages of the developer to everybody, read from GitHub (<see cref="Broadcasts"/>), and the ids of those this device showed.</summary>
+    public bool ShowBroadcasts { get; set; } = true;
+    public List<string> BroadcastsSeen { get; set; } = [];
     /// <summary>Whether the question about a weekly backup was asked already (it is asked once, when backups are off).</summary>
     public bool BackupAsked { get; set; }
     /// <summary>The last "new shortcuts" hint that was shown (so each one appears only once).</summary>

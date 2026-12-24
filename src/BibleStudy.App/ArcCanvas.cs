@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.App;
@@ -82,12 +83,13 @@ sealed class ArcCanvas : Control
     void Request()
     {
         if (_links is null || Bounds.Width < 100 || Bounds.Height < 100) return;
+        _overlayNode = -2;   // the crisp arcs on top belong to the old size or part as well
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
         var scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var layout = new ArcRenderer.Layout(Math.Max(64, (int)(Bounds.Width * scale)), Math.Max(64, (int)(Bounds.Height * scale)), scale);
         var links = _links; var ids = _ids; double vs = _vs, ve = _ve;
-        var key = $"{_count}|{_filter}|{vs:F1}|{ve:F1}|{layout.Width}x{layout.Height}|{links.VerseCount}|{ids.Length}";
+        var key = $"fit|{_count}|{_filter}|{vs:F1}|{ve:F1}|{layout.Width}x{layout.Height}|{links.VerseCount}|{ids.Length}";
         var full = vs <= 0 && ve >= links.VerseCount;
         // Same view seen before: no recomputation (memory first, the whole-Bible view also from disk).
         if (_cache.TryGetValue(key, out var hit)) { Apply(hit, layout, vs, ve); return; }
@@ -199,11 +201,15 @@ sealed class ArcCanvas : Control
             var color = ArcRenderer.GenreColor(genre);
             dc.DrawRectangle(new SolidColorBrush(color, _filter < 0 || _filter == b ? (b % 2 == 0 ? 1 : 0.72) : 0.3), null, new Rect(x1, Baseline + 6, Math.Max(0.6, x2 - x1 - 0.5), 7));
             genreSpans[genre] = genreSpans.TryGetValue(genre, out var span) ? (Math.Min(span.X1, x1), Math.Max(span.X2, x2)) : (x1, x2);
-            if (x2 - x1 > 30)
+            // the name in the middle of what is in view of the book: in full, else its short form ("2 C." could be Chronicles or Corinthians)
+            double from = Math.Max(x1, 2), to = Math.Min(x2, Bounds.Width - 2);
+            if (to - from > 14)
             {
-                var name = _name(g.Books[b].Book);
-                var label = new FormattedText(name.Length * 5.2 < x2 - x1 ? name : name.Length <= 4 ? name : name[..3] + ".", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 10, muted);
-                dc.DrawText(label, new Point(x1 + (x2 - x1 - label.Width) / 2, Baseline + 17));
+                var id = g.Books[b].Book;
+                FormattedText Label(string s) => new(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 10, muted);
+                var label = Label(_name(id));
+                if (label.Width > to - from - 4) label = Label(BookData.ShortName(id, MainWindow.BookNameLanguage) ?? id);
+                if (label.Width <= to - from - 2) dc.DrawText(label, new Point((from + to - label.Width) / 2, Baseline + 17));
             }
         }
         foreach (var (genre, (x1, x2)) in genreSpans)
@@ -246,7 +252,7 @@ sealed class ArcCanvas : Control
             using (var ctx = geometry.Open())
             {
                 ctx.BeginFigure(new Point(a, Baseline), false);
-                ctx.ArcTo(new Point(b, Baseline), new Size(Math.Max(radius, 0.5), Math.Min(radius, Baseline - 16)), 0, false, a < b ? SweepDirection.Clockwise : SweepDirection.CounterClockwise);
+                ctx.ArcTo(new Point(b, Baseline), new Size(Math.Max(radius, 0.5), ArcShape.Height(radius, AxisWidth / 2, Math.Max(1, Baseline - 16), links.VerseCount / (_ve - _vs))), 0, false, a < b ? SweepDirection.Clockwise : SweepDirection.CounterClockwise);
                 ctx.EndFigure(false);
             }
             var c0 = ArcRenderer.GenreColor(links.VerseGenre[links.Src[id]]); var c1 = ArcRenderer.GenreColor(links.VerseGenre[links.TgtStart[id]]);

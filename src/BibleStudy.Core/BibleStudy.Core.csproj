@@ -27,6 +27,7 @@
     <EmbeddedResource Include="Data\lineage.txt" LogicalName="data/lineage.txt" />
     <!-- the places in 3D: names and texts of their stations -->
     <EmbeddedResource Include="Data\rooms.txt" LogicalName="data/rooms.txt" />
+    <EmbeddedResource Include="Data\roompictures.txt" LogicalName="data/roompictures.txt" />
     <!-- every Hebrew word form of the Old Testament with its analysis (STEPBible TAHOT, CC BY 4.0): word for word for the Hebrew New Testament -->
     <EmbeddedResource Include="Data\hebrew_forms.tsv.gz" LogicalName="data/hebrew_forms.tsv.gz" />
   </ItemGroup>

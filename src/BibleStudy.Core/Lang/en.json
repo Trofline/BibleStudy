@@ -1573,6 +1573,9 @@
   "Was ist überliefert, was angenommen?": "What is handed down, what is assumed?",
   "Wischen: umsehen. Auf den Boden tippen oder den Kreis ziehen: gehen. Auf eine Nummer tippen: hingehen.": "Swipe: look around. Tap the floor or drag the circle: walk. Tap a number: go there.",
   "Ziehen: umsehen. Auf den Boden klicken oder W A S D: gehen. Auf eine Nummer klicken: hingehen.": "Drag: look around. Click the floor or W A S D: walk. Click a number: go there.",
+  "Bilder": "Pictures",
+  "Bild davor": "Previous picture",
+  "Nächstes Bild": "Next picture",
   "Wieder hineingehen": "Go back inside",
   "Von oben ansehen": "View from above",
   "Orte der Bibel in 3D": "Places of the Bible in 3D",
@@ -5003,5 +5006,8 @@
   "Zeit wieder auf null": "Set the time back to zero",
   "Zu diesen Versen hast du noch keine Notiz. Schreibst du eine, steht sie hier.": "You have no note on these verses yet. When you write one, it appears here.",
   "Zu meinen Folien": "To my slides",
-  "Zum Kapitel": "On the chapter"
+  "Zum Kapitel": "On the chapter",
+  "Nachricht von BibleStudy": "Message from BibleStudy",
+  "Nachrichten von BibleStudy": "Messages from BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Show messages from BibleStudy (each one once; a file is read from GitHub for this, no data is sent)"
 }

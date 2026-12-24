@@ -118,7 +118,12 @@ sealed class ForceCanvas : Control
         for (var i = 0; i < n; i++) _pos[i] = new Point((_pos[i].X - cx) / extent, (_pos[i].Y - cy) / extent);
     }
 
-    Point Map(Point p) => new((Bounds.Width / 2 + p.X * (Bounds.Width / 2 - 80)) * _zoom + _pan.X, (Bounds.Height / 2 + p.Y * (Bounds.Height / 2 - 50)) * _zoom + _pan.Y);
+    // room at the edges for the names; in a small window (a phone) less, so that the nodes still spread
+    Point Map(Point p)
+    {
+        double mx = Math.Min(80, Bounds.Width * 0.16), my = Math.Min(50, Bounds.Height * 0.25);
+        return new((Bounds.Width / 2 + p.X * (Bounds.Width / 2 - mx)) * _zoom + _pan.X, (Bounds.Height / 2 + p.Y * (Bounds.Height / 2 - my)) * _zoom + _pan.Y);
+    }
 
     double Radius(int i) => (_nodes[i].Kind == "doc" ? 8 : _nodes[i].Kind == "note" ? 6 : 4.5) + 1.6 * Math.Sqrt(_degree[i]);
 
@@ -138,8 +143,11 @@ sealed class ForceCanvas : Control
             dc.DrawEllipse(new SolidColorBrush(_nodes[i].Color), i == _selected ? new Pen(text, 2.5) : i == _hover ? new Pen(text, 1.5) : null, c, r, r);
             if (_nodes[i].Kind == "doc" || i == _hover || i == _selected || _nodes.Count < 40)
             {
-                var label = new FormattedText(_nodes[i].Label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, _nodes[i].Kind == "doc" ? 12 : 10.5, text);
-                dc.DrawText(label, new Point(c.X - label.Width / 2, c.Y + r + 2));
+                if (c.X < -r || c.X > Bounds.Width + r) continue;
+                // a long title keeps to the window: shortened with dots, and pushed in from the edge
+                var label = new FormattedText(_nodes[i].Label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, _nodes[i].Kind == "doc" ? 12 : 10.5, text)
+                    { MaxTextWidth = Math.Clamp(Bounds.Width - 8, 40, 320), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+                dc.DrawText(label, new Point(Math.Clamp(c.X - label.Width / 2, 2, Math.Max(2, Bounds.Width - label.Width - 2)), c.Y + r + 2));
             }
         }
     }

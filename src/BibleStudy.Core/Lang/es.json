@@ -1573,6 +1573,9 @@
   "Was ist überliefert, was angenommen?": "¿Qué está transmitido y qué se supone?",
   "Wischen: umsehen. Auf den Boden tippen oder den Kreis ziehen: gehen. Auf eine Nummer tippen: hingehen.": "Desliza: mirar alrededor. Toca el suelo o arrastra el círculo: caminar. Toca un número: ir allí.",
   "Ziehen: umsehen. Auf den Boden klicken oder W A S D: gehen. Auf eine Nummer klicken: hingehen.": "Arrastra: mirar alrededor. Haz clic en el suelo o W A S D: caminar. Haz clic en un número: ir allí.",
+  "Bilder": "Imágenes",
+  "Bild davor": "Imagen anterior",
+  "Nächstes Bild": "Imagen siguiente",
   "Wieder hineingehen": "Volver a entrar",
   "Von oben ansehen": "Ver desde arriba",
   "Orte der Bibel in 3D": "Lugares de la Biblia en 3D",
@@ -5003,5 +5006,8 @@
   "Zeit wieder auf null": "Poner el tiempo a cero",
   "Zu diesen Versen hast du noch keine Notiz. Schreibst du eine, steht sie hier.": "Aún no tienes ninguna nota sobre estos versículos. Si escribes una, aparecerá aquí.",
   "Zu meinen Folien": "A mis diapositivas",
-  "Zum Kapitel": "Sobre el capítulo"
+  "Zum Kapitel": "Sobre el capítulo",
+  "Nachricht von BibleStudy": "Mensaje de BibleStudy",
+  "Nachrichten von BibleStudy": "Mensajes de BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Mostrar mensajes de BibleStudy (cada uno una vez; para ello se lee un archivo de GitHub, no se envían datos)"
 }

@@ -1573,6 +1573,9 @@
   "Was ist überliefert, was angenommen?": "Что известно, а что предположение?",
   "Wischen: umsehen. Auf den Boden tippen oder den Kreis ziehen: gehen. Auf eine Nummer tippen: hingehen.": "Проведите: осмотреться. Коснитесь пола или потяните круг: идти. Коснитесь номера: подойти.",
   "Ziehen: umsehen. Auf den Boden klicken oder W A S D: gehen. Auf eine Nummer klicken: hingehen.": "Тяните: осмотреться. Щёлкните по полу или W A S D: идти. Щёлкните по номеру: подойти.",
+  "Bilder": "Картинки",
+  "Bild davor": "Предыдущая картинка",
+  "Nächstes Bild": "Следующая картинка",
   "Wieder hineingehen": "Снова войти",
   "Von oben ansehen": "Посмотреть сверху",
   "Orte der Bibel in 3D": "Места Библии в 3D",
@@ -5003,5 +5006,8 @@
   "Zeit wieder auf null": "Сбросить время",
   "Zu diesen Versen hast du noch keine Notiz. Schreibst du eine, steht sie hier.": "К этим стихам у тебя ещё нет заметки. Когда напишешь, она появится здесь.",
   "Zu meinen Folien": "К моим слайдам",
-  "Zum Kapitel": "К главе"
+  "Zum Kapitel": "К главе",
+  "Nachricht von BibleStudy": "Сообщение от BibleStudy",
+  "Nachrichten von BibleStudy": "Сообщения от BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Показывать сообщения от BibleStudy (каждое один раз; для этого читается файл с GitHub, данные не отправляются)"
 }

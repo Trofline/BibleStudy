@@ -220,7 +220,7 @@ public sealed class CanvasView : UserControl
         picture.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsBackground"));
         var name = new TextBlock { Text = NameOf(c), FontWeight = FontWeight.SemiBold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap };
         var day = new TextBlock { Text = c.Changed.ToString("d", Loc.Culture), Classes = { "caption" } };
-        var more = Tool(IcoMore, L("Mehr zu „{0}“", NameOf(c)), () => { }); more.Click += (_, _) => MoreMenu(c.Uid, more, inside: false);
+        var more = Tool(IcoMore, L("Mehr zu „{0}“", NameOf(c)), () => { }); more.Click += (_, e) => { e.Handled = true; MoreMenu(c.Uid, more, inside: false); };   // the tile around it is a button too: its click would open the canvas
         var foot = new DockPanel { Margin = new(14, 6, 6, 6), Children = { more, new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Children = { name, day } } } };
         DockPanel.SetDock(more, Dock.Right);
         var card = new Border { Width = w, CornerRadius = new(17), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), ClipToBounds = true, Child = new StackPanel { Children = { picture, foot } } };

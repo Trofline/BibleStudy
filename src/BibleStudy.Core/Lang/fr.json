@@ -1573,6 +1573,9 @@
   "Was ist überliefert, was angenommen?": "Qu’est-ce qui est attesté, qu’est-ce qui est supposé ?",
   "Wischen: umsehen. Auf den Boden tippen oder den Kreis ziehen: gehen. Auf eine Nummer tippen: hingehen.": "Balayer : regarder autour. Toucher le sol ou tirer le cercle : marcher. Toucher un numéro : y aller.",
   "Ziehen: umsehen. Auf den Boden klicken oder W A S D: gehen. Auf eine Nummer klicken: hingehen.": "Glisser : regarder autour. Cliquer sur le sol ou W A S D : marcher. Cliquer sur un numéro : y aller.",
+  "Bilder": "Images",
+  "Bild davor": "Image précédente",
+  "Nächstes Bild": "Image suivante",
   "Wieder hineingehen": "Y retourner",
   "Von oben ansehen": "Voir d’en haut",
   "Orte der Bibel in 3D": "Lieux de la Bible en 3D",
@@ -5003,5 +5006,8 @@
   "Zeit wieder auf null": "Remettre le temps à zéro",
   "Zu diesen Versen hast du noch keine Notiz. Schreibst du eine, steht sie hier.": "Tu n’as pas encore de note sur ces versets. Si tu en écris une, elle apparaîtra ici.",
   "Zu meinen Folien": "Vers mes diapos",
-  "Zum Kapitel": "Sur le chapitre"
+  "Zum Kapitel": "Sur le chapitre",
+  "Nachricht von BibleStudy": "Message de BibleStudy",
+  "Nachrichten von BibleStudy": "Messages de BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Afficher les messages de BibleStudy (chacun une fois ; un fichier est lu sur GitHub pour cela, aucune donnée n’est envoyée)"
 }
