@@ -1,6 +1,6 @@
 # 8. The Sermon Editor
 
-Right sidebar → **Sermon** (the group with the pulpit icon). The editor is designed for sermons, Bible studies, devotions, and home groups.
+Right sidebar → **Planning → Sermon**. The editor is designed for sermons, Bible studies, devotions, and home groups.
 
 ## 8.1 Structure of a sermon
 

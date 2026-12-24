@@ -1,14 +1,14 @@
-# 9. Graphen, Karte, Zeitleiste und Stammbaum
+# 9. Graphen, Karte, Zeitleiste, Globus und Orte in 3D
 
-Die Knöpfe **Graph**, **Karte**, **Zeitleiste** und **Stammbaum** über dem Text zeigen die Bibel als Bild. Sie sind im Easy-Modus ausgeblendet (Graph) bzw. nur im Advanced-Modus sichtbar.
+Das Menü **Ansichten** über dem Text zeigt die Bibel als Bild: Graph, Karte, Zeitleiste und Stammbaum, dazu unter *Entdecken* Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D. Im Einfach-Modus ist das Menü ausgeblendet (siehe [Kapitel 1.7](01-erste-schritte.md)). Am Handy findest du es unter **Werkzeuge → Ansichten**.
 
-## 9.1 Querverweise im Text: „Ansicht“
+## 9.1 Querverweise im Text
 
-Der Knopf **Ansicht** blendet Querverweise im Text ein und zeigt einen **Graphen neben dem Text**: Fäden verbinden die Verse, die du gerade siehst, mit ihren Querverweisen. Der Graph steht fest neben dem scrollenden Text.
+Der Knopf **Querverweise** blendet Querverweise im Text ein und zeigt einen **Graphen neben dem Text**: Fäden verbinden die Verse, die du gerade siehst, mit ihren Querverweisen. Der Graph steht fest neben dem scrollenden Text.
 
-## 9.2 Der Knopf „Graph“
+## 9.2 Graph
 
-Er hat mehrere Ansichten:
+**Ansichten → Graph** hat mehrere Bilder:
 
 | Ansicht | Zeigt |
 |---|---|
@@ -44,7 +44,7 @@ Im Wort-, Personen- und Themen-Netz kannst du mehrere Begriffe mit **+** verbind
 
 ## 9.4 Karte
 
-Der Knopf **Karte** zeigt die Orte des Kapitels oder Buches. Wichtig:
+**Ansichten → Karte** zeigt die Orte des Kapitels oder Buches. Wichtig:
 
 - **Reiseweg zeigen:** Bei einer Person zeigt die Karte die Orte, die bei ihr genannt werden, in der Reihenfolge der Bibel.
 - **Orte der Suche:** Unter den Suchtreffern zeigt „Orte auf der Karte“, wo die genannten Orte liegen (größerer Punkt = mehr Verse).
@@ -53,11 +53,11 @@ Die Ortsdaten stammen aus den freien Quellen, die unter *Quellen und Lizenzen* a
 
 ## 9.5 Zeitleiste
 
-Der Knopf **Zeitleiste** zeigt die Zeitleiste der Bibel mit Karte. Wählst du ein Ereignis, zeigt die Karte seine Orte.
+**Ansichten → Zeitleiste** zeigt die Zeitleiste der Bibel mit Karte. Wählst du ein Ereignis, zeigt die Karte seine Orte.
 
 ## 9.6 Stammbaum
 
-Der Knopf **Stammbaum** zeigt den Stammbaum einer Person. Wähle eine Person, und die Beziehungen (Eltern, Kinder, Ehepartner) werden als Baum gezeichnet.
+**Ansichten → Stammbaum** zeigt den Stammbaum einer Person. Wähle eine Person, und die Beziehungen (Eltern, Kinder, Ehepartner) werden als Baum gezeichnet.
 
 ## 9.7 Orte in 3D (Beta)
 
@@ -73,7 +73,19 @@ Unter **Ansichten → Orte in 3D** oder über die Karte auf der Startseite gehst
 
 Beim ersten Öffnen wird ein Ort einige Sekunden lang aufgebaut, auf älteren Handys länger. Es wird nichts aus dem Internet geladen.
 
-## 9.8 Strategien
+## 9.8 Bibel-Globus
+
+**Ansichten → Bibel-Globus** zeigt die Länder der Bibel auf einem Globus, den du drehen und vergrößern kannst. Darauf liegen sechs Reisen: Abraham, Mose, die drei Missionsreisen des Paulus und seine Fahrt nach Rom. **Spiel** eine Reise ab oder geh von Station zu Station; jede hat einen kurzen Text und einen Link zum Vers. Die Linien zwischen den Stationen sind ungefähr, und Orte mit **≈** sind unsicher.
+
+## 9.9 Von Adam bis Jesus
+
+**Ansichten → Von Adam bis Jesus** zeigt die Linie der Geschlechter aus 1. Mose 5 und 11, Ruth 4, Matthäus 1 und Lukas 3. Tippe eine Person an, um Ehepartner, Geschwister und Bibelstellen zu sehen. Gestrichelte Personen stehen nur in einer der beiden Listen von Matthäus und Lukas. *Licht laufen lassen* folgt der Linie von Anfang bis Ende.
+
+## 9.10 Mein Kunstwerk
+
+**Ansichten → Mein Kunstwerk** macht aus deinen gelesenen Kapiteln ein Bild: ein **Rosettenfenster** oder einen **Sternenhimmel**, der mit deinem Lesen wächst. Wähle quadratisch, Hoch- oder Querformat und ob Text darauf steht; dann speicherst du es oder teilst es am Handy.
+
+## 9.11 Strategien
 
 - **Einen Begriff verstehen:** Wort-Netz öffnen, die Nachbarn ansehen, doppelklicken, was überrascht.
 - **Eine Stelle verstehen:** Netzwerk des Kapitels; stark verbundene Verse sind oft Schlüsselstellen.
