@@ -2562,6 +2562,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("presentation: ended, the speaker's view is gone", Show() is null && TopLevel.GetTopLevel(view) is null);
     Call("SelectVerse", 5); Follow();
     Check("presentation: a choice afterwards opens nothing", Show() is null);
+}
+
 // a message of the developer to everybody: shown once, its button leads to the beta switch, later it is in the message center
 // (at the end of the run: it leads into the settings, and the steps before count on the reader as it was)
 {
