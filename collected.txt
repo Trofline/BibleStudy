@@ -1,1 +1,2 @@
 #174 is in the pool: About 40 fixes from a check of the whole app: steadier with fast clicks, damaged files and syncing, safer linked files, and a clearer error log.
+#180 is in the pool: The round arrows beside sideways rows no longer lie on top of sheets and bars.

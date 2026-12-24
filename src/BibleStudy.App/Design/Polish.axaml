@@ -475,18 +475,33 @@
         <Setter Property="Foreground" Value="{DynamicResource BsSurface}" />
     </Style>
 
-    <!-- the conversations: segments in a track, the chosen one carries a small ✕ -->
-    <Style Selector="local|ShrinkRow#AiChatBar Button.seg">
+    <!-- the conversations: quiet tabs without a track; one flat pill marks the chosen one, a single conversation is only its title -->
+    <Style Selector="Border.chatthumb">
+        <Setter Property="Background" Value="{DynamicResource BsFill}" />
+        <Setter Property="CornerRadius" Value="100" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.chattrack.single Border.chatthumb">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.chattab">
         <Setter Property="Height" Value="28" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="11,0" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusS}" />
+        <Setter Property="CornerRadius" Value="100" />
         <Setter Property="MaxWidth" Value="190" />
     </Style>
-    <Style Selector="local|ShrinkRow#AiChatBar Button.seg.active">
-        <Setter Property="Padding" Value="11,0,4,0" />
+    <Style Selector="Button.chattab.active">
+        <Setter Property="Padding" Value="11,0,5,0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="local|ShrinkRow#AiChatBar Button.seg.active /template/ ContentPresenter#PART_ContentPresenter, local|ShrinkRow#AiChatBar Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Border.chattrack.single Button.chattab.active">
+        <Setter Property="Padding" Value="2,0" />
+        <Setter Property="FontSize" Value="13.5" />
+    </Style>
+    <Style Selector="Button.chattab.active /template/ ContentPresenter#PART_ContentPresenter, Button.chattab.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource BsText}" />
     </Style>
     <Style Selector="Button.aichatx">

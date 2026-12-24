@@ -683,7 +683,7 @@
                     <!-- the assistant (MainWindow.Ai.cs): the conversations on top, the messages, and one field to write in, as a messenger -->
                     <Grid RowDefinitions="Auto,*,Auto" Margin="12,10,12,12">
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                            <Border x:Name="AiChatTrack" Classes="pill" HorizontalAlignment="Left" Padding="3">
+                            <Border x:Name="AiChatTrack" Classes="chattrack" HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <local:ShrinkRow x:Name="AiChatBar" Spacing="2" />
                             </Border>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0" VerticalAlignment="Center">
