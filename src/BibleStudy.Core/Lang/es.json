@@ -5448,5 +5448,9 @@
   "Nur unter Windows": "Solo en Windows",
   "← Zurück zur Hilfe": "← Volver a la ayuda",
   "Der Einfach-Modus ist an und blendet viele Knöpfe aus.": "El modo sencillo está activado y oculta muchos botones.",
-  "Tasten": "Teclas"
+  "Tasten": "Teclas",
+  "Nachricht von BibleStudy": "Mensaje de BibleStudy",
+  "Nachrichten von BibleStudy": "Mensajes de BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Mostrar mensajes de BibleStudy (cada uno una vez; para ello se lee un archivo de GitHub, no se envían datos)",
+  "Ab und zu schreibt der Entwickler eine kurze Nachricht an alle. Sie erscheint einmal, und unter „Mitteilungen und Vorschläge“ liest du sie noch einmal. Hier schaltest du das aus.": "De vez en cuando el desarrollador escribe un mensaje breve para todos. Aparece una vez y puedes volver a leerlo en «Avisos y sugerencias». Aquí lo desactivas."
 }

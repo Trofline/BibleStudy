@@ -483,6 +483,7 @@ public partial class MainWindow : AppWindow
             var loaded = ApplyBookNames(await _provider.GetBooksAsync(t.Id));
             if (generation != _booksGeneration) return;
             _books = loaded;
+            GraphPane.NamesChanged();
             BookBox.ItemsSource = _books;
             BookBox.SelectedItem = _books.FirstOrDefault(b => b.Id == prev) ?? _books.FirstOrDefault(b => b.Id == "JHN") ?? _books.FirstOrDefault();
             if (_firstBooks) { ChapterBox.Value = Math.Max(1, _settings.Chapter); _firstBooks = false; }

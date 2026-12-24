@@ -617,6 +617,8 @@ public static partial class FeatureGuide
                 K("Spielt die kurze Einführung vom ersten Start noch einmal ab.")) { Go = "cmd:intro", Words = "Video Start" },
             new("messages", K("Mitteilungen und Vorschläge"), "Hilfe › Hilfe › Mitteilungen und Vorschläge",
                 K("Sammelt alle Hinweise, die unten aufgetaucht sind, und schlägt dir Funktionen vor, die du noch nicht benutzt hast.")) { Go = "cmd:messages", Words = "Tipps Meldungen Hinweise" },
+            new("broadcasts", K("Nachrichten von BibleStudy"), "Einstellungen › Updates",
+                K("Ab und zu schreibt der Entwickler eine kurze Nachricht an alle. Sie erscheint einmal, und unter „Mitteilungen und Vorschläge“ liest du sie noch einmal. Hier schaltest du das aus.")) { Go = "set:BroadcastsCheck", Words = "Mitteilung Entwickler Neuigkeiten" },
             new("handbook", K("Handbuch"), "Hilfe › Dokumentation",
                 K("Das ganze Programm ausführlich erklärt, mit Inhaltsverzeichnis und Suche.")) { Go = "tab:handbook", Words = "Anleitung ausführlich" },
             new("restart", K("Programm neu starten oder entfernen"), "Einstellungen › Updates",

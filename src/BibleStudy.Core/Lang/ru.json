@@ -5448,5 +5448,9 @@
   "Nur unter Windows": "Только в Windows",
   "← Zurück zur Hilfe": "← Назад к справке",
   "Der Einfach-Modus ist an und blendet viele Knöpfe aus.": "Включён простой режим, многие кнопки скрыты.",
-  "Tasten": "Клавиши"
+  "Tasten": "Клавиши",
+  "Nachricht von BibleStudy": "Сообщение от BibleStudy",
+  "Nachrichten von BibleStudy": "Сообщения от BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Показывать сообщения от BibleStudy (каждое один раз; для этого читается файл с GitHub, данные не отправляются)",
+  "Ab und zu schreibt der Entwickler eine kurze Nachricht an alle. Sie erscheint einmal, und unter „Mitteilungen und Vorschläge“ liest du sie noch einmal. Hier schaltest du das aus.": "Иногда разработчик пишет всем короткое сообщение. Оно появляется один раз, а перечитать его можно в разделе «Сообщения и советы». Здесь это отключается."
 }

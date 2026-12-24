@@ -26,6 +26,8 @@ jobs:
         run: dotnet build BibleStudy.slnx -c Release --nologo
       - name: Test (includes the check that every text is translated)
         run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo --no-build
+      - name: Test the pictures (graphs, globe, maps fit into every window size)
+        run: dotnet test tests/BibleStudy.ViewTests/BibleStudy.ViewTests.csproj -c Release --nologo --no-build
 
   web:
     # The browser version (docs/app, served by GitHub Pages): its tests need nothing but Node.
