@@ -2505,6 +2505,64 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("own translation: an empty chapter says so", win.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Kapitel übersetzen" && b.IsEffectivelyVisible));
 }
 
+// the beta switched off in the settings: a question whether to stay on this version or to go back to the last release (MainWindow.Rollback)
+{
+    var set = F<AppSettings>("_settings"); var tick = C<CheckBox>("BetaUpdatesCheck"); var status = C<TextBlock>("UpdateStatus");
+    var updater = typeof(MainWindow).GetField("_updater", All)!; var updating = typeof(MainWindow).GetField("_updating", All)!; var updaterBefore = updater.GetValue(win);
+    var rid = BibleStudy.Core.DeltaUpdate.Rid;
+    BibleStudy.Core.Updater GitHub(string newest) => new(new HttpClient(new FakeGitHub($$"""
+        [{"tag_name":"beta","draft":false,"prerelease":true,"html_url":"https://example.org/beta","assets":[]},
+         {"tag_name":"v{{newest}}","draft":false,"prerelease":false,"html_url":"https://example.org/v","body":"","assets":[{"name":"BibleStudy-Update-{{rid}}-{{newest}}.json","size":1,"browser_download_url":"https://example.org/list.json"}]}]
+        """, BibleStudy.Core.DeltaUpdate.WriteManifest(new(newest, rid, [new("a.dll", 1, new string('0', 64), Tag: "v" + newest, Pack: "p.bin", Length: 1)])))));
+    void Off() { set.BetaUpdates = true; tick.IsChecked = true; Settle(200); tick.IsChecked = false; }
+    Window? Question() => win.OwnedWindows.FirstOrDefault(w => w.IsVisible);
+
+    updater.SetValue(win, GitHub("1.0.0"));
+    var themeBefore = C<ComboBox>("ThemeBox").SelectedIndex;
+    foreach (var (theme, name) in new[] { (1, "light"), (2, "dark") })
+    {
+        C<ComboBox>("ThemeBox").SelectedIndex = theme; Settle(1800);
+        var ask = Dlg(() => { Off(); return null; }, out _); Settle(600); Shot(ask, "beta-off-" + name);
+        Check($"beta off: the question offers to stay and to go back ({name})", Plain(ask).Any(b => b.Content as string == "Bei dieser Version bleiben") && Plain(ask).Any(b => b.Content as string == "Zurück zu 1.0.0"));
+        Press2(Plain(ask).First(b => b.Content as string == "Bei dieser Version bleiben"));
+        Check($"beta off: staying installs nothing ({name})", !set.BetaUpdates && Question() is null && updating.GetValue(win) is false && status.Text!.StartsWith("Beta ausgeschaltet"), status.Text ?? "");
+    }
+    C<ComboBox>("ThemeBox").SelectedIndex = themeBefore; Settle(1800);
+
+    // back: this copy comes from a build folder, so it is sent to the page of exactly that version
+    var back = Dlg(() => { Off(); return null; }, out _); Press2(Plain(back).First(b => b.Content as string == "Zurück zu 1.0.0"));
+    Wait(() => Question() is not null, 5);
+    Check("beta off: going back goes on to version 1.0.0", Question()?.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Version 1.0.0 installieren") == true);
+    Question()?.Close(); Settle(300);
+
+    // the version that runs is the last release: nothing to go back to
+    updater.SetValue(win, GitHub(BibleStudy.Core.AppPaths.Version)); Off(); Settle(1200);
+    Check("beta off: no question on the last release", Question() is null && !set.BetaUpdates);
+    // no internet: the beta is off all the same
+    updater.SetValue(win, new BibleStudy.Core.Updater(new HttpClient(new FakeGitHub(null, "")))); Off(); Settle(1200);
+    Check("beta off: works without internet", Question() is null && !set.BetaUpdates && status.Text!.StartsWith("Beta ausgeschaltet"), status.Text ?? "");
+    // an older version picked by hand switches the beta off by itself: no question then
+    updater.SetValue(win, GitHub("1.0.0")); set.BetaUpdates = true; tick.IsChecked = true; Settle(200); set.BetaUpdates = false; tick.IsChecked = false; Settle(1200);
+    Check("beta off: not asked when a version was picked", Question() is null);
+
+    // a beta that is loaded and waits for the program to close does not come any more
+    var root = BibleStudy.Core.DeltaUpdate.RootOf(BibleStudy.Core.AppPaths.ProgramDir); var staging = Path.Combine(root, ".update-staging");
+    Directory.CreateDirectory(staging); File.WriteAllText(Path.Combine(staging, "ready.json"), """{"Version":"9.9.9.1-beta","Files":[],"Remove":[]}""");
+    updating.SetValue(win, true);
+    var drop = Dlg(() => { Off(); return null; }, out _);
+    Check("beta off: a waiting beta is thrown away", !Directory.Exists(staging) && updating.GetValue(win) is false);
+    drop.Close(); Settle(300);
+    updater.SetValue(win, updaterBefore); tick.IsChecked = false; set.BetaUpdates = false; status.Text = "";
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
+
+/// <summary>The list of releases as GitHub gives it and the list of files of a version; without releases there is no connection.</summary>
+sealed class FakeGitHub(string? releases, string files) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => releases is null
+        ? throw new HttpRequestException("no internet")
+        : Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(request.RequestUri!.AbsolutePath == "/list.json" ? files : releases) });
+}

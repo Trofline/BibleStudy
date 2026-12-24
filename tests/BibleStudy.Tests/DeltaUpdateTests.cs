@@ -142,6 +142,18 @@ public class DeltaUpdateTests : IDisposable
     }
 
     [Fact]
+    public async Task AWaitingUpdate_CanBeThrownAway()
+    {
+        var (root, output, m1, m2) = TwoVersions();
+        await DeltaUpdate.DownloadAsync(DeltaUpdate.CreatePlan(m2, m1, root, trustInstalled: false), new HttpClient(new Packs(output)), null);
+        Assert.True(DeltaUpdate.IsReady(root));
+        DeltaUpdate.DiscardWaiting(root);
+        Assert.False(DeltaUpdate.IsReady(root));
+        Assert.Equal("old a", Read(root, "a.dll"));
+        Assert.Equal("1.0.0", DeltaUpdate.LoadInstalled(root)!.Version);
+    }
+
+    [Fact]
     public async Task Rollback_RestoresEveryFile()
     {
         var (root, output, m1, m2) = TwoVersions();

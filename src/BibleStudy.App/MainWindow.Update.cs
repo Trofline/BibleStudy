@@ -42,9 +42,11 @@ public partial class MainWindow
         BetaUpdatesCheck.IsChecked = _settings.BetaUpdates;
         BetaUpdatesCheck.IsCheckedChanged += async (_, _) =>
         {
-            _settings.BetaUpdates = BetaUpdatesCheck.IsChecked == true; SaveSettings();
-            if (_settings.BetaUpdates) await CheckForUpdateAsync(manual: true);   // the newest beta is offered at once
-            else UpdateStatus.Text = L("Beta ausgeschaltet: Du bekommst wieder nur volle Versionen. Die nächste kommt als normales Update.");
+            var on = BetaUpdatesCheck.IsChecked == true;
+            if (on == _settings.BetaUpdates) return;   // the tick only follows the setting (an older version was picked, which switches the beta off)
+            _settings.BetaUpdates = on; SaveSettings();
+            if (on) await CheckForUpdateAsync(manual: true);   // the newest beta is offered at once
+            else await BetaSwitchedOffAsync();
         };
         PatchNotesAutoCheck.IsChecked = _settings.ShowPatchNotesAfterUpdate;
         PatchNotesAutoCheck.IsCheckedChanged += (_, _) => { _settings.ShowPatchNotesAfterUpdate = PatchNotesAutoCheck.IsChecked == true; SaveSettings(); };
@@ -427,6 +429,7 @@ public partial class MainWindow
                     await DeltaUpdate.DownloadAsync(plan, _http, progress, localPacks: localPacks);
                     if (onClose)
                     {
+                        if (IsBetaVersion(info.Version) && !BetaOn) { DropWaitingBeta(); return; }   // the beta was switched off while it was loading
                         // _updating stays on: no second offer while this one waits. The files are swapped when the program ends (Program.Main)
                         UpdateStatus.Text = L("Version {0} ist bereit und kommt beim nächsten Schließen des Programms drauf.", info.Version);
                         _trayUpdateText = UpdateStatus.Text; UpdateTrayUpdateItem();
