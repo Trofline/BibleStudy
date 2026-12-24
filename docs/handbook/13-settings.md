@@ -164,6 +164,7 @@ More in [Chapter 11](11-ai.md).
 - **Install another version …** goes back to an older version (from 1.6.7) or picks a certain one. Your data is backed up first. Older versions may not show what you created with newer features, but it is kept.
 - **Install update file …** For test versions (beta) you were given as a file `BibleStudy-Beta-….bsupdate` without a public release. Your work is backed up first, then the program restarts; if something fails, the previous version comes back by itself. On Android you install a test version as an APK file, on the iPhone through SideStore.
 - **Patch notes** (what's new). After an update a page *New in this version* shows the most important things.
+- **Show messages from BibleStudy:** now and then the developer writes a short message to everybody, for example an invitation to try the beta. It appears once, without an update. For this the program reads a file from GitHub; no data is sent. You find current messages again under **Messages and suggestions**.
 - **Project on GitHub.**
 - **Restart program.**
 - **Remove program …** (asks whether your data should be kept).

@@ -74,6 +74,7 @@ public partial class MainWindow
         InitSync();
         InitTour();
         InitPatchNotes();
+        InitBroadcasts();
         InitTopBar();
         InitPhone();
         InitTouchHold();

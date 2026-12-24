@@ -4968,5 +4968,8 @@
   "Weiterschreiben": "Писать дальше",
   "Zuletzt gelöscht": "Недавно удалённые",
   "Tabelle für ein Dokument kopieren": "Копировать таблицу для документа",
-  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Таблица скопирована. Вставленная в документ, она снова станет таблицей."
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Таблица скопирована. Вставленная в документ, она снова станет таблицей.",
+  "Nachricht von BibleStudy": "Сообщение от BibleStudy",
+  "Nachrichten von BibleStudy": "Сообщения от BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Показывать сообщения от BibleStudy (каждое один раз; для этого читается файл с GitHub, данные не отправляются)"
 }
