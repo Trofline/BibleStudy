@@ -22,7 +22,7 @@ public sealed class MapView : UserControl
     public Func<string, int>? BookOrder { get; set; }
     /// <summary>The user asked for the journey of a person (name as typed).</summary>
     public event Action<string>? RouteRequested;
-    readonly TextBox _personBox = new() { Width = 170 };
+    readonly TextBox _personBox = new() { Width = 215 };
     readonly Button _personBtn = new();
     bool _hitMode;
     readonly Dictionary<string, List<VerseRef>> _hitMentions = [];
@@ -447,8 +447,10 @@ sealed class MapCanvas : Control
             if (_places.Count <= 40 || i == _hover || i == _selected || _scale > 40 || (playing && i == Reached))
             {
                 var label = new FormattedText($"{(_weights is null && _places.Count <= 60 ? (i + 1) + " " : "")}{_places[i].Name}{(_weights is null ? "" : $" ({_weights[i]})")}", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 11, text);
-                dc.DrawRectangle(new SolidColorBrush(Color.Parse("#0d1b2a"), 0.65), null, new Rect(p.X + 8, p.Y - label.Height / 2 - 1, label.Width + 6, label.Height + 2));
-                dc.DrawText(label, new Point(p.X + 11, p.Y - label.Height / 2));
+                // left of the place where the right edge would cut its name off
+                var x = p.X + 14 + label.Width > Bounds.Width && p.X - 14 - label.Width > 0 ? p.X - 11 - label.Width : p.X + 11;
+                dc.DrawRectangle(new SolidColorBrush(Color.Parse("#0d1b2a"), 0.65), null, new Rect(x - 3, p.Y - label.Height / 2 - 1, label.Width + 6, label.Height + 2));
+                dc.DrawText(label, new Point(x, p.Y - label.Height / 2));
             }
         }
         if (marker is { } mk)
@@ -457,7 +459,7 @@ sealed class MapCanvas : Control
             dc.DrawEllipse(accent, new Pen(Brushes.Black, 1.5), mk, 7, 7);
         }
         if (_places.Count == 0)
-            dc.DrawText(new FormattedText(L("Keine Orte mit Koordinaten in diesem Abschnitt."), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 14, text), new Point(24, 20));
+            dc.DrawText(new FormattedText(L("Keine Orte mit Koordinaten in diesem Abschnitt."), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 14, text) { MaxTextWidth = Math.Max(40, Bounds.Width - 48) }, new Point(24, 20));
     }
 
     double Radius(int i) => _weights is null ? 5 : Math.Min(22, 4 + 2.4 * Math.Sqrt(_weights[i]));

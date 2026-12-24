@@ -71,7 +71,7 @@ public sealed class TimelineView : UserControl
 
         // time travel: a slider over the years and a play button that steps through the events (the map follows)
         _play = new Button { Content = L("▶ Zeitreise"), Margin = new(16, 0, 8, 6) };
-        _slider = new Slider { Minimum = 0, Maximum = 1, Width = 360, VerticalAlignment = VerticalAlignment.Center };
+        _slider = new Slider { Minimum = 0, Maximum = 1, MaxWidth = 360, VerticalAlignment = VerticalAlignment.Center };
         _year = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new(10, 0, 0, 6), FontWeight = FontWeight.SemiBold };
         _slider.ValueChanged += (_, e) =>
         {
@@ -87,19 +87,41 @@ public sealed class TimelineView : UserControl
             if (next >= _shown.Count) { StopTravel(); return; }
             _list.SelectedIndex = next; _list.ScrollIntoView(next);
         };
-        var travelRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { _play, _slider, _year } };
+        // the slider takes the room there is (on a phone it ran out of the screen, and the year with it)
+        var travelRow = new Grid { ColumnDefinitions = new("Auto,*,Auto"), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new(0, 0, 16, 0), Children = { _play, _slider, _year } };
+        Grid.SetColumn(_slider, 1); Grid.SetColumn(_year, 2);
+        void LayTravel(double width) { travelRow.HorizontalAlignment = width > 656 ? HorizontalAlignment.Left : HorizontalAlignment.Stretch; travelRow.Width = width > 656 ? 640 : double.NaN; }
         var right = new DockPanel();
         var info = new StackPanel { Margin = new(16, 8, 16, 4), Spacing = 4, Children = { _title, _meta, _people, _placesText, _chips } };
-        DockPanel.SetDock(info, Dock.Top);
-        right.Children.Add(info);
-        var mapBox = new Border { Margin = new(16, 4, 16, 4), CornerRadius = new(12), ClipToBounds = true, Child = _canvas, MinHeight = 240 };
+        // a long list of passages scrolls instead of pushing the map out
+        info.Margin = default;
+        var infoScroll = new ScrollViewer { Content = info, Padding = new(16, 8, 16, 4), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        right.SizeChanged += (_, e) => infoScroll.MaxHeight = Math.Max(60, e.NewSize.Height * 0.55);
+        DockPanel.SetDock(infoScroll, Dock.Top);
+        right.Children.Add(infoScroll);
+        infoScroll.IsVisible = false;   // until an event is chosen
+        _title.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) infoScroll.IsVisible = !string.IsNullOrEmpty(_title.Text); };
+        var mapBox = new Border { Margin = new(16, 4, 16, 4), CornerRadius = new(12), ClipToBounds = true, Child = _canvas };
         right.Children.Add(mapBox);
 
 
         var body = new Grid { ColumnDefinitions = new("340,*") };
-        body.Children.Add(new Border { Child = _list, Margin = new(8, 0, 0, 0) });
-        Grid.SetColumn(right, 1);
+        var listBox = new Border { Child = _list, Margin = new(8, 0, 0, 0) };
+        body.Children.Add(listBox);
         body.Children.Add(right);
+        // Side by side only where both have room: on a phone the map stood beyond the right edge. There the list is above, the event and its
+        // map below. A low window (a phone held sideways) leaves the ruler and the lines of explanation out, they left nothing for the rest.
+        void Lay(Size s)
+        {
+            var narrow = s.Width < 640; var low = s.Height < 420;
+            body.ColumnDefinitions = new(narrow ? "*" : s.Width < 1000 ? "2*,3*" : "340,*");
+            body.RowDefinitions = new(narrow ? "2*,3*" : "*");
+            Grid.SetColumn(right, narrow ? 0 : 1); Grid.SetRow(right, narrow ? 1 : 0);
+            listBox.Margin = new(8, 0, narrow ? 8 : 0, 0);
+            _ruler.IsVisible = !low; _hint.IsVisible = _source.IsVisible = !low && !(narrow && s.Height < 640);
+            LayTravel(s.Width);
+        }
+        SizeChanged += (_, e) => Lay(e.NewSize);
 
         var root = new DockPanel();
         foreach (var c in new Control[] { head, _eras, travelRow, _ruler }) { DockPanel.SetDock(c, Dock.Top); root.Children.Add(c); }
