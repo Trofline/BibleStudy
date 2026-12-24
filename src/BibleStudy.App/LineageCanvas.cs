@@ -221,7 +221,7 @@ public sealed class LineageCanvas : Control
             {
                 var t = Words(name, 11.5, new ImmutableSolidColorBrush(Hue(n.Person)));
                 var x = first is "solomon" or "abiud" ? n.Box.Center.X - 14 - t.Width : n.Box.Center.X + 14;   // on the outer side of the thread
-                context.DrawText(t, new Point(Math.Clamp(x, 6, Bounds.Width - t.Width - 6), n.Box.Top - 24));
+                context.DrawText(t, new Point(Math.Clamp(x, 6, Math.Max(6, Bounds.Width - t.Width - 6)), n.Box.Top - 24));
             }
 
         foreach (var b in _beside)

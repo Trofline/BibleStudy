@@ -285,7 +285,7 @@ public sealed class TimelineView : UserControl
             var text = "";
             try { if (TextProvider is not null) text = await TextProvider(p.Ref, Math.Min(p.End, p.Ref.Verse + 3)); } catch (Exception) { /* offline and not on the disk: the reference alone */ }
             if (turn != _turn || mine != asked) return;
-            words.Text = text.Length > 420 ? text[..text.LastIndexOf(' ', 420)] + " …" : text.Length > 0 && p.End > p.Ref.Verse + 3 ? text + " …" : text;
+            words.Text = text.Length > 420 ? text[..(text.LastIndexOf(' ', 420) is > 0 and var cut ? cut : 420)] + " …" : text.Length > 0 && p.End > p.Ref.Verse + 3 ? text + " …" : text;
             words.IsVisible = text.Length > 0;
         }
         open.Click += (_, _) => OpenVerse?.Invoke(shown.Ref.Book, shown.Ref.Chapter, shown.Ref.Verse);

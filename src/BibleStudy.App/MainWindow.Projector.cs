@@ -490,7 +490,7 @@ public partial class MainWindow
         if (_shownVerses is not { } s) return "";
         var lines = new List<string>();
         foreach (var n in s.Verses.Append(0))
-            if (_vault.GetNote(new VerseRef(s.Book, s.Chapter, n)) is { Text: { Length: > 0 } text }) lines.Add((n == 0 ? L("Zum Kapitel") + ": " : s.Verses.Count > 1 ? L("Vers {0}", n) + ": " : "") + text.Trim());
+            if (_vault.GetNote(new VerseRef(s.Book, s.Chapter, n)) is { Text: { Length: > 0 } text } && NotePictures.Split(text).Text.Trim() is { Length: > 0 } words) lines.Add((n == 0 ? L("Zum Kapitel") + ": " : s.Verses.Count > 1 ? L("Vers {0}", n) + ": " : "") + words);
         return string.Join("\n\n", lines);
     }
 

@@ -334,12 +334,17 @@ public sealed class PresenterView : UserControl
     }
 
     /// <summary>The notes of the vault on the verses shown, and what was written to this slide of the own list.</summary>
+    public void SetNotes(string notes)
+    {
+        _notes.Text = notes; _notes.IsVisible = notes.Length > 0;
+        _noNotes.IsVisible = _own is null && notes.Length == 0;
+    }
+
     public void SetNotes(string notes, ShowSlide? own)
     {
         _own = own; _filling = true; _ownNote.Text = own?.Note ?? ""; _filling = false;
         _ownNote.IsVisible = own is not null;
-        _notes.Text = notes; _notes.IsVisible = notes.Length > 0;
-        _noNotes.IsVisible = own is null && notes.Length == 0;
+        SetNotes(notes);
         _noNotes.Text = L("Zu diesen Versen hast du noch keine Notiz. Schreibst du eine, steht sie hier.");
     }
 

@@ -1335,6 +1335,7 @@ public partial class MainWindow : AppWindow
     {
         RefreshCollection();
         RefreshNotesTree();
+        _presenter?.SetNotes(NotesOfShown());   // a note written during the presentation stands there at once
     }
 
     async void OnEntryPicked(object? sender, SelectionChangedEventArgs e)

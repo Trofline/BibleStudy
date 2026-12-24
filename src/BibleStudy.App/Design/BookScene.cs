@@ -99,7 +99,8 @@ public sealed class BookScene : Control
         var page = this.TryFindResource(spec.Card ? "BsSurface" : "BsBackground", ActualThemeVariant, out var r) && r is ISolidColorBrush b ? b.Color : dark ? Colors.Black : Colors.White;
         var lifeTop = _lifeTop; var area = Bounds.Size;
         var want = (spec, size, dark, page, lifeTop, !Still && SceneLife.Enabled());
-        if (_shown == want || _wanted == want) return;
+        if (_shown == want) { _wanted = null; return; }   // (back at this one while the next was still being drawn: that one is not wanted any more)
+        if (_wanted == want) return;
         _wanted = want;
         try
         {
