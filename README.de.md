@@ -84,38 +84,43 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 
 | | |
 |---|---|
-| 📖 **Lesen und vergleichen** | Viele freie Übersetzungen, Parallelspalten, Unterschiede farbig markiert, eine **Hörbibel**, die offline läuft |
-| 🔎 **Suchen** | Wörter, Wendungen, Grundformen, Strong-Nummern, Personen und Orte, nur Worte Jesu, Themensuche, Suchbaukasten, Treffer auf der Karte oder als Graph |
-| 🏛️ **Grundtext studieren** | Griechisch und Hebräisch Wort für Wort, Strong-Wörterbuch, Grammatik jedes Wortes, Satzbau, Satzdiagramme |
-| 🖍️ **Eigene Notizen** | Markierungen, Notizen, Dokumente, Ordner, Kategorien, Tags, Wiki-Links und ein Wissensgraph, in Vaults wie bei Obsidian |
-| 👥 **Bibelstunde halten** | Deine Word-/PDF-/PowerPoint-Dateien im Programm mit anklickbaren Bibelstellen, geteilte Ansicht, Handouts in acht Designs, Beamer-Ansicht, Timer mit Ablauf für den Abend |
+| 📖 **Lesen und vergleichen** | Viele freie Übersetzungen, Parallelspalten, Unterschiede farbig markiert, mehrere Lese-Reiter, eine **Hörbibel**, die offline läuft |
+| 🌄 **Schön lesen** | Lese-Stimmungen und Buchschriften, Landschaften passend zum Buch und zur Tageszeit, Dichtung in Verszeilen, ein Ruhemodus, eine Startseite, die du selbst einrichtest |
+| 🔎 **Suchen** | Wörter, Wendungen, Grundformen, Strong-Nummern, Personen und Orte, nur Worte Jesu, Themensuche, **Suche in eigenen Worten**, Suchbaukasten, Treffer auf der Karte oder als Graph |
+| 🏛️ **Grundtext studieren** | Griechisch und Hebräisch Wort für Wort, Strong-Wörterbuch, Grammatik jedes Wortes, Satzbau, Satzdiagramme und **Meine Übersetzung**: deine eigene Bibel, Vers für Vers aus dem Grundtext |
+| 🖍️ **Eigene Notizen** | Markierungen, Notizen, Dokumente, Ordner, Kategorien, Tags, Wiki-Links und ein Wissensgraph, in Vaults wie bei Obsidian; Handschrift und Bilder und eine **Canvas**, auf der du Verse, Notizen und Bilder frei anordnest |
+| 👥 **Bibelstunde halten** | Deine Word-/PDF-/PowerPoint-Dateien im Programm mit anklickbaren Bibelstellen, geteilte Ansicht, Handouts in acht Designs, Präsentation für Beamer und Fernseher, die Bibelstunde live auf allen Handys, Timer mit Ablauf für den Abend |
 | 🎤 **Predigten** | Editor mit Gliederung, Versen, Zeitplan, Handout, Folien und PDF-Export |
 | 📅 **Planen** | Lesepläne mit Fortschritt, Leseliste, Aufgaben, Gebetsliste |
 | 🎓 **Lernen** | Griechisches und hebräisches Alphabet, Vokabeltrainer, Verse auswendig lernen |
-| 🗺️ **Entdecken** | Zeitleiste mit Karte, Reisen, Stammbaum |
-| 🔄 **Synchronisieren und teilen** | PC und Handy synchronisieren, mit anderen zusammen studieren (verschlüsselt, ohne Konto), Sicherungen |
+| 🗺️ **Entdecken** | Durch Stiftshütte, Tempel und Arche Noah gehen, **in 3D** (Beta), Bibel-Globus mit Reisen, die Linie von Adam bis Jesus, Zeitleiste mit Karte, Stammbaum, ein Kunstwerk aus deinen gelesenen Kapiteln |
+| 🔄 **Synchronisieren und teilen** | PC und Handy synchronisieren, mit anderen zusammen studieren (verschlüsselt, ohne Konto; sprechen, Kamera, Bildschirm teilen), Ordner mit Notizen weitergeben, Sicherungen |
+| 🌱 **Leicht anfangen** | Der **Einfach-Modus** zeigt nur das Wichtigste, ein Klick holt alle Funktionen. **Strg+K** findet jede Stelle, jeden Befehl und jede Notiz |
 | 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI (Claude Code, Gemini CLI, ChatGPT über Codex oder ein eigener API-Schlüssel von Claude, Gemini oder ChatGPT, auch am Handy) und eine lokale HTTP-API |
 
 <details>
 <summary><b>Alle Funktionen im Detail</b></summary>
 
-- **Lesen und vergleichen:** viele freie Übersetzungen, Parallelspalten, Unterschiede zwischen Übersetzungen farbig markiert, dazu eine **Hörbibel** (gesprochene World English Bible, gemeinfrei, spielt Kapitel für Kapitel und läuft nach dem Laden auch offline)
+- **Lesen und vergleichen:** viele freie Übersetzungen, Parallelspalten, Unterschiede zwischen Übersetzungen farbig markiert, dazu eine **Hörbibel** (gesprochene World English Bible, gemeinfrei, spielt Kapitel für Kapitel und läuft nach dem Laden auch offline); bis zu acht Lese-Reiter, die sich jeweils ihre Stelle merken
+- **Aussehen:** Einfach-Modus für den Anfang, Lese-Stimmungen (Papier, Pergament, Sepia, Nacht), sechs Buchschriften, Textbreite, Psalmen in Verszeilen, lebende Landschaften mit Tageszeit, Jahreszeiten und Wetter, leise Hintergrundklänge, ein Ruhemodus und eine Startseite mit Lesereise, die du selbst einrichtest
 - **Suche:** Wörter, Wendungen, Grundformen, Strong-Nummern, Bibelstellen, **Personen und Orte** (`Person:Abraham`), **AT/NT-Bezüge** (`Bezug:"Jer 31"`), **nur Worte Jesu**, Suchbaukasten, gespeicherte Suchen, viele Graph-Ansichten, Reisen auf der Karte, griechisch-hebräische Tastatur, Satzsuche nach Satzgliedern, eine **Themensuche** mit verwandten Wörtern und eine **Suche in eigenen Worten** (findet Stellen dem Sinn nach, auf dem Gerät, ohne Internet)
-- **Studium:** Wort-für-Wort-Grundtext, Strong-Wörterbuch, Querverweise (Graph, Netzwerk, Bogen), eigene Kommentare (zum Einlesen aus e-Sword, MySword, MyBible, theWord, SWORD, OSIS oder als Export aus Logos), Bibellexikon
+- **Studium:** Wort-für-Wort-Grundtext, Strong-Wörterbuch, Querverweise (Graph, Netzwerk, Bogen), eigene Kommentare (zum Einlesen aus e-Sword, MySword, MyBible, theWord, SWORD, OSIS, EPUB oder als Export aus Logos; auf Wunsch in deine Sprache übersetzt), Bibellexikon, **Meine Übersetzung** mit dem Grundtext daneben
 - **Morphologie und Syntax** des Urtextes (Griechisch und Hebräisch): Zeit, Fall, Person …, Syntax mit Subjekt, Verb, Objekt …
 - **Analyse-Werkzeuge:** Schlüsselwörter und einmalige Wörter je Kapitel, verwandte Wörter, Verteilung eines Wortes über die Bibel
 - **Satzdiagramm und Perikopen-Analyse:** der Satz eines Verses als klassisches Satzdiagramm (Reed–Kellogg, Griechisch und Hebräisch, Export als PNG/SVG) und ein Abschnitt in Bildern: Wortarten, Verbformen, Schlüsselwörter und wo sie vorkommen, Rhythmus der Verse, Satzbau und Verbindungen
 - **Griechisch und Hebräisch lernen:** Alphabet, Buchstaben-Quiz, Vokabeltrainer mit Wiederholung
-- **Zeitleiste mit Karte**, **Stammbaum** von Personen der Bibel
-- **Eigenes Wissen:** Vaults (wie bei Obsidian) mit Markierungen (freie Textauswahl über Verse, Untermarkierungen, Farbwechsel mit einem Klick), Notizen, Dokumenten, Ordnern, **Kategorien**, Tags, Wiki-Links, **Lesepfaden** (Verse in der Reihenfolge, in der sie aufeinander aufbauen, mit Pfeilen am Rand), Studienvorlagen und Wissensgraph
+- **Zeitleiste mit Karte**, **Stammbaum** von Personen der Bibel, **Bibel-Globus** mit sechs Reisen, die Linie **von Adam bis Jesus**
+- **Orte in 3D (Beta):** durch die Stiftshütte, Salomos Tempel, den Tempel zur Zeit Jesu, Hesekiels Tempel und die Arche Noah gehen, mit Rundgang und den Bibelstellen
+- **Eigenes Wissen:** Vaults (wie bei Obsidian) mit Markierungen (freie Textauswahl über Verse, Untermarkierungen, Farbwechsel mit einem Klick), Notizen, Dokumenten, Ordnern, **Kategorien**, Tags, Wiki-Links, **Lesepfaden** (Verse in der Reihenfolge, in der sie aufeinander aufbauen, mit Pfeilen am Rand), Studienvorlagen und Wissensgraph; Handschrift, Bilder und Sprachnotizen; frühere Fassungen jedes Textes; eine **Canvas**; ein Quick Editor zum Aufräumen über Vaults hinweg; Ordner zum Weitergeben
 - **Planen:** Lesepläne mit Fortschritt, Leseliste, Aufgaben, **Gebetsliste**
 - **Predigt-Editor** mit Gliederung, Versen, Zeitplan, Handout-Export; Folien als Vollbild-Show; Drucken / PDF
-- **Bibelstunde:** Materialordner (Word, PDF, PowerPoint, OpenDocument, Markdown …) mit anklickbaren Bibelstellen, Vers-Vorschau beim Darüberfahren, Suche über alle Dateien, Markierungen und Notizen, ohne die Dateien zu verändern; geteilte Ansicht; Handouts in acht Designs; Beamer-Ansicht; Uhr, Timer und Ablauf für den Abend
-- **Reiter wie im Explorer**, Layouts (Desktops), frei belegbare Tastenkürzel
+- **Bibelstunde:** Materialordner (Word, PDF, PowerPoint, OpenDocument, Markdown …) mit anklickbaren Bibelstellen, Vers-Vorschau beim Darüberfahren, Suche über alle Dateien, Markierungen und Notizen, ohne die Dateien zu verändern; geteilte Ansicht; Handouts in acht Designs; Präsentation (F5) für Beamer und Fernseher; **live auf allen Handys** (QR-Code, ohne App); Uhr, Timer und Ablauf für den Abend
+- **Befehlspalette** (Strg+K), **Reiter wie im Explorer**, Layouts (Desktops), frei belegbare Tastenkürzel
 - **Mehrsprachig:** Oberfläche auf Englisch, Deutsch, Spanisch, Französisch und Russisch; eine neue Installation startet in der Sprache des Systems, sonst auf Englisch (KI-erstellte Übersetzungen, Korrekturen willkommen; weitere Sprachen als JSON-Datei im Ordner `lang` ergänzbar)
-- **Zusammen studieren:** mit bis zu fünf Personen (verschlüsselt, kein Konto, kostenlos): Chat, Verse und Dokumente teilen, der Stelle der anderen folgen, am Computer miteinander sprechen und sich sehen. Im selben Netzwerk finden sich die Programme über den Namen; über verschiedene Netzwerke trefft ihr euch in einem Raum mit kurzem Raum-Code, über einen kleinen Vermittler-Server, der nur Ende-zu-Ende-verschlüsselte Nachrichten weiterreicht (siehe Handbuch)
+- **Zusammen studieren:** mit bis zu fünf Personen (verschlüsselt, kein Konto, kostenlos): Chat, Verse und Dokumente teilen, der Stelle der anderen folgen, miteinander sprechen und sich sehen (Computer und iPhone), Bildschirm teilen, Dateien senden. Im selben Netzwerk finden sich die Programme über den Namen; über verschiedene Netzwerke trefft ihr euch in einem Raum mit kurzem Raum-Code, über einen kleinen Vermittler-Server, der nur Ende-zu-Ende-verschlüsselte Nachrichten weiterreicht (siehe Handbuch)
 - **Geräte synchronisieren:** PC, Android und iPhone halten sich gegenseitig auf dem Stand, im selben WLAN, unterwegs über einen Ende-zu-Ende-verschlüsselten Briefkasten auf dem BibleStudy-Server (nur für die Synchronisation, gelöscht nach 90 Tagen ohne Nutzung) oder über einen Cloud-Ordner (OneDrive, Google Drive, Dropbox …); ein Wiederherstellungscode holt alles zurück, wenn ein Gerät verloren geht
 - **Sicherungen:** von Hand oder geplant, in einen Ordner deiner Wahl
+- **Updates:** installieren sich am Computer von selbst (abschaltbar), Beta-Versionen für Neugierige und ein Weg zurück zu jeder früheren Version
 - **KI (optional):** ein KI-Fenster, das Fragen mit den Bibel-Werkzeugen des Programms beantwortet, am PC über Claude Code, Gemini CLI oder Codex oder mit einem eigenen API-Schlüssel von Claude, Gemini oder ChatGPT (auch am Handy; der Schlüssel bleibt im Schlüsselspeicher des Systems); dazu ein MCP-Server, damit diese Programme BibleStudy bedienen können
 - **API:** lokale HTTP-Schnittstelle mit OpenAPI-Beschreibung, damit eigene Programme BibleStudy lesen und steuern können
 - **Plugins:** zusätzliche Übersetzungen, Befehle und Zugriff auf das Programm (siehe [PLUGINS.md](PLUGINS.md)). Fertige Plugins liegen im Ordner [`plugins`](plugins) und in jedem Release, zum Beispiel **Strong-Nummern ergänzen** (fügt Übersetzungen ohne Strong-Nummern eine *geschätzte* Nummerierung hinzu; keine Garantie, bitte prüfen)
@@ -156,8 +161,11 @@ Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kost
 
 ### Installation auf macOS
 
-1. **`BibleStudy-macOS-arm64-x.y.z.zip`** (Apple-Chip, M1 und neuer) oder **`BibleStudy-macOS-x64-x.y.z.zip`** (Intel) aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
-2. Entpacken und **`Start-BibleStudy.command`** starten. Die beiliegende `README-macOS.txt` erklärt den ersten Start Schritt für Schritt.
+1. **`BibleStudy-macOS-arm64-x.y.z.dmg`** (Apple-Chip, M1 und neuer) oder **`BibleStudy-macOS-x64-x.y.z.dmg`** (Intel) aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
+2. Öffnen und **BibleStudy** in **Programme** ziehen.
+3. Beim ersten Mal sperrt macOS das Programm, weil es nicht bei Apple angemeldet ist: **Systemeinstellungen** → **Datenschutz & Sicherheit** → **Trotzdem öffnen**.
+
+<sub>Klappt das nicht, nimm stattdessen das **`.zip`**, entpacke es und starte **`Start-BibleStudy.command`**. Die beiliegende `README-macOS.txt` erklärt es Schritt für Schritt.</sub>
 
 ### Installation auf Linux
 
@@ -165,7 +173,7 @@ Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kost
 2. Entpacken und der `README-Linux.txt` folgen.
 
 > [!NOTE]
-> Die macOS- und Linux-Pakete werden auf Windows gebaut und sind erst auf wenigen Rechnern ausprobiert. Startet etwas nicht, bitte ein [Issue](https://github.com/Trofline/BibleStudy/issues) anlegen.
+> macOS und Linux sind auf weniger Rechnern ausprobiert als Windows. Startet etwas nicht, bitte ein [Issue](https://github.com/Trofline/BibleStudy/issues) anlegen.
 
 ### Installation auf Android
 
@@ -332,7 +340,7 @@ BibleStudy **sagt dir Bescheid**, wenn eine neue Version da ist (eine kleine Mel
 
 Einmal eingerichtet, halten sich PC, Android und iPhone gegenseitig auf dem Stand: Markierungen, Notizen, Dokumente, Aufgaben, Lesefortschritt, Pläne, Auswendiglernen und mehr. **Kein Konto nötig.**
 
-1. Am PC: **Einstellungen** → **Geräte synchronisieren** → **Synchronisation einrichten**. Ein QR-Code erscheint.
+1. Am PC: **Einstellungen** → **Synchronisieren** → **Synchronisation einrichten**. Ein QR-Code erscheint.
 2. Mit der Kamera des Handys scannen. BibleStudy öffnet sich und koppelt.
 3. Eine kleine grüne Meldung **„Verbunden mit …“** bestätigt es, danach **„Synchronisiert mit …“**, sobald alles übertragen ist. Koppeln musst du nie wieder.
 
@@ -352,10 +360,10 @@ powershell -ExecutionPolicy Bypass -File .\tools\release.ps1 -Version 1.0.0   # 
 
 ## 📜 Lizenzen und Quellen
 
-Der Programmcode steht unter der [MIT-Lizenz](LICENSE). **Das Programm enthält keine Bibeltexte.** Übersetzungen, Kommentare und Daten
+Der Programmcode steht unter der [MIT-Lizenz](LICENSE). **Das Programm enthält keine Bibeltexte.** Übersetzungen und Daten
 werden auf deinen Wunsch von ihren Originalquellen geladen; die Lizenz steht jeweils in der Fußzeile und im Programm unter
-*Einstellungen → Quellen und Lizenzen*. Alle Quellen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-Eigene Dateien, die du importierst (z. B. eine Elberfelder-CSV), bleiben auf deinem Rechner und sind nur für deinen privaten Gebrauch.
+*Einstellungen → Übersetzungen und Quellen*. Alle Quellen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Kommentare bringt es nicht mit und lädt auch keine. Eigene Dateien, die du importierst (z. B. eine Elberfelder-CSV oder ein Kommentar), bleiben auf deinem Rechner und sind nur für deinen privaten Gebrauch.
 
 **Keine Gewähr, keine Haftung.** BibleStudy ist freie Software und wird „wie besehen“ ohne jede Gewähr bereitgestellt (siehe Lizenz). Soweit gesetzlich zulässig, haften die Entwickler nicht für Schäden aus der Nutzung; die Haftung für Vorsatz, grobe Fahrlässigkeit, Schäden an Leben, Körper und Gesundheit sowie jede gesetzlich nicht ausschließbare Haftung bleibt unberührt. Inhalte Dritter (Übersetzungen, Kommentare, Daten), eigene Importe und alles, was du teilst, liegen in deiner Verantwortung. Beim ersten Start fragt das Programm die Zustimmung zu kurzen Nutzungsbedingungen ab.
 

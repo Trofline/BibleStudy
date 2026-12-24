@@ -89,7 +89,7 @@ Neben eigenen Texten kannst du **Dateien verknüpfen**, die auf deinem Computer 
 
 ## 6.8 Exportieren
 
-Dokumente lassen sich drucken oder als PDF speichern. Für Obsidian gibt es den Export als Markdown-Ordner (*Einstellungen → Als Obsidian-Vault exportieren …*): Dokumente, Markierungen, Notizen, Lesezeichen, Leseliste und To-dos.
+Dokumente lassen sich drucken oder als PDF speichern. Für Obsidian gibt es den Export als Markdown-Ordner (*Einstellungen → Sicherung → Als Obsidian-Vault exportieren …*): Dokumente, Markierungen, Notizen, Lesezeichen, Leseliste und To-dos.
 
 ## 6.9 Gemeinsam an Dokumenten
 
@@ -180,7 +180,7 @@ Die Fragen stehen unter „Fragen zum Gespräch“; im **Handout** werden sie zu
 
 ## 6.15 Notizen aus e-Sword übernehmen
 
-Unter **Einstellungen → Sicherung und Austausch → Notizen aus e-Sword importieren …** wählst du deine e-Sword-Dateien (`.notx`, `.cmtx`, `.topx`) oder MySword-Kommentare (`.mybible`). Notizen zu Versen werden Notizen im aktiven Vault (steht dort schon eine, kommt die neue darunter), Themen und Notizen zu ganzen Büchern oder Kapiteln werden Dokumente mit dem Tag „e-Sword“. Formatierungen (RTF, HTML) werden zu einfachem Text. Ein zweiter Import derselben Datei legt nichts doppelt an. Notizen aus Logos lassen sich dort als Word-Datei exportieren und dann im Reiter **Materialien** öffnen.
+Unter **Einstellungen → Sicherung → Notizen aus e-Sword importieren …** wählst du deine e-Sword-Dateien (`.notx`, `.cmtx`, `.topx`) oder MySword-Kommentare (`.mybible`). Notizen zu Versen werden Notizen im aktiven Vault (steht dort schon eine, kommt die neue darunter), Themen und Notizen zu ganzen Büchern oder Kapiteln werden Dokumente mit dem Tag „e-Sword“. Formatierungen (RTF, HTML) werden zu einfachem Text. Ein zweiter Import derselben Datei legt nichts doppelt an. Notizen aus Logos lassen sich dort als Word-Datei exportieren und dann im Reiter **Materialien** öffnen.
 
 ## 6.16 Canvas: Gedanken auf einer freien Fläche
 

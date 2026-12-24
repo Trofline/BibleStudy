@@ -89,7 +89,7 @@ Besides your own texts, you can **link files** that are on your computer. They a
 
 ## 6.8 Exporting
 
-Documents can be printed or saved as PDF. For Obsidian there is an export as a Markdown folder (*Settings → Export as Obsidian vault …*): documents, highlights, notes, bookmarks, reading list and to-dos.
+Documents can be printed or saved as PDF. For Obsidian there is an export as a Markdown folder (*Settings → Backup → Export as Obsidian vault …*): documents, highlights, notes, bookmarks, reading list and to-dos.
 
 ## 6.9 Working Together on Documents
 
@@ -180,7 +180,7 @@ The questions stand under "Questions for discussion"; in the **handout** they be
 
 ## 6.15 Taking over notes from e-Sword
 
-Under **Settings → Backup and sharing → Import notes from e-Sword …** you choose your e-Sword files (`.notx`, `.cmtx`, `.topx`) or MySword commentaries (`.mybible`). Notes on verses become notes in the active vault (if one is already there, the new one goes below it); topics and notes on whole books or chapters become documents with the tag "e-Sword". Formatting (RTF, HTML) becomes plain text. Importing the same file a second time creates nothing twice. Notes from Logos can be exported there as a Word file and then opened in the **Materials** tab.
+Under **Settings → Backup → Import notes from e-Sword …** you choose your e-Sword files (`.notx`, `.cmtx`, `.topx`) or MySword commentaries (`.mybible`). Notes on verses become notes in the active vault (if one is already there, the new one goes below it); topics and notes on whole books or chapters become documents with the tag "e-Sword". Formatting (RTF, HTML) becomes plain text. Importing the same file a second time creates nothing twice. Notes from Logos can be exported there as a Word file and then opened in the **Materials** tab.
 
 ## 6.16 Canvas: thoughts on a free surface
 
