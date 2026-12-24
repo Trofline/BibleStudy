@@ -42,6 +42,7 @@
     <x:Double x:Key="TypeCaption">11</x:Double>
 
     <!-- elevation: soft, two-layer shadows (a close dark one for the edge, a wide faint one for the depth) -->
+    <BoxShadows x:Key="PrimaryShadow">0 1 2 0 #1F000000, 0 4 12 -2 #33000000</BoxShadows>
     <BoxShadows x:Key="Elevation1">0 1 2 0 #14000000, 0 1 1 0 #0A000000</BoxShadows>
     <BoxShadows x:Key="Elevation2">0 2 6 0 #18000000, 0 8 24 -4 #1F000000</BoxShadows>
     <BoxShadows x:Key="Elevation3">0 4 12 0 #22000000, 0 18 48 -8 #33000000</BoxShadows>

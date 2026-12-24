@@ -106,7 +106,7 @@
         <Setter Property="Opacity" Value="0.85" />
     </Style>
     <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="BoxShadow" Value="0 1 2 0 #1F000000, 0 4 12 -2 #33000000" />
+        <Setter Property="BoxShadow" Value="{StaticResource PrimaryShadow}" />
     </Style>
     <!-- a quieter sister of "primary": tinted with the accent (iOS "tinted" button) -->
     <Style Selector="Button.tinted">

@@ -198,6 +198,9 @@ public partial class MainWindow
             S(x => x.OfType<Border>().Class("pill").Descendant().OfType<ComboBox>().Template().OfType<Border>().Name("Background"),
                 (Border.BackgroundProperty, Brushes.Transparent), (Border.BorderBrushProperty, Brushes.Transparent)),
         ]);
+        // the start page of a phone scrolls far and often: its buttons get their shadow as a picture (PhoneShadow)
+        if (AppPlatform.IsMobile) styles.Add(S(x => Plain(x.OfType<HomeView>().Descendant()).Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"),
+            (Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, default(BoxShadows)), (PhoneShadow.ShadowProperty, small)));
         if (!_phone) AddSideIos(styles, dark, Plain, S, A, Mix);
     }
 
