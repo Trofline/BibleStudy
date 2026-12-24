@@ -1726,8 +1726,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var dan = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
     Check("original text: Daniel 7:1 in the Septuagint", dan.Any(ch => ch is >= '\u0370' and <= '\u03FF' or >= '\u1F00' and <= '\u1FFF'), dan + " / " + C<TextBlock>("GrundtextInfo").Text);
     RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(400);
-    Press2(F<Button>("_gtHebrewBtn")); Wait(() => C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any(), 30); Settle(800);
-    var hebNt = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
+    string HebrewWords() => string.Join(" ", C<WrapPanel>("GrundtextPanel").GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text));   // word for word, each in its cell
+    Press2(F<Button>("_gtHebrewBtn")); Wait(() => HebrewWords().Any(ch => ch is >= '\u0590' and <= '\u05FF'), 30); Settle(800);
+    var hebNt = HebrewWords();
     Check("original text: John 1:1 in Hebrew", hebNt.Any(ch => ch is >= '\u0590' and <= '\u05FF'), hebNt + " / " + C<TextBlock>("GrundtextInfo").Text);
     Shot(win, "grundtext-hebrew-nt");
     typeof(MainWindow).GetField("_grundtextChoice", All)!.SetValue(win, null);
@@ -2166,7 +2167,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 
     // into the note that was open before the verse was pressed
     Call("ShowReader");
-    carryVault.SetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), "Meine Notiz");
+    carryVault.SetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), "Meine Notiz\n\n![Skizze](bild:0123456789abcdef)");
     RunTask("GoToAsync", "GEN", 1, (int?)2); Settle(300);
     Click(TbOf(2)); Settle(300);
     Call("RevealSideTab", C<TabControl>("SideTabs").Items.OfType<TabItem>().ToList().FindIndex(t => t.GetLogicalDescendants().Contains(C<TextBox>("NoteEditor")))); NoTour();
@@ -2175,6 +2176,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Pull(6, Center(C<TextBox>("NoteEditor"), win));
         var note = carryVault.GetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2))?.Text ?? "";
         Check("a verse let go on the note goes into the note that was open", note.StartsWith("Meine Notiz") && note.Contains("Vers 6"), note + " | " + carryVault.GetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 6))?.Text);
+        Check("a picture of that note stays in it", note.EndsWith("](bild:0123456789abcdef)") && !C<TextBox>("NoteEditor").Text!.Contains("bild:"), note);
     }
     else Check("the note editor can be seen", false);
     Shot(win, "after-note");

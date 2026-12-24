@@ -149,7 +149,7 @@ public partial class MainWindow
     {
         if (_noteRef != r) SaveNoteDraft();
         NoteTarget.Text = r.IsChapter ? L("Notiz zum ganzen Kapitel {0}", Label(r)) : L("Notiz zu ") + Label(r);
-        NoteEditor.Text = _noteLoaded = _vault.GetNote(r)?.Text ?? "";
+        LoadNote(_vault.GetNote(r)?.Text ?? "");
         _noteRef = r;
         LoadNoteFolderBox(r);
         ShowNoteScope();
@@ -162,18 +162,19 @@ public partial class MainWindow
     void VersesIntoNote(List<int> verses, VerseRef r)
     {
         var shown = _noteRef == r;
-        var old = (shown ? NoteEditor.Text : _vault.GetNote(r)?.Text) ?? "";
+        var old = shown ? NoteText : _vault.GetNote(r)?.Text ?? "";   // with its pictures
         void Write(string text)
         {
             _vault.SetNote(r, text);
             if (_noteRef == r)
             {
-                NoteEditor.Text = _noteLoaded = text;
+                LoadNote(text);
                 if (text.Length > 0 && SelectedNoteFolder() is long f) _vault.SetNoteFolder(r, f);
             }
             RefreshLists(); RefreshCells();
         }
-        Write((old.TrimEnd() is { Length: > 0 } before ? before + "\n" : "") + Loc.Quote(PassageQuote(verses)) + " (" + PlaceOf(verses) + ")");
+        var (words, pictures) = NotePictures.Split(old);
+        Write(NotePictures.Join((words.TrimEnd() is { Length: > 0 } before ? before + "\n" : "") + Loc.Quote(PassageQuote(verses)) + " (" + PlaceOf(verses) + ")", pictures));
         if (shown) NoteEditor.CaretIndex = NoteEditor.Text?.Length ?? 0;
         ShowUndoToast(L("{0} steht jetzt in der Notiz zu {1}.", PlaceOf(verses), Label(r)), () => { Write(old); return Task.CompletedTask; });
     }
