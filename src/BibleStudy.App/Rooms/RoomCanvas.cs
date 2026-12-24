@@ -264,7 +264,8 @@ public sealed class RoomCanvas : Control
 
     readonly Dictionary<IPointer, Point> _fingers = []; IPointer? _stickBy; Point _pressed; bool _moved; ulong _when; int _hover = -1; bool _touch = AppPlatform.IsMobile;
 
-    float Focus => 0.8f * (float)Math.Min(Bounds.Height, Bounds.Width * 1.3);
+    /// <summary>How near things look. In a wide window never wider than 90 degrees, else the edges are drawn apart and nothing has its true size to the eye.</summary>
+    float Focus => Math.Max(0.8f * (float)Math.Min(Bounds.Height, Bounds.Width * 1.3), 0.5f * (float)Bounds.Width);
     const double StickReach = 40;
     Point StickAt => new(StickReach + 26, Bounds.Height - StickReach - 24);
 
