@@ -6,7 +6,7 @@ namespace BibleStudy.Core.Rooms;
 
 static partial class RoomPlans
 {
-    // ---- the temple in the days of Jesus (Gospels, Acts; Josephus and the Mishnah for the measures) --------------------------
+    // ---- the temple in the days of Jesus (Gospels, Acts; the Bible gives no measures: what one sees follows Josephus and the Mishnah and is named so in the texts) --------------------------
 
     static (Sky, (Vector3, float, float), float) Herod(RoomBuilder b)
     {
@@ -35,6 +35,7 @@ static partial class RoomPlans
                 b.Person(V(x + 0.2f, 0, z + 1.1f), 0, new Look(Stuff.Linen, Rgb(0x9A6A46)), new Look(Stuff.Linen, Rgb(0xC9A878)), new Look(Stuff.Linen, Rgb(0xE9DFC9)));
             }
             for (var i = 0; i < 5; i++) b.Animal(Sheep, V(88 + i * 1.5f, 0, 50 + i % 2 * 1.4f), 40 + i * 63);
+            for (var i = 0; i < 2; i++) b.Animal(Ox, V(83.5f - i * 2.6f, 0, 50.5f + i * 1.2f), 60 + i * 80);   // oxen too (John 2:14)
             foreach (var (x, y) in new[] { (100.8f, 0f), (102f, 0f), (101.4f, 0.55f) }) { b.Box(new Look(Stuff.Woven, Rgb(0xC8A878)) with { Stuff = Stuff.Straw }, x - 0.5f, y, 52.6f, x + 0.5f, y + 0.5f, 53.3f, "", false); b.Ball(new Look(Stuff.Plain, Rgb(0xF4F1EC)), V(x, y + 0.6f, 52.9f), V(0.09f, 0.08f, 0.15f), 8); }
             b.Block(100, 52.4f, 102.8f, 53.5f, 0, 1.2f);
         });
@@ -61,8 +62,8 @@ static partial class RoomPlans
         Wall(ge - 1.5f, -wz, ge, -3.2f, 12); Wall(ge - 1.5f, 3.2f, ge, wz, 12); Wall(g, -wz - 1.5f, ge, -wz, 12); Wall(g, wz, ge, wz + 1.5f, 12);
         b.Thing("beautiful", () =>
         {
-            foreach (var z in new[] { -1, 1 }) { b.Box(pale, ge - 1.9f, wy, z * 3.2f, ge + 0.4f, 13.6f, z * 5.2f); b.Column(pale, V(ge + 0.9f, 0.02f, z * 4.2f) + V(0, 1.2f, 0), 0.5f, 9, 10, Gold); b.Box(Gold with { Stuff = Stuff.Carved }, ge - 4.4f, wy + 0.03f, z * 3.2f, ge - 1.6f, wy + 9.2f, z * 3.35f, "", false); }
-            b.Box(pale, ge - 1.9f, wy + 9.4f, -3.2f, ge + 0.4f, 13.6f, 3.2f, ""); b.Box(Gold with { Stuff = Stuff.Carved }, ge + 0.4f, wy + 9.4f, -3.2f, ge + 0.45f, 12.8f, 3.2f, "", false);
+            foreach (var z in new[] { -1, 1 }) { b.Box(pale, ge - 1.9f, wy, z * 3.2f, ge + 0.4f, 13.6f, z * 5.2f); b.Column(pale, V(ge + 0.9f, 0.02f, z * 4.2f) + V(0, 1.2f, 0), 0.5f, 9, 10, Gold); b.Box(Gold, ge - 4.4f, wy + 0.03f, z * 3.2f, ge - 1.6f, wy + 9.2f, z * 3.35f, "", false); }
+            b.Box(pale, ge - 1.9f, wy + 9.4f, -3.2f, ge + 0.4f, 13.6f, 3.2f, ""); b.Box(Gold, ge + 0.4f, wy + 9.4f, -3.2f, ge + 0.45f, 12.8f, 3.2f, "", false);
             b.Person(V(ge + 2.1f, 0.45f, 5.0f), 60, new Look(Stuff.Linen, Rgb(0x8C6E52)), new Look(Stuff.Linen, Rgb(0xA98C68)), new Look(Stuff.Linen, Rgb(0xBFAE92)), 1.25f);
         });
         foreach (var x in new[] { g + 0.02f, ge - 21.5f }) foreach (var z in new[] { -wz, wz - 14 }) { Wall(x + (x < 50 ? 0 : 0), z, x + 20, z + 14, 9); }
@@ -95,8 +96,8 @@ static partial class RoomPlans
                 b.Flat(pale, [V(g, y, 0), .. Enumerable.Range(0, n + 1).Select(k => P(n - k, y))]);
                 for (var k = -6; k <= 6; k++) { var half = r * MathF.Cos(k * MathF.PI / 14); b.Floor(g, k * r / 7 - r / 14, g + half, k * r / 7 + r / 14, y); }
             }
-            foreach (var z in new[] { -1, 1 }) { b.Box(stone, g - 2, iy, z * 3.4f, g, 17, z * 7.5f); b.Box(pale, g - 2.1f, 17, z * 3.4f, g + 0.1f, 17.6f, z * 7.6f, "", false); Wall(g - 1.5f, z * 7.5f, g, z * wz, 14); b.Box(Bronze with { Stuff = Stuff.Carved }, g - 4.6f, iy + 0.03f, z * 3.4f, g - 1.8f, iy + 8.4f, z * 3.56f, "", false); }
-            b.Box(stone, g - 2, iy + 8.6f, -3.4f, g, 17, 3.4f, ""); b.Box(Bronze with { Stuff = Stuff.Carved }, g, iy + 8.6f, -3.4f, g + 0.05f, 15.8f, 3.4f, "", false);
+            foreach (var z in new[] { -1, 1 }) { b.Box(stone, g - 2, iy, z * 3.4f, g, 17, z * 7.5f); b.Box(pale, g - 2.1f, 17, z * 3.4f, g + 0.1f, 17.6f, z * 7.6f, "", false); Wall(g - 1.5f, z * 7.5f, g, z * wz, 14); b.Box(Bronze, g - 4.6f, iy + 0.03f, z * 3.4f, g - 1.8f, iy + 8.4f, z * 3.56f, "", false); }
+            b.Box(stone, g - 2, iy + 8.6f, -3.4f, g, 17, 3.4f, ""); b.Box(Bronze, g, iy + 8.6f, -3.4f, g + 0.05f, 15.8f, 3.4f, "", false);
         });
         // the inner court with altar and house: 187 by 135 cubits (Middot 5:1)
         b.Box(stone, -69.5f, 0, -wz, g, iy, wz, "b", false); b.Floor(-69.5f, -wz, g, wz, iy);
@@ -106,7 +107,6 @@ static partial class RoomPlans
         {
             var rough = new Look(Stuff.Rock, Rgb(0xFFF8EC), Cell: 1);
             b.Box(rough, -4, iy, -8, 12, iy + 0.5f, 8); b.Box(rough, -3.5f, iy + 0.5f, -7.5f, 11.5f, iy + 3, 7.5f); b.Box(rough, -3, iy + 3, -7, 11, iy + 5, 7);
-            b.Shape(); b.Panel(new Look(Stuff.Plain, Rgb(0xA8323A)), V(-3.52f, iy + 2.2f, 7.52f), V(-3.52f, iy + 2.0f, 7.52f), V(11.52f, iy + 2.0f, 7.52f), V(11.52f, iy + 2.2f, 7.52f)); b.Panel(new Look(Stuff.Plain, Rgb(0xA8323A)), V(11.52f, iy + 2.2f, 7.52f), V(11.52f, iy + 2.0f, 7.52f), V(11.52f, iy + 2.0f, -7.52f), V(11.52f, iy + 2.2f, -7.52f));
             foreach (var x in new[] { -2.5f, 10.5f }) foreach (var z in new[] { -6.5f, 6.5f }) b.Box(rough, x - 0.5f, iy + 5, z - 0.5f, x + 0.5f, iy + 5.6f, z + 0.5f, "b", false);
             b.Shape(); // the ramp on the south side
             b.Flat(rough, V(0, iy + 5, 7), V(0, iy, 23), V(8, iy, 23), V(8, iy + 5, 7)); b.Flat(rough, V(8, iy + 5, 7), V(8, iy, 23), V(8, iy, 7)); b.Flat(rough, V(0, iy, 7), V(0, iy, 23), V(0, iy + 5, 7));
@@ -125,7 +125,7 @@ static partial class RoomPlans
             b.Box(Gold, fx - 11.3f, hy + 46, -25.3f, fx - 5.4f, hy + 47, 25.3f, "", false); b.Box(Gold, fx - 6, hy + 40, -25.1f, fx - 5.4f, hy + 40.8f, 25.1f, "", false); b.Box(Gold, fx - 6, hy + 20, -5.6f, fx - 5.7f, hy + 20.8f, 5.6f, "", false);
             for (var i = -12; i <= 12; i++) b.Turned(Gold, V(fx - 8.5f, hy + 47, i * 2), 4, false, (0.35f, 0), (0, 1.4f));
             // inside the porch: the golden vine over the door
-            b.Box(GoldWall, fx - 17.02f, hy, -12, fx - 17, hy + 24, -5, "", false); b.Box(GoldWall, fx - 17.02f, hy, 5, fx - 17, hy + 24, 12, "", false);
+            b.Box(Gold, fx - 17.02f, hy, -12, fx - 17, hy + 24, -5, "", false); b.Box(Gold, fx - 17.02f, hy, 5, fx - 17, hy + 24, 12, "", false);
             for (var k = 0; k < 3; k++) { var pts = Enumerable.Range(0, 15).Select(i => V(fx - 16.7f, hy + 12.6f + k * 1.3f + MathF.Sin(i * 0.9f + k) * 0.55f, -5 + i * 0.714f)).ToArray(); b.Rod(Gold, 0.09f, 6, pts); foreach (var p in pts.Where((_, i) => i % 2 == k % 2)) for (var j = 0; j < 4; j++) b.Ball(Gold, p + V(0.1f, -0.25f - j * 0.17f, (j % 2 - 0.5f) * 0.2f), V(0.13f, 0.13f, 0.13f), 6); }
         });
         // hall 40 x 20 x 40 cubits, then the empty room behind the curtain
@@ -136,7 +136,7 @@ static partial class RoomPlans
         b.Box(pale, x1 - 0.02f, hy + 10, -5, x1, hy + 40, 5, "", false);
         b.Thing("hall", () =>
         {
-            var gold = GoldWall with { Cell = 1.2f };
+            var gold = Gold with { Cell = 1.2f };
             b.Shape(); b.Panel(new Look(Stuff.Inlay, Rgb(0xF6E7CC), 0.2f), V(cur, hy + 0.012f, -5), V(cur, hy + 0.012f, 5), V(fx - 6, hy + 0.012f, 5), V(fx - 6, hy + 0.012f, -5), 8, 3);
             Lining(b, gold, V(x1, hy, 4.98f), V(cur, hy, 4.98f), hh); Lining(b, gold, V(cur, hy, -4.98f), V(x1, hy, -4.98f), hh);
             foreach (var z in new[] { -1, 1 }) b.Box(gold, x1 - 2.6f, hy + 0.03f, z * 2.8f, x1 - 0.05f, hy + 10, z * 2.95f, "", false);
@@ -152,10 +152,9 @@ static partial class RoomPlans
         });
         b.Thing("empty", () =>
         {
-            var gold = GoldWall with { Cell = 1.2f };
+            var gold = Gold with { Cell = 1.2f };
             b.Shape(); b.Panel(new Look(Stuff.Inlay, Rgb(0xF6E7CC), 0.2f), V(x2, hy + 0.012f, -5), V(x2, hy + 0.012f, 5), V(cur, hy + 0.012f, 5), V(cur, hy + 0.012f, -5), 3, 3);
             Lining(b, gold, V(cur, hy, 4.98f), V(x2, hy, 4.98f), hh); Lining(b, gold, V(x2, hy, -4.98f), V(cur, hy, -4.98f), hh); Lining(b, gold, V(x2 + 0.02f, hy, 5), V(x2 + 0.02f, hy, -5), hh);
-            b.Box(Stone, x2 + 4.4f, hy, -0.75f, x2 + 5.6f, hy + 0.08f, 0.75f, "b", false);
         });
         b.Lamps.Add(new Lamp(V(cur - 3, hy + 6, 0), V(0.8f, 0.68f, 0.5f), 12));
 
@@ -171,7 +170,7 @@ static partial class RoomPlans
         b.See("hall", V(x1 + 2.2f, hy, 0.3f), V(x1 - 10, 11.6f, -0.2f), V(x1, hy + 11, 0), V(2, iy, -12), V(-6.5f, iy, -9), V(-7.4f, iy, 0), V(-15, hy, 0));
         b.See("incense", V(x1 - 10.6f, hy, 0.8f), V(x1 - 14.3f, hy + 1.2f, -0.4f), V(x1 - 14.5f, hy + 2.3f, 0), V(x1 - 3, hy, 0));
         b.See("curtain", V(x1 - 13.2f, hy, 1.9f), V(cur, hy + 4.6f, -0.6f), V(cur, hy + 7, 0));
-        b.See("empty", V(cur - 1.4f, hy, 0.3f), V(x2 + 3, hy + 1.3f, 0), V(x2 + 5, hy + 1.6f, 0), V(cur + 2, hy, 1.2f), V(cur + 0.8f, hy, 0));
+        b.See("empty", V(cur - 1.4f, hy, 0.3f), V(x2 + 3, hy + 1.7f, 0), V(x2 + 1, hy + 2.2f, 0), V(cur + 2, hy, 1.2f), V(cur + 0.8f, hy, 0));
         return (Day with { Sun = Vector3.Normalize(V(0.70f, 0.66f, 0.36f)), Hills = Rgb(0x9FA37E), HillHeight = 0.06f }, (V(112, 82, 88), 306, -33), 6f);
     }
 
@@ -183,56 +182,86 @@ static partial class RoomPlans
         Land(b, new Look(Stuff.Grass, Rgb(0xE9E6C8)), -140, -136, 145, 136, 460);
         var stone = Stone with { Tint = Rgb(0xFFF3DD), Cell = 1.5f }; var pale = Marble with { Tint = Rgb(0xFFFAF0), Cell = 2 };
         var palm = new Look(Stuff.Carved, Rgb(0xEBD9BC), Cell: 1.2f);
-        const float R = 250 * c, oy = 7 * 0.25f, iy = oy + 8 * 0.25f, hy = iy + 10 * 0.25f, I = 50 * c, G = 50 * c;
-        // the outer court lies seven steps up, the inner eight more, the house ten more
+        const float R = 250 * c, yard = -170 * c, oy = 7 * 0.25f, iy = oy + 8 * 0.25f, hy = iy + 6 * c, I = 50 * c, G = 50 * c;
+        // the outer court lies seven steps up, the inner eight more, the house ten more on a base of six cubits (40:22, 40:31, 40:49, 41:8); behind it a yard of twenty cubits
         var paving = new Look(Stuff.Paving, Rgb(0xFFF6E8), Cell: 3);
         void Ground(float x0, float z0, float x1, float z1, float y) { b.Shape(); b.Flat(paving, V(x0, y, z0), V(x0, y, z1), V(x1, y, z1), V(x1, y, z0)); }
-        Ground(-R, -R, R, -I - G, oy); Ground(-R, I + G, R, R, oy); Ground(I + G, -I - G, R, I + G, oy); Ground(-R, -I - G, -I - 104 * c, I + G, oy);
-        foreach (var (x, z) in new[] { (1, 1), (1, -1), (-1, 1), (-1, -1) }) Ground(x > 0 ? I : -I - 104 * c, z > 0 ? I : -I - G, x > 0 ? I + G : -I, z > 0 ? I + G : -I, oy);
+        Ground(-R, -R, R, -I - G, oy); Ground(-R, I + G, R, R, oy); Ground(I + G, -I - G, R, I + G, oy); Ground(-R, -I - G, yard, I + G, oy);
+        foreach (var (x, z) in new[] { (1, 1), (1, -1), (-1, 1), (-1, -1) }) Ground(x > 0 ? I : yard, z > 0 ? I : -I - G, x > 0 ? I + G : -I, z > 0 ? I + G : -I, oy);
         Ground(I, -I, I + G, -6.6f, oy); Ground(I, 6.6f, I + G, I, oy); Ground(-I, I, -6.6f, I + G, oy); Ground(6.6f, I, I, I + G, oy); Ground(-I, -I - G, -6.6f, -I, oy); Ground(6.6f, -I - G, I, -I, oy);
-        b.Floor(-R, -R, R, R, oy); b.Box(paving, -I - 104 * c, oy, -I, I, iy, I, "b", false); b.Floor(-I - 104 * c, -I, I, I, iy);
+        b.Floor(-R, -R, R, R, oy); b.Box(paving, yard, oy, -I, I, iy, I, "b", false); b.Floor(yard, -I, I, I, iy);
         b.Thing("wall", () =>
         {
-            foreach (var z in new[] { -1, 1 }) foreach (var (x0, x1) in new[] { (-R, -6.6f), (6.6f, R) }) b.Box(stone, x0, 0, z * R, x1, oy + 3.15f, z * (R - 3.15f));
-            b.Box(stone, -R, 0, -R + 3.15f, -R + 3.15f, oy + 3.15f, R - 3.15f); foreach (var z in new[] { -1, 1 }) b.Box(stone, R - 3.15f, 0, z * 6.6f, R, oy + 3.15f, z * (R - 3.15f));
+            foreach (var z in new[] { -1, 1 }) foreach (var (x0, x1) in new[] { (-R, -6.6f), (6.6f, R) }) b.Box(stone, x0, 0, z * R, x1, 6 * c, z * (R - 3.15f));   // a rod thick and a rod high, measured outside (40:5)
+            b.Box(stone, -R, 0, -R + 3.15f, -R + 3.15f, 6 * c, R - 3.15f); foreach (var z in new[] { -1, 1 }) b.Box(stone, R - 3.15f, 0, z * 6.6f, R, 6 * c, z * (R - 3.15f));
         });
         // thirty chambers along the wall (40:17)
         for (var i = 0; i < 10; i++)
         {
-            var k = 14 + i % 5 * 21.5f; var s = i < 5 ? 1 : -1;
+            var k = 9.5f + i % 5 * 19.3f; var s = i < 5 ? 1 : -1;
             b.Box(stone, s * k, oy, R - 3.15f, s * (k + 13), oy + 4.2f, R - 9.5f); b.Box(stone, s * k, oy, -R + 3.15f, s * (k + 13), oy + 4.2f, -R + 9.5f); b.Box(stone, R - 3.15f, oy, s * k, R - 9.5f, oy + 4.2f, s * (k + 13));
             foreach (var z in new[] { -1, 1 }) for (var j = 0; j < 3; j++) b.Box(new Look(Stuff.Plain, Rgb(0x4A3A2C)), s * (k + 2 + j * 4), oy, z * (R - 9.5f), s * (k + 3.2f + j * 4), oy + 2.3f, z * (R - 9.53f), "b", false);
             for (var j = 0; j < 3; j++) b.Box(new Look(Stuff.Plain, Rgb(0x4A3A2C)), R - 9.53f, oy, s * (k + 2 + j * 4), R - 9.5f, oy + 2.3f, s * (k + 3.2f + j * 4), "b", false);
         }
-        // a gate: 50 by 25 cubits, three guardrooms on each side, a porch, palm trees on the pillars (40:6-16)
-        void Gate(Vector3 at, float yaw, float y, float below, int steps, bool porchOut, bool rich)
+        // a gate: 50 by 25 cubits. From its threshold (0) to its porch (50): a threshold of 6, three guardrooms of 6 on each side with 5 between them, a threshold of 6,
+        // the porch of 8 and its posts of 2; palm trees on the posts (40:6-16). The outer gates have the porch inside, the inner ones outside (40:9, 40:34)
+        void Gate(Vector3 at, float yaw, float y, float below, int steps, bool porchOut)
         {
             // built along +x (outwards), then turned: only quarter turns, so the walls can be told to the walker
-            var (s, co) = (yaw == 90 ? 0 : yaw == 180 ? 1 : yaw == 0 ? -1 : 0, yaw == 90 ? 1 : 0);
+            var (s, co) = (yaw == 180 ? 1 : yaw == 0 ? -1 : 0, yaw == 90 ? 1 : 0);
             Vector3 T(float x, float h, float z) => V(at.X + x * co - z * s, h, at.Z + x * s + z * co);
-            void B(Look l, float x0, float y0, float z0, float x1, float y1, float z1, string open = "b", bool solid = true) { var p = T(x0, y0, z0); var q = T(x1, y1, z1); b.Box(l, p.X, p.Y, p.Z, q.X, q.Y, q.Z, open == "b" || open == "" ? open : "", solid); }
-            const float len = 26.25f, h = 9.5f;
-            var p0 = T(0, y, -6.56f); var p1 = T(len, y, 6.56f); b.Shape(); var (x0, z0, x1, z1) = (Math.Min(p0.X, p1.X), Math.Min(p0.Z, p1.Z), Math.Max(p0.X, p1.X), Math.Max(p0.Z, p1.Z));
+            void B(Look l, float x0, float y0, float z0, float x1, float y1, float z1, string open = "b", bool solid = true) { var p = T(x0, y0, z0); var q = T(x1, y1, z1); b.Box(l, p.X, p.Y, p.Z, q.X, q.Y, q.Z, open, solid); }
+            const float len = 50 * c, h = 9.5f, way = 5 * c, room = 11 * c, half = 12.5f * c;
+            void P(Look l, float a, float y0, float z0, float e, float y1, float z1, string open = "b", bool solid = true) => B(l, porchOut ? a * c : len - a * c, y0, z0, porchOut ? e * c : len - e * c, y1, z1, open, solid);
+            var p0 = T(0, y, -half); var p1 = T(len, y, half); b.Shape(); var (x0, z0, x1, z1) = (Math.Min(p0.X, p1.X), Math.Min(p0.Z, p1.Z), Math.Max(p0.X, p1.X), Math.Max(p0.Z, p1.Z));
             b.Box(paving, x0, 0, z0, x1, y + 0.01f, z1, "b", false); b.Floor(x0, z0, x1, z1, y);
             foreach (var z in new[] { -1, 1 })
             {
-                B(stone, 0, y, z * 5.6f, len, y + h, z * 6.56f);
-                for (var i = 0; i < 4; i++) { var x = 1.2f + i * 5.6f; B(stone, x, y, z * 2.6f, x + 2.6f, y + h, z * 5.6f); B(palm, x + 0.17f, y + 0.6f, z * 2.6f, x + 2.43f, y + 5.1f, z * 2.585f, "b", false); }
-                B(stone, 21.8f, y, z * 2.6f, 23.0f, y + h, z * 5.6f); B(stone, 24.6f, y, z * 3.6f, len, y + h + 3, z * 6.56f); B(palm, len, y + 0.6f, z * 3.9f, len + 0.015f, y + 5.1f, z * 6.15f, "b", false); B(palm, len, y + 5.2f, z * 3.9f, len + 0.015f, y + 9.7f, z * 6.15f, "b", false);
-                for (var i = 0; i < 3; i++) { B(stone, 3.8f + i * 5.6f, y, z * 2.75f, 6.8f + i * 5.6f, y + 0.5f, z * 2.95f); B(new Look(Stuff.Glow, Rgb(0xFFF2D6), Glow: 1), 5.0f + i * 5.6f, y + 3, z * 5.58f, 5.5f + i * 5.6f, y + 5.4f, z * 5.6f, "b", false); }
+                P(stone, 0, y, z * room, 50, y + h, z * half);
+                foreach (var (a, e) in new[] { (0, 6), (12, 17), (23, 28), (34, 40), (48, 50) }) { P(stone, a, y, z * way, e, y + h, z * room); var m = (a + e) / 2f; var w = Math.Min(2.1f, (e - a) * 0.45f); P(palm, m - w, y + 0.6f, z * way, m + w, y + 5.1f, z * (way - 0.015f), "b", false); }
+                foreach (var (a, e) in new[] { (0f, -0.03f), (50f, 50.03f) }) for (var k = 0; k < 2; k++) P(palm, a, y + 0.6f + k * 4.6f, z * (way + 0.4f), e, y + 5.1f + k * 4.6f, z * (half - 0.6f), "b", false);
+                foreach (var a in new[] { 6, 17, 28 }) { P(stone, a, y, z * (way + 0.02f), a + 6, y + c, z * (way + 0.22f)); P(new Look(Stuff.Glow, Rgb(0xFFF2D6), Glow: 1), a + 2.5f, y + 3, z * (room - 0.02f), a + 3.5f, y + 5.4f, z * room, "b", false); }
             }
-            B(stone, 24.6f, y + 7, -3.6f, len, y + h + 3, 3.6f, ""); B(stone, 1.2f, y + 7, -2.6f, 3.8f, y + h, 2.6f, "");
-            b.Roof(() => { B(Cedar with { Cell = 2 }, 0, y + h, -6.56f, 24.6f, y + h + 0.5f, 6.56f, "", false); B(pale, 24.4f, y + h + 3, -6.8f, len + 0.2f, y + h + 3.6f, 6.8f, "", false); });
+            foreach (var (a, e) in new[] { (0, 2), (48, 50) }) { P(stone, a, y + 7, -way, e, y + h, way, ""); P(stone, a, y + h, -half, e, y + h + 3, half, ""); }
+            b.Roof(() => { P(Cedar with { Cell = 2 }, 2, y + h, -half, 48, y + h + 0.5f, half, "", false); foreach (var (a, e) in new[] { (-0.4f, 2.4f), (47.6f, 50.4f) }) P(pale, a, y + h + 3, -half - 0.24f, e, y + h + 3.6f, half + 0.24f, "", false); });
             // the steps before it
-            var depth = steps * 0.42f; var a = T(porchOut ? len : len, below, -4.2f); var e = T(len + depth, y, 4.2f); var alongZ = co == 0;
-            b.Steps(pale, Math.Min(a.X, e.X), Math.Min(a.Z, e.Z), Math.Max(a.X, e.X), Math.Max(a.Z, e.Z), below, y, steps, alongZ, alongZ ? e.Z > a.Z : e.X > a.X);
+            var depth = steps * 0.42f; var f = T(len, below, -4.2f); var g = T(len + depth, y, 4.2f); var alongZ = co == 0;
+            b.Steps(pale, Math.Min(f.X, g.X), Math.Min(f.Z, g.Z), Math.Max(f.X, g.X), Math.Max(f.Z, g.Z), below, y, steps, alongZ, alongZ ? g.Z > f.Z : g.X > f.X);
         }
-        b.Thing("gate", () => Gate(V(R - G, 0, 0), 90, oy, 0, 7, true, true));
-        Gate(V(0, 0, -R + G), 0, oy, 0, 7, true, false); Gate(V(0, 0, R - G), 180, oy, 0, 7, true, false);
-        b.Thing("innergate", () => Gate(V(I, 0, 0), 90, iy, oy, 8, true, true));
-        Gate(V(0, 0, -I), 0, iy, oy, 8, true, false); Gate(V(0, 0, I), 180, iy, oy, 8, true, false);
-        foreach (var z in new[] { -1, 1 }) { b.Block(I - 0.2f, z * 6.5f, I + 0.6f, z * I, 0, 9); b.Block(-I - 104 * c, z * (I - 0.2f), -6.5f, z * (I + 0.6f), 0, 9); b.Block(6.5f, z * (I - 0.2f), I, z * (I + 0.6f), 0, 9);
+        b.Thing("gate", () => Gate(V(R - G, 0, 0), 90, oy, 0, 7, false));
+        Gate(V(0, 0, -R + G), 0, oy, 0, 7, false); Gate(V(0, 0, R - G), 180, oy, 0, 7, false);
+        b.Thing("innergate", () => Gate(V(I, 0, 0), 90, iy, oy, 8, true));
+        Gate(V(0, 0, -I), 0, iy, oy, 8, true); Gate(V(0, 0, I), 180, iy, oy, 8, true);
+        foreach (var z in new[] { -1, 1 }) { b.Block(I - 0.2f, z * 6.5f, I + 0.6f, z * I, 0, 9); b.Block(yard, z * (I - 0.2f), -6.5f, z * (I + 0.6f), 0, 9); b.Block(6.5f, z * (I - 0.2f), I, z * (I + 0.6f), 0, 9);
             b.Box(pale, I - 0.5f, iy, z * 6.6f, I, iy + 0.9f, z * I, "b", false); b.Box(pale, -I, iy, z * (I - 0.5f), -6.6f, iy + 0.9f, z * I, "b", false); b.Box(pale, 6.6f, iy, z * (I - 0.5f), I, iy + 0.9f, z * I, "b", false); }
+        // four closed courts of 40 by 30 cubits in the corners, hearths all around in them (46:21-24)
+        b.Thing("kitchen", () =>
+        {
+            var smoke = new Look(Stuff.Plain, Rgb(0x2E2620));
+            foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 })
+            {
+                float a = R - 3.15f, x0 = a - 40 * c, z0 = a - 30 * c, mid = (a + x0) / 2; const float h = 2.4f, t = 0.5f;
+                b.Box(stone, sx * x0, oy, sz * z0, sx * (mid - 1.2f), oy + h, sz * (z0 + t)); b.Box(stone, sx * (mid + 1.2f), oy, sz * z0, sx * a, oy + h, sz * (z0 + t)); b.Box(stone, sx * x0, oy, sz * (z0 + t), sx * (x0 + t), oy + h, sz * a);
+                b.Box(stone, sx * (a - t), oy, sz * (z0 + t), sx * a, oy + h, sz * a); b.Box(stone, sx * (x0 + t), oy, sz * (a - t), sx * (a - t), oy + h, sz * a);
+                for (var i = 0; i < 6; i++) { var x = x0 + 2.0f + i * 3.1f; b.Box(stone with { Tint = Rgb(0xD8C4A6) }, sx * x, oy, sz * (a - t - 1.1f), sx * (x + 1.6f), oy + 0.85f, sz * (a - t)); b.Box(smoke, sx * (x + 0.45f), oy + 0.12f, sz * (a - t - 1.115f), sx * (x + 1.15f), oy + 0.60f, sz * (a - t - 1.1f), "", false); if (sx > 0 && sz < 0) b.Flame(V(x + 0.8f, oy + 0.30f, sz * (a - t - 1.16f)), 0.35f, i * 0.4f); }
+                foreach (var x in new[] { x0 + t, a - t - 1.1f }) for (var i = 0; i < 3; i++) b.Box(stone with { Tint = Rgb(0xD8C4A6) }, sx * x, oy, sz * (z0 + 2.6f + i * 3.6f), sx * (x + 1.1f), oy + 0.85f, sz * (z0 + 4.2f + i * 3.6f));
+            }
+        });
+        // the holy chambers of the priests north and south of the yard: 100 and 50 cubits long, a walk of ten between them, three stories, the upper ones narrower (42:1-14)
+        foreach (var z in new[] { -1, 1 })
+        {
+            for (var k = 0; k < 3; k++) { b.Box(stone with { Tint = Rgb(0xF6E6CC) }, -150 * c, oy + k * 3, z * 50.6f * c, -50 * c, oy + (k + 1) * 3, z * (70 - k * 2) * c); b.Box(stone with { Tint = Rgb(0xF6E6CC) }, -150 * c, oy + k * 3, z * (80 + k * 2) * c, -100 * c, oy + (k + 1) * 3, z * 100 * c); }
+            b.Box(stone, -100 * c, oy, z * 99 * c, -50 * c, oy + 3, z * 100 * c);
+            for (var i = 0; i < 9; i++) b.Box(new Look(Stuff.Plain, Rgb(0x4A3A2C)), (-146 + i * 11) * c, oy, z * 70 * c, (-143.5f + i * 11) * c, oy + 2.2f, z * 70.04f * c, "b", false);
+            // two rooms for the priests in the inner court, beside its gates (40:44-46)
+            b.Box(stone, 7.5f, iy, z * (I - 0.5f), 17, iy + 4, z * (I - 6)); b.Box(new Look(Stuff.Plain, Rgb(0x4A3A2C)), 11.6f, iy, z * (I - 6), 12.9f, iy + 2.3f, z * (I - 6.03f), "b", false);
+        }
+        // tables of the north gate: four in the porch, four outside, and four of hewn stone, a cubit and a half square and a cubit high (40:39-42)
+        foreach (var x in new[] { -1, 1 }) foreach (var k in new[] { 0, 1 })
+        {
+            void Slab(float px, float y, float pz) => b.Box(Marble with { Cell = 0.5f }, px - 0.394f, y, pz - 0.394f, px + 0.394f, y + c, pz + 0.394f);
+            Slab(x * 4.3f, iy, -I - 41.6f * c - k * 1.9f); Slab(x * 5.6f, oy, -I - G - 1.4f - k * 1.9f); Slab(x * 7.3f, oy, -I - G - 1.4f - k * 1.9f);
+        }
         b.Thing("altar", () =>
         {
             // ledges one above the other, a hearth with four horns, steps to the east (43:13-17)
@@ -244,18 +273,23 @@ static partial class RoomPlans
             b.AltarFire(V(0, iy + 5.77f, 0), 2.0f, 1.4f);
         });
         // the house (41)
-        const float fx = -I - 2.6f, in0 = fx - 11 * c - 3.15f, in1 = in0 - 40 * c, in2 = in1 - 1.05f, in3 = in2 - 20 * c, hh = 14, hz = 10 * c;
-        b.Box(paving, in3 - 6, iy, -18, fx, hy, 18, "b", false); b.Floor(in3 - 6, -18, fx, 18, hy); b.Steps(pale, fx, -7, fx + 4.2f, 7, iy, hy, 10, falling: true);
+        // from the front to the back: posts of 5 cubits, the porch of 11, a wall of 6, the hall of 40, a wall of 2, the holiest of 20, a wall of 6, side rooms of 4 and their wall of 5, a hundred in all (40:48-41:13)
+        const float fx = -I + 0.2f, in0 = fx - 0.2f - 22 * c, in1 = in0 - 40 * c, in2 = in1 - 1.05f, in3 = in2 - 20 * c, hh = 14, hz = 10 * c;
+        const float back = in3 - 15 * c, side = 25 * c, foot = 30 * c, st = fx + 1.4f;
+        b.Box(paving, back - 5 * c, iy, -foot, st, hy, foot, "b", false); b.Floor(back - 5 * c, -foot, st, foot, hy); b.Steps(pale, st, -7, st + 4.2f, 7, iy, hy, 10, falling: true);
         b.Thing("house", () =>
         {
             foreach (var z in new[] { -1, 1 })
             {
                 b.Box(stone, in3 - 3.15f, hy, z * hz, in0 + 3.15f, hy + hh + 1, z * (hz + 3.15f)); b.Box(stone, in0, hy, z * 2.6f, in0 + 3.15f, hy + hh, z * hz); b.Box(stone, in0 + 3.15f, hy, z * 5.25f, fx - 0.2f, hy + hh + 1, z * 8.4f); b.Box(stone, fx - 2.8f, hy, z * 3.7f, fx - 0.2f, hy + hh + 1, z * 5.25f);
-                b.Column(pale, V(fx + 0.4f, iy + 2.2f, z * 5.4f), 0.55f, 11.2f, 12, Bronze);
-                for (var k = 0; k < 3; k++) b.Box(stone with { Tint = Rgb(0xF6E6CC) }, in3 - 5.4f, hy + k * 2.7f, z * (hz + 3.15f), in0 + 1, hy + (k + 1) * 2.7f, z * (hz + 5.6f + k * 0.4f), k == 2 ? "" : "t");
+                b.Column(pale, V(fx + 0.6f, hy, z * 5.4f), 0.55f, 10.8f, 12);
+                for (var k = 0; k < 3; k++) b.Box(stone with { Tint = Rgb(0xF6E6CC) }, back, hy + k * 2.7f, z * (hz + 3.15f), in0 + 3.15f, hy + (k + 1) * 2.7f, z * side, k == 2 ? "" : "t");
+                b.Box(new Look(Stuff.Plain, Rgb(0x4A3A2C)), -38, hy, z * side, -37, hy + 2, z * (side + 0.02f), "b", false);   // one entrance on the north, one on the south (41:11)
                 b.Box(palm, fx - 0.2f, hy + 0.6f, z * 5.9f, fx - 0.185f, hy + 5.1f, z * 8.15f, "b", false); b.Box(palm, fx - 0.2f, hy + 5.1f, z * 5.9f, fx - 0.185f, hy + 9.6f, z * 8.15f, "b", false);
             }
-            b.Box(stone, in3 - 3.15f, hy, -hz, in3, hy + hh + 1, hz); b.Box(stone, in0, hy + 7.5f, -2.6f, in0 + 3.15f, hy + hh, 2.6f, ""); b.Box(stone, fx - 2.8f, hy + 8, -3.7f, fx - 0.2f, hy + hh + 1, 3.7f, "");
+            b.Box(stone, in3 - 3.15f, hy, -hz, in3, hy + hh + 1, hz); for (var k = 0; k < 3; k++) b.Box(stone with { Tint = Rgb(0xF6E6CC) }, back, hy + k * 2.7f, -hz - 3.15f, in3 - 3.15f, hy + (k + 1) * 2.7f, hz + 3.15f, k == 2 ? "" : "t");
+            b.Box(new Look(Stuff.Planks, new Vector3(1.05f, 1.0f, 0.95f)), fx - 0.2f, hy + 8.2f, -4.6f, fx + 2.0f, hy + 8.5f, 4.6f, "", false);   // a canopy of wood before the porch (41:25)
+             b.Box(stone, in0, hy + 7.5f, -2.6f, in0 + 3.15f, hy + hh, 2.6f, ""); b.Box(stone, fx - 2.8f, hy + 8, -3.7f, fx - 0.2f, hy + hh + 1, 3.7f, "");
             b.Roof(() => { b.Box(Cedar with { Cell = 2 }, in3 - 3.15f, hy + hh, -8.4f, fx - 0.2f, hy + hh + 0.6f, 8.4f, "", false); b.Box(pale, in3 - 3.4f, hy + hh + 1, -8.7f, fx + 1.3f, hy + hh + 1.7f, 8.7f, "", false); });
         });
         b.Thing("hall", () =>
@@ -263,13 +297,15 @@ static partial class RoomPlans
             // paneled all around: a cherub, a palm tree, a cherub (41:17-20)
             var wood = new Look(Stuff.Carved, Rgb(0xDDA76C), 0.15f, Cell: 1.1f); b.Shape(); b.Panel(new Look(Stuff.Cedar, Rgb(0xFFE6C6)), V(in1, hy + 0.012f, -hz), V(in1, hy + 0.012f, hz), V(fx - 0.2f, hy + 0.012f, hz), V(fx - 0.2f, hy + 0.012f, -hz), 14, 5);
             Lining(b, wood, V(in0, hy, hz - 0.02f), V(in1, hy, hz - 0.02f), 9); Lining(b, wood, V(in1, hy, -hz + 0.02f), V(in0, hy, -hz + 0.02f), 9);
+            // double doors, each leaf of two panels, carved like the walls (41:23-25)
+            foreach (var z in new[] { -1, 1 }) { Leaf(b, wood, V(in0 - 1.3f, hy + 0.03f, z * 2.66f), V(in0, hy + 0.03f, z * 2.66f), 7.2f, 0.08f); Leaf(b, wood, V(in0, hy + 0.03f, z * 2.78f), V(in0 - 1.3f, hy + 0.03f, z * 2.78f), 7.2f, 0.08f); }
             foreach (var z in new[] { -1, 1 }) for (var i = 0; i < 4; i++) { float x = in1 + 3 + i * 5; b.Box(new Look(Stuff.Glow, Rgb(0xFFF2D6), Glow: 1), x, hy + 10, z * (hz - 0.03f), x + 0.9f, hy + 11.8f, z * hz, "b", false); }
         });
-        b.Thing("table", () => { var wood = new Look(Stuff.Cedar, Rgb(0xE8B98A)); b.Box(wood, in1 + 2.6f, hy, -0.7f, in1 + 4.0f, hy + 0.2f, 0.7f); b.Box(wood, in1 + 2.7f, hy + 0.2f, -0.6f, in1 + 3.9f, hy + 1.45f, 0.6f, "bt"); b.Box(wood, in1 + 2.55f, hy + 1.45f, -0.75f, in1 + 4.05f, hy + 1.6f, 0.75f, "", false); });
+        b.Thing("table", () => { var wood = new Look(Stuff.Cedar, Rgb(0xE8B98A)); /* two cubits square, three high */ b.Box(wood, in1 + 2.775f, hy, -0.525f, in1 + 3.825f, hy + 0.15f, 0.525f); b.Box(wood, in1 + 2.835f, hy + 0.15f, -0.465f, in1 + 3.765f, hy + 1.455f, 0.465f, "bt"); b.Box(wood, in1 + 2.775f, hy + 1.455f, -0.525f, in1 + 3.825f, hy + 3 * c, 0.525f, "", false); });
         b.Thing("holiest", () =>
         {
             var wood = new Look(Stuff.Carved, Rgb(0xEBC07E), 0.25f, Cell: 1.1f);
-            foreach (var z in new[] { -1, 1 }) { b.Box(wood, in2, hy, z * 1.6f, in1, hy + hh, z * hz); b.Box(wood, in1, hy + 0.03f, z * 1.6f, in1 + 1.5f, hy + 6, z * 1.72f, "", false); }
+            foreach (var z in new[] { -1, 1 }) { b.Box(wood, in2, hy, z * 1.6f, in1, hy + hh, z * hz); Leaf(b, wood, V(in1, hy + 0.03f, z * 1.66f), V(in1 + 0.8f, hy + 0.03f, z * 1.66f), 6, 0.06f); Leaf(b, wood, V(in1 + 0.8f, hy + 0.03f, z * 1.75f), V(in1, hy + 0.03f, z * 1.75f), 6, 0.06f); }
             b.Box(wood, in2, hy + 6.2f, -1.6f, in1, hy + hh, 1.6f, "");
             b.Shape(); b.Panel(new Look(Stuff.Cedar, Rgb(0xFFE6C6)), V(in3, hy + 0.012f, -hz), V(in3, hy + 0.012f, hz), V(in1, hy + 0.012f, hz), V(in1, hy + 0.012f, -hz), 6, 5);
             Lining(b, wood, V(in2, hy, hz - 0.02f), V(in3, hy, hz - 0.02f), 9); Lining(b, wood, V(in3, hy, -hz + 0.02f), V(in2, hy, -hz + 0.02f), 9); Lining(b, wood, V(in3 + 0.02f, hy, hz), V(in3 + 0.02f, hy, -hz), 9);
@@ -277,28 +313,31 @@ static partial class RoomPlans
         b.Lamps.Add(new Lamp(V((in0 + in1) / 2 + 4, hy + 9, 0), V(1.5f, 1.35f, 1.05f), 17)); b.Lamps.Add(new Lamp(V(in1 + 4, hy + 8, 0), V(1.2f, 1.05f, 0.8f), 14)); b.Lamps.Add(new Lamp(V(in2 - 6, hy + 5, 0), V(2.2f, 1.9f, 1.35f), 15)); b.Lamps.Add(new Lamp(V(fx - 5.5f, hy + 8, 0), V(1.1f, 1.0f, 0.8f), 14));
         b.Puffs.Add(new Puff(PuffKind.Glow, V(in3 + 2, hy + 3, 0), 9, Rgb(0xFFF0C8), 0.75f, 0));
         for (var i = 0; i < 9; i++) b.Puffs.Add(new Puff(PuffKind.Cloud, V(in3 + 2.5f + i % 3 * 0.8f, hy + 1 + i * 0.75f, MathF.Sin(i * 2.4f) * 2.2f), 3.2f, Rgb(0xFFF3D8), 0.35f, i * 0.13f));
-        b.Box(stone, -R + 6, oy, -16, -I - 106 * c, oy + 8, 16);
+        // the building behind the yard: with its walls 100 cubits from north to south, 80 deep (41:12)
+        b.Box(stone, -R + 3.15f, oy, -I, yard, oy + 8, I);
         // the water from under the threshold, south of the altar, to the east (47:1-12)
         b.Thing("river", () =>
         {
             var water = new Look(Stuff.Water, Rgb(0xCDEBF2), 0.35f, Cell: 1.5f);
             void Run(float x0, float z0, float x1, float z1, float y) { b.Shape(); b.Flat(water, V(x0, y + 0.03f, z0), V(x0, y + 0.03f, z1), V(x1, y + 0.03f, z1), V(x1, y + 0.03f, z0)); foreach (var z in new[] { z0, z1 }) b.Box(pale, x0, y, z - 0.09f, x1, y + 0.07f, z + 0.09f, "b", false); }
-            Run(fx + 0.2f, 8.2f, I, 9.6f, iy); Run(I, 8.0f, R - 9.5f, 9.9f, oy); 
-            b.Shape(); b.Flat(water, V(R, 0.03f, 8), V(R, 0.03f, 10), V(R + 60, 0.03f, 17), V(R + 60, 0.03f, 6)); b.Flat(water, V(R + 60, 0.03f, 6), V(R + 60, 0.03f, 17), V(R + 260, 0.03f, 60), V(R + 260, 0.03f, 10));
-            b.Box(new Look(Stuff.Plain, Rgb(0x2E3A3E)), R, 0, 7.9f, R + 0.02f, 1.1f, 10.1f, "b", false); b.Box(water, R - 9.52f, oy, 8.0f, R - 9.5f + 0.02f, oy + 0.02f, 9.9f, "b", false);
+            // a trickle at first (47:2); only after a thousand cubits (525 m) does it reach the ankles
+            Run(st, 8.7f, I, 9.1f, iy); Run(I, 8.6f, R - 3.15f, 9.2f, oy);
+            b.Shape(); b.Flat(water, V(R, 0.03f, 8.4f), V(R, 0.03f, 9.4f), V(R + 60, 0.03f, 13.5f), V(R + 60, 0.03f, 10)); b.Flat(water, V(R + 60, 0.03f, 10), V(R + 60, 0.03f, 13.5f), V(R + 320, 0.03f, 48), V(R + 320, 0.03f, 14));
+            b.Box(new Look(Stuff.Plain, Rgb(0x2E3A3E)), R, 0, 8.3f, R + 0.02f, 0.5f, 9.5f, "b", false);
             for (var i = 0; i < 14; i++) { var x = R + 8 + i * 11; Tree(b, V(x, 0, 2 + x % 3 - (x - R) * 0.012f), i); Tree(b, V(x + 4, 0, 15 + (x - R) * 0.17f), i + 5); }
         });
         // the glory that comes from the east (43:1-5)
         b.Puffs.Add(new Puff(PuffKind.Glow, V(R + 150, 26, -10), 130, Rgb(0xFFE9B0), 0.9f, 0));
 
-        b.See("wall", V(R + 34, 0, -14), V(R, 4.5f, 4), V(R, 7.4f, -22));
-        b.See("river", V(R + 14, 0, 4.6f), V(R + 40, 0.2f, 12), V(R + 16, 1.8f, 9.6f), V(R + 24, 0, 0));
+        b.See("wall", V(R + 34, 0, -14), V(R, 3.6f, 4), V(R, 4.2f, -22));
+        b.See("river", V(R + 14, 0, 6.6f), V(R + 40, 0.4f, 11), V(R + 16, 1.4f, 9.8f), V(R + 24, 0, 0));
         b.See("gate", V(R + 9, 0, 0.6f), V(R - 8, 4.6f, 0), V(R, 10.5f, 0));
         b.See("glory", V(R - G + 1, oy, 0), V(R + 40, 7.0f, -1), V(R - G + 4, 7.2f, 0), V(R + 4, 0, 0), V(R - 8, oy, 0));
-        b.See("innergate", V(I + G + 14, oy, -4.5f), V(I + 14, 6.8f, 0), V(I + G, 12.6f, 0), V(I + G + 20, oy, 0));
+        b.See("kitchen", V(R - 3.15f - 20 * c, oy, -R + 3.15f + 30 * c - 0.6f), V(R - 3.15f - 17 * c, oy + 0.7f, -R + 5), V(R - 3.15f - 20 * c, oy + 3.4f, -R + 3.15f + 30 * c), V(R - G - 4, oy, 0), V(R - G - 4, oy, -14), V(R - 21, oy, -104));
+        b.See("innergate", V(I + G + 14, oy, -4.5f), V(I + 14, 6.8f, 0), V(I + G, 12.6f, 0), V(R - 21, oy, -104));
         b.See("altar", V(I - 9, iy, -7.5f), V(0, 6.2f, 0), V(0, 12.2f, 0), V(I + G + 6, oy, 0), V(I + G - 6, iy, 0), V(I + 1, iy, 0));
         b.See("house", V(-9.5f, iy, -9.5f), V(-34, 10, 0), V(fx, 17, 0), V(9, iy, -9));
-        b.See("hall", V(in0 - 1.2f, hy, 0.4f), V(in1, 8.6f, -0.6f), V(in0 - 8, 11.5f, 0), V(-17, iy, 0), V(fx, hy, 0));
+        b.See("hall", V(in0 - 1.2f, hy, 0.4f), V(in1, 8.6f, -0.6f), V(in0 - 8, 11.5f, 0), V(-15, iy, 0), V(fx, hy, 0));
         b.See("table", V(in1 + 7.6f, hy, 1.0f), V(in1 + 3.3f, hy + 1, 0), V(in1 + 3.3f, hy + 2.4f, 0));
         b.See("holiest", V(in1 + 0.6f, hy, 0), V(in3, hy + 3, 0), V(in2 - 4, hy + 5, 0), V(in1 + 4.6f, hy, 2.0f), V(in1 + 2, hy, 1.0f));
         return (Day with { Sun = Vector3.Normalize(V(0.66f, 0.70f, 0.30f)), Hills = Rgb(0x8FA37C), HillHeight = 0.08f }, (V(150, 104, 108), 306, -34), 7f);
@@ -317,8 +356,8 @@ static partial class RoomPlans
     static (Sky, (Vector3, float, float), float) NoahsArk(RoomBuilder b)
     {
         Land(b, new Look(Stuff.Grass, Rgb(0xDAD7B0)), -80, -20, 80, 45, 320);
-        const float L = 67.5f, W = 11.25f, base_ = 1.2f, d = 4.3f, wall = 0.35f, top = base_ + 3 * d;
-        var hull = new Look(Stuff.Planks, Rgb(0xE6CDB0), Cell: 1); var inner = new Look(Stuff.Planks, Rgb(0xFFF2DE), Cell: 1); var beam = new Look(Stuff.Planks, Rgb(0xC09A78), Cell: 1); var straw = new Look(Stuff.Straw, Vector3.One);
+        const float L = 67.5f, W = 11.25f, base_ = 1.2f, d = 4.35f, wall = 0.35f, gap = 0.45f, top = base_ + 3 * d;   // three decks and an opening of one cubit: thirty cubits high
+        var hull = new Look(Stuff.Planks, Rgb(0x6E5B4E), 0.12f, Cell: 1);   /* pitched inside and outside (6:14) */ var inner = new Look(Stuff.Planks, Rgb(0xFFF2DE), Cell: 1); var beam = new Look(Stuff.Planks, Rgb(0xC09A78), Cell: 1); var straw = new Look(Stuff.Straw, Vector3.One);
         // props under it, as in a yard
         for (var i = 0; i < 24; i++) { var x = -L + 3 + i * 5.6f; b.Box(beam, x - 0.3f, 0, -W + 0.6f, x + 0.3f, base_, W - 0.6f, "bt", false); foreach (var z in new[] { -1, 1 }) if (!(z > 0 && Math.Abs(x) < 6)) b.Rod(beam, 0.14f, 6, V(x, 0, z * (W + 3.4f)), V(x, base_ + 4.6f, z * (W + 0.1f))); }
         b.Block(-L, -W - 0.4f, L, W - 0.2f, 0, base_ - 0.3f);
@@ -334,15 +373,18 @@ static partial class RoomPlans
         // the opening of a cubit all around under the roof (6:16)
         b.Thing("window", () =>
         {
-            for (var i = 0; i <= 48; i++) { var x = -L + 0.2f + i * 2.8f; foreach (var z in new[] { -1, 1 }) b.Box(beam, x - 0.12f, top, z * (W - 0.05f), x + 0.12f, top + 0.6f, z * (W - 0.3f), "bt", false); }
+            for (var i = 0; i <= 48; i++) { var x = -L + 0.2f + i * 2.8f; foreach (var z in new[] { -1, 1 }) b.Box(beam, x - 0.12f, top, z * (W - 0.05f), x + 0.12f, top + gap, z * (W - 0.3f), "bt", false); }
+            // the window that Noah opened (8:6), its shutter turned back
+            var wy = base_ + 2 * d + 1.2f; b.Box(new Look(Stuff.Glow, Rgb(0xE6EEF4), Glow: 1), -29.45f, wy, W - wall - 0.012f, -28.55f, wy + 0.9f, W - wall, "s", false); b.Box(inner, -30.42f, wy, W - wall - 0.06f, -29.5f, wy + 0.9f, W - wall - 0.01f, "", false);
+            foreach (var (x0, x1, y0, y1) in new[] { (-29.55f, -29.45f, -0.1f, 1f), (-28.55f, -28.45f, -0.1f, 1f), (-29.45f, -28.55f, -0.1f, 0f), (-29.45f, -28.55f, 0.9f, 1f) }) b.Box(beam, x0, wy + y0, W - wall - 0.07f, x1, wy + y1, W - wall, "", false);
             b.Table(V(-29, base_ + 2 * d, 9.8f), Wood, false, 1.2f, 0.6f, 0.9f); 
             foreach (var (x, y, z, c) in new[] { (-29.2f, 0.98f, 9.8f, 0xF6F4F0u), (-28.7f, 0.98f, 9.7f, 0x25262Cu) }) { var at = V(x, base_ + 2 * d + y, z); var l = new Look(Stuff.Plain, Rgb(c)); b.Ball(l, at, V(0.16f, 0.09f, 0.08f), 10); b.Ball(l, at + V(0.14f, 0.09f, 0), V(0.05f, 0.05f, 0.045f), 8); b.Rod(new Look(Stuff.Plain, Rgb(0xD9A03C)), 0.012f, 4, at + V(0.18f, 0.09f, 0), at + V(0.23f, 0.08f, 0)); b.Ball(l, at + V(-0.2f, 0.0f, 0), V(0.12f, 0.025f, 0.05f), 6); }
         });
         b.Roof(() =>
         {
             b.Shape(); var r = hull with { Cell = 2, Both = true };
-            b.Flat(r, V(-L - 1, top + 0.6f, W + 1), V(L + 1, top + 0.6f, W + 1), V(L + 1, top + 2.6f, 0), V(-L - 1, top + 2.6f, 0)); b.Flat(r, V(-L - 1, top + 2.6f, 0), V(L + 1, top + 2.6f, 0), V(L + 1, top + 0.6f, -W - 1), V(-L - 1, top + 0.6f, -W - 1));
-            foreach (var x in new[] { -1, 1 }) { var p = new[] { V(x * L, top + 0.6f, x * W), V(x * L, top + 0.6f, -x * W), V(x * L, top + 2.4f, 0) }; b.Flat(hull, p); }
+            b.Flat(r, V(-L - 1, top + gap, W + 1), V(L + 1, top + gap, W + 1), V(L + 1, top + 2.6f, 0), V(-L - 1, top + 2.6f, 0)); b.Flat(r, V(-L - 1, top + 2.6f, 0), V(L + 1, top + 2.6f, 0), V(L + 1, top + gap, -W - 1), V(-L - 1, top + gap, -W - 1));
+            foreach (var x in new[] { -1, 1 }) { var p = new[] { V(x * L, top + gap, x * W), V(x * L, top + gap, -x * W), V(x * L, top + 2.4f, 0) }; b.Flat(hull, p); }
         });
         // three decks; ramps in the middle aisle lead up
         const float aisle = 2.3f;
@@ -397,8 +439,12 @@ static partial class RoomPlans
             }
         }
         void Pair(Beast a, int k, int i, int side) { var x = -L + (i + 1) * cell; var y = base_ + k * d + 0.02f; b.Animal(a, V(x - 1.05f, y, side * (3.9f + a.Height * 0.62f)), side > 0 ? 18 : 165); b.Animal(a, V(x + 1.1f, y, side * (4.6f + a.Height * 0.72f)), side > 0 ? 335 : 205); }
-        b.Thing("lower", () => { Pair(Elephant, 0, 14, -1); Pair(Giraffe, 0, 13, -1); Pair(Camel, 0, 12, -1); Pair(Lion, 0, 13, 1); Pair(Bear, 0, 14, 1); Pair(Ox, 0, 11, -1); Pair(Horse, 0, 15, -1); Pair(Donkey, 0, 9, 1); Pair(Horse, 0, 9, -1); });
-        b.Thing("middle", () => { Pair(Sheep, 1, 13, -1); Pair(Goat, 1, 14, -1); Pair(Deer, 1, 12, -1); Pair(Sheep, 1, 12, 1); Pair(Donkey, 1, 11, 1); Pair(Goat, 1, 10, -1); Pair(Deer, 1, 9, 1); });
+        b.Thing("lower", () => { Pair(Elephant, 0, 14, -1); Pair(Giraffe, 0, 13, -1); Pair(Camel, 0, 12, -1); Pair(Lion, 0, 13, 1); Pair(Bear, 0, 14, 1); Pair(Donkey, 0, 11, -1); Pair(Horse, 0, 15, -1); Pair(Bear, 0, 9, 1); });
+        b.Thing("middle", () =>
+        {
+            // seven pairs of a clean kind (7:2)
+            for (var i = 0; i < 14; i++) b.Animal(Sheep, V(-L + 14 * cell - 2.1f + i % 4 * 1.35f + i / 4 % 2 * 0.3f, base_ + d + 0.02f, -3.6f - i / 4 * 1.75f), 150 + i * 47 % 70);
+             Pair(Goat, 1, 14, -1); Pair(Deer, 1, 12, -1); Pair(Sheep, 1, 12, 1); Pair(Ox, 1, 11, 1); Pair(Goat, 1, 10, -1); Pair(Deer, 1, 9, 1); });
         b.Thing("food", () =>
         {
             var y = base_ + d; foreach (var (i, side) in new[] { (7, -1), (7, 1), (6, -1), (6, 1), (5, -1) })
