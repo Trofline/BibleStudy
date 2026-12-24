@@ -99,12 +99,14 @@ jobs:
               mv "$DATADIR/glassdiag.log" "shots/glassdiag-$MODE-$SHOW.log" 2>/dev/null || true
             done
           done
-          # the Live Activity: a while of reading, then the app is left; the Dynamic Island and (when the simulator lets itself be locked) the lock screen
+          # the Live Activity: only while the app reads aloud (BIBLESTUDY_LIVETEST), never for reading alone. The app is left meanwhile: the Dynamic
+          # Island and (when the simulator lets itself be locked) the lock screen. When the voice is done, nothing may stay behind.
+          if grep -q "\[live\] show" shots/console-*.txt; then echo "::error::a Live Activity although nothing was read aloud"; touch shots/stuck; fi
           xcrun simctl ui "$DEV" appearance dark
           xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
-          SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-live.txt 2>&1 &
-          # (it begins after 20 seconds of reading; the start itself takes long on some Macs)
-          T=0; until grep -q "\[live\] show: 0" shots/console-live.txt || [ $T -ge 300 ]; do sleep 2; T=$((T+2)); done; sleep 5
+          SIMCTL_CHILD_BIBLESTUDY_LIVETEST=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-live.txt 2>&1 &
+          # (the voice begins after 25 seconds; the start itself takes long on some Macs)
+          T=0; until grep -q "\[live\] show: 0" shots/console-live.txt || [ $T -ge 300 ]; do sleep 2; T=$((T+2)); done; sleep 2
           grep -q "\[live\] show: 0" shots/console-live.txt || { echo "::error::the Live Activity did not start"; touch shots/stuck; }
           xcrun simctl launch "$DEV" com.apple.Preferences; sleep 5
           xcrun simctl io "$DEV" screenshot shots/live-island.png
@@ -114,6 +116,9 @@ jobs:
           osascript -e 'tell application "System Events" to keystroke "l" using command down' || true
           sleep 4
           xcrun simctl io "$DEV" screenshot shots/live-lock.png
+          T=0; until grep -q "\[live\] end$" <(tr -d '\r' < shots/console-live.txt | sed '1,/\[live\] show: 0/d') || [ $T -ge 180 ]; do sleep 2; T=$((T+2)); done; sleep 4
+          grep -q "\[live\] end$" <(tr -d '\r' < shots/console-live.txt | sed '1,/\[live\] show: 0/d') || { echo "::error::the Live Activity stayed after the voice was done"; touch shots/stuck; }
+          xcrun simctl io "$DEV" screenshot shots/live-gone.png
           grep -h "\[live\]" shots/console-live.txt || echo "no [live] lines"
           xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'process CONTAINS "BibleStudyWidget" OR eventMessage CONTAINS "[live]"' 2>/dev/null | tail -30 || true
           cp shots/console-dark-read.txt shots/console-dark.txt

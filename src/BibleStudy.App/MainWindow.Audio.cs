@@ -22,6 +22,7 @@ public partial class MainWindow
     DispatcherTimer? _audioTimer;
     CancellationTokenSource? _audioCts;
     string _audioBook = "";
+    int _audioLoading;   // a chapter is on its way: the pause before it is not the end of listening
     int _audioChapter;
     bool _audioSetting;
 
@@ -106,8 +107,13 @@ public partial class MainWindow
     async Task PlayOtherAsync((string Book, int Chapter) to)
     {
         var follow = ReaderHost.IsVisible && _curBook == _audioBook && _curChapter == _audioChapter && _books.Any(b => b.Id == to.Book);
-        if (follow) await GoToAsync(to.Book, to.Chapter);
-        await StartAudioAsync(to.Book, to.Chapter);
+        _audioLoading++;
+        try
+        {
+            if (follow) await GoToAsync(to.Book, to.Chapter);
+            await StartAudioAsync(to.Book, to.Chapter);
+        }
+        finally { _audioLoading--; LiveReadingSoon(); }
     }
 
     void OnAudioTick()
@@ -138,6 +144,7 @@ public partial class MainWindow
             AudioSlider.Value = Math.Min(AudioSlider.Maximum, _audio.Position.TotalSeconds);
         }
         finally { _audioSetting = false; }
+        LiveReadingSoon();
         static string Clock(TimeSpan t) => $"{(int)t.TotalMinutes}:{t.Seconds:00}";
         AudioTime.Text = _audio.Length > TimeSpan.Zero ? $"{Clock(_audio.Position)} / {Clock(_audio.Length)}" : _audio.State is AudioPlayer.PlayState.Playing or AudioPlayer.PlayState.Paused ? Clock(_audio.Position) : "";
     }
@@ -150,5 +157,6 @@ public partial class MainWindow
         AudioBar.IsVisible = false;
         AudioBtn.IsChecked = false;
         _audioBook = "";
+        LiveReadingSoon();
     }
 }

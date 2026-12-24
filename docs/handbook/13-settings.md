@@ -49,7 +49,7 @@ Your language is missing? Save the **template with the AI instruction**, have an
 - **Colors over the text** when selecting (on by default) and **Select text** either **Word by word** (default) or **Letter by letter**.
 - **Show highlights from other translations** (same words or Strong numbers).
 - **Clicking a cross reference** opens it in context in a new tab (off).
-- **Feel a short tap** when marking and ticking off, and **reading time on the lock screen** (phone only, see [Chapter 19](19-phone.md)).
+- **Feel a short tap** when marking and ticking off, and **reading aloud on the lock screen** (phone only, see [Chapter 19](19-phone.md)).
 - **Names of the Bible books:** as in the translation, always German or always English (also the short names in the picker and charts).
 - **Sub-highlight color:** accent color, a fixed color or your own (**+**).
 - **Audio** (the search also finds it under “sound”):

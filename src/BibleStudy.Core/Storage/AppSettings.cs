@@ -300,7 +300,7 @@ public sealed class AppSettings
     public bool ScrollMarksRead { get; set; }
     /// <summary>Phones: a short tap is felt when something was marked, remembered or ticked off.</summary>
     public bool Haptics { get; set; } = true;
-    /// <summary>iPhone: reading time and chapter on the lock screen and in the Dynamic Island.</summary>
+    /// <summary>iPhone: while a chapter is read aloud, reading time and chapter on the lock screen and in the Dynamic Island.</summary>
     public bool LiveReading { get; set; } = true;
     public bool ChapterHeading { get; set; } = true;
     /// <summary>The landscape in the color of the book behind the head of a chapter, the start page and the page of a book.</summary>

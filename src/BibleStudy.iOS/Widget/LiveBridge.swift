@@ -39,6 +39,8 @@ private enum Live {
     }
 }
 
+private final class Done: @unchecked Sendable { let signal = DispatchSemaphore(value: 0) }
+
 /// 1 = the person allows Live Activities for this app.
 @_cdecl("bs_live_available")
 public func bsLiveAvailable() -> Int32 {
@@ -58,4 +60,14 @@ public func bsLiveShow(_ json: UnsafePointer<CChar>) -> Int32 {
 @_cdecl("bs_live_end")
 public func bsLiveEnd() {
     if #available(iOS 17.0, *) { Live.end() }
+}
+
+/// The app is being closed: waits until iOS has taken the activity away, two seconds at most. Called from the main thread only.
+@_cdecl("bs_live_end_now")
+public func bsLiveEndNow() {
+    guard #available(iOS 17.0, *) else { return }
+    Live.end()
+    let done = Done()
+    Live.after { done.signal.signal() }
+    _ = done.signal.wait(timeout: .now() + 2)
 }

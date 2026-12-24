@@ -181,7 +181,7 @@ public partial class MainWindow
         }
         if (_speakNatural) return;
         SpeakBtn.IsChecked = false;
-        if (_speechMode) { AudioBar.IsVisible = false; _speechMode = false; }
+        if (_speechMode) { AudioBar.IsVisible = false; _speechMode = false; LiveReadingSoon(); }
     });
 
     /// <summary>Several clicks on the speed buttons make one restart, after the last click.</summary>
@@ -273,5 +273,6 @@ public partial class MainWindow
         _voice.Stop();
         if (_speech is { State: SynthesizerState.Speaking }) _speech.SpeakAsyncCancelAll();
         SpeakBtn.IsChecked = false; AudioBar.IsVisible = false; _speechMode = false; _speakNatural = false;
+        LiveReadingSoon();
     }
 }

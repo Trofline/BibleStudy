@@ -890,7 +890,7 @@
                                 <CheckBox x:Name="AutoReadCheck" Content="Kapitel beim Weiterblättern (▶) als gelesen markieren" />
                                 <CheckBox x:Name="ScrollReadCheck" Content="Kapitel als gelesen markieren, wenn ich bis zum Ende gescrollt habe" />
                                 <CheckBox x:Name="HapticsCheck" Content="Kurzes Tippen spüren beim Markieren, Merken und Abhaken" />
-                                <CheckBox x:Name="LiveReadingCheck" Content="Lesezeit und Kapitel auf dem Sperrbildschirm und in der Dynamic Island zeigen" />
+                                <CheckBox x:Name="LiveReadingCheck" Content="Beim Vorlesen Kapitel und Lesezeit auf dem Sperrbildschirm und in der Dynamic Island zeigen" />
                                 <CheckBox x:Name="AutoTagCheck" Content="Beim Speichern den Buchnamen als Tag vergeben" />
                                 <CheckBox x:Name="XrefTabCheck" Content="Klick auf einen Querverweis öffnet ihn im Zusammenhang in einem neuen Reiter" />
                                 <CheckBox x:Name="ShareMarksCheck" Content="Markierungen aus anderen Übersetzungen mitzeigen (gleiche Wörter oder gleiche Strong-Nummern)" />
