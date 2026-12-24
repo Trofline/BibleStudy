@@ -343,6 +343,13 @@ public static class DeltaUpdate
     /// <summary>True when a complete download waits to be installed.</summary>
     public static bool IsReady(string root) => File.Exists(Path.Combine(root, StagingName, ReadyName));
 
+    /// <summary>Throws away an update that was loaded and waits for the program to close; the running version stays.</summary>
+    public static void DiscardWaiting(string root)
+    {
+        File.Delete(Path.Combine(root, StagingName, ReadyName));   // first: without this note the rest counts as unfinished and is never installed
+        Directory.Delete(Path.Combine(root, StagingName), true);
+    }
+
     /// <summary>The user chose "install now": the program starts again when the files are in place (otherwise it just ends and the new version comes at the next start).</summary>
     public static void RequestRestart(string root) => File.WriteAllText(Path.Combine(root, StagingName, RestartName), "");
 

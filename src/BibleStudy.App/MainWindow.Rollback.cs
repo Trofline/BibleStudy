@@ -64,6 +64,47 @@ public partial class MainWindow
         if (installClicked && picked is not null) await InstallChosenVersionAsync(picked, versions[0]);
     }
 
+    static bool IsBetaVersion(string version) => version.EndsWith("-beta", StringComparison.Ordinal);
+
+    /// <summary>A beta that was loaded and waits for the program to close is thrown away: who switched the beta off does not get one more.</summary>
+    void DropWaitingBeta()
+    {
+        var root = DeltaUpdate.RootOf(AppPaths.ProgramDir);
+        if (!DeltaUpdate.IsReady(root) || DeltaUpdate.RestartRequested(root) || !IsBetaVersion(DeltaUpdate.WaitingVersion(root))) return;
+        try { DeltaUpdate.DiscardWaiting(root); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); return; }
+        _updating = false;
+        _trayUpdateText = null; UpdateTrayUpdateItem();
+        UpdateStatus.Text = BetaOffText;
+    }
+
+    static string BetaOffText => L("Beta ausgeschaltet: Du bekommst wieder nur volle Versionen. Die nächste kommt als normales Update.");
+
+    /// <summary>
+    /// The beta was switched off in the settings: when the running version is above the last release, the question comes whether to stay on it
+    /// (until the next release) or to go back to that release. Without an answer (Esc, no internet) one stays.
+    /// </summary>
+    async Task BetaSwitchedOffAsync()
+    {
+        DropWaitingBeta();
+        UpdateStatus.Text = BetaOffText;
+        _updater ??= new Updater(_http);
+        ReleaseVersion? stable;
+        try { stable = (await _updater.ListVersionsAsync(AppPaths.Version, DeltaUpdate.Rid)).FirstOrDefault(); }
+        catch (Exception ex) { ErrorLog.Write(ex); return; }
+        if (stable is null || _settings.BetaUpdates) return;   // switched on again meanwhile
+        var difference = Updater.Parse(stable.Version)!.CompareTo(Updater.Parse(AppPaths.Version));
+        if (difference > 0) await CheckForUpdateAsync(manual: true);   // the last release is newer than this beta: the usual offer
+        if (difference >= 0) return;
+
+        var answer = await AskAsync(L("Beta ausgeschaltet"),
+            L("Möchtest du Version {0} behalten, bis die nächste volle Version kommt, oder zurück zur letzten vollen Version {1}?\n\nVor dem Zurückgehen werden deine Daten gesichert, danach startet das Programm neu. Was die ältere Version noch nicht kennt, bleibt gespeichert, wird dort aber vielleicht nicht angezeigt.", AppPaths.Version, stable.Version),
+            L("Bei dieser Version bleiben"), L("Zurück zu {0}", stable.Version));
+        if (answer != 1 || _settings.BetaUpdates) return;
+        while (_updating && !DeltaUpdate.IsReady(DeltaUpdate.RootOf(AppPaths.ProgramDir))) await Task.Delay(200);   // a beta that was still loading: it is dropped when it is done
+        await InstallVersionAsync(stable, stable);
+    }
+
     async Task InstallChosenVersionAsync(ReleaseVersion v, ReleaseVersion newest)
     {
         var older = Updater.Parse(v.Version) < Updater.Parse(AppPaths.Version);
@@ -71,7 +112,13 @@ public partial class MainWindow
             ? L("BibleStudy {0} wird installiert (du hast {1}).\n\nVorher wird eine Sicherung deiner Daten angelegt. Ältere Versionen kennen Funktionen nicht, die erst später dazukamen: Was du damit angelegt hast, bleibt gespeichert, wird dort aber vielleicht nicht angezeigt.\n\nDie neueste Version wird danach nicht von selbst wieder installiert, du wirst vorher gefragt. Beta-Versionen werden ausgeschaltet.", v.Version, AppPaths.Version)
             : L("BibleStudy {0} wird installiert (du hast {1}). Vorher wird eine Sicherung deiner Daten angelegt, danach startet das Programm neu.", v.Version, AppPaths.Version);
         if (await AskAsync(L("Version {0} installieren", v.Version), text, L("Installieren"), L("Abbrechen")) != 0) return;
+        await InstallVersionAsync(v, newest);
+    }
 
+    /// <summary>Installs a version that was picked and confirmed.</summary>
+    async Task InstallVersionAsync(ReleaseVersion v, ReleaseVersion newest)
+    {
+        var older = Updater.Parse(v.Version) < Updater.Parse(AppPaths.Version);
         UpdateStatus.Text = L("Bereite Version {0} vor …", v.Version);
         DeltaPlan? plan;
         try
