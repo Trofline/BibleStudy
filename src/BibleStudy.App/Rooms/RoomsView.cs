@@ -31,12 +31,14 @@ public sealed class RoomsView : UserControl
     readonly TextBlock _step = new() { FontSize = 12, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
     readonly TextBlock _name = new() { FontSize = 20, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
     readonly TextBlock _text = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
-    readonly TextBlock _doubt = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+    readonly TextBlock _doubt = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    readonly ScrollViewer _doubtBox = new() { MaxHeight = 190, IsVisible = false };
     readonly WrapPanel _verses = new() { ItemSpacing = 6, LineSpacing = 6 };
     readonly Button _play = new() { Classes = { "primary" }, Padding = new(14, 7) };
     readonly Icon _playIcon = new() { IconSize = 15, VerticalAlignment = VerticalAlignment.Center };
     readonly TextBlock _playText = new() { VerticalAlignment = VerticalAlignment.Center };
-    readonly Button _before = Round("M15 6l-6 6 6 6"), _after = Round("M9 6l6 6-6 6"), _over = Round("M12 3l9 5-9 5-9-5z M3 12.5l9 5 9-5 M3 17l9 5 9-5"), _sure = Round("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 11v5.5 M12 7.6v.2");
+    readonly Button _before = Round("M15 6l-6 6 6 6"), _after = Round("M9 6l6 6-6 6"), _over = Round("M12 3l9 5-9 5-9-5z M3 12.5l9 5 9-5 M3 17l9 5 9-5");
+    readonly Button _sure = new() { Classes = { "link" }, Content = L("Was ist überliefert, was angenommen?"), HorizontalAlignment = HorizontalAlignment.Left };
     readonly Border _hint; readonly TextBlock _hintText = new() { FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Foreground = Brushes.White };
     readonly Panel _wait; readonly Image _waitPicture = new() { Stretch = Stretch.UniformToFill, Opacity = 0.55 }; readonly TextBlock _waitText = new() { FontSize = 14, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
     readonly ProgressBar _done = new() { Minimum = 0, Maximum = 1, Width = 220, Height = 4, Margin = new(0, 10, 0, 0) };
@@ -65,12 +67,12 @@ public sealed class RoomsView : UserControl
         _play.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _playIcon, _playText } };
         _play.Click += (_, _) => { if (_canvas.Playing) _canvas.Pause(); else _canvas.Play(); };
         _over.Click += (_, _) => _canvas.SeeFromAbove(!_canvas.FromAbove);
-        _sure.Click += (_, _) => _doubt.IsVisible = !_doubt.IsVisible;
-        ToolTip.SetTip(_sure, L("Was ist überliefert, was angenommen?"));
+        _sure.Click += (_, _) => { _doubtBox.IsVisible = !_doubtBox.IsVisible; _doubtBox.Offset = default; };
+        _doubtBox.Content = _doubt;
 
-        var walk = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new(0, 6, 0, 0), Children = { _before, _play, _after, _over, _sure } };
+        var walk = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new(0, 6, 0, 0), Children = { _before, _play, _after, _over } };
         _verses.Margin = new(0, 4, 0, 0);
-        _card = new Border { CornerRadius = new(18), BorderThickness = new(1), Padding = new(18, 14), Child = new StackPanel { Spacing = 4, Children = { _step, _name, _text, _doubt, _verses, walk } } };
+        _card = new Border { CornerRadius = new(18), BorderThickness = new(1), Padding = new(18, 14), Child = new StackPanel { Spacing = 4, Children = { _step, _name, _text, _verses, _sure, _doubtBox, walk } } };
         _card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface")); _card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder")); _card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsLiftShadow"));
 
         _hint = new Border { Background = new SolidColorBrush(Color.Parse("#0E141C"), 0.74), CornerRadius = new(14), Padding = new(14, 8), Margin = new(16, 12), MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, IsVisible = false, Child = _hintText };
@@ -167,7 +169,7 @@ public sealed class RoomsView : UserControl
     {
         _building?.Cancel(); var stop = _building = new CancellationTokenSource();
         _choice.IsVisible = false; _stage.IsVisible = true; _all.IsVisible = true; _title.IsVisible = true; _title.Text = place.Name; Fit(_stage.Bounds.Size);
-        _place = place; _doubt.Text = place.Doubt; _doubt.IsVisible = false; _hint.IsVisible = false; Tell(0);
+        _place = place; _doubt.Text = place.Doubt; _doubtBox.IsVisible = false; _hint.IsVisible = false; Tell(0);
         if (_canvas.Shown?.Id != place.Id)
         {
             _canvas.Show(null, []); _waitPicture.Source = Picture(place.Id); _waitText.Text = L("{0} wird aufgebaut …", place.Name); _done.Value = 0; _wait.IsVisible = true; _card.IsEnabled = false;

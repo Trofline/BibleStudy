@@ -3,7 +3,7 @@ using System.Numerics;
 namespace BibleStudy.Core.Rooms;
 
 /// <summary>What a face is made of; each has its own little picture (drawn by the program, see RoomTextures) that repeats.</summary>
-public enum Stuff : byte { Plain, Sand, Earth, Paving, Ashlar, Marble, Planks, Cedar, Metal, Carved, Linen, Woven, Veil, Goat, Hide, Water, Rock, Grass, Straw, Inlay, Feather, Bricks, Glow, Flame, Smoke, Blob, LawOne, LawTwo }
+public enum Stuff : byte { Plain, Sand, Earth, Paving, Ashlar, Marble, Planks, Cedar, Metal, Carved, Linen, Woven, Veil, Goat, Hide, Water, Rock, Grass, Straw, Inlay, Feather, Bricks, Glow, Flame, Smoke, Blob, LawOne, LawTwo, Knobs, Net }
 
 public static class StuffSize
 {
@@ -143,6 +143,14 @@ public sealed class RoomBuilder
     {
         var n = Vector3.Normalize(Vector3.Cross(bl - tl, br - tl));
         Add([new(tl, n, 0, 0), new(bl, n, 0, down), new(br, n, across, down), new(tr, n, across, 0)], look);
+    }
+
+    /// <summary>A band around an upright axis (a wreath of knobs, a net), its picture so many times around it.</summary>
+    public void Band(Look look, Vector3 at, float r, float y0, float y1, int sides, float around, float down = 1)
+    {
+        Shape();
+        Corner C(int i, float y, float v) { var (s, c) = MathF.SinCos(i * MathF.Tau / sides); return new Corner(at + new Vector3(c * r, y, s * r), new Vector3(c, 0, s), -around * i / sides, v); }
+        for (var i = 0; i < sides; i++) Add([C(i, y0, down), C(i, y1, 0), C(i + 1, y1, 0), C(i + 1, y0, down)], look);
     }
 
     /// <summary>A box. <paramref name="open"/>: letters of the sides to leave out (n e s w t b).</summary>

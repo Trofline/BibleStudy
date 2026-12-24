@@ -168,6 +168,14 @@ static class RoomTextures
             case Stuff.Planks: return Paint((x, y) => Board(x, y, 4, 0x9C7146, 0xD2A673, 61));
             case Stuff.Cedar: return Paint((x, y) => Board(x, y, 3, 0x7E4526, 0xBA7748, 71));
             case Stuff.Metal: return Paint((x, y) => { var v = 0.80f + 0.14f * Cloudy(x, y, 4, 81) + 0.05f * Noise(x, y, 6, 64, 82) + 0.03f * Hash(x, y, 83); return (v, v, v * 0.985f); });
+            case Stuff.Knobs:   // two rows of ten round knobs
+                return Paint((x, y) => { float u = (x + 0.5f) % 25.6f / 12.8f - 1, v = (y % 128 - 64) / 52f, r = u * u + v * v; var k = r < 0.9f ? 0.62f + 0.42f * MathF.Max(0, 0.75f - 0.45f * v - 0.3f * u) * MathF.Sqrt(1 - r) : 0.50f; return (k, k, k * 0.985f); });
+            case Stuff.Net:     // a net of chains
+                return Paint((x, y) =>
+                {
+                    float a = (x + y) % 64, b = (x - y + 256) % 64; var chain = MathF.Min(MathF.Min(a, 64 - a), MathF.Min(b, 64 - b)); var link = (y % 16 < 8 ? 0.92f : 0.78f);
+                    var k = chain < 6 ? link + 0.1f * (1 - chain / 6) : 0.58f; return (k, k, k * 0.985f);
+                });
             case Stuff.Feather:
             {
                 var bmp = Paint((x, y) => { var v = 0.82f + 0.12f * Noise(x, y, 24, 6, 85); return (v, v, v); });
