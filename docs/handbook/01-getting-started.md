@@ -87,6 +87,7 @@ Another translation is loaded chapter by chapter as soon as you open it, and is 
 
 On the **Help** tab (right sidebar) you find several ways to get to know the program:
 
+- **All features** is the big collection: every feature of the program, from the timer to your own translation. Type what you are looking for in the search field at the top and click a feature: you read how to use it, where to find it and which keys it has. **Open** takes you straight there.
 - **Start tour** shows the most important buttons in two minutes. The button or area currently being explained is **outlined in red**, so it is clear what the text refers to.
 - The **Deep tour** goes through the program step by step with a real example (John 3:16). You do every step yourself, can stop at any time and go on later where you were.
 - The **Quiz** asks how well you know BibleStudy.

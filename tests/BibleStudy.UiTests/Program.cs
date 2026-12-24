@@ -2505,6 +2505,36 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("own translation: an empty chapter says so", win.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Kapitel übersetzen" && b.IsEffectivelyVisible));
 }
 
+// "Alle Funktionen": the collection on the help page, its search, what a feature says and where its button leads (MainWindow.Features)
+{
+    void Timers() { Settle(200); typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle(200); }
+    var guide = BibleStudy.Core.Features.FeatureGuide.All;
+    var lost = guide.Where(f => f.Go.Length > 0 && Call("FeatureAction", f.Go) is null).Select(f => f.Id + " " + f.Go).ToList();
+    Check("features: every button leads somewhere", lost.Count == 0, string.Join(", ", lost));
+    var keys = guide.Where(f => f.Id != "global-key" && f.Keys.Contains('@') && f.Keys.Split(' ').Any(k => !F<System.Collections.IEnumerable>("_keyActions").Cast<object>().Any(a => "@" + a.GetType().GetProperty("Id")!.GetValue(a) == k))).Select(f => f.Id).ToList();
+    Check("features: every shortcut is known", keys.Count == 0, string.Join(", ", keys));
+    Call("RevealSideTab", 13); Settle(600);
+    Click(win.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Classes.Contains("listrow") && b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Alle Funktionen"))); Settle(800);
+    var page = F<Grid>("_features"); var search = F<TextBox>("_featureSearch");
+    List<Button> Rows() => page.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("listrow") && b.IsEffectivelyVisible).ToList();
+    Check("features: all of them are listed", page.IsEffectivelyVisible && Rows().Count == guide.Count, $"{Rows().Count}");
+    Check("features: the search has the focus", search.IsFocused);
+    Click(Rows()[1]); Settle(300);
+    Check("features: a click explains one", page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == guide[1].Text) && page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Leiste oben › Buch"));
+    Shot(win, "features");
+    search.Text = "Zeilenabstand"; Timers();
+    Check("features: the search finds one and opens it", Rows().Count == 1 && page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text!.EndsWith("Aussehen › Zeilenabstand")), $"{Rows().Count}");
+    Shot(win, "features-search");
+    Click(page.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == "Öffnen")); Timers(); Timers();
+    Check("features: its button opens the setting", C<Slider>("LineSlider").IsEffectivelyVisible);
+    Call("ShowFeatures"); Settle(300);
+    search.Text = "qqqq"; Timers();
+    Check("features: nothing found is said", Rows().Count == 0 && F<TextBlock>("_featureNone").IsEffectivelyVisible);
+    search.Text = ""; Timers();
+    Click(page.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "← Zurück zur Hilfe")); Settle(400);
+    Check("features: back to the help page", !page.IsVisible && C<Button>("TourBtn").IsEffectivelyVisible);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

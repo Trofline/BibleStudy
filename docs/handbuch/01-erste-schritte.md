@@ -87,6 +87,7 @@ Eine andere Übersetzung wird Kapitel für Kapitel geladen, sobald du sie öffne
 
 Auf dem Reiter **Hilfe** (rechte Leiste) lernst du das Programm auf mehreren Wegen kennen:
 
+- **Alle Funktionen** ist die große Sammlung: jede Funktion des Programms, vom Timer bis zur eigenen Übersetzung. Tippe oben ins Suchfeld, was du suchst, und klicke eine Funktion an: Du liest, wie du sie benutzt, wo du sie findest und welche Tasten sie hat. **Öffnen** bringt dich gleich dorthin.
 - **Rundgang starten** zeigt in zwei Minuten die wichtigsten Knöpfe. Der Knopf oder Bereich, der gerade erklärt wird, ist **rot umrandet**, damit klar ist, worauf sich der Text bezieht.
 - Der **Tiefen-Rundgang** geht an einem echten Beispiel (Johannes 3,16) Schritt für Schritt durch das Programm. Du machst jeden Schritt selbst, kannst jederzeit aufhören und später dort weitermachen.
 - Das **Quiz** fragt, wie gut du BibleStudy kennst.

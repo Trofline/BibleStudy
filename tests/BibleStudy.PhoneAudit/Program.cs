@@ -293,6 +293,16 @@ foreach (var (w, h) in sizes)
             Type(sbox, "Licht");
             var hits = ((System.Collections.IEnumerable?)win.FindControl<ListBox>("SearchList")!.ItemsSource)?.Cast<object>().Count() ?? 0;
             Func("Suche: ein Wort findet Verse", hits > 0, $"{hits} Treffer, „{win.FindControl<TextBlock>("SearchInfo")?.Text}“");
+            // the collection of all features: a row opens, its button leads there, and the back key goes back to the help page
+            Call("ShowFeatures"); Settle(1500);
+            var features = (Grid)Get("_features")!;
+            List<Button> Listed() => features.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("listrow") && b.IsEffectivelyVisible).ToList();
+            var listed = Listed().Count;
+            if (listed > 2) Listed()[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle(400); Shot($"{w}x{h}_features");
+            Func("Hilfe: alle Funktionen stehen da und erklären sich", listed == BibleStudy.Core.Features.FeatureGuide.All.Count && features.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == "Mehr › Gehe zu und Befehle"), $"{listed} Zeilen");
+            Call("OnPhoneBack"); Settle(500);
+            Func("Hilfe: Zurück führt von den Funktionen zur Hilfe", !features.IsVisible && win.FindControl<Button>("TourBtn")!.IsEffectivelyVisible, $"{features.IsVisible}");
             // the title at the top: the book picker takes a whole passage too
             CloseAll(); Call("ShowReader"); Settle(300);
             Call("ShowBookPicker", pTitle, pTitle); Settle(600);
