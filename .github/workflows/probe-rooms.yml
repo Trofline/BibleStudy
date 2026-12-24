@@ -1,0 +1,85 @@
+name: Probe rooms
+on:
+  push:
+    branches: [claude/project-thread-c8pw91]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    # GitHub's Intel Mac (its arm64 Macs ran out: jobs waited for an hour and were then given up), or the owner's own one while the repository variable OWN_MAC contains "simulator" (tools/mac-runner/README.md).
+    # Only the owner's own pull requests go there; the Mac checks that again itself.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Use the .NET 10 SDK, Xcode 26.6 and the iOS workload
+        run: |
+          SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
+          APP=/Applications/Xcode_26.6.app
+          [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_26.6*.app 2>/dev/null | sort -V | tail -1)
+          [ -d "$APP" ] || APP=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          echo "Using $APP"
+          # (an own Mac has it chosen already: no administrator there)
+          [ "$(xcode-select -p)" = "$APP/Contents/Developer" ] || sudo -n xcode-select -s "$APP/Contents/Developer"
+          xcodebuild -version
+          SDKS="$APP/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs"
+          if [ ! -e "$SDKS/MacOSX.sdk" ]; then NEW=$(ls -d "$SDKS"/MacOSX*.sdk 2>/dev/null | sort -V | tail -1); [ -n "$NEW" ] && sudo ln -s "$NEW" "$SDKS/MacOSX.sdk"; fi
+          echo '{"microsoft.net.sdk.ios": "26.5.10318/10.0.100"}' > rollback.json
+          dotnet workload install ios --from-rollback-file rollback.json
+      - name: Build for the simulator
+        run: |
+          RID=iossimulator-arm64; [ "$(uname -m)" = x86_64 ] && RID=iossimulator-x64
+          dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r $RID \
+            -p:EnableCodeSigning=false $([ $RID = iossimulator-x64 ] && echo '-p:UseInterpreter=true -p:MtouchInterpreter=all') -v:m
+          APP=$(find src/BibleStudy.iOS/bin/Release -path "*$RID*" -name "*.app" -maxdepth 6 -type d | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
+          src/BibleStudy.iOS/Widget/build.sh "$APP" iphonesimulator
+          # unsigned, the simulator kills the app at once (SIGKILL, Code Signature Invalid): sign it ad hoc, no certificate needed
+          # a library of the iOS workload brings a signature that codesign will not replace on some runners ("timestamps differ by
+          # 182 seconds - check your system clock"): the old signature is taken off first, and no time server is asked
+          find "$APP" -name "*.dylib" -o -name "*.framework" -maxdepth 3 | while read f; do codesign --remove-signature "$f" 2>/dev/null || true; codesign --force --sign - --timestamp=none "$f"; done
+          codesign --force --sign - --timestamp=none "$APP/PlugIns/BibleStudyWidget.appex"
+          codesign --force --sign - --timestamp=none "$APP"; codesign -dv "$APP" 2>&1 | head -5
+      - name: Start a simulator
+        run: |
+          xcrun simctl list runtimes
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name']]; print(ids[0])")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"; echo "Device: $DEV"
+          # (on an own Mac the simulator is still there from the run before: start clean)
+          xcrun simctl shutdown "$DEV" 2>/dev/null || true; xcrun simctl erase "$DEV"
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          # the terms are taken as read (else the app waits on them and the reading view is never seen); the data folder is set
+          # by BIBLESTUDY_DATADIR so it is known here
+          DATA=$(xcrun simctl get_app_container "$DEV" de.trofline.biblestudy data)
+          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          mkdir -p "$DATA/Documents/ci"; printf '{"LastSeenVersion":"'"$VER"'","TermsAccepted":"1|2026-01-01","Language":"en","SourcesNoticeSeen":"1","StartOnHome":false,"BookId":"JHN","Chapter":3,"TourPending":false,"BackupAsked":true,"TabToursAsked":true,"TabToursOff":true,"DeepTourOffered":true,"ReadGesturesSeen":true}' > "$DATA/Documents/ci/settings.json"
+          echo "DATADIR=$DATA/Documents/ci" >> "$GITHUB_ENV"
+      - name: Walk through every place in 3D
+        run: |
+          mkdir -p shots
+          for ROOM in tabernacle solomon herod ezekiel ark; do
+            xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
+            SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 SIMCTL_CHILD_BIBLESTUDY_ROOM=$ROOM SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_NOAUTOLOAD=1 SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG_SHOW=rooms \
+              xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/rooms-$ROOM.txt 2>&1 &
+            PID=$!
+            T=0; until grep -q "\[rooms\] all done\|FAILED" shots/rooms-$ROOM.txt || ! kill -0 $PID 2>/dev/null || [ $T -ge 300 ]; do sleep 2; T=$((T+2)); [ $((T % 40)) = 0 ] && xcrun simctl io "$DEV" screenshot shots/$ROOM-$T.png >/dev/null 2>&1; done
+            echo "==== $ROOM after $T s"; grep -v glassdiag shots/rooms-$ROOM.txt | tail -40
+            kill $PID 2>/dev/null || true
+          done
+          sleep 15
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*Bible* 2>/dev/null | head -2); do echo "---- $f"; head -c 60000 "$f"; echo; done
+          cat "$DATADIR/errors.log" | tail -80 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rooms-${{ matrix.os }}
+          path: shots
