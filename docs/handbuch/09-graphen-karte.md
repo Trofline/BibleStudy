@@ -69,7 +69,7 @@ Unter **Ansichten → Orte in 3D** oder über die Karte auf der Startseite gehst
 - **In die Bundeslade sehen:** Die letzte Station in der Stiftshütte und in Salomos Tempel nimmt den Deckel weg. Im Tempel zur Zeit Jesu gab es keine Lade mehr.
 - **Rundgang:** führt dich von Station zu Station. Die Leertaste hält an.
 - **Von oben ansehen:** zeigt den ganzen Ort ohne Dächer.
-- Der Knopf **ⓘ** sagt, was überliefert und was angenommen ist.
+- **Was ist überliefert, was angenommen?** auf der Karte sagt, welche Maße aus der Bibel kommen und was angenommen ist, weil sie dazu nichts sagt.
 
 Beim ersten Öffnen wird ein Ort einige Sekunden lang aufgebaut, auf älteren Handys länger. Es wird nichts aus dem Internet geladen.
 
