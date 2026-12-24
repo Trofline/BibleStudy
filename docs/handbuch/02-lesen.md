@@ -52,7 +52,7 @@ Ein Klick auf einen Vers **wählt ihn aus**. Alles, was sich auf einen Vers bezi
 | **Kopieren** › | den markierten Text, den Vers mit Stelle, nur die Stelle oder einen Link, der den Vers in BibleStudy öffnet |
 | **Notizen** › | Notiz schreiben, Merken, Ganzes Kapitel merken, Überschrift davor einfügen, Sprachnotiz, Kommentar zu diesem Vers |
 | **Lesepfad** › | Verse in eine Lesereihenfolge bringen, siehe [Lesepfade](05-notizen-markierungen-lesezeichen.md#lesepfade) |
-| **Mehr mit diesem Vers** › | Auf dem Beamer zeigen, Als Bild exportieren, Zum Auswendiglernen, Zur Leseliste, In neuem Lese-Reiter öffnen, Auf eine Canvas legen, Zum To-do hinzufügen, Neues Dokument aus diesem Vers, In offenes Dokument einfügen, Vorlesen |
+| **Mehr mit diesem Vers** › | Auf dem Beamer zeigen, Zu meinen Folien, Als Bild exportieren, Zum Auswendiglernen, Zur Leseliste, In neuem Lese-Reiter öffnen, Auf eine Canvas legen, Zum To-do hinzufügen, Neues Dokument aus diesem Vers, In offenes Dokument einfügen, Vorlesen |
 | **Studium** › | Kapitel-Bericht, Querverweise, Eigenen Querverweis setzen, Grundtext Wort für Wort, Wort erklären (nur mit markiertem Wort), Lesarten (nur Neues Testament) |
 
 Ist die Übersetzung nicht gemeinfrei, steht beim Kopieren die Adresse des Lizenztextes mit dabei.

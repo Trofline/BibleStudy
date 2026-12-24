@@ -52,7 +52,7 @@ A click on a verse **selects it**. Everything that relates to a verse relates to
 | **Copy** › | the marked text, the verse with its reference, only the reference, or a link that opens the verse in BibleStudy |
 | **Notes** › | Write note, Bookmark, Bookmark whole chapter, Insert heading in front, Voice note, Commentary on this verse |
 | **Reading path** › | puts verses into a reading order, see [Reading paths](05-notes-highlights-bookmarks.md#reading-paths) |
-| **More with this verse** › | Show on the projector, Export as picture, For memorizing, To reading list, Open in a new reading tab, Put on a canvas, Save as to-do, New document from this verse, Insert into open document, Read aloud |
+| **More with this verse** › | Show on the projector, To my slides, Export as picture, For memorizing, To reading list, Open in a new reading tab, Put on a canvas, Save as to-do, New document from this verse, Insert into open document, Read aloud |
 | **Study** › | Chapter report, Cross-references, Add own cross reference, Original text word by word, Explain word (only with a marked word), Variant readings (New Testament only) |
 
 If the translation is not public domain, the address of its license text goes along when you copy.
