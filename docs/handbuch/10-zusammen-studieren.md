@@ -47,7 +47,7 @@ Bei einer Person im selben Netzwerk erscheint **Freundschaftsanfrage senden**, e
 ## 10.2 Was ihr tun könnt
 
 - **Chatten.** Der Chat ist eine eigene Kachel mit fester Höhe: Neue Nachrichten erscheinen unten und bleiben im Blick, die Knöpfe drumherum verrutschen nicht. Hast du nach oben gescrollt, bringt dich **Neue Nachrichten ↓** wieder nach unten. Du siehst, wenn die andere Person schreibt. Ist die Seite zu, meldet ein kleiner Hinweis neue Nachrichten.
-- **Chat gespeichert.** Chat und geteilte Verse werden nur auf deinem Gerät gespeichert, für jede Person getrennt. Bist du wieder mit derselben Person im Raum (erkannt an ihrer festen Kennung, nicht am Namen), steht euer bisheriger Chat oben; mit jemand anderem beginnt ein neuer. Ausschalten oder leeren: **Einstellungen → Meine Daten → Chats**.
+- **Chat gespeichert.** Chat und geteilte Verse werden nur auf deinem Gerät gespeichert, für jede Person getrennt. Bist du wieder mit derselben Person im Raum (erkannt an ihrer festen Kennung, nicht am Namen), steht euer bisheriger Chat oben; mit jemand anderem beginnt ein neuer. Ausschalten oder leeren: **Einstellungen → Vaults → Chats**.
 - **Leiten:** Wer auf **Ich leite** tippt, gibt die Stelle vor. Alle anderen springen automatisch mit, bis sie selbst blättern; dann erscheint **Wieder folgen**.
 - **Mitscrollen:** Solange jemand leitet, wird auch das Scrollen übertragen. Der Vers in der Mitte des Leiter-Fensters steht bei allen anderen ebenfalls in der Mitte, auch wenn Fenster und Schriftgrößen verschieden sind. Scrollst du selbst (Mausrad, Finger), hat das für drei Sekunden Vorrang.
 - **Durch einen Lesepfad führen:** Wer leitet, wählt unter **Durch einen Lesepfad führen** einen seiner Lesepfade und geht mit **Weiter** und **Zurück** Schritt für Schritt hindurch. Alle sehen, welcher Schritt es ist; die Verse des Schritts sind in der Farbe des Lesepfads eingerahmt. Mit **Lesepfad behalten** speichern die anderen den Pfad in ihrem Vault.
@@ -66,7 +66,7 @@ Bei einer Person im selben Netzwerk erscheint **Freundschaftsanfrage senden**, e
 - **Die eigene Bibelstelle mitsenden** und **der Stelle der anderen Person folgen.**
 - Markierungen mitsehen (Zusammen-Markierungen).
 
-### Sprechen und Kamera (am Computer)
+### Sprechen und Kamera
 
 Unter **Sprechen und Kamera**:
 
@@ -74,10 +74,20 @@ Unter **Sprechen und Kamera**:
 - **Mikrofon an (Gespräch):** wie ein Anruf, bis du es wieder ausschaltest. Mit Kopfhörern gibt es kein Echo. Der Ton geht in voller Qualität (48 kHz) und nicht wie beim Telefon; Sprachnachrichten bleiben kleiner (16 kHz).
 - **Sprachnachricht:** antippen, sprechen, noch einmal antippen; höchstens 2 Minuten. Die anderen spielen sie mit **▶ Abspielen** ab.
 - **Kamera an:** Dein Bild erscheint bei allen als kleine Kachel; **Videos groß** zeigt alle Bilder in einem eigenen Fenster.
-- **Bildqualität:** unter **Mikrofon und Kamera wählen**: niedrig, mittel, **HD (720p)** (Standard) oder **Full HD (1080p)**, dazu **30 oder 60 Bilder pro Sekunde**. Die Kamera geht als Videostrom (H.264): Gesendet wird nur, was sich von Bild zu Bild ändert. Pro Person mit Kamera braucht HD etwa 2,5 Mbit/s zum Senden, Full HD etwa 5 Mbit/s, mit 60 Bildern pro Sekunde die Hälfte mehr. Ruckelt das Bild oder kommt es spät an, wähle eine niedrigere Stufe. Kommt das Bild nicht hinterher, springt BibleStudy zum nächsten vollständigen Bild (höchstens zwei Sekunden), damit es nicht immer weiter verzögert. Alle brauchen dafür die neueste BibleStudy-Version. Auf dem Handy siehst du die Bilder der anderen.
+- **Bildqualität:** unter **Mikrofon und Kamera wählen**: niedrig, mittel, **HD (720p)** (Standard) oder **Full HD (1080p)**, dazu **30 oder 60 Bilder pro Sekunde**. Die Kamera geht als Videostrom (H.264): Gesendet wird nur, was sich von Bild zu Bild ändert. Pro Person mit Kamera braucht HD etwa 2,5 Mbit/s zum Senden, Full HD etwa 5 Mbit/s, mit 60 Bildern pro Sekunde die Hälfte mehr. Ruckelt das Bild oder kommt es spät an, wähle eine niedrigere Stufe. Kommt das Bild nicht hinterher, springt BibleStudy zum nächsten vollständigen Bild (höchstens zwei Sekunden), damit es nicht immer weiter verzögert. Alle brauchen dafür die neueste BibleStudy-Version.
 - **Die anderen hören** schaltet den Ton der anderen aus und an. Unter **Mikrofon und Kamera wählen** suchst du die Geräte aus.
 
-Unter Windows geht Sprechen ohne Zusatz. Für die Kamera (und unter Mac und Linux auch für den Ton) braucht BibleStudy das freie Programm **FFmpeg**: unter Windows im Download-Manager unter **Kamera und Ton** (rund 110 MB), am Mac mit `brew install ffmpeg`, unter Linux mit der Paketverwaltung (`sudo apt install ffmpeg`). Ist FFmpeg schon installiert, wird es benutzt. Auf dem Handy kommen Sprechen und Kamera später.
+Unter Windows geht Sprechen ohne Zusatz. Für die Kamera (und unter Mac und Linux auch für den Ton) braucht BibleStudy das freie Programm **FFmpeg**: unter Windows im Download-Manager unter **Kamera und Ton** (rund 110 MB), am Mac mit `brew install ffmpeg`, unter Linux mit der Paketverwaltung (`sudo apt install ffmpeg`). Ist FFmpeg schon installiert, wird es benutzt.
+
+**Am Handy:** Das **iPhone** kann das alles auch, ohne Zusatz: Mikrofon, Gedrückt halten zum Sprechen, Kamera und Sprachnachrichten. Beim ersten Mal fragt es nach der Erlaubnis. Auf **Android** siehst du Kameras und Bildschirme der anderen und spielst Sprachnachrichten ab; eigenes Mikrofon und eigene Kamera kommen dort später.
+
+### Bildschirm teilen (am Computer)
+
+**Bildschirm teilen** zeigt den anderen einen deiner Monitore, zum Beispiel eine Karte oder ein Dokument. Du wählst den Monitor anhand kleiner Vorschauen und bestätigst. Solange es läuft, steht in Rot **Du teilst diesen Bildschirm** da: Die anderen sehen alles, was darauf ist, schließe also vorher Privates. **Teilen beenden** hört auf, *Anderen Bildschirm wählen …* wechselt den Monitor.
+
+### Dateien senden
+
+**Datei senden** schickt eine Datei direkt an die anderen, am Computer bis 100 MB, am Handy bis 50 MB. Die andere Person sieht Name und Größe und wählt *Annehmen und speichern …* oder *Ablehnen*; ohne ihr Ja wird nichts gespeichert.
 
 Nichts wird aufgezeichnet, außer einer Sprachnachricht, die du selbst sendest. Ton und Bild laufen über dieselbe verschlüsselte Verbindung wie alles andere.
 

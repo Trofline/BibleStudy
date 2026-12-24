@@ -23,7 +23,7 @@ Texts from plugin translations are kept in memory only, are never written to dis
 
 ## 12.4 Writing your own plugins
 
-The guide is in [PLUGINS.md](../../PLUGINS.md) (also available in the program under *Settings → Guide for plugin authors*). In short:
+The guide is in [PLUGINS.md](../../PLUGINS.md) (also available in the program under *Settings → Plugins → Guide for plugin authors*). In short:
 
 - A plugin is a folder with a `plugin.json` (id, name, version, author, description, **contentNotice**, `provides`, `command`, `args`).
 - Requests and responses are **one line of JSON each**, over standard input and output. A request that takes longer than 30 seconds is aborted and the plugin is restarted.

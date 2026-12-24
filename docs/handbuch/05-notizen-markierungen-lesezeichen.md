@@ -18,7 +18,17 @@ Alles, was du selbst schreibst oder markierst, gehört zum **aktiven Vault** (de
 
 Verse mit Notiz tragen ein ✎ neben der Versnummer. Darunter im Reiter stehen alle deine Notizen; ein Klick darauf springt zur Stelle.
 
+**Notiz zum ganzen Kapitel:** Der Chip **Kapitelnotiz** unter der Kapitelnummer schreibt eine Notiz, die zum ganzen Kapitel gehört statt zu einem einzelnen Vers.
+
 Du kannst einen Vers auch mit der Maus in eine Notiz tragen: die **Versnummer** gedrückt halten, zur Seite ziehen und auf dem Notizfeld, einer Notiz, einem Dokument oder einem Ordner loslassen. Hältst du unterwegs kurz über einem Zeichen der Leiste an, öffnet sich der Bereich. **Esc** bricht ab.
+
+### Handschrift und Bilder
+
+In Notizen und Dokumente passen **Bilder** und **Handschrift**. *Handschrift* öffnet ein Blatt mit **Stift**, **Textmarker** und **Radierer** (er nimmt ganze Striche weg), Farben, drei Strichstärken, Rückgängig und Wiederholen und liniertem Papier. Ein Stift mit Druckstufen schreibt dünner und dicker, und dein Handballen wird beim Schreiben damit ignoriert. Tippe eine Zeichnung später an, um weiterzuschreiben. **Abbrechen** verwirft die Änderungen, Schließen behält sie.
+
+### Frühere Fassungen
+
+*Frühere Fassungen …* bei einer Notiz oder einem Dokument zeigt, wie der Text vorher aussah, und holt eine alte Fassung zurück. Höchstens alle 10 Minuten wird eine Fassung behalten, die letzten 50 bleiben. Sie liegen nur auf diesem Gerät.
 
 ### Sprachnotiz zu einem Vers
 
@@ -57,6 +67,7 @@ Im Reiter **Markierungen** ordnet der Knopf mit der **Palette** die Liste nach *
 Im Reiter **Explorer** (rechte Leiste) siehst du alle Markierungen und Notizen wie im Datei-Explorer: mit Ordnern und Unterordnern, einem Baum links, dem Pfad oben und einer sortierbaren Liste (Klick auf eine Spaltenüberschrift).
 
 - **Bearbeiten:** Einträge und Ordner per Ziehen in einen Ordner legen, oder **Strg+X** / **Strg+V**. **Doppelklick** oder **Enter** öffnet, **Entf** löscht, **Strg+Z** macht Löschen, Verschieben und Umbenennen rückgängig. Pfeiltasten wählen, mit Umschalt mehrere, **Strg+A** alles.
+- **Mit einem Rahmen auswählen:** Zieh die Maus von einer freien Stelle aus über die Liste; alles im Rahmen ist gewählt.
 - **Tippen springt:** Wer „u“ tippt, landet beim ersten Eintrag mit „u“. Schnell weitergetippt wird genauer gesucht. Das Feld darüber filtert den Ordner.
 - **Mehrere auf einmal:** Auswählen, dann Rechtsklick: **Farbe ändern …** und **Tags** (hinzufügen oder entfernen) für alle gewählten Markierungen. Auch das lässt sich zurücknehmen.
 - **Auswählen wie in der Galerie:** Der Knopf **Auswählen** (am Handy auch langes Drücken auf einen Eintrag) macht aus jeder Zeile ein Kästchen zum Abhaken. Antippen hakt an oder ab, nichts öffnet sich. Unten zeigt eine Leiste, wie viele gewählt sind, und macht etwas mit allen: **Alle**, **Verschieben**, **Lesepfad** (in der Reihenfolge, in der du angetippt hast), **Mehr …** (Farbe, Tags, anderer Vault) und **Löschen**. **Fertig** beendet das Auswählen.
@@ -65,7 +76,16 @@ Im Reiter **Explorer** (rechte Leiste) siehst du alle Markierungen und Notizen w
 - **In einen anderen Vault kopieren oder verschieben:** Markierungen und Notizen lassen sich in einen anderen Vault kopieren oder verschieben, mit Farbe, Notiz, Tags und ihrem Ordner. Lange Ordnernamen enden im Baum und im Pfad mit „…“.
 - **Rückgängig auch im Lesetext:** Wird eine Markierung im Text oder im Reiter *Markierungen* entfernt, erscheint unten kurz **Rückgängig**.
 - **Exportieren:** Rechtsklick auf einen Ordner → als PDF / Drucken oder als Markdown-Datei.
+- **Mit anderen teilen:** Rechtsklick auf einen Ordner → *Exportieren → Zum Teilen mit BibleStudy …*, oder mehrere Einträge wählen und *Teilen …* nehmen (am Handy: *Auswählen → Mehr …*). Daraus wird eine ZIP-Datei. Wer sie importiert, wählt das Ziel: neuer Ordner, vorhandener Ordner, direkt in den Vault oder neuer Vault. Was schon da ist, kommt nicht doppelt.
 - **Notizen verlinken:** Bibelstellen in einer Notiz (zum Beispiel Joh 3,16) werden unter der Notiz zu Links. Die Notiz zu Joh 3,16 zeigt unten, welche anderen Notizen auf sie verweisen.
+
+### Der Quick Editor
+
+Der Reiter **Quick Editor** neben dem Explorer zeigt deine Vaults **nebeneinander**, damit du schnell aufräumen kannst. *Vaults …* wählt, welche.
+
+- **Zieh** Ordner, Markierungen, Notizen und Dokumente in andere Ordner, auch in einen anderen Vault. **Strg+Klick** wählt mehrere. Am Handy tippst du die Einträge an und dann auf *Verschieben*.
+- Leg einen **neuen Ordner** an, benenne ihn um (**F2**) oder nimm im Menü *Verschieben nach …*. Löschst du einen Ordner, rückt sein Inhalt eine Ebene nach oben.
+- Die **Suche** filtert die Listen, **Strg+Z** nimmt den letzten Schritt zurück.
 
 ### Lesepfade
 
@@ -74,7 +94,7 @@ Ein **Lesepfad** verbindet Verse (markiert oder nicht) in der Reihenfolge, in de
 - **Anlegen:** Rechtsklick auf einen Vers (am Handy langes Drücken) → **Lesepfad** → *Neuer Lesepfad ab hier …*. Weitere Verse hängst du mit *An „…“ anhängen* an. Sind mehrere Verse gewählt, kommen sie alle hinein. Im Explorer machen **Auswählen** und **Lesepfad** aus gewählten Markierungen einen Pfad.
 - **Im Text:** Am linken Rand steht bei jedem Schritt seine **Nummer** in der Farbe des Pfads. Von Schritt zu Schritt im selben Kapitel führt ein **Pfeil** am Rand entlang, wie die Sprünge neben dem Code in einem Disassembler (etwa IDA). Jeder Pfeil hat seine eigene Spur, damit sich nichts überdeckt. Ein Pfeil nach oben (zurück) ist gestrichelt.
 - **Weiterlesen:** Unter jedem Schritt steht eine kleine Leiste: der Schritt davor, Name und Nummer (zum Beispiel „2/5“) und der nächste Schritt, auch in einem anderen Kapitel oder Buch. Ein Klick geht dorthin.
-- **Bearbeiten:** *Lesepfad → Lesepfade bearbeiten …* (oder ein Klick auf die Nummer am Rand) (oder ein Klick auf den Namen unter dem Vers): Schritte nach oben und unten schieben, herausnehmen, umbenennen, Farbe ändern, löschen. Dort schaltest du auch die Pfeile am Rand ab.
+- **Bearbeiten:** *Lesepfad → Lesepfade bearbeiten …* (oder ein Klick auf die Nummer am Rand oder auf den Namen unter dem Vers): Schritte nach oben und unten schieben, herausnehmen, umbenennen, Farbe ändern, löschen. Dort schaltest du auch die Pfeile am Rand ab.
 - **Schnell anhängen:** Ganz oben im Vers-Menü steht *＋ An „…“ anhängen*: Das hängt den Vers (oder die gewählten Verse) an den Lesepfad, den du zuletzt benutzt hast. Hast du am Handy Verse über ihre Nummer gewählt, steht derselbe Knopf in der Farbleiste über den Versen.
 - **Im Explorer:** Ein Lesepfad kann zu einem **Ordner** gehören: Rechtsklick auf den Ordner (oder in den freien Platz der Liste) → **Lesepfade** und den Pfad anhaken, oder im Fenster *Lesepfade bearbeiten* auf **Ordner …**. *Neuer Lesepfad aus diesem Ordner …* macht aus allen Einträgen des Ordners einen Pfad, in der Reihenfolge der Bibel. Öffnest du den Ordner, steht über der Liste der Pfad mit **▶ Lesen** (zum ersten Schritt) und **Ordnen …**, und am linken Rand führen Pfeile von Eintrag zu Eintrag in der Reihenfolge des Pfads. Änderst du die Reihenfolge der Schritte oder sortierst die Liste anders, werden die Pfeile neu gezeichnet. Rechtsklick auf einen Eintrag → **Lesepfad** schiebt ihn früher oder später, nimmt ihn heraus oder hängt ihn an einen Pfad. Benennst du den Ordner um oder verschiebst ihn, bleibt der Pfad bei ihm.
 - **Neue Verse im Ordner:** Kommen in einen Ordner mit Lesepfad neue Verse (markiert direkt in den Ordner oder hineingeschoben), fragt ein Hinweis **einmal**, ob sie **hinten an den Lesepfad angehängt** werden sollen. Der Pfad wird dabei nie neu gebaut: Was du an Reihenfolge und Schritten geändert hast, bleibt. Sagst du *Anhängen*, kommen auch spätere neue Verse dieses Ordners von selbst hinten dazu; sagst du *Nein, danke*, bleibt der Pfad, wie er ist, und der Hinweis kommt nicht wieder.
@@ -88,11 +108,11 @@ Lesepfade gehören zum Vault, werden mitgesichert und mitsynchronisiert (auch, z
 
 Lesezeichen sind die einfachste Liste: Verse, zu denen du später zurückspringen willst, ohne Notiz.
 
-- **Setzen:** Vers anklicken, dann **Merken** oben oder **Strg+D**. Noch einmal drücken nimmt es zurück. Auch im Vers-Menü: *Merken / nicht mehr merken*.
+- **Setzen:** Vers anklicken, dann oben **Markieren → Merken** oder **Strg+D**. Noch einmal drücken nimmt es zurück. Auch im Vers-Menü unter *Notizen*.
+- **Mehrere Verse:** Sind die Verse 9 bis 15 gewählt, werden sie **ein** Lesezeichen „9–15“.
+- **Ganzes Kapitel:** der Chip **Kapitel merken** unter der Kapitelnummer oder *Ganzes Kapitel merken* im Menü.
 - **Stern:** Ein Vers mit Lesezeichen trägt ein ★ neben der Versnummer.
-- **Liste:** Rechte Leiste → **Lesezeichen**. Ein Klick auf einen Eintrag springt zur Stelle, das ✕ entfernt das Lesezeichen.
-
-Lesezeichen heißen in älteren Versionen „Merkliste“. Sie haben jetzt eine eigene Gruppe in der Leiste.
+- **Liste:** Rechte Leiste → **Notizen → Merken**. Ein Klick auf einen Eintrag springt zur Stelle, das ✕ entfernt das Lesezeichen.
 
 > **Wann was?** Willst du nur wiederfinden, was du gerade liest: Lesezeichen. Willst du etwas festhalten: Notiz. Willst du ein Wort hervorheben oder sortieren: Markierung. Soll aus dem Vers ein Auftrag werden: To-do (siehe [Kapitel 7](07-planen.md)).
 
@@ -104,6 +124,6 @@ In der **Vers-Übersicht** (Strg+G). Sie zeigt deine Notizen, Dokumente und Mark
 
 Alles liegt im Vault und ist in jeder Sicherung enthalten. Zum Weitergeben:
 
-- *Einstellungen → Exportieren …* schreibt den aktiven Vault samt Einstellungen als ZIP; *Importieren …* legt daraus einen **neuen** Vault an.
+- *Einstellungen → Sicherung → Exportieren …* schreibt den aktiven Vault samt Einstellungen als ZIP; *Importieren …* legt daraus einen **neuen** Vault an.
 - *Als Obsidian-Vault exportieren …* (auch per Rechtsklick im Explorer) schreibt den ganzen Vault als Markdown-Ordner: deine Ordner als Ordner, jede Notiz und jedes Dokument als eigene Datei, Bibelstellen als Links, dazu Markierungen, Lesezeichen, Leseliste und To-dos. Obsidian und andere Notiz-Programme öffnen ihn direkt.
-- *Markdown-Ordner einlesen …* (*Einstellungen → Meine Daten*, auch im Explorer-Menü) holt einen Ordner mit Markdown-Dateien in den **aktiven** Vault: einen Obsidian-Vault oder einen früheren Export. Jede Datei wird ein **Dokument** (Titel aus dem Kopf, der ersten Überschrift oder dem Dateinamen), Ordner bleiben **Ordner**, `tags:` im Kopf und `#Schlagworte` im Text werden Tags, `[Text](Datei.md)` und `[[Ordner/Titel]]` werden Links zwischen Dokumenten. Dateien aus dem Export mit `verse:` im Kopf werden wieder **Notizen** zu ihrem Vers. **Nichts wird ersetzt:** Gibt es schon ein Dokument oder eine Notiz gleichen Titels, wird beides **Zeile für Zeile zusammengeführt** (was beide haben, steht einmal da). Wer in Obsidian weiterschreibt und zurückliest, bekommt so keine Kopien. Vorher legt das Programm eine **Sicherung** an. Nicht gelesen werden Bilder, die Listen des Exports (Markierungen, Leseliste, Lesezeichen, To-dos, Start) und Ordner, deren Name mit einem Punkt beginnt (.obsidian).
+- *Markdown-Ordner einlesen …* (*Einstellungen → Sicherung*, auch im Explorer-Menü) holt einen Ordner mit Markdown-Dateien in den **aktiven** Vault: einen Obsidian-Vault oder einen früheren Export. Jede Datei wird ein **Dokument** (Titel aus dem Kopf, der ersten Überschrift oder dem Dateinamen), Ordner bleiben **Ordner**, `tags:` im Kopf und `#Schlagworte` im Text werden Tags, `[Text](Datei.md)` und `[[Ordner/Titel]]` werden Links zwischen Dokumenten. Dateien aus dem Export mit `verse:` im Kopf werden wieder **Notizen** zu ihrem Vers. **Nichts wird ersetzt:** Gibt es schon ein Dokument oder eine Notiz gleichen Titels, wird beides **Zeile für Zeile zusammengeführt** (was beide haben, steht einmal da). Wer in Obsidian weiterschreibt und zurückliest, bekommt so keine Kopien. Vorher legt das Programm eine **Sicherung** an. Nicht gelesen werden Bilder, die Listen des Exports (Markierungen, Leseliste, Lesezeichen, To-dos, Start) und Ordner, deren Name mit einem Punkt beginnt (.obsidian).
