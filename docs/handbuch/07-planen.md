@@ -20,15 +20,15 @@ Ein To-do ist eine Aufgabe fürs Studium, auf Wunsch mit Vers und Datum. (Frühe
 
 - Oben ins Feld schreiben und Enter drücken, zum Beispiel „Römer 8 vergleichen“.
 - Oder: Rechtsklick auf einen Vers → **Zum To-do hinzufügen**. Das To-do heißt dann „Stelle studieren“ und hängt den Vers an.
-- Dasselbe gibt es im kleinen Fenster, das der Knopf **To-dos** oben öffnet: schreiben, Enter, abhaken.
+- Dasselbe gibt es im kleinen Fenster, das der Knopf **To-dos** oben öffnet: schreiben, Enter (oder **＋**), abhaken. Am Handy kommt es als Blatt von unten.
 
 ### Teil-To-dos, Datum, Reihenfolge
 
-Über das **⋯** an einem To-do kannst du es bearbeiten, ein **Teil-To-do** hinzufügen, ein **Datum** setzen oder es verschieben. Du bestimmst die Reihenfolge selbst. Löschen entfernt ein To-do mit seinen Teil-To-dos.
+Über das **⋯** an einem To-do kannst du es bearbeiten, ein **Teil-To-do** hinzufügen, ein **Datum** setzen, es verschieben oder löschen. Du bestimmst die Reihenfolge selbst. Löschen entfernt ein To-do mit seinen Teil-To-dos.
 
 ### Fortschritt und Erledigtes
 
-Ein Fortschritt zeigt, wie viel von einem To-do mit Teil-To-dos erledigt ist. Erledigte To-dos sammeln sich in einem eigenen Bereich; „Erledigte entfernen“ räumt ihn auf.
+Ein Fortschritt zeigt, wie viel von einem To-do mit Teil-To-dos erledigt ist. Erledigte To-dos sammeln sich zugeklappt unter **Erledigt**; aufgeklappt räumt „Erledigte entfernen“ dort auf.
 
 ## 7.3 Gebete
 

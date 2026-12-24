@@ -132,7 +132,7 @@ public partial class MainWindow
                 DemoVerseBox, K("Markiere ein einzelnes Wort."),
                 () => OnDemoChapter && _chapterMarks.Any(m => !m.WholeVerse && !_deepBase.MarkIds.Contains(m.Id)), Prepare: EnsureDemoChapterAsync),
             new("bookmark", verse, K("Lesezeichen"),
-                K("„Merken“ (Strg+D) setzt ein Lesezeichen auf den Vers, zum späteren Zurückspringen. Unter „Merken“ in der Leiste rechts findest du alle wieder."),
+                K("„Merken“ (Strg+D) setzt ein Lesezeichen auf den Vers, zum späteren Zurückspringen. Unter „Notizen“ in der Leiste rechts findest du alle wieder."),
                 () => MarkMenuBtn, Fits: desk),
             new("note", verse, K("Eine Notiz zum Vers"),
                 K("Rechts unter „Notizen“ schreibst du zum gewählten Vers, was dir auffällt. Bibelstellen wie „Röm 5,8“ werden darunter von selbst zu Links. Notizen werden beim Wechseln automatisch gespeichert. Unter „Markierungen“ daneben stehen alle deine Farben, nach Farben und Ordnern."),

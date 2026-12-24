@@ -98,41 +98,35 @@ public partial class MainWindow
         };
         pathBox.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         pathBox.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-        _exFlatBtn = new ToggleButton { Content = L("Alles zeigen"), Margin = new(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsChecked = _exFlat };
+        _exFlatBtn = new CheckBox { Classes = { "switch" }, Content = L("Ohne Ordner zeigen"), IsChecked = _exFlat };
         ToolTip.SetTip(_exFlatBtn, L("Alle Markierungen und Notizen auf einmal, ohne Ordner (auch die gemeinsamen Vaults)."));
         _exFlatBtn.IsCheckedChanged += (_, _) => { _exFlat = _exFlatBtn.IsChecked == true; _exSel.Clear(); RefreshExplorer(); };
-        _exAllVaultsBtn = new ToggleButton { Content = L("Alle Vaults"), Margin = new(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsChecked = _settings.MarksAllVaults };
+        _exAllVaultsBtn = new CheckBox { Classes = { "switch" }, Content = L("Alle Vaults"), IsChecked = _settings.MarksAllVaults };
         ToolTip.SetTip(_exAllVaultsBtn, L("Auch die Einträge der anderen Vaults zeigen (zum Ansehen; ändern geht im jeweiligen Vault)."));
         _exAllVaultsBtn.IsCheckedChanged += (_, _) => SetShowAllVaults(_exAllVaultsBtn.IsChecked == true);
         BuildExplorerPick();
-        var structure = new Button { Content = L("Quick Editor"), Margin = new(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(structure, L("Alle Vaults nebeneinander: Ordner und Markierungen schnell umsortieren, auch in einen anderen Vault"));
-        structure.Click += (_, _) => OpenQuickEditor();
+        // how the list shows stands behind one button; it is lit while something is switched on
+        var view = new Button { Content = L("Ansicht"), Margin = new(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(view, L("Ohne Ordner zeigen, andere Vaults mit zeigen"));
+        view.Flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight, Content = new StackPanel { Spacing = 10, MinWidth = 200, Children = { _exFlatBtn, _exAllVaultsBtn } } };
+        void ViewMark() => view.Classes.Set("primary", _exFlatBtn.IsChecked == true || _exAllVaultsBtn.IsChecked == true);
+        _exFlatBtn.IsCheckedChanged += (_, _) => ViewMark(); _exAllVaultsBtn.IsCheckedChanged += (_, _) => ViewMark(); ViewMark();
         Control bar;
         var nav = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { _exBackBtn, _exUpBtn } };
         DockPanel.SetDock(nav, Dock.Left);
         if (IsPhone)
         {
-            // a phone: the path gets a row of its own (it shows the end, the folder that is open); below it in one row back / up, the search
-            // (as wide as there is room), the view (show all, all vaults) in a small menu and the new folder as a plus
+            // a phone, above: back / up, the path and the new folder as a plus; below: the search as wide as there is room, "Auswählen" and the view
             newFolder.Content = "＋"; newFolder.Width = 40; newFolder.Height = 34; newFolder.Padding = new(0); newFolder.Margin = new(6, 0, 0, 0);
             newFolder.HorizontalContentAlignment = HorizontalAlignment.Center; newFolder.VerticalContentAlignment = VerticalAlignment.Center;
             ToolTip.SetTip(newFolder, L("Neuer Ordner"));
             _exSearch.Width = double.NaN; _exSearch.Margin = new(4, 0, 0, 0); _exSearch.MinWidth = 0;
-            _exFlatBtn.Margin = _exAllVaultsBtn.Margin = new(0);
-            _exFlatBtn.HorizontalAlignment = _exAllVaultsBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
-            var view = new Button { Content = L("Ansicht"), Margin = new(6, 0, 0, 0), Height = 34, Padding = new(10, 0), VerticalAlignment = VerticalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
-            view.Flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight, Content = new StackPanel { Spacing = 6, MinWidth = 180, Children = { _exFlatBtn, _exAllVaultsBtn } } };
-            void ViewMark() => view.Classes.Set("primary", _exFlatBtn.IsChecked == true || _exAllVaultsBtn.IsChecked == true);   // something is switched on: the button says so
-            _exFlatBtn.IsCheckedChanged += (_, _) => ViewMark(); _exAllVaultsBtn.IsCheckedChanged += (_, _) => ViewMark(); ViewMark();
+            view.Margin = new(6, 0, 0, 0); view.Height = 34; view.Padding = new(10, 0); view.VerticalContentAlignment = VerticalAlignment.Center;
             _exPickBtn.Margin = new(6, 0, 0, 0); _exPickBtn.Height = 34; _exPickBtn.Padding = new(10, 0); _exPickBtn.VerticalContentAlignment = VerticalAlignment.Center;
-            // above: back / up, the path, the view and the new folder; below: the search as wide as the screen and "Auswählen"
-            // (the search stood between six buttons and showed "Su …")
-            structure.Content = L("Quick Editor"); structure.Margin = new(6, 0, 0, 0); structure.Height = 34; structure.Padding = new(10, 0); structure.VerticalContentAlignment = VerticalAlignment.Center;
-            DockPanel.SetDock(newFolder, Dock.Right); DockPanel.SetDock(view, Dock.Right); DockPanel.SetDock(_exPickBtn, Dock.Right); DockPanel.SetDock(structure, Dock.Right);
+            DockPanel.SetDock(newFolder, Dock.Right); DockPanel.SetDock(view, Dock.Right); DockPanel.SetDock(_exPickBtn, Dock.Right);
             pathBox.Margin = new(6, 0, 0, 0);
             _exSearch.Margin = new(0);
-            bar = new StackPanel { Margin = new(8, 6, 8, 4), Spacing = 6, Children = { new DockPanel { Children = { nav, newFolder, view, pathBox } }, new DockPanel { Children = { structure, _exPickBtn, _exSearch } } } };
+            bar = new StackPanel { Margin = new(8, 6, 8, 4), Spacing = 6, Children = { new DockPanel { Children = { nav, newFolder, pathBox } }, new DockPanel { Children = { view, _exPickBtn, _exSearch } } } };
         }
         else
         {
@@ -140,7 +134,7 @@ public partial class MainWindow
             var top = new DockPanel();
             DockPanel.SetDock(newFolder, Dock.Right);
             top.Children.Add(nav); top.Children.Add(newFolder); top.Children.Add(pathBox);
-            var views = new StackPanel { Orientation = Orientation.Horizontal, Children = { _exFlatBtn, _exAllVaultsBtn, _exPickBtn, structure } };
+            var views = new StackPanel { Orientation = Orientation.Horizontal, Children = { _exPickBtn, view } };
             DockPanel.SetDock(views, Dock.Right);
             _exSearch.Width = double.NaN; _exSearch.Margin = new(0);
             var second = new DockPanel { Children = { views, _exSearch } };
@@ -341,6 +335,11 @@ public partial class MainWindow
     /// <summary>Shows what just happened under the list for a few seconds, with "Rückgängig" when it can be taken back.</summary>
     void ExNote(string text, bool canUndo)
     {
+        if (!TabActive(ExplorerTab) && TabActive(BookmarksTab))   // done from the list "Alles": its bar is the one in view
+        {
+            if (canUndo) ShowUndoToast(text, () => { ExUndoLast(); return Task.CompletedTask; }); else { HideUndoToast(); StatusText.Text = text; }
+            return;
+        }
         _exToastText.Text = text;
         _exToastUndo.IsVisible = canUndo;
         if (!_exToast.IsVisible) { _exToast.IsVisible = true; Motion.Enter(_exToast, 0, 16, 0, 0.96); }
@@ -484,7 +483,8 @@ public partial class MainWindow
         _exTargets.RemoveAll(t => t.Control.Parent == _exTree);
         var items = ExAllItems();
         int Count(long? folder) => items.Count(i => i.FolderId == folder);
-        _exTree.Children.Add(TreeRow(null, L("Alle Markierungen"), 0, Count(null), ChildFolders(null).Any()));
+        _exTree.Children.Add(BookmarksTreeRow());
+        _exTree.Children.Add(TreeRow(null, L("Meine Sammlung"), 0, Count(null), ChildFolders(null).Any()));
         void Add(long? parent, int depth)
         {
             foreach (var f in ChildFolders(parent))
@@ -496,6 +496,21 @@ public partial class MainWindow
         }
         Add(null, 1);
         _exTree.Children.Add(TrashTreeRow());
+    }
+
+    /// <summary>The remembered verses lie in no folder: a row above the tree leads to them, so they are found from here too.</summary>
+    Control BookmarksTreeRow()
+    {
+        var line = new DockPanel();
+        var num = new TextBlock { Text = _vault.GetBookmarks().Count is var n and > 0 ? n.ToString() : "", Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0, 0, 0) };
+        var icon = new Icon { Data = Geo(IcoBookmark), IconSize = 15, Margin = new(14, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(num, Dock.Right); DockPanel.SetDock(icon, Dock.Left);
+        line.Children.Add(num); line.Children.Add(icon);
+        line.Children.Add(new TextBlock { Text = L("Gemerkt"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        var row = new Button { Classes = { "ownrow" }, Content = line, Padding = new(6, 6, 8, 6), MinHeight = 0, CornerRadius = new(8), Margin = new(0, 1) };
+        ToolTip.SetTip(row, L("Gemerkte Verse und Kapitel zeigen"));
+        row.Click += (_, _) => ShowOwn(SavedKind.Bookmark);
+        return row;
     }
 
     Control TreeRow(Folder? folder, string name, int depth, int count, bool hasKids)
@@ -559,7 +574,7 @@ public partial class MainWindow
             if (!last) _exPath.Children.Add(new TextBlock { Text = "›", VerticalAlignment = VerticalAlignment.Center, Opacity = 0.6 });
         }
         if (_exInTrash) { Crumb(L("Papierkorb"), null, true); return; }
-        Crumb(L("Alle Markierungen"), null, chain.Count == 0);
+        Crumb(L("Meine Sammlung"), null, chain.Count == 0);
         for (var i = 0; i < chain.Count; i++) Crumb(chain[i].Name, chain[i].Id, i == chain.Count - 1);
     }
 
@@ -644,7 +659,7 @@ public partial class MainWindow
     Grid? _exBody;
 
     /// <summary>The columns of the list: on a phone only the name (the folder tree goes away too, the path above leads through the folders).</summary>
-    string ExColumns => IsPhone ? "28,*,0,0" : "28,*,140,110";
+    string ExColumns => IsPhone ? "40,*,0,0" : "40,*,140,110";
 
     /// <summary>The explorer follows a turn of the phone (or a tablet held the other way).</summary>
     void FitExplorerToScreen()
@@ -663,17 +678,17 @@ public partial class MainWindow
         var grid = new Grid { ColumnDefinitions = new(ExColumns) };
         Control lead = item.Kind switch
         {
-            ExKind.Folder => new Icon { Data = Geometry.Parse(FolderIcon), IconSize = 16 },
-            ExKind.Note => new Icon { Data = Geometry.Parse(NoteIcon), IconSize = 15 },
-            ExKind.Doc => new Icon { Data = Geometry.Parse(DocIcon), IconSize = 15 },
-            _ => new Border { Width = 12, Height = 12, CornerRadius = new(6), Background = new SolidColorBrush(MarkColor(item.Color ?? "")) },
+            // the same signs as in the list "Alles": a kind is known by its color
+            ExKind.Folder => IconBadge(FolderIcon),
+            ExKind.Note => OwnBadge(IcoNote, OwnColor(SavedKind.Note), 28),
+            ExKind.Doc => OwnBadge(IcoDoc, OwnColor(SavedKind.Document), 28),
+            _ => OwnBadge(IcoMark, MarkColor(item.Color ?? ""), 28),
         };
         Border? pickBox = null;
         if (_exPick) lead = pickBox = PickBox(item);   // choosing: a box to tick instead of the sign of the kind
         lead.VerticalAlignment = VerticalAlignment.Center; lead.HorizontalAlignment = HorizontalAlignment.Left;
-        if (item.Kind == ExKind.Folder) lead.Bind(Avalonia.Controls.Documents.TextElement.ForegroundProperty, this.GetResourceObservable("BsAccent"));
         var title = item.Kind == ExKind.Folder
-            ? item.Title + "   " + L("({0})", all.Count(i => i.FolderId == item.Id) + ChildFolders(item.Id).Count())
+            ? item.Title
             : item.Title.Length > 0 ? item.Title : L("(ohne Text)");
         lead.Name = "exLead";
         var name = new TextBlock { Name = "exName", HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, FontWeight = item.Kind == ExKind.Folder ? FontWeight.SemiBold : FontWeight.Normal };
@@ -681,8 +696,17 @@ public partial class MainWindow
         else FillWrapped(name, title, item.Cores);
         var place = new TextBlock { Text = item.Place, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         var kind = new TextBlock { Text = item.Kind switch { ExKind.Folder => L("Ordner"), ExKind.Note => L("Notiz"), ExKind.Doc => L("Dokument"), _ => L("Markierung") }, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetColumn(name, 1); Grid.SetColumn(place, 2); Grid.SetColumn(kind, 3);
-        grid.Children.Add(lead); grid.Children.Add(name); grid.Children.Add(place); grid.Children.Add(kind);
+        Control text = name;
+        if (item.Kind == ExKind.Folder)
+            text = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Children = { name, new TextBlock { Text = L("{0} Einträge", all.Count(i => i.FolderId == item.Id) + ChildFolders(item.Id).Count()), Classes = { "caption" } } } };
+        if (IsPhone && item.Kind != ExKind.Folder && item.Place.Length > 0 && item.Place != title)
+        {
+            // a phone has no column for the place: it stands above the text (one saw a note without knowing to which verse)
+            text = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = item.Place, Classes = { "caption" }, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, name } };
+        }
+        if (!IsPhone) text.Margin = new(0, 0, 14, 0);   // the text must not run into the place beside it
+        Grid.SetColumn(text, 1); Grid.SetColumn(place, 2); Grid.SetColumn(kind, 3);
+        grid.Children.Add(lead); grid.Children.Add(text); grid.Children.Add(place); grid.Children.Add(kind);
         var row = new Border { Padding = new(8, 7), CornerRadius = new(8), Child = grid, Margin = new(0, 1), Cursor = new Cursor(StandardCursorType.Hand), Opacity = _exCut?.Any(c => SameItem(c, item)) == true ? 0.45 : 1 };
         void Paint(bool hover) => row.Background = _exSel.Any(s => s.Kind == item.Kind && s.Id == item.Id) ? Res("BsAccentSoft") ?? Brushes.Transparent : hover ? Res("BsHover") ?? Brushes.Transparent : Brushes.Transparent;
         row.Tag = (Action)(() => { Paint(row.IsPointerOver && !_exDragging); (pickBox?.Tag as Action)?.Invoke(); });   // a new choice only paints the rows again (see ExShowSelection)
@@ -802,7 +826,7 @@ public partial class MainWindow
     MenuItem MoveMenu(List<ExItem> items)
     {
         var menu = new MenuItem { Header = L("Verschieben nach") };
-        menu.Items.Add(MenuAction(L("Alle Markierungen (oberste Ebene)"), () => ExMove(items, null)));
+        menu.Items.Add(MenuAction(L("Oberste Ebene (kein Ordner)"), () => ExMove(items, null)));
         void Add(long? parent, int depth)
         {
             foreach (var f in ChildFolders(parent))
@@ -891,7 +915,7 @@ public partial class MainWindow
         AfterExplorerChange();
         if (target is long into && moved > 0)   // verses that came into a folder with a reading path: the note may ask to append them
             FolderGrew(into, items.Where(i => i.Kind is ExKind.Mark or ExKind.Note && i.FolderId != into).Select(ExStep).OfType<StudyPassage>());
-        var where = target is long tf && FolderById(tf) is { } f ? f.Name : L("Alle Markierungen");
+        var where = target is long tf && FolderById(tf) is { } f ? f.Name : L("Meine Sammlung");
         var what = moved == 1 && firstMoved is not null ? "„" + Shorten(firstMoved.Title, 40) + "“" : L("{0} Einträge", moved);
         if (moved > 0)
         {

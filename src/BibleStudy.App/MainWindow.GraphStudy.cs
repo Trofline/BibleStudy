@@ -50,7 +50,7 @@ public partial class MainWindow
         // taking a range off removes the entry of exactly this range; one verse inside of another range goes with that range
         RefreshBookmarks(); RefreshCells();
         Haptics.Tap();
-        StatusText.Text = on ? L("{0} gemerkt – zu finden unter „Lesezeichen“ rechts.", PairLabel(pair)) : L("{0} nicht mehr gemerkt.", PairLabel(pair));
+        if (on) SayRemembered(L("{0} gemerkt.", PairLabel(pair))); else StatusText.Text = L("{0} nicht mehr gemerkt.", PairLabel(pair));
         return on;
     }
 

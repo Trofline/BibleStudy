@@ -56,7 +56,10 @@ public partial class MainWindow
         _undoToastTrash!.IsVisible = trash;
         _undoToastAction = undo;
         // over the text and over any page that is open in place of it (documents …)
-        if (_undoToast.Parent is null) { LeftArea.Children.Add(_undoToast); Motion.Enter(_undoToast, 0, 28, 0, 0.92); }   // it rises from the bottom edge
+        // on a phone the side panel covers the whole screen: the toast stands on it, not unseen behind it
+        Panel host = _phone && SideShown ? SideArea : LeftArea;
+        if (_undoToast.Parent is not null && _undoToast.Parent != host) RemoveUndoToast();
+        if (_undoToast.Parent is null) { host.Children.Add(_undoToast); Motion.Enter(_undoToast, 0, 28, 0, 0.92); }   // it rises from the bottom edge
         else Motion.Pop(_undoToast, 1.03);
         _undoToastTimer?.Stop();
         _undoToastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };

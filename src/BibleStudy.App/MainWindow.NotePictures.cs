@@ -44,7 +44,7 @@ public partial class MainWindow
         if (NoteSaveBtn.Parent is not Panel buttons || NoteEditor.Parent is not Panel card) return;
         Button Make(string icon, string tip, Func<Task> act)
         {
-            var b = new Button { Classes = { "tool" }, Width = 38, Height = 34, Padding = new(0), Content = new Icon { Data = Geo(icon), IconSize = 17 } };
+            var b = new Button { Classes = { "tool" }, Width = 34, Height = 34, Padding = new(0), Content = new Icon { Data = Geo(icon), IconSize = 17 } };
             ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip);
             b.Click += async (_, _) => await act();
             return b;

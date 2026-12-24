@@ -77,7 +77,7 @@ public partial class MainWindow
         else if (index == PrayerTab) BuildPrayerUi();
         else if (index == LearnTab) BuildLearnUi();
         else if (index == MemoryTab) BuildMemoryUi();
-        else if (index == BookmarksTab) RefreshBookmarks();
+        else if (index == BookmarksTab) { BuildOwnList(); RefreshOwnList(); }
         else if (index == StatsTab) BuildStatsUi();
         else if (index == 2 && _notesStale) RefreshNotesTree();
         else if (index == SentenceTab) _ = ShowSentenceAsync(true);

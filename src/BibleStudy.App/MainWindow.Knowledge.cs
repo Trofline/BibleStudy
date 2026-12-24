@@ -45,6 +45,7 @@ public partial class MainWindow
     void RefreshDocs()
     {
         if (_vault is null) return;
+        OwnListChanged();
         var query = DocSearchBox.Text?.Trim();
         var docs = _vault.GetDocuments(string.IsNullOrEmpty(query) ? null : query, tag: _docTag, templates: DocFilterBox.SelectedIndex == 1 ? true : null);
         DocWelcome.IsVisible = _vault.GetDocuments().Count == 0;

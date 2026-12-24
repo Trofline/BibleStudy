@@ -71,7 +71,7 @@ static class MenuSymbols
         ("Teil-To-do hinzufügen", Plus, false), ("Angeklickten Vers anhängen", Book, false), ("Nach oben", "M12 19V5 M6 11l6-6 6 6", false), ("Nach unten", "M12 5v14 M6 13l6 6 6-6", false),
         // taken away
         ("Löschen", Trash, true), ("Löschen …", Trash, true), ("Entfernen", Trash, true), ("Endgültig löschen …", Trash, true), ("Papierkorb leeren …", Trash, true),
-        ("{0} Einträge löschen", Trash, true), ("Dokument löschen", Trash, true), ("Notiz löschen", Trash, true), ("Markierung löschen", Trash, true), ("Markierung entfernen", Trash, true),
+        ("{0} Einträge löschen", Trash, true), ("Dokument löschen", Trash, true), ("Notiz löschen", Trash, true), ("Nicht mehr merken", Trash, true), ("Markierung löschen", Trash, true), ("Markierung entfernen", Trash, true),
         ("Ordner löschen (der Inhalt bleibt erhalten)", Trash, true), ("Ordner löschen (Inhalt bleibt)", Trash, true), ("Ordner löschen (die Notizen bleiben)", Trash, true),
         ("Ordner löschen (die Dokumente bleiben erhalten)", Trash, true), ("Kategorie löschen", Trash, true), ("Überschrift löschen", Trash, true), ("Eigenen Querverweis löschen", Trash, true),
         ("Gespeicherte Anordnung löschen", Trash, true),

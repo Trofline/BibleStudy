@@ -13,7 +13,6 @@ namespace BibleStudy.App;
 public partial class MainWindow
 {
     readonly MenuItem _miVersions = new();
-    Button? _noteVersionsBtn;
 
     void InitVersions()
     {
@@ -33,22 +32,28 @@ public partial class MainWindow
         };
         if (DocMoreBtn.Flyout is MenuFlyout more) more.Items.Insert(Math.Max(0, more.Items.Count - 2), _miVersions);   // above "Delete"
 
-        _noteVersionsBtn = new Button { Content = L("Frühere Fassungen") };
-        ToolTip.SetTip(_noteVersionsBtn, L("Frühere Fassungen dieser Notiz ansehen und zurückholen"));
-        _noteVersionsBtn.Click += (_, _) =>
+        void NoteVersions()
         {
             var at = _noteRef ?? (_selected is int v ? new VerseRef(_curBook, _curChapter, v) : null);
             if (at is not { } r) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
             SaveNoteDraft();
-            ShowVersions(_noteVersionsBtn, L("Frühere Fassungen der Notiz zu {0}", Label(r)), _vault.GetNote(r)?.Text ?? "", _vault.GetNoteVersions(r), v =>
+            ShowVersions(NoteMoreBtn, L("Frühere Fassungen der Notiz zu {0}", Label(r)), _vault.GetNote(r)?.Text ?? "", _vault.GetNoteVersions(r), v =>
             {
                 if (!_vault.RestoreNoteVersion(r, v.Id)) return;
                 if (_noteRef == r) LoadNote(_vault.GetNote(r)?.Text ?? "");
                 RefreshLists(); RefreshCells();
                 StatusText.Text = L("Fassung vom {0} wiederhergestellt. Der Text davor ist unter „Frühere Fassungen“ zu finden.", v.Saved.ToString("g", Loc.Culture));
             });
+        }
+        // what one needs now and then stands behind "⋯": the card itself keeps writing, the folder and saving
+        NoteMoreBtn.Click += (_, _) =>
+        {
+            var menu = new MenuFlyout();
+            menu.Items.Add(MenuAction(L("Frühere Fassungen …"), NoteVersions));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(MenuAction(L("Notiz löschen"), DeleteShownNote, NoteTargetRef() is { } r && (_vault.GetNote(r) is not null || NoteText.Trim().Length > 0)));
+            menu.ShowAt(NoteMoreBtn);
         };
-        if (NoteDeleteBtn.Parent is Panel row) row.Children.Insert(row.Children.IndexOf(NoteDeleteBtn) + 1, _noteVersionsBtn);
     }
 
     /// <summary>The list of versions, newest first; each with what changed against the text of now, the whole text on request, and "restore".</summary>

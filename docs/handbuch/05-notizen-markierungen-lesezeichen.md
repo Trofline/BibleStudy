@@ -10,6 +10,15 @@ Alles, was du selbst schreibst oder markierst, gehört zum **aktiven Vault** (de
 | **Markierung** | ein Wort oder Vers farbig hervorheben | optional | ja, mit Ordnern und Tags |
 | **Lesezeichen** | eine Stelle merken, um zurückzuspringen | nein | nein (nur ein Stern ★) |
 
+### Alles an einem Ort
+
+Rechte Leiste → **Notizen** → Reiter **Alles** (am Handy öffnet der Knopf *Notizen* unten gleich diese Liste) zeigt Gemerktes, Notizen, Markierungen und Dokumente zusammen, das Neueste oben.
+
+- **Kacheln:** *Gemerkt*, *Notizen*, *Markierungen* und *Dokumente* sagen, wie viel du davon hast. Ein Klick zeigt nur diese Art, ein zweiter wieder alles.
+- **Suchen:** Das Feld oben sucht in Text, Bibelstelle (auch „Joh 1,4“), Ordnern und Tags.
+- **Reihenfolge:** *Neueste zuerst*, *Nach Bibelbuch* oder *Nach Ordner*.
+- Ein Klick auf einen Eintrag öffnet die Stelle. Über **⋯** verschiebst, färbst, teilst oder löschst du ihn; Löschen lässt sich kurz zurücknehmen.
+
 ## 5.2 Notizen
 
 1. Einen Vers anklicken.
@@ -28,7 +37,7 @@ In Notizen und Dokumente passen **Bilder** und **Handschrift**. *Handschrift* ö
 
 ### Frühere Fassungen
 
-*Frühere Fassungen …* bei einer Notiz oder einem Dokument zeigt, wie der Text vorher aussah, und holt eine alte Fassung zurück. Höchstens alle 10 Minuten wird eine Fassung behalten, die letzten 50 bleiben. Sie liegen nur auf diesem Gerät.
+*Frühere Fassungen …* (bei einer Notiz unter **⋯** oben im Notizfeld) zu einer Notiz oder einem Dokument zeigt, wie der Text vorher aussah, und holt eine alte Fassung zurück. Höchstens alle 10 Minuten wird eine Fassung behalten, die letzten 50 bleiben. Sie liegen nur auf diesem Gerät.
 
 ### Sprachnotiz zu einem Vers
 
@@ -69,6 +78,8 @@ Im Reiter **Explorer** (rechte Leiste) siehst du alle Markierungen und Notizen w
 - **Bearbeiten:** Einträge und Ordner per Ziehen in einen Ordner legen, oder **Strg+X** / **Strg+V**. **Doppelklick** oder **Enter** öffnet, **Entf** löscht, **Strg+Z** macht Löschen, Verschieben und Umbenennen rückgängig. Pfeiltasten wählen, mit Umschalt mehrere, **Strg+A** alles.
 - **Mit einem Rahmen auswählen:** Zieh die Maus von einer freien Stelle aus über die Liste; alles im Rahmen ist gewählt.
 - **Tippen springt:** Wer „u“ tippt, landet beim ersten Eintrag mit „u“. Schnell weitergetippt wird genauer gesucht. Das Feld darüber filtert den Ordner.
+- **Ansicht:** Der Knopf rechts neben der Suche zeigt die Einträge aller Ordner in einer Liste (*Ohne Ordner zeigen*) oder auch die der anderen Vaults (*Alle Vaults*).
+- **Gemerkt:** Ganz oben im Baum führt *Gemerkt* zu deinen Lesezeichen.
 - **Mehrere auf einmal:** Auswählen, dann Rechtsklick: **Farbe ändern …** und **Tags** (hinzufügen oder entfernen) für alle gewählten Markierungen. Auch das lässt sich zurücknehmen.
 - **Auswählen wie in der Galerie:** Der Knopf **Auswählen** (am Handy auch langes Drücken auf einen Eintrag) macht aus jeder Zeile ein Kästchen zum Abhaken. Antippen hakt an oder ab, nichts öffnet sich. Unten zeigt eine Leiste, wie viele gewählt sind, und macht etwas mit allen: **Alle**, **Verschieben**, **Lesepfad** (in der Reihenfolge, in der du angetippt hast), **Mehr …** (Farbe, Tags, anderer Vault) und **Löschen**. **Fertig** beendet das Auswählen.
 - **Papierkorb:** Was du löschst, landet im **Papierkorb** (unten im Baum). Dort bleibt es **30 Tage**, auch nach einem Neustart. **Doppelklick**, **Enter** oder Rechtsklick → *Wiederherstellen* holt es zurück; ein gelöschter Ordner kommt mit seinem Inhalt. *Endgültig löschen …* und *Papierkorb leeren …* fragen vorher nach. Auch Dokumente und im Lesetext entfernte Markierungen landen dort.
@@ -112,7 +123,7 @@ Lesezeichen sind die einfachste Liste: Verse, zu denen du später zurückspringe
 - **Mehrere Verse:** Sind die Verse 9 bis 15 gewählt, werden sie **ein** Lesezeichen „9–15“.
 - **Ganzes Kapitel:** der Chip **Kapitel merken** unter der Kapitelnummer oder *Ganzes Kapitel merken* im Menü.
 - **Stern:** Ein Vers mit Lesezeichen trägt ein ★ neben der Versnummer.
-- **Liste:** Rechte Leiste → **Notizen → Merken**. Ein Klick auf einen Eintrag springt zur Stelle, das ✕ entfernt das Lesezeichen.
+- **Liste:** Rechte Leiste → **Notizen → Alles**, dann die Kachel **Gemerkt**. Direkt nach dem Merken führt *Anzeigen* in der Meldung unten dorthin. Ein Klick auf einen Eintrag springt zur Stelle, *⋯ → Nicht mehr merken* entfernt das Lesezeichen.
 
 > **Wann was?** Willst du nur wiederfinden, was du gerade liest: Lesezeichen. Willst du etwas festhalten: Notiz. Willst du ein Wort hervorheben oder sortieren: Markierung. Soll aus dem Vers ein Auftrag werden: To-do (siehe [Kapitel 7](07-planen.md)).
 
