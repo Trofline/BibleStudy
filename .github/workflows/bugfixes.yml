@@ -50,13 +50,13 @@ jobs:
           cp tools/bugfixes.sh "$RUNNER_TEMP/bugfixes.sh"   # the pool holds the files of the release, not this script
           if git rev-parse -q --verify origin/bugfixes >/dev/null; then git branch -f bugfixes origin/bugfixes; fi
           before=$(git rev-parse -q --verify origin/bugfixes || true)
-          code=0; bash "$RUNNER_TEMP/bugfixes.sh" collect | tee collected.txt || code=${PIPESTATUS[0]}
+          code=0; bash "$RUNNER_TEMP/bugfixes.sh" collect | tee "$RUNNER_TEMP/collected.txt" || code=${PIPESTATUS[0]}
           [ "$code" = 0 ] || [ "$code" = 3 ] || exit "$code"
           if [ "$(git rev-parse bugfixes)" != "$before" ]; then git push --force-with-lease="bugfixes:$before" origin bugfixes; fi
           version=$(bash "$RUNNER_TEMP/bugfixes.sh" next)
           {
             if [ -n "$version" ]; then echo "# In the pool, not published yet"; bash "$RUNNER_TEMP/bugfixes.sh" notes "$version"; else echo "The pool holds nothing new."; fi
-            if [ "$code" = 3 ]; then echo; echo "## Left out: needs adapting by hand"; sed -n 's/^::error::/- /p' collected.txt; fi
+            if [ "$code" = 3 ]; then echo; echo "## Left out: needs adapting by hand"; sed -n 's/^::error::/- /p' "$RUNNER_TEMP/collected.txt"; fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse bugfixes)" >> "$GITHUB_OUTPUT"
