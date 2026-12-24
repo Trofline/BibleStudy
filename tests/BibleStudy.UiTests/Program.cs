@@ -2530,7 +2530,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
     Check("presentation: after a verse in between, on goes to the next own slide", Shown() == "Johannes 4:2–3", Shown());
     Show()!.Close(); Settle(400);
-    Check("presentation: ended, the speaker's view is gone", Show() is null && !view.IsEffectivelyVisible);
+    Check("presentation: ended, the speaker's view is gone", Show() is null && TopLevel.GetTopLevel(view) is null);
     Call("SelectVerse", 5); Follow();
     Check("presentation: a choice afterwards opens nothing", Show() is null);
 }
