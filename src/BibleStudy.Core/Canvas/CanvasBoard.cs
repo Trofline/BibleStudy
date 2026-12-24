@@ -104,6 +104,37 @@ public sealed record CanvasBoard(ImmutableDictionary<string, CanvasCard> Cards, 
         return (x, y);
     }
 
+    /// <summary>
+    /// Passages that belong together, below everything that is there: the first of each pair on the left, the second on the right, an arrow
+    /// between them, four below each other and then the next ones beside them. A passage that is on the canvas already (or in several pairs) keeps its one card and gets the arrows.
+    /// </summary>
+    public CanvasBoard WithPairs(IReadOnlyList<((string Ref, string Text) A, (string Ref, string Text)? B)> pairs)
+    {
+        const int W = 340, Between = 150, Gap = 28, Column = 4;
+        var board = this;
+        var box = Bounds();
+        int left = box?.X ?? 0, top = box is { } b ? b.Y + b.H + 48 : 0, leftY = top, rightY = top, rows = 0;
+        var there = Cards.Values.Where(c => c.Kind == CanvasKind.Verse && c.Ref.Length > 0).GroupBy(c => c.Ref).ToDictionary(g => g.Key, g => g.First().Uid);
+        // about as high as the words need; the exact height is only known on the surface
+        string Put((string Ref, string Text) passage, int x, ref int y)
+        {
+            var h = Math.Clamp(62 + (int)Math.Ceiling(passage.Text.Length * 7.6 / (W - 28)) * 23, 90, 560);
+            var card = new CanvasCard(NewUid(), CanvasKind.Verse, x, y, W, h, passage.Text, passage.Ref, "", board.TopZ + 1);
+            board = board.With(card); y += h + Gap;
+            return there[passage.Ref] = card.Uid;
+        }
+        foreach (var (a, second) in pairs)
+        {
+            if (there.ContainsKey(a.Ref) && (second is null || there.ContainsKey(second.Value.Ref))) { /* only the arrow */ }
+            else if (rows++ == Column) { rows = 1; left += 2 * (W + Between); leftY = rightY = top; }
+            if (!there.TryGetValue(a.Ref, out var from)) { leftY = Math.Max(leftY, rightY); rightY = leftY; from = Put(a, left, ref leftY); }
+            if (second is not { } to) continue;
+            if (!there.TryGetValue(to.Ref, out var end)) end = Put(to, left + W + Between, ref rightY);
+            board = board.Join(from, end);
+        }
+        return board;
+    }
+
     /// <summary>The same cards and arrows under new names, for a copy of the canvas.</summary>
     public CanvasBoard Copy()
     {

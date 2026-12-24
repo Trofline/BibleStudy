@@ -1,0 +1,128 @@
+# Bugfix updates: fixes reach everybody without a new release and without the unfinished features of main.
+# A pull request with the label "bugfix" goes to main as usual. After the merge this workflow also puts it onto the branch "bugfixes"
+# (the last full release plus its fixes: the pool). Nothing is published by that.
+# Started by hand (Actions -> Bugfix update -> Run workflow) it builds the pool and publishes it as <release>.<n>, e.g. 2.0.1.1: a quick
+# release (a pre-release with lists and packs, see tools/release.ps1). Every copy since 1.6.7 on Windows, Linux and macOS takes it as a normal
+# update; "latest" and the download page stay on the full release. The next full release is higher (2.0.2 > 2.0.1.9).
+# Phones: see release-notes/README.md.
+name: Bugfix update
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a publication that waits is never replaced by a merge; if both change the pool, the later push is refused and the next run makes up for it
+concurrency:
+  group: bugfixes-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # to push the branch "bugfixes"
+      issues: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      version: ${{ steps.pool.outputs.version }}
+      commit: ${{ steps.pool.outputs.commit }}
+      notes: ${{ steps.pool.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Collect the fixes
+        id: pool
+        env:
+          PUBLISH: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -o pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp tools/bugfixes.sh "$RUNNER_TEMP/bugfixes.sh"   # the pool holds the files of the release, not this script
+          if git rev-parse -q --verify origin/bugfixes >/dev/null; then git branch -f bugfixes origin/bugfixes; fi
+          before=$(git rev-parse -q --verify origin/bugfixes || true)
+          code=0; bash "$RUNNER_TEMP/bugfixes.sh" collect | tee collected.txt || code=${PIPESTATUS[0]}
+          [ "$code" = 0 ] || [ "$code" = 3 ] || exit "$code"
+          if [ "$(git rev-parse bugfixes)" != "$before" ]; then git push --force-with-lease="bugfixes:$before" origin bugfixes; fi
+          version=$(bash "$RUNNER_TEMP/bugfixes.sh" next)
+          {
+            if [ -n "$version" ]; then echo "# In the pool, not published yet"; bash "$RUNNER_TEMP/bugfixes.sh" notes "$version"; else echo "The pool holds nothing new."; fi
+            if [ "$code" = 3 ]; then echo; echo "## Left out: needs adapting by hand"; sed -n 's/^::error::/- /p' collected.txt; fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse bugfixes)" >> "$GITHUB_OUTPUT"
+          if [ -n "$version" ]; then
+            mark="notes_$(openssl rand -hex 16)"
+            { echo "notes<<$mark"; bash "$RUNNER_TEMP/bugfixes.sh" notes "$version"; echo "$mark"; } >> "$GITHUB_OUTPUT"
+          fi
+          # after a merge a fix that does not fit is an error to look at; publishing goes on with the ones that do
+          [ "$code" = 0 ] || [ "$PUBLISH" = true ] || exit 1
+
+  publish:
+    needs: collect
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.collect.outputs.version != ''
+    runs-on: windows-latest
+    permissions:
+      contents: write        # to push the version number and to create the release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.collect.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.collect.outputs.commit }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Version number
+        # in the projects of all apps, so that the APK and the iPhone app can be built from the tag; the Android code goes up by one per release,
+        # not per fix: the APK of the next release has at least the same and installs over it
+        shell: pwsh
+        run: |
+          function Set-In([string]$file, [string]$name, [string]$value) {
+            $path = Join-Path $PWD $file; $text = [IO.File]::ReadAllText($path)
+            [IO.File]::WriteAllText($path, ([regex]"<$name>[^<]*</$name>").Replace($text, "<$name>$value</$name>", 1))
+          }
+          Set-In 'src/BibleStudy.App/BibleStudy.App.csproj' 'Version' $env:VERSION
+          foreach ($app in 'src/BibleStudy.Android/BibleStudy.Android.csproj', 'src/BibleStudy.iOS/BibleStudy.iOS.csproj') {
+            Set-In $app 'Version' $env:VERSION
+            Set-In $app 'ApplicationDisplayVersion' $env:VERSION
+            if ($env:VERSION -match '\.1$') {
+              $code = [int]([regex]::Match([IO.File]::ReadAllText((Join-Path $PWD $app)), '<ApplicationVersion>(\d+)<').Groups[1].Value)
+              Set-In $app 'ApplicationVersion' ($code + 1)
+            }
+          }
+          git diff --stat
+      - name: Test
+        run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo
+      - name: Build the lists and packs
+        shell: pwsh
+        run: ./tools/release.ps1 -Version $env:VERSION -Quick
+      - name: Publish
+        shell: pwsh
+        env:
+          NOTES: ${{ needs.collect.outputs.notes }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/BibleStudy.App/BibleStudy.App.csproj src/BibleStudy.Android/BibleStudy.Android.csproj src/BibleStudy.iOS/BibleStudy.iOS.csproj
+          git commit -m "Bugfix update $env:VERSION"
+          if ($LASTEXITCODE) { throw 'the version number could not be committed' }
+          git push origin HEAD:refs/heads/bugfixes
+          if ($LASTEXITCODE) { throw 'the pool changed while this was built: start the workflow again' }
+          $text = Join-Path $env:RUNNER_TEMP 'notes.md'
+          [IO.File]::WriteAllText($text, $env:NOTES)
+          $files = @((Get-ChildItem release -File).FullName)
+          # gh uploads into a draft and publishes it at the end: no program finds a release whose files are not there yet
+          gh release create "v$env:VERSION" @files --repo $env:GITHUB_REPOSITORY --target (git rev-parse HEAD) --prerelease --latest=false --title "BibleStudy $env:VERSION" --notes-file $text
+          if ($LASTEXITCODE) { throw 'publishing failed' }

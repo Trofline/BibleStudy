@@ -59,6 +59,7 @@ sealed class ForceGraphView : Control
     }
 
     public NetNode? SelectedNode => _selected >= 0 ? _nodes[_selected] : null;
+    public NetNode? CenterNode => _centerKey is { } k && _index.TryGetValue(k, out var i) ? _nodes[i] : null;
     public bool Has(string key) => _index.ContainsKey(key);
 
     public void SetData(NetData data, string? centerKey)
