@@ -228,6 +228,11 @@ public static class Loc
              .Replace("Ein Klick", "Ein Tippen").Replace("ein Klick", "ein Tippen").Replace("Klicke ", "Tippe ").Replace("klicke ", "tippe ").Replace("klickst", "tippst")
              .Replace("anklickbar", "antippbar").Replace("anklicken", "antippen").Replace("angeklickt", "angetippt");
         r = r.Replace("right-click", "long press").Replace("Right-click", "Long press").Replace("right click", "long press").Replace("Right click", "Long press");
+        // the same in Spanish, French and Russian: the right click is a long press
+        r = r.Replace("haz clic derecho", "haz un toque largo").Replace("Haz clic derecho", "Haz un toque largo").Replace("clic derecho", "toque largo").Replace("Clic derecho", "Toque largo")
+             .Replace("clic droit", "appui long").Replace("Clic droit", "Appui long")
+             .Replace("Щелчок правой кнопкой", "Долгое нажатие").Replace("щелчок правой кнопкой", "долгое нажатие").Replace("щелчком правой кнопкой", "долгим нажатием")
+             .Replace("Щёлкните правой кнопкой", "Сделайте долгое нажатие").Replace("щёлкните правой кнопкой", "сделайте долгое нажатие");
         r = Click.Replace(r, m => m.Value switch { "Klick" or "Klicken" => "Tippen", "klicken" => "tippen", "Click" => "Tap", "click" => "tap", "Clicking" => "Tapping", "clicking" => "tapping", _ => m.Value });
         r = r.Replace("Double-click", "Double-tap").Replace("double-click", "double-tap");
         r = SentenceStart.Replace(r, m => m.Groups[1].Value + "Langes");   // "Rechtsklick: …" at the start of a sentence

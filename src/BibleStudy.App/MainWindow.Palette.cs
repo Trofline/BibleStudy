@@ -84,6 +84,7 @@ public partial class MainWindow
         Task Work(string group, int? tab = null) { OpenWork(NavGroups.First(g => g.Name == group), tab); return Task.CompletedTask; }
         Task Side(int tab) { SetPanelOpen(true); SideTabs.SelectedIndex = tab; return Task.CompletedTask; }
         yield return C(L("Startseite"), () => { ShowHome(); return Task.CompletedTask; }, "M3 11l9-8 9 8 M5 9.5V20h14V9.5");
+        yield return C(L("Alle Funktionen"), () => { ShowFeatures(); return Task.CompletedTask; }, IcoGrid) with { Sub = L("Jede Funktion erklärt: wie du sie benutzt und wo du sie findest") };
         yield return C(L("Rundgang starten"), () => { DispatcherTimer.RunOnce(StartTour, TimeSpan.FromMilliseconds(350)); return Task.CompletedTask; });
         yield return C(L("Quiz"), () => { ShowQuiz(); return Task.CompletedTask; }, IcoStar);
         yield return C(L("Rundgang für diesen Reiter"), () => { DispatcherTimer.RunOnce(ShowFrontTabTour, TimeSpan.FromMilliseconds(350)); return Task.CompletedTask; });
