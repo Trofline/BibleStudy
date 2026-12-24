@@ -82,6 +82,7 @@ public partial class App : Application
         DispatcherClock.Align();
         PerfProbe.Start();
         ListenForLinks();
+        FallbackFonts.Prepare();   // Android: before the first text is drawn
         MenuSymbols.Install();   // the same symbols in every menu (before the first menu is made)
 #if !MOBILE
         Window.WindowOpenedEvent.AddClassHandler<Window>((w, _) => KeepOnScreen(w));

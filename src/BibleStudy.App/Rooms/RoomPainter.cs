@@ -42,6 +42,11 @@ sealed class RoomPainter
     public int Triangles { get; private set; }
     /// <summary>How finely light and pictures are drawn: 1 = as fine as they are, towards 0 coarser and faster (while one walks on a slow device).</summary>
     public float Detail { get; set; } = 1;
+    /// <summary>Boxes that are cut out of the building, so that one sees into it (pictures).</summary>
+    public IReadOnlyList<RoomCut> Cuts { get; set; } = [];
+    /// <summary>A plan from straight above: no sky, no smoke or cloud over it, and the ground does not fade away.</summary>
+    public bool Plain { get; set; }
+    readonly List<(RoomCut Cut, Vector4[] Sides)> _cuts = [];
 
     /// <param name="time">Seconds, for flames and smoke.</param><param name="lit">The station whose things are lifted out, or -1.</param><param name="opened">How far a lid is gone (0…1).</param>
     public void Paint(SKCanvas canvas, Room room, RoomEye eye, float width, float height, float time, int lit, bool noRoof, float opened, bool gpu)
@@ -53,10 +58,11 @@ sealed class RoomPainter
         _cut = 26 + 40 * (1 - Detail); _under = 26 + 44 * (1 - Detail); _mid = eye.Focus * 0.045f; _tiny = 0.7f + 1.3f * (1 - Detail);
         using var shader = RoomTextures.All.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, gpu ? new SKSamplingOptions(8) : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Nearest));
         using var paint = new SKPaint { Shader = shader, IsAntialias = false }; _paint = paint;
-        Heaven(room.Sky, eye);
+        _cuts.Clear(); foreach (var c in Cuts) _cuts.Add((c, Sides(c)));
+        if (Plain) canvas.Clear(new SKColor(0xE9, 0xDF, 0xC8)); else Heaven(room.Sky, eye);
         _puffs.Clear();
-        foreach (var p in room.Puffs) _puffs.Add(Now(p, time));
-        Clouds(room.Sky);
+        foreach (var p in room.Puffs) if (!Plain || p.Kind is PuffKind.Flame) _puffs.Add(Now(p, time));
+        if (!Plain) Clouds(room.Sky);
         Walk(room.Tree.Root, 0, _puffs.Count);
         Flush();
     }
@@ -193,6 +199,8 @@ sealed class RoomPainter
     {
         if (_noRoof && f.Roof || _opened >= 1 && f.Lid || f.Points.Length == 0) return;   // no points: a sliver left over from cutting, too thin to be seen
         if (Vector3.Dot(f.Normal, _eye.At - f.Points[0]) <= 0 || !Seen(ToEye(f.Center), f.Reach)) return;
+        var carve = false;
+        foreach (var (cut, _) in _cuts) if (cut.Meets(f.Center, f.Reach)) { if (f.Points.All(cut.Holds)) return; carve = true; }
         var n = f.Points.Length; if (_cam.Length < n) _cam = new Vector3[Math.Max(n, _cam.Length * 2)];
         for (var i = 0; i < n; i++) _cam[i] = ToEye(f.Points[i]);
         var (tx, ty) = RoomTextures.At(f.Look.Stuff); const float s = RoomTextures.Size;
@@ -201,12 +209,13 @@ sealed class RoomPainter
         var away = Vector3.Distance(f.Center, _eye.At); if (f.Reach * _eye.Focus < _tiny * away) return;
         var (first, count) = f.Under > 0 && f.Reach < 1.6f && f.Reach * _eye.Focus < _under * away ? (0, f.Under) : (0, f.Full);
         if (count == f.Full && t.Length > f.Full && away - f.Reach > (f.Look.Cell > 4 ? _mid * 1.6f : _mid)) (first, count) = (f.Full, t.Length);
-        var fade = f.Normal.Y > 0.9f && f.Center.Y < 0.2f && away + f.Reach > 90; var shine = f.Look.Shine; var lit = f.Thing >= 0 && f.Thing == _lit;
+        var fade = !Plain && f.Normal.Y > 0.9f && f.Center.Y < 0.2f && away + f.Reach > 90; var shine = f.Look.Shine; var lit = f.Thing >= 0 && f.Thing == _lit;
         for (var i = first; i < count; i += 3)
         {
             int a = t[i], b = t[i + 1], c = t[i + 2]; var (pa, pb, pc) = (_cam[a], _cam[b], _cam[c]);
             if (pa.Z < Near && pb.Z < Near && pc.Z < Near) continue;
             if (Outside(_nl, pa, pb, pc) || Outside(_nr, pa, pb, pc) || Outside(_nt, pa, pb, pc) || Outside(_nb, pa, pb, pc)) continue;
+            if (carve) { Carve(new(pa, Uv(a), Vec(a)), new(pb, Uv(b), Vec(b)), new(pc, Uv(c), Vec(c)), 0); continue; }
             if (pa.Z >= Near && pb.Z >= Near && pc.Z >= Near && !Long(pa, pb) && !Long(pb, pc) && !Long(pc, pa))
             {
                 if (_n + 3 > Most || _i + 3 > _index.Length) { Flush(); _round++; }
@@ -258,6 +267,33 @@ sealed class RoomPainter
     readonly record struct Tip(Vector3 P, SKPoint Uv, Vector4 Color)
     {
         public static Tip Between(Tip a, Tip b, float t) => new(Vector3.Lerp(a.P, b.P, t), new(a.Uv.X + (b.Uv.X - a.Uv.X) * t, a.Uv.Y + (b.Uv.Y - a.Uv.Y) * t), Vector4.Lerp(a.Color, b.Color, t));
+    }
+
+    /// <summary>The six sides of a box in the space of the eye: a point p is inside where dot(xyz, p) is at most w for all of them.</summary>
+    Vector4[] Sides(RoomCut c)
+    {
+        Vector4 Side(Vector3 n, float d) => new(Vector3.Dot(n, _r), Vector3.Dot(n, _u), Vector3.Dot(n, _f), d - Vector3.Dot(n, _eye.At));
+        return [Side(Vector3.UnitX, c.Max.X), Side(-Vector3.UnitX, -c.Min.X), Side(Vector3.UnitY, c.Max.Y), Side(-Vector3.UnitY, -c.Min.Y), Side(Vector3.UnitZ, c.Max.Z), Side(-Vector3.UnitZ, -c.Min.Z)];
+    }
+
+    /// <summary>Draws what is left of a triangle outside the boxes: at each side the part beyond it is kept, the rest goes on to the next side.</summary>
+    void Carve(Tip a, Tip b, Tip c, int cut)
+    {
+        if (cut == _cuts.Count) { Split(a, b, c, 0); return; }
+        List<Tip> rest = [a, b, c];
+        foreach (var side in _cuts[cut].Sides)
+        {
+            List<Tip> beyond = [], inside = [];
+            for (var i = 0; i < rest.Count; i++)
+            {
+                var (p, q) = (rest[i], rest[(i + 1) % rest.Count]); float dp = Over(side, p), dq = Over(side, q);
+                (dp > 0 ? beyond : inside).Add(p);
+                if (dp > 0 != dq > 0) { var m = Tip.Between(p, q, dp / (dp - dq)); beyond.Add(m); inside.Add(m); }
+            }
+            for (var i = 2; i < beyond.Count; i++) Carve(beyond[0], beyond[i - 1], beyond[i], cut + 1);
+            rest = inside; if (rest.Count < 3) return;
+        }
+        static float Over(Vector4 side, Tip t) => side.X * t.P.X + side.Y * t.P.Y + side.Z * t.P.Z - side.W;
     }
 
     void Split(Tip a, Tip b, Tip c, int depth)

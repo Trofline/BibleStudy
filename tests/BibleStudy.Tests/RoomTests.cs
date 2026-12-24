@@ -62,6 +62,35 @@ public class RoomTests
     }
 
     [Fact]
+    public void EveryPictureRowHasAllLanguages()
+    {
+        foreach (var r in NamedLists.Rows("data/roompictures.txt")) { Assert.Equal(r[0] == "P" ? 13 : 7, r.Length); Assert.All(r, x => Assert.NotEqual("", x)); }
+    }
+
+    /// <summary>Every picture has its words, and what is named in it lies in its frame.</summary>
+    [Theory, MemberData(nameof(Places))]
+    public void PicturesAreComplete(string id)
+    {
+        var place = RoomInfo.Load().Single(p => p.Id == id); var all = RoomPictures.Of(id);
+        Assert.NotEmpty(all); Assert.Equal(all.Count, all.Select(p => p.Id).Distinct().Count());
+        foreach (var p in all)
+        {
+            if (p.Station is { } station) Assert.Contains(place.Stations, s => s.Id == station);
+            var (name, text, verses) = RoomPictures.Text(place, p); Assert.NotEqual("", name); Assert.NotEqual("", text); Assert.NotEmpty(verses);
+            foreach (var v in verses) { Assert.Contains(v.Book, BookData.UsfmIds); Assert.InRange(v.Chapter, 1, BibleStudy.Core.AudioBible.Chapters(v.Book)); }
+            Assert.NotEmpty(p.Marks); Assert.All(p.Marks, m => Assert.NotEqual("", RoomPictures.Word(place, m.Word)));
+            var front = System.Numerics.Vector3.Normalize(p.At - p.Eye); var up = p.Plan ? -System.Numerics.Vector3.UnitZ : System.Numerics.Vector3.UnitY;
+            var right = System.Numerics.Vector3.Normalize(System.Numerics.Vector3.Cross(front, up)); up = System.Numerics.Vector3.Cross(right, front); var far = (p.At - p.Eye).Length();
+            foreach (var at in p.Marks.Select(m => m.At).Concat(p.Sizes.SelectMany(s => new[] { s.From, s.To })))
+            {
+                var d = at - p.Eye; var z = System.Numerics.Vector3.Dot(d, front); Assert.True(z > 0.1f, $"{p.Id}: {at} is behind the eye");
+                Assert.True(MathF.Abs(System.Numerics.Vector3.Dot(d, right) / z * far) <= p.Wide / 2 + 0.01f && MathF.Abs(System.Numerics.Vector3.Dot(d, up) / z * far) <= p.High / 2 + 0.01f, $"{p.Id}: {at} is outside the picture");
+            }
+            foreach (var s in p.Sizes) Assert.Equal(s.Cubits * (id == "ezekiel" ? 0.525f : 0.45f), (s.To - s.From).Length(), 0.05f * s.Cubits * 0.45f + 0.02f);
+        }
+    }
+
+    [Fact]
     public void WallsHold()
     {
         var room = Room.Build("tabernacle", light: false);

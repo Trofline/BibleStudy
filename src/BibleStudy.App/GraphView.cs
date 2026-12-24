@@ -78,6 +78,7 @@ public sealed class GraphView : UserControl
     WrapPanel _strip = null!;
     Control[] _views = [];
     bool? _narrow;
+    bool _low;
 
     /// <summary>
     /// A phone: the eight kinds of graph do not fit in one row (Elias: the last one was cut off under the arrow of the row). There the row
@@ -87,8 +88,13 @@ public sealed class GraphView : UserControl
     /// </summary>
     void FitToWidth()
     {
-        var narrow = Bounds.Width is > 0 and < 600;
-        _detailScroll.MaxHeight = narrow ? Math.Max(110, Bounds.Height * 0.3) : double.PositiveInfinity;
+        // low as well (a phone held sideways): the two rows of buttons, the legend and the details left nothing for the picture
+        var low = Bounds.Height is > 0 and < 420;
+        var narrow = Bounds.Width is > 0 and < 600 || low;
+        _detailScroll.MaxHeight = low ? Math.Max(60, Bounds.Height * 0.25) : Bounds.Width < 600 ? Math.Max(110, Bounds.Height * 0.3) : Math.Max(80, Bounds.Height * 0.25);
+        _legendScroll.IsVisible = !low;
+        if (low && !_low) { _detailFolded = true; FoldDetail(true); }
+        _low = low;
         if (narrow == _narrow) return;
         _narrow = narrow;
         foreach (var v in _views) (v.Parent as Panel)?.Children.Remove(v);
@@ -345,7 +351,7 @@ public sealed class GraphView : UserControl
         }
         var max = Math.Max(1, total.Values.DefaultIfEmpty(1).Max());
         foreach (var (author, w) in total.OrderByDescending(t => t.Value))
-            data.Nodes.Add(new NetNode(author, author, AuthorMap.BooksOf(author, _bookName), HomeView.ColorOf(AuthorMap.FirstBook(author)), 40.0 * w / max));
+            data.Nodes.Add(new NetNode(author, author, AuthorMap.BooksOf(author, _bookName) is var books && books != author ? books : null, HomeView.ColorOf(AuthorMap.FirstBook(author)), 40.0 * w / max));
         _force.SetData(data, null);
     }
 
@@ -403,6 +409,24 @@ public sealed class GraphView : UserControl
         _bookBox.SelectedIndex = 0; _arcBook = -1;
         _loadingBooks = false;
         SetView(_mode);
+    }
+
+    /// <summary>The books have other names now (another translation, or the setting for them): the lists and pictures that keep names take them over.</summary>
+    public void NamesChanged()
+    {
+        if (_graph is null) return;
+        _loadingBooks = true;
+        var chosen = _bookBox.SelectedIndex;
+        _bookBox.ItemsSource = new[] { L("Alle Bücher") }.Concat(_graph.Books.Select(b => _bookName(b.Book))).ToList();
+        _bookBox.SelectedIndex = chosen;
+        _loadingBooks = false;
+        switch (_mode)
+        {
+            case 2: DrawOtNt(); break;
+            case 3: DrawChord(); break;
+            case 4: DrawAuthors(); break;
+            default: _net.InvalidateVisual(); _arc.InvalidateVisual(); break;
+        }
     }
 
     public void ShowBuildPrompt(string? message = null)
@@ -591,8 +615,9 @@ sealed class NetworkCanvas : Control
     // the room kept at the edges for the names: on a phone a fixed 70 and 40 left almost nothing (all nodes stood on one line)
     Point Map(Point p)
     {
-        var mx = Math.Min(70, Bounds.Width * 0.16); var my = Math.Min(40, Bounds.Height * 0.1);
-        return new((Bounds.Width / 2 + p.X * (Bounds.Width / 2 - mx)) * _zoom + _pan.X, (Bounds.Height / 2 + p.Y * (Bounds.Height / 2 - my)) * _zoom + _pan.Y);
+        // below a node stands its name: the lowest one needs more room than the highest (its name was cut off at the bottom edge)
+        var mx = Math.Min(70, Bounds.Width * 0.16); double top = Math.Min(30, Bounds.Height * 0.2), bottom = Math.Min(48, Bounds.Height * 0.32);
+        return new((Bounds.Width / 2 + p.X * (Bounds.Width / 2 - mx)) * _zoom + _pan.X, (top + (p.Y + 1) / 2 * (Bounds.Height - top - bottom)) * _zoom + _pan.Y);
     }
 
     double Radius(int i) => (i == 0 ? 15 : 5) + 8 * Math.Sqrt(_score[i] / Math.Max(1, _score.Max())) * (i == _selected ? 1.2 : 1);
@@ -630,6 +655,7 @@ sealed class NetworkCanvas : Control
             var c = Map(_pos[i]);
             var radius = Radius(i);
             if (!(i == 0 || i == _selected || i == _hover || _nodes.Count <= 28 || radius > 10)) continue;
+            if (c.X < -radius || c.X > Bounds.Width + radius) continue;   // moved out of view: its name does not stay behind at the edge
             var label = new FormattedText(Label(i), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, i == _selected ? 13 : 11, text);
             var at = new Point(Math.Clamp(c.X - label.Width / 2, 2, Math.Max(2, Bounds.Width - label.Width - 2)), c.Y + radius + 2);
             var box = new Rect(at.X - 2, at.Y, label.Width + 4, label.Height);
