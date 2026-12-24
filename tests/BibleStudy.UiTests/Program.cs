@@ -2289,6 +2289,18 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Shot(win, "rooms");
         room.GoTo(room.Shown!.Opens - 1); Still(); Check("places: the ark is closed", R<float>("_opened") == 0);
         Click(Of("Nächste Station")); Still(); Check("places: one looks into the ark", room.Station == room.Shown!.Opens && R<float>("_opened") == 1);
+        // the pictures: the one of the station first, on to the next, nearer, without words, saved, and back into the place
+        var pictures = (RoomPictureView)typeof(RoomsView).GetProperty("PictureShown", All)!.GetValue(rooms)!; string? Seen() => ((BibleStudy.Core.Rooms.RoomPicture?)typeof(RoomPictureView).GetProperty("Shown", All)!.GetValue(pictures))?.Id;
+        double Near() => (double)typeof(RoomPictureView).GetProperty("Zoom", All)!.GetValue(pictures)!;
+        Click(Of("Bilder")); Pump(6); Check("pictures: the one of the station opens", pictures.IsEffectivelyVisible && !room.IsVisible && Seen() == "inside", $"{Seen()}");
+        Shot(win, "room-picture"); Click(Of("Nächstes Bild")); Pump(4); Check("pictures: on to the next", Seen() == "covers", $"{Seen()}");
+        win.KeyPress(Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null); Pump(4); Check("pictures: the arrow key goes back", Seen() == "inside", $"{Seen()}");
+        var pc = Center(pictures, win); win.MouseWheel(pc, new Vector(0, 2)); Pump(4); Check("pictures: the wheel brings it nearer", Near() > 1.3, $"{Near()}");
+        Click(rooms.GetVisualDescendants().OfType<CheckBox>().First(b => b.Content as string == "Text auf dem Bild")); Check("pictures: without words", !pictures.Words);
+        Avalonia.Media.Imaging.RenderTargetBitmap? saved = null; void Keep(Avalonia.Media.Imaging.RenderTargetBitmap b, string _) => saved = b;
+        var share = typeof(RoomsView).GetField("ShareRequested", All)!; var wired = share.GetValue(rooms); share.SetValue(rooms, (Action<Avalonia.Media.Imaging.RenderTargetBitmap, string>)Keep);
+        Click(Of("Als Bild speichern")); Check("pictures: one is saved", saved?.PixelSize.Width == 2560); share.SetValue(rooms, wired);
+        Click(Of("Wieder hineingehen")); Pump(4); Check("pictures: back in the place", room.IsEffectivelyVisible && !pictures.IsVisible && room.Station == room.Shown!.Opens);
         Click(Of("Alle Orte")); Check("places: back to the cards", Of("Salomos Tempel").IsEffectivelyVisible);
         Click(Of("Die Stiftshütte")); Pump(); Check("places: what stands is not built again", room.Shown?.Id == "tabernacle");
         var verse = rooms.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && (ToolTip.GetTip(b) as string)?.EndsWith("lesen") == true);

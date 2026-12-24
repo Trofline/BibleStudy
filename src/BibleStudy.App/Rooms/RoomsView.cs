@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -19,6 +20,8 @@ public sealed class RoomsView : UserControl
 {
     public event Action<string, int, int>? OpenVerse;
     public event Action? CloseRequested;
+    /// <summary>A picture of a place is to be saved or passed on, under this name.</summary>
+    public event Action<RenderTargetBitmap, string>? ShareRequested;
     public Func<VerseRef, string> Label { get; set; } = r => $"{r.Book} {r.Chapter}:{r.Verse}";
 
     readonly RoomCanvas _canvas = new();
@@ -49,7 +52,16 @@ public sealed class RoomsView : UserControl
         Content = new Icon { Data = Geometry.Parse(icon), IconSize = 17 },
     };
 
+    readonly Button _pics = new() { Content = L("Bilder"), VerticalAlignment = VerticalAlignment.Center };
+    readonly RoomPictureView _picture = new() { IsVisible = false, Focusable = true };
+    readonly CheckBox _words = new() { Content = L("Text auf dem Bild"), IsChecked = true, VerticalAlignment = VerticalAlignment.Center };
+    readonly Button _share = new() { Classes = { "primary" }, Content = AppPlatform.IsMobile ? L("Teilen") : L("Als Bild speichern"), Padding = new(14, 7) };
+    readonly WrapPanel _pictureTools = new() { ItemSpacing = 12, LineSpacing = 6, Margin = new(0, 6, 0, 0), IsVisible = false };
+    /// <summary>The picture that is shown instead of the place itself, or -1.</summary>
+    int _shownPicture = -1;
+
     internal RoomCanvas Canvas => _canvas;
+    internal RoomPictureView PictureShown => _picture;
 
     public RoomsView()
     {
@@ -58,12 +70,11 @@ public sealed class RoomsView : UserControl
 
         var back = new Button { Content = L("← Zum Text"), VerticalAlignment = VerticalAlignment.Center };
         back.Click += (_, _) => CloseRequested?.Invoke(); _all.Click += (_, _) => Choose();
-        var bar = new WrapPanel { Margin = new(16, 10, 16, 8), ItemSpacing = 8, LineSpacing = 6, Children = { back, _all, _title, _beta } };
+        var bar = new WrapPanel { Margin = new(16, 10, 16, 8), ItemSpacing = 8, LineSpacing = 6, Children = { back, _all, _pics, _title, _beta } };
 
         _choice = new ScrollViewer { Content = Cards(), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
-        _before.Click += (_, _) => _canvas.GoTo(_canvas.Station - 1); _after.Click += (_, _) => _canvas.GoTo(_canvas.Station + 1);
-        ToolTip.SetTip(_before, L("Station davor")); ToolTip.SetTip(_after, L("Nächste Station"));
+        _before.Click += (_, _) => Go(-1); _after.Click += (_, _) => Go(1);
         _play.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _playIcon, _playText } };
         _play.Click += (_, _) => { if (_canvas.Playing) _canvas.Pause(); else _canvas.Play(); };
         _over.Click += (_, _) => _canvas.SeeFromAbove(!_canvas.FromAbove);
@@ -71,8 +82,13 @@ public sealed class RoomsView : UserControl
         _doubtBox.Content = _doubt;
 
         var walk = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new(0, 6, 0, 0), Children = { _before, _play, _after, _over } };
+        _pics.Click += (_, _) => { if (_shownPicture < 0) ShowPictures(); else HidePictures(); };
+        _words.IsCheckedChanged += (_, _) => _picture.Words = _words.IsChecked == true;
+        _share.Click += (_, _) => { if (_canvas.Shown is { } room && _place is { } place && _shownPicture >= 0) ShareRequested?.Invoke(RoomPictureView.Paint(room, place, RoomPictures.Of(place.Id)[_shownPicture], _words.IsChecked == true), $"{place.Name} – {_name.Text}"); };
+        _pictureTools.Children.AddRange([_words, _share]);
+        _picture.KeyDown += (_, e) => { if (e.KeyModifiers != KeyModifiers.None) return; switch (e.Key) { case Key.Left or Key.PageUp: Go(-1); break; case Key.Right or Key.PageDown: Go(1); break; case Key.Escape: HidePictures(); break; default: return; } e.Handled = true; };
         _verses.Margin = new(0, 4, 0, 0);
-        _card = new Border { CornerRadius = new(18), BorderThickness = new(1), Padding = new(18, 14), Child = new StackPanel { Spacing = 4, Children = { _step, _name, _text, _verses, _sure, _doubtBox, walk } } };
+        _card = new Border { CornerRadius = new(18), BorderThickness = new(1), Padding = new(18, 14), Child = new StackPanel { Spacing = 4, Children = { _step, _name, _text, _verses, _sure, _doubtBox, walk, _pictureTools } } };
         _card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface")); _card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder")); _card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsLiftShadow"));
 
         _hint = new Border { Background = new SolidColorBrush(Color.Parse("#0E141C"), 0.74), CornerRadius = new(14), Padding = new(14, 8), Margin = new(16, 12), MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, IsVisible = false, Child = _hintText };
@@ -81,7 +97,7 @@ public sealed class RoomsView : UserControl
 
         _wait = new Panel { Children = { new Border { Background = new SolidColorBrush(Color.Parse("#1A1613")) }, _waitPicture, new Border { Background = new SolidColorBrush(Color.Parse("#0E141C"), 0.74), CornerRadius = new(16), Padding = new(22, 16), Margin = new(20), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = new StackPanel { Children = { _waitText, _done } } } } };
 
-        var scene = new Panel { ClipToBounds = true, Children = { _canvas, _hint, _wait } };
+        var scene = new Panel { ClipToBounds = true, Children = { _canvas, _hint, _picture, _wait } };
         _stage = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Children = { scene, _card }, IsVisible = false };
         _stage.SizeChanged += (_, e) => Fit(e.NewSize);
 
@@ -106,7 +122,9 @@ public sealed class RoomsView : UserControl
     /// <summary>Wide: the card lies on the picture at the lower left. Narrow (a phone): below it, over the whole width.</summary>
     void Fit(Size s)
     {
-        var narrow = s.Width < 700;
+        // a picture lies beside its card, not under it: that takes more width
+        var pictures = _shownPicture >= 0; var narrow = s.Width < (pictures ? 960 : 700);
+        _picture.Margin = pictures && !narrow ? new(412, 0, 0, 0) : new(0);
         _beta.IsVisible = !narrow || _choice.IsVisible;   // no room for it beside the name of a place; the cards say it
         Grid.SetRow(_card, narrow ? 1 : 0); _canvas.Covered = narrow ? 0 : Math.Min(320, s.Width * 0.3);
         _card.VerticalAlignment = VerticalAlignment.Bottom; _card.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
@@ -161,14 +179,14 @@ public sealed class RoomsView : UserControl
     public void Choose()
     {
         _building?.Cancel(); _building = null; _canvas.Rest();
-        _choice.IsVisible = true; _stage.IsVisible = false; _all.IsVisible = false; _title.IsVisible = false; _beta.IsVisible = true;
+        HidePictures(); _choice.IsVisible = true; _stage.IsVisible = false; _all.IsVisible = false; _pics.IsVisible = false; _title.IsVisible = false; _beta.IsVisible = true;
     }
 
     /// <summary>Goes into a place: builds it away from the UI thread, unless it is the one that still stands.</summary>
     public async Task EnterAsync(RoomInfo place)
     {
-        _building?.Cancel(); var stop = _building = new CancellationTokenSource();
-        _choice.IsVisible = false; _stage.IsVisible = true; _all.IsVisible = true; _title.IsVisible = true; _title.Text = place.Name; Fit(_stage.Bounds.Size);
+        HidePictures(); _building?.Cancel(); var stop = _building = new CancellationTokenSource();
+        _choice.IsVisible = false; _stage.IsVisible = true; _all.IsVisible = true; _pics.IsVisible = true; _pics.IsEnabled = false; _title.IsVisible = true; _title.Text = place.Name; Fit(_stage.Bounds.Size);
         _place = place; _doubt.Text = place.Doubt; _doubtBox.IsVisible = false; _hint.IsVisible = false; Tell(0);
         if (_canvas.Shown?.Id != place.Id)
         {
@@ -186,7 +204,7 @@ public sealed class RoomsView : UserControl
             _canvas.Show(room, place.Stations.Select(s => s.Name));
         }
         else { _wait.IsVisible = false; _card.IsEnabled = true; Tell(_canvas.Station); }
-        _hint.IsVisible = true; Dispatcher.UIThread.Post(() => _canvas.Focus(), DispatcherPriority.Loaded);
+        _pics.IsEnabled = true; _hint.IsVisible = true; Dispatcher.UIThread.Post(() => _canvas.Focus(), DispatcherPriority.Loaded);
     }
 
     /// <summary>Nothing moves any more on a page that nobody sees.</summary>
@@ -196,16 +214,59 @@ public sealed class RoomsView : UserControl
 
     void Tell(int station)
     {
-        if (_place is not { } place) return;
-        var s = place.Stations[station];
-        _step.Text = $"{station + 1} / {place.Stations.Count}"; _name.Text = s.Name; _text.Text = s.Text;
+        if (_place is not { } place || _shownPicture >= 0) return;
+        var s = place.Stations[station]; Tell(station, place.Stations.Count, s.Name, s.Text, s.Verses);
+        ToolTip.SetTip(_before, L("Station davor")); ToolTip.SetTip(_after, L("Nächste Station"));
+    }
+
+    void Tell(int at, int count, string name, string text, IReadOnlyList<VerseRef> verses)
+    {
+        _step.Text = $"{at + 1} / {count}"; _name.Text = name; _text.Text = text;
         _verses.Children.Clear();
-        foreach (var v in s.Verses)
+        foreach (var v in verses)
         {
             var b = new Button { Content = Label(v), Padding = new(12, 5) }; ToolTip.SetTip(b, L("{0} lesen", Label(v)));
             b.Click += (_, _) => OpenVerse?.Invoke(v.Book, v.Chapter, v.Verse); _verses.Children.Add(b);
         }
-        _before.IsEnabled = station > 0; _after.IsEnabled = station < place.Stations.Count - 1;
+        _before.IsEnabled = at > 0; _after.IsEnabled = at < count - 1;
+    }
+
+    /// <summary>One station or one picture on or back.</summary>
+    void Go(int by)
+    {
+        if (_shownPicture < 0) { _canvas.GoTo(_canvas.Station + by); return; }
+        if (_place is { } place && _shownPicture + by is >= 0 and var next && next < RoomPictures.Of(place.Id).Count) ShowPicture(next);
+    }
+
+    // ---- pictures -------------------------------------------------------------------------------------------------------
+
+    /// <summary>The pictures of this place, from the one of the station where one stands, else from the first.</summary>
+    void ShowPictures()
+    {
+        if (_place is not { } place || _canvas.Shown is not { } room || room.Id != place.Id) return;
+        var here = place.Stations[_canvas.Station].Id; var all = RoomPictures.Of(place.Id); var at = 0;
+        for (var i = 0; i < all.Count; i++) if (all[i].Station == here) { at = i; break; }
+        _canvas.Rest(); ShowPicture(at);
+    }
+
+    void ShowPicture(int i)
+    {
+        if (_place is not { } place) return;
+        _shownPicture = i; var all = RoomPictures.Of(place.Id); var (name, text, verses) = RoomPictures.Text(place, all[i]);
+        Tell(i, all.Count, name, text, verses); ToolTip.SetTip(_before, L("Bild davor")); ToolTip.SetTip(_after, L("Nächstes Bild"));
+        _picture.Show(_canvas.Shown, place, all[i]); Swap(true); _picture.Focus();
+    }
+
+    void HidePictures()
+    {
+        if (_shownPicture < 0) return;
+        _shownPicture = -1; _picture.Show(null, null, null); Swap(false); if (_place is not null) Tell(_canvas.Station); _canvas.Focus();
+    }
+
+    void Swap(bool pictures)
+    {
+        _picture.IsVisible = _pictureTools.IsVisible = pictures; _canvas.IsVisible = _play.IsVisible = _over.IsVisible = !pictures; _hint.IsVisible = false;
+        _pics.Content = pictures ? L("Wieder hineingehen") : L("Bilder"); Fit(_stage.Bounds.Size);
     }
 
     void PlayLook()
