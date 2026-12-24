@@ -2733,6 +2733,12 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("family tree: found by the German name", Middle() == "jesse_903" && string.IsNullOrEmpty(words.Text), Middle());
     Click(family.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) as string == "Zurück zur vorigen Person")); Rest();
     Check("family tree: back to the person before", Middle() == "solomon_2762", Middle());
+    words.Focus(); win.KeyTextInput("Isa"); Rest();
+    var foundList = (ListBox)typeof(FamilyView).GetField("_found", All)!.GetValue(family)!;
+    var foundRow = foundList.ContainerFromIndex(0)!; var foundTop = TopLevel.GetTopLevel(foundRow)!; var rowAt = foundRow.TranslatePoint(new Point(30, 10), foundTop)!.Value;
+    foundTop.MouseDown(rowAt, MouseButton.Left); Rest(); foundTop.MouseUp(rowAt, MouseButton.Left); Rest();   // slowly: the list must still be there
+    Check("family tree: a slow click on someone in the list", Middle() == "jesse_903" && string.IsNullOrEmpty(words.Text), Middle());
+    Click(Name("david_994")); Rest(); Click(Name("solomon_2762")); Rest();
     var wide = Name("david_994").Bounds.Width * Name("david_994").GetTransformedBounds()!.Value.Transform.M11;
     Click(family.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) as string == "Größer")); Rest();
     Check("family tree: bigger", Name("david_994").Bounds.Width * Name("david_994").GetTransformedBounds()!.Value.Transform.M11 > wide * 1.1);

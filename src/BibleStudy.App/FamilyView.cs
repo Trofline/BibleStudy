@@ -85,7 +85,9 @@ public sealed class FamilyView : UserControl
         _search.GotFocus += (_, _) => Suggest();
         _search.LostFocus += (_, _) => Dispatcher.UIThread.Post(() => { if (!_search.IsFocused) _popup.IsOpen = false; }, DispatcherPriority.Background);
         _search.AddHandler(KeyDownEvent, SearchKey, RoutingStrategies.Tunnel);
-        _found.Focusable = false;
+        // the rows neither: a row that has the focus is taken out of the list while the closing list is being taken down ("Index was out of range"),
+        // and with a slow click the list was gone before the button was let go, because the field had lost the focus to the row
+        _found.Focusable = false; _found.ContainerPrepared += (_, e) => e.Container.Focusable = false;
         _found.AddHandler(TappedEvent, (_, e) => { if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(true) is { } item) Take(_found.IndexFromContainer(item)); });
 
         _scroll = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = new LayoutTransformControl { Child = _page, LayoutTransform = _scale } };
