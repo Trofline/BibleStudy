@@ -111,7 +111,7 @@ public partial class MainWindow
             (L("Person:Abraham"), L("Person: alle Verse, in denen sie erwähnt wird (auch unter anderen Namen); mit Wörtern kombinierbar: Person:Abraham Verheißung")),
             (L("Ort:Jerusalem"), L("Ort: alle Verse, in denen er erwähnt wird")),
             (L("Meint:Jesus"), L("Wo Jesus genannt oder gemeint ist: auch „er“, „ihn“ und Verben, deren Subjekt er ist, ohne dass sein Name dasteht")),
-            (L("Ereignis:Baptism"), L("Die Stellen eines Ereignisses der Zeitleiste (englische Namen), mit Wörtern kombinierbar")),
+            (L("Ereignis:Taufe"), L("Die Stellen eines Ereignisses der Zeitleiste, mit Wörtern kombinierbar")),
             (L("Bezug:\"Jer 31\""), L("Altes Testament: welche Neutestament-Verse darauf verweisen. Neues Testament (Bezug:\"Hebr 10\"): auf welche AT-Verse es verweist (Querverweise, nicht nur Zitate)")),
         ]),
         (L("Grundtext"),

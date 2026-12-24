@@ -76,10 +76,10 @@ public partial class MainWindow
 
         // the places of every chapter, the lists of people, places and events, and the base map
         var theo = CacheDir("api", "d", "theographic"); var map = CacheDir("map");
-        items.Add(new(L("Personen, Orte und Karte"), L("Für Landkarte, Zeitleiste, Lexikon und Stammbaum."), (p, ct) => Task.Run(async () =>
+        items.Add(new(L("Personen, Orte und Karte"), L("Für Landkarte, Lexikon und Stammbaum."), (p, ct) => Task.Run(async () =>
         {
             await _hello.DownloadDatasetAsync("theographic", Steps(p), ct);
-            await _hello.GetLexiconIndexAsync(ct); await _hello.GetTimelineAsync(ct);
+            await _hello.GetLexiconIndexAsync(ct);
             await WorldMap.LoadAsync(_http, CacheDir(), ct);
             MarkComplete(theo);
         }, ct), group, () => File.Exists(Path.Combine(theo, OfflineMarker)) && HasFiles(map), () => { DeleteDir(theo); DeleteDir(map); }, 11, Basic: true));

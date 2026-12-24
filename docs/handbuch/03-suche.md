@@ -152,7 +152,7 @@ Diese Suchen arbeiten mit den Daten von MACULA (Clear Bible, frei lizenziert) un
 | `LXX:G26` | welche **hebräischen Wörter** das griechische Alte Testament (Septuaginta) mit ἀγάπη übersetzt |
 | `LXX:H2617` | umgekehrt: wo chesed steht und mit welchem griechischen Wort die Septuaginta es jeweils übersetzt (über der Liste die Zählung) |
 | `Kongruenz:"adjective ~ noun G26"` | zwei Wörter nah beieinander (bis 4 Wörter), die in **Fall, Zahl und Geschlecht übereinstimmen**, etwa ein Adjektiv und sein Nomen; Hebräisch in Zahl und Geschlecht |
-| `Ereignis:Baptism` | die Stellen eines **Ereignisses** der Zeitleiste; die Ereignisse haben englische Namen (Baptism, Exodus, Crucifixion …) |
+| `Ereignis:Taufe` | die Stellen eines **Ereignisses** der Zeitleiste, mit seinem Namen (Taufe, Auszug, Pfingsten …) |
 | `Wurzel:H6` | alle Wörter einer **hebräischen Wurzel** nach dem BDB-Lexikon: zu אבד (verloren gehen) auch „Verderben“, „Verlorenes“, „Untergang“. Geht auch mit der Grundform oder einem englischen Wort (`Wurzel:perish`) |
 
 Englische Schreibweisen gehen auch: `Sense:`, `Refers:`, `Agree:`, `Event:`, `Root:`. Über den Treffern steht, welche Wörter zum Bedeutungsfeld gehören oder wie oft jemand genannt und gemeint ist.

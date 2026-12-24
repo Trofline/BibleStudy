@@ -152,7 +152,7 @@ These searches use the MACULA data (Clear Bible, freely licensed) and combine wi
 | `LXX:G26` | which **Hebrew words** the Greek Old Testament (Septuagint) renders with ἀγάπη |
 | `LXX:H2617` | the other way round: where chesed stands and which Greek word the Septuagint uses for it each time (the count above the list) |
 | `Agree:"adjective ~ noun G26"` | two words close together (up to 4 words) that **agree in case, number and gender**, such as an adjective and its noun; Hebrew in number and gender |
-| `Event:Baptism` | the passages of an **event** of the timeline (Baptism, Exodus, Crucifixion …) |
+| `Event:Baptism` | the passages of an **event** of the timeline, by its name in any language (Baptism, Exodus, Pentecost …) |
 | `Root:H6` | every word of a **Hebrew root** after the BDB lexicon: for אבד (perish) also "destruction", "a lost thing", "ruin". Works with the base form or an English word too (`Root:perish`) |
 
 The German spellings work too: `Sinn:`, `Meint:`, `Kongruenz:`, `Ereignis:`, `Wurzel:`. Above the hits you see which words belong to the meaning field, or how often someone is named and meant.
