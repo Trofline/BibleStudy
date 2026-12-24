@@ -2390,8 +2390,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("start page: the note waits when this start already asked about the landscapes", Btn("Startseite anpassen") is null && !set.HomeHintSeen);
     asked.SetValue(win, false); Show();
     Check("start page: the note is there", Btn("Startseite anpassen") is not null);
-    Click(Btn("Startseite anpassen")!); Thread.Sleep(500); Pump(10);
-    Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite");
+    Click(Btn("Startseite anpassen")!); Wait(() => set.HomeHintSeen && checks["daily"].IsEffectivelyVisible, 5);   // (a loaded machine needs more than half a second)
+    Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite", $"seen {set.HomeHintSeen}, visible {checks["daily"].IsEffectivelyVisible}, title {F<TextBlock>("_settingsHeadTitle").Text}");
     Shot(win, "home-settings");
     Show();
     Check("start page: the note comes once", Btn("Startseite anpassen") is null && Has("Lesereise") && Has("Vers des Tages"));
