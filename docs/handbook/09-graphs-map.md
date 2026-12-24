@@ -1,14 +1,14 @@
-# 9. Graphs, Map, Timeline and Family Tree
+# 9. Graphs, Map, Timeline, Globe and Places in 3D
 
-The buttons **Graphs**, **Map**, **Timeline** and **Family tree** above the text show the Bible as a picture. They are hidden in Easy mode (Graphs) or only visible in Advanced mode.
+The menu **Views** above the text shows the Bible as a picture: Graph, Map, Timeline and Family tree, and under *Discover* Bible globe, From Adam to Jesus, My artwork and Places in 3D. In simple mode the menu is hidden (see [Chapter 1.7](01-getting-started.md)). On a phone you find it under **Tools → Views**.
 
-## 9.1 Cross-references in the text: "View"
+## 9.1 Cross-references in the text
 
-The **View** button shows cross-references in the text and displays a **graph next to the text**: threads connect the verses you are currently looking at with their cross-references. The graph stays fixed next to the scrolling text.
+The **Cross-references** button shows cross-references in the text and displays a **graph next to the text**: threads connect the verses you are currently looking at with their cross-references. The graph stays fixed next to the scrolling text.
 
-## 9.2 The "Graphs" button
+## 9.2 Graph
 
-It has several views:
+**Views → Graph** has several pictures:
 
 | View | Shows |
 |---|---|
@@ -44,7 +44,7 @@ In the word, people and topic networks, you can connect several terms with **+**
 
 ## 9.4 Map
 
-The **Map** button shows the places in the chapter or book. Important:
+**Views → Map** shows the places in the chapter or book. Important:
 
 - **Show journey:** For a person, the map shows the places mentioned in connection with them, in the order of the Bible.
 - **Places of the search:** Under the search results, "Places on the map" shows where the places mentioned are located (larger dot = more verses).
@@ -53,11 +53,11 @@ The place data comes from the free sources listed under *Sources and licenses* (
 
 ## 9.5 Timeline
 
-The **Timeline** button shows the timeline of the Bible with map. If you select an event, the map shows its places.
+**Views → Timeline** shows the timeline of the Bible with map. If you select an event, the map shows its places.
 
 ## 9.6 Family tree
 
-The **Family tree** button shows a person's family tree. Choose a person, and the relationships (parents, children, spouses) are drawn as a tree.
+**Views → Family tree** shows a person's family tree. Choose a person, and the relationships (parents, children, spouses) are drawn as a tree.
 
 ## 9.7 Places in 3D (beta)
 
@@ -69,11 +69,23 @@ With **Views → Places in 3D**, or the card on the start page, you walk through
 - **Look into the ark of the covenant:** the last station in the tabernacle and in Solomon's temple takes the lid away. The temple in Jesus' day no longer had an ark.
 - **Tour:** leads you from station to station. The space bar pauses.
 - **View from above:** shows the whole place without roofs.
-- The **ⓘ** button says what is handed down and what is assumed.
+- **What is handed down, what is assumed?** on the card tells which measures come from the Bible and what is assumed because it says nothing about it.
 
 When you open a place for the first time, it takes a few seconds to build, longer on older phones. Nothing is loaded from the internet.
 
-## 9.8 Strategies
+## 9.8 Bible globe
+
+**Views → Bible globe** shows the lands of the Bible on a globe that you can turn and zoom. It carries six journeys: Abraham, Moses, Paul's three missionary journeys and his voyage to Rome. **Play** a journey or go from stop to stop; every stop has a short text and a link to its verse. The lines between the stops are approximate, and places marked **≈** are uncertain.
+
+## 9.9 From Adam to Jesus
+
+**Views → From Adam to Jesus** shows the line of the generations from Genesis 5 and 11, Ruth 4, Matthew 1 and Luke 3. Tap a person to see spouses, siblings and Bible passages. Dashed persons are in only one of the two lists of Matthew and Luke. *Let the light run* follows the line from the beginning to the end.
+
+## 9.10 My artwork
+
+**Views → My artwork** turns the chapters you have read into a picture: a **rose window** or a **starry sky** that grows with your reading. Choose square, portrait or landscape and whether it carries text; then save it, or share it on a phone.
+
+## 9.11 Strategies
 
 - **Understanding a term:** Open the Word network, look at the neighbors, and double-click whatever surprises you.
 - **Understanding a passage:** The chapter's network; strongly connected verses are often key passages.

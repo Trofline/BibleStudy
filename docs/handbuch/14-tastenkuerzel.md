@@ -1,14 +1,14 @@
 # 14. Tastenkürzel
 
-Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Tastenkürzel* oder der Knopf *Tastenkürzel* oben). Die Tabelle zeigt die **Standardbelegung**. Auf dem Mac gilt für „Strg“ in der Regel die Befehlstaste, je nach Einstellung deines Systems.
+Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Fenster und Tastenkürzel* oder der Knopf *Tastenkürzel* oben). Die Tabelle zeigt die **Standardbelegung**. Auf dem Mac gilt für „Strg“ in der Regel die Befehlstaste, je nach Einstellung deines Systems.
 
 ## 14.1 Änderbare Kürzel
 
 | Kürzel | Wirkung |
 |---|---|
-| Strg+K | Gehe zu Stelle oder suchen |
+| Strg+K | Befehlspalette: zu einer Stelle gehen, suchen, Befehle |
 | Strg+F | Suche öffnen |
-| Alt+← | Zurück zur vorherigen Stelle |
+| Alt+← / Alt+→ | Zurück zur vorherigen Stelle / wieder vorwärts |
 | Alt+Pos1 | Startseite |
 | Strg+← | Voriges Kapitel |
 | Strg+→ | Nächstes Kapitel |
@@ -21,10 +21,14 @@ Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Taste
 | Strg+B | Seitenleiste ein/aus |
 | Strg+T | Design wechseln (hell/dunkel) |
 | F11 | Fokus-Modus (nur Text) |
+| F5 | Präsentation starten (Beamer, Fernseher) |
+| Strg+Leertaste | Lupe am Mauszeiger ein/aus |
 | Strg+G | Vers-Übersicht öffnen |
 | Strg+Umschalt+D | Dokumente öffnen |
 | Strg+Umschalt+O | Aktuelles Seitenfenster auslagern |
-| Strg+W | Aktuellen Reiter oben schließen (Lesen bleibt) |
+| Strg+Umschalt+T | Neuer Lese-Reiter |
+| Strg+Tab / Strg+Umschalt+Tab | Nächster / voriger Reiter |
+| Strg+W | Aktuellen Reiter oben schließen (der letzte Lese-Reiter bleibt) |
 
 Mehrere dieser Kürzel funktionieren auch, während du in einem Textfeld tippst (zum Beispiel Strg+K).
 
@@ -93,6 +97,7 @@ Die Spaltenfarben der Parallel-Ansicht haben kein Tastenkürzel; sie liegen am F
 | ↑ / ↓ | Text scrollen; mit gewähltem Vers: Vers darüber / darunter |
 | Umschalt + ↑ / ↓ | Mehrere Verse wählen |
 | ← / → | Voriges / nächstes Kapitel |
+| Eine Zahl | Zu diesem Vers springen |
 | Leertaste | Farben für die gewählten Verse zeigen |
 | In den Farben: Pfeiltasten, Enter, Esc | Farbe wählen, übernehmen, schließen |
 | Tab / Umschalt+Tab (Materialien) | Nächste / vorige geöffnete Datei |
@@ -124,7 +129,7 @@ Während du im Programm arbeitest, gehen auch dort **Bild auf/ab**, **B** oder *
 
 ## 14.7 BibleStudy von überall nach vorn holen (Windows)
 
-Ein Kürzel, das **in ganz Windows** gilt: Es holt BibleStudy nach vorn, auch wenn ein anderes Programm im Vordergrund ist, das Fenster minimiert ist oder BibleStudy im Infobereich liegt. Es steht ganz unten in der **Liste der Tastenkürzel** (*Einstellungen → Fenster und Start → Tastenkürzel* oder der Knopf *Tastenkürzel* oben) als **BibleStudy von überall nach vorn holen**, ab Werk **Strg+Alt+B**.
+Ein Kürzel, das **in ganz Windows** gilt: Es holt BibleStudy nach vorn, auch wenn ein anderes Programm im Vordergrund ist, das Fenster minimiert ist oder BibleStudy im Infobereich liegt. Es steht ganz unten in der **Liste der Tastenkürzel** (*Einstellungen → Fenster und Tastenkürzel* oder der Knopf *Tastenkürzel* oben) als **BibleStudy von überall nach vorn holen**, ab Werk **Strg+Alt+B**.
 
 - **Ändern:** Klick auf die Kombination, dann die neue Tastenkombination drücken, wie bei den anderen Kürzeln. Sie braucht **Strg oder Alt** und eine Buchstaben-, Zahlen-, F- oder Pfeiltaste.
 - **An und aus:** Unter der Liste schaltet das Kästchen *Tastenkürzel für ganz Windows einschalten* es an oder aus. Ab Werk ist es **an**.

@@ -18,7 +18,17 @@ Everything you write or mark yourself belongs to the **active vault** (your fold
 
 Verses with a note show a ✎ next to the verse number. Below, in the tab, you'll find all your notes; clicking one jumps to the passage.
 
+**Note on a whole chapter:** the chip **Chapter note** below the chapter number writes a note that belongs to the whole chapter instead of a single verse.
+
 You can also carry a verse into a note with the mouse: hold the **verse number**, pull it sideways and let go on the note field, a note, a document or a folder. If you pause over a symbol of the side bar on the way, that area opens. **Esc** cancels.
+
+### Handwriting and pictures
+
+Notes and documents can hold **pictures** and **handwriting**. *Handwriting* opens a sheet with **pen**, **highlighter** and **eraser** (it removes whole strokes), colors, three widths, undo and redo and ruled paper. A pen with pressure writes thinner and thicker, and your palm is ignored while you write with it. Tap a drawing later to go on with it. **Cancel** discards the changes, closing keeps them.
+
+### Earlier versions
+
+*Earlier versions …* on a note or a document shows how the text looked before and brings an old version back. A version is kept at most every 10 minutes, the last 50 stay. They lie only on this device.
 
 ### Voice note on a verse
 
@@ -57,6 +67,7 @@ In the **Marks** tab the button with the **palette** sorts the list by **colour*
 In the **Explorer** tab (right sidebar) you see all highlights and notes like in a file explorer: with folders and sub-folders, a tree on the left, the path on top and a sortable list (click a column heading).
 
 - **Arranging:** put items and folders into a folder by dragging, or with **Ctrl+X** / **Ctrl+V**. **Double-click** or **Enter** opens, **Del** deletes, **Ctrl+Z** undoes deleting, moving and renaming. Arrow keys select, with Shift several, **Ctrl+A** everything.
+- **Selecting with a frame:** drag the mouse from an empty place across the list; everything inside the frame is chosen.
 - **Typing jumps:** type “u” and you land on the first entry starting with “u”. Typing on narrows it down. The field above filters the folder.
 - **Several at once:** select, then right-click: **Change color …** and **Tags** (add or remove) for all selected highlights. This can be taken back as well.
 - **Select as in a photo gallery:** the **Select** button (on a phone also a long press on an entry) turns every row into a box to tick. A tap ticks or unticks it; nothing opens. A bar below shows how many are chosen and does something with all of them: **All**, **Move**, **Reading path** (in the order you tapped them), **More …** (color, tags, other vault) and **Delete**. **Done** ends selecting.
@@ -65,7 +76,16 @@ In the **Explorer** tab (right sidebar) you see all highlights and notes like in
 - **Copy or move into another vault:** marks and notes can be copied or moved into another vault, with colour, note, tags and their folder. Long folder names end with "…" in the tree and the path.
 - **Undo in the reading text too:** when a highlight is removed in the text or in the *Highlights* tab, **Undo** appears briefly at the bottom.
 - **Exporting:** right-click a folder → as PDF / print or as a Markdown file.
+- **Sharing with others:** right-click a folder → *Export → For sharing with BibleStudy …*, or choose several entries and take *Share …* (on a phone: *Select → More …*). That makes a ZIP file. Whoever imports it chooses where it goes: a new folder, an existing folder, straight into the vault or a new vault. What is already there is not added twice.
 - **Linking notes:** Bible references in a note (for example John 3:16) become links below the note. The note on John 3:16 shows at the bottom which other notes refer to it.
+
+### The Quick Editor
+
+The **Quick Editor** tab next to the Explorer shows your vaults **side by side**, so that you can tidy up quickly. *Vaults …* chooses which ones.
+
+- **Drag** folders, highlights, notes and documents into other folders, also into another vault. **Ctrl+click** picks several. On a phone, tap the entries and then *Move*.
+- Make a **new folder**, rename it (**F2**), or use *Move to …* from the menu. Deleting a folder moves its content one level up.
+- **Search** filters the lists, **Ctrl+Z** takes the last step back.
 
 ### Reading paths
 
@@ -88,11 +108,11 @@ Reading paths belong to the vault; they are backed up and synchronised (also whi
 
 Bookmarks are the simplest list: verses you want to jump back to later, without a note.
 
-- **Set:** Click a verse, then **Bookmark** at the top or **Ctrl+D**. Pressing it once more removes it. Also in the verse menu: *Bookmark / remove bookmark*.
+- **Set:** Click a verse, then **Highlight → Bookmark** at the top or **Ctrl+D**. Pressing it once more removes it. Also in the verse menu under *Notes*.
+- **Several verses:** if verses 9 to 15 are chosen, they become **one** bookmark "9–15".
+- **Whole chapter:** the chip **Bookmark chapter** below the chapter number, or *Bookmark whole chapter* in the menu.
 - **Star:** A bookmarked verse shows a ★ next to the verse number.
-- **List:** Right sidebar → **Bookmarks**. Clicking an entry jumps to the passage; the ✕ removes the bookmark.
-
-In older versions, bookmarks were called "Merkliste". They now have their own group in the sidebar.
+- **List:** Right sidebar → **Notes → Bookmarks**. Clicking an entry jumps to the passage; the ✕ removes the bookmark.
 
 > **Which one when?** If you just want to find again what you're currently reading: bookmark. If you want to capture something: note. If you want to emphasize a word or sort things: highlight. If the verse should become a task: to-do (see [Chapter 7](07-planning.md)).
 
@@ -104,6 +124,6 @@ In the **Verse overview** (Ctrl+G). It shows your notes, documents and highlight
 
 Everything lives in the vault and is included in every backup. For sharing:
 
-- *Settings → Export …* writes the active vault, including settings, as a ZIP; *Import …* creates a **new** vault from it.
+- *Settings → Backup → Export …* writes the active vault, including settings, as a ZIP; *Import …* creates a **new** vault from it.
 - *Export as Obsidian vault …* (also by right-click in the Explorer) writes the whole vault as a Markdown folder: your folders as folders, every note and document as its own file, Bible references as links, plus highlights, bookmarks, reading list and to-dos. Obsidian and other note programs open it directly.
-- *Read a Markdown folder …* (*Settings → My data*, also in the Explorer menu) brings a folder of Markdown files into the **active** vault: an Obsidian vault or an earlier export. Each file becomes a **document** (title from the head, the first heading or the file name), folders stay **folders**, `tags:` in the head and `#keywords` in the text become tags, `[text](File.md)` and `[[Folder/Title]]` become links between documents. Files of the export with `verse:` in the head become **notes** of their verse again. **Nothing is replaced:** if a document or note with the same title already exists, both are **merged line by line** (what both have stays once). Whoever goes on writing in Obsidian and reads it back gets no copies. The program makes a **backup** first. Not read are pictures, the lists of the export (marks, reading list, bookmarks, to-dos, start) and folders whose name starts with a dot (.obsidian).
+- *Read a Markdown folder …* (*Settings → Backup*, also in the Explorer menu) brings a folder of Markdown files into the **active** vault: an Obsidian vault or an earlier export. Each file becomes a **document** (title from the head, the first heading or the file name), folders stay **folders**, `tags:` in the head and `#keywords` in the text become tags, `[text](File.md)` and `[[Folder/Title]]` become links between documents. Files of the export with `verse:` in the head become **notes** of their verse again. **Nothing is replaced:** if a document or note with the same title already exists, both are **merged line by line** (what both have stays once). Whoever goes on writing in Obsidian and reads it back gets no copies. The program makes a **backup** first. Not read are pictures, the lists of the export (marks, reading list, bookmarks, to-dos, start) and folders whose name starts with a dot (.obsidian).

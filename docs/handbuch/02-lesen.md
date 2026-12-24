@@ -4,20 +4,32 @@
 
 Es gibt drei Wege:
 
-1. **Startseite:** Haus-Symbol (Alt+Pos1). Alle Bücher, dazu ein Fortschrittsbalken je Buch. Ein Klick auf ein Buch zeigt seine Kapitel.
-2. **Auswahlzeile:** Sprache, Übersetzung, Buch und Kapitel wählst du über die Knöpfe. Der Buch-Knopf zeigt *alle Bücher auf einen Blick*, der Kapitel-Knopf *alle Kapitel auf einen Blick*.
+1. **Startseite:** Haus-Symbol (Alt+Pos1). Alle Bücher, deren Kacheln sich beim Lesen mit Farbe füllen. Ein Klick auf ein Buch zeigt seine Kapitel.
+2. **Obere Leiste:** Sprache, Übersetzung, Buch und Kapitel wählst du über die Knöpfe. Der Buch-Knopf zeigt *alle Bücher auf einen Blick*, der Kapitel-Knopf *alle Kapitel auf einen Blick*.
 3. **Gehe zu … (Strg+K):** „Röm 8,28“ tippen und Enter.
 
-Mit ◀ ▶ (oder Strg+← / Strg+→) blätterst du Kapitel für Kapitel, auch über Buchgrenzen hinweg. **Alt+←** springt zur vorherigen Stelle zurück, so wie die Zurück-Taste im Browser.
+Mit ◀ ▶ (oder Strg+← / Strg+→) blätterst du Kapitel für Kapitel, auch über Buchgrenzen hinweg. **Alt+←** springt zur vorherigen Stelle zurück, so wie die Zurück-Taste im Browser, und **Alt+→** geht wieder vorwärts. Im Text kannst du auch einfach eine Zahl tippen: Das Lesefenster springt zu diesem Vers.
 
-## 2.2 Gelesen-Markierung und Fortschritt
+## 2.2 Startseite und Lesefortschritt
 
-- Der Knopf **Gelesen** (Strg+R) markiert das Kapitel als gelesen.
-- Auf der Startseite zeigt ein Balken je Buch den Fortschritt. Ein Abschnitt (zum Beispiel „Evangelien“) lässt sich im Ganzen als gelesen markieren oder zurücksetzen.
-- Unter **Weiterarbeiten** steht der **Vers des Tages**. Klick öffnet ihn; im Text liegt er auf einem **sandfarbenen Streifen**, der nicht wie eine Auswahl oder eine Markierung aussieht. Die Startseite zeigt beim Start nicht mehr das zuletzt gelesene Buch in der oberen Leiste.
+Die Startseite zeigt von oben nach unten:
+
+- **Begrüßung** mit **Weiterlesen** und deinem Fortschritt.
+- **Vers des Tages.** Ein Klick öffnet ihn; im Text liegt er auf einem **sandfarbenen Streifen**, der nicht wie eine Auswahl oder eine Markierung aussieht.
+- **Lesereise:** eine Karte der 66 Bücher. Jedes gelesene Kapitel bringt Licht auf die Karte.
+- **Entdecken:** Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D (siehe [Kapitel 9](09-graphen-karte.md)).
+- **Weiterarbeiten:** das heutige Lesepensum, fällige Verse zum Auswendiglernen, deine letzten Dokumente und Markierungen.
+- **Alle Bücher** des Alten und Neuen Testaments. Dieser Teil ist immer da.
+
+**Selbst einrichten:** Unter *Einstellungen → Startseite* blendest du Karten oder Teile davon aus und änderst mit Pfeilen ihre Reihenfolge. *Standard wiederherstellen* holt alles zurück.
+
+**Kapitel als gelesen markieren:**
+
+- Der Knopf **Gelesen** (Strg+R) markiert das offene Kapitel als gelesen.
+- Auf der Startseite markiert ein Rechtsklick (oder Strg+Klick) auf ein Kapitel dieses. Ein Abschnitt (zum Beispiel „Evangelien“) lässt sich im Ganzen als gelesen markieren oder zurücksetzen.
 - In den Einstellungen kannst du wählen, dass ein Kapitel automatisch als gelesen gilt, wenn du mit ▶ weiterblätterst oder bis ans Ende gescrollt hast.
 
-Der Lesefortschritt gehört zum aktiven **Vault** (siehe [Kapitel 15](15-sicherung-datenschutz.md)).
+Ist ein Buch fertig, feiert das eine kleine Karte. Was du gelesen hast, zählt für **alle Vaults gemeinsam**.
 
 ## 2.3 Übersetzungen
 
@@ -25,7 +37,7 @@ Die verfügbaren Übersetzungen hängen von den freien Quellen ab; welche gerade
 
 **Eigene Namen:** Rechtsklick auf eine Übersetzung im Übersetzungs-Knopf → *Umbenennen …*. Du vergibst einen **Namen** und einen **Kurznamen** (der steht oben in der Leiste), zum Beispiel „Lutherbibel (Studium)“ und „Luther-S“. Das hilft vor allem bei mehreren ähnlichen oder importierten Übersetzungen. Leere Felder behalten den ursprünglichen Namen; *Ursprünglichen Namen wiederherstellen* nimmt die Änderung zurück. Die Namen gelten in der ganzen Oberfläche, auch in der Parallelansicht.
 
-**Eigene Übersetzung importieren:** *Einstellungen → Eigene Übersetzung importieren → Datei wählen …*. Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
+**Eigene Übersetzung importieren:** *Einstellungen → Übersetzungen und Quellen → Datei wählen …*. Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
 
 ## 2.4 Verse anklicken
 
@@ -36,26 +48,16 @@ Ein Klick auf einen Vers **wählt ihn aus**. Alles, was sich auf einen Vers bezi
 | Eintrag | Wirkung |
 |---|---|
 | Vers-Übersicht | Alles zum Vers auf einen Blick |
-| Markierten Text kopieren | (nur wenn du Text markiert hast) kopiert genau das Markierte |
-| Vers mit Stelle kopieren | „Text“ – Stelle (Übersetzung), bei nicht gemeinfreien Texten mit Lizenzadresse |
-| Als Bild exportieren | macht ein Bild aus dem Vers |
-| Zum Auswendiglernen | merkt den Vers für das Training vor |
-| Markieren (Farbe wählen) … | färbt den Vers ein |
-| Merken / nicht mehr merken | Lesezeichen |
-| Lesepfad › … | Verse in eine Lesereihenfolge bringen, siehe [Lesepfade](05-notizen-markierungen-lesezeichen.md#lesepfade) |
-| Notiz schreiben | springt in das Notizfeld |
-| Neues Dokument aus diesem Vers | startet ein Dokument mit dem Vers |
-| In offenes Dokument einfügen | fügt den Vers als Zitat ein |
-| Zur Leseliste | hängt den Vers an die Leseliste |
-| Zum To-do hinzufügen | legt ein To-do „Stelle studieren“ mit Vers an |
-| Querverweise | öffnet die Querverweise |
-| Eigenen Querverweis setzen … | verknüpft den Vers mit einer anderen Stelle |
-| Grundtext Wort für Wort | zeigt den Urtext |
-| Wort erklären | erklärt das markierte Wort (nur wenn eines markiert ist) |
-| Lesarten der griechischen Ausgaben | (nur Neues Testament) |
-| Vorlesen | liest vor |
+| Markieren … | färbt den Vers ein; bei einem markierten Vers änderst oder entfernst du die Farbe |
+| **Kopieren** › | den markierten Text, den Vers mit Stelle, nur die Stelle oder einen Link, der den Vers in BibleStudy öffnet |
+| **Notizen** › | Notiz schreiben, Merken, Ganzes Kapitel merken, Überschrift davor einfügen, Sprachnotiz, Kommentar zu diesem Vers |
+| **Lesepfad** › | Verse in eine Lesereihenfolge bringen, siehe [Lesepfade](05-notizen-markierungen-lesezeichen.md#lesepfade) |
+| **Mehr mit diesem Vers** › | Auf dem Beamer zeigen, Als Bild exportieren, Zum Auswendiglernen, Zur Leseliste, In neuem Lese-Reiter öffnen, Auf eine Canvas legen, Zum To-do hinzufügen, Neues Dokument aus diesem Vers, In offenes Dokument einfügen, Vorlesen |
+| **Studium** › | Kapitel-Bericht, Querverweise, Eigenen Querverweis setzen, Grundtext Wort für Wort, Wort erklären (nur mit markiertem Wort), Lesarten (nur Neues Testament) |
 
-> **Hinweis:** Früher legte sich beim Rechtsklick ohne Markierung ein kleiner „Kopieren Strg+C“-Knopf über dieses Menü. Das ist behoben: Das Vers-Menü bleibt oben, und Kopieren von markiertem Text steht jetzt im Menü selbst.
+Ist die Übersetzung nicht gemeinfrei, steht beim Kopieren die Adresse des Lizenztextes mit dabei.
+
+**Mehrere Verse auf einmal:** Sind mehrere Verse gewählt und du klickst einen davon rechts an, gilt das Menü für **alle**; oben steht, wie viele es sind („3 Verse gewählt“). Notizen, Überschrift, Kommentar, Querverweise, Grundtext und *Wort erklären* betreffen immer nur den angeklickten Vers.
 
 ## 2.5 Parallel: mehrere Übersetzungen nebeneinander
 
@@ -96,12 +98,16 @@ Der Schalter **Wortstudie** unterstreicht Wörter, zu denen es eine Strong-Numme
 
 Wörter mit Fußnote sind im Text klickbar; die Fußnote erscheint in einem kleinen Fenster neben dem Wort.
 
-## 2.8 Lesehilfen
+## 2.8 Lesehilfen und das Aussehen des Textes
 
-Unter *Einstellungen → Darstellung* findest du:
+Unter *Einstellungen → Aussehen* und *Einstellungen → Lesen* findest du:
 
-- **Schriftgröße** (auch A−/A+ oben, Strg+Plus/Minus, Strg+0 setzt zurück),
-- **Zeilenabstand**, **Blocksatz**,
+- **Lese-Stimmung:** Papier, Pergament, Sepia, Nachtblau oder Nachtschwarz für den Lesebereich.
+- **Schrift:** Crimson Text (Standard), Literata, Source Serif 4, EB Garamond, Lora oder Inter, jeweils mit Vorschau,
+- **Schriftgröße** (auch A−/A+ oben, Strg+Plus/Minus, Strg+0 setzt zurück), **Zeilenabstand**, **Blocksatz**,
+- **Textbreite:** wie breit die Spalte am Computer ist, bis zur ganzen Breite,
+- **Großer Anfangsbuchstabe** am Beginn des Kapitels,
+- **Psalmen und andere Dichtung in Verszeilen** (nicht, solange mehrere Übersetzungen nebeneinanderstehen),
 - **Leichter lesbare Schrift** (schlicht, mit mehr Buchstabenabstand, zum Beispiel bei Legasthenie),
 - **Hoher Kontrast**,
 - **Versnummern**: klein hochgestellt, normal im Text oder ausgeblendet,
@@ -110,13 +116,19 @@ Unter *Einstellungen → Darstellung* findest du:
 - **Hell / Dunkel / System** (Strg+T wechselt),
 - **Fokus-Modus** (F11): nur der Text, alles andere verschwindet.
 
+Eine dünne Linie oben zeigt, wie weit du im Kapitel bist. Beim Blättern gleitet das Kapitel zur Seite; am Handy folgt es deinem Finger.
+
+**Landschaften:** Hinter dem Kapitelkopf und auf der Startseite liegt eine Landschaft, die zum Buch passt, zum Beispiel die Wüste bei den Büchern Mose. Sie folgt der Uhrzeit, der Jahreszeit und ab und zu dem Wetter der Bibelstelle. Magst du es schlicht, schalte sie unter *Einstellungen → Aussehen* ab.
+
+**Lupe:** **Strg+Leertaste** schaltet eine Lupe ein, die der Maus über den Text folgt. Am Handy erscheint sie über deinem Finger, während du Text auswählst.
+
 ## 2.9 Vorlesen
 
-Der Knopf **Vorlesen** liest ab dem angeklickten Vers bis zum Kapitelende vor (ohne angeklickten Vers: das ganze Kapitel). Beim Vorlesen erscheint unten eine Leiste mit **−**, **Tempo** und **+**: damit machst du es langsamer oder schneller (ein Klick auf „Tempo“ stellt das normale Tempo wieder ein), die Windows-Stimme liest dann an der Stelle weiter. Mit **×** hörst du auf. In den Einstellungen („Vorlesen: Stimme“) wählst du die Stimme: die **Windows-Stimme** (klingt technisch) oder eine **natürliche Stimme** mit Piper. Die natürliche Stimme läuft offline auf deinem Computer (nur Windows, 64 Bit) und wird beim ersten Mal geladen (ca. 85 MB). Es gibt sie für Deutsch, Englisch, Spanisch, Französisch und Russisch, je mit mehreren Stimmen (zum Beispiel Thorsten, Cori, Claude, Gilles, Dmitri), alle frei lizenziert. Welche Stimme du pro Sprache willst, stellst du in den Einstellungen ein. Für andere Sprachen bleibt die Windows-Stimme.
+**Anhören → Vorlesen** liest ab dem angeklickten Vers bis zum Kapitelende vor (ohne angeklickten Vers: das ganze Kapitel). Ein sanftes Licht wandert mit dem Vers mit, der gerade gelesen wird, und die Seite folgt, solange du nicht selbst wegscrollst. Beim Vorlesen erscheint unten eine Leiste mit **−**, **Tempo** und **+**: damit machst du es langsamer oder schneller (ein Klick auf „Tempo“ stellt das normale Tempo wieder ein), die Windows-Stimme liest dann an der Stelle weiter. Mit **×** hörst du auf. In den Einstellungen („Vorlesen: Stimme“) wählst du die Stimme: die **Windows-Stimme** (klingt technisch) oder eine **natürliche Stimme** mit Piper. Die natürliche Stimme läuft offline auf deinem Computer (nur Windows, 64 Bit) und wird beim ersten Mal geladen (ca. 85 MB). Es gibt sie für Deutsch, Englisch, Spanisch, Französisch und Russisch, je mit mehreren Stimmen (zum Beispiel Thorsten, Cori, Claude, Gilles, Dmitri), alle frei lizenziert. Welche Stimme du pro Sprache willst, stellst du in den Einstellungen ein. Für andere Sprachen bleibt die Windows-Stimme.
 
 ## 2.9a Hörbibel
 
-Der Knopf **Hören** spielt eine **gesprochene Aufnahme** des Kapitels ab, das du gerade liest. Anders als Vorlesen ist das keine Computerstimme, sondern ein echter Sprecher: die **World English Bible**, gelesen von Winfred W. Henson. Text und Aufnahme sind gemeinfrei (Public Domain) und liegen bei eBible.org.
+**Anhören → Hören** spielt eine **gesprochene Aufnahme** des Kapitels ab, das du gerade liest. Anders als Vorlesen ist das keine Computerstimme, sondern ein echter Sprecher: die **World English Bible**, gelesen von Winfred W. Henson. Text und Aufnahme sind gemeinfrei (Public Domain) und liegen bei eBible.org.
 
 - Unten erscheint ein Player: **voriges Kapitel**, **Pause / weiter**, **nächstes Kapitel**, ein Regler zum Springen und die Zeit. Das **×** beendet die Hörbibel.
 - Am Ende eines Kapitels geht es mit dem nächsten weiter, auch über Buchgrenzen hinweg. Der Text im Leser blättert mit, solange er das Kapitel zeigt, das gerade läuft. Ist in den Einstellungen „Kapitel beim Weiterblättern (▶) als gelesen markieren“ an, wird ein zu Ende gehörtes Kapitel als gelesen markiert.
@@ -137,7 +149,18 @@ Verse mit Lesezeichen tragen einen Stern ★ neben der Versnummer. Mehr dazu in 
 - In den Farben wählen die **Pfeiltasten** eine Farbe, **Enter** oder die **Leertaste** übernimmt sie. **Esc** oder **↑** in der obersten Reihe schließt die Farben, danach bewegen die Pfeiltasten wieder die Verse.
 - **Esc** ohne offene Farben hebt die Auswahl auf.
 
-## 2.12 Geteilte Ansicht
+## 2.12 Mehrere Lese-Reiter
+
+Du kannst mehrere Stellen gleichzeitig offen haben, wie Reiter im Browser (am Computer, bis zu acht).
+
+- **Öffnen:** **Strg+Umschalt+T**, das **+** in der Reiterleiste → *Lesen – neuer Lese-Reiter* oder *In neuem Lese-Reiter öffnen* im Vers-Menü. Ein Rechtsklick auf einen Lese-Reiter verdoppelt ihn.
+- **Jeder Reiter merkt sich** Stelle, Scrollposition, Übersetzung, Parallelspalten, Seitenleiste und die Einstellungen der Querverweise, auch nach einem Neustart.
+- **Wechseln:** auf den Reiter klicken oder **Strg+Tab** / **Strg+Umschalt+Tab**.
+- **Schließen:** **✕** am Reiter, die mittlere Maustaste oder **Strg+W**.
+
+Zwei Lese-Reiter können nicht in der geteilten Ansicht nebeneinanderstehen. Öffne dafür eine Stelle *im Zusammenhang* (siehe [Kapitel 4.11](04-grundtext-wortstudie.md)) oder nimm eine Parallelspalte mit eigener Stelle (2.5).
+
+## 2.12a Geteilte Ansicht
 
 Der Knopf mit dem geteilten Rechteck oben rechts schaltet die **geteilte Ansicht** ein (zu Beginn ist sie aus). Dann stehen bis zu **vier Bereiche nebeneinander**, zum Beispiel links die Bibel und rechts das Dokument, an dem du schreibst, oder die Materialien einer Bibelstunde.
 
@@ -151,7 +174,7 @@ Der Knopf mit dem geteilten Rechteck oben rechts schaltet die **geteilte Ansicht
 
 ## 2.13 Präsentation auf Beamer oder Fernseher
 
-Für eine Bibelstunde mit Beamer oder Fernseher: **Rechtsklick auf einen Vers → „Mehr mit diesem Vers“ → „Auf dem Beamer zeigen“** (oder **Strg+K** → „Beamer“). Die gewählten Verse erscheinen groß und ruhig auf dem zweiten Bildschirm; das Programm bleibt auf deinem Bildschirm. Schließt du den Beamer erst später an, wandert die Präsentation von selbst dorthin. Ist nur ein Bildschirm da, öffnet sich ein eigenes Fenster (**F11** macht es bildschirmfüllend). Lange Abschnitte werden kleiner, damit alles passt.
+Für eine Bibelstunde mit Beamer oder Fernseher: Drücke **F5**, wähle **Ansichten → Präsentation** oder **Rechtsklick auf einen Vers → „Mehr mit diesem Vers“ → „Auf dem Beamer zeigen“**. Die gewählten Verse erscheinen groß und ruhig auf dem zweiten Bildschirm; das Programm bleibt auf deinem Bildschirm. Schließt du den Beamer erst später an, wandert die Präsentation von selbst dorthin. Ist nur ein Bildschirm da, öffnet sich ein eigenes Fenster (**F11** macht es bildschirmfüllend). Lange Abschnitte werden kleiner, damit alles passt.
 
 **Die Präsentation folgt deiner Auswahl.** Was du im Text wählst, sehen alle gleich mit: einen anderen Vers, mehrere Verse (Strg oder Umschalt und Klick, oder über die Versnummern ziehen) oder einzelne Wörter, die dann aufleuchten. Willst du in Ruhe nachschlagen, nimm in der Referentenansicht den Haken bei **„Auswahl im Text gleich zeigen“** weg; mit **„Auswahl zeigen“** schickst du deine Auswahl dann selbst hinaus.
 

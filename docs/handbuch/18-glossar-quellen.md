@@ -4,11 +4,11 @@
 
 | Begriff | Bedeutung |
 |---|---|
-| **Advanced / Easy** | voller Funktionsumfang / aufgeräumte Oberfläche |
 | **Akzentfarbe** | Hauptfarbe des Programms; die Hauptspalte im Parallel-Modus nutzt sie |
 | **Aorist** | griechische Zeitform für eine einfache, punktuelle Handlung |
 | **BDB** | Brown-Driver-Briggs, hebräisches Lexikon (1906, gemeinfrei) |
 | **Backlink** | Rückverweis: ein Dokument, das auf das aktuelle zeigt |
+| **Einfach-Modus** | zeigt nur das Wichtigste; alle Funktionen kommen mit einem Klick zurück |
 | **Grundform (Lemma)** | die Wörterbuchform eines Wortes, zum Beispiel „gehen“ für „ging“ |
 | **Grundtext** | der hebräische und griechische Originaltext |
 | **Kantillation** | hebräische Akzentzeichen, die auch die Betonung angeben |
@@ -33,7 +33,7 @@
 
 ## 18.2 Quellen
 
-Das Programm enthält keine Bibeltexte. Alles wird bei Bedarf von der Originalquelle geladen und ist unter *Einstellungen → Quellen und Lizenzen …* mit Herkunft und Lizenz aufgeführt. Die vollständige Liste steht in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Beispiele für Quellen, die im Handbuch erwähnt werden:
+Das Programm enthält keine Bibeltexte. Alles wird bei Bedarf von der Originalquelle geladen und ist unter *Einstellungen → Übersetzungen und Quellen* mit Herkunft und Lizenz aufgeführt. Die vollständige Liste steht in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Beispiele für Quellen, die im Handbuch erwähnt werden:
 
 - **Brown-Driver-Briggs** (1906, gemeinfrei), digitalisiert vom Open Scriptures Hebrew Lexicon Project, CC BY 4.0
 - **Liddell-Scott-Jones**, bearbeitet von Tyndale House Cambridge (STEPBible), CC BY 4.0
@@ -49,4 +49,4 @@ Der Programmcode steht unter der **MIT-Lizenz**. Es gibt **keine Gewährleistung
 
 ## 18.4 Zum Handbuch
 
-Dieses Handbuch wächst mit dem Programm. Fehlt dir etwas oder stimmt etwas nicht mehr, melde es über das Feedback-Symbol oben (ohne Konto) oder schlage die Änderung als Pull Request vor. Die Kapitel liegen als Markdown-Dateien im Ordner `docs/handbuch` und sind im Programm unter *Mehr → Dokumentation* zu lesen.
+Dieses Handbuch wächst mit dem Programm. Fehlt dir etwas oder stimmt etwas nicht mehr, melde es über das Feedback-Symbol oben (ohne Konto) oder schlage die Änderung als Pull Request vor. Die Kapitel liegen als Markdown-Dateien im Ordner `docs/handbuch` und sind im Programm unter *Hilfe → Dokumentation* zu lesen.

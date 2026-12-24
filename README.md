@@ -82,37 +82,42 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 
 | | |
 |---|---|
-| 📖 **Read and compare** | Many free translations, parallel columns, differences highlighted, an **audio Bible** that works offline |
-| 🔎 **Search** | Words, phrases, base forms, Strong's numbers, people and places, words of Jesus only, topic search, a search builder, results on a map or as a graph |
-| 🏛️ **Study the original** | Greek and Hebrew word by word, Strong's dictionary, grammar of every word, sentence structure, sentence diagrams |
-| 🖍️ **Your own notes** | Highlights, notes, documents, folders, categories, tags, wiki links and a knowledge graph, in vaults like Obsidian |
-| 👥 **Lead a Bible study** | Your Word/PDF/PowerPoint files inside the program with clickable Bible references, split view, handouts in eight looks, a presentation on the second screen that follows your selection, with a presenter view, a timer with a program for the evening |
+| 📖 **Read and compare** | Many free translations, parallel columns, differences highlighted, several reading tabs, an **audio Bible** that works offline |
+| 🌄 **Read beautifully** | Reading moods and book fonts, landscapes that suit the book and follow the time of day, poetry in lines, a quiet mode, a start page you arrange yourself |
+| 🔎 **Search** | Words, phrases, base forms, Strong's numbers, people and places, words of Jesus only, topic search, **search in your own words**, a search builder, results on a map or as a graph |
+| 🏛️ **Study the original** | Greek and Hebrew word by word, Strong's dictionary, grammar of every word, sentence structure, sentence diagrams, and **My translation**: write your own Bible verse by verse from the original |
+| 🖍️ **Your own notes** | Highlights, notes, documents, folders, categories, tags, wiki links and a knowledge graph, in vaults like Obsidian; handwriting and pictures, and a **canvas** to arrange verses, notes and pictures freely |
+| 👥 **Lead a Bible study** | Your Word/PDF/PowerPoint files inside the program with clickable Bible references, split view, handouts in eight looks, a presentation for projector and TV that follows your selection, with a presenter view, the study live on everyone's phone, a timer with a program for the evening |
 | 🎤 **Sermons** | Editor with outline, verses, time plan, handout, slides and PDF export |
 | 📅 **Plan** | Reading plans with progress, reading list, tasks, prayer list |
 | 🎓 **Learn** | Greek and Hebrew alphabets, vocabulary trainer, verses by heart |
-| 🗺️ **Explore** | Timeline with map, journeys, family tree |
-| 🔄 **Sync and share** | Sync PC and phone, study together with others (encrypted, no account), backups |
+| 🗺️ **Explore** | Walk through the tabernacle, the temples and Noah's ark **in 3D** (beta), Bible globe with journeys, the line from Adam to Jesus, timeline with map, family tree, a work of art made of what you have read |
+| 🔄 **Sync and share** | Sync PC and phone, study together with others (encrypted, no account; talk, camera, screen sharing), pass on folders of notes, backups |
+| 🌱 **Easy to start** | **Simple mode** shows only the essentials; one click brings every feature. **Ctrl+K** finds every passage, command and note |
 | 🧩 **Extend** | Plugins, five languages (English, German, Spanish, French, Russian), optional AI (Claude Code, Gemini CLI, ChatGPT via Codex, or your own API key from Claude, Gemini or ChatGPT, also on the phone) and a local HTTP API |
 
 <details>
 <summary><b>The full feature list</b></summary>
 
-- **Read and compare:** many free translations, parallel columns (color-coded, optional synchronous scrolling), differences between translations highlighted, plus an **audio Bible** (spoken World English Bible, public domain, plays chapter after chapter and works offline once downloaded)
+- **Read and compare:** many free translations, parallel columns (color-coded, optional synchronous scrolling), differences between translations highlighted, plus an **audio Bible** (spoken World English Bible, public domain, plays chapter after chapter and works offline once downloaded); up to eight reading tabs that each keep their place
+- **Look:** simple mode for the start, reading moods (paper, parchment, sepia, night), six book fonts, text width, psalms in lines, living landscapes with time of day, seasons and weather, quiet background sounds, a quiet mode, a start page with a reading journey that you arrange yourself
 - **Search:** words, phrases, base forms, Strong's numbers, passages, search options (word beginning/ending, original-language words, proximity), **people and places** (`Person:Abraham`), **Old/New Testament references** (`Bezug:"Jer 31"`), **words of Jesus only**, a search builder, saved searches, many graph views (network, arcs, OT/NT, circle, writers, word/people/topic networks), journeys on the map, a Greek/Hebrew keyboard, clause search by syntactic roles, hits on the map, an OT/NT reference network, a **topic search** and a **search in your own words** (finds passages by meaning, on the device, without internet)
-- **Study:** word-by-word original text, Strong's dictionary, cross-references (graph, network, arc), your own commentaries (read in from e-Sword, MySword, MyBible, theWord, SWORD, OSIS or exported from Logos), Bible dictionary
+- **Study:** word-by-word original text, Strong's dictionary, cross-references (graph, network, arc), your own commentaries (read in from e-Sword, MySword, MyBible, theWord, SWORD, OSIS, EPUB or exported from Logos; on request translated into your language), Bible dictionary, **My translation** with the original text beside it
 - **Analysis tools:** morphology (every word's tense, case, person …) and **syntax** (clause structure with subject, verb, object …) for Greek and Hebrew; key words and unique words per chapter, related words, distribution of a word across the Bible
 - **Sentence diagram and pericope analysis:** the sentence of a verse drawn as a classical sentence diagram (Reed–Kellogg, Greek and Hebrew, PNG/SVG export), and a passage in pictures: word classes, verb forms, key words and where they occur, rhythm of the verses, sentence build and links
 - **Learn Greek and Hebrew:** alphabets, letter quiz, vocabulary trainer with spaced repetition
-- **Timeline with map**, **family tree** of Bible people
-- **Your own knowledge:** vaults (like Obsidian) with highlights (free text selection across verses, sub-highlights, one-click color change), notes, documents, folders, **categories**, tags, wiki links, **reading paths** (verses in the order in which they build on each other, with arrows in the margin), study templates and a knowledge graph
+- **Timeline with map**, **family tree** of Bible people, **Bible globe** with six journeys, the line **from Adam to Jesus**
+- **Places in 3D (beta):** walk through the tabernacle, Solomon's temple, the temple in the time of Jesus, Ezekiel's temple and Noah's ark, with a guided tour and the Bible passages
+- **Your own knowledge:** vaults (like Obsidian) with highlights (free text selection across verses, sub-highlights, one-click color change), notes, documents, folders, **categories**, tags, wiki links, **reading paths** (verses in the order in which they build on each other, with arrows in the margin), study templates and a knowledge graph; handwriting, pictures and voice notes; earlier versions of every text; a **canvas**; a Quick Editor to tidy up across vaults; folders to pass on to others
 - **Plan:** reading plans with progress, reading list, tasks, **prayer list**
 - **Sermon editor** with outline, verses, time plan, handout, slides and print/PDF export
-- **Bible study:** materials folder (Word, PDF, PowerPoint, OpenDocument, Markdown …) with clickable references, a verse preview when you rest the mouse on one, search across all files, marks and notes without changing the files; split view; handouts in eight looks; projector view; clock, timer and a program for the evening
-- **Tabs like in a file explorer**, layouts (including a dashboard), custom keyboard shortcuts, animations
+- **Bible study:** materials folder (Word, PDF, PowerPoint, OpenDocument, Markdown …) with clickable references, a verse preview when you rest the mouse on one, search across all files, marks and notes without changing the files; split view; handouts in eight looks; presentation (F5) for projector and TV; **live on everyone's phone** (QR code, no app needed); clock, timer and a program for the evening
+- **Command palette** (Ctrl+K), **tabs like in a file explorer**, layouts (including a dashboard), custom keyboard shortcuts, animations
 - **Multilingual:** English, German, Spanish, French and Russian; a new installation starts in your system language, otherwise in English (AI-made translations, corrections welcome; more languages can be added as a JSON file in the `lang` folder)
-- **Study together:** study with up to five people (encrypted, no account, free): chat, share verses and documents, follow each other's place, talk and see each other on the computer. In the same network the programs find each other by name; across networks you meet in a room with a short room code, through a small relay server that only passes on end-to-end encrypted messages (see the handbook)
+- **Study together:** study with up to five people (encrypted, no account, free): chat, share verses and documents, follow each other's place, talk and see each other (computer and iPhone), share your screen, send files. In the same network the programs find each other by name; across networks you meet in a room with a short room code, through a small relay server that only passes on end-to-end encrypted messages (see the handbook)
 - **Sync your devices:** PC, Android and iPhone keep each other up to date in the same Wi-Fi, on the go through an end-to-end encrypted mailbox on the BibleStudy server (only for syncing, deleted after 90 days without use), or through a cloud folder (OneDrive, Google Drive, Dropbox …); a recovery code brings everything back if a device is lost
 - **Backups:** manual or scheduled, to a folder of your choice
+- **Updates:** installed by themselves on the computer (can be switched off), beta versions for the curious, and a way back to any earlier version
 - **AI (optional):** an AI window that answers questions with the program's Bible tools, through Claude Code, Gemini CLI or Codex on the PC, or with your own API key from Claude, Gemini or ChatGPT (also on the phone; the key stays in your system's key store); plus an MCP server so these programs can operate BibleStudy
 - **API:** local HTTP interface with an OpenAPI description, so your own programs can read and control BibleStudy
 - **Plugins:** extra translations, commands and program access (see [PLUGINS.md](PLUGINS.md)). Ready-made plugins are in the [`plugins`](plugins) folder and in each release, for example **Strong-Nummern ergänzen** (adds an *estimated* Strong's numbering to translations that have none; no guarantee, please check)
@@ -153,8 +158,11 @@ In short: money. I'm a student and make BibleStudy in my free time, free and wit
 
 ### Install on macOS
 
-1. Download **`BibleStudy-macOS-arm64-x.y.z.zip`** (Apple chip, M1 and newer) or **`BibleStudy-macOS-x64-x.y.z.zip`** (Intel) from the [latest release](https://github.com/Trofline/BibleStudy/releases/latest).
-2. Unpack it and start **`Start-BibleStudy.command`**. The included `README-macOS.txt` explains the first start step by step.
+1. Download **`BibleStudy-macOS-arm64-x.y.z.dmg`** (Apple chip, M1 and newer) or **`BibleStudy-macOS-x64-x.y.z.dmg`** (Intel) from the [latest release](https://github.com/Trofline/BibleStudy/releases/latest).
+2. Open it and drag **BibleStudy** into **Applications**.
+3. The first time, macOS blocks the program because it is not registered with Apple: open **System Settings** → **Privacy & Security** → **Open Anyway**.
+
+<sub>If that does not work, take the **`.zip`** instead, unpack it and start **`Start-BibleStudy.command`**. The included `README-macOS.txt` explains it step by step.</sub>
 
 ### Install on Linux
 
@@ -162,7 +170,7 @@ In short: money. I'm a student and make BibleStudy in my free time, free and wit
 2. Unpack it and follow `README-Linux.txt`.
 
 > [!NOTE]
-> macOS and Linux packages are built on Windows and have been tried on a few machines only. If something does not start, please [open an issue](https://github.com/Trofline/BibleStudy/issues).
+> macOS and Linux have been tried on fewer machines than Windows. If something does not start, please [open an issue](https://github.com/Trofline/BibleStudy/issues).
 
 ### Install on Android
 
@@ -327,7 +335,7 @@ BibleStudy **tells you** when a new version is out (a small notice in the app). 
 
 Once set up, PC, Android and iPhone keep each other up to date: marks, notes, documents, tasks, reading progress, plans, verses by heart and more. **No account needed.**
 
-1. On the PC: **Settings** → **Sync devices** → **Set up syncing**. A QR code appears.
+1. On the PC: **Settings** → **Sync** → **Set up syncing**. A QR code appears.
 2. Scan it with the phone's camera. BibleStudy opens and pairs.
 3. A small green notice **"Connected to …"** confirms it, then **"Synced with …"** once everything is transferred. You never pair again.
 
@@ -347,9 +355,9 @@ powershell -ExecutionPolicy Bypass -File .\tools\release.ps1 -Version 1.0.0   # 
 
 ## 📜 Licenses and sources
 
-The program code is under the [MIT license](LICENSE). **The program contains no Bible texts.** Translations, commentaries and data are
-downloaded from their original sources on request; the license is shown in the footer and under *Settings → Sources and licenses*.
-All sources: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Files you import yourself (e.g. a CSV Bible) stay on your computer and are for your private use only.
+The program code is under the [MIT license](LICENSE). **The program contains no Bible texts.** Translations and data are
+downloaded from their original sources on request; the license is shown in the footer and under *Settings → Translations and sources*.
+All sources: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). It ships and downloads no commentaries. Files you import yourself (e.g. a CSV Bible or a commentary) stay on your computer and are for your private use only.
 
 **No warranty, no liability.** BibleStudy is free software provided "as is", without warranty of any kind (see the license). To the extent permitted by law, the developers are not liable for damages arising from its use; liability for intent, gross negligence, injury to life, body or health and any liability that cannot be excluded by law remains unaffected. Content from third parties (translations, commentaries, data), your own imports and anything you share are your responsibility. The program asks for agreement to short terms of use at the first start.
 

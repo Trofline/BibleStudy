@@ -1,6 +1,6 @@
 # 8. Der Predigt-Editor
 
-Rechte Leiste → **Predigt** (Gruppe mit dem Kanzel-Symbol). Der Editor ist für Predigten, Bibelstunden, Andachten und Hauskreise gedacht.
+Rechte Leiste → **Planen → Predigt**. Der Editor ist für Predigten, Bibelstunden, Andachten und Hauskreise gedacht.
 
 ## 8.1 Aufbau einer Predigt
 
