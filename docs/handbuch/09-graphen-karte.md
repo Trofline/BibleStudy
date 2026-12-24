@@ -80,7 +80,13 @@ Die Ortsdaten stammen aus den freien Quellen, die unter *Quellen und Lizenzen* a
 
 ## 9.6 Stammbaum
 
-**Ansichten → Stammbaum** zeigt den Stammbaum einer Person. Wähle eine Person, und die Beziehungen (Eltern, Kinder, Ehepartner) werden als Baum gezeichnet.
+Unter **Ansichten → Stammbaum** steht eine Person in der Mitte: darüber am goldenen Faden die Eltern und Großeltern, daneben die Geschwister, auf der Karte die Ehepartner, darunter die Kinder.
+
+- **Weitergehen:** Klicke oder tippe auf einen Namen, und diese Person rückt mit ihrer Familie in die Mitte. Der Pfeil neben „Zum Text“ führt zurück. Die kleine Zahl an einem Namen sagt, wie viele Kinder die Person hat.
+- **Suchen:** Das Suchfeld kennt die Namen deiner Sprache und die englischen. Bei gleichen Namen (Tamar, Maria) steht dabei, wessen Kind die Person ist.
+- **Weiter zurück:** „Ältere Generationen zeigen“ holt jedes Mal fünf weitere dazu.
+- **Größe:** am PC mit **−** und **+** oder **Strg + Mausrad**, am Handy mit zwei Fingern.
+- **In die Bibel:** Die Karte öffnet die erste Stelle, die die Person nennt, und sucht auf Wunsch alle Verse.
 
 ## 9.7 Orte in 3D (Beta)
 
