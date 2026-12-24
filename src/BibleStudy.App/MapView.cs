@@ -271,6 +271,9 @@ sealed class MapCanvas : Control
     Point? _dragFrom; Vector _dragCenter; bool _dragged;
     bool _showRoute = true;
 
+    /// <summary>False: the names stand without the number of their order.</summary>
+    public bool Numbered { get; set; } = true;
+
     public bool ShowRoute { get => _showRoute; set { _showRoute = value; if (!value) Stop(); InvalidateVisual(); } }
 
     // ---- the journey as an animation ----------------------------------------------------------------------------------
@@ -401,7 +404,7 @@ sealed class MapCanvas : Control
             }
         }
         var accent = this.TryFindResource("BsAccent", ActualThemeVariant, out var a) && a is IBrush ab ? ab : Brushes.Gold;
-        var text = this.TryFindResource("BsText", ActualThemeVariant, out var t) && t is IBrush tb ? tb : Brushes.White;
+        IBrush text = new SolidColorBrush(Color.Parse("#F1EDE4"));   // the map is dark in every theme
         var playing = _playPos >= 0;
         var marker = playing ? Marker() : null;
         if (_showRoute && _places.Count > 1)
@@ -430,6 +433,7 @@ sealed class MapCanvas : Control
                 dc.DrawGeometry(null, new Pen(accent, 3.2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), done);
             }
         }
+        var written = new List<Rect>();   // a small map has no room for all names: one that would lie on another is left out
         for (var i = 0; i < _places.Count; i++)
         {
             var p = ToScreen(_places[i]);
@@ -446,11 +450,14 @@ sealed class MapCanvas : Control
             if (ahead) continue;
             if (_places.Count <= 40 || i == _hover || i == _selected || _scale > 40 || (playing && i == Reached))
             {
-                var label = new FormattedText($"{(_weights is null && _places.Count <= 60 ? (i + 1) + " " : "")}{_places[i].Name}{(_weights is null ? "" : $" ({_weights[i]})")}", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 11, text);
+                var label = new FormattedText($"{(Numbered && _weights is null && _places.Count <= 60 ? (i + 1) + " " : "")}{_places[i].Name}{(_weights is null ? "" : $" ({_weights[i]})")}", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 11, text);
                 // left of the place where the right edge would cut its name off
-                var x = p.X + 14 + label.Width > Bounds.Width && p.X - 14 - label.Width > 0 ? p.X - 11 - label.Width : p.X + 11;
-                dc.DrawRectangle(new SolidColorBrush(Color.Parse("#0d1b2a"), 0.65), null, new Rect(x - 3, p.Y - label.Height / 2 - 1, label.Width + 6, label.Height + 2));
-                dc.DrawText(label, new Point(x, p.Y - label.Height / 2));
+                var x = p.X + 14 + label.Width > Bounds.Width && p.X - 14 - label.Width > 0 ? p.X - label.Width - 14 : p.X + 8;
+                var box = new Rect(x, p.Y - label.Height / 2 - 1, label.Width + 6, label.Height + 2);
+                if (!Numbered && written.Any(w => w.Intersects(box))) continue;
+                written.Add(box);
+                dc.DrawRectangle(new SolidColorBrush(Color.Parse("#0d1b2a"), 0.65), null, box);
+                dc.DrawText(label, new Point(x + 3, p.Y - label.Height / 2));
             }
         }
         if (marker is { } mk)

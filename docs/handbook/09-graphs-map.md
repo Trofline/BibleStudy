@@ -76,7 +76,14 @@ The place data comes from the free sources listed under *Sources and licenses* (
 
 ## 9.5 Timeline
 
-**Views → Timeline** shows the timeline of the Bible with map. If you select an event, the map shows its places.
+**Views → Timeline** shows the history of the Bible from creation to Revelation on one line: the events above it, below it lifetimes, judges, the kings of Judah and Israel, prophets and longer periods. The line itself works without the internet.
+
+- **Move and zoom:** Drag the line; zoom with the mouse wheel, two fingers, a double click or **−** / **+**. The closer you are, the more events have a label. The colored strip above shows all epochs: click one to go there, or drag the frame.
+- **Entry:** A click opens a card with the year, the Bible text, the people and places, a small map and who lived, ruled or prophesied **at the same time**. **Open in text** goes to the passage, the arrows (or ← →) to the previous and next event.
+- **Follow a person or place:** Click its name in the card, or look for it in the search field: only its events stay lit until you click the blue chip.
+- **List** shows the same entries one below the other, **Time travel** goes through the great events by itself. If the open chapter tells an event, a button takes you to it. The colored chips show or hide kings, prophets and so on.
+
+The years are approximate; in the Old Testament they mostly follow James Ussher.
 
 ## 9.6 Family tree
 

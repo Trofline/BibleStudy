@@ -8,8 +8,6 @@ public sealed class ReadingSession
 {
     /// <summary>A break longer than this ends the sitting.</summary>
     public static readonly TimeSpan LongestBreak = TimeSpan.FromMinutes(30);
-    /// <summary>Who only looks something up is not "reading" yet.</summary>
-    public static readonly TimeSpan Settled = TimeSpan.FromSeconds(20);
 
     TimeSpan _before;          // of the stretches that are over
     DateTime? _since;          // the stretch that runs now

@@ -17,6 +17,8 @@ public sealed class SpeechSynthesizer : IDisposable
 
     /// <summary>-10 (slow) … 10 (fast), as on Windows.</summary>
     public int Rate { get; set; }
+    /// <summary>iOS has paused the voice by itself (a phone call, the headphones pulled out).</summary>
+    public bool Paused => _tts.Paused;
     public SynthesizerState State { get; private set; } = SynthesizerState.Ready;
 
     public SpeechSynthesizer()

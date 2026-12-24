@@ -68,45 +68,64 @@ public partial class MainWindow
     ];
     readonly List<(ComboBox Kind, TextBox Text)> _builderRows = [];
 
-    static readonly (string Query, string Text)[] Examples =
+    /// <summary>The examples of the search help, in groups from the simple to the special.</summary>
+    static readonly (string Title, (string Query, string Text)[] Items)[] Examples =
     [
-        (L("Mose Elia"), L("Mehrere Wörter: alle kommen im Vers vor")),
-        (L("\"Engel des HERRN\""), L("Wendung: Wörter direkt hintereinander")),
-        (L("Gnade / Wahrheit"), L("ODER: eines der Wörter oder beide")),
-        (L("Gnade -Wahrheit"), L("Minus schließt ein Wort aus")),
-        (L("Gnade NAH5 Wahrheit"), L("Abstand: beide höchstens 5 Wörter voneinander entfernt, in beliebiger Reihenfolge (NAH1 bis NAH999)")),
-        (L("Herr DANN3 Gott"), L("Reihenfolge: Gott steht nach Herr, höchstens 3 Wörter dahinter")),
-        (L("Gnade BEFORE 5 WORDS Wahrheit"), L("Wie in Logos: BEFORE / AFTER (Reihenfolge), NEAR (ca. 8 Wörter) und WITHIN 3 WORDS (beliebige Reihenfolge); groß geschrieben")),
-        (L("Gnade NOT Zorn"), L("NOT oder ANDNOT wie -Zorn; AND ist dasselbe wie ein Leerzeichen")),
-        (L("Gnade WITHIN 2 VERSES Wahrheit"), L("Abstand in Versen: WITHIN 2 VERSES, WITHIN 1 CHAPTER (im selben Kapitel) oder WITHIN 0 VERSES (im selben Vers)")),
-        (L("Gnade WITHIN 1 SENTENCE Wahrheit"), L("Im selben Satz, auch über Versgrenzen hinweg (Sätze enden bei . ! ?)")),
-        (L("Gnade NOT WITHIN 3 WORDS Wahrheit"), L("Gnade, aber nicht mit Wahrheit in der Nähe (höchstens 3 Wörter entfernt)")),
-        (L("~Gnaden"), L("Unscharf: findet auch ähnliche Schreibweisen (ein Buchstabe mehr, weniger oder anders)")),
-        (L("Gnade in:\"Mt 5-7\""), L("Nur in einer Stelle oder einem Buch suchen: in:\"Mt 5-7\", in:Joh, in:\"Röm 1-8; Gal\"")),
-        (L("Gram:\"verb aorist passive\""), L("Grammatik des Grundtexts (Griechisch NT, Hebräisch AT), mit Wörtern kombinierbar: Gram:\"verb aorist\" Gnade; auch Gram:\"noun genitive G26\"")),
-        (L("M?nn"),L("? steht für genau einen Buchstaben (Mann, Männ …), * für beliebig viele")),
-        (L("\"Engel * Herrn\""), L("Platzhalter in Wendungen: * steht für genau ein beliebiges Wort")),
-        (L("(L=hüten / L=weiden) (Schaf / Herde)"), L("Gruppen in Klammern, mit Grundformen")),
-        (L("L=gehen"), L("Grundform: findet ging, gegangen, geht …")),
-        (L("L=Haus*"), L("Platzhalter *: Hausbewohner, Hausgeborene …")),
-        (L("L~*haus*"), L("Tilde ~: Groß-/Kleinschreibung egal")),
-        (L("*keit"), L("Wortende: Barmherzigkeit, Gerechtigkeit …")),
-        (L("*geist*"), L("Wortteil: Geist, Heiliger Geist, geistlich …")),
-        (L("O=Gnade"), L("Grundtext: alle Verse mit dem Hebräisch/Griechisch-Wort hinter „Gnade“")),
-        (L("Person:Abraham"), L("Person: alle Verse, in denen sie erwähnt wird (auch unter anderen Namen); mit Wörtern kombinierbar: Person:Abraham Verheißung")),
-        (L("Ort:Jerusalem"), L("Ort: alle Verse, in denen er erwähnt wird")),
-        (L("Bezug:\"Jer 31\""), L("Altes Testament: welche Neutestament-Verse darauf verweisen. Neues Testament (Bezug:\"Hebr 10\"): auf welche AT-Verse es verweist (Querverweise, nicht nur Zitate)")),
-        (L("Sinn:vergeben"), L("Bedeutung: alle Wörter des Grundtexts mit derselben Bedeutung (Bedeutungsfelder nach Louw-Nida und SDBH), auch Sinn:G863 oder Sinn:forgive")),
-        (L("Meint:Jesus"), L("Wo Jesus genannt oder gemeint ist: auch „er“, „ihn“ und Verben, deren Subjekt er ist, ohne dass sein Name dasteht")),
-        (L("LXX:G26"), L("Septuaginta: welche hebräischen Wörter das griechische AT mit G26 (agapē) übersetzt; LXX:H2617 zeigt umgekehrt, womit es ein hebräisches Wort übersetzt")),
-        (L("Kongruenz:\"adjective ~ noun G26\""), L("Übereinstimmung: zwei Wörter nah beieinander mit gleichem Fall, gleicher Zahl und gleichem Geschlecht")),
-        (L("Ereignis:Baptism"), L("Die Stellen eines Ereignisses der Zeitleiste (englische Namen), mit Wörtern kombinierbar")),
-        (L("Wurzel:H6"), L("Hebräische Wurzel: alle Wörter derselben Wortfamilie nach dem BDB-Lexikon, z. B. zu אבד (verloren gehen) auch Verderben und Untergang")),
-        ("G3056", L("Strong-Nummer (mehrere: alle müssen vorkommen)")),
-        (L("H8392=Arche"), L("Strong-Nummer, übersetzt mit einem bestimmten Wort")),
-        (L("Joh 3,16"), L("Bibelstelle aufschlagen")),
-        (L("Joh 15,11; 16,24; 17,13"), L("Mehrere Stellen als Verslisten (bis 150 Verse)")),
-        (L("λογος"), L("Griechisches/hebräisches Wort: öffnet das Strong-Wörterbuch")),
+        (L("Wörter und Wendungen"),
+        [
+            (L("Mose Elia"), L("Mehrere Wörter: alle kommen im Vers vor")),
+            (L("\"Engel des HERRN\""), L("Wendung: Wörter direkt hintereinander")),
+            (L("Gnade / Wahrheit"), L("ODER: eines der Wörter oder beide")),
+            (L("Gnade -Wahrheit"), L("Minus schließt ein Wort aus")),
+            (L("Gnade NOT Zorn"), L("NOT oder ANDNOT wie -Zorn; AND ist dasselbe wie ein Leerzeichen")),
+            (L("(L=hüten / L=weiden) (Schaf / Herde)"), L("Gruppen in Klammern, mit Grundformen")),
+        ]),
+        (L("Wortformen und Platzhalter"),
+        [
+            (L("L=gehen"), L("Grundform: findet ging, gegangen, geht …")),
+            (L("L=Haus*"), L("Platzhalter *: Hausbewohner, Hausgeborene …")),
+            (L("L~*haus*"), L("Tilde ~: Groß-/Kleinschreibung egal")),
+            (L("*keit"), L("Wortende: Barmherzigkeit, Gerechtigkeit …")),
+            (L("*geist*"), L("Wortteil: Geist, Heiliger Geist, geistlich …")),
+            (L("M?nn"),L("? steht für genau einen Buchstaben (Mann, Männ …), * für beliebig viele")),
+            (L("\"Engel * Herrn\""), L("Platzhalter in Wendungen: * steht für genau ein beliebiges Wort")),
+            (L("~Gnaden"), L("Unscharf: findet auch ähnliche Schreibweisen (ein Buchstabe mehr, weniger oder anders)")),
+        ]),
+        (L("Bibelstellen"),
+        [
+            (L("Joh 3,16"), L("Bibelstelle aufschlagen")),
+            (L("Joh 15,11; 16,24; 17,13"), L("Mehrere Stellen als Verslisten (bis 150 Verse)")),
+            (L("Gnade in:\"Mt 5-7\""), L("Nur in einer Stelle oder einem Buch suchen: in:\"Mt 5-7\", in:Joh, in:\"Röm 1-8; Gal\"")),
+        ]),
+        (L("Abstand und Reihenfolge"),
+        [
+            (L("Gnade NAH5 Wahrheit"), L("Abstand: beide höchstens 5 Wörter voneinander entfernt, in beliebiger Reihenfolge (NAH1 bis NAH999)")),
+            (L("Herr DANN3 Gott"), L("Reihenfolge: Gott steht nach Herr, höchstens 3 Wörter dahinter")),
+            (L("Gnade BEFORE 5 WORDS Wahrheit"), L("Wie in Logos: BEFORE / AFTER (Reihenfolge), NEAR (ca. 8 Wörter) und WITHIN 3 WORDS (beliebige Reihenfolge); groß geschrieben")),
+            (L("Gnade WITHIN 2 VERSES Wahrheit"), L("Abstand in Versen: WITHIN 2 VERSES, WITHIN 1 CHAPTER (im selben Kapitel) oder WITHIN 0 VERSES (im selben Vers)")),
+            (L("Gnade WITHIN 1 SENTENCE Wahrheit"), L("Im selben Satz, auch über Versgrenzen hinweg (Sätze enden bei . ! ?)")),
+            (L("Gnade NOT WITHIN 3 WORDS Wahrheit"), L("Gnade, aber nicht mit Wahrheit in der Nähe (höchstens 3 Wörter entfernt)")),
+        ]),
+        (L("Personen, Orte und Verweise"),
+        [
+            (L("Person:Abraham"), L("Person: alle Verse, in denen sie erwähnt wird (auch unter anderen Namen); mit Wörtern kombinierbar: Person:Abraham Verheißung")),
+            (L("Ort:Jerusalem"), L("Ort: alle Verse, in denen er erwähnt wird")),
+            (L("Meint:Jesus"), L("Wo Jesus genannt oder gemeint ist: auch „er“, „ihn“ und Verben, deren Subjekt er ist, ohne dass sein Name dasteht")),
+            (L("Ereignis:Taufe"), L("Die Stellen eines Ereignisses der Zeitleiste, mit Wörtern kombinierbar")),
+            (L("Bezug:\"Jer 31\""), L("Altes Testament: welche Neutestament-Verse darauf verweisen. Neues Testament (Bezug:\"Hebr 10\"): auf welche AT-Verse es verweist (Querverweise, nicht nur Zitate)")),
+        ]),
+        (L("Grundtext"),
+        [
+            (L("O=Gnade"), L("Grundtext: alle Verse mit dem Hebräisch/Griechisch-Wort hinter „Gnade“")),
+            ("G3056", L("Strong-Nummer (mehrere: alle müssen vorkommen)")),
+            (L("H8392=Arche"), L("Strong-Nummer, übersetzt mit einem bestimmten Wort")),
+            (L("λογος"), L("Griechisches/hebräisches Wort: öffnet das Strong-Wörterbuch")),
+            (L("Sinn:vergeben"), L("Bedeutung: alle Wörter des Grundtexts mit derselben Bedeutung (Bedeutungsfelder nach Louw-Nida und SDBH), auch Sinn:G863 oder Sinn:forgive")),
+            (L("Gram:\"verb aorist passive\""), L("Grammatik des Grundtexts (Griechisch NT, Hebräisch AT), mit Wörtern kombinierbar: Gram:\"verb aorist\" Gnade; auch Gram:\"noun genitive G26\"")),
+            (L("Kongruenz:\"adjective ~ noun G26\""), L("Übereinstimmung: zwei Wörter nah beieinander mit gleichem Fall, gleicher Zahl und gleichem Geschlecht")),
+            (L("LXX:G26"), L("Septuaginta: welche hebräischen Wörter das griechische AT mit G26 (agapē) übersetzt; LXX:H2617 zeigt umgekehrt, womit es ein hebräisches Wort übersetzt")),
+            (L("Wurzel:H6"), L("Hebräische Wurzel: alle Wörter derselben Wortfamilie nach dem BDB-Lexikon, z. B. zu אבד (verloren gehen) auch Verderben und Untergang")),
+        ]),
     ];
 
     void InitSearch()
@@ -126,8 +145,6 @@ public partial class MainWindow
         SearchCaseCheck.IsCheckedChanged += (_, _) => { _settings.SearchCase = SearchCaseCheck.IsChecked == true; SaveSettings(); };
         SearchAccentsCheck.IsChecked = _settings.SearchIgnoreAccents;
         SearchAccentsCheck.IsCheckedChanged += (_, _) => { _settings.SearchIgnoreAccents = SearchAccentsCheck.IsChecked == true; SaveSettings(); };
-        SearchOptionsBtn.IsCheckedChanged += (_, _) => SearchOptionsCard.IsVisible = SearchOptionsBtn.IsChecked == true;
-        SearchBuilderBtn.IsCheckedChanged += (_, _) => { SearchBuilder.IsVisible = SearchBuilderBtn.IsChecked == true; if (SearchBuilder.IsVisible && _builderRows.Count == 0) { AddBuilderRow(0); AddBuilderRow(0); } };
         SearchBuilderAddBtn.Click += (_, _) => AddBuilderRow(0);
         SearchBuilderRunBtn.Click += async (_, _) => await RunBuilderAsync();
         // a changed option searches again at once, so the effect is visible
@@ -138,24 +155,22 @@ public partial class MainWindow
         SearchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await SearchTypedAsync(); };
         SearchGoBtn.Click += async (_, _) => await SearchTypedAsync();
         SearchScopeBox.SelectionChanged += async (_, _) => { if (!string.IsNullOrWhiteSpace(SearchBox.Text) && IsLoaded) await SearchTypedAsync(); };
-        SearchHelpBtn.IsCheckedChanged += (_, _) => SearchHelp.IsVisible = SearchHelpBtn.IsChecked == true;
         SearchQueueBtn.Click += (_, _) => AddToQueue(_queueRefs.Count > 0 ? _queueRefs : CurrentHits().Take(150).Select(h => h.Ref));
-        foreach (var (query, text) in Examples)
+        foreach (var (title, items) in Examples)
         {
-            var b = new Button { Content = query, Classes = { "tool" }, Width = double.NaN, Padding = new(8, 2), Height = 28, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Left };
-            b.Click += async (_, _) => { SearchBox.Text = query; await SearchAsync(); };
-            SearchHelpList.Children.Add(new StackPanel { Spacing = 2, Children = { b, new TextBlock { Text = text, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } });
+            SearchHelpList.Children.Add(new TextBlock { Text = title.ToUpper(), Classes = { "eyebrow" }, Margin = new(0, 12, 0, 2) });
+            foreach (var (query, text) in items) SearchHelpList.Children.Add(SearchRow(query, text, null, async () => { ShowSearchCard(null); SearchBox.Text = query; await SearchAsync(); }));
         }
-        RefreshSearchHistory();
         InitOwnWords();
+        InitSearchStart();
     }
 
     // ---- search builder: pick the kind of condition from a list instead of knowing the syntax -------------------------------
 
     void AddBuilderRow(int kind)
     {
-        var box = new ComboBox { ItemsSource = BuilderKinds.Select(k => k.Name).ToList(), SelectedIndex = kind, Width = 190 };
-        var text = new TextBox { PlaceholderText = L("Wort(e) eingeben") };
+        var box = new ComboBox { ItemsSource = BuilderKinds.Select(k => k.Name).ToList(), SelectedIndex = kind, Width = 180 };
+        var text = new TextBox { PlaceholderText = L("Wort(e) …") };
         text.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await RunBuilderAsync(); };
         var remove = new Button { Content = "✕", Classes = { "tool" }, Width = 28, Height = 28 };
         ToolTip.SetTip(remove, L("Entfernen"));
@@ -246,32 +261,12 @@ public partial class MainWindow
     }
     bool _formsAll;
 
-    void RefreshSearchHistory()
-    {
-        SearchHistoryPanel.Children.Clear();
-        if (_settings.SearchHistory.Count > 0)
-        {
-            var clear = new Button { Content = "✕", Classes = { "tool" }, Width = 24, Height = 24, FontSize = 11, Margin = new(0, 0, 6, 4) };
-            ToolTip.SetTip(clear, L("Suchverlauf löschen"));
-            clear.Click += (_, _) => { _settings.SearchHistory.Clear(); SaveSettings(); RefreshSearchHistory(); };
-            SearchHistoryPanel.Children.Add(clear);
-        }
-        foreach (var q in _settings.SearchHistory.Take(6))
-        {
-            var b = new Button { Content = q.Length > 26 ? q[..26] + "…" : q, Classes = { "tool" }, Width = double.NaN, Padding = new(8, 0), Height = 24, FontSize = 11, Margin = new(0, 0, 4, 4), Opacity = 0.8 };
-            ToolTip.SetTip(b, q);
-            b.Click += async (_, _) => { SearchBox.Text = q; await SearchAsync(); };
-            SearchHistoryPanel.Children.Add(b);
-        }
-    }
-
     void RememberSearch(string q)
     {
         _settings.SearchHistory.RemoveAll(x => x == q);
         _settings.SearchHistory.Insert(0, q);
         if (_settings.SearchHistory.Count > 12) _settings.SearchHistory.RemoveRange(12, _settings.SearchHistory.Count - 12);
         SaveSettings();
-        RefreshSearchHistory();
     }
 
     [GeneratedRegex(@"[\p{IsGreek}\p{IsGreekExtended}\p{IsHebrew}]")] private static partial Regex OriginalScript();
@@ -283,6 +278,7 @@ public partial class MainWindow
         SearchBooksPanel.Children.Clear(); SearchStrongsPanel.Children.Clear(); SearchFormsPanel.Children.Clear();
         _hitBook = null; _hitForm = null; _formsAll = false; _queueRefs = [];
         _hitNotes.Clear(); _searchExtra = "";
+        foreach (var fold in _foldSearchRows) fold();
     }
 
     async Task SearchAsync()
@@ -438,6 +434,7 @@ public partial class MainWindow
         if (SearchList.Parent is not Panel host) return;
         if (!on) { if (_searchSkeleton is { } old) host.Children.Remove(old); _searchSkeleton = null; SearchList.Opacity = 1; return; }
         if (_searchSkeleton is not null) return;
+        ShowSearchStart(false);
         var sk = _searchSkeleton = Skeleton.Rows();
         Avalonia.Threading.DispatcherTimer.RunOnce(() => { if (_searchSkeleton == sk && _searching) { host.Children.Add(sk); SearchList.Opacity = 0; } }, TimeSpan.FromMilliseconds(120));
     }

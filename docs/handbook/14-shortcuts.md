@@ -104,17 +104,27 @@ The column colors of the Parallel view have no keyboard shortcut; they're found 
 | Ctrl+F (materials) | Search the open file; Enter / Shift+Enter: next / previous place |
 | Ctrl+G (materials) | Go to a page of the open file |
 
-## 14.6 Projector window
+## 14.6 Presentation
+
+In the window of the presentation and in the presenter view:
 
 | Key | Effect |
 |---|---|
-| → / ↓ / Space / Page down / Enter | Next |
-| ← / ↑ / Page up / Backspace | Back |
-| B or . | Black screen and back |
-| L | Change the background: landscape, night, paper |
-| + / − | Larger / smaller text |
-| F11, F or double click | Full screen on/off |
-| Esc | Close the projector view |
+| → / ↓ / Space / Enter / Page down | Next |
+| ← / ↑ / Backspace / Page up | Back |
+| Number, then Enter | Go to this verse |
+| B or . | Black and back again |
+| W or , | White and back again |
+| G | Overview of the chapter (only in the window of the presentation) |
+| Ctrl+L / Ctrl+P / Ctrl+I | Pointer / pen / highlighter |
+| Ctrl+A | The normal mouse pointer again |
+| Ctrl+Z / E | Take back the last stroke / clear the drawing |
+| + / − | Larger / smaller letters |
+| L | Change the background |
+| F11, F or double click | Full screen on/off (only in the window of the presentation) |
+| Esc | Put away the overview or the tool; otherwise in the window of the presentation: end it (with only one screen leave full screen first), in the large presenter view: back to the column |
+
+While you work in the program, **Page up/down**, **B** or **.** and **W** work there too.
 
 
 ## 14.7 Bring BibleStudy to the front from anywhere (Windows)

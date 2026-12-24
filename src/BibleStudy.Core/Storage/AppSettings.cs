@@ -300,7 +300,7 @@ public sealed class AppSettings
     public bool ScrollMarksRead { get; set; }
     /// <summary>Phones: a short tap is felt when something was marked, remembered or ticked off.</summary>
     public bool Haptics { get; set; } = true;
-    /// <summary>iPhone: reading time and chapter on the lock screen and in the Dynamic Island.</summary>
+    /// <summary>iPhone: while a chapter is read aloud, reading time and chapter on the lock screen and in the Dynamic Island.</summary>
     public bool LiveReading { get; set; } = true;
     public bool ChapterHeading { get; set; } = true;
     /// <summary>The landscape in the color of the book behind the head of a chapter, the start page and the page of a book.</summary>
@@ -421,6 +421,12 @@ public sealed class AppSettings
     /// <summary>The projector view: "Scene" (the landscape of the book), "Night" or "Paper", and how large its letters are (1 = normal).</summary>
     public string ProjectorLook { get; set; } = "Scene";
     public double ProjectorSize { get; set; } = 1;
+
+    /// <summary>The presentation: whether it follows the verses chosen in the text, whether the speaker's view is open, how large its notes are, and the slides put aside.</summary>
+    public bool ShowFollows { get; set; } = true;
+    public bool SpeakerView { get; set; } = true;
+    public double SpeakerNoteSize { get; set; } = 15;
+    public List<BibleStudy.Core.Models.ShowSlide> ShowSlides { get; set; } = [];
 
     /// <summary>Older settings only: the former choice "Stärke der Animationen" (0 = subtle, 1 = big). Subtle becomes
     /// <see cref="ReducedMotion"/> once when the settings are read, then this is cleared.</summary>

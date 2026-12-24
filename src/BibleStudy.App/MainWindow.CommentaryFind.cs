@@ -237,7 +237,7 @@ public partial class MainWindow
         bool Long() => Current().Length > Short + 150;
 
         var size = Math.Clamp(Math.Round(_settings.FontSize * 0.68), 13, 20);
-        var body = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = Math.Round(size * 1.55), Opacity = 0.88 };
+        var body = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = Math.Round(size * 1.55), Opacity = 0.88, Background = Brushes.Transparent };   // (without a ground a finger or a click between two lines misses the text and its menu)
 
         var head = new WrapPanel();
         var icon = new Icon { Data = Geometry.Parse(IcoComment), IconSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 6, 0) };

@@ -20,16 +20,6 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    readonly Button _calcBtn = new() { Margin = new(0, 0, 8, 4) };
-
-    void InitCalculator()
-    {
-        _calcBtn.Content = L("Wort-Rechner");
-        ToolTip.SetTip(_calcBtn, L("Zählt ein Wort je Buch, zieht Treffer einer zweiten Suche ab und rechnet auf 1000 Wörter um"));
-        _calcBtn.Click += async (_, _) => await ShowCalculatorAsync();
-        if (SearchScopeBox.Parent?.Parent is Panel options) options.Children.Add(_calcBtn);
-    }
-
     static string CategoryName(BookCategory c) => c switch
     {
         BookCategory.Law => L("Gesetz"), BookCategory.History => L("Geschichte"), BookCategory.Poetry => L("Poesie"),

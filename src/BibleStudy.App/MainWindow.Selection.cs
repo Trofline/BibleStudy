@@ -414,6 +414,7 @@ public partial class MainWindow
             FillCell(c.Tb, c.Data, after is null ? null : (after.Start, after.End));
         }
         _hoverSpan = null;
+        SelectionMayHaveChanged();   // a presentation shows what is chosen
         if (_drag is not null) CollabSelectionMoved();   // the others see the selection grow while the mouse is dragged
     }
 

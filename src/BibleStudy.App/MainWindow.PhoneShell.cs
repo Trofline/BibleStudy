@@ -539,40 +539,16 @@ public partial class MainWindow
         OneSwipeRow(NoteLinksPanel); OneSwipeRow(NoteBacklinksPanel);
     }
 
-    /// <summary>
-    /// The search on a phone: under the field stood five rows of choices (range, how words match, more options, build a search, help,
-    /// topics, ☆, saved searches, word calculator) before the first hit. Now the range and the match share one row, and everything else
-    /// is behind "⋯" at the end of that row.
-    /// </summary>
+    /// <summary>The search on a phone: the same order as on the PC, with a shorter hint in the field.</summary>
     void CompactSearchForPhone()
     {
-        if (SearchScopeBox.Parent is not Border scopePill || SearchMatchBox.Parent is not Border matchPill || scopePill.Parent is not WrapPanel wrap || wrap.Parent is not StackPanel stack) return;
-        var extras = wrap.Children.Where(c => c != scopePill && c != matchPill).ToList();
-        wrap.Children.Clear();
-        var more = new WrapPanel { MaxWidth = 320 };
-        foreach (var c in extras) { c.Margin = new Thickness(0, 0, 8, 8); more.Children.Add(c); }
-        var dots = new Button { Content = "⋯", Classes = { "seg" }, MinWidth = 44, Height = 36, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(dots, L("Mehr Optionen, Suche bauen, Suchhilfe, gemerkte Suchen …"));
-        dots.Flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedRight, Content = more };
-        // a toggle that opens a card closes the menu, so the card is seen
-        foreach (var t in extras.OfType<ToggleButton>()) t.IsCheckedChanged += (_, _) => dots.Flyout.Hide();
-        foreach (var box in new[] { SearchScopeBox, SearchMatchBox }) { box.Width = double.NaN; box.MinWidth = 0; box.HorizontalAlignment = HorizontalAlignment.Stretch; }
-        foreach (var pill in new[] { scopePill, matchPill }) { pill.HorizontalAlignment = HorizontalAlignment.Stretch; pill.Margin = new Thickness(0, 0, 6, 0); }
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,Auto") };
-        Grid.SetColumn(matchPill, 1); Grid.SetColumn(dots, 2);
-        row.Children.Add(scopePill); row.Children.Add(matchPill); row.Children.Add(dots);
-        var at = stack.Children.IndexOf(wrap);
-        stack.Children[at] = row;
         // the hint of the desktop ("Wort, „Wendung“, L=Grundform, G3056, Joh 3,16 …") was cut to "Wort …": that a passage can be typed here too was lost
         SearchBox.PlaceholderText = L("Wort oder Stelle (Joh 3,16)");
         FullHints.AddOrUpdate(SearchBox, SearchBox.PlaceholderText);
         FitHint(SearchBox);
-        // the found forms, the books with hits, the last searches, the Strong numbers: each one row that is swiped sideways. Over several
-        // lines they pushed the hits down to the lower third of the screen (on an iPhone SE ~190 px of hits were left).
-        foreach (var chips in new[] { SearchStrongsPanel, SearchHistoryPanel, SearchFormsPanel, SearchBooksPanel }) OneSwipeRow(chips);
     }
 
-    /// <summary>A row of chips that wraps onto many lines becomes one line that scrolls sideways (only on a phone).</summary>
+    /// <summary>A row of chips that wraps onto many lines becomes one line that scrolls sideways.</summary>
     static void OneSwipeRow(WrapPanel chips)
     {
         if (chips.Parent is not Panel parent || parent.Children.IndexOf(chips) is not (>= 0 and var at)) return;

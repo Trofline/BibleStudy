@@ -1,6 +1,13 @@
 # 3. Suche
 
-Die Suche ist das mächtigste Werkzeug im Programm. Du findest sie in der Leiste unter **Suchen → Text** (oder mit Strg+F). Unter dem Suchfeld stehen Bereich, Optionen und die Treffer.
+Die Suche ist das mächtigste Werkzeug im Programm. Du findest sie in der Leiste unter **Suchen → Text** (oder mit Strg+F). 
+
+Der Bereich ist von oben nach unten geordnet:
+
+1. **Suchfeld** mit ✕ zum Leeren, der Tastatur **α א** und der Lupe.
+2. **Wörter** oder **In eigenen Worten** (siehe 3.14).
+3. **Wo** gesucht wird, **wie** Wörter passen und der Knopf mit den Reglern für **Mehr Optionen**. Ein Punkt daran zeigt, dass eine Option an ist.
+4. Darunter die Startseite der Suche: die Werkzeuge **Suche bauen**, **Themensuche**, **Wort-Rechner** und **Suchhilfe**, deine gemerkten und deine letzten Suchen. Nach einer Suche stehen hier die Treffer; die Werkzeuge findest du dann unter **⋯**. Leerst du das Suchfeld, ist die Startseite wieder da.
 
 ## 3.1 Die Grundregeln
 
@@ -35,7 +42,7 @@ Satzzeichen an Suchwörtern (Komma, Bindestrich) werden ignoriert: `Gnade,` find
 - `G3056` findet alle Verse mit dieser griechischen Strong-Nummer, `H8392` mit einer hebräischen.
 - `G3056=Wahrheit` kombiniert Nummer und Wort.
 - `O=Gnade` sucht das **Grundtextwort hinter „Gnade“**: Es findet also auch Stellen, an denen die Übersetzung ein anderes deutsches Wort benutzt.
-- Griechische und hebräische Wörter kannst du direkt tippen. Mit dem Knopf **α א** neben dem Suchfeld öffnet sich eine Tastatur für beide Schriften; man kann auch lateinisch tippen („logos“ → λογος, „shalom“ → שלם).
+- Griechische und hebräische Wörter kannst du direkt tippen. Mit dem Knopf **α א** im Suchfeld öffnet sich eine Tastatur für beide Schriften; man kann auch lateinisch tippen („logos“ → λογος, „shalom“ → שלם).
 
 Strong-Nummern gibt es nur bei Übersetzungen, die sie mitbringen. Fehlen sie, kann die Suche nach Nummern nichts finden.
 
@@ -54,6 +61,8 @@ Die Auswahl neben dem Bereich bestimmt, wie ein Wort passt:
 
 ## 3.5 Mehr Optionen
 
+Der Knopf mit den Reglern neben den beiden Auswahlfeldern. **Zurücksetzen** schaltet alles wieder aus.
+
 - **Im Grundtext suchen:** findet ein Wort auch dort, wo die Übersetzung ein anderes Wort benutzt. Das geht über die Strong-Nummern; sie erscheinen als Knöpfe unter dem Feld.
 - **Groß-/Kleinschreibung beachten:** HERR ≠ Herr.
 - **Nur in den letzten Treffern suchen:** engt eine Trefferliste weiter ein.
@@ -71,7 +80,7 @@ Die Auswahl neben dem Bereich bestimmt, wie ein Wort passt:
 
 ## 3.7 Suche bauen
 
-Wer die Schreibweise nicht kennen will, klickt auf **Suche bauen**. Pro Zeile wählst du aus einer Liste:
+Wer die Schreibweise nicht kennen will, klickt auf **Suche bauen** (auf der Startseite der Suche oder unter **⋯**). Pro Zeile wählst du aus einer Liste:
 
 - alle Wörter,
 - eines der Wörter,
@@ -89,13 +98,15 @@ Daraus wird die Suche zusammengesetzt und steht danach im Suchfeld. So lernst du
 
 ## 3.8 Suchhilfe, Verlauf, gemerkte Suchen
 
-- **Suchhilfe** zeigt alle Beispiele zum Anklicken.
-- Mit **☆** merkst du eine Suche samt ihren Optionen; **Gemerkte Suchen** ruft sie wieder auf.
-- Der Suchverlauf lässt sich in den Einstellungen löschen.
+- **Suchhilfe** zeigt alle Beispiele, nach Gruppen geordnet, zum Anklicken.
+- Mit **☆ Merken** neben der Trefferzahl merkst du eine Suche samt ihren Optionen; **Gemerkte Suchen** ruft sie wieder auf.
+- **Zuletzt gesucht** steht auf der Startseite der Suche. **Leeren** löscht den Verlauf, ebenso der Knopf in den Einstellungen.
 
 ## 3.9 Mit den Treffern arbeiten
 
-Über den Treffern wählst du, **wie** sie angezeigt werden:
+Die gefundenen Wortformen und die Bücher mit Treffern stehen in je einer Zeile; der kleine Pfeil am Ende klappt sie auf (am Handy wischst du). Ein Klick zeigt nur diese Form oder dieses Buch.
+
+Darunter wählst du, **wie** sie angezeigt werden:
 
 - **Verse:** die Trefferliste.
 - **Ausgerichtet:** jedes gefundene Wort untereinander, mit dem Text links und rechts davon (wie eine Konkordanz).
@@ -141,7 +152,7 @@ Diese Suchen arbeiten mit den Daten von MACULA (Clear Bible, frei lizenziert) un
 | `LXX:G26` | welche **hebräischen Wörter** das griechische Alte Testament (Septuaginta) mit ἀγάπη übersetzt |
 | `LXX:H2617` | umgekehrt: wo chesed steht und mit welchem griechischen Wort die Septuaginta es jeweils übersetzt (über der Liste die Zählung) |
 | `Kongruenz:"adjective ~ noun G26"` | zwei Wörter nah beieinander (bis 4 Wörter), die in **Fall, Zahl und Geschlecht übereinstimmen**, etwa ein Adjektiv und sein Nomen; Hebräisch in Zahl und Geschlecht |
-| `Ereignis:Baptism` | die Stellen eines **Ereignisses** der Zeitleiste; die Ereignisse haben englische Namen (Baptism, Exodus, Crucifixion …) |
+| `Ereignis:Taufe` | die Stellen eines **Ereignisses** der Zeitleiste, mit seinem Namen (Taufe, Auszug, Pfingsten …) |
 | `Wurzel:H6` | alle Wörter einer **hebräischen Wurzel** nach dem BDB-Lexikon: zu אבד (verloren gehen) auch „Verderben“, „Verlorenes“, „Untergang“. Geht auch mit der Grundform oder einem englischen Wort (`Wurzel:perish`) |
 
 Englische Schreibweisen gehen auch: `Sense:`, `Refers:`, `Agree:`, `Event:`, `Root:`. Über den Treffern steht, welche Wörter zum Bedeutungsfeld gehören oder wie oft jemand genannt und gemeint ist.

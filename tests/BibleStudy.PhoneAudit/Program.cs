@@ -293,6 +293,16 @@ foreach (var (w, h) in sizes)
             Type(sbox, "Licht");
             var hits = ((System.Collections.IEnumerable?)win.FindControl<ListBox>("SearchList")!.ItemsSource)?.Cast<object>().Count() ?? 0;
             Func("Suche: ein Wort findet Verse", hits > 0, $"{hits} Treffer, „{win.FindControl<TextBlock>("SearchInfo")?.Text}“");
+            // the collection of all features: a row opens, its button leads there, and the back key goes back to the help page
+            Call("ShowFeatures"); Settle(1500);
+            var features = (Grid)Get("_features")!;
+            List<Button> Listed() => features.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("listrow") && b.IsEffectivelyVisible).ToList();
+            var listed = Listed().Count;
+            if (listed > 2) Listed()[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle(400); Shot($"{w}x{h}_features");
+            Func("Hilfe: alle Funktionen stehen da und erklären sich", listed == BibleStudy.Core.Features.FeatureGuide.All.Count && features.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == "Mehr › Gehe zu und Befehle"), $"{listed} Zeilen");
+            Call("OnPhoneBack"); Settle(500);
+            Func("Hilfe: Zurück führt von den Funktionen zur Hilfe", !features.IsVisible && win.FindControl<Button>("TourBtn")!.IsEffectivelyVisible, $"{features.IsVisible}");
             // the title at the top: the book picker takes a whole passage too
             CloseAll(); Call("ShowReader"); Settle(300);
             Call("ShowBookPicker", pTitle, pTitle); Settle(600);
@@ -398,6 +408,27 @@ foreach (var (w, h) in sizes)
             CloseAll();
         }
         else Check("Explorer: genug Einträge für den Test", false, $"{rows.Count} Zeilen sichtbar");
+
+        // the timeline: one finger pulls it, two zoom, a tap on a label opens the card
+        CloseAll(); Call("ShowReader"); Settle(400); win.FindControl<Button>("TimelineBtn")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(1200);
+        var line = win.GetVisualDescendants().OfType<TimelineCanvas>().First();
+        Point On(double x, double y) => line.TranslatePoint(new Point(line.Bounds.Width * x, line.Bounds.Height * y), win)!.Value;
+        double Span() => line.Window.To - line.Window.From;
+        line.ShowEpoch(BibleStudy.Core.Models.Timeline.Load().Epochs[9]); Settle(900);
+        var (left, wide) = (line.Window.From, Span());
+        T(RawPointerEventType.TouchBegin, On(0.8, 0.9)); for (var i = 1; i <= 8; i++) T(RawPointerEventType.TouchUpdate, On(0.8 - 0.06 * i, 0.9)); T(RawPointerEventType.TouchEnd, On(0.32, 0.9)); Settle(900); id++;
+        Check("Zeitleiste: wischen bewegt sie", line.Window.From > left + 1 && line.Chosen is null, $"von {left:0.0} nach {line.Window.From:0.0}");
+        var (one, two) = (id, id + 1);
+        void Two(RawPointerEventType type, double far) { id = one; T(type, On(0.5 - far, 0.5)); id = two; T(type, On(0.5 + far, 0.5)); }
+        Two(RawPointerEventType.TouchBegin, 0.1); for (var i = 1; i <= 8; i++) Two(RawPointerEventType.TouchUpdate, 0.1 + 0.03 * i); Two(RawPointerEventType.TouchEnd, 0.34); id = two + 1; Settle(700);
+        Check("Zeitleiste: zwei Finger zoomen", Span() < wide * 0.5 && line.Chosen is null, $"von {wide:0.0} auf {Span():0.0}");
+        var baptism = BibleStudy.Core.Models.Timeline.Load().Items.First(i => i.Id.StartsWith("john-baptizes-jesus"));
+        line.GoTo(baptism, 20); Settle(1200);
+        if (line.BoxOf(baptism) is { } label) Tap(line.TranslatePoint(label.Center, win)!.Value);
+        Check("Zeitleiste: Tippen öffnet die Karte", line.Chosen?.Id == baptism.Id, line.Chosen?.Name ?? "nichts gewählt");
+        Settle(500);
+        Check("Zeitleiste: der gewählte Eintrag bleibt über der Karte sichtbar", line.BoxOf(baptism) is { } box && box.Top >= 0 && box.Bottom < line.Bounds.Height && box.Center.X > 0 && box.Center.X < line.Bounds.Width, $"{line.BoxOf(baptism)} in {line.Bounds.Size}");
+        Call("ShowReader"); Settle(300);
 
         // the reader: a tap selects one verse, a scroll selects none
         CloseAll(); Call("ShowReader"); Settle(800);

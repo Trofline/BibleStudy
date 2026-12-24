@@ -104,7 +104,8 @@ public partial class MainWindow
 
         // the rest in two groups
         menu.Items.Add(GroupI(several ? L("Mehr mit diesen Versen") : L("Mehr mit diesem Vers"), IcoGrid,
-            MakeI(L("Auf dem Beamer zeigen"), IcoEye, () => _ = ProjectVersesAsync(new VerseRef(_curBook, _curChapter, verses[0]), verses[^1])),
+            MakeI(L("Auf dem Beamer zeigen"), IcoEye, () => _ = ProjectAsync(new(_curBook, _curChapter, [.. verses.Order()], CurrentTranslationId))),
+            MakeI(L("Zu meinen Folien"), IcoPlus, () => AddVersesToOwnSlides(verses)),
             MakeI(AppPlatform.IsMobile ? L("Als Bild teilen") : L("Als Bild exportieren"), IcoSend, ExportVerseImage),
             MakeI(L("Zum Auswendiglernen"), IcoSchool, () => AddVersesToMemory(verses)),
             MakeI(L("Zur Leseliste"), IcoList, () => AddVersesToQueue(verses)),

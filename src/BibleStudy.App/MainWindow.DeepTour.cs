@@ -225,7 +225,7 @@ public partial class MainWindow
                 () => ViewsBtn, K("Öffne die Karte."),
                 () => MapPane.IsVisible, async () => await ShowMapAsync(), EnsureDemoChapterAsync),
             new("timeline", views, K("Zeitleiste"),
-                K("Die Zeitleiste stellt die Ereignisse der Bibel auf einer Zeitachse dar, mit Karte. Ein Klick auf ein Ereignis zeigt, wo es steht, und öffnet die Stelle."),
+                K("Die Zeitleiste zeigt die Geschichte der Bibel auf einem Zeitstrahl: oben die Ereignisse, darunter Lebenszeiten, Richter, Könige und Propheten. Ziehen bewegt sie, das Mausrad zoomt. Ein Klick auf einen Eintrag zeigt den Bibeltext, Personen, Orte und eine Karte."),
                 () => ViewsBtn, null, null,
                 () => { TimelineBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); return Task.CompletedTask; }, EnsureDemoChapterAsync),
             new("family", views, K("Stammbaum"),

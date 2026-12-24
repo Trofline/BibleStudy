@@ -70,7 +70,7 @@ public partial class MainWindow
 
     void UpdateReadQuick()
     {
-        var wide = Bounds.Width;
+        var wide = Bounds.Width - PresenterWidth;   // (the speaker's view of a presentation stands beside everything else)
         if (!IsPhone) SidePanel.MaxWidth = Math.Max(300, wide - 460);   // a narrow window keeps room for the text: the panel gives way
         // below about 1000 wide the open panel took half of the window: it folds away by itself and comes back when there is room again
         // (the choice saved in the settings stays the user's)
@@ -85,7 +85,7 @@ public partial class MainWindow
 
     void ApplyEasyMode()
     {
-        if (_ownWords) SetOwnWords(false);   // it keeps in mind which buttons of the search to bring back
+        if (_ownWords) SetOwnWords(false);
         var easy = _settings.EasyMode;
         if (EasyModeCheck.IsChecked != easy) EasyModeCheck.IsChecked = easy;
         // the way back is always in sight: in simple mode the top bar says how to see everything (in the full program the switch lives in the settings)
@@ -97,9 +97,8 @@ public partial class MainWindow
         // word study and the extra columns need the original text and several translations: off in simple mode (their buttons are gone)
         if (easy && StudyBtn.IsChecked == true) StudyBtn.IsChecked = false;
         // the search keeps its field, scope, more options, help and the topic search; building a search, the Greek/Hebrew keyboard and the word calculator go
-        SearchBuilderBtn.IsVisible = !easy;
-        _calcBtn.IsVisible = !easy;
-        if (_searchKeyboardBtn is not null) _searchKeyboardBtn.IsVisible = !easy;
+        if (easy && SearchBuilder.IsVisible) ShowSearchCard(null);
+        ShowSearchControls();
         // a group of the side panel stays in the rail when simple mode keeps one of its tabs (the verse overview, not the Greek; no AI, no studying together)
         foreach (var b in Rail.Children.OfType<Button>()) if (b.Tag is NavGroup g) b.IsVisible = !easy || g.Tabs.Any(t => EasySideTabs.Contains(t.Index));
         // the work areas below the line: in simple mode only the explorer, planning (reading plans), settings and help

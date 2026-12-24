@@ -267,6 +267,11 @@ public partial class App : Application
         return _main?.SaveForBackground() ?? Task.CompletedTask;
     }
 
+#if IOS
+    /// <summary>The app is closed for good. iOS tells this only to an app that is awake (it reads aloud), not to a sleeping one.</summary>
+    public static void Quitting() => _main?.LiveReadingQuit();
+#endif
+
     /// <summary>The app is in front again (after the home screen or another app).</summary>
     public static void CameToFront()
     {

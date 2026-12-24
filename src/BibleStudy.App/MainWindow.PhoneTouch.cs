@@ -346,7 +346,8 @@ public partial class MainWindow
     /// <summary>The head of the search: at most a little over half of the side panel, or only the search box while it is folded.</summary>
     void FitSearchTop()
     {
-        var full = Math.Max(160, SearchDock.Bounds.Height * 0.55);
+        // without hits below, the cards of the head may take all the room
+        var full = Math.Max(160, SearchDock.Bounds.Height * (_searchStart ? 1 : 0.55));
         var target = _searchFolded && _phone ? FoldedSearchHeight() : full;
         if (double.IsInfinity(SearchTopScroll.MaxHeight) || double.IsNaN(SearchTopScroll.MaxHeight))
         {

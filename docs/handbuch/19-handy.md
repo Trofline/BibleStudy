@@ -48,7 +48,7 @@ Unten liegt eine Leiste mit fünf Bereichen: **Lesen**, **Suche**, **Werkzeuge**
 - **Geteilte Ansicht** und mehrere Übersetzungen nebeneinander drehen das Handy automatisch quer (Android).
 - **Exportieren** öffnet das Teilen-Menü: in Dateien sichern, per Messenger senden, in einer anderen App öffnen.
 - **Spürbar:** Beim Markieren, Merken und Abhaken tippt das Handy kurz. Abschalten: Einstellungen → **Lesen**.
-- **Lesezeit auf dem Sperrbildschirm (iPhone, ab iOS 17):** Nach etwa 20 Sekunden Lesen zeigt das iPhone Kapitel und Lesezeit auf dem Sperrbildschirm und in der Dynamic Island, sobald du die App verlässt; beim Vorlesen läuft die Zeit weiter. Die Anzeige bleibt, bis du sie wegwischst, nach längerer Pause wieder in die App kommst oder iOS sie beendet (spätestens nach 8 Stunden aus der Dynamic Island). Sie braucht die Widget-Erweiterung aus 19.1 (in SideStore **Register App ID for Each Extension**). Abschalten: Einstellungen → **Lesen**.
+- **Vorlesen auf dem Sperrbildschirm (iPhone, ab iOS 17):** Während ein Kapitel vorgelesen wird (Hörbibel oder Vorlesestimme), zeigt das iPhone Kapitel und Lesezeit auf dem Sperrbildschirm und in der Dynamic Island, sobald du die App verlässt. Hört das Vorlesen auf, pausiert es oder schließt du die App, verschwindet die Anzeige; nach einer Pause kommt sie wieder, sobald du die App öffnest und weiterhörst. Wenn du nur liest und die App verlässt, bleibt nichts stehen. Sie braucht die Widget-Erweiterung aus 19.1 (in SideStore **Register App ID for Each Extension**). Abschalten: Einstellungen → **Lesen**.
 
 ## 19.3 Geräte synchronisieren (PC, Android, iPhone)
 

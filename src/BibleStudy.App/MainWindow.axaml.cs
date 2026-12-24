@@ -217,7 +217,6 @@ public partial class MainWindow : AppWindow
         InitMaterials();
         InitXrefDirection();
         InitLicenses();
-        InitTopics();
         InitTimeline();
         InitFamily();
         InitWonders();
@@ -1149,6 +1148,7 @@ public partial class MainWindow : AppWindow
             box.BorderBrush = selected ? new SolidColorBrush(ink, 0.55) : whole is { } c2 ? new SolidColorBrush(c2) : Brushes.Transparent;
         }
         PaintForeign();   // the columns with a passage of their own
+        SelectionMayHaveChanged();   // a presentation shows what is chosen
         if (CollabOpen) { CollabSendSelection(); CollabSendChapterMarks(); if (_peopleChapter != $"{_curBook} {_curChapter}") { _peopleChapter = $"{_curBook} {_curChapter}"; ShowPeople(); } Avalonia.Threading.Dispatcher.UIThread.Post(RenderPeerLayer, Avalonia.Threading.DispatcherPriority.Background); }
     }
 
@@ -1335,6 +1335,7 @@ public partial class MainWindow : AppWindow
     {
         RefreshCollection();
         RefreshNotesTree();
+        _presenter?.SetNotes(NotesOfShown());   // a note written during the presentation stands there at once
     }
 
     async void OnEntryPicked(object? sender, SelectionChangedEventArgs e)

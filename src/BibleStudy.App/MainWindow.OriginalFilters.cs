@@ -12,7 +12,7 @@ namespace BibleStudy.App;
 ///   Meint:Jesus          – where Jesus is named or meant: "he", "him", and verbs whose unwritten subject he is
 ///   LXX:G26 / LXX:H2617  – the Hebrew words the Septuagint renders with G26; where a Hebrew word stands and how the Septuagint renders it
 ///   Kongruenz:"adjective ~ noun"  – two words close together that agree in case, number and gender
-///   Ereignis:Baptism     – the passages of an event of the timeline (Theographic)
+///   Ereignis:Taufe       – the passages of an event of the timeline (names in any language)
 /// The verses are a filter for the rest of the query; the found Greek/Hebrew words stand below each hit.
 /// </summary>
 public partial class MainWindow
@@ -129,8 +129,8 @@ public partial class MainWindow
                 }
                 default:   // event
                 {
-                    var result = await EventVersesAsync(term);
-                    if (result is null) return Fail(L("Kein Ereignis „{0}“ gefunden. Die Ereignisse haben englische Namen, z. B. Ereignis:Baptism oder Ereignis:Exodus.", term));
+                    var result = EventVerses(term);
+                    if (result is null) return Fail(L("Kein Ereignis „{0}“ gefunden. Die Namen stehen in der Zeitleiste, z. B. Ereignis:Taufe oder Ereignis:Pfingsten.", term));
                     var (set, names) = result.Value;
                     verses = verses is null ? set : verses.Intersect(set).ToHashSet();
                     extras.Add(L("Ereignis: {0}", string.Join(", ", names)));
@@ -195,22 +195,14 @@ public partial class MainWindow
         return (index, SearchQuery.Fold(term.Trim().Trim('"', '„', '“', '”'), true));
     }
 
-    List<TimelineEvent>? _events;
+    static Timeline? _timeline;
 
-    /// <summary>The verses of the events whose name contains the term (at most 8 events, the most often told first).</summary>
-    async Task<(HashSet<VerseRef> Verses, List<string> Names)?> EventVersesAsync(string term)
+    /// <summary>The verses of the entries of the timeline whose name (in any language) contains the term; at most 8, the great ones first.</summary>
+    static (HashSet<VerseRef> Verses, List<string> Names)? EventVerses(string term)
     {
-        var all = _events ??= (await _hello.GetTimelineAsync()).ToList();
-        var matching = all.Where(e => OriginalSearch.NameMatches(e.Name, term)).OrderByDescending(e => e.References).Take(8).ToList();
+        var matching = (_timeline ??= Timeline.Load()).Named(term, OriginalSearch.NameMatches).OrderBy(e => e.IsEvent ? 0 : 1).ThenBy(e => e.Weight).ThenByDescending(e => e.Passages.Count).Take(8).ToList();
         if (matching.Count == 0) return null;
-        var verses = new HashSet<VerseRef>();
-        foreach (var e in matching)
-        {
-            var detail = await _hello.GetEventAsync(e.Id);
-            foreach (var (r, end) in detail.References)
-                for (var v = r.Verse; v <= Math.Max(r.Verse, end); v++) verses.Add(r with { Verse = v });
-        }
-        return verses.Count == 0 ? null : (verses, matching.Select(e => e.Name).ToList());
+        return (matching.SelectMany(e => e.Passages).SelectMany(p => Enumerable.Range(p.Ref.Verse, Math.Max(1, p.End - p.Ref.Verse + 1)).Select(v => p.Ref with { Verse = v })).ToHashSet(), matching.Select(e => e.Name).ToList());
     }
 
     /// <summary>"H2050c" → "H2050", "h06" → "H6": the number without letters after it and without leading zeros.</summary>

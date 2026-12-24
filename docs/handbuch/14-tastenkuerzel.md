@@ -104,17 +104,27 @@ Die Spaltenfarben der Parallel-Ansicht haben kein Tastenkürzel; sie liegen am F
 | Strg+F (Materialien) | In der geöffneten Datei suchen; Enter / Umschalt+Enter: nächste / vorige Stelle |
 | Strg+G (Materialien) | Zu einer Seite der geöffneten Datei springen |
 
-## 14.6 Beamer-Fenster
+## 14.6 Präsentation
+
+Im Fenster der Präsentation und in der Referentenansicht:
 
 | Taste | Wirkung |
 |---|---|
-| → / ↓ / Leertaste / Bild ab / Enter | Weiter |
-| ← / ↑ / Bild auf / Rücktaste | Zurück |
-| B oder . | Schwarz schalten und wieder zeigen |
-| L | Hintergrund wechseln: Landschaft, Nacht, Papier |
+| → / ↓ / Leertaste / Enter / Bild ab | Weiter |
+| ← / ↑ / Rücktaste / Bild auf | Zurück |
+| Zahl, dann Enter | Zu diesem Vers springen |
+| B oder . | Schwarz und wieder zurück |
+| W oder , | Weiß und wieder zurück |
+| G | Übersicht über das Kapitel (nur im Fenster der Präsentation) |
+| Strg+L / Strg+P / Strg+I | Zeiger / Stift / Textmarker |
+| Strg+A | Wieder der normale Mauszeiger |
+| Strg+Z / E | Letzten Strich zurück / Zeichnung löschen |
 | + / − | Schrift größer / kleiner |
-| F11, F oder Doppelklick | Vollbild an/aus |
-| Esc | Beamer-Ansicht schließen |
+| L | Hintergrund wechseln |
+| F11, F oder Doppelklick | Vollbild an/aus (nur im Fenster der Präsentation) |
+| Esc | Übersicht oder Werkzeug weglegen; sonst im Fenster der Präsentation: beenden (mit nur einem Bildschirm erst das Vollbild verlassen), in der großen Referentenansicht: wieder schmal |
+
+Während du im Programm arbeitest, gehen auch dort **Bild auf/ab**, **B** oder **.** und **W**.
 
 
 ## 14.7 BibleStudy von überall nach vorn holen (Windows)

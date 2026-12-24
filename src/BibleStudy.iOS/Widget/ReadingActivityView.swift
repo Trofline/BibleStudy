@@ -1,4 +1,4 @@
-// How the Live Activity "you are reading" looks: a card on the lock screen, and the chapter with the time in the Dynamic Island.
+// How the Live Activity "being read aloud" looks: a card on the lock screen, and the chapter with the time in the Dynamic Island.
 // Always light text on a dark ground, as iOS draws the island; the accent is the one chosen in the app (its version for dark grounds).
 
 import ActivityKit
@@ -17,12 +17,11 @@ private extension ReadingAttributes.ContentState {
     }
 }
 
-/// The time: a clock that iOS lets run by itself, or the minutes read so far.
+/// The time: a clock that iOS lets run by itself.
 private struct ReadTime: View {
     let state: ReadingAttributes.ContentState
     var body: some View {
-        if state.running { Text(timerInterval: state.clock, countsDown: false, showsHours: true).monospacedDigit() }
-        else { Text(state.minutes).monospacedDigit() }
+        Text(timerInterval: state.clock, countsDown: false, showsHours: true).monospacedDigit()
     }
 }
 

@@ -66,7 +66,7 @@ Regeln für die Abarbeitung:
   - Stand: Knopf „Reise durch die Bibel“ in der Konkordanz (Strong-Wort): ein Licht wandert durch alle Bücher, Bücher mit Treffern leuchten auf; Klick filtert auf das Buch
 - [x] Gedanken-Landkarte: Syntaxbäume → Satzdiagramm / Argumentationsbaum, farbig
 - [x] Zeitreise-Karte: Zeitregler, Orte/Wege/Reiche erscheinen und verschwinden, gleichzeitig lebende Personen
-  - Stand: Zeitregler und „Zeitreise“-Abspielen in der Zeitleiste (Ereignisse nacheinander, Karte folgt). Offen: Orte/Reiche erscheinen und verschwinden, gleichzeitig lebende Personen
+  - Stand: Zeitstrahl zum Ziehen und Zoomen mit Ereignissen, Lebenszeiten, Königen und Propheten, „Zeitreise“-Abspielen, Karte und gleichzeitig lebende Personen beim Eintrag. Offen: Orte/Reiche erscheinen und verschwinden auf der Karte
 - [x] Liquid-Glass-Design und Animationen (abschaltbar, respektiert „Bewegung reduzieren“)
   - Stand: Einstellung „Glas-Design“ (durchscheinende Flächen + unscharfer Hintergrund, wo das System es kann). Offen: Glas-Effekte an Karten/Dialogen, Animationsstufen, „Bewegung reduzieren“ des Systems beachten
 - [x] Minimalistischer Stil („Einfach-Modus“ / Easy Mode): aufgeräumte Oberfläche mit nur dem Wichtigsten (Lesen, Suchen, Notizen), alles andere ausgeblendet und mit einem Schalter wieder einblendbar. Oben in der Leiste ein Button, der zwischen „Advanced“ und „Easy“ umschaltet (Wahl wird gemerkt)

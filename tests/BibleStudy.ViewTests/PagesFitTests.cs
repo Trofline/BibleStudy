@@ -30,7 +30,16 @@ public class PagesFitTests
         Assert.True(wrong.Count == 0, $"{name}:\n{string.Join("\n", wrong)}");
     });
 
-    [Fact] public void Timeline() => Fits<MapCanvas>("timeline", () => new TimelineView());
+    [Fact] public void Timeline() => Fits<TimelineCanvas>("timeline", () => new TimelineView());
+
+    /// <summary>The card of an entry takes its room beside or below the line and leaves some of it in view.</summary>
+    [Fact]
+    public void TimelineWithACard() => Fits<TimelineCanvas>("timeline with a card", () =>
+    {
+        var v = new TimelineView();
+        typeof(TimelineView).GetMethod("Pick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(v, [BibleStudy.Core.Models.Timeline.Load().Items.First(i => i.Id == "own-red-sea")]);
+        return v;
+    });
     [Fact] public void Map() => Fits<MapCanvas>("map", () => new MapView());
     [Fact] public void Globe() => Fits<GlobeCanvas>("globe", () => new GlobeView());
     [Fact] public void Knowledge() => Fits<ForceCanvas>("knowledge", () => { var v = new KnowledgeView(); v.SetData([], []); return v; });

@@ -32,8 +32,10 @@ public partial class MainWindow
             else if (body is not null) body.Children.Add(c);
             else page.Children.Add(c);
         }
+        InitFeatures(page);
         var search = new TextBox { PlaceholderText = L("In der Hilfe suchen …"), Margin = new(0, 4, 0, 4) };
         page.Children.Add(search);
+        sections.RemoveAll(s => s.Text.Length == 0);   // about keys only: on a phone nothing is left of the heading
         foreach (var (head, b, _) in sections) { page.Children.Add(head); page.Children.Add(b); }
         string Fold(string s) => SearchQuery.Fold(s, true);
         var texts = sections.Select(s => Fold(s.Text + " " + string.Join(" ", s.Body.Children.OfType<TextBlock>().Select(t => t.Text)))).ToList();

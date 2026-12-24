@@ -523,6 +523,27 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     Check("then the open book sounds", ((string)Call("WantedAmbience")!).StartsWith((string)typeof(MainWindow).GetField("_curBook", All)!.GetValue(win)!), (string)Call("WantedAmbience")!);
     F<AppSettings>("_settings").BookAmbience = false;
 }
+// the search: its tools until something is searched, then the hits; an empty field brings the tools back
+{
+    Call("RevealSideTab", 0); Settle(400);
+    var searchBox = C<TextBox>("SearchBox"); var startPage = C<ScrollViewer>("SearchStart"); var startSettings = F<AppSettings>("_settings");
+    Button Tile(string title) => startPage.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("searchtile") && Avalonia.Automation.AutomationProperties.GetName(b) == title);
+    searchBox.Text = "x"; searchBox.Text = ""; Settle(300);
+    Check("search: the start page shows the four tools", startPage.IsVisible && startPage.GetVisualDescendants().OfType<Button>().Count(b => b.Classes.Contains("searchtile")) == 4 && !C<Button>("SearchMoreBtn").IsVisible);
+    Click(Tile("Suche bauen")); Settle(300);
+    Check("search: the builder opens in place of the tools", C<Border>("SearchBuilder").IsVisible && !startPage.IsVisible);
+    Click(C<Button>("SearchBuilderCloseBtn")); Settle(300);
+    Check("search: ✕ closes it again", !C<Border>("SearchBuilder").IsVisible && startPage.IsVisible);
+    Click(C<ToggleButton>("SearchOptionsBtn")); Settle(300);
+    C<CheckBox>("SearchCaseCheck").IsChecked = true;
+    Check("search: an option that is on shows a dot", C<Border>("SearchOptionsCard").IsVisible && C<Control>("SearchOptionsDot").IsVisible);
+    C<Button>("SearchOptionsResetBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Click(C<ToggleButton>("SearchOptionsBtn")); Settle(300);
+    Check("search: reset switches it off", !startSettings.SearchCase && !C<Control>("SearchOptionsDot").IsVisible && !C<Border>("SearchOptionsCard").IsVisible);
+    C<TextBlock>("SearchInfo").Text = "3 Verse"; C<ListBox>("SearchList").ItemsSource = Array.Empty<object>(); searchBox.Text = "Gnade"; Settle(300);
+    Check("search: hits take the place of the tools, which move to ⋯", !startPage.IsVisible && C<Button>("SearchMoreBtn").IsVisible && C<Grid>("SearchInfoRow").IsVisible);
+    Click(C<Button>("SearchClearBtn")); Settle(300);
+    Check("search: the emptied field brings the start page back", searchBox.Text == "" && startPage.IsVisible && !C<Grid>("SearchInfoRow").IsVisible && C<ListBox>("SearchList").ItemsSource is null);
+}
 // typing in a text box must not jump
 var box = C<TextBox>("SearchBox"); box.Focus(); Settle(200); var offBefore = scroll.Offset.Y;
 t2.KeyPress(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); t2.KeyRelease(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);
@@ -1726,8 +1747,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     var dan = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
     Check("original text: Daniel 7:1 in the Septuagint", dan.Any(ch => ch is >= '\u0370' and <= '\u03FF' or >= '\u1F00' and <= '\u1FFF'), dan + " / " + C<TextBlock>("GrundtextInfo").Text);
     RunTask("ShowGrundtextAsync", new BibleStudy.Core.Models.VerseRef("JHN", 1, 1)); Settle(400);
-    Press2(F<Button>("_gtHebrewBtn")); Wait(() => C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().Any(), 30); Settle(800);
-    var hebNt = C<StackPanel>("GrundtextDetail").GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault()?.Text ?? "";
+    string HebrewWords() => string.Join(" ", C<WrapPanel>("GrundtextPanel").GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text));   // word for word, each in its cell
+    Press2(F<Button>("_gtHebrewBtn")); Wait(() => HebrewWords().Any(ch => ch is >= '\u0590' and <= '\u05FF'), 30); Settle(800);
+    var hebNt = HebrewWords();
     Check("original text: John 1:1 in Hebrew", hebNt.Any(ch => ch is >= '\u0590' and <= '\u05FF'), hebNt + " / " + C<TextBlock>("GrundtextInfo").Text);
     Shot(win, "grundtext-hebrew-nt");
     typeof(MainWindow).GetField("_grundtextChoice", All)!.SetValue(win, null);
@@ -2166,7 +2188,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 
     // into the note that was open before the verse was pressed
     Call("ShowReader");
-    carryVault.SetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), "Meine Notiz");
+    carryVault.SetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2), "Meine Notiz\n\n![Skizze](bild:0123456789abcdef)");
     RunTask("GoToAsync", "GEN", 1, (int?)2); Settle(300);
     Click(TbOf(2)); Settle(300);
     Call("RevealSideTab", C<TabControl>("SideTabs").Items.OfType<TabItem>().ToList().FindIndex(t => t.GetLogicalDescendants().Contains(C<TextBox>("NoteEditor")))); NoTour();
@@ -2175,6 +2197,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Pull(6, Center(C<TextBox>("NoteEditor"), win));
         var note = carryVault.GetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 2))?.Text ?? "";
         Check("a verse let go on the note goes into the note that was open", note.StartsWith("Meine Notiz") && note.Contains("Vers 6"), note + " | " + carryVault.GetNote(new BibleStudy.Core.Models.VerseRef("GEN", 1, 6))?.Text);
+        Check("a picture of that note stays in it", note.EndsWith("](bild:0123456789abcdef)") && !C<TextBox>("NoteEditor").Text!.Contains("bild:"), note);
     }
     else Check("the note editor can be seen", false);
     Shot(win, "after-note");
@@ -2390,8 +2413,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("start page: the note waits when this start already asked about the landscapes", Btn("Startseite anpassen") is null && !set.HomeHintSeen);
     asked.SetValue(win, false); Show();
     Check("start page: the note is there", Btn("Startseite anpassen") is not null);
-    Click(Btn("Startseite anpassen")!); Thread.Sleep(500); Pump(10);
-    Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite");
+    Click(Btn("Startseite anpassen")!); Wait(() => set.HomeHintSeen && checks["daily"].IsEffectivelyVisible, 5);   // (a loaded machine needs more than half a second)
+    Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite", $"seen {set.HomeHintSeen}, visible {checks["daily"].IsEffectivelyVisible}, title {F<TextBlock>("_settingsHeadTitle").Text}");
     Shot(win, "home-settings");
     Show();
     Check("start page: the note comes once", Btn("Startseite anpassen") is null && Has("Lesereise") && Has("Vers des Tages"));
@@ -2485,6 +2508,98 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     F<BibleStudy.Core.Import.LocalBibleStore>("_local").Remove(Bible().Id); RunTask("ReloadTranslationsAsync", tid); Settle(400);
 }
 
+// the presentation follows what is chosen in the text, and a step takes the text along (MainWindow.Projector, PresenterView)
+{
+    RunTask("ReloadTranslationsAsync", F<BibleStudy.Core.Import.LocalBibleStore>("_local").Save(new BibleStudy.Core.Import.ParsedBible("Testbibel Präsentation", "TPR", "de",
+        [.. Enumerable.Range(3, 2).SelectMany(c => Enumerable.Range(1, 20).Select(n => new BibleStudy.Core.Import.ParsedVerse("JHN", c, n, [new BibleStudy.Core.Models.Segment($"Kapitel {c}, Vers {n}.")])))], []))); Settle(400);
+    RunTask("GoToAsync", "JHN", 3, 16); Settle(700);
+    ProjectorWindow? Show() => typeof(MainWindow).GetField("_projector", All)!.GetValue(win) as ProjectorWindow;
+    string Shown() => Show()?.ShownTitle.Split("  ·  ")[0] ?? "";
+    // no main loop runs here: the short wait before a choice is shown must be moved on by hand
+    void Follow() { Settle(300); typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle(500); }
+    var picked = F<HashSet<int>>("_selVerses");
+    RunTask("ProjectChosenVersesAsync"); Settle(500);
+    Check("presentation: opens with the chosen verse", Shown() == "Johannes 3:16", Shown());
+    var view = (PresenterView)typeof(MainWindow).GetField("_presenter", All)!.GetValue(win)!;
+    Check("presentation: the speaker's view stands beside the text", view.IsEffectivelyVisible && view.Bounds.Width > 300, view.Bounds.ToString());
+    Call("SelectVerse", 3); Follow();
+    Check("presentation: another verse chosen in the text is shown", Shown() == "Johannes 3:3", Shown());
+    Call("ChooseVerseRange", 16, 18); Follow();
+    Check("presentation: several chosen verses are shown together", Shown() == "Johannes 3:16–18", Shown());
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: a presenter goes on by as many verses, the text goes along", Shown() == "Johannes 3:19–20" && picked.Order().SequenceEqual([19, 20]), Shown() + " " + string.Join(",", picked));
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: over the end of the chapter", Shown() == "Johannes 4:1–3" && typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win) is 4, Shown());
+    win.KeyPress(Key.B, RawInputModifiers.None, PhysicalKey.B, null); Settle();
+    Call("SelectVerse", 7); Follow();
+    Check("presentation: a black screen stays black while something else is chosen", Show()!.Covered == ProjectorWindow.Cover.Black && Shown() == "Johannes 4:7", Shown());
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: the first step only brings the slide back", Show()!.Covered == ProjectorWindow.Cover.None && Shown() == "Johannes 4:7", Shown());
+    var follow = view.GetVisualDescendants().OfType<CheckBox>().First();
+    follow.IsChecked = false; Call("SelectVerse", 9); Follow();
+    Check("presentation: with following off the listeners keep their slide", Shown() == "Johannes 4:7", Shown());
+    follow.IsChecked = true; Follow();
+    Check("presentation: following on again shows the choice", Shown() == "Johannes 4:9", Shown());
+    Call("AddShownToOwnSlides"); Call("AddVersesToOwnSlides", new List<int> { 2, 3 }); RunTask("ShowOwnSlideAsync", 0, 0); Follow();
+    Call("SelectVerse", 12); Follow();
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: after a verse in between, on goes to the next own slide", Shown() == "Johannes 4:2–3", Shown());
+    Show()!.Close(); Settle(400);
+    Check("presentation: ended, the speaker's view is gone", Show() is null && TopLevel.GetTopLevel(view) is null);
+    Call("SelectVerse", 5); Follow();
+    Check("presentation: a choice afterwards opens nothing", Show() is null);
+}
+
+// the beta switched off in the settings: a question whether to stay on this version or to go back to the last release (MainWindow.Rollback)
+{
+    var set = F<AppSettings>("_settings"); var tick = C<CheckBox>("BetaUpdatesCheck"); var status = C<TextBlock>("UpdateStatus");
+    var updater = typeof(MainWindow).GetField("_updater", All)!; var updating = typeof(MainWindow).GetField("_updating", All)!; var updaterBefore = updater.GetValue(win);
+    var rid = BibleStudy.Core.DeltaUpdate.Rid;
+    BibleStudy.Core.Updater GitHub(string newest) => new(new HttpClient(new FakeGitHub($$"""
+        [{"tag_name":"beta","draft":false,"prerelease":true,"html_url":"https://example.org/beta","assets":[]},
+         {"tag_name":"v{{newest}}","draft":false,"prerelease":false,"html_url":"https://example.org/v","body":"","assets":[{"name":"BibleStudy-Update-{{rid}}-{{newest}}.json","size":1,"browser_download_url":"https://example.org/list.json"}]}]
+        """, BibleStudy.Core.DeltaUpdate.WriteManifest(new(newest, rid, [new("a.dll", 1, new string('0', 64), Tag: "v" + newest, Pack: "p.bin", Length: 1)])))));
+    void Off() { set.BetaUpdates = true; tick.IsChecked = true; Settle(200); tick.IsChecked = false; }
+    Window? Question() => win.OwnedWindows.FirstOrDefault(w => w.IsVisible);
+
+    updater.SetValue(win, GitHub("1.0.0"));
+    var themeBefore = C<ComboBox>("ThemeBox").SelectedIndex;
+    foreach (var (theme, name) in new[] { (1, "light"), (2, "dark") })
+    {
+        C<ComboBox>("ThemeBox").SelectedIndex = theme; Settle(1800);
+        var ask = Dlg(() => { Off(); return null; }, out _); Settle(600); Shot(ask, "beta-off-" + name);
+        Check($"beta off: the question offers to stay and to go back ({name})", Plain(ask).Any(b => b.Content as string == "Bei dieser Version bleiben") && Plain(ask).Any(b => b.Content as string == "Zurück zu 1.0.0"));
+        Press2(Plain(ask).First(b => b.Content as string == "Bei dieser Version bleiben"));
+        Check($"beta off: staying installs nothing ({name})", !set.BetaUpdates && Question() is null && updating.GetValue(win) is false && status.Text!.StartsWith("Beta ausgeschaltet"), status.Text ?? "");
+    }
+    C<ComboBox>("ThemeBox").SelectedIndex = themeBefore; Settle(1800);
+
+    // back: this copy comes from a build folder, so it is sent to the page of exactly that version
+    var back = Dlg(() => { Off(); return null; }, out _); Press2(Plain(back).First(b => b.Content as string == "Zurück zu 1.0.0"));
+    Wait(() => Question() is not null, 5);
+    Check("beta off: going back goes on to version 1.0.0", Question()?.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Version 1.0.0 installieren") == true);
+    Question()?.Close(); Settle(300);
+
+    // the version that runs is the last release: nothing to go back to
+    updater.SetValue(win, GitHub(BibleStudy.Core.AppPaths.Version)); Off(); Settle(1200);
+    Check("beta off: no question on the last release", Question() is null && !set.BetaUpdates);
+    // no internet: the beta is off all the same
+    updater.SetValue(win, new BibleStudy.Core.Updater(new HttpClient(new FakeGitHub(null, "")))); Off(); Settle(1200);
+    Check("beta off: works without internet", Question() is null && !set.BetaUpdates && status.Text!.StartsWith("Beta ausgeschaltet"), status.Text ?? "");
+    // an older version picked by hand switches the beta off by itself: no question then
+    updater.SetValue(win, GitHub("1.0.0")); set.BetaUpdates = true; tick.IsChecked = true; Settle(200); set.BetaUpdates = false; tick.IsChecked = false; Settle(1200);
+    Check("beta off: not asked when a version was picked", Question() is null);
+
+    // a beta that is loaded and waits for the program to close does not come any more
+    var root = BibleStudy.Core.DeltaUpdate.RootOf(BibleStudy.Core.AppPaths.ProgramDir); var staging = Path.Combine(root, ".update-staging");
+    Directory.CreateDirectory(staging); File.WriteAllText(Path.Combine(staging, "ready.json"), """{"Version":"9.9.9.1-beta","Files":[],"Remove":[]}""");
+    updating.SetValue(win, true);
+    var drop = Dlg(() => { Off(); return null; }, out _);
+    Check("beta off: a waiting beta is thrown away", !Directory.Exists(staging) && updating.GetValue(win) is false);
+    drop.Close(); Settle(300);
+    updater.SetValue(win, updaterBefore); tick.IsChecked = false; set.BetaUpdates = false; status.Text = "";
+}
+
 // "Meine Übersetzung": a verse is written, saved by itself, and then read as a Bible of its own (MainWindow.Translate)
 {
     var own = F<OwnTranslationStore>("_own"); var pane = C<WonderView>("WonderPane");
@@ -2520,6 +2635,69 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     // an empty chapter can be opened and leads on as well
     RunTask("GoToAsync", "JHN", 4, null); Settle(700);
     Check("own translation: an empty chapter says so", win.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Kapitel übersetzen" && b.IsEffectivelyVisible));
+}
+
+// the timeline: pulled, zoomed, an entry with its card, one person, the list
+{
+    RunTask("ReloadTranslationsAsync", tid); RunTask("GoToAsync", "GEN", 1, null); Settle(300);
+    C<Button>("TimelineBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(600);
+    var pane = C<TimelineView>("TimelinePane"); var canvas = pane.GetVisualDescendants().OfType<TimelineCanvas>().First(); var strip = pane.GetVisualDescendants().OfType<TimelineStrip>().First();
+    Button Btn(string start) => pane.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content is string s && s.StartsWith(start));
+    bool Says(string text) => pane.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == text);
+    var mid = Center(canvas, win); double Span() => canvas.Window.To - canvas.Window.From;
+    var all = Span();
+    Check("timeline: begins with the whole Bible", pane.IsVisible && canvas.Window.From <= 0 && canvas.Window.To >= canvas.Whole);
+    win.MouseMove(mid); for (var i = 0; i < 6; i++) win.MouseWheel(mid, new Vector(0, 1)); Settle(500);
+    Check("timeline: the wheel zooms in", Span() < all / 2, $"{Span()} of {all}");
+    var from = canvas.Window.From; win.MouseDown(mid, MouseButton.Left); for (var i = 1; i <= 10; i++) win.MouseMove(mid + new Point(-20 * i, 0)); Pump(2); win.MouseUp(mid + new Point(-200, 0), MouseButton.Left); Settle(900);
+    Check("timeline: pulling moves it", canvas.Window.From > from + 1 && canvas.Chosen is null);
+    Click(strip); Settle(900);
+    Check("timeline: a tap on the strip goes to an epoch", canvas.Window.To < canvas.Whole);
+    Click(Btn("1. Mo 1: ")); Settle(1500);
+    Check("timeline: the open chapter leads to its event", canvas.Chosen is { Id: var id } && id.StartsWith("creation-of-all") && Says("Gott erschafft Himmel und Erde"), canvas.Chosen?.Id ?? "none");
+    Check("timeline: the card has the words of the Bible", pane.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.StartsWith("Dies ist der Vers 1 ") == true));
+    canvas.Focus(); win.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null); Settle(900);
+    Check("timeline: the arrow key goes to the next event", canvas.Chosen is { } n && !n.Id.StartsWith("creation-of-all"), canvas.Chosen?.Id ?? "none");
+    win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Settle(400);
+    Check("timeline: Esc closes the card", canvas.Chosen is null && pane.IsVisible);
+    var search = pane.GetVisualDescendants().OfType<TextBox>().First(); search.Focus(); search.Text = "Paulus"; Settle(300); win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Settle(900);
+    Check("timeline: a person is found and followed", Btn("Nur Paulus").IsVisible && canvas.Window.From > canvas.Whole / 2);
+    Click(pane.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Liste")); Settle(600);
+    Check("timeline: the list has only this person", Says("Bekehrung des Paulus") || pane.GetVisualDescendants().OfType<ListBox>().First().ItemCount is > 20 and < 80);
+    Shot(win, "timeline-list");
+    Click(Btn("Nur Paulus")); Click(pane.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Zeitstrahl")); Settle(600);
+    Shot(win, "timeline");
+    Click(Btn("← Zum Text")); Check("timeline: back to the text", !pane.IsVisible);
+}
+
+// "Alle Funktionen": the collection on the help page, its search, what a feature says and where its button leads (MainWindow.Features)
+{
+    void Timers() { Settle(200); typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle(200); }
+    var guide = BibleStudy.Core.Features.FeatureGuide.All;
+    var lost = guide.Where(f => f.Go.Length > 0 && Call("FeatureAction", f.Go) is null).Select(f => f.Id + " " + f.Go).ToList();
+    Check("features: every button leads somewhere", lost.Count == 0, string.Join(", ", lost));
+    var keys = guide.Where(f => f.Id != "global-key" && f.Keys.Contains('@') && f.Keys.Split(' ').Any(k => !F<System.Collections.IEnumerable>("_keyActions").Cast<object>().Any(a => "@" + a.GetType().GetProperty("Id")!.GetValue(a) == k))).Select(f => f.Id).ToList();
+    Check("features: every shortcut is known", keys.Count == 0, string.Join(", ", keys));
+    Call("RevealSideTab", 13); Settle(600);
+    Click(win.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Classes.Contains("listrow") && b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Alle Funktionen"))); Settle(800);
+    var page = F<Grid>("_features"); var search = F<TextBox>("_featureSearch");
+    List<Button> Rows() => page.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("listrow") && b.IsEffectivelyVisible).ToList();
+    Check("features: all of them are listed", page.IsEffectivelyVisible && Rows().Count == guide.Count, $"{Rows().Count}");
+    Check("features: the search has the focus", search.IsFocused);
+    Click(Rows()[1]); Settle(300);
+    Check("features: a click explains one", page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == guide[1].Text) && page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Leiste oben › Buch"));
+    Shot(win, "features");
+    search.Text = "Zeilenabstand"; Timers();
+    Check("features: the search finds one and opens it", Rows().Count == 1 && page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text!.EndsWith("Aussehen › Zeilenabstand")), $"{Rows().Count}");
+    Shot(win, "features-search");
+    Click(page.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == "Öffnen")); Timers(); Timers();
+    Check("features: its button opens the setting", C<Slider>("LineSlider").IsEffectivelyVisible);
+    Call("ShowFeatures"); Settle(300);
+    search.Text = "qqqq"; Timers();
+    Check("features: nothing found is said", Rows().Count == 0 && F<TextBlock>("_featureNone").IsEffectivelyVisible);
+    search.Text = ""; Timers();
+    Click(page.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "← Zurück zur Hilfe")); Settle(400);
+    Check("features: back to the help page", !page.IsVisible && C<Button>("TourBtn").IsEffectivelyVisible);
 }
 
 // ---- the family tree: tap someone, search, back, bigger ----
@@ -2594,3 +2772,11 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
+
+/// <summary>The list of releases as GitHub gives it and the list of files of a version; without releases there is no connection.</summary>
+sealed class FakeGitHub(string? releases, string files) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => releases is null
+        ? throw new HttpRequestException("no internet")
+        : Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(request.RequestUri!.AbsolutePath == "/list.json" ? files : releases) });
+}

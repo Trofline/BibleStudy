@@ -13,6 +13,23 @@ public partial class MainWindow
 {
     void StartGlassDiag()
     {
+        // BIBLESTUDY_LIVETEST=1: some verses are read aloud by themselves, so the simulator run can show the Live Activity and see it go again
+        if (Environment.GetEnvironmentVariable("BIBLESTUDY_LIVETEST") == "1")
+        {
+            // as soon as the chapter is there: how long that takes depends on the Mac and on its internet
+            var begin = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            begin.Tick += async (_, _) =>
+            {
+                var there = _curChapterData is not null && TranslationBox.SelectedItem is BibleStudy.Core.Models.TranslationInfo;
+                Console.WriteLine($"[livetest] {_curBook} {_curChapter}, chapter {(there ? "there" : "not there yet")}: {StatusText.Text}");
+                if (!there) return;
+                begin.Stop();
+                ShowReader();
+                await ToggleSpeakAsync([1, 2, 3, 4, 5, 6]);
+                Console.WriteLine($"[livetest] voice {(_speechMode ? "began" : "did not begin")}: {StatusText.Text}");
+            };
+            begin.Start();
+        }
         if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG") != "1") return;
         // BIBLESTUDY_GLASSDIAG_SHOW=tools|more: a sheet of the phone opens by itself after a while, so the simulator run can show it
         var show = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG_SHOW");

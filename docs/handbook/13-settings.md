@@ -49,7 +49,7 @@ Your language is missing? Save the **template with the AI instruction**, have an
 - **Colors over the text** when selecting (on by default) and **Select text** either **Word by word** (default) or **Letter by letter**.
 - **Show highlights from other translations** (same words or Strong numbers).
 - **Clicking a cross reference** opens it in context in a new tab (off).
-- **Feel a short tap** when marking and ticking off, and **reading time on the lock screen** (phone only, see [Chapter 19](19-phone.md)).
+- **Feel a short tap** when marking and ticking off, and **reading aloud on the lock screen** (phone only, see [Chapter 19](19-phone.md)).
 - **Names of the Bible books:** as in the translation, always German or always English (also the short names in the picker and charts).
 - **Sub-highlight color:** accent color, a fixed color or your own (**+**).
 - **Audio** (the search also finds it under “sound”):
@@ -160,7 +160,7 @@ More in [Chapter 11](11-ai.md).
 
 - **Check for updates at every start** (one request to GitHub, no data is sent) and **Check for updates now.** From version 1.6.7 on, an update downloads only the changed files (usually a few MB), on Windows, Linux and macOS. If the new version does not start, the old one comes back automatically. *Install now* restarts briefly and you read on exactly where you were. *Install when closing* downloads in the background and applies the update the next time you quit.
 - **Install updates automatically** (computer only, on by default): updates are installed at the start, before you can do anything, or when closing, never in the middle of your work. Your data is backed up first. Untick it if you want to decide each time. Between two full versions, small bugfix updates (for example 2.0.1.1) come the same way; they only contain fixes.
-- **Get beta versions** (computer only, off by default): you get every change as soon as it is done. Beta versions are less tested. If you switch it off, you keep your version until the next full one comes out.
+- **Get beta versions** (computer only, off by default): you get every change as soon as it is done. Beta versions are less tested. If you switch it off, a question asks whether you want to stay on your version until the next full one comes out or go back to the last full version.
 - **Install another version …** goes back to an older version (from 1.6.7) or picks a certain one. Your data is backed up first. Older versions may not show what you created with newer features, but it is kept.
 - **Install update file …** For test versions (beta) you were given as a file `BibleStudy-Beta-….bsupdate` without a public release. Your work is backed up first, then the program restarts; if something fails, the previous version comes back by itself. On Android you install a test version as an APK file, on the iPhone through SideStore.
 - **Patch notes** (what's new). After an update a page *New in this version* shows the most important things.
