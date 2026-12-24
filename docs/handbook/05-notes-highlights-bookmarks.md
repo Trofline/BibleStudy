@@ -10,6 +10,15 @@ Everything you write or mark yourself belongs to the **active vault** (your fold
 | **Highlight** | emphasize a word or verse in color | optional | yes, with folders and tags |
 | **Bookmark** | mark a passage so you can jump back to it | no | no (just a star ★) |
 
+### Everything in one place
+
+Right sidebar → **Notes** → tab **Everything** (on a phone the *Notes* button at the bottom opens this list at once) shows bookmarks, notes, highlights and documents together, the newest on top.
+
+- **Tiles:** *Bookmarked*, *Notes*, *Highlights* and *Documents* tell how many you have. A click shows only that kind, a second one everything again.
+- **Search:** the field at the top searches text, passage (also "John 1:4"), folders and tags.
+- **Order:** *Newest first*, *By Bible book* or *By folder*.
+- A click on an entry opens the passage. **⋯** moves, colors, shares or deletes it; deleting can be undone for a moment.
+
 ## 5.2 Notes
 
 1. Click a verse.
@@ -28,7 +37,7 @@ Notes and documents can hold **pictures** and **handwriting**. *Handwriting* ope
 
 ### Earlier versions
 
-*Earlier versions …* on a note or a document shows how the text looked before and brings an old version back. A version is kept at most every 10 minutes, the last 50 stay. They lie only on this device.
+*Earlier versions …* (for a note under **⋯** at the top of the note field) on a note or a document shows how the text looked before and brings an old version back. A version is kept at most every 10 minutes, the last 50 stay. They lie only on this device.
 
 ### Voice note on a verse
 
@@ -69,6 +78,8 @@ In the **Explorer** tab (right sidebar) you see all highlights and notes like in
 - **Arranging:** put items and folders into a folder by dragging, or with **Ctrl+X** / **Ctrl+V**. **Double-click** or **Enter** opens, **Del** deletes, **Ctrl+Z** undoes deleting, moving and renaming. Arrow keys select, with Shift several, **Ctrl+A** everything.
 - **Selecting with a frame:** drag the mouse from an empty place across the list; everything inside the frame is chosen.
 - **Typing jumps:** type “u” and you land on the first entry starting with “u”. Typing on narrows it down. The field above filters the folder.
+- **View:** the button to the right of the search shows the entries of all folders in one list (*Show without folders*) or those of the other vaults too (*All vaults*).
+- **Bookmarked:** at the very top of the tree, *Bookmarked* leads to your bookmarks.
 - **Several at once:** select, then right-click: **Change color …** and **Tags** (add or remove) for all selected highlights. This can be taken back as well.
 - **Select as in a photo gallery:** the **Select** button (on a phone also a long press on an entry) turns every row into a box to tick. A tap ticks or unticks it; nothing opens. A bar below shows how many are chosen and does something with all of them: **All**, **Move**, **Reading path** (in the order you tapped them), **More …** (color, tags, other vault) and **Delete**. **Done** ends selecting.
 - **Trash:** what you delete goes to the **trash** (bottom of the tree). It stays there for **30 days**, also after a restart. **Double-click**, **Enter** or right-click → *Restore* brings it back; a deleted folder returns with its content. *Delete for good …* and *Empty trash …* ask first. Documents and highlights removed in the reading text land there too.
@@ -112,7 +123,7 @@ Bookmarks are the simplest list: verses you want to jump back to later, without 
 - **Several verses:** if verses 9 to 15 are chosen, they become **one** bookmark "9–15".
 - **Whole chapter:** the chip **Bookmark chapter** below the chapter number, or *Bookmark whole chapter* in the menu.
 - **Star:** A bookmarked verse shows a ★ next to the verse number.
-- **List:** Right sidebar → **Notes → Bookmarks**. Clicking an entry jumps to the passage; the ✕ removes the bookmark.
+- **List:** Right sidebar → **Notes → Everything**, then the tile **Bookmarked**. Right after bookmarking, *Show* in the message at the bottom leads there. Clicking an entry jumps to the passage; *⋯ → Remove bookmark* removes it.
 
 > **Which one when?** If you just want to find again what you're currently reading: bookmark. If you want to capture something: note. If you want to emphasize a word or sort things: highlight. If the verse should become a task: to-do (see [Chapter 7](07-planning.md)).
 

@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using BibleStudy.Core.Features;
+using BibleStudy.Core.Storage;
 
 namespace BibleStudy.App;
 
@@ -215,10 +216,11 @@ public partial class MainWindow
                 var area = Array.FindIndex(SettingsAreas, a => a.Name == what[5..]);
                 return area < 0 ? null : () => { OpenWork(GroupOf(SettingsTab)!, SettingsTab); if (_settingsSearch is { } s) s.Text = ""; ShowSettingsArea(area); };
             case "set": return this.FindControl<Control>(what) is { } control ? () => ShowSetting(control) : null;
+            case "tab" when what is "own" or "keep": return () => ShowOwn(what == "keep" ? SavedKind.Bookmark : null);
             case "tab":
                 int? tab = what switch
                 {
-                    "search" => 0, "verse" => GuideTab, "basic" => GrundtextTab, "word" => 3, "xref" => 4, "occ" => 5, "notes" => 2, "keep" => BookmarksTab, "explorer" => ExplorerTab,
+                    "search" => 0, "verse" => GuideTab, "basic" => GrundtextTab, "word" => 3, "xref" => 4, "occ" => 5, "notes" => 2, "explorer" => ExplorerTab,
                     "quick" => QuickTab, "docs" => KnowledgeTab, "materials" => MaterialsTab, "live" => LiveTab, "archive" => ArchiveTab, "queue" => 6, "todos" => 7, "prayer" => PrayerTab,
                     "plans" => PlanTab, "memory" => MemoryTab, "sermon" => SermonTab, "stats" => StatsTab, "together" => CollabTab, "ai" => AiTab, "pericope" => PericopeTab,
                     "sentence" => SentenceTab, "analysis" => AnalysisTab, "synopsis" => SynopsisTab, "strong" => StrongTab, "languages" => LearnTab, "settings" => SettingsTab,

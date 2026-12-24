@@ -32,9 +32,10 @@ public partial class MainWindow
 
     void InitTodos()
     {
-        TodoClearBtn.Click += (_, _) => { foreach (var g in TodoGroups()) g.Store.ClearDoneTodos(); RefreshTodos(); };   // what is listed, done, goes
+        TodoAddBtn.Click += (_, _) => AddTodo();
         TodoTopBtn.Click += (_, _) => ShowTodoPopup();
         TodoAllVaultsCheck.IsChecked = _settings.TodosAllVaults;
+        if (!IsPhone) { TodoAllVaultsCheck.MaxWidth = 340; TodoAllVaultsCheck.HorizontalAlignment = HorizontalAlignment.Left; }   // (the switch stands beside its text, not at the far edge of a wide page)
         TodoAllVaultsCheck.IsCheckedChanged += (_, _) => SetTodosAllVaults(TodoAllVaultsCheck.IsChecked == true);
         if (AppPlatform.IsMobile)
         {
@@ -55,11 +56,17 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The same checklist as a small window from the top bar: write something, press Enter, tick it off. Reachable from everywhere.</summary>
+    /// <summary>
+    /// The same checklist as a small window from the top bar: write something, press Enter, tick it off. Reachable from everywhere.
+    /// On a phone it comes up as a sheet: the window was wider than the screen, with the buttons beyond the right edge.
+    /// </summary>
     void ShowTodoPopup()
     {
-        var box = new TextBox { PlaceholderText = L("Neues To-do… (Enter)") };
-        var add = new Button { Content = L("Hinzufügen"), Classes = { "primary" }, Margin = new(8, 0, 0, 0) };
+        var phone = IsPhone;
+        var box = new TextBox { PlaceholderText = phone ? L("Neues To-do …") : L("Neues To-do… (Enter)"), Padding = new(12, 9, 46, 9) };
+        var add = new Button { Classes = { "primary", "todoadd" }, Content = new Icon { Data = Geo(IcoPlus), IconSize = 16 } };
+        ToolTip.SetTip(add, L("Hinzufügen"));
+        Avalonia.Automation.AutomationProperties.SetName(add, L("Hinzufügen"));
         void Add()
         {
             if (string.IsNullOrWhiteSpace(box.Text)) return;
@@ -67,20 +74,28 @@ public partial class MainWindow
         }
         add.Click += (_, _) => Add();
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Add(); } };
-        var input = new DockPanel { Margin = new(0, 0, 0, 10) };
-        DockPanel.SetDock(add, Dock.Right);
-        input.Children.Add(add); input.Children.Add(box);
-        var list = new StackPanel { Spacing = 4 };
-        var count = new TextBlock { Classes = { "caption" }, Margin = new(0, 0, 0, 6) };
-        var title = new TextBlock { Text = L("Meine To-dos"), FontSize = 17, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 10) };
-        var allVaults = new CheckBox { Content = L("To-dos aller Vaults zeigen"), IsChecked = _settings.TodosAllVaults, Margin = new(0, 0, 0, 8) };
+        var list = new StackPanel();
+        var count = new TextBlock { Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center };
+        var allVaults = new CheckBox { Classes = { "switch" }, Content = L("Alle Vaults"), IsChecked = _settings.TodosAllVaults, IsVisible = _settings.TodosAllVaults || VaultNames().Count() > 1 };
         ToolTip.SetTip(allVaults, L("Zeigt auch die To-dos der anderen Vaults. Sie lassen sich hier genauso abhaken, ändern und löschen; neue To-dos kommen in den aktiven Vault."));
         allVaults.IsCheckedChanged += (_, _) => SetTodosAllVaults(allVaults.IsChecked == true);
-        var body = new StackPanel { Width = 420, Children = { title, allVaults, input, count, new ScrollViewer { Content = list, MaxHeight = Math.Max(200, Bounds.Height - 340), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } } };
-        var flyout = Dropping(new Flyout { Content = body, Placement = PlacementMode.BottomEdgeAlignedRight });
-        flyout.Closed += (_, _) => { _todoPopupList = null; _todoPopupCount = null; _todoPopupAll = null; _todoEditing = null; _todoAddingTo = null; };
+        DockPanel.SetDock(allVaults, Dock.Right);
+        var input = new Panel { Children = { box, add } };
+        var about = new DockPanel { Margin = new(2, 6, 0, 2), MinHeight = 32, Children = { allVaults, count } };
+        void Closed() { _todoPopupList = null; _todoPopupCount = null; _todoPopupAll = null; _todoEditing = null; _todoAddingTo = null; }
         _todoPopupList = list; _todoPopupCount = count; _todoPopupAll = allVaults;
         RefreshTodos();
+        if (phone)
+        {
+            var sheet = new StackPanel { Children = { input, about, list } };
+            sheet.DetachedFromVisualTree += (_, _) => { if (ReferenceEquals(_todoPopupList, list)) Closed(); };
+            ShowSheet(L("Meine To-dos"), sheet);
+            return;   // (without the keyboard at once: mostly one comes to look or to tick something off)
+        }
+        var title = new TextBlock { Text = L("Meine To-dos"), FontSize = 17, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 10) };
+        var body = new StackPanel { Width = 420, Children = { title, input, about, new ScrollViewer { Content = list, MaxHeight = Math.Max(200, Bounds.Height - 340), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } } };
+        var flyout = Dropping(new Flyout { Content = body, Placement = PlacementMode.BottomEdgeAlignedRight });
+        flyout.Closed += (_, _) => Closed();
         flyout.ShowAt(Anchor(TodoTopBtn));
         box.Focus();
     }
@@ -137,8 +152,6 @@ public partial class MainWindow
         TodoBar.Maximum = Math.Max(1, total); TodoBar.Value = done;
         TodoCount.Text = total == 0 ? "" : L("{0} von {1} erledigt", done, total);
         if (TodoBar.Parent is Control barRow) barRow.IsVisible = total > 0;   // an empty bar with no to-dos says nothing
-        TodoClearBtn.IsVisible = done > 0;
-
         if (_todoPopupCount is not null) _todoPopupCount.Text = TodoCount.Text;
         FillTodos(TodoPanel, groups);
         if (_todoPopupList is not null) FillTodos(_todoPopupList, groups);
@@ -155,19 +168,51 @@ public partial class MainWindow
         var named = _settings.TodosAllVaults && groups.Count > 1;   // with several vaults each one has a heading
         foreach (var g in groups.Where(g => g.All.Count > 0))
         {
-            if (named) panel.Children.Add(new TextBlock { Text = g.Name, FontWeight = FontWeight.SemiBold, Margin = new(2, panel.Children.Count == 0 ? 0 : 14, 0, 4), Foreground = Res("BsAccent") });
-            for (var i = 0; i < g.Open.Count; i++) AddTodoWithKids(panel, g, g.Open[i], i, g.Open.Count);
-            if (g.Finished.Count == 0) continue;
-            var list = new StackPanel { Spacing = 4 };
-            for (var i = 0; i < g.Finished.Count; i++) AddTodoWithKids(list, g, g.Finished[i], i, g.Finished.Count);
-            var expander = new Expander { Header = L("Erledigt ({0})", g.Finished.Count), IsExpanded = _todoDoneOpen, Content = list, Margin = new(0, 10, 0, 0) };
-            expander.PropertyChanged += (_, e) => { if (e.Property == Expander.IsExpandedProperty) _todoDoneOpen = expander.IsExpanded; };
-            panel.Children.Add(expander);
+            if (named) panel.Children.Add(TodoHeading(g.Name, g.Open.Count, panel.Children.Count == 0));
+            if (g.Open.Count > 0)
+            {
+                var open = new StackPanel();
+                for (var i = 0; i < g.Open.Count; i++) AddTodoWithKids(open, g, g.Open[i], i, g.Open.Count);
+                panel.Children.Add(new Border { Classes = { "owncard" }, Child = open, Margin = new(0, 2, 0, 0) });
+            }
+            if (g.Finished.Count > 0) panel.Children.Add(FinishedTodos(g));
         }
+    }
+
+    Control TodoHeading(string text, int count, bool first)
+    {
+        var name = new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        var number = new TextBlock { Text = count > 0 ? count.ToString() : "", Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(number, Dock.Right);
+        return new DockPanel { Margin = new(4, first ? 2 : 16, 8, 4), Children = { number, name } };
+    }
+
+    /// <summary>What is done, folded away under the open ones; opened, it can be cleared.</summary>
+    Control FinishedTodos(TodoGroup g)
+    {
+        var chevron = new Icon { Data = Geo(_todoDoneOpen ? "M6 9l6 6 6-6" : IcoChevron), IconSize = 14, VerticalAlignment = VerticalAlignment.Center };
+        var fold = new Button
+        {
+            Classes = { "ghost" }, MinHeight = 0, Height = 34, Padding = new(6, 0), VerticalContentAlignment = VerticalAlignment.Center,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { chevron, new TextBlock { Text = L("Erledigt ({0})", g.Finished.Count), FontSize = 13, VerticalAlignment = VerticalAlignment.Center } } },
+        };
+        fold.Click += (_, _) => { _todoDoneOpen = !_todoDoneOpen; RefreshTodos(); };
+        var head = new DockPanel { LastChildFill = false, Margin = new(0, 4, 0, 0), Children = { fold } };
+        var all = new StackPanel { Children = { head } };
+        if (!_todoDoneOpen) return all;
+        var clear = new Button { Content = L("Erledigte entfernen"), Classes = { "ghost" }, MinHeight = 0, Height = 34, Padding = new(8, 0), FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
+        clear.Click += (_, _) => { g.Store.ClearDoneTodos(); RefreshTodos(); };
+        DockPanel.SetDock(clear, Dock.Right);
+        head.Children.Add(clear);
+        var list = new StackPanel();
+        for (var i = 0; i < g.Finished.Count; i++) AddTodoWithKids(list, g, g.Finished[i], i, g.Finished.Count);
+        all.Children.Add(new Border { Classes = { "owncard" }, Child = list });
+        return all;
     }
 
     void AddTodoWithKids(Panel into, TodoGroup g, TodoItem t, int index, int count)
     {
+        if (into.Children.Count > 0) into.Children.Add(new Border { Classes = { "ownline" }, Margin = new(42, 0, 0, 0) });
         into.Children.Add(TodoRow(g, t, false, index, count));
         var mine = g.Kids[t.Id].ToList();
         for (var i = 0; i < mine.Count; i++) into.Children.Add(TodoRow(g, mine[i], true, i, mine.Count));
@@ -176,7 +221,7 @@ public partial class MainWindow
 
     Control SubTaskInput(TodoGroup g, long parent)
     {
-        var box = new TextBox { PlaceholderText = L("Teil-To-do, Enter zum Hinzufügen (Esc: abbrechen)"), Margin = new(34, 0, 0, 2) };
+        var box = new TextBox { PlaceholderText = L("Teil-To-do, Enter zum Hinzufügen (Esc: abbrechen)"), Margin = new(42, 2, 10, 8) };
         box.AttachedToVisualTree += (_, _) => box.Focus();
         box.KeyDown += (_, e) =>
         {
@@ -192,7 +237,8 @@ public partial class MainWindow
         var store = g.Store;   // every to-do changes in its own vault
         var key = TodoKey(g.Name, id);
         var today = DateOnly.FromDateTime(DateTime.Today);
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new(child ? 28 : 0, 0, 0, 0) };
+        // the text over the whole width; the date and the verse below it, one button for everything else
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new(child ? 40 : 12, 2, 4, 2), MinHeight = IsPhone ? 44 : 36 };
 
         Control left;
         if (_todoEditing == key)
@@ -226,16 +272,15 @@ public partial class MainWindow
         else
         {
             var label = new TextBlock { Text = t.Text, TextWrapping = TextWrapping.Wrap, Opacity = t.Done ? 0.55 : 1, TextDecorations = t.Done ? TextDecorations.Strikethrough : null };
-            var check = new CheckBox { IsChecked = t.Done, Content = label, VerticalAlignment = VerticalAlignment.Center };
+            var check = new CheckBox { Classes = { "todo" }, IsChecked = t.Done, Content = label, VerticalAlignment = VerticalAlignment.Center };
             check.IsCheckedChanged += (_, _) => { store.SetTodoDone(id, check.IsChecked == true); if (check.IsChecked == true) TickSound(); RefreshTodos(); };
             left = check;
         }
         row.Children.Add(left);
 
-        var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        // on a phone the date and the verse go on a line of their own below the text: beside it they left the text 150 px, and it broke
-        // after nearly every word (and the date stuck to its end)
-        var meta = IsPhone ? new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new(30, 2, 0, 4) } : tools;
+        var meta = new WrapPanel { ItemSpacing = 8, LineSpacing = 4, Margin = new(28, 0, 0, 8) };
+        if (g.Kids[id].ToList() is { Count: > 0 } parts)
+            meta.Children.Add(new TextBlock { Text = L("{0} von {1} erledigt", parts.Count(p => p.Done), parts.Count), FontSize = 12, Foreground = Res("BsMuted"), VerticalAlignment = VerticalAlignment.Center });
         if (t.Due is { } due && !t.Done)
         {
             var late = due < today;
@@ -247,13 +292,18 @@ public partial class MainWindow
         else if (t.Due is { } doneDue) meta.Children.Add(new TextBlock { Text = doneDue.ToString("d", Loc.Culture), FontSize = 12, Opacity = 0.5, VerticalAlignment = VerticalAlignment.Center });
         if (t.Ref is { } r)
         {
-            var link = new Button { Content = Label(r), FontSize = 12, Padding = new(8, 2), MinHeight = IsPhone ? 32 : 0, VerticalContentAlignment = VerticalAlignment.Center };
+            var link = new Button
+            {
+                Classes = { "tinted" }, FontSize = 12, Padding = new(9, 2), MinHeight = IsPhone ? 30 : 24, CornerRadius = new(15), VerticalContentAlignment = VerticalAlignment.Center,
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, Children = { new Icon { Data = Geo(IcoBook), IconSize = 12, VerticalAlignment = VerticalAlignment.Center }, new TextBlock { Text = Label(r), VerticalAlignment = VerticalAlignment.Center } } },
+            };
+            ToolTip.SetTip(link, L("Zur Stelle springen"));
             link.Click += async (_, _) => await GoToAsync(r.Book, r.Chapter, r.Verse);
             meta.Children.Add(link);
         }
 
-        var more = new Button { Classes = { "tool" }, Width = IsPhone ? 36 : 28, Height = IsPhone ? 36 : 28, Content = new Icon { Data = Geometry.Parse("M5 12h.01 M12 12h.01 M19 12h.01"), IconSize = 16 } };
-        ToolTip.SetTip(more, L("Mehr: bearbeiten, Teil-To-do, Datum, verschieben"));
+        var more = new Button { Classes = { "tool" }, Width = IsPhone ? 40 : 30, Height = IsPhone ? 40 : 30, VerticalAlignment = VerticalAlignment.Center, Content = new Icon { Data = Geometry.Parse("M5 12h.01 M12 12h.01 M19 12h.01"), IconSize = 16 } };
+        ToolTip.SetTip(more, L("Mehr: bearbeiten, Teil-To-do, Datum, verschieben, löschen"));
         var menu = new MenuFlyout();   // a flyout of its own: a context menu attached to the row cannot be opened on another control
         MenuItem Item(string header, Action act) { var m = new MenuItem { Header = header }; m.Click += (_, _) => act(); menu.Items.Add(m); return m; }
         Item(L("Bearbeiten"), () => { _todoEditing = key; RefreshTodos(); });
@@ -286,19 +336,15 @@ public partial class MainWindow
         }
         more.Click += (_, _) => menu.ShowAt(more);
         row.ContextFlyout = menu;
-        tools.Children.Add(more);
+        menu.Items.Add(new Separator());
+        Item(child ? L("Teil-To-do löschen") : L("To-do löschen (mit seinen Teil-To-dos)"), () => { store.DeleteTodo(id); RefreshTodos(); });
 
-        var delete = new Button { Classes = { "tool" }, Width = IsPhone ? 36 : 28, Height = IsPhone ? 36 : 28, Content = new Icon { Data = Geometry.Parse("M18 6L6 18 M6 6l12 12"), IconSize = 14 } };
-        ToolTip.SetTip(delete, child ? L("Teil-To-do löschen") : L("To-do löschen (mit seinen Teil-To-dos)"));
-        delete.Click += (_, _) => { store.DeleteTodo(id); RefreshTodos(); };
-        tools.Children.Add(delete);
-
-        Grid.SetColumn(tools, 1);
-        row.Children.Add(tools);
-        if (meta != tools && meta.Children.Count > 0)
+        Grid.SetColumn(more, 1);
+        row.Children.Add(more);
+        if (meta.Children.Count > 0)
         {
             row.RowDefinitions = new RowDefinitions("Auto,Auto");
-            Grid.SetRow(meta, 1); Grid.SetColumnSpan(meta, 2);
+            Grid.SetRow(meta, 1); Grid.SetRowSpan(more, 2);
             row.Children.Add(meta);
         }
         return row;

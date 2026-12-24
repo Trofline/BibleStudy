@@ -62,6 +62,13 @@ public partial class MainWindow
         RefreshNotesTree();
     }
 
+    /// <summary>A saved note goes into the trash and can come back; a draft that was never saved is just emptied.</summary>
+    async void DeleteShownNote()
+    {
+        if (NoteTargetRef() is { } r && _vault.GetNote(r) is not null) TrashNoteWithUndo(r);
+        else { NoteText = ""; await SaveNoteAsync(""); }
+    }
+
     long? SelectedNoteFolder() => (NoteFolderBox.SelectedItem as Folder)?.Id;
 
     IEnumerable<string> AllNoteGroupKeys()
@@ -89,6 +96,7 @@ public partial class MainWindow
         _notesStale = false;
         var all = _vault.GetNotes();
         ShowNoteLinks(backlinks: true);   // a note that was saved or deleted changes what mentions this verse
+        OwnListChanged();
         RefreshChapterNoteHeader();       // the chip and card of the chapter's own note under the chapter number
         if (!_exQuiet && _exBuilt && TabActive(ExplorerTab)) RefreshExplorer();
         var query = NotesSearchBox.Text?.Trim() ?? "";

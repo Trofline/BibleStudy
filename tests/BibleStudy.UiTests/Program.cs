@@ -909,6 +909,31 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     typeof(MainWindow).GetField("_todoEditing", All)!.SetValue(win, null);
     Call("RefreshTodos"); Settle(100);
 }
+// the list "Alles": remembered verses, notes and marks together; a tile shows one kind, "Nicht mehr merken" can be taken back
+{
+    var v = (BibleStudy.Core.Storage.VaultStore)typeof(MainWindow).GetField("_vault", All)!.GetValue(win)!;
+    foreach (var b in v.GetBookmarks()) v.RemoveBookmark(b.Id);
+    v.ToggleBookmarks("JHN", 3, [(16, 16, "Also hat Gott die Welt geliebt")]);
+    Call("ShowOwn", new object?[] { null }); Settle(300);
+    var list = (StackPanel)typeof(MainWindow).GetField("_ownList", All)!.GetValue(win)!;
+    int Rows() => list.GetVisualDescendants().OfType<Button>().Count(b => b.Classes.Contains("ownrow"));
+    var all = Rows();
+    Check("everything list: shows what the vault holds", all == Math.Min(60, v.GetOwnEntries().Count) && all > 0, $"{all} rows, {v.GetOwnEntries().Count} entries");
+    Call("SetOwnKind", BibleStudy.Core.Storage.SavedKind.Bookmark); Settle(200);
+    Check("everything list: the tile shows only the remembered verse", Rows() == 1, Rows().ToString());
+    var mark = v.GetBookmarks().Single();
+    Call("ForgetBookmark", mark.Id); Settle(200);
+    Check("everything list: no longer remembered", Rows() == 0 && v.GetBookmarks().Count == 0);
+    var undo = (Func<Task>?)typeof(MainWindow).GetField("_undoToastAction", All)!.GetValue(win);
+    undo?.Invoke(); Settle(200);
+    Check("everything list: undo brings it back", Rows() == 1 && v.GetBookmarks().SingleOrDefault() == mark);
+    var search = (TextBox)typeof(MainWindow).GetField("_ownSearch", All)!.GetValue(win)!;
+    search.Text = "3,16 geliebt"; Settle(400);
+    Check("everything list: the search finds a place with a comma", Rows() == 1, Rows().ToString());
+    search.Text = "gibtesnicht"; Settle(400);
+    Check("everything list: nothing found says so", Rows() == 0 && list.Children.Count == 1);
+    search.Text = ""; Call("HideUndoToast"); v.RemoveBookmark(mark.Id); Call("SetOwnKind", new object?[] { null }); Call("RefreshBookmarks"); Settle(200);
+}
 // a document put into a folder shows in the Explorer with the marks of that folder
 {
     var docVault = (BibleStudy.Core.Storage.VaultStore)typeof(MainWindow).GetField("_vault", All)!.GetValue(win)!;

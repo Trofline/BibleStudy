@@ -195,6 +195,8 @@ public static partial class FeatureGuide
 
         // ---- Notizen und Sammlung
         .. In(K("Notizen und Sammlung"),
+            new("own-list", K("Alles Eigene auf einen Blick"), "Notizen › Alles",
+                K("Zeigt Gemerktes, Notizen, Markierungen und Dokumente in einer Liste. Tippe auf eine Kachel, um nur eine Art zu sehen, oder such nach Wort, Stelle, Ordner oder Tag.")) { Go = "tab:own", Words = "Übersicht finden wiederfinden Sammlung Gemerktes" },
             new("note", K("Notiz zu einem Vers"), "Notizen",
                 K("Wähle einen Vers und schreib deinen Gedanken ins Feld. Er wird von selbst gespeichert, und neben dem Vers steht ein ✎.")) { Go = "tab:notes", Words = "schreiben Kommentar" },
             new("chapter-note", K("Kapitelnotiz"), "Im Bibeltext › Kapitelnotiz",
@@ -208,7 +210,7 @@ public static partial class FeatureGuide
             new("own-heading", K("Eigene Überschrift"), "Rechtsklick auf einen Vers › Notizen › Überschrift davor einfügen …",
                 K("Setzt vor einen Vers eine Überschrift deiner Wahl. So gliederst du ein Kapitel selbst.")) { Go = "cmd:text", Words = "Gliederung Abschnitt" },
             new("bookmark", K("Vers merken"), "Markieren › Merken",
-                K("Setzt ein Lesezeichen, der Vers bekommt einen Stern. Die Liste steht unter „Notizen“ im Reiter „Merken“; ein Klick springt zur Stelle.")) { Go = "tab:keep", Keys = "@bookmark", Words = "Lesezeichen Stern Favorit" },
+                K("Setzt ein Lesezeichen, der Vers bekommt einen Stern. Alle gemerkten Verse stehen unter „Notizen“ hinter der Kachel „Gemerkt“; ein Klick springt zur Stelle.")) { Go = "tab:keep", Keys = "@bookmark", Words = "Lesezeichen Stern Favorit" },
             new("bookmark-chapter", K("Ganzes Kapitel merken"), "Im Bibeltext › Kapitel merken",
                 K("Der Knopf unter der Kapitelnummer legt das ganze Kapitel zu deinen gemerkten Versen, z. B. um es später zu lesen.")) { Go = "cmd:text", Words = "Lesezeichen später lesen" },
             new("tags", K("Tags"), "Explorer",

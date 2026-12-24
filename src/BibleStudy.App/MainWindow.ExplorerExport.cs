@@ -44,7 +44,7 @@ public partial class MainWindow
             sections.Add(new ExportSection(title, depth, entries));
             foreach (var f in ChildFolders(id)) await Add(f.Id, f.Name, depth + 1);
         }
-        await Add(folder, folder is long fid && FolderById(fid) is { } fo ? fo.Name : L("Alle Markierungen"), 0);
+        await Add(folder, folder is long fid && FolderById(fid) is { } fo ? fo.Name : L("Meine Sammlung"), 0);
         // a sub-folder without anything in it (or below it) would only be an empty heading
         bool Filled(int i)
         {

@@ -337,6 +337,7 @@
         <!-- Side panel with icon rail -->
         <Border x:Name="SidePanel" DockPanel.Dock="Right" Width="500" Background="{DynamicResource BsSurface}"
                 BorderBrush="{DynamicResource BsBorder}" BorderThickness="1,0,0,0">
+            <Panel x:Name="SideArea">
             <DockPanel>
                 <Border x:Name="RailPane" DockPanel.Dock="Left" Width="76" Background="{DynamicResource BsBackground}" BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,0,1,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -488,12 +489,16 @@
                                 <Button x:Name="NoteVerseBtn" Classes="seg active" Content="Vers" ToolTip.Tip="Notiz zu einem Vers, den du im Text anklickst" />
                                 <Button x:Name="NoteChapterBtn" Classes="seg" Content="Ganzes Kapitel" ToolTip.Tip="Notiz zum ganzen Kapitel, das gerade offen ist" />
                             </WrapPanel>
-                            <TextBlock x:Name="NoteTarget" FontWeight="SemiBold" Text="Vers anklicken, um eine Notiz zu schreiben" TextWrapping="Wrap" />
+                            <DockPanel>
+                                <Button x:Name="NoteMoreBtn" DockPanel.Dock="Right" Classes="tool" Width="36" Height="30" Margin="8,-4,-4,-4" VerticalAlignment="Top" ToolTip.Tip="Mehr: frühere Fassungen, löschen">
+                                    <local:Icon Data="M5 12h.01 M12 12h.01 M19 12h.01" IconSize="18" />
+                                </Button>
+                                <TextBlock x:Name="NoteTarget" FontWeight="SemiBold" VerticalAlignment="Center" Text="Vers anklicken, um eine Notiz zu schreiben" TextWrapping="Wrap" />
+                            </DockPanel>
                             <TextBox x:Name="NoteEditor" AcceptsReturn="True" TextWrapping="Wrap" Height="96" PlaceholderText="Deine Notiz. Bibelstellen wie Joh 3,16 werden darunter zu Links." />
-                            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
                                 <Button x:Name="NoteSaveBtn" Content="Speichern" Classes="primary" />
-                                <Button x:Name="NoteDeleteBtn" Content="Löschen" />
-                                <Border Classes="pill"><ComboBox x:Name="NoteFolderBox" MinWidth="150" ToolTip.Tip="Ordner dieser Notiz" /></Border>
+                                <Border Classes="pill"><ComboBox x:Name="NoteFolderBox" MinWidth="96" ToolTip.Tip="Ordner dieser Notiz" /></Border>
                             </WrapPanel>
                             <WrapPanel x:Name="NoteLinksPanel" IsVisible="False" />
                             <WrapPanel x:Name="NoteBacklinksPanel" IsVisible="False" />
@@ -569,19 +574,21 @@
                     <TabItem.Header><local:Icon Data="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5 m9 11 3 3L22 4" /></TabItem.Header>
                     <DockPanel Margin="16,14,12,12">
                         <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-                            <TextBox x:Name="TodoBox" PlaceholderText="Neues To-do, Enter zum Hinzufügen" />
+                            <Panel>
+                                <TextBox x:Name="TodoBox" PlaceholderText="Neues To-do, Enter zum Hinzufügen" Padding="12,9,46,9" />
+                                <Button x:Name="TodoAddBtn" Classes="primary todoadd" ToolTip.Tip="Hinzufügen"><local:Icon Data="M12 5v14 M5 12h14" IconSize="16" /></Button>
+                            </Panel>
                             <WrapPanel>
                                 <CheckBox x:Name="TodoVerseCheck" Content="Angeklickten Vers anhängen" Margin="0,0,12,0" />
                                 <CalendarDatePicker x:Name="TodoDue" PlaceholderText="Fällig am (optional)" Width="190" />
                             </WrapPanel>
-                            <CheckBox x:Name="TodoAllVaultsCheck" Content="To-dos aller Vaults zeigen" ToolTip.Tip="Zeigt auch die To-dos der anderen Vaults. Sie lassen sich hier genauso abhaken, ändern und löschen; neue To-dos kommen in den aktiven Vault." />
+                            <CheckBox x:Name="TodoAllVaultsCheck" Classes="switch" Content="To-dos aller Vaults zeigen" ToolTip.Tip="Zeigt auch die To-dos der anderen Vaults. Sie lassen sich hier genauso abhaken, ändern und löschen; neue To-dos kommen in den aktiven Vault." />
                             <Grid ColumnDefinitions="*,Auto">
                                 <ProgressBar x:Name="TodoBar" Minimum="0" Maximum="1" Height="6" VerticalAlignment="Center" />
                                 <TextBlock x:Name="TodoCount" Grid.Column="1" Classes="caption" Margin="10,0,0,0" />
                             </Grid>
-                            <Button x:Name="TodoClearBtn" Content="Erledigte entfernen" HorizontalAlignment="Left" IsVisible="False" />
                         </StackPanel>
-                        <ScrollViewer><StackPanel x:Name="TodoPanel" Spacing="4" Margin="0,0,8,0" /></ScrollViewer>
+                        <ScrollViewer><StackPanel x:Name="TodoPanel" Margin="0,0,8,12" /></ScrollViewer>
                     </DockPanel>
                 </TabItem>
                 <TabItem ToolTip.Tip="Grundtext: Hebräisch / Griechisch, Wort für Wort">
@@ -1397,8 +1404,8 @@
                 <TabItem Header="Auswendig lernen">
                     <ScrollViewer><StackPanel x:Name="MemoryPanel" Spacing="8" Margin="16,10,12,16" /></ScrollViewer>
                 </TabItem>
-                <TabItem Header="Lesezeichen">
-                    <ScrollViewer><StackPanel x:Name="BookmarkPanel" Spacing="0" Margin="16,14,12,16" /></ScrollViewer>
+                <TabItem Header="Alles">
+                    <Panel x:Name="OwnHost" />
                 </TabItem>
                 <TabItem Header="Dokumentation">
                     <Grid x:Name="HandbookHost" Margin="0,6,0,0" />
@@ -1432,6 +1439,7 @@
                 </TabItem>
             </TabControl>
             </DockPanel>
+            </Panel>
         </Border>
         <Border x:Name="SideSplitter" DockPanel.Dock="Right" Width="8" Background="Transparent" Cursor="SizeWestEast" ToolTip.Tip="Ziehen: Leiste breiter oder schmaler">
             <!-- a small grip, so it can be seen that the side panel can be made wider or narrower here -->

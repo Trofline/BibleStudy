@@ -409,6 +409,22 @@ foreach (var (w, h) in sizes)
         }
         else Check("Explorer: genug Einträge für den Test", false, $"{rows.Count} Zeilen sichtbar");
 
+        // the to-dos from the top bar: a sheet with every button on the screen (the window was wider than the phone); closed while one is edited, what was typed stays
+        {
+            CloseAll(); Quiet("SetTodosAllVaults", true); Call("ShowTodoPopup"); Settle(700);
+            var todoList = (StackPanel)Get("_todoPopupList")!;
+            var beyond = todoList.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.TranslatePoint(new Point(b.Bounds.Width, 0), win) is { } p && p.X > w).ToList();
+            Check("To-dos: alle Knöpfe liegen im Bild", todoList.Children.Count > 0 && beyond.Count == 0, $"{todoList.Children.Count} Blöcke, {beyond.Count} Knöpfe rechts draußen");
+            var store = (BibleStudy.Core.Storage.VaultStore)Get("_vault")!;
+            var first = store.GetTodos().First(t => !t.Done);
+            typeof(MainWindow).GetField("_todoEditing", All)!.SetValue(win, store.Name + "|" + first.Id);
+            Quiet("RefreshTodos"); Settle(300);
+            var edit = ((StackPanel)Get("_todoPopupList")!).GetVisualDescendants().OfType<TextBox>().First(t => t.Text == first.Text);
+            edit.Focus(); edit.Text = "Am Handy geändert"; Call("CloseSheet"); Settle(600);
+            Check("To-dos: Schließen beim Bearbeiten speichert", store.GetTodos().Any(t => t.Id == first.Id && t.Text == "Am Handy geändert"), store.GetTodos().First(t => t.Id == first.Id).Text);
+            CloseAll();
+        }
+
         // the timeline: one finger pulls it, two zoom, a tap on a label opens the card
         CloseAll(); Call("ShowReader"); Settle(400); win.FindControl<Button>("TimelineBtn")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(1200);
         var line = win.GetVisualDescendants().OfType<TimelineCanvas>().First();

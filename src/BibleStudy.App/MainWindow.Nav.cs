@@ -51,10 +51,10 @@ public partial class MainWindow
     {
         NavTab notes = new(2, K("Notizen"), L("Schreibe eine kurze Notiz zum angeklickten Vers. Darunter stehen alle deine Notizen; Klick springt zur Stelle."));
         NavTab explorer = new(ExplorerTab, K("Explorer"), L("Alle Markierungen und Notizen wie im Datei-Explorer: Ordner und Unterordner anlegen, Verse und Ordner per Ziehen einordnen. Doppelklick öffnet."));
-        NavTab bookmarks = new(BookmarksTab, K("Merken"), L("Deine gemerkten Verse: einfach eine Liste zum späteren Zurückspringen, ohne Notizen."));
+        NavTab everything = new(BookmarksTab, K("Alles"), L("Alles, was dir gehört: Gemerktes, Notizen, Markierungen und Dokumente."));
         NavTab quick = new(QuickTab, K("Quick Editor"), L("Alle Vaults nebeneinander: Ordner und Markierungen schnell umsortieren, auch in einen anderen Vault"));
-        // on the desktop the explorer is a work area of its own (rail icon "Explorer", a tab with all the room); on a phone it leads the notes
-        return AppPlatform.IsMobile ? [explorer, quick, notes, bookmarks] : [notes, bookmarks];
+        // the list of everything leads; on the desktop the explorer is a work area of its own (rail icon "Explorer", a tab with all the room)
+        return AppPlatform.IsMobile ? [everything, notes, explorer, quick] : [everything, notes];
     }
 
     static NavGroup[] BuildNavGroups() =>
@@ -77,7 +77,6 @@ public partial class MainWindow
             new(LexiconTab, K("Lexikon"), L("Bibellexikon zu Personen und Orten (Easton's Bible Dictionary über Theographic). Oben stehen die Namen des aktuellen Kapitels.")),
         ], Windowed: true, OnRail: false),   // the rail was too full: books open from the "+" of the tab strip, the search field and the names in the text
         // notes, the explorer of all marks and notes, and the remembered verses: one place for everything of one's own.
-        // On a phone the explorer comes first: there it is what one looks for most.
         new(K("Notizen"), "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", NotesTabs()),
         .. (AppPlatform.IsMobile ? Array.Empty<NavGroup>() :
         [
@@ -342,7 +341,7 @@ public partial class MainWindow
         if (group.ShowVault) hint += $"";
         SubHint.Text = hint;
         // the search explains itself in its search help; the verse overview and studying together say what they are in their own heading: the line above it only repeated it
-        SubHint.IsVisible = !IsPhone && current is not (0 or GuideTab or CollabTab);
+        SubHint.IsVisible = !IsPhone && current is not (0 or GuideTab or CollabTab or BookmarksTab);
         ToolTip.SetTip(SubHint, hint.Length > 90 ? hint : null);   // the tip about dragging stood under every tab; it is in the tooltip of the rail now
     }
 }
