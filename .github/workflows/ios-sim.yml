@@ -80,12 +80,13 @@ jobs:
       - name: Run the app, screenshots and glass diagnostics
         run: |
           mkdir -p shots
+          # (without the big download of the first start: its page lay over everything, and it took the internet from the chapter)
           # each look in dark and light: the reading view, then the Tools and the More sheet (they open by themselves, see GlassDiag.cs)
           for MODE in dark light; do
             xcrun simctl ui "$DEV" appearance $MODE
             for SHOW in read tools more; do
               xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
-              SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG_SHOW=$SHOW \
+              SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG=1 SIMCTL_CHILD_BIBLESTUDY_GLASS=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_NOAUTOLOAD=1 SIMCTL_CHILD_BIBLESTUDY_GLASSDIAG_SHOW=$SHOW \
                 xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > "shots/console-$MODE-$SHOW.txt" 2>&1 &
               PID=$!
               # GlassDiag writes its first line when the reading view stands. How long the start takes depends on the Mac (on GitHub's
@@ -104,8 +105,8 @@ jobs:
           if grep -q "\[live\] show" shots/console-*.txt; then echo "::error::a Live Activity although nothing was read aloud"; touch shots/stuck; fi
           xcrun simctl ui "$DEV" appearance dark
           xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
-          SIMCTL_CHILD_BIBLESTUDY_LIVETEST=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-live.txt 2>&1 &
-          # (the voice begins after 25 seconds; the start itself takes long on some Macs)
+          SIMCTL_CHILD_BIBLESTUDY_LIVETEST=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_NOAUTOLOAD=1 xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-live.txt 2>&1 &
+          # (the voice begins as soon as the chapter is there; the start itself takes long on some Macs)
           T=0; until grep -q "\[live\] show: 0" shots/console-live.txt || [ $T -ge 300 ]; do sleep 2; T=$((T+2)); done; sleep 2
           grep -q "\[live\] show: 0" shots/console-live.txt || { echo "::error::the Live Activity did not start"; touch shots/stuck; }
           xcrun simctl launch "$DEV" com.apple.Preferences; sleep 5
@@ -119,7 +120,7 @@ jobs:
           T=0; until grep -q "\[live\] end$" <(tr -d '\r' < shots/console-live.txt | sed '1,/\[live\] show: 0/d') || [ $T -ge 180 ]; do sleep 2; T=$((T+2)); done; sleep 4
           grep -q "\[live\] end$" <(tr -d '\r' < shots/console-live.txt | sed '1,/\[live\] show: 0/d') || { echo "::error::the Live Activity stayed after the voice was done"; touch shots/stuck; }
           xcrun simctl io "$DEV" screenshot shots/live-gone.png
-          grep -h "\[live\]" shots/console-live.txt || echo "no [live] lines"
+          grep -hE "\[live(test)?\]" shots/console-live.txt || echo "no [live] lines"
           xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'process CONTAINS "BibleStudyWidget" OR eventMessage CONTAINS "[live]"' 2>/dev/null | tail -30 || true
           cp shots/console-dark-read.txt shots/console-dark.txt
           grep -h "\[hz\]" shots/console-*.txt || echo "no [hz] lines: the display link was not set up"
