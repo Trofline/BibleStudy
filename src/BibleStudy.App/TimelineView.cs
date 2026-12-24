@@ -340,6 +340,7 @@ public sealed class TimelineView : UserControl
         _card.IsVisible = true;
         if (!fresh) return;
         Fit();
+        if (_stage.Bounds.Width < 20) return;   // not on the screen yet: from where it comes is not known, and nobody sees it come
         if (_besideIt) Motion.Enter(_card, 24, 0); else Motion.Enter(_card, 0, 40);
     }
 
