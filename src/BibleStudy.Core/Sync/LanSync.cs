@@ -345,7 +345,7 @@ public sealed class LanSync : IDisposable
                         case MsgList:
                             if (ReadInfo(msg.Data) is { } asked) asker = asked.Id;
                             if (c.Client.RemoteEndPoint is IPEndPoint remote && ReadInfo(msg.Data) is { Port: > 0 } who) _cfg.RememberHost(remote.Address, who.Port, _cfgPath);   // so that it can be found again without the call-out
-                            await ch.Send(MsgList, ListPayload(), limit.Token);
+                            var list = ListPayload();
                             // vaults that are the same on both sides need no exchange, but the base for the next merge with that device must be this state
                             // (they may have become the same through a third device or the cloud folder): else a later deletion would come back
                             if (asker.Length > 0 && ReadInfo(msg.Data) is { } same)
@@ -355,6 +355,8 @@ public sealed class LanSync : IDisposable
                             // translations both have: a deletion on one side later is not undone from the other
                             if (asker.Length > 0 && ActiveBibles is { } here && ReadInfo(msg.Data) is { Bibles: { } theirBibles })
                                 foreach (var n in here.Names().Intersect(theirBibles, StringComparer.Ordinal)) MarkBible(asker, n);
+                            // answered only now: the other device takes the round as done with this answer, and its next one (with a deletion) must find the base above
+                            await ch.Send(MsgList, list, limit.Token);
                             if (ReadInfo(msg.Data) is { Name.Length: > 0 } caller)
                             {
                                 askerName = caller.Name;
