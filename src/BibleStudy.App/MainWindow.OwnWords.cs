@@ -26,7 +26,8 @@ public partial class MainWindow
     readonly List<Control> _wordsOnly = [];
     Border? _ownWordsFrame;
     MeaningSearch? _meaning;
-    (string Translation, Dictionary<VerseRef, int> Rows)? _meaningRows;
+    /// <summary>Which verse of the Bible searched last is which row; made for this very list of verses, so it is made anew when the Bible changed (own translation, new import).</summary>
+    (List<CorpusVerse> Corpus, Dictionary<VerseRef, int> Rows)? _meaningRows;
     CancellationTokenSource? _meaningLoad;
 
     void InitOwnWords()
@@ -103,7 +104,7 @@ public partial class MainWindow
             var corpus = await CorpusForAsync(t);
             _meaning ??= await Task.Run(() => new MeaningSearch(MeaningPack.Load(MeaningPack.FilePath(_root))));
             var meaning = _meaning;
-            if (_meaningRows is not { } known || known.Translation != t.Id) _meaningRows = known = (t.Id, await Task.Run(() => meaning.Match(corpus.Select(c => c.Ref))));
+            if (_meaningRows is not { } known || known.Corpus != corpus) _meaningRows = known = (corpus, await Task.Run(() => meaning.Match(corpus.Select(c => c.Ref))));
 
             _currentBookForSearch = _curBook;
             var scope = SearchScopeBox.SelectedIndex is var si and > 0 && si < Scopes.Length ? Scopes[si].Match : null;

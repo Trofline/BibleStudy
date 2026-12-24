@@ -221,9 +221,12 @@ public partial class MainWindow
     async Task RewriteInDocumentAsync(string id)
     {
         var doc = _doc; var vault = _vault;
-        var (_, changed) = await WriteAsync(id, DocTitleBox.Text ?? "");
-        if (changed is null || changed == id || doc != _doc || vault != _vault) return;
-        DocBodyBox.Text = (DocBodyBox.Text ?? "").Replace("(bild:" + id + ")", "(bild:" + changed + ")");
+        var (done, changed) = await WriteAsync(id, DocTitleBox.Text ?? "");
+        if (!done || changed == id || doc != _doc || vault != _vault) return;
+        var body = DocBodyBox.Text ?? "";
+        DocBodyBox.Text = changed is null
+            ? System.Text.RegularExpressions.Regex.Replace(body, @"!\[[^\]]*\]\(bild:" + System.Text.RegularExpressions.Regex.Escape(id) + @"\)\n*", "")   // everything rubbed out: the page goes, as in a note
+            : body.Replace("(bild:" + id + ")", "(bild:" + changed + ")");
         if (DocReadBtn.IsChecked == true) RenderPreview();
     }
 }
