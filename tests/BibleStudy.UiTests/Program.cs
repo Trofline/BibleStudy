@@ -964,6 +964,13 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("not at a verse without one", !HasSign(1));
     var guideTask = (Task)typeof(MainWindow).GetMethod("ShowGuideAsync", All)!.Invoke(win, [at])!; Wait(() => guideTask.IsCompleted); Settle(200);
     Check("the verse overview lists it", C<StackPanel>("GuidePanel").GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Testnotiz") == true));
+    // the star in the head of the section "Querverweise" does its own job and leaves the section open; the head itself folds it
+    var refsHead = C<StackPanel>("GuidePanel").GetLogicalDescendants().OfType<Button>().First(b => b.Classes.Contains("sectionhead") && b.GetLogicalDescendants().OfType<Button>().Any());
+    var refsBody = ((Panel)refsHead.Parent!).Children[1];
+    Press2(refsHead.GetLogicalDescendants().OfType<Button>().First());
+    Check("the star of the cross references does not fold their section", refsBody.IsVisible);
+    Press2(refsHead); var refsFolded = !refsBody.IsVisible; Press2(refsHead);
+    Check("... the head folds it and opens it again", refsFolded && refsBody.IsVisible);
     Call("ShowVoiceRecorder", at, (Control)TbOf(2)); Settle(400);
     Shot(win, "voice-recorder");
     vv.DeleteVoiceNote(voiceId); Call("RefreshCells"); Settle(200);
@@ -2340,6 +2347,16 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("ShowWonderAsync", Wonder.Canvas); Settle(400);
     Check("canvas: comes back where it was left, with the new cards", view.OpenUid == uid && surf.Board.Cards.Count == 2);
     Shot(win, "canvas");
+    // the list: the three dots of a tile open their menu and nothing else, the tile itself opens the canvas
+    view.ShowList(); Settle(300);
+    var tile = view.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.GetVisualDescendants().OfType<Button>().Any());
+    var dots = tile.GetVisualDescendants().OfType<Button>().First();
+    bool MenuUp() => win.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Any(m => m.IsEffectivelyVisible);
+    Click(dots); Settle(300);
+    Check("canvas: the three dots of a tile open only the menu", view.OpenUid is null && MenuUp(), $"open {view.OpenUid ?? "none"}, menu {MenuUp()}");
+    Shot(win, "canvas-list-menu"); Key2(Key.Escape); Settle(300);
+    win.MouseMove(Center(tile, win)); win.MouseDown(Center(tile, win), MouseButton.Left); win.MouseUp(Center(tile, win), MouseButton.Left); Settle(300);
+    Check("canvas: the tile opens the canvas", view.OpenUid == uid);
     Call("ShowReader"); Pump();
 }
 
