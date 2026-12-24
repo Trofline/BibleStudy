@@ -4,7 +4,6 @@
 
 | Term | Meaning |
 |---|---|
-| **Advanced / Easy** | full range of features / streamlined interface |
 | **Accent color** | the program's main color; the main column in parallel mode uses it |
 | **Aorist** | Greek tense for a simple, single-point action |
 | **BDB** | Brown-Driver-Briggs, Hebrew lexicon (1906, public domain) |
@@ -27,13 +26,14 @@
 | **Strong's number** | number of a Hebrew (H) or Greek (G) word according to James Strong |
 | **Syntax** | sentence structure with roles such as Subject, verb, Object |
 | **Tag** | a keyword on a highlight or a document |
+| **Simple mode** | shows only the essentials; all features come back with one click |
 | **To-do** | a task for your study, with sub-to-dos, a date and a verse |
 | **Vault** | a folder (a single file) holding everything personal in a project |
 | **Word study** | clicking a word with a Strong's number to see the original-text word and its occurrences |
 
 ## 18.2 Sources
 
-The program contains no Bible texts. Everything is loaded from the original source when needed and is listed with its origin and license under *Settings → Sources and licenses …*. The complete list is in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Examples of sources mentioned in the manual:
+The program contains no Bible texts. Everything is loaded from the original source when needed and is listed with its origin and license under *Settings → Translations and sources*. The complete list is in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Examples of sources mentioned in the manual:
 
 - **Brown-Driver-Briggs** (1906, public domain), digitized by the Open Scriptures Hebrew Lexicon Project, CC BY 4.0
 - **Liddell-Scott-Jones**, edited by Tyndale House Cambridge (STEPBible), CC BY 4.0
@@ -49,4 +49,4 @@ The program code is released under the **MIT License**. There is **no warranty a
 
 ## 18.4 About the Manual
 
-This manual grows along with the program. If something is missing or no longer correct, report it as an issue on GitHub or suggest the change as a pull request. The chapters are Markdown files in the `docs/handbuch` folder and can be read in the program under *More → Documentation*.
+This manual grows along with the program. If something is missing or no longer correct, report it with the feedback icon at the top (no account needed) or suggest the change as a pull request. The chapters are Markdown files in the `docs/handbook` folder and can be read in the program under *Help → Documentation*.

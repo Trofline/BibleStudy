@@ -4,9 +4,13 @@
 
 **Windows warns about the installer (SmartScreen).** The installer isn't signed, because code signing isn't in the budget for free software. Compare the file's checksum with `SHA256SUMS.txt` from the release. Click "More info → Run anyway" and it will start.
 
-**Linux/macOS won't start.** The packages are built on Windows and have barely been tested elsewhere. Read `README-Linux.txt` or `README-macOS.txt` in the package; on a Mac, you start `Start-BibleStudy.command`. Please report problems as a ticket (Feedback button).
+**macOS blocks the program.** BibleStudy is not registered with Apple. Try to open it once, then choose *System Settings → Privacy & Security → Open Anyway*. If it says "is damaged", take the ZIP instead of the `.dmg` and run `Start-BibleStudy.command` as described in `README-macOS.txt`.
+
+**Linux won't start.** Read `README-Linux.txt` in the package. Please report problems as a ticket (Feedback button).
 
 **The program shows only a white window or crashes.** *Settings → Feedback → Show last error* tells you what was logged. Attach that to a ticket.
+
+**A new version causes trouble.** *Settings → Updates → Install another version …* goes back to an older one; your data is backed up first. If a new version does not start at all, the old one comes back by itself.
 
 ## 17.2 Texts Are Missing or Won't Load
 
@@ -18,21 +22,23 @@
 
 ## 17.3 Using the Program
 
-**Right-clicking shows a "Copy Ctrl+C" button instead of the menu.** That was a bug in earlier versions and has been fixed. The Verse menu now stays on top, and *Copy marked text* is inside it.
+**I can't find a button or a tab.** Simple mode is probably on. *Show all features* at the top (on a phone under *More*) brings everything back (see [Chapter 1.7](01-getting-started.md)).
 
 **"Explain word" is greyed out.** First mark a single word (or two) in the text, then right-click.
 
 **A shortcut does nothing.** Check in Settings whether it has been reassigned. Ctrl+B in the editor makes text bold, not the bar.
 
+**It moves too much, or it stutters.** *Settings → Look → Reduced motion* makes all animations half as strong; animations, Glassy Look and living landscapes can also be switched off one by one.
+
 **My parallel columns have colors that are too similar.** Change them with the color button in the parallel bar ([Chapter 2.5](02-reading.md)).
 
-**The bar is too crowded.** Switch to *Easy*, or move rarely used views into their own windows.
+**The bar is too crowded.** Switch on *simple mode* in the settings, or move rarely used views into their own windows.
 
 ## 17.4 Data
 
-**I deleted something.** Look in the automatic backups (*Settings → Backup*) and import the ZIP as a new vault.
+**I deleted something.** Look first in the **trash** (bottom of the Explorer tree): deleted items stay there for 30 days. An older text of a note or a document is under *Earlier versions …*. Otherwise look in the automatic backups (*Settings → Backup*) and import the ZIP as a new vault.
 
-**I want to take my data to another computer.** Use *Export …* on the old device and *Import …* on the new one; or copy the `Data` folder of the portable version.
+**I want to take my data to another computer.** The easiest way is syncing (see [Chapter 19.3](19-phone.md)). Or use *Export …* on the old device and *Import …* on the new one; or copy the `Data` folder of the portable version.
 
 **Where is my data?** See [Chapter 1.3](01-getting-started.md).
 

@@ -112,3 +112,14 @@ Regeln für die Abarbeitung:
 
 ## Ideen vom 25. November 2026
 - [x] Frühere Fassungen von Dokumenten und Notizen (höchstens alle 10 Minuten, die letzten 50, nur auf dem Gerät; v1.9.30)
+
+## Dezember 2026 (nach v1.9.30 gebaut)
+- [x] Android und iPhone: ganze App am Handy, Synchronisieren im WLAN, über das Internet (verschlüsselt) und über Cloud-Ordner, Wiederherstellungscode
+- [x] Einfach-Modus für Einsteiger, Einführung, Einrichtung in sechs Schritten, „Alles wird vorbereitet“
+- [x] Automatische Updates, Beta-Kanal, zurück zu einer früheren Version, „Mein Feedback“ mit Antworten in der App
+- [x] Lesen: mehrere Lese-Reiter, Lese-Stimmungen, Buchschriften, Textbreite, Landschaften mit Tageszeit, Jahreszeiten und Wetter, Klänge, Ruhemodus, einstellbare Startseite mit Lesereise
+- [x] Notizen: Kapitelnotizen, ganze Kapitel und mehrere Verse merken, Handschrift und Bilder, Quick Editor, Ordner teilen, Lesepfade, die mit ihrem Ordner wachsen
+- [x] Eigene Kommentare: weitere Formate mit EPUB, im Lesetext, auf Wunsch übersetzt
+- [x] Entdecken: Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk, Orte in 3D (Beta)
+- [x] Befehlspalette (Strg+K), Präsentation (F5), Bildschirm teilen und Dateien senden bei „Zusammen studieren“, Mac-Menüleiste
+- [x] Suche in eigenen Worten, „Meine Übersetzung“, Canvas, BibleStudy im Browser

@@ -37,18 +37,22 @@ This works with **SideStore**. It signs the app with your own free Apple ID and 
 
 ## 19.2 Using it on the phone
 
+At the bottom is a bar with five areas: **Read**, **Search**, **Tools**, **Notes** and **More**. *Tools* holds what you do with the open chapter: read, report, cross-references, *Views* (graph, map, places in 3D …), Parallel, word study, font size, highlighting and listening. *Notes* holds the Explorer, Quick Editor, notes and bookmarks. *More* holds all other areas (verse, documents, planning, studying together, settings …), *Go to and commands*, vault, help and *My feedback*. A new installation starts in **simple mode**, which shows only the essentials; switch it off under *More*.
+
+- **Swipe** left or right to turn the chapter; the page follows your finger. A tap on the **title** at the top goes to another passage.
 - **Tap** selects a verse, **long press** opens the menu (on the PC: right click).
 - **Several whole verses:** hold your finger on a verse number and move it down; lifting it shows the colors for all chosen verses.
+- **Selecting text:** a **loupe** above your finger shows exactly where you are. Footnote marks can be tapped even if you do not hit them exactly.
 - **Several entries in the Explorer:** long press on one entry (or **Select**), tick the others, then act on all of them from the bar below.
 - Below the top bar an **arrow** folds the tabs and toolbar away, so there is more room for the text.
 - **Split view** and several translations side by side turn the phone to landscape by themselves (Android).
 - **Exporting** opens the share sheet: save to Files, send by messenger, open in another app.
-- **Felt feedback:** the phone gives a short tap when you mark, save or tick something off. To switch it off: Settings → **Reading and behavior**.
-- **Reading time on the lock screen (iPhone, iOS 17 or later):** after about 20 seconds of reading, the iPhone shows the chapter and your reading time on the lock screen and in the Dynamic Island as soon as you leave the app; while a chapter is read aloud the time keeps running. It stays until you swipe it away, come back to the app after a longer break, or iOS ends it (after 8 hours at the latest in the Dynamic Island). It needs the widget extension from 19.1 (in SideStore **Register App ID for Each Extension**). To switch it off: Settings → **Reading and behavior**.
+- **Felt feedback:** the phone gives a short tap when you mark, save or tick something off. To switch it off: Settings → **Reading**.
+- **Reading time on the lock screen (iPhone, iOS 17 or later):** after about 20 seconds of reading, the iPhone shows the chapter and your reading time on the lock screen and in the Dynamic Island as soon as you leave the app; while a chapter is read aloud the time keeps running. It stays until you swipe it away, come back to the app after a longer break, or iOS ends it (after 8 hours at the latest in the Dynamic Island). It needs the widget extension from 19.1 (in SideStore **Register App ID for Each Extension**). To switch it off: Settings → **Reading**.
 
 ## 19.3 Syncing devices (PC, Android, iPhone)
 
-Settings → **Sync devices**: your vaults are kept in step between your own devices, **with no account**. On the same Wi-Fi the devices talk directly; on the go (on by default) they go through an **encrypted mailbox on the BibleStudy server** that only your devices can read, so the phone gets your latest marks even when the PC is off. Details and how to delete it: [Chapter 15.4](15-backup-privacy.md#154-privacy).
+Settings → **Sync**: your vaults are kept in step between your own devices, **with no account**. On the same Wi-Fi the devices talk directly; on the go (on by default) they go through an **encrypted mailbox on the BibleStudy server** that only your devices can read, so the phone gets your latest marks even when the PC is off. Details and how to delete it: [Chapter 15.4](15-backup-privacy.md#154-privacy).
 
 1. On the first device (best the PC) choose **Set up syncing**. It shows a **QR code** and a code of 26 characters.
 2. On the second device open BibleStudy once, then scan the QR code with the **camera app** (BibleStudy opens and pairs). Or click **Copy code** on the PC, send the link to the phone and paste it under **Code from another device**.
@@ -56,7 +60,11 @@ Settings → **Sync devices**: your vaults are kept in step between your own dev
 
 **How it runs afterwards:** when both apps are open on the **same Wi-Fi** they sync by themselves: at start, when the app comes to the front again, a few seconds after every change and otherwise every 20 seconds. The PC sends its last changes when it closes, but only to a phone where the app is open right then. **So: before you stop on the PC, open BibleStudy on the phone for a moment** and wait for "Synced with …". To sync at once use **Sync**: on the PC at the bottom next to the version number, on the phone at the top of the **Tools** menu.
 
-**Nothing gets lost:** if you marked on both devices apart, both have all the marks afterwards. If something changed on one side only, that side wins. If the same note was changed differently on both, both versions are kept. Deletions travel along, into the trash on the other device. A new or empty device never deletes anything. Synced are marks, notes, documents, bookmarks, tasks, prayer requests, reading progress, the reading plan, memory verses, vocabulary, and categories, colors and saved searches. What belongs to one device only (window size, font size, theme) stays on that device. Your own translations and materials are not synced yet.
+**Nothing gets lost:** if you marked on both devices apart, both have all the marks afterwards. If something changed on one side only, that side wins. If the same note was changed differently on both, both versions are kept. Deletions travel along, into the trash on the other device. A new or empty device never deletes anything. Synced are marks, notes, documents, bookmarks, tasks, prayer requests, reading progress, the reading plan, memory verses, vocabulary, and categories, colors and saved searches. Your **settings** (look, font, favourite translations, languages you added …) and the **translations and commentaries you imported** travel along too; the latter can be switched off with *Also transfer imported translations and commentaries*. If a setting was changed on both, the later change counts. What belongs to one device only stays there: windows and layouts, folders, microphone and camera, audio volume, the strength of the animations, automatic updates and which vault is open. The files of the materials folder are not synced, but your marks in them are: they appear when the same file lies on the other device.
+
+**Recovery code and lost device:** *Create recovery code* gives you a code of 32 characters. Write it down: with it your data comes back from the server, even if all devices are gone. If a device is lost, *Device lost: create a new pairing code* cuts it off and deletes what is on the server with the old code; pair your other devices again with the new one.
+
+**Cloud folder instead of the server:** if you choose the same folder of Google Drive, OneDrive, iCloud Drive or Dropbox on all devices, they sync through it and need not be on at the same time.
 
 **iPhone:** iOS does not let apps work in the background, so the iPhone syncs only **while BibleStudy is open**. Until then the changes simply wait on both sides. After 3 days without a sync the app reminds you. The automation below is the easiest way.
 
