@@ -43,7 +43,7 @@ public sealed class TimelineView : UserControl
     readonly TextBlock _playWord = new() { VerticalAlignment = VerticalAlignment.Center };
     readonly Icon _playIcon = new() { IconSize = 15 };
     readonly ListBox _list = new() { IsVisible = false, Background = Brushes.Transparent };
-    readonly Grid _stage = new();
+    readonly Room _stage = new();
     readonly TextBlock _note = new() { FontSize = 11, Margin = new(16, 5, 16, 7), TextTrimming = TextTrimming.CharacterEllipsis };
     readonly Button _back;
 
@@ -60,7 +60,10 @@ public sealed class TimelineView : UserControl
     (string Id, bool Person, string Name)? _filter;
     bool _opened;
     int _turn;          // a newer text or map makes an older answer worthless
-    bool _wide = true;
+    bool _wide = true, _besideIt = true;
+
+    /// <summary>Takes the room it is given and asks for none: the room the card leaves to the line is reckoned from its size, and must not hold that size up when the window gets lower (a phone being turned).</summary>
+    sealed class Room : Grid { protected override Size MeasureOverride(Size available) { base.MeasureOverride(available); return default; } }
 
     const string PlayPath = "M7 5l12 7-12 7z", PausePath = "M8 5v14 M16 5v14";
 
@@ -203,8 +206,9 @@ public sealed class TimelineView : UserControl
     void Fit()
     {
         var (w, h) = (_stage.Bounds.Width, _stage.Bounds.Height); if (w < 20) return;
-        const double beside = 392;
-        if (_wide)
+        // beside the line where there is width for it, also on a phone held sideways, which has no height for a sheet below
+        _besideIt = w >= 900 || w >= 600 && h < 420; var beside = Math.Min(392, Math.Round(w * 0.46));
+        if (_besideIt)
         {
             _card.HorizontalAlignment = HorizontalAlignment.Right; _card.VerticalAlignment = VerticalAlignment.Stretch; _card.Width = beside; _card.Height = double.NaN; _card.Margin = new(0, 6, 16, 8); _card.CornerRadius = new(18); _card.BorderThickness = new(1);
         }
@@ -213,7 +217,7 @@ public sealed class TimelineView : UserControl
             _card.HorizontalAlignment = HorizontalAlignment.Stretch; _card.VerticalAlignment = VerticalAlignment.Bottom; _card.Width = double.NaN; _card.Height = Math.Round(h * 0.5); _card.Margin = default; _card.CornerRadius = new(18, 18, 0, 0); _card.BorderThickness = new(0, 1, 0, 0);
         }
         // the card takes room, it does not cover the line
-        var room = !_card.IsVisible ? default : _wide ? new Thickness(0, 0, beside + 28, 0) : new Thickness(0, 0, 0, Math.Round(h * 0.5));
+        var room = !_card.IsVisible ? default : _besideIt ? new Thickness(0, 0, beside + 28, 0) : new Thickness(0, 0, 0, Math.Round(h * 0.5));
         _canvas.Margin = room; _list.Margin = room;
     }
 
@@ -336,7 +340,7 @@ public sealed class TimelineView : UserControl
         _card.IsVisible = true;
         if (!fresh) return;
         Fit();
-        if (_wide) Motion.Enter(_card, 24, 0); else Motion.Enter(_card, 0, 40);
+        if (_besideIt) Motion.Enter(_card, 24, 0); else Motion.Enter(_card, 0, 40);
     }
 
     /// <summary>The first few, the others behind "+12".</summary>

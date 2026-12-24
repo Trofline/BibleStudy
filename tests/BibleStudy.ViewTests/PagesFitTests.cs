@@ -1,0 +1,48 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using BibleStudy.App;
+
+namespace BibleStudy.ViewTests;
+
+/// <summary>The pages around the pictures: no button, list or picture stands beyond the edge (the map of the timeline did on a phone), and the picture keeps some room.</summary>
+public class PagesFitTests
+{
+    static void Fits<TPicture>(string name, Func<Control> make) where TPicture : Control => Stage.Run(() =>
+    {
+        var wrong = new List<string>();
+        // a phone upright and sideways, the smallest window on a computer, usual ones and a very wide one
+        foreach (var (w, h) in new[] { (390, 680), (360, 560), (844, 290), (850, 480), (1000, 640), (1366, 640), (1920, 920), (3440, 1300) })
+        {
+            var page = make();
+            var window = new Window { Width = w, Height = h, Content = page, WindowDecorations = WindowDecorations.None };
+            window.Show(); Stage.Pump(8);
+            foreach (var c in page.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0 && c is Button or Slider or ComboBox or TextBlock or ListBox or TextBox or TPicture))
+            {
+                if (c.GetVisualAncestors().TakeWhile(a => a != page).Any(a => a is ScrollViewer or Button or ComboBox or ListBox or Slider)) continue;   // what scrolls may be longer, and parts of a control are its own matter
+                var box = new Rect(c.Bounds.Size).TransformToAABB(c.TransformToVisual(page)!.Value);
+                if (box.X < -1 || box.Y < -1 || box.Right > w + 1 || box.Bottom > h + 1) wrong.Add($"{w}x{h}: {c.GetType().Name} {(c as TextBlock)?.Text ?? (c as ContentControl)?.Content} at {box}");
+                if (c is TPicture && box.Height < 70) wrong.Add($"{w}x{h}: only {box.Height:0} high is left for the picture");
+            }
+            window.Content = null; window.Close();
+        }
+        Assert.True(wrong.Count == 0, $"{name}:\n{string.Join("\n", wrong)}");
+    });
+
+    [Fact] public void Timeline() => Fits<TimelineCanvas>("timeline", () => new TimelineView());
+
+    /// <summary>The card of an entry takes its room beside or below the line and leaves some of it in view.</summary>
+    [Fact]
+    public void TimelineWithACard() => Fits<TimelineCanvas>("timeline with a card", () =>
+    {
+        var v = new TimelineView();
+        typeof(TimelineView).GetMethod("Pick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(v, [BibleStudy.Core.Models.Timeline.Load().Items.First(i => i.Id == "own-red-sea")]);
+        return v;
+    });
+    [Fact] public void Map() => Fits<MapCanvas>("map", () => new MapView());
+    [Fact] public void Globe() => Fits<GlobeCanvas>("globe", () => new GlobeView());
+    [Fact] public void Knowledge() => Fits<ForceCanvas>("knowledge", () => { var v = new KnowledgeView(); v.SetData([], []); return v; });
+
+    [Fact]
+    public void GraphWithTheDetailsOfAChapter() => Fits<NetworkCanvas>("graph", () => { var v = new GraphView(); v.SetGraph(Stage.Graph, Stage.Name); v.FocusChapter("JHN", 3); return v; });
+}

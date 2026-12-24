@@ -150,7 +150,7 @@ sealed class ForceGraphView : Control
 
     /// <summary>
     /// The whole network in view, with its names: on a phone the network is wider than the screen, nodes and names stood outside of it
-    /// (a node of the authors' map above the top edge). Zooms out as far as needed, never in beyond 1.
+    /// (a node of the authors' map above the top edge). Zooms out as far as needed; on a large screen in, so that the names have room beside each other.
     /// </summary>
     void FitAll()
     {
@@ -162,9 +162,9 @@ sealed class ForceGraphView : Control
             minX = Math.Min(minX, _pos[i].X - r); maxX = Math.Max(maxX, _pos[i].X + r + LabelRoom(i));
             minY = Math.Min(minY, _pos[i].Y - r - 8); maxY = Math.Max(maxY, _pos[i].Y + r + 8);
         }
-        const double pad = 12;
+        const double pad = 20;   // the nodes are drawn at half their size at least, also where the network is shown much smaller
         var w = Math.Max(1, maxX - minX); var h = Math.Max(1, maxY - minY);
-        _scale = Math.Clamp(Math.Min((Bounds.Width - pad * 2) / w, (Bounds.Height - pad * 2) / h), 0.2, 1);
+        _scale = Math.Clamp(Math.Min((Bounds.Width - pad * 2) / w, (Bounds.Height - pad * 2) / h), 0.2, 1.8);
         _cx = (minX + maxX) / 2; _cy = (minY + maxY) / 2;
     }
 
@@ -219,8 +219,16 @@ sealed class ForceGraphView : Control
             var isCenter = _nodes[i].Key == _centerKey;
             var label = new FormattedText(_nodes[i].Label + (_nodes[i].Sub is { Length: > 0 } s ? "  " + s : ""), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
                 new Typeface(FontFamily.Default, FontStyle.Normal, i == focus || isCenter ? FontWeight.SemiBold : FontWeight.Normal), fontSize, lit ? text : muted);
-            // beside the node on the right, or on the left where the right edge would cut it
-            var x = p.X + r + 5 + label.Width > Bounds.Width - 2 && p.X - r - 5 - label.Width >= 2 ? p.X - r - 5 - label.Width : p.X + r + 5;
+            // beside the node on the right, or on the left where the right edge would cut it; where neither side has the room (a writer with
+            // many books on a phone), on the wider side and shortened with dots
+            double right = Bounds.Width - 5 - (p.X + r + 5), left = p.X - r - 5 - 5;
+            var onLeft = label.Width > right && left > right;
+            if (label.Width > (onLeft ? left : right))
+            {
+                if (Math.Max(left, right) < 24) continue;
+                label.MaxTextWidth = onLeft ? left : right; label.MaxLineCount = 1; label.Trimming = TextTrimming.CharacterEllipsis;
+            }
+            var x = onLeft ? p.X - r - 5 - label.Width : p.X + r + 5;
             var box = new Rect(x - 3, p.Y - label.Height / 2 - 1, label.Width + 6, label.Height + 2);
             if (i != focus && placed.Any(b => b.Intersects(box))) continue;
             placed.Add(box);

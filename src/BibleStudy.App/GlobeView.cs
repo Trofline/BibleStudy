@@ -105,7 +105,7 @@ public sealed class GlobeView : UserControl
         _card.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
         _card.Width = narrow ? double.NaN : 380;
         _card.Margin = narrow ? new(12, 0, 12, 4) : new(20, 0, 0, 14);
-        _globe.Covered = narrow ? new(0, 0, 0, _card.Bounds.Height + 8) : new(s.Width > 900 ? 300 : 0, 0, 0, 0);
+        _globe.Covered = narrow ? new(0, 0, 0, _card.Bounds.Height + 8) : new(s.Width > 1300 ? 300 : 400, 0, 0, 0);   // the places are beside the card, not behind it
     }
 
     JourneyStop Stop => _journey.Stops[Math.Clamp(_globe.Current, 0, _journey.Stops.Count - 1)];

@@ -93,7 +93,8 @@ sealed class RefNetView : Control
                 var active = _hover == list[i].Id;
                 if (i % every == 0 || active)
                 {
-                    var f = new FormattedText(list[i].Name, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, active ? FontWeight.SemiBold : FontWeight.Normal), font, active ? text : muted);
+                    var f = new FormattedText(list[i].Name, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, active ? FontWeight.SemiBold : FontWeight.Normal), font, active ? text : muted)
+                        { MaxTextWidth = Math.Max(20, x0 - 12), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };   // a long name on a narrow phone ends with dots, not at the edge
                     dc.DrawText(f, new Point(left ? x0 - 10 - f.Width : x1 + 10, y - f.Height / 2));
                 }
                 dc.DrawEllipse(new SolidColorBrush(HomeView.ColorOf(list[i].Id)), null, new Point(left ? x0 - 3 : x1 + 3, y), active ? 4 : 2.5, active ? 4 : 2.5);

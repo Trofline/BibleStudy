@@ -43,6 +43,11 @@
     <ProjectReference Include="..\BibleStudy.Mcp\BibleStudy.Mcp.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the tests of the pictures (graphs, globe …) draw them on their own, without the main window -->
+    <InternalsVisibleTo Include="BibleStudy.ViewTests" />
+  </ItemGroup>
+
   <Target Name="CopyMcpServer" AfterTargets="Build">
     <ItemGroup>
       <McpFiles Include="..\BibleStudy.Mcp\bin\$(Configuration)\net10.0\**\*.*" />

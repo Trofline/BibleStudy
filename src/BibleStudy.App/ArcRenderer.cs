@@ -17,7 +17,7 @@ static class ArcRenderer
         public double AxisStart => 32 * Scale;
         public double AxisEnd => Width - 32 * Scale;
         public double Baseline => Height - 58 * Scale;
-        public double MaxHeight => Baseline - 16 * Scale;
+        public double MaxHeight => Math.Max(1, Baseline - 16 * Scale);
     }
 
     static readonly float[][] Palette = Enumerable.Range(0, 10).Select(i =>
@@ -83,7 +83,7 @@ static class ArcRenderer
         double lo = Math.Min(a, b), hi = Math.Max(a, b);
         if (hi < 0 || lo > layout.Width) return;
         var radius = 0.5 * (b - a);
-        var height = Math.Min(Math.Abs(radius), layout.MaxHeight);
+        var height = ArcShape.Height(Math.Abs(radius), (layout.AxisEnd - layout.AxisStart) / 2, layout.MaxHeight, links.VerseCount / (viewEnd - viewStart));
         var mid = 0.5 * (a + b);
         var ar = Math.Abs(radius);
         var perimeter = Math.PI * (3 * (ar + height) - Math.Sqrt((3 * ar + height) * (ar + 3 * height))) / 2;

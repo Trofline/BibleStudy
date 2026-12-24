@@ -10,7 +10,7 @@ using SkiaSharp;
 namespace BibleStudy.App;
 
 /// <summary>What the picture of a place shows at one moment.</summary>
-readonly record struct RoomShot(Room Room, RoomEye Eye, float Time, int Lit, bool NoRoof, float Opened, bool Moving);
+readonly record struct RoomShot(Room Room, RoomEye Eye, float Time, int Lit, bool NoRoof, float Opened, bool Moving, IReadOnlyList<RoomCut>? Cuts = null, bool Plain = false);
 
 /// <summary>The brush of a place and how long its last picture took: with it the next one is made as fine as the device can paint in time.</summary>
 sealed class RoomBrush
@@ -54,6 +54,7 @@ sealed class RoomGround(Rect bounds, RoomBrush brush, RoomShot shot) : ICustomDr
     {
         float w = (float)bounds.Width, h = (float)bounds.Height; var full = SKRect.Create(w, h); var scale = Math.Abs(canvas.TotalMatrix.ScaleX); if (scale < 0.01f) scale = 1;
         var watch = Stopwatch.StartNew(); var gpu = card is not null;
+        brush.Painter.Cuts = shot.Cuts ?? []; brush.Painter.Plain = shot.Plain;
         brush.Painter.Detail = shot.Moving ? brush.Detail : 1;
         // more than two pixels to a point are not seen on a phone, but cost
         if (gpu) scale = Math.Min(scale, AppPlatform.IsMobile ? 2 : 3);

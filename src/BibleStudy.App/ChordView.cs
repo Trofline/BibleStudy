@@ -33,7 +33,7 @@ sealed class ChordView : Control
 
     IBrush Res(string key, IBrush fallback) => this.TryFindResource(key, ActualThemeVariant, out var v) && v is IBrush b ? b : fallback;
 
-    double Radius => Math.Max(60, Math.Min(Bounds.Width, Bounds.Height) / 2 - (Math.Min(Bounds.Width, Bounds.Height) < 420 ? 40 : 56));   // a phone: a little less room for the names, more for the circle
+    double Radius => Math.Max(16, Math.Min(Bounds.Width, Bounds.Height) / 2 - (Math.Min(Bounds.Width, Bounds.Height) < 420 ? 40 : 56));   // a phone: a little less room for the names, more for the circle
     Point Center => new(Bounds.Width / 2, Bounds.Height / 2);
     Point OnCircle(double angle, double r) => new(Center.X + Math.Cos(angle) * r, Center.Y + Math.Sin(angle) * r);
 
