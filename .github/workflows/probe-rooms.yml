@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-26-intel]
-    runs-on: ${{ matrix.os }}
+        app: [mini, full]
+    runs-on: macos-26
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -34,11 +34,26 @@ jobs:
           if [ ! -e "$SDKS/MacOSX.sdk" ]; then NEW=$(ls -d "$SDKS"/MacOSX*.sdk 2>/dev/null | sort -V | tail -1); [ -n "$NEW" ] && sudo ln -s "$NEW" "$SDKS/MacOSX.sdk"; fi
           echo '{"microsoft.net.sdk.ios": "26.5.10318/10.0.100"}' > rollback.json
           dotnet workload install ios --from-rollback-file rollback.json
+      - name: Mini
+        if: matrix.app == 'mini'
+        run: |
+          dotnet build tools/probe/probe.csproj -c Release -r iossimulator-arm64 -p:MtouchUseLlvm=true -v:n > build.txt 2>&1 || { tail -40 build.txt; exit 1; }
+          grep -E "llvm" build.txt | cut -c1-500 | head -5
+          APP=$(find tools/probe/bin/Release -name "*.app" -type d | head -1); codesign --force --deep --sign - "$APP"
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone.*Pro" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $DEV; xcrun simctl bootstatus $DEV -b >/dev/null; xcrun simctl install $DEV "$APP"
+          for ROOM in tabernacle solomon herod ezekiel ark; do
+            SIMCTL_CHILD_ROOM=$ROOM xcrun simctl launch --console-pty $DEV de.trofline.probe > $ROOM.txt 2>&1 & PID=$!
+            T=0; until grep -q "all done\|FAILED" $ROOM.txt || ! kill -0 $PID 2>/dev/null || [ $T -ge 90 ]; do sleep 1; T=$((T+1)); done
+            echo "==== $ROOM after $T s"; tail -30 $ROOM.txt; kill $PID 2>/dev/null || true; xcrun simctl terminate $DEV de.trofline.probe 2>/dev/null || true
+          done
+          sleep 15; for f in $(ls -t ~/Library/Logs/DiagnosticReports/*probe* 2>/dev/null | head -2); do echo "---- $f"; head -c 60000 "$f"; echo; done
       - name: Build for the simulator
+        if: matrix.app == 'full'
         run: |
           RID=iossimulator-arm64; [ "$(uname -m)" = x86_64 ] && RID=iossimulator-x64
           dotnet build src/BibleStudy.iOS/BibleStudy.iOS.csproj -c Release -r $RID \
-            -p:EnableCodeSigning=false $([ $RID = iossimulator-x64 ] && echo '-p:UseInterpreter=true -p:MtouchInterpreter=all') -v:m
+            -p:EnableCodeSigning=false -p:MtouchUseLlvm=true -v:n > build.txt 2>&1 || { tail -40 build.txt; exit 1; }; grep llvm build.txt | cut -c1-400 | head -4
           APP=$(find src/BibleStudy.iOS/bin/Release -path "*$RID*" -name "*.app" -maxdepth 6 -type d | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"; echo "App: $APP"; test -n "$APP"
           src/BibleStudy.iOS/Widget/build.sh "$APP" iphonesimulator
@@ -49,6 +64,7 @@ jobs:
           codesign --force --sign - --timestamp=none "$APP/PlugIns/BibleStudyWidget.appex"
           codesign --force --sign - --timestamp=none "$APP"; codesign -dv "$APP" 2>&1 | head -5
       - name: Start a simulator
+        if: matrix.app == 'full'
         run: |
           xcrun simctl list runtimes
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name']]; print(ids[0])")
@@ -64,6 +80,7 @@ jobs:
           mkdir -p "$DATA/Documents/ci"; printf '{"LastSeenVersion":"'"$VER"'","TermsAccepted":"1|2026-01-01","Language":"en","SourcesNoticeSeen":"1","StartOnHome":false,"BookId":"JHN","Chapter":3,"TourPending":false,"BackupAsked":true,"TabToursAsked":true,"TabToursOff":true,"DeepTourOffered":true,"ReadGesturesSeen":true}' > "$DATA/Documents/ci/settings.json"
           echo "DATADIR=$DATA/Documents/ci" >> "$GITHUB_ENV"
       - name: Walk through every place in 3D
+        if: matrix.app == 'full'
         run: |
           mkdir -p shots
           for ROOM in tabernacle solomon herod ezekiel ark; do
@@ -79,7 +96,7 @@ jobs:
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/*Bible* 2>/dev/null | head -2); do echo "---- $f"; head -c 60000 "$f"; echo; done
           cat "$DATADIR/errors.log" | tail -80 || true
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.app == 'full'
         with:
-          name: rooms-${{ matrix.os }}
+          name: rooms-${{ matrix.app }}
           path: shots
