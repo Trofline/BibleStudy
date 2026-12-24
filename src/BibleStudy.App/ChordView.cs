@@ -9,17 +9,18 @@ namespace BibleStudy.App;
 
 /// <summary>
 /// All books on a circle (in Bible order, the arc as long as the book has references), a band between two books for the references that run
-/// between them. Hovering a book lights up its bands, a click asks for its verses.
+/// between them. Hovering a book lights up its bands, a click on a book or a band asks for the verses behind it.
 /// </summary>
 sealed class ChordView : Control
 {
-    public event Action<string>? BookClicked;
+    /// <summary>A book was chosen, or two (a second click, or a click on their band); nothing: the choice was taken back.</summary>
+    public event Action<string?, string?>? Picked;
     public event Action<string>? Hint;
 
     IReadOnlyList<(string Id, string Name)> _books = [];
     IReadOnlyDictionary<(string A, string B), int> _pairs = new Dictionary<(string, string), int>();
     readonly Dictionary<string, (double Start, double End)> _arcs = [];
-    string? _hover;
+    readonly BookFocus _focus = new();
 
     public ChordView() => ClipToBounds = true;
 
@@ -28,6 +29,9 @@ sealed class ChordView : Control
         _books = books; _pairs = pairs;
         InvalidateVisual();
     }
+
+    /// <summary>Lights up what the list of verses shows.</summary>
+    public void Choose(string? first, string? second) { _focus.Choose(first, second); InvalidateVisual(); }
 
     static string Abbreviation(string id) => BookData.ShortName(id, MainWindow.BookNameLanguage) ?? id;
 
@@ -60,6 +64,7 @@ sealed class ChordView : Control
 
     public override void Render(DrawingContext dc)
     {
+        dc.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));   // the pointer is only felt where something is drawn: names, bands and the ground have a rim to hit
         var text = Res("BsText", Brushes.White);
         var muted = Res("BsMuted", Brushes.Gray);
         Layout();
@@ -69,26 +74,26 @@ sealed class ChordView : Control
             return;
         }
         var r = Radius;
-        var max = _pairs.Values.Max();
         foreach (var (pair, w) in _pairs.OrderBy(p => p.Value))
         {
             if (!_arcs.TryGetValue(pair.A, out var a) || !_arcs.TryGetValue(pair.B, out var b)) continue;
-            var lit = _hover is null || _hover == pair.A || _hover == pair.B;
-            var from = OnCircle((a.Start + a.End) / 2, r - 4); var to = OnCircle((b.Start + b.End) / 2, r - 4);
+            var lit = _focus.Lit(pair.A, pair.B);
+            var (from, c1, c2, to) = Band(a, b, r);
             var g = new StreamGeometry();
             using (var ctx = g.Open())
             {
                 ctx.BeginFigure(from, false);
-                ctx.CubicBezierTo(OnCircle((a.Start + a.End) / 2, r * 0.25), OnCircle((b.Start + b.End) / 2, r * 0.25), to);
+                ctx.CubicBezierTo(c1, c2, to);
                 ctx.EndFigure(false);
             }
-            var color = HomeView.ColorOf(_hover == pair.B ? pair.A : _hover == pair.A ? pair.B : pair.A);
-            dc.DrawGeometry(null, new Pen(new SolidColorBrush(color, lit ? (_hover is null ? 0.22 : 0.7) : 0.03), 0.6 + 7 * Math.Sqrt((double)w / max)), g);
+            var own = _focus.Hover ?? _focus.First;   // the bands of a book take the colors of the books they lead to
+            var color = HomeView.ColorOf(own == pair.A ? pair.B : pair.A);
+            dc.DrawGeometry(null, new Pen(new SolidColorBrush(color, lit ? (_focus.Anything ? 0.7 : 0.22) : 0.03), Width(w)), g);
         }
         foreach (var book in _books)
         {
             if (!_arcs.TryGetValue(book.Id, out var arc)) continue;
-            var active = _hover == book.Id;
+            var active = _focus.Active(book.Id);
             var g = new StreamGeometry();
             using (var ctx = g.Open())
             {
@@ -104,9 +109,9 @@ sealed class ChordView : Control
         // the long books are written first, the one under the finger always.
         var font = r < 150 ? 9.5 : 11;
         var placed = new List<Rect>();
-        foreach (var (id, arc) in _arcs.OrderByDescending(a => _hover == a.Key).ThenByDescending(a => a.Value.End - a.Value.Start))
+        foreach (var (id, arc) in _arcs.OrderByDescending(a => _focus.Active(a.Key)).ThenByDescending(a => a.Value.End - a.Value.Start))
         {
-            var active = _hover == id;
+            var active = _focus.Active(id);
             if (arc.End - arc.Start < 0.035 && !active) continue;
             var f = new FormattedText(Abbreviation(id), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, active ? FontWeight.SemiBold : FontWeight.Normal), font, active ? text : muted);
             var mid = (arc.Start + arc.End) / 2;
@@ -135,13 +140,41 @@ sealed class ChordView : Control
         return null;
     }
 
+    (Point From, Point C1, Point C2, Point To) Band((double Start, double End) a, (double Start, double End) b, double r)
+    {
+        double x = (a.Start + a.End) / 2, y = (b.Start + b.End) / 2;
+        return (OnCircle(x, r - 4), OnCircle(x, r * 0.25), OnCircle(y, r * 0.25), OnCircle(y, r - 4));
+    }
+
+    double Width(int references) => 0.6 + 7 * Math.Sqrt((double)references / Math.Max(1, _pairs.Values.DefaultIfEmpty(1).Max()));
+
+    /// <summary>The band at a point; where many cross, the nearest. While a book is chosen, only its own bands (the others are nearly invisible).</summary>
+    (string A, string B)? BandAt(Point p, double reach)
+    {
+        var r = Radius;
+        if (((Vector)(p - Center)).Length > r - 10) return null;
+        (string, string)? best = null; var nearest = double.MaxValue;
+        foreach (var (pair, w) in _pairs)
+        {
+            if (_focus.First is { } own && own != pair.A && own != pair.B || !_arcs.TryGetValue(pair.A, out var a) || !_arcs.TryGetValue(pair.B, out var b)) continue;
+            var (from, c1, c2, to) = Band(a, b, r);
+            var d = Math.Max(0, BookFocus.Distance(p, from, c1, c2, to) - Width(w) / 2);
+            if (d <= reach && d < nearest) { nearest = d; best = pair; }
+        }
+        return best;
+    }
+
+    string Name(string id) => _books.First(b => b.Id == id).Name;
+
     protected override void OnPointerMoved(PointerEventArgs e)
     {
-        var book = BookAt(e.GetPosition(this));
-        if (book == _hover) return;
-        _hover = book;
-        Cursor = book is null ? null : new Cursor(StandardCursorType.Hand);
-        if (book is null) Hint?.Invoke("");
+        var p = e.GetPosition(this);
+        var book = BookAt(p);
+        var band = book is null ? BandAt(p, 4) : null;
+        if (!_focus.Point(book, band)) return;
+        Cursor = book is null && band is null ? null : new Cursor(StandardCursorType.Hand);
+        if (band is { } b) Hint?.Invoke(L("{0} ↔ {1}: {2} Verweise", Name(b.A), Name(b.B), _pairs[b]));
+        else if (book is null) Hint?.Invoke("");
         else
         {
             var total = _pairs.Where(p => p.Key.A == book || p.Key.B == book).Sum(p => p.Value);
@@ -150,10 +183,17 @@ sealed class ChordView : Control
         InvalidateVisual();
     }
 
-    protected override void OnPointerExited(PointerEventArgs e) { _hover = null; Hint?.Invoke(""); InvalidateVisual(); }
+    protected override void OnPointerExited(PointerEventArgs e) { _focus.Point(null, null); Hint?.Invoke(""); InvalidateVisual(); }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        if (BookAt(e.GetPosition(this)) is { } book) BookClicked?.Invoke(book);
+        var p = e.GetPosition(this);
+        (string? First, string? Second) now;
+        if (BookAt(p) is { } book) now = _focus.Click(book, (a, b) => _pairs.ContainsKey((a, b)) || _pairs.ContainsKey((b, a)));
+        else if (BandAt(p, e.Pointer.Type == PointerType.Touch ? 12 : 4) is { } band) now = _focus.Click(band);
+        else return;
+        if (e.Pointer.Type == PointerType.Touch) _focus.Point(null, null);   // a finger does not hover: what was chosen stays lit
+        InvalidateVisual();
+        Picked?.Invoke(now.First, now.Second);
     }
 }
