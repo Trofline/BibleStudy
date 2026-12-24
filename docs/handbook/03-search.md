@@ -1,6 +1,13 @@
 # 3. Search
 
-Search is the most powerful tool in the program. You'll find it in the bar under **Search → Text** (or with Ctrl+F). Below the search field you'll see the range, options and hits.
+Search is the most powerful tool in the program. You'll find it in the bar under **Search → Text** (or with Ctrl+F). 
+
+The panel is ordered from top to bottom:
+
+1. The **search field** with ✕ to clear it, the **α א** keyboard and the magnifying glass.
+2. **Words** or **In your own words** (see 3.14).
+3. **Where** to search, **how** words match, and the button with the sliders for **More options**. A dot on it means that an option is on.
+4. Below that, the start page of the search: the tools **Build a search**, **Topic search**, **Word calculator** and **Search help**, your saved searches and your recent ones. After a search the hits are shown here; the tools are then under **⋯**. Clear the search field and the start page is back.
 
 ## 3.1 The Basic Rules
 
@@ -35,7 +42,7 @@ Punctuation on search words (comma, hyphen) is ignored: `grace,` finds the same 
 - `G3056` finds all verses with this Greek Strong's number, `H8392` with a Hebrew one.
 - `G3056=truth` combines number and word.
 - `O=Grace` searches for the **original-text word behind "grace"**: so it also finds passages where the translation uses a different English word.
-- You can type Greek and Hebrew words directly. The **α א** button next to the search field opens a keyboard for both scripts; you can also type in Latin letters ("logos" → λογος, "shalom" → שלם).
+- You can type Greek and Hebrew words directly. The **α א** button in the search field opens a keyboard for both scripts; you can also type in Latin letters ("logos" → λογος, "shalom" → שלם).
 
 Strong's numbers are only available for translations that include them. If they're missing, a search by number can't find anything.
 
@@ -54,6 +61,8 @@ The selection next to the range determines how a word matches:
 
 ## 3.5 More Options
 
+The button with the sliders next to the two choices. **Reset** switches everything off again.
+
 - **Search in the original text:** finds a word even where the translation uses a different word. This works through the Strong's numbers; they appear as buttons below the field.
 - **Match capitals:** LORD ≠ Lord.
 - **Search only in the last hits:** narrows a hit list further.
@@ -71,7 +80,7 @@ The selection next to the range determines how a word matches:
 
 ## 3.7 Build a Search
 
-If you don't want to learn the syntax, click **Build a search**. For each row you choose from a list:
+If you don't want to learn the syntax, click **Build a search** (on the start page of the search or under **⋯**). For each row you choose from a list:
 
 - all words,
 - one of the words,
@@ -89,13 +98,15 @@ The search is assembled from this and then appears in the search field. That way
 
 ## 3.8 Search Help, History, Saved Searches
 
-- **Search help** shows all examples, which you can click.
-- With **☆** you save a search along with its options; **Saved searches** brings it back up.
-- The search history can be cleared in the Settings.
+- **Search help** shows all examples in groups, which you can click.
+- With **☆ Save** next to the number of hits you save a search along with its options; **Saved searches** brings it back up.
+- **Recent searches** are on the start page of the search. **Clear** empties the history, as does the button in the Settings.
 
 ## 3.9 Working with the Hits
 
-Above the hits you choose **how** they are shown:
+The word forms found and the books with hits each take one line; the small arrow at its end opens the rest (on a phone you swipe). A click shows only that form or that book.
+
+Below that you choose **how** the hits are shown:
 
 - **Verses:** the list of hits.
 - **Aligned:** every found word under each other, with the text to its left and right (like a concordance).

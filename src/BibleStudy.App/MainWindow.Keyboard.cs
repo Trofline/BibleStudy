@@ -14,7 +14,11 @@ public partial class MainWindow
 
     void InitKeyboards()
     {
-        if (SearchScopeBox.Parent?.Parent is Panel options) options.Children.Insert(Math.Min(2, options.Children.Count), _searchKeyboardBtn = KeyboardButton(SearchBox, new(0, 0, 8, 4)));
+        // inside the search field, at its right end
+        _searchKeyboardBtn = KeyboardButton(SearchBox, new(0));
+        _searchKeyboardBtn.Classes.Clear(); _searchKeyboardBtn.Classes.Add("tool");
+        _searchKeyboardBtn.Width = _searchKeyboardBtn.Height = 30; _searchKeyboardBtn.FontSize = 12;
+        SearchFieldTools.Children.Add(_searchKeyboardBtn);
         if (StrongSearchBox.Parent is Panel strongPanel) strongPanel.Children.Insert(1, KeyboardButton(StrongSearchBox, new(0)));
     }
 

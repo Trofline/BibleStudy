@@ -217,7 +217,6 @@ public partial class MainWindow : AppWindow
         InitMaterials();
         InitXrefDirection();
         InitLicenses();
-        InitTopics();
         InitTimeline();
         InitFamily();
         InitWonders();

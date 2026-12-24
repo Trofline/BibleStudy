@@ -352,38 +352,57 @@
                     <TabItem.Header><local:Icon Data="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0z M21 21l-4.3-4.3" /></TabItem.Header>
                     <DockPanel x:Name="SearchDock" Margin="16,14,12,12">
                         <ScrollViewer x:Name="SearchTopScroll" DockPanel.Dock="Top" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,8">
-                        <StackPanel Spacing="8" Margin="0,0,8,0">
+                        <!-- one order for the PC and the phone: what is searched, how, where; the cards that open below; then what was found.
+                             Everything else (tools, saved and last searches) is on the page under it while nothing was searched (MainWindow.SearchStart.cs) -->
+                        <StackPanel Spacing="10" Margin="0,0,8,0">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBox x:Name="SearchBox" PlaceholderText="Wort, „Wendung“, L=Grundform, G3056, Joh 3,16 …" />
-                                <Button x:Name="SearchGoBtn" Grid.Column="1" Classes="tool" Margin="6,0,0,0" ToolTip.Tip="Suchen (Enter)">
-                                    <local:Icon Data="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0z M21 21l-4.3-4.3" />
+                                <TextBox x:Name="SearchBox" PlaceholderText="Wort, „Wendung“ oder Joh 3,16" MinHeight="40" Padding="12,9,76,9" />
+                                <StackPanel x:Name="SearchFieldTools" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0">
+                                    <Button x:Name="SearchClearBtn" Classes="tool" Width="30" Height="30" IsVisible="False" ToolTip.Tip="Suchfeld leeren">
+                                        <local:Icon Data="M18 6L6 18 M6 6l12 12" IconSize="14" />
+                                    </Button>
+                                </StackPanel>
+                                <Button x:Name="SearchGoBtn" Grid.Column="1" Classes="primary" Width="44" Height="40" Padding="0" Margin="8,0,0,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Suchen (Enter)">
+                                    <local:Icon Data="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0z M21 21l-4.3-4.3" IconSize="18" />
                                 </Button>
                             </Grid>
-                            <WrapPanel>
-                                <Border Classes="pill" Margin="0,0,8,4">
-                                    <ComboBox x:Name="SearchScopeBox" Width="170" SelectedIndex="0" />
+                            <Grid x:Name="SearchFilterRow" ColumnDefinitions="*,*,Auto,Auto">
+                                <Border Classes="pill" Margin="0,0,8,0">
+                                    <ComboBox x:Name="SearchScopeBox" HorizontalAlignment="Stretch" SelectedIndex="0" ToolTip.Tip="Wo gesucht wird" />
                                 </Border>
-                                <Border Classes="pill" Margin="0,0,8,4">
-                                    <ComboBox x:Name="SearchMatchBox" Width="170" SelectedIndex="0" ToolTip.Tip="Wie ein Suchwort zu den Wörtern im Text passen muss" />
+                                <Border Grid.Column="1" Classes="pill">
+                                    <ComboBox x:Name="SearchMatchBox" HorizontalAlignment="Stretch" SelectedIndex="0" ToolTip.Tip="Wie ein Suchwort zu den Wörtern im Text passen muss" />
                                 </Border>
-                                <ToggleButton x:Name="SearchOptionsBtn" Classes="pillbtn" Margin="0,0,8,4" Content="Mehr Optionen" FontSize="12.5" ToolTip.Tip="Grundtext, Groß-/Kleinschreibung, Abstand der Wörter, nur in den Treffern suchen" />
-                                <ToggleButton x:Name="SearchBuilderBtn" Classes="pillbtn" Margin="0,0,8,4" Content="Suche bauen" FontSize="12.5" ToolTip.Tip="Die Suche aus Auswahlfeldern zusammenstellen, ohne die Schreibweise zu kennen" />
-                                <ToggleButton x:Name="SearchHelpBtn" Classes="pillbtn" Margin="0,0,8,4" Content="Suchhilfe" FontSize="12.5" ToolTip.Tip="Alle Suchmöglichkeiten mit Beispielen" />
-                                <Button x:Name="TopicBtn" Classes="seg" Margin="0,0,0,4" Content="Themensuche" ToolTip.Tip="Ein Thema (z. B. Vergebung) mit verwandten Wörtern im ganzen Text suchen" />
-                            </WrapPanel>
+                                <ToggleButton x:Name="SearchOptionsBtn" Grid.Column="2" Classes="tool" Margin="8,0,0,0" ToolTip.Tip="Mehr Optionen: Grundtext, Groß-/Kleinschreibung, Abstand der Wörter, nur in den Treffern suchen">
+                                    <Panel>
+                                        <local:Icon Data="M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4" IconSize="18" />
+                                        <Ellipse x:Name="SearchOptionsDot" Width="8" Height="8" Margin="0,-3,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{DynamicResource BsAccent}" IsVisible="False" />
+                                    </Panel>
+                                </ToggleButton>
+                                <Button x:Name="SearchMoreBtn" Grid.Column="3" Classes="tool" Margin="4,0,0,0" IsVisible="False" ToolTip.Tip="Werkzeuge und gemerkte Suchen">
+                                    <local:Icon Data="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0z M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0z M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0z" IconSize="18" />
+                                </Button>
+                            </Grid>
                             <Border x:Name="SearchOptionsCard" IsVisible="False" Classes="card">
                                 <StackPanel Spacing="8">
+                                    <DockPanel>
+                                        <Button x:Name="SearchOptionsResetBtn" DockPanel.Dock="Right" Classes="ghost" MinHeight="0" Height="28" Padding="10,0" FontSize="12.5" VerticalContentAlignment="Center" Content="Zurücksetzen" ToolTip.Tip="Alle Optionen wieder wie am Anfang" />
+                                        <TextBlock Text="Mehr Optionen" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </DockPanel>
                                     <CheckBox x:Name="SearchOriginalCheck" Content="Im Grundtext suchen (Hebräisch/Griechisch)" ToolTip.Tip="Findet das Wort auch dort, wo die Übersetzung ein anderes deutsches Wort verwendet: Es wird nach den Strong-Nummern gesucht, die hinter dem Wort stehen." />
                                     <CheckBox x:Name="SearchCaseCheck" Content="Groß-/Kleinschreibung beachten" ToolTip.Tip="HERR (Gottesname) und Herr sind dann verschieden" />
                                     <CheckBox x:Name="SearchAccentsCheck" Content="Umlaute und Akzente egal" ToolTip.Tip="Dann findet schon auch schön und das auch daß. Sonst zählen ä, ö, ü und ß als eigene Buchstaben." />
                                     <CheckBox x:Name="SearchInHitsCheck" Content="Nur in den letzten Treffern suchen" ToolTip.Tip="Grenzt die vorigen Treffer weiter ein" />
                                     <TextBlock Text="Alle Suchwörter müssen vorkommen …" Classes="caption" />
-                                    <Border Classes="pill" HorizontalAlignment="Left"><ComboBox x:Name="SearchRangeBox" Width="250" SelectedIndex="0" /></Border>
+                                    <Border Classes="pill"><ComboBox x:Name="SearchRangeBox" HorizontalAlignment="Stretch" SelectedIndex="0" /></Border>
                                 </StackPanel>
                             </Border>
                             <Border x:Name="SearchBuilder" IsVisible="False" Classes="card">
                                 <StackPanel Spacing="8">
-                                    <TextBlock Text="Suche zusammenstellen" FontWeight="SemiBold" />
+                                    <DockPanel>
+                                        <Button x:Name="SearchBuilderCloseBtn" DockPanel.Dock="Right" Classes="tool" Width="28" Height="28" ToolTip.Tip="Schließen"><local:Icon Data="M18 6L6 18 M6 6l12 12" IconSize="14" /></Button>
+                                        <TextBlock Text="Suche bauen" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </DockPanel>
                                     <StackPanel x:Name="SearchBuilderRows" Spacing="6" />
                                     <local:ButtonRow>
                                         <Button x:Name="SearchBuilderAddBtn" Content="＋ Bedingung" />
@@ -392,13 +411,19 @@
                                 </StackPanel>
                             </Border>
                             <Border x:Name="SearchHelp" IsVisible="False" Classes="card">
-                                <ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
-                                    <StackPanel x:Name="SearchHelpList" Spacing="6" Margin="0,0,10,0" />
-                                </ScrollViewer>
+                                <StackPanel Spacing="4">
+                                    <DockPanel>
+                                        <Button x:Name="SearchHelpCloseBtn" DockPanel.Dock="Right" Classes="tool" Width="28" Height="28" ToolTip.Tip="Schließen"><local:Icon Data="M18 6L6 18 M6 6l12 12" IconSize="14" /></Button>
+                                        <TextBlock Text="Suchhilfe" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Ein Klick auf ein Beispiel sucht es sofort." />
+                                    <StackPanel x:Name="SearchHelpList" Spacing="2" />
+                                </StackPanel>
                             </Border>
+                            <Grid x:Name="SearchInfoRow" ColumnDefinitions="*,Auto" IsVisible="False">
+                                <TextBlock x:Name="SearchInfo" TextWrapping="Wrap" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" />
+                            </Grid>
                             <WrapPanel x:Name="SearchStrongsPanel" />
-                            <WrapPanel x:Name="SearchHistoryPanel" />
-                            <TextBlock x:Name="SearchInfo" Classes="caption" TextWrapping="Wrap" />
                             <WrapPanel x:Name="SearchFormsPanel" />
                             <WrapPanel x:Name="SearchBooksPanel" />
                             <Button x:Name="SearchQueueBtn" IsVisible="False" Content="Alle Treffer zur Leseliste" HorizontalAlignment="Left" />
@@ -408,6 +433,9 @@
                             <ListBox x:Name="SearchList" ItemTemplate="{StaticResource EntryTpl}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
                             <ScrollViewer x:Name="SearchAlt" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel x:Name="SearchAltPanel" Spacing="4" Margin="0,0,10,8" />
+                            </ScrollViewer>
+                            <ScrollViewer x:Name="SearchStart" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="SearchStartPanel" Spacing="8" Margin="0,4,8,12" />
                             </ScrollViewer>
                         </Grid>
                     </DockPanel>

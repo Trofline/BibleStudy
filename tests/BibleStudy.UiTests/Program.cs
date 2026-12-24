@@ -523,6 +523,27 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     Check("then the open book sounds", ((string)Call("WantedAmbience")!).StartsWith((string)typeof(MainWindow).GetField("_curBook", All)!.GetValue(win)!), (string)Call("WantedAmbience")!);
     F<AppSettings>("_settings").BookAmbience = false;
 }
+// the search: its tools until something is searched, then the hits; an empty field brings the tools back
+{
+    Call("RevealSideTab", 0); Settle(400);
+    var searchBox = C<TextBox>("SearchBox"); var startPage = C<ScrollViewer>("SearchStart"); var startSettings = F<AppSettings>("_settings");
+    Button Tile(string title) => startPage.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("searchtile") && Avalonia.Automation.AutomationProperties.GetName(b) == title);
+    searchBox.Text = "x"; searchBox.Text = ""; Settle(300);
+    Check("search: the start page shows the four tools", startPage.IsVisible && startPage.GetVisualDescendants().OfType<Button>().Count(b => b.Classes.Contains("searchtile")) == 4 && !C<Button>("SearchMoreBtn").IsVisible);
+    Click(Tile("Suche bauen")); Settle(300);
+    Check("search: the builder opens in place of the tools", C<Border>("SearchBuilder").IsVisible && !startPage.IsVisible);
+    Click(C<Button>("SearchBuilderCloseBtn")); Settle(300);
+    Check("search: ✕ closes it again", !C<Border>("SearchBuilder").IsVisible && startPage.IsVisible);
+    Click(C<ToggleButton>("SearchOptionsBtn")); Settle(300);
+    C<CheckBox>("SearchCaseCheck").IsChecked = true;
+    Check("search: an option that is on shows a dot", C<Border>("SearchOptionsCard").IsVisible && C<Control>("SearchOptionsDot").IsVisible);
+    C<Button>("SearchOptionsResetBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Click(C<ToggleButton>("SearchOptionsBtn")); Settle(300);
+    Check("search: reset switches it off", !startSettings.SearchCase && !C<Control>("SearchOptionsDot").IsVisible && !C<Border>("SearchOptionsCard").IsVisible);
+    C<TextBlock>("SearchInfo").Text = "3 Verse"; C<ListBox>("SearchList").ItemsSource = Array.Empty<object>(); searchBox.Text = "Gnade"; Settle(300);
+    Check("search: hits take the place of the tools, which move to ⋯", !startPage.IsVisible && C<Button>("SearchMoreBtn").IsVisible && C<Grid>("SearchInfoRow").IsVisible);
+    Click(C<Button>("SearchClearBtn")); Settle(300);
+    Check("search: the emptied field brings the start page back", searchBox.Text == "" && startPage.IsVisible && !C<Grid>("SearchInfoRow").IsVisible && C<ListBox>("SearchList").ItemsSource is null);
+}
 // typing in a text box must not jump
 var box = C<TextBox>("SearchBox"); box.Focus(); Settle(200); var offBefore = scroll.Offset.Y;
 t2.KeyPress(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); t2.KeyRelease(Key.D2, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);
