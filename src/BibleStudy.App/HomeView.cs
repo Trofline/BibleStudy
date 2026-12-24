@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using BibleStudy.Core;
 using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
@@ -78,6 +79,11 @@ public sealed class HomeView : UserControl
     public HomeView()
     {
         Content = _scroll;
+        if (AppPlatform.IsMobile && Application.Current!.TryGetResource("PrimaryShadow", null, out var primary) && primary is BoxShadows shadow)
+            Styles.Add(new Style(x => x.OfType<Button>().Class("primary").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"))
+            {
+                Setters = { new Setter(Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, default(BoxShadows)), new Setter(PhoneShadow.ShadowProperty, shadow) },
+            });
         _scroll.SizeChanged += (_, _) => Fit();
         ActualThemeVariantChanged += (_, _) => { if (_panel is not null) Show(_books, _read, _openBook); };   // tiles and veils are mixed from its colors
         // The app starts: the page is built before it has a size (tiles of 148 in a panel of 200 = one column) and the size may arrive
@@ -303,7 +309,7 @@ public sealed class HomeView : UserControl
         // over the glow the landscape of the book that is read right now
         if (Scenes && _books.FirstOrDefault(b => b.Id == (Resume?.Book ?? "GEN")) is { } sceneBook) SceneBehind(_hero, sceneBook, Resume?.Chapter ?? 1);
         _hero.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsSeparator"));
-        _hero.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        PhoneShadow.Bind(_hero, this.GetResourceObservable("BsCardShadow"));
         panel.Children.Add(_hero);
     }
 
@@ -328,6 +334,7 @@ public sealed class HomeView : UserControl
                     Child = new StackPanel { Children = { kindText, titleText, detailText } } };
                 StyleRecent(card, narrow);
                 _recentTiles.Add(card);
+                if (AppPlatform.IsMobile) PhoneShadow.Bind(card, this.GetResourceObservable("BsCardShadow"));   // on a PC the style of the tile gives it, with a lift under the pointer
                 Themed(card, Border.BackgroundProperty, "BsSurface"); Themed(card, Border.BorderBrushProperty, "BsBorder");
                 var o = open;
                 card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) o(); });
@@ -356,7 +363,7 @@ public sealed class HomeView : UserControl
             Child = new StackPanel { Spacing = 8, Children = { kind, _dailyWords, where } },
         };
         Themed(card, Border.BackgroundProperty, "BsSurface");
-        Themed(card, Border.BorderBrushProperty, "BsSeparator"); card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        Themed(card, Border.BorderBrushProperty, "BsSeparator"); PhoneShadow.Bind(card, this.GetResourceObservable("BsCardShadow"));
         ToolTip.SetTip(card, L("Klicken zum Lesen"));
         card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) daily.Open(); });
         panel.Children.Add(card);
@@ -455,6 +462,7 @@ public sealed class HomeView : UserControl
         };
         Themed(tile, Border.BorderBrushProperty, "BsBorder");
         _tiles.Add(tile);
+        if (AppPlatform.IsMobile && !done) PhoneShadow.Bind(tile, this.GetResourceObservable("BsCardShadow"));
         // the color of the book fills the card from the left and runs out where the line of the progress ends; a finished book glows as a whole
         var card = Res("BsSurface") is ISolidColorBrush cb ? cb.Color : Avalonia.Media.Colors.Transparent;
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
@@ -465,7 +473,7 @@ public sealed class HomeView : UserControl
             fill.EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative);
             fill.GradientStops.AddRange([new GradientStop(Tint(dark ? 0.34 : 0.38), 0), new GradientStop(Tint(dark ? 0.62 : 0.66), 1)]);
             tile.BorderBrush = new SolidColorBrush(color, 0.75);
-            tile.BoxShadow = new BoxShadows(new BoxShadow { Blur = 16, Color = Color.FromArgb(dark ? (byte)95 : (byte)120, color.R, color.G, color.B) });
+            PhoneShadow.Set(tile, new BoxShadows(new BoxShadow { Blur = 16, Color = Color.FromArgb(dark ? (byte)95 : (byte)120, color.R, color.G, color.B) }));
         }
         else if (count > 0)
         {
@@ -502,7 +510,7 @@ public sealed class HomeView : UserControl
         {
             // the head of the book on its landscape; the light stands where you are in the book
             var headCard = new Border { CornerRadius = new(AppPlatform.IsMobile ? 18 : 22), Padding = AppPlatform.IsMobile ? new(18, 16) : new(28, 24), BorderThickness = new(1), ClipToBounds = true, Child = head };
-            Themed(headCard, Border.BorderBrushProperty, "BsSeparator"); headCard.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+            Themed(headCard, Border.BorderBrushProperty, "BsSeparator"); PhoneShadow.Bind(headCard, this.GetResourceObservable("BsCardShadow"));
             SceneBehind(headCard, b, Math.Clamp(count, 1, b.NumberOfChapters));
             _headCard = headCard;
             panel.Children.Add(headCard);
@@ -546,6 +554,7 @@ public sealed class HomeView : UserControl
             };
             wrap.Children.Add(chip);
             _chips.Add(chip);
+            if (AppPlatform.IsMobile) PhoneShadow.Bind(chip, this.GetResourceObservable("BsCardShadow"));
         }
         panel.Children.Add(wrap);
     }
@@ -638,7 +647,7 @@ public sealed class HomeView : UserControl
             CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0), Padding = phone ? new(18, 14) : new(28, 18),
             Child = new StackPanel { Spacing = 8, Children = { head, new JourneyLine(stops, rest) } },
         };
-        Themed(card, Border.BackgroundProperty, "BsSurface"); Themed(card, Border.BorderBrushProperty, "BsSeparator"); card.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        Themed(card, Border.BackgroundProperty, "BsSurface"); Themed(card, Border.BorderBrushProperty, "BsSeparator"); PhoneShadow.Bind(card, this.GetResourceObservable("BsCardShadow"));
         ToolTip.SetTip(card, L("Karte aller Bücher öffnen"));
         card.OnPress((_, e) => { if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) OpenJourney(); });
         panel.Children.Add(card);
@@ -666,7 +675,7 @@ public sealed class HomeView : UserControl
         map.Show(stops, Resume?.Book, fresh);
         map.Chosen += id => Show(_books, _read, id);
         var frame = new Border { CornerRadius = new(AppPlatform.IsMobile ? 18 : 22), BorderThickness = new(1), ClipToBounds = true, Margin = new(0, 14, 0, 0), Child = map };
-        Themed(frame, Border.BorderBrushProperty, "BsSeparator"); frame.Bind(Border.BoxShadowProperty, this.GetResourceObservable("BsCardShadow"));
+        Themed(frame, Border.BorderBrushProperty, "BsSeparator"); PhoneShadow.Bind(frame, this.GetResourceObservable("BsCardShadow"));
         panel.Children.Add(frame);
     }
 }
