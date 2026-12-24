@@ -38,6 +38,8 @@ static class AuthorMap
 
     public static string FirstBook(string writer) => Writers.Where(p => p.Value == writer).Select(p => p.Key).OrderBy(b => Array.IndexOf(BookData.UsfmIds, b)).FirstOrDefault() ?? "GEN";
 
+    public static List<string> BooksOf(string writer) => [.. Writers.Where(p => p.Value == writer).Select(p => p.Key)];
+
     public static string BooksOf(string writer, Func<string, string> name) =>
         string.Join(", ", Writers.Where(p => p.Value == writer).Select(p => p.Key).OrderBy(b => Array.IndexOf(BookData.UsfmIds, b)).Select(name));
 }

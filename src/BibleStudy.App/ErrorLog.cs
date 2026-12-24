@@ -85,7 +85,8 @@ static class ErrorLog
                 if (silent > limit && !reported) { reported = true; Book.Note($"the window has not answered for {silent / 1000} s"); }
                 if (Interlocked.CompareExchange(ref waiting, 1, 0) != 0) continue;   // still waiting for the last question
                 if (reported) { reported = false; Book.Note("the window answers again"); }
-                Dispatcher.UIThread.Post(() => { Interlocked.Exchange(ref answered, Environment.TickCount64); Interlocked.Exchange(ref waiting, 0); }, DispatcherPriority.Background);
+                try { Dispatcher.UIThread.Post(() => { Interlocked.Exchange(ref answered, Environment.TickCount64); Interlocked.Exchange(ref waiting, 0); }, DispatcherPriority.Background); }
+                catch { return; }   // the window thread is gone, the program is ending: nothing is left to watch, and an error here would count as a crash
             }
         }) { IsBackground = true, Name = "freeze watch", Priority = ThreadPriority.BelowNormal };
         watch.Start();
