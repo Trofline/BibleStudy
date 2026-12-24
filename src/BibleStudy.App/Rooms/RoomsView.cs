@@ -191,7 +191,7 @@ public sealed class RoomsView : UserControl
         if (_canvas.Shown?.Id != place.Id)
         {
             _canvas.Show(null, []); _waitPicture.Source = Picture(place.Id); _waitText.Text = L("{0} wird aufgebaut …", place.Name); _done.Value = 0; _wait.IsVisible = true; _card.IsEnabled = false;
-            Room room;
+            Room room; ErrorLog.Trace($"3D {place.Id}: building");
             try
             {
                 var progress = new Progress<double>(d => { if (!stop.IsCancellationRequested) _done.Value = d; });
@@ -201,6 +201,7 @@ public sealed class RoomsView : UserControl
             catch (Exception ex) { ErrorLog.Write(ex); _waitText.Text = L("Der Ort konnte nicht aufgebaut werden: {0}", ex.Message); return; }
             if (stop.IsCancellationRequested) return;
             _wait.IsVisible = false; _card.IsEnabled = true;
+            ErrorLog.Trace($"3D {place.Id}: built, {room.Tree.All.Count} faces, {GC.GetTotalMemory(false) >> 20} MB in use");
             _canvas.Show(room, place.Stations.Select(s => s.Name));
         }
         else { _wait.IsVisible = false; _card.IsEnabled = true; Tell(_canvas.Station); }

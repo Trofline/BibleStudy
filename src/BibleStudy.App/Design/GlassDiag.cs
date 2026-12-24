@@ -59,7 +59,9 @@ public partial class MainWindow
     {
         try
         {
-            await ShowWonderAsync(Wonder.Rooms);
+            // the way a person comes: the start page first
+            ShowHome(); await Task.Delay(4000);
+            await ShowWonderAsync(Wonder.Rooms); await Task.Delay(2000);
             var rooms = WonderPane.Rooms; var only = Environment.GetEnvironmentVariable("BIBLESTUDY_ROOM");
             foreach (var place in BibleStudy.Core.Rooms.RoomInfo.Load().Where(p => string.IsNullOrEmpty(only) || p.Id == only))
             {

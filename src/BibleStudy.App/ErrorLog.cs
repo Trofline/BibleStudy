@@ -50,6 +50,9 @@ static class ErrorLog
     /// <summary>Remembers a step for the next error ("view Explorer"). Only words of the program, never text of the user.</summary>
     public static void Step(string what) => Book.Step(what);
 
+    /// <summary>One line written at once, for what may end the program without an error (see <see cref="LogBook.Trace"/>). Only words of the program.</summary>
+    public static void Trace(string what) => Book.Trace(what);
+
     static string SystemLine() =>
         $"{RuntimeInformation.OSDescription.Trim()} {RuntimeInformation.ProcessArchitecture} · {RuntimeInformation.FrameworkDescription} · {Environment.ProcessorCount} cores · {GC.GetGCMemoryInfo().TotalAvailableMemoryBytes >> 20} MB";
 
