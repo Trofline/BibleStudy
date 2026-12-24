@@ -4964,5 +4964,8 @@
   "Weiterschreiben": "Keep writing",
   "Zuletzt gelöscht": "Recently deleted",
   "Tabelle für ein Dokument kopieren": "Copy table for a document",
-  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Table copied. Pasted into a document, it is a table again there."
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Table copied. Pasted into a document, it is a table again there.",
+  "Nachricht von BibleStudy": "Message from BibleStudy",
+  "Nachrichten von BibleStudy": "Messages from BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Show messages from BibleStudy (each one once; a file is read from GitHub for this, no data is sent)"
 }

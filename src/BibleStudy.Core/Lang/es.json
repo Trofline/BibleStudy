@@ -4964,5 +4964,8 @@
   "Weiterschreiben": "Seguir escribiendo",
   "Zuletzt gelöscht": "Eliminados recientemente",
   "Tabelle für ein Dokument kopieren": "Copiar la tabla para un documento",
-  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Tabla copiada. Al pegarla en un documento, allí vuelve a ser una tabla."
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Tabla copiada. Al pegarla en un documento, allí vuelve a ser una tabla.",
+  "Nachricht von BibleStudy": "Mensaje de BibleStudy",
+  "Nachrichten von BibleStudy": "Mensajes de BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Mostrar mensajes de BibleStudy (cada uno una vez; para ello se lee un archivo de GitHub, no se envían datos)"
 }

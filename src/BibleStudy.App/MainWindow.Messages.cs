@@ -121,6 +121,18 @@ public partial class MainWindow
         news.Click += async (_, _) => await ShowPatchNotesAsync();
         stack.Children.Add(news);
 
+        // the messages of the developer to everybody that hold right now
+        if (BroadcastsHere() is { Count: > 0 } messages)
+        {
+            stack.Children.Add(Head(L("Nachrichten von BibleStudy")));
+            foreach (var b in messages)
+            {
+                var read = new Button { Content = b.In(Loc.Code).Title, HorizontalAlignment = HorizontalAlignment.Left };
+                read.Click += (_, _) => { _messageCenter?.Close(); ShowBroadcasts([b]); };
+                stack.Children.Add(read);
+            }
+        }
+
         // the suggestions
         stack.Children.Add(Head(L("Vorschläge")));
         var on = new CheckBox { Content = L("Gelegentlich Vorschläge zeigen (höchstens einer am Tag)"), IsChecked = _settings.Suggestions };
