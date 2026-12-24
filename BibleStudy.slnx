@@ -12,5 +12,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BibleStudy.Tests/BibleStudy.Tests.csproj" />
+    <Project Path="tests/BibleStudy.ViewTests/BibleStudy.ViewTests.csproj" />
   </Folder>
 </Solution>
