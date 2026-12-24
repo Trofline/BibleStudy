@@ -28,6 +28,29 @@ Der Knopf **Querverweise** blendet Querverweise im Text ein und zeigt einen **Gr
 - **Knoten anklicken:** die Nachbarn leuchten auf.
 - **Doppelklick:** lädt mehr Nachbarn.
 
+### Mit den Graphen studieren
+
+Hinter jeder Linie stehen Verse. Ein Klick zeigt sie **mit Text in einer Liste neben dem Bild**, auf dem Handy darunter. Ein Tipp auf die Überschrift der Liste macht sie dort so hoch wie die Seite.
+
+| Ansicht | So kommst du zu den Versen |
+|---|---|
+| **Kreis**, **AT ↔ NT** | Buch anklicken: alle Verspaare dieses Buches. Danach ein zweites Buch oder ein Band anklicken: nur die Verse zwischen den beiden. |
+| **Bogen** | Kapitel anklicken |
+| **Netzwerk** | Kapitel anklicken, dann **Verse dazu**: die Verspaare zwischen diesem Kapitel und dem in der Mitte |
+| **Autoren** | Schreiber anklicken: die Verspaare seiner Bücher |
+| **Wort-, Personen-, Themen-Netz** | Knoten anklicken, dann **Verse dazu**: die Verse, die der Knoten mit dem in der Mitte gemeinsam hat |
+
+In der Liste kannst du:
+
+- **eingrenzen:** oben auf ein Buch klicken, dann bleiben nur die Verspaare mit diesem Buch.
+- **suchen:** ein Wort („Glaube“) oder eine Stelle („Jes 53“) eingeben. Für die Wortsuche wird die Übersetzung beim ersten Mal einmal ganz geladen.
+- **sortieren:** die wichtigsten zuerst (nach den Stimmen bei OpenBible.info) oder in Bibelreihenfolge.
+- **weiterlesen:** auf die Stelle klicken öffnet sie im Text. Kommst du zum Graphen zurück, ist die Liste noch da.
+
+Unter jedem Verspaar stehen **Merken**, **Markieren** (in deiner Farbe fürs Schnellmarkieren) und **Canvas** (beide Verse als Karten mit einem Pfeil dazwischen). Unter **Mehr** kannst du das Paar als eigenen Querverweis mit Notiz speichern, beide Stellen in Reitern öffnen (am PC), auf die Leseliste setzen oder den Text kopieren.
+
+**Alle …** nimmt die Liste, wie sie gerade ist: als **Studien-Dokument** mit Platz für deine Gedanken (bis 100 Paare), auf eine Canvas (bis 12 Paare) oder auf die Leseliste.
+
 ### Mehrere Begriffe verbinden
 
 Im Wort-, Personen- und Themen-Netz kannst du mehrere Begriffe mit **+** verbinden, zum Beispiel „Tag + Herr“ oder „Petrus + Johannes“. Das Netz zeigt dann nur, was zu allen zusammen passt: Verse bzw. Kapitel, in denen alle vorkommen.
@@ -40,7 +63,7 @@ Im Wort-, Personen- und Themen-Netz kannst du mehrere Begriffe mit **+** verbind
 
 ## 9.3 Verweis-Netz (AT ↔ NT)
 
-**Strg+K → „Verweis-Netz“** zeigt die Querverweise zwischen AT- und NT-Büchern als Bild. Ein Klick auf ein Buch zeigt seine Verse.
+**Strg+K → „Verweis-Netz“** zeigt die Querverweise zwischen AT- und NT-Büchern als Bild. Ein Klick auf ein Buch oder eine Linie zeigt die Verse dahinter (siehe *Mit den Graphen studieren* oben).
 
 ## 9.4 Karte
 
@@ -64,7 +87,13 @@ Die Jahre sind Näherungswerte, im Alten Testament meist nach James Ussher.
 
 ## 9.6 Stammbaum
 
-**Ansichten → Stammbaum** zeigt den Stammbaum einer Person. Wähle eine Person, und die Beziehungen (Eltern, Kinder, Ehepartner) werden als Baum gezeichnet.
+Unter **Ansichten → Stammbaum** steht eine Person in der Mitte: darüber am goldenen Faden die Eltern und Großeltern, daneben die Geschwister, auf der Karte die Ehepartner, darunter die Kinder.
+
+- **Weitergehen:** Klicke oder tippe auf einen Namen, und diese Person rückt mit ihrer Familie in die Mitte. Der Pfeil neben „Zum Text“ führt zurück. Die kleine Zahl an einem Namen sagt, wie viele Kinder die Person hat.
+- **Suchen:** Das Suchfeld kennt die Namen deiner Sprache und die englischen. Bei gleichen Namen (Tamar, Maria) steht dabei, wessen Kind die Person ist.
+- **Weiter zurück:** „Ältere Generationen zeigen“ holt jedes Mal fünf weitere dazu.
+- **Größe:** am PC mit **−** und **+** oder **Strg + Mausrad**, am Handy mit zwei Fingern.
+- **In die Bibel:** Die Karte öffnet die erste Stelle, die die Person nennt, und sucht auf Wunsch alle Verse.
 
 ## 9.7 Orte in 3D (Beta)
 

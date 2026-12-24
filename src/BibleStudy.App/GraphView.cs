@@ -42,7 +42,15 @@ public sealed class GraphView : UserControl
     readonly ToggleButton _otntBtn = new() { Content = L("AT ↔ NT") };
     readonly ComboBox _strengthBox = new() { ItemsSource = new[] { L("alle Verweise"), L("ab 10 je Buchpaar"), L("ab 30 je Buchpaar"), L("ab 100 je Buchpaar") }, SelectedIndex = 1, Width = 170, IsVisible = false };
     int _mode;   // 0 network, 1 arcs, 2 Old Testament ↔ New Testament
+    /// <summary>The verses of a book are asked for in the search.</summary>
     public event Action<string>? OtNtBookPicked;
+    /// <summary>kind ("word", "person", "topic"), the node, the node in the middle (null: none, or it is the node itself) → the verses behind it.</summary>
+    public Func<string, string, string?, Task<IReadOnlyList<StudyPair>>>? NetVerses { get; set; }
+    /// <summary>The verses behind what was clicked, beside the picture (on a narrow page below it).</summary>
+    public GraphStudyPanel Study { get; } = new() { IsVisible = false };
+    readonly Button _versesBtn = new() { Content = L("Verse dazu"), Classes = { "primary" } };
+    bool _studyHigh;
+    int _studyVersion;
     readonly ToggleButton _netBtn = new() { Content = L("Netzwerk"), IsChecked = true };
     readonly ToggleButton _arcBtn = new() { Content = L("Bogen") };
     readonly ComboBox _dirBox = new() { ItemsSource = new[] { L("Von hier"), L("Hierher"), L("Beide") }, SelectedIndex = 2, Width = 110 };
@@ -92,9 +100,9 @@ public sealed class GraphView : UserControl
         var low = Bounds.Height is > 0 and < 420;
         var narrow = Bounds.Width is > 0 and < 600 || low;
         _detailScroll.MaxHeight = low ? Math.Max(60, Bounds.Height * 0.25) : Bounds.Width < 600 ? Math.Max(110, Bounds.Height * 0.3) : Math.Max(80, Bounds.Height * 0.25);
-        _legendScroll.IsVisible = !low;
         if (low && !_low) { _detailFolded = true; FoldDetail(true); }
         _low = low;
+        FitStudy();
         if (narrow == _narrow) return;
         _narrow = narrow;
         foreach (var v in _views) (v.Parent as Panel)?.Children.Remove(v);
@@ -140,6 +148,33 @@ public sealed class GraphView : UserControl
         FoldDetail(narrow && _detailFolded);
     }
 
+    /// <summary>
+    /// The list of verses stands at the right where there is the width for both, otherwise below the picture; there a tap on its head gives it
+    /// the whole page and back. While it is open below, the details, the hint and the legend make room.
+    /// </summary>
+    void FitStudy()
+    {
+        var open = Study.IsVisible;
+        double w = Bounds.Width, h = Bounds.Height;
+        if (w <= 0 || h <= 0) return;
+        var beside = w >= 640;
+        DockPanel.SetDock(Study, beside ? Dock.Right : Dock.Bottom);
+        Study.Width = beside ? Math.Clamp(w * 0.34, 300, 460) : double.NaN;
+        Study.Height = beside ? double.NaN : _studyHigh ? Math.Max(160, h - 48) : Math.Max(160, h * 0.56);
+        Study.BorderThickness = beside ? new(1, 0, 0, 0) : new(0, 1, 0, 0);
+        Study.Fit(low: beside ? h < 480 : !_studyHigh);
+        var below = open && !beside;
+        _hintRow.IsVisible = !below;
+        _legendScroll.IsVisible = !_low && !below;
+        _strip.IsVisible = !(below && _studyHigh);
+        _detail.IsVisible = _detailWanted && !below;
+    }
+
+    bool _detailWanted;
+
+    /// <summary>The card with the details of a chapter or node; it waits while the list of verses has its place.</summary>
+    void WantDetail(bool on) { _detailWanted = on; FitStudy(); if (Bounds.Width <= 0) _detail.IsVisible = on; }
+
     /// <summary>On a phone: the chips and buttons of the details fold away below their head (chapter and counts).</summary>
     void FoldDetail(bool folded)
     {
@@ -167,7 +202,7 @@ public sealed class GraphView : UserControl
         _viewPicker.ItemsSource = new[] { _netBtn, _arcBtn, _otntBtn, _chordBtn, _authorBtn, _wordBtn, _personBtn, _topicBtn }.Select(b => (string)b.Content!).ToList();
         _viewPicker.SelectionChanged += (_, _) => { if (!_picking && _viewPicker.SelectedIndex >= 0 && _viewPicker.SelectedIndex != _mode) SetView(_viewPicker.SelectedIndex); };
 
-        _detailActions.Children.Add(_centerBtn); _detailActions.Children.Add(_expandBtn); _detailActions.Children.Add(_openBtn);
+        _detailActions.Children.Add(_versesBtn); _detailActions.Children.Add(_centerBtn); _detailActions.Children.Add(_expandBtn); _detailActions.Children.Add(_openBtn);
         foreach (var b in _detailActions.Children) b.Margin = new(0, 6, 8, 0);
 
         var host = new Grid { Children = { _net, _arc, _otnt, _chord, _force, _buildPanel } };
@@ -190,16 +225,25 @@ public sealed class GraphView : UserControl
         _detailHead.Children.Add(headText); _detailHead.Children.Add(_detailChevron);
         _detailHead.Tapped += (_, _) => { if (_narrow != true) return; _detailFolded = !_detailFolded; FoldDetail(_detailFolded); };
         _detailInfo.TextWrapping = TextWrapping.Wrap;
-        _detailScroll.Content = new StackPanel { Children = { _detailChips, _detailActions } };
+        _detailScroll.Content = new StackPanel { Children = { _detailActions, _detailChips } };
         _detail.Child = new StackPanel { Children = { _detailHead, _detailScroll } };
         var bottom = new StackPanel { Children = { _detail, _legendScroll } };
         var dock = new DockPanel();
         var hintRow = _hintRow;
         hintRow.Child = _hint;
-        DockPanel.SetDock(strip, Dock.Top); DockPanel.SetDock(_viewRow, Dock.Top); DockPanel.SetDock(hintRow, Dock.Top); DockPanel.SetDock(bottom, Dock.Bottom);
-        dock.Children.Add(_viewRow); dock.Children.Add(strip); dock.Children.Add(hintRow); dock.Children.Add(bottom); dock.Children.Add(host);
+        DockPanel.SetDock(strip, Dock.Top); DockPanel.SetDock(_viewRow, Dock.Top); DockPanel.SetDock(hintRow, Dock.Top); DockPanel.SetDock(bottom, Dock.Bottom); DockPanel.SetDock(Study, Dock.Right);
+        dock.Children.Add(_viewRow); dock.Children.Add(strip); dock.Children.Add(hintRow); dock.Children.Add(Study); dock.Children.Add(bottom); dock.Children.Add(host);
         Content = dock;
         _strip = strip;
+        Study.CloseRequested += CloseStudy;
+        Study.HeadTapped += () => { if (Bounds.Width >= 640) return; _studyHigh = !_studyHigh; FitStudy(); };
+        Study.PartnerChosen += book =>
+        {
+            // the picture shows what the list shows
+            if (_mode == 3) _chord.Choose(_studyBook, book);
+            else if (_mode == 2) _otnt.Choose(_studyBook, book);
+        };
+        _versesBtn.Click += async (_, _) => { if (_mode >= 4) await StudyNodeAsync(_force.SelectedNode); else await StudyChapterAsync(_selected); };
         _views = [back, _netBtn, _arcBtn, _otntBtn, _chordBtn, _authorBtn, _wordBtn, _personBtn, _topicBtn];
         SizeChanged += (_, _) => FitToWidth();
 
@@ -210,22 +254,22 @@ public sealed class GraphView : UserControl
         _wordBtn.Click += (_, _) => SetView(5);
         _personBtn.Click += (_, _) => SetView(6);
         _topicBtn.Click += (_, _) => SetView(7);
-        _chord.BookClicked += id => OtNtBookPicked?.Invoke(id);
+        _chord.Picked += async (a, b) => await StudyBooksAsync(a, b);
         _chord.Hint += text => _hint.Text = text;
         _netGo.Click += async (_, _) => await LoadNetAsync(_netInput.Text ?? "", expand: false);
         _netInput.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await LoadNetAsync(_netInput.Text ?? "", expand: false); };
         _force.Hovered += text => { if (_mode >= 4) _hint.Text = text; };
-        _force.Selected += ShowNetDetail;
+        _force.Selected += async node => { ShowNetDetail(node); if (node is not null && (_mode == 4 || Study.IsVisible)) await StudyNodeAsync(node); };
         _force.Expand += async node => await LoadNetAsync(node.Key, expand: true);
         _strengthBox.SelectionChanged += (_, _) => DrawOtNt();
         _otnt.Hint += text => _hint.Text = text;
-        _otnt.BookClicked += id => OtNtBookPicked?.Invoke(id);
+        _otnt.Picked += async (a, b) => await StudyBooksAsync(a, b);
         _arcBtn.Click += (_, _) => SetView(1);
         _dirBox.SelectionChanged += (_, _) => ResetNetwork();
         _countSlider.ValueChanged += (_, _) => { _countLabel.Text = L("Anzahl {0}", (int)_countSlider.Value); ResetNetwork(); };
         _arcSlider.ValueChanged += (_, _) => ReconfigureArcs();
         _bookBox.SelectionChanged += (_, _) => { if (!_loadingBooks) { _arcBook = _bookBox.SelectedIndex - 1; ReconfigureArcs(); } };
-        _resetBtn.Click += (_, _) => { if (IsArc) { _arc.ResetView(); _arcBook = -1; _bookBox.SelectedIndex = 0; _selected = -1; _detail.IsVisible = false; ReconfigureArcs(); } else ResetNetwork(); };
+        _resetBtn.Click += (_, _) => { if (IsArc) { _arc.ResetView(); _arcBook = -1; _bookBox.SelectedIndex = 0; _selected = -1; CloseStudy(); WantDetail(false); ReconfigureArcs(); } else ResetNetwork(); };
         _centerBtn.Click += (_, _) => { if (_selected >= 0) { _center = _selected; ResetNetwork(); } };
         _expandBtn.Click += async (_, _) =>
         {
@@ -237,9 +281,9 @@ public sealed class GraphView : UserControl
             if (_mode >= 5) { if (_force.SelectedNode is { } n) NetOpen?.Invoke(_mode switch { 5 => "word", 6 => "person", _ => "topic" }, n.Key); }
             else OpenNode(_selected);
         };
-        _net.Selected += n => { _selected = n; ShowDetail(n); };
+        _net.Selected += async n => { _selected = n; ShowDetail(n); if (Study.IsVisible && n >= 0) await StudyChapterAsync(n); };
         _net.Open += OpenNode;
-        _arc.Selected += n => { _selected = n; ShowDetail(n); };
+        _arc.Selected += async n => { _selected = n; await StudyChapterAsync(n); };
         _arc.BookPicked += b => { _arcBook = b; _bookBox.SelectedIndex = b + 1; ReconfigureArcs(); };
         _arc.Open += OpenNode;
         _arc.Hovered += text => _hint.Text = text;
@@ -261,7 +305,7 @@ public sealed class GraphView : UserControl
         OpenChapter?.Invoke(c.Book, c.Chapter);
     }
 
-    void SetView(int mode)
+    internal void SetView(int mode)
     {
         _mode = mode;
         var toggles = new[] { _netBtn, _arcBtn, _otntBtn, _chordBtn, _authorBtn, _wordBtn, _personBtn, _topicBtn };
@@ -276,13 +320,13 @@ public sealed class GraphView : UserControl
         _netInput.IsVisible = _netGo.IsVisible = mode >= 5;
         _resetBtn.IsVisible = mode <= 1;
         _buildPanel.IsVisible = mode <= 4 && !ready && _promptShown;
-        _selected = -1; _detail.IsVisible = false;
+        _selected = -1; CloseStudy(); WantDetail(false);
         _hint.Text = mode switch
         {
-            1 => L("Kapitel anklicken: Verbindungen. Buchleiste anklicken: filtern."),
-            2 => L("Jede Linie verbindet ein NT-Buch (rechts) mit einem AT-Buch (links); je dicker, desto mehr Verweise. Buch anklicken: seine Verse in der Suche."),
-            3 => L("Alle Bücher im Kreis, die Bänder zeigen die Querverweise dazwischen. Buch anklicken: seine Verse in der Suche."),
-            4 => L("Die Bibelschreiber (nach der traditionellen Zuschreibung, bei einigen Büchern umstritten) und die Verweise zwischen ihren Büchern. Knoten ziehen, Mausrad: zoomen."),
+            1 => L("Kapitel anklicken: seine Verse und wohin sie verweisen. Buchleiste anklicken: filtern."),
+            2 => L("Jede Linie verbindet ein NT-Buch (rechts) mit einem AT-Buch (links); je dicker, desto mehr Verweise. Buch, zweites Buch oder Linie anklicken: die Verse dahinter lesen."),
+            3 => L("Alle Bücher im Kreis, die Bänder zeigen die Querverweise dazwischen. Buch, zweites Buch oder Band anklicken: die Verse dahinter lesen."),
+            4 => L("Die Bibelschreiber (nach der traditionellen Zuschreibung, bei einigen Büchern umstritten) und die Verweise zwischen ihren Büchern. Schreiber anklicken: die Verse dahinter lesen."),
             5 => L("Wort eingeben: die Wörter, die oft in denselben Versen stehen (KJV mit Strong-Nummern). Mehrere mit +: nur Verse, in denen alle vorkommen. Doppelklick auf einen Knoten: mehr davon."),
             6 => L("Person eingeben: wer in denselben Kapiteln vorkommt. Mehrere mit +: nur Kapitel, in denen alle vorkommen. Doppelklick auf einen Knoten: mehr davon."),
             7 => L("Thema eingeben: verwandte Wörter und wie oft sie gemeinsam in einem Vers stehen. Doppelklick auf einen Knoten: mehr davon."),
@@ -372,13 +416,13 @@ public sealed class GraphView : UserControl
 
     void ShowNetDetail(NetNode? node)
     {
-        if (node is null) { _detail.IsVisible = false; return; }
+        if (node is null || _mode == 4) { WantDetail(false); return; }
         _detailTitle.Text = node.Label;
         _detailInfo.Text = node.Sub ?? "";
         _detailChips.Children.Clear();
         _centerBtn.IsVisible = false;
-        _expandBtn.IsVisible = _mode >= 5; _openBtn.IsVisible = _mode >= 5;
-        _detail.IsVisible = true;
+        _expandBtn.IsVisible = _openBtn.IsVisible = true;
+        WantDetail(true);
     }
 
     /// <summary>The cross references between the testaments, added up per pair of books.</summary>
@@ -449,6 +493,7 @@ public sealed class GraphView : UserControl
         if (_graph is null) return;
         var node = _graph.Index(book, chapter);
         if (node < 0) return;
+        if (Study.IsVisible) return;   // back from a verse of the list: the picture and the list are where they were
         _center = node;
         if (_mode == 0) ResetNetwork();
     }
@@ -471,7 +516,7 @@ public sealed class GraphView : UserControl
 
     void ShowDetail(int node)
     {
-        if (_graph is null || node < 0) { _detail.IsVisible = false; return; }
+        if (_graph is null || node < 0) { WantDetail(false); return; }
         var outgoing = _graph.Neighbors(node, EdgeDirection.Outgoing);
         var incoming = _graph.Neighbors(node, EdgeDirection.Incoming);
         _detailTitle.Text = NodeName(node);
@@ -486,7 +531,74 @@ public sealed class GraphView : UserControl
             _detailChips.Children.Add(chip);
         }
         _centerBtn.IsVisible = _expandBtn.IsVisible = _mode == 0;
-        _detail.IsVisible = true;
+        WantDetail(true);
+    }
+
+    // ---- the verses behind the picture ------------------------------------------------------------------------------------------
+
+    string? _studyBook;
+
+    void CloseStudy()
+    {
+        _studyVersion++; _studyBook = null; _studyHigh = false;
+        Study.IsVisible = false;
+        _chord.Choose(null, null); _otnt.Choose(null, null);
+        FitStudy();
+    }
+
+    /// <summary>The verses of a book in the search, as the list of verses offers it.</summary>
+    internal void SearchBook(string id) => OtNtBookPicked?.Invoke(id);
+
+    /// <summary>Opens the list at once and fills it when the verses are found (that is a look through 340,000 references).</summary>
+    async Task StudyAsync(string title, Func<Task<IReadOnlyList<StudyPair>>> find, string? partner = null, string? book = null)
+    {
+        var version = ++_studyVersion;
+        Study.Wait(title);
+        Study.IsVisible = true; FitStudy();
+        IReadOnlyList<StudyPair> pairs;
+        try { pairs = await find(); }
+        catch (Exception ex) { _hint.Text = L("Fehler: ") + NetError.Describe(ex); pairs = []; }
+        if (version == _studyVersion) await Study.ShowAsync(title, pairs, _bookName, partner, book);
+    }
+
+    static Func<Task<IReadOnlyList<StudyPair>>> Links(CrossRefGraph graph, LinkScope a, LinkScope? b = null) =>
+        () => Task.Run<IReadOnlyList<StudyPair>>(() => LinkStudy.Find(graph, a, b));
+
+    /// <summary>A book and everything it points to; with a second book the list starts narrowed to that one.</summary>
+    internal async Task StudyBooksAsync(string? first, string? second)
+    {
+        if (_graph is not { } graph) return;
+        if (first is null) { CloseStudy(); return; }
+        if (Study.IsVisible && _studyBook == first && _studyFilled == first) { await Study.NarrowAsync(second); return; }
+        _studyBook = first; _studyFilled = null;
+        var otherSide = _mode == 2 ? new LinkScope(_graph.Books.Select(b => b.Book).Where(b => BookCategories.IsNewTestament(BookCategories.Of(b)) != BookCategories.IsNewTestament(BookCategories.Of(first))).ToList()) : null;
+        await StudyAsync(_bookName(first), Links(graph, LinkScope.Of(first), otherSide), second, first);
+        if (_studyBook == first) _studyFilled = first;
+    }
+    string? _studyFilled;
+
+    /// <summary>In the network the pairs between the middle and the chosen chapter, otherwise everything a chapter points to.</summary>
+    async Task StudyChapterAsync(int node)
+    {
+        if (_graph is not { } graph) return;
+        if (node < 0) { CloseStudy(); return; }
+        var c = graph.At(node); var scope = LinkScope.Of(c.Book, c.Chapter);
+        if (_mode == 0 && node != _center && graph.Weight(_center, node, EdgeDirection.Both) > 0)
+        {
+            var m = graph.At(_center);
+            await StudyAsync($"{NodeName(_center)} ↔ {NodeName(node)}", Links(graph, LinkScope.Of(m.Book, m.Chapter), scope));
+        }
+        else await StudyAsync(NodeName(node), Links(graph, scope));
+    }
+
+    async Task StudyNodeAsync(NetNode? node)
+    {
+        if (node is null) return;
+        if (_mode == 4) { if (_graph is { } graph) await StudyAsync(node.Label, Links(graph, new LinkScope(AuthorMap.BooksOf(node.Key)))); return; }
+        if (NetVerses is not { } verses) return;
+        var kind = _mode switch { 5 => "word", 6 => "person", _ => "topic" };
+        var middle = _force.CenterNode is { } m && m.Key != node.Key ? m : null;
+        await StudyAsync(middle is null ? node.Label : $"{middle.Label} + {node.Label}", () => verses(kind, node.Key, middle?.Key));
     }
 }
 

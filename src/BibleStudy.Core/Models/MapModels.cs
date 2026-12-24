@@ -64,4 +64,8 @@ public sealed class WorldMap
 
 /// <summary>A person of the family tree (Theographic): parents, children and years (negative = BC).</summary>
 public sealed record PersonNode(string Id, string Name, string Gender, int? BirthYear, int? DeathYear,
-    IReadOnlyList<(string Id, string Name)> Parents, IReadOnlyList<(string Id, string Name)> Children, IReadOnlyList<(string Id, string Name)> Partners);
+    IReadOnlyList<(string Id, string Name)> Parents, IReadOnlyList<(string Id, string Name)> Children, IReadOnlyList<(string Id, string Name)> Partners)
+{
+    /// <summary>The verses that name the person, in the order of the Bible.</summary>
+    public IReadOnlyList<VerseRef> References { get; init; } = [];
+}

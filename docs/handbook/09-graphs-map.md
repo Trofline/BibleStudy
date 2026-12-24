@@ -28,6 +28,29 @@ The **Cross-references** button shows cross-references in the text and displays 
 - **Clicking a node:** its neighbors light up.
 - **Double-clicking:** loads more neighbors.
 
+### Studying with the graphs
+
+There are verses behind every line. A click shows them **with their text in a list beside the picture**, on a phone below it. There, a tap on the heading of the list makes it as high as the page.
+
+| View | How to get to the verses |
+|---|---|
+| **Circle**, **OT ↔ NT** | Click a book: all pairs of verses of this book. Then click a second book or a ribbon: only the verses between the two. |
+| **Arc** | Click a chapter |
+| **Network** | Click a chapter, then **Its verses**: the pairs of verses between this chapter and the one in the middle |
+| **Writers** | Click a writer: the pairs of verses of their books |
+| **Word, people and topic network** | Click a node, then **Its verses**: the verses the node shares with the one in the middle |
+
+In the list you can:
+
+- **narrow it down:** click a book at the top, and only the pairs with this book remain.
+- **search:** type a word ("faith") or a passage ("Isa 53"). For the word search, the translation is loaded completely once, the first time.
+- **sort:** the most important first (by the votes at OpenBible.info) or in Bible order.
+- **read on:** clicking the reference opens it in the text. When you come back to the graph, the list is still there.
+
+Below each pair are **Bookmark**, **Highlight** (in your quick highlight color) and **Canvas** (both verses as cards with an arrow between them). Under **More** you can save the pair as your own cross-reference with a note, open both passages in tabs (on a PC), put them on the reading list or copy the text.
+
+**All …** takes the list as it is now: as a **study document** with room for your thoughts (up to 100 pairs), onto a canvas (up to 12 pairs) or to the reading list.
+
 ### Connecting several terms
 
 In the word, people and topic networks, you can connect several terms with **+**, for example "day + Lord" or "Peter + John". The network then shows only what fits all of them together: verses or chapters, respectively, in which all of them appear.
@@ -40,7 +63,7 @@ In the word, people and topic networks, you can connect several terms with **+**
 
 ## 9.3 Reference network (OT ↔ NT)
 
-**Ctrl+K → "Reference network"** shows the cross-references between OT and NT books as a picture. Clicking a book shows its verses.
+**Ctrl+K → "Reference network"** shows the cross-references between OT and NT books as a picture. Clicking a book or a line shows the verses behind it (see *Studying with the graphs* above).
 
 ## 9.4 Map
 
@@ -64,7 +87,13 @@ The years are approximate; in the Old Testament they mostly follow James Ussher.
 
 ## 9.6 Family tree
 
-**Views → Family tree** shows a person's family tree. Choose a person, and the relationships (parents, children, spouses) are drawn as a tree.
+Under **Views → Family tree** one person stands in the middle: above them, on the golden thread, the parents and grandparents, beside it the brothers and sisters, on the card the wives or husbands, below the children.
+
+- **Move on:** click or tap a name, and that person moves into the middle with their family. The arrow next to "Back to text" returns to the person before. The small number at a name says how many children the person has.
+- **Search:** the search field knows the names of your language and the English ones. Where several share a name (Tamar, Mary), it says whose child each one is.
+- **Further back:** "Show older generations" adds five more each time.
+- **Size:** on a PC with **−** and **+** or **Ctrl + mouse wheel**, on a phone with two fingers.
+- **Into the Bible:** the card opens the first passage that names the person and finds all verses if you like.
 
 ## 9.7 Places in 3D (beta)
 

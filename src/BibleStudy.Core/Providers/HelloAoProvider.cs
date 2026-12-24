@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.Core.Providers;
@@ -302,7 +303,12 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
             e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object).Select(x => (Str(x, "id"), Str(x, "name"))).ToList() : [];
         static int? Year(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : null;
         var parents = Named(p, "father").Concat(Named(p, "mother")).ToList();
-        return new PersonNode(Str(p, "id"), Str(p, "name"), Str(p, "gender"), Year(p, "birthYear"), Year(p, "deathYear"), parents, Named(p, "children"), Named(p, "partners"));
+        return new PersonNode(Str(p, "id"), Str(p, "name"), Str(p, "gender"), Year(p, "birthYear"), Year(p, "deathYear"), parents, Named(p, "children"), Named(p, "partners"))
+        {
+            References = p.TryGetProperty("references", out var refs) && refs.ValueKind == JsonValueKind.Array
+                ? refs.EnumerateArray().Select(x => new VerseRef(Str(x, "book"), x.GetProperty("chapter").GetInt32(), x.GetProperty("verse").GetInt32()))
+                    .OrderBy(r => Array.IndexOf(BookData.UsfmIds, r.Book)).ThenBy(r => r.Chapter).ThenBy(r => r.Verse).ToList() : [],
+        };
     }
 
     static string Str(JsonElement e, string name) =>
