@@ -4,9 +4,13 @@
 
 **Windows warnt vor dem Installer (SmartScreen).** Der Installer ist nicht signiert, weil das für kostenlose Software ohne Budget nicht vorgesehen ist. Vergleiche die Prüfsumme der Datei mit `SHA256SUMS.txt` aus dem Release. Bei „Weitere Informationen → Trotzdem ausführen“ startet er.
 
-**Linux/macOS startet nicht.** Die Pakete sind unter Windows gebaut und kaum getestet. Lies `README-Linux.txt` bzw. `README-macOS.txt` im Paket; auf dem Mac startest du `Start-BibleStudy.command`. Bitte melde Probleme als Ticket (Feedback-Knopf).
+**macOS sperrt das Programm.** BibleStudy ist nicht bei Apple angemeldet. Versuche es einmal zu öffnen und wähle dann *Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen*. Steht da „ist beschädigt“, nimm das ZIP statt der `.dmg` und führe `Start-BibleStudy.command` aus, wie es in `README-macOS.txt` steht.
+
+**Linux startet nicht.** Lies `README-Linux.txt` im Paket. Bitte melde Probleme als Ticket (Feedback-Knopf).
 
 **Das Programm zeigt nur ein weißes Fenster oder stürzt ab.** *Einstellungen → Feedback → Letzten Fehler anzeigen* nennt, was protokolliert wurde. Hänge das einem Ticket an.
+
+**Eine neue Version macht Probleme.** *Einstellungen → Updates → Andere Version installieren …* geht zu einer älteren zurück; vorher werden deine Daten gesichert. Startet eine neue Version gar nicht, kommt die alte von selbst zurück.
 
 ## 17.2 Texte fehlen oder laden nicht
 
@@ -18,21 +22,23 @@
 
 ## 17.3 Bedienung
 
-**Beim Rechtsklick erscheint ein „Kopieren Strg+C“-Knopf statt des Menüs.** Das war ein Fehler früherer Versionen und ist behoben. Das Vers-Menü bleibt jetzt oben, *Markierten Text kopieren* steht in ihm.
+**Ich finde einen Knopf oder Reiter nicht.** Wahrscheinlich ist der Einfach-Modus an. *Alle Funktionen zeigen* oben (am Handy unter *Mehr*) holt alles zurück (siehe [Kapitel 1.7](01-erste-schritte.md)).
 
 **„Wort erklären“ ist grau.** Markiere erst ein einzelnes Wort (oder zwei) im Text, dann Rechtsklick.
 
 **Ein Kürzel tut nichts.** Prüfe in den Einstellungen, ob es anders belegt wurde. Strg+B im Editor macht Text fett, nicht die Leiste.
 
+**Es bewegt sich zu viel, oder es ruckelt.** *Einstellungen → Aussehen → Reduzierte Bewegung* macht alle Animationen halb so stark; Animationen, Glassy Look und lebende Landschaften lassen sich auch einzeln abschalten.
+
 **Meine Parallel-Spalten haben zu ähnliche Farben.** Ändere sie über den Farb-Knopf in der Parallel-Leiste ([Kapitel 2.5](02-lesen.md)).
 
-**Die Leiste ist zu voll.** Wechsle auf *Easy* oder lagere selten gebrauchte Ansichten in eigene Fenster aus.
+**Die Leiste ist zu voll.** Schalte in den Einstellungen den *Einfach-Modus* ein oder lagere selten gebrauchte Ansichten in eigene Fenster aus.
 
 ## 17.4 Daten
 
-**Ich habe etwas gelöscht.** Suche in den automatischen Sicherungen (*Einstellungen → Sicherung*) und importiere die ZIP als neuen Vault.
+**Ich habe etwas gelöscht.** Schau zuerst in den **Papierkorb** (unten im Baum des Explorers): Gelöschtes bleibt dort 30 Tage. Einen älteren Text einer Notiz oder eines Dokuments findest du unter *Frühere Fassungen …*. Sonst suche in den automatischen Sicherungen (*Einstellungen → Sicherung*) und importiere die ZIP als neuen Vault.
 
-**Ich möchte Daten auf einen anderen Computer mitnehmen.** *Exportieren …* auf dem alten, *Importieren …* auf dem neuen Gerät; oder kopiere den Ordner `Data` der portablen Version.
+**Ich möchte Daten auf einen anderen Computer mitnehmen.** Am einfachsten geht es mit der Synchronisation (siehe [Kapitel 19.3](19-handy.md)). Oder *Exportieren …* auf dem alten, *Importieren …* auf dem neuen Gerät; oder kopiere den Ordner `Data` der portablen Version.
 
 **Wo sind meine Daten?** Siehe [Kapitel 1.3](01-erste-schritte.md).
 
@@ -56,6 +62,6 @@ Siehe [Kapitel 10.4](10-zusammen-studieren.md).
 
 **Kann ich mehrere Fenster nebeneinander nutzen?** Ja: Ansichten aus der Leiste ziehen, auch auf einen zweiten Monitor. Als Layout speichern.
 
-**Wo melde ich einen Fehler?** Feedback-Knopf oben, oder direkt auf GitHub als Ticket.
+**Wo melde ich einen Fehler?** Feedback-Knopf oben (ohne Konto) oder direkt auf GitHub als Ticket. Antworten findest du unter *Mein Feedback*.
 
 **Wo sehe ich, was neu ist?** Auf die Versionsnummer in der Fußzeile klicken (Patch Notes).

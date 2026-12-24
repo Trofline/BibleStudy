@@ -1,14 +1,14 @@
 # 14. Keyboard shortcuts
 
-All shortcuts in the first table can be changed (*Settings → Keyboard shortcuts* or the *Keyboard shortcuts* button at the top). The table shows the **default assignment**. On a Mac, "Ctrl" usually means the Command key, depending on your system settings.
+All shortcuts in the first table can be changed (*Settings → Windows and shortcuts* or the *Keyboard shortcuts* button at the top). The table shows the **default assignment**. On a Mac, "Ctrl" usually means the Command key, depending on your system settings.
 
 ## 14.1 Changeable shortcuts
 
 | Shortcut | Effect |
 |---|---|
-| Ctrl+K | Go to passage or search |
+| Ctrl+K | Command palette: go to a passage, search, commands |
 | Ctrl+F | Open search |
-| Alt+← | Back to the previous passage |
+| Alt+← / Alt+→ | Back to the previous passage / forward again |
 | Alt+Home | Home |
 | Ctrl+← | Previous chapter |
 | Ctrl+→ | Next chapter |
@@ -21,10 +21,14 @@ All shortcuts in the first table can be changed (*Settings → Keyboard shortcut
 | Ctrl+B | Side panel on/off |
 | Ctrl+T | Switch theme (light/dark) |
 | F11 | Focus mode (text only) |
+| F5 | Start presentation (projector, TV) |
+| Ctrl+Space | Loupe at the mouse pointer on/off |
 | Ctrl+G | Open verse overview |
 | Ctrl+Shift+D | Open documents |
 | Ctrl+Shift+O | Detach the current side panel |
-| Ctrl+W | Close the current tab at the top (Reading stays) |
+| Ctrl+Shift+T | New reading tab |
+| Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
+| Ctrl+W | Close the current tab at the top (the last reading tab stays) |
 
 Several of these shortcuts also work while you're typing in a text field (for example Ctrl+K).
 
@@ -93,6 +97,7 @@ The column colors of the Parallel view have no keyboard shortcut; they're found 
 | ↑ / ↓ | Scroll the text; with a verse chosen: verse above / below |
 | Shift + ↑ / ↓ | Choose several verses |
 | ← / → | Previous / next chapter |
+| A number | Jump to that verse |
 | Space | Show the colors for the chosen verses |
 | In the colors: arrow keys, Enter, Esc | Pick a color, apply it, close |
 | Tab / Shift+Tab (Materials) | Next / previous open file |
@@ -103,16 +108,18 @@ The column colors of the Parallel view have no keyboard shortcut; they're found 
 
 | Key | Effect |
 |---|---|
-| → / ↓ / Space / Page down | Next |
-| ← / ↑ / Page up | Back |
-| B | Black screen and back |
-| F11 or double click | Full screen on/off |
+| → / ↓ / Space / Page down / Enter | Next |
+| ← / ↑ / Page up / Backspace | Back |
+| B or . | Black screen and back |
+| L | Change the background: landscape, night, paper |
+| + / − | Larger / smaller text |
+| F11, F or double click | Full screen on/off |
 | Esc | Close the projector view |
 
 
 ## 14.7 Bring BibleStudy to the front from anywhere (Windows)
 
-A shortcut that works **in all of Windows**: it brings BibleStudy to the front even when another program is in front, the window is minimized or BibleStudy sits in the tray. It is at the very bottom of the **list of shortcuts** (*Settings → Windows and start → Shortcuts* or the *Shortcuts* button at the top) as **Bring BibleStudy to the front from anywhere**, **Ctrl+Alt+B** from the start.
+A shortcut that works **in all of Windows**: it brings BibleStudy to the front even when another program is in front, the window is minimized or BibleStudy sits in the tray. It is at the very bottom of the **list of shortcuts** (*Settings → Windows and shortcuts* or the *Shortcuts* button at the top) as **Bring BibleStudy to the front from anywhere**, **Ctrl+Alt+B** from the start.
 
 - **Changing it:** click the combination, then press the new keys, as with the other shortcuts. It needs **Ctrl or Alt** and a letter, digit, F or arrow key.
 - **On and off:** below the list the box *Switch on the shortcut for all of Windows* turns it on or off. It is **on** from the start.

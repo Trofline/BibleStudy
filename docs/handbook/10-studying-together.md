@@ -47,8 +47,11 @@ For a person in the same network, **Send friend request** appears, and also in a
 ## 10.2 What you can do
 
 - **Chat.** The chat is a tile of its own with a fixed height: new messages appear at the bottom and stay in view, the buttons around it do not move. If you scrolled up, **New messages ↓** takes you back down. You see when the other person is typing. While the page is closed, a small notice shows new messages.
-- **Chat saved.** The chat and shared verses are saved only on your device, separately for each person. When you are in a room with the same person again (recognised by their fixed ID, not by the name), your earlier chat is at the top; with someone else a new one begins. Turn it off or empty it: **Settings → My data → Chats**.
+- **Chat saved.** The chat and shared verses are saved only on your device, separately for each person. When you are in a room with the same person again (recognised by their fixed ID, not by the name), your earlier chat is at the top; with someone else a new one begins. Turn it off or empty it: **Settings → Vaults → Chats**.
 - **Lead:** whoever taps **I lead** sets the passage. Everyone else jumps along automatically until they turn the page themselves; then **Follow again** appears.
+- **Scrolling along:** while someone leads, scrolling is passed on too. The verse in the middle of the leader's window is in the middle for everyone else as well, even with different windows and font sizes. If you scroll yourself (mouse wheel, finger), that has priority for three seconds.
+- **Lead through a reading path:** whoever leads picks one of their reading paths under **Lead through a reading path** and goes through it step by step with **Next** and **Back**. Everyone sees which step it is; its verses are framed in the color of the path. With **Keep reading path** the others save the path in their vault.
+- **Same Bible text:** each side makes a short fingerprint of the text of the open chapter. If they match (the list of people then says "same Bible text"), you see what the others select exactly on the words, already while they drag, and their highlights on the words they marked. With different translations it stays at a frame around the verse.
 - **Questions about the text:** a shared list. Everyone can add questions and tick them when they have been discussed.
 - **Shared notepad:** one page everyone writes on (if two write at the same time, the version sent last counts). Can be saved as a document.
 - **React:** tap a chat message or choose **React** for a verse (♥, Amen, ✓, !, ?). A reaction to a verse shows over the verse for a moment.
@@ -63,7 +66,7 @@ For a person in the same network, **Send friend request** appears, and also in a
 - **Send along your own Bible passage** and **follow the other person's passage.**
 - See each other's highlights (Together highlights).
 
-### Talking and camera (on a computer)
+### Talking and camera
 
 Under **Talking and camera**:
 
@@ -71,10 +74,20 @@ Under **Talking and camera**:
 - **Microphone on (call):** like a call, until you switch it off again. With headphones there is no echo. The sound goes in full quality (48 kHz), not like a telephone; voice messages stay smaller (16 kHz).
 - **Voice message:** tap, speak, tap again; 2 minutes at most. The others play it with **▶ Play**.
 - **Camera on:** your picture appears as a small tile for everyone; **Large video** shows all pictures in a window of their own.
-- **Picture quality:** under **Choose microphone and camera**: low, medium, **HD (720p)** (default) or **Full HD (1080p)**, plus **30 or 60 frames per second**. The camera goes as a video stream (H.264): only what changes from picture to picture is sent. Per person with a camera, HD needs about 2.5 Mbit/s to send, Full HD about 5 Mbit/s, half as much again at 60 frames per second. If the picture stutters or arrives late, choose a lower level. When the picture cannot keep up, BibleStudy jumps to the next complete picture (at most two seconds), so the delay does not keep growing. Everyone needs the newest BibleStudy version for this. On the phone you see the others' pictures.
+- **Picture quality:** under **Choose microphone and camera**: low, medium, **HD (720p)** (default) or **Full HD (1080p)**, plus **30 or 60 frames per second**. The camera goes as a video stream (H.264): only what changes from picture to picture is sent. Per person with a camera, HD needs about 2.5 Mbit/s to send, Full HD about 5 Mbit/s, half as much again at 60 frames per second. If the picture stutters or arrives late, choose a lower level. When the picture cannot keep up, BibleStudy jumps to the next complete picture (at most two seconds), so the delay does not keep growing. Everyone needs the newest BibleStudy version for this.
 - **Hear the others** switches the others' sound off and on. Under **Choose microphone and camera** you pick the devices.
 
-On Windows, talking works without anything extra. For the camera (and on Mac and Linux also for sound) BibleStudy needs the free program **FFmpeg**: on Windows in the download manager under **Camera and sound** (about 110 MB), on a Mac with `brew install ffmpeg`, on Linux with the package manager (`sudo apt install ffmpeg`). If FFmpeg is installed already, it is used. Talking and camera on the phone come later.
+On Windows, talking works without anything extra. For the camera (and on Mac and Linux also for sound) BibleStudy needs the free program **FFmpeg**: on Windows in the download manager under **Camera and sound** (about 110 MB), on a Mac with `brew install ffmpeg`, on Linux with the package manager (`sudo apt install ffmpeg`). If FFmpeg is installed already, it is used.
+
+**On the phone:** the **iPhone** can do all of this too, without anything extra: microphone, hold to talk, camera and voice messages. It asks for permission the first time. On **Android** you see the cameras and screens of the others and play voice messages; its own microphone and camera come later.
+
+### Sharing your screen (on a computer)
+
+**Share screen** shows the others one of your monitors, for example a map or a document. You choose the monitor from small previews and confirm. As long as it runs, a red sign says **You are sharing this screen**: the others see everything on it, so close what is private first. **Stop sharing** ends it, *Choose another screen …* changes the monitor.
+
+### Sending files
+
+**Send file** sends a file straight to the others, up to 100 MB on a computer and 50 MB on a phone. The other person sees name and size and chooses *Accept and save …* or *Decline*; nothing is saved without their yes.
 
 Nothing is recorded, except a voice message you send yourself. Sound and picture go through the same encrypted connection as everything else.
 

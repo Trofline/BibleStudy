@@ -8,7 +8,7 @@ Dieses Kapitel gehört zu den Kernfunktionen: Du liest nicht nur eine Übersetzu
 |---|---|---|
 | **Wortstudie** | Schalter „Wortstudie“ über dem Text, dann ein unterstrichenes Wort anklicken | Grundtextwort, Bedeutung, alle Vorkommen |
 | **Grundtext** | Rechte Leiste → Vers → Grundtext | der ganze angeklickte Vers im Original, Wort für Wort |
-| **Strong-Wörterbuch** | Rechte Leiste → Suchen → Strong-Wörterbuch | Nachschlagen per Nummer, Wort, Umschrift oder englischer Bedeutung |
+| **Strong-Wörterbuch** | Rechte Leiste → Lernen → Strong-Wörterbuch | Nachschlagen per Nummer, Wort, Umschrift oder englischer Bedeutung |
 
 ## 4.2 Strong-Nummern
 
@@ -29,7 +29,7 @@ Ein Wort kann mehrere Nummern haben, dann erscheint für jede eine Karte.
 
 ## 4.4 Der Reiter „Grundtext“
 
-Der Reiter zeigt den angeklickten Vers im Original, Wort für Wort mit Bedeutung. Wörter lassen sich anklicken, um mehr zu erfahren. Bei Hebräisch kannst du Vokalzeichen und Akzentzeichen (Kantillation) in den Einstellungen ein- oder ausblenden.
+Der Reiter zeigt den angeklickten Vers im Original: oben den ganzen Vers, darunter für jedes Wort eine Karte mit Bedeutung. Der Schalter **Hebräisch | Griechisch** wechselt die Sprache: Auch das Neue Testament lässt sich hebräisch lesen; Bedeutung, Grammatik und Strong-Nummer stammen dann von denselben Wortformen im Alten Testament (kommt eine Wortform dort nicht vor, gibt es dazu keine Angaben). Wörter lassen sich anklicken, um mehr zu erfahren. Bei Hebräisch kannst du Vokalzeichen und Akzentzeichen (Kantillation) in den Einstellungen ein- oder ausblenden.
 
 ## 4.5 Wörterbücher und Lexika
 
@@ -85,11 +85,11 @@ Im Neuen Testament unterscheiden sich die großen griechischen Ausgaben an manch
 
 Der Reiter *Vers → Querverweise* zeigt Verse, die mit dem angeklickten Vers zusammenhängen, mit Stimmenzahl, die stärksten zuerst. Du kannst
 
-- einen Querverweis **im Zusammenhang lesen**: Rechtsklick → *Im Zusammenhang in neuem Reiter öffnen* zeigt das ganze Kapitel in einem eigenen Reiter, die Verse des Verweises sind hervorgehoben und dein Lesefenster bleibt, wo es ist. Mit *In eigenem Fenster* (oder indem du den Reiter nach unten ziehst) liest du beide Stellen nebeneinander. Soll schon der normale Klick so öffnen, schalte das unter *Einstellungen → Lesen und Verhalten* ein,
-- einen Querverweis **dauerhaft ausblenden** (und unter *Einstellungen → Ausgeblendete Querverweise …* wieder einblenden),
+- einen Querverweis **im Zusammenhang lesen**: Rechtsklick → *Im Zusammenhang in neuem Reiter öffnen* zeigt das ganze Kapitel in einem eigenen Reiter, die Verse des Verweises sind hervorgehoben und dein Lesefenster bleibt, wo es ist. Mit *In eigenem Fenster* (oder indem du den Reiter nach unten ziehst) liest du beide Stellen nebeneinander. Soll schon der normale Klick so öffnen, schalte das unter *Einstellungen → Lesen* ein,
+- einen Querverweis **dauerhaft ausblenden** (und unter *Einstellungen → Übersetzungen und Quellen → Ausgeblendete Querverweise …* wieder einblenden),
 - einen **eigenen Querverweis** setzen (Rechtsklick auf den Vers → *Eigenen Querverweis setzen …*): Stelle und kurze Notiz eingeben. Er erscheint als goldener Chip mit ★ unter dem Vers und als Rückweg unter dem Zielvers; Rechtsklick auf den Chip löscht ihn. Eigene Querverweise gehören zum Vault und sind in der Sicherung enthalten.
 
-**Was im Text und im Graph neben dem Text erscheint**, stellst du oben bei *Ansicht* ein (das gilt für das ganze Programm, nicht für einen einzelnen Vault):
+**Was im Text und im Graph neben dem Text erscheint**, stellst du oben bei *Querverweise* ein (das gilt für das ganze Programm, nicht für einen einzelnen Vault):
 
 - **Welche Querverweise:** *Gedruckte und eigene*, *Nur eigene* oder *Nur gedruckte*.
 - **Mindestens Stimmen:** Gedruckte Querverweise mit weniger Stimmen bleiben weg (zum Beispiel 100: nur die wichtigsten).
@@ -189,9 +189,12 @@ Die Zuordnung der Parallelen ist für dieses Programm zusammengestellt und folgt
 
 BibleStudy bringt **keine Kommentare mit** und lädt auch keine aus dem Netz: Was ein Kommentar lehrt, beurteilst du selbst. Du kannst aber **eigene Kommentare einlesen**, die du besitzt oder selbst geschrieben hast. Sie bleiben auf deinem Computer und werden nicht geprüft.
 
-- **Einlesen:** *Einstellungen → Darstellung → Eigenen Kommentar einlesen …* oder im Reiter **Kommentare** (Leiste „Bücher“) der Knopf **Eigenen Kommentar einlesen …**. Das Einlesen schaltet die Anzeige der Kommentare ein.
-- **Formate:** e-Sword-Kommentare (`.cmtx`), MySword-Kommentare (`.cmt.mybible`) und **Markdown- oder Textdateien**. In einer solchen Datei beginnt eine Zeile, die nur eine Bibelstelle enthält (auch als Überschrift, fett oder mit Doppelpunkt, zum Beispiel `## Joh 3,16-18`), den Eintrag zu diesen Versen; die Zeilen darunter gehören dazu. Eine Überschrift mit Buch und Kapitel (`## Johannes 3`) ist die Einleitung des Kapitels. Eine erste Überschrift, die keine Bibelstelle ist, wird der Name des Kommentars.
-- **Lesen:** Der Reiter zeigt die Einträge des offenen Kapitels; der angeklickte Vers wird hervorgehoben. Die Vers-Übersicht zeigt den Eintrag zum Vers, **In Dokument zitieren** übernimmt ihn, das Suchfeld oben findet Wörter im ganzen Kommentar.
+- **Einlesen:** *Einstellungen → Aussehen → Eigenen Kommentar einlesen …* oder im Reiter **Kommentare** (unter *Bücher* im **+** der Reiterleiste) der Knopf **Eigenen Kommentar einlesen …**. Das Einlesen schaltet die Anzeige der Kommentare ein und öffnet den Kommentar.
+- **Formate:** e-Sword (`.cmtx`, `.cmti`), MySword (`.cmt.mybible`), MyBible (`.SQLite3`), theWord (`.cmt.twm`), SWORD (`.zip`, `.conf`, `.imp`), OSIS, ein E-Book (**EPUB**) oder ein **Dokument** (Word, RTF, PDF, HTML, Markdown, Text), auch als Export aus Logos. Im EPUB landen Anmerkungen, die nach Versen nummeriert sind („26.“ oder „1-3.“), bei ihrem Vers. Kopiergeschützte Dateien werden nicht gelesen.
+- **Dokumente:** Eine Zeile, die nur eine Bibelstelle enthält (auch als Überschrift, fett oder mit Doppelpunkt, zum Beispiel `## Joh 3,16-18`), beginnt den Eintrag zu diesen Versen; die Zeilen darunter gehören dazu. Eine Überschrift mit Buch und Kapitel (`## Johannes 3`) ist die Einleitung des Kapitels. Eine erste Überschrift, die keine Bibelstelle ist, wird der Name des Kommentars.
+- **Lesen:** Der Reiter zeigt die Einträge des offenen Kapitels; der angeklickte Vers wird hervorgehoben. Die Vers-Übersicht zeigt die Einträge **aller** eingelesenen Kommentare, den gewählten zuerst. Werke in mehreren Bänden wechseln den Band von selbst. **In Dokument zitieren** übernimmt ihn, das Suchfeld oben findet Wörter im ganzen Kommentar.
+- **Im Lesetext:** *Einstellungen → Aussehen → Kommentare im Lesetext* zeigt die Anmerkungen unter dem jeweiligen Vers, am Ende des Kapitels oder nur in der Seitenleiste. Lange Anmerkungen sind gekürzt; *Weiterlesen* öffnet sie.
+- **Übersetzen:** *Kommentare übersetzen* an derselben Stelle bringt Anmerkungen in deine Sprache, mit Ollama (kostenlos, auf deinem Computer) oder mit der KI. Übersetzt wird nur, was du wirklich siehst, und jede Anmerkung nur einmal; *Original zeigen* holt das Original zurück. Es sind maschinelle Übersetzungen, prüfe wichtige Stellen.
 - **Entfernen:** Der Knopf **Entfernen** nimmt den gewählten Kommentar aus BibleStudy; deine Datei bleibt. Liest du dieselbe Datei erneut ein, ersetzt sie den Kommentar gleichen Namens.
 - **Als Notizen:** *Notizen aus e-Sword importieren …* macht aus den Einträgen eines e-Sword- oder MySword-Kommentars stattdessen deine eigenen Notizen zu den Versen (siehe [Kapitel 6.15](06-dokumente-wissen.md)).
 
