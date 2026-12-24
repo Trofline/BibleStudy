@@ -140,6 +140,7 @@ Claude Code (with Bible tools) or Ollama; the instruction for Claude; the MCP se
 
 - **Check for updates now.** From version 1.6.7 on, an update downloads only the changed files (usually a few MB), on Windows, Linux and macOS. If the new version does not start, the old one comes back automatically. *Install now* restarts briefly and you read on exactly where you were. *Install when closing* downloads in the background and applies the update the next time you quit.
 - **Patch notes** (what's new).
+- **Show messages from BibleStudy:** now and then the developer writes a short message to everybody, for example an invitation to try the beta. It appears once, without an update. For this the program reads a file from GitHub; no data is sent. You find current messages again under **Messages and suggestions**.
 - **Project on GitHub.**
 - **Restart program.**
 - **Remove program …** (asks whether your data should be kept).

@@ -442,6 +442,31 @@ firstSettings.TabToursAsked = true;
     Press2(go);
     Check("... and closes it", typeof(MainWindow).GetField("_patchNotes", All)!.GetValue(win) is null);
 }
+// a message of the developer to everybody: shown once, its button leads to the beta switch, later it is in the message center
+{
+    object? Open() => typeof(MainWindow).GetField("_broadcastWin", All)!.GetValue(win);
+    List<BibleStudy.Core.Broadcast> Fresh() => (List<BibleStudy.Core.Broadcast>)Call("FreshBroadcasts")!;
+    var file = "# Try the beta\nbutton: Open the settings\nlink: beta\n\n" + string.Join("\n\n", Enumerable.Repeat("A long text about the beta.", 40)) + "\n\n# For nobody any more\nuntil: 2020-01-01\n\nOld.";
+    typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, BibleStudy.Core.Broadcasts.Parse(file, out _));
+    firstSettings.BetaUpdates = true;
+    Check("whoever has the beta is not invited to it", Fresh().Count == 0);
+    firstSettings.BetaUpdates = false;
+    Check("a message that ran out is left out", Fresh().Count == 1);
+    Call("ShowBroadcasts", Fresh()); Settle(400);
+    var page = (Window)Open()!;
+    var go = page.GetVisualDescendants().OfType<Button>().First(b => Equals(b.Content, "Open the settings"));
+    Check("the button of a message is inside the window, however long it is", go.TranslatePoint(new Point(0, go.Bounds.Height), page) is { } foot && foot.Y <= page.ClientSize.Height);
+    Check("... shown, it does not come by itself again", Fresh().Count == 0);
+    Press2(go); Settle(800);
+    Check("... its button closes it and shows the beta switch", Open() is null && C<CheckBox>("BetaUpdatesCheck").IsEffectivelyVisible);
+    Call("ShowMessageCenter"); Settle(300);
+    var center = (Window)typeof(MainWindow).GetField("_messageCenter", All)!.GetValue(win)!;
+    Press2(center.GetVisualDescendants().OfType<Button>().First(b => Equals(b.Content, "Try the beta"))); Settle(300);
+    Check("... and it can be read again in the message center", Open() is Window);
+    ((Window)Open()!).Close(); Settle(200);
+    Call("ShowReader"); Settle(300);
+    typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, new List<BibleStudy.Core.Broadcast>());
+}
 // the landscapes, for whoever had the program before: asked once, within the page after an update or by itself when that page does not come
 {
     object? Notes() => typeof(MainWindow).GetField("_patchNotes", All)!.GetValue(win);

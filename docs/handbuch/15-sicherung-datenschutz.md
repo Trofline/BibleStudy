@@ -41,7 +41,7 @@ Das Programm schreibt Dateien **atomar**: Erst entsteht eine temporäre Datei, d
 
 Die vollständige Datenschutzerklärung steht unter [trofline.github.io/BibleStudy/privacy.html](https://trofline.github.io/BibleStudy/privacy.html#de). Kurz:
 
-- **Kein Konto, keine Anmeldung, keine Telemetrie, keine Nutzungsanalyse.** Für Updates fragt das Programm nur bei GitHub.
+- **Kein Konto, keine Anmeldung, keine Telemetrie, keine Nutzungsanalyse.** Für Updates und Nachrichten an alle liest das Programm nur bei GitHub.
 - Das Programm enthält keine Bibeltexte; es lädt sie von ihren Originalquellen, wenn du sie brauchst. Dasselbe gilt für die Hörbibel (eBible.org): Ein Kapitel wird erst geladen, wenn du es hören willst.
 - Deine Notizen, Dokumente und Markierungen bleiben auf deinen Geräten, außer du sendest sie selbst (Synchronisieren, Zusammen studieren, Export).
 - **Synchronisieren über das Internet** (standardmäßig an, *Einstellungen → Geräte synchronisieren*): Jedes Gerät legt eine Kopie seiner Vaults auf dem BibleStudy-Server bei Cloudflare ab, **schon auf dem Gerät verschlüsselt** mit deinem Kopplungscode. Der Server kann sie nicht lesen; sie dient **nur der Synchronisation**. Höchstens 50 MB; gelöscht 90 Tage nach der letzten Nutzung oder sofort mit *Meine Daten vom Server löschen*. Ein **Wiederherstellungscode** holt deine Daten auf ein neues Gerät, wenn alle verloren sind; wer ihn (oder den Kopplungscode) hat, kann deine synchronisierten Daten lesen, gib ihn also nicht weiter.

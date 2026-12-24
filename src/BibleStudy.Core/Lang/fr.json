@@ -4961,5 +4961,8 @@
   "Weiterschreiben": "Continuer à écrire",
   "Zuletzt gelöscht": "Supprimés récemment",
   "Tabelle für ein Dokument kopieren": "Copier le tableau pour un document",
-  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Tableau copié. Collé dans un document, il y redevient un tableau."
+  "Tabelle kopiert. In ein Dokument eingefügt, ist sie dort wieder eine Tabelle.": "Tableau copié. Collé dans un document, il y redevient un tableau.",
+  "Nachricht von BibleStudy": "Message de BibleStudy",
+  "Nachrichten von BibleStudy": "Messages de BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Afficher les messages de BibleStudy (chacun une fois ; un fichier est lu sur GitHub pour cela, aucune donnée n’est envoyée)"
 }
