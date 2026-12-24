@@ -4994,5 +4994,8 @@
   "Ziehen bewegt, das Mausrad zoomt, ein Klick zeigt Einzelheiten.": "Glisser déplace, la molette zoome, un clic montre les détails.",
   "Die Stellen eines Ereignisses der Zeitleiste, mit Wörtern kombinierbar": "Les passages d'un événement de la frise chronologique, combinables avec des mots",
   "Richter in Israel": "Juge en Israël",
-  "Richter": "Juges"
+  "Richter": "Juges",
+  "Nachricht von BibleStudy": "Message de BibleStudy",
+  "Nachrichten von BibleStudy": "Messages de BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Afficher les messages de BibleStudy (chacun une fois ; un fichier est lu sur GitHub pour cela, aucune donnée n’est envoyée)"
 }

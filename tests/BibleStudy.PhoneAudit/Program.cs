@@ -344,6 +344,19 @@ foreach (var (w, h) in sizes)
         void OpenExplorer() { CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("ExplorerTab", All)!.GetValue(null)!); Settle(1200); }
 
         report.Add($"== {w}x{h}_touch");
+        {
+            // the three dots on a tile of the canvas list open their menu and not the canvas behind them
+            var vault = (BibleStudy.Core.Storage.VaultStore)Get("_vault")!;
+            if (vault.GetCanvases().Count == 0) vault.AddCanvas("Aus Gnade");
+            CloseAll(); Call("ShowWonderAsync", Wonder.Canvas); Settle(500);
+            var canvases = win.GetVisualDescendants().OfType<CanvasView>().First();
+            canvases.ShowList(); Settle(400);
+            var tile = canvases.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.GetVisualDescendants().OfType<Button>().Any());
+            var dots = tile.GetVisualDescendants().OfType<Button>().First();
+            Tap(dots.TranslatePoint(new Point(dots.Bounds.Width / 2, dots.Bounds.Height / 2), win)!.Value);
+            Check("Canvas: die drei Punkte einer Kachel öffnen nur das Menü", MenuOpen() && canvases.OpenUid is null, $"Menü={MenuOpen()}, Canvas offen={canvases.OpenUid is not null}");
+            CloseAll();
+        }
         OpenExplorer();
         var rows = Rows();
         report.Add($"  (explorer rows on screen: {rows.Count})");

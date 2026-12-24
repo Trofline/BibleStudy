@@ -27,21 +27,28 @@ public readonly record struct Season(float Spring, float Summer, float Autumn, f
     /// <summary>Countries south of the equator with seasons, as far as the program can tell from the region set on the device (it does not ask where it is).</summary>
     public static bool IsSouth(string region) => region is "AU" or "NZ" or "ZA" or "AR" or "CL" or "UY" or "PY" or "BO" or "NA" or "BW" or "ZW" or "MZ" or "LS" or "SZ" or "MG" or "BR";
 
-    /// <summary>A fixed season for pictures and tests (environment variable BIBLESTUDY_SEASON: spring, summer, autumn, winter); null = the calendar.</summary>
-    public static Season? Fixed { get; set; } = Environment.GetEnvironmentVariable("BIBLESTUDY_SEASON") switch
-    {
-        "spring" => new(1, 0, 0, 0), "summer" => new(0, 1, 0, 0), "autumn" => new(0, 0, 1, 0), "winter" => new(0, 0, 0, 1), _ => null,
-    };
-
     public static Season Now
     {
         get
         {
-            if (Fixed is { } f) return f;
+            if (FixedSeason.Value is { } f) return f;
             var region = ""; try { region = RegionInfo.CurrentRegion.TwoLetterISORegionName; } catch (ArgumentException) { /* no region set */ }
             return At(DateTime.Today, IsSouth(region));
         }
     }
+}
+
+/// <summary>
+/// A fixed season for pictures and tests (environment variable BIBLESTUDY_SEASON: spring, summer, autumn, winter); null = the calendar.
+/// Not a member of <see cref="Season"/>: Mono (Android, iPhone) cannot load a struct with a static field of its own nullable type
+/// ("Recursive type definition detected"), and no chapter could be opened there.
+/// </summary>
+static class FixedSeason
+{
+    public static readonly Season? Value = Environment.GetEnvironmentVariable("BIBLESTUDY_SEASON") switch
+    {
+        "spring" => new(1, 0, 0, 0), "summer" => new(0, 1, 0, 0), "autumn" => new(0, 0, 1, 0), "winter" => new(0, 0, 0, 1), _ => null,
+    };
 }
 
 public enum Weather { None, Rain, Snow }

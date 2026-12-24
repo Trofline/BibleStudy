@@ -4994,5 +4994,8 @@
   "Ziehen bewegt, das Mausrad zoomt, ein Klick zeigt Einzelheiten.": "Перетаскивание двигает, колесо меняет масштаб, щелчок показывает подробности.",
   "Die Stellen eines Ereignisses der Zeitleiste, mit Wörtern kombinierbar": "Места одного события ленты времени, можно сочетать со словами",
   "Richter in Israel": "Судья в Израиле",
-  "Richter": "Судьи"
+  "Richter": "Судьи",
+  "Nachricht von BibleStudy": "Сообщение от BibleStudy",
+  "Nachrichten von BibleStudy": "Сообщения от BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Показывать сообщения от BibleStudy (каждое один раз; для этого читается файл с GitHub, данные не отправляются)"
 }

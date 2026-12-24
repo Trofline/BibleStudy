@@ -4994,5 +4994,8 @@
   "Ziehen bewegt, das Mausrad zoomt, ein Klick zeigt Einzelheiten.": "Arrastrar mueve, la rueda acerca, un clic muestra los detalles.",
   "Die Stellen eines Ereignisses der Zeitleiste, mit Wörtern kombinierbar": "Los pasajes de un evento de la línea de tiempo, combinables con palabras",
   "Richter in Israel": "Juez en Israel",
-  "Richter": "Jueces"
+  "Richter": "Jueces",
+  "Nachricht von BibleStudy": "Mensaje de BibleStudy",
+  "Nachrichten von BibleStudy": "Mensajes de BibleStudy",
+  "Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)": "Mostrar mensajes de BibleStudy (cada uno una vez; para ello se lee un archivo de GitHub, no se envían datos)"
 }
