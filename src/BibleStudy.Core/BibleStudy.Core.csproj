@@ -25,6 +25,8 @@
     <!-- the journeys of the globe and the line from Adam to Jesus -->
     <EmbeddedResource Include="Data\journeys.txt" LogicalName="data/journeys.txt" />
     <EmbeddedResource Include="Data\lineage.txt" LogicalName="data/lineage.txt" />
+    <!-- the names of the family tree in the languages of the program (tools/PersonNames) -->
+    <EmbeddedResource Include="Data\person_names.txt" LogicalName="data/person_names.txt" />
     <!-- the places in 3D: names and texts of their stations -->
     <EmbeddedResource Include="Data\rooms.txt" LogicalName="data/rooms.txt" />
     <!-- every Hebrew word form of the Old Testament with its analysis (STEPBible TAHOT, CC BY 4.0): word for word for the Hebrew New Testament -->

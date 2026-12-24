@@ -57,7 +57,13 @@ The **Timeline** button shows the timeline of the Bible with map. If you select 
 
 ## 9.6 Family tree
 
-The **Family tree** button shows a person's family tree. Choose a person, and the relationships (parents, children, spouses) are drawn as a tree.
+Under **Views → Family tree** one person stands in the middle: above them, on the golden thread, the parents and grandparents, beside it the brothers and sisters, on the card the wives or husbands, below the children.
+
+- **Move on:** click or tap a name, and that person moves into the middle with their family. The arrow next to "Back to text" returns to the person before. The small number at a name says how many children the person has.
+- **Search:** the search field knows the names of your language and the English ones. Where several share a name (Tamar, Mary), it says whose child each one is.
+- **Further back:** "Show older generations" adds five more each time.
+- **Size:** on a PC with **−** and **+** or **Ctrl + mouse wheel**, on a phone with two fingers.
+- **Into the Bible:** the card opens the first passage that names the person and finds all verses if you like.
 
 ## 9.7 Places in 3D (beta)
 
