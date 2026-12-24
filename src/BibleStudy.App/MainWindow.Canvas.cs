@@ -80,7 +80,7 @@ public partial class MainWindow
     }
 
     /// <summary>One verse is its words alone, several carry their small numbers.</summary>
-    static string CanvasQuote(IReadOnlyList<(int Verse, string Text)> verses) =>
+    internal static string CanvasQuote(IReadOnlyList<(int Verse, string Text)> verses) =>
         verses.Count == 1 ? verses[0].Text : string.Join(" ", verses.Select(v => Superscript(v.Verse) + " " + v.Text));
 
     async Task<List<string>> PickCanvasPicturesAsync()
@@ -187,10 +187,6 @@ public partial class MainWindow
         }
         _vault.SaveBoard(canvas.Uid, before, board);
         ReloadCanvases();
-        ShowUndoToast(L("{0} liegt jetzt auf „{1}“.", string.Join("; ", verses.Select(v => CanvasPlace(v.Ref))), Shorten(canvas.Title, 40)), async () =>
-        {
-            if (_canvasWindow is { Content: CanvasView shown } win) { shown.OpenCanvas(canvas.Uid); win.Activate(); return; }
-            await ShowWonderAsync(Wonder.Canvas); WonderPane.Canvas.OpenCanvas(canvas.Uid);
-        }, L("Öffnen"));
+        ShowUndoToast(L("{0} liegt jetzt auf „{1}“.", string.Join("; ", verses.Select(v => CanvasPlace(v.Ref))), Shorten(canvas.Title, 40)), () => OpenCanvasAsync(canvas.Uid), L("Öffnen"));
     }
 }

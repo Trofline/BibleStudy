@@ -15,6 +15,7 @@ public class PagesFitTests
         foreach (var (w, h) in new[] { (390, 680), (360, 560), (844, 290), (850, 480), (1000, 640), (1366, 640), (1920, 920), (3440, 1300) })
         {
             var page = make();
+            page.Width = w; page.Height = h;   // the window of the test offers endless height, the program does not
             var window = new Window { Width = w, Height = h, Content = page, WindowDecorations = WindowDecorations.None };
             window.Show(); Stage.Pump(8);
             foreach (var c in page.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0 && c is Button or Slider or ComboBox or TextBlock or ListBox or TextBox or TPicture))
@@ -33,6 +34,20 @@ public class PagesFitTests
     [Fact] public void Map() => Fits<MapCanvas>("map", () => new MapView());
     [Fact] public void Globe() => Fits<GlobeCanvas>("globe", () => new GlobeView());
     [Fact] public void Knowledge() => Fits<ForceCanvas>("knowledge", () => { var v = new KnowledgeView(); v.SetData([], []); return v; });
+
+    [Fact]
+    public void GraphWithTheListOfVerses() => Fits<ChordView>("graph with verses", () =>
+    {
+        var v = new GraphView(); v.SetGraph(Stage.Graph, Stage.Name); v.SetView(3);
+        v.Study.Host = new GraphStudyHost
+        {
+            Label = s => $"{Stage.Name(s.First.Book)} {s.First.Chapter}:{s.First.Verse}", Texts = (_, _) => Task.FromResult<Func<int, string>>(_ => "Der Gerechte aber wird aus Glauben leben, so steht es geschrieben."),
+            WholeBible = _ => Task.FromResult<Func<BibleStudy.Core.Models.VerseRef, string>?>(null), Open = _ => { }, IsRemembered = _ => false, Remember = (_, _) => true, Mark = (_, _) => { },
+            Canvas = (_, _, _) => { }, More = (_, _, _) => { }, All = (_, _, _, _, _) => { },
+        };
+        _ = v.StudyBooksAsync("1TH", "SNG");
+        return v;
+    });
 
     [Fact]
     public void GraphWithTheDetailsOfAChapter() => Fits<NetworkCanvas>("graph", () => { var v = new GraphView(); v.SetGraph(Stage.Graph, Stage.Name); v.FocusChapter("JHN", 3); return v; });

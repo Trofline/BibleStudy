@@ -47,6 +47,7 @@ public partial class MainWindow
     {
         InitMap();
         InitNets();
+        InitGraphStudy();
         _xrefInText = _settings.XrefInText;
         _threadOn = _settings.ThreadGraph;
         ViewBtn.Click += (_, _) => ShowViewFlyout();
