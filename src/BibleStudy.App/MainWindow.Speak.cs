@@ -208,7 +208,7 @@ public partial class MainWindow
                 await NaturalVoice.EnsureAsync(http, _root, voice, new Progress<string>(m => AudioTitle.Text = L("Natürliche Stimme wird geladen: {0}", m)), ct);
             }
             AudioTitle.Text = $"{L("Vorlesen")} · {voice.Name}";
-            if (Directory.Exists(dir)) try { Directory.Delete(dir, true); } catch (IOException) { }
+            if (Directory.Exists(dir)) try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             Directory.CreateDirectory(dir);
             var chunks = NaturalVoice.Chunks(text);
             var ready = chunks.Select(_ => new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously)).ToArray();
@@ -243,7 +243,7 @@ public partial class MainWindow
                     _voice.Poll();
                     if (_voice.State != AudioPlayer.PlayState.Playing) break;
                 }
-                try { File.Delete(wav); } catch (IOException) { }
+                try { File.Delete(wav); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
         }
         catch (OperationCanceledException) { }

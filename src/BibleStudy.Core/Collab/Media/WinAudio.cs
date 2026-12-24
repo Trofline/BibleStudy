@@ -112,7 +112,8 @@ public sealed class WinAudio : IDisposable
             var bytes = new byte[hdr.BytesRecorded];
             Marshal.Copy(hdr.Data, bytes, 0, bytes.Length);
             if (_cts.IsCancellationRequested) break;
-            waveInAddBuffer(_h, _hdrs[next], HdrSize);   // back to Windows (it clears the done flag)
+            // back to Windows (it clears the done flag); a microphone that was unplugged takes nothing back, the same piece would come again and again
+            if (waveInAddBuffer(_h, _hdrs[next], HdrSize) != 0) { _cts.Token.WaitHandle.WaitOne(500); continue; }
             try { if (bytes.Length > 0) onPiece(MuLaw.FromBytes(bytes)); } catch { /* the receiver's problem must not stop the microphone */ }
             next = (next + 1) % Buffers;
         }
@@ -137,7 +138,7 @@ public sealed class WinAudio : IDisposable
                 hdr.BufferLength = (uint)length; hdr.Flags = 0;
                 Marshal.StructureToPtr(hdr, _hdrs[i], false);
                 waveOutPrepareHeader(_h, _hdrs[i], HdrSize);
-                waveOutWrite(_h, _hdrs[i], HdrSize);
+                if (waveOutWrite(_h, _hdrs[i], HdrSize) != 0) { waveOutUnprepareHeader(_h, _hdrs[i], HdrSize); used[i] = false; continue; }   // the speaker is gone
                 used[i] = true; wrote = true;
             }
             if (!wrote) Thread.Sleep(10);

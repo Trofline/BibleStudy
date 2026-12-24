@@ -36,7 +36,7 @@ public partial class MainWindow
             new("fontplus", L("Schrift größer"), "Ctrl+Plus", () => Sync(() => Click(FontPlusBtn)), true),
             new("fontminus", L("Schrift kleiner"), "Ctrl+Minus", () => Sync(() => Click(FontMinusBtn)), true),
             new("fontreset", L("Schriftgröße zurücksetzen"), "Ctrl+D0", () => Sync(() => FontSlider.Value = 22), true),
-            new("panel", L("Seitenleiste ein/aus"), "Ctrl+B", () => Sync(() => SetPanelOpen(!SidePanel.IsVisible)), true),
+            new("panel", L("Seitenleiste ein/aus"), "Ctrl+B", () => Sync(() => SetPanelOpen(!SideShown)), true),
             new("theme", L("Design wechseln (hell/dunkel)"), "Ctrl+T", () => Sync(() => Click(ThemeBtn)), true),
             new("focus", L("Fokus-Modus (nur Text)"), "F11", () => Sync(ToggleFocusMode), true),
             new("guide", L("Vers-Übersicht öffnen"), "Ctrl+G", () => Sync(() => { SetPanelOpen(true); SideTabs.SelectedIndex = GuideTab; }), true),

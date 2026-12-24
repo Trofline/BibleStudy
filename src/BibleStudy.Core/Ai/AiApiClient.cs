@@ -63,6 +63,16 @@ public sealed class AiApiConversation(string provider)
     public string Provider { get; } = provider;
     internal readonly List<JsonNode> History = [];
     public int Turns => History.Count;
+
+    /// <summary>Adds a question and its answer as plain text.</summary>
+    internal void Remember(string question, string answer)
+    {
+        JsonObject Turn(string role, string text) => Provider == AiApi.Gemini
+            ? new() { ["role"] = role, ["parts"] = new JsonArray(new JsonObject { ["text"] = text }) }
+            : new() { ["role"] = role, ["content"] = text };
+        History.Add(Turn("user", question));
+        History.Add(Turn(Provider == AiApi.Gemini ? "model" : "assistant", answer));
+    }
 }
 
 public sealed class AiApiClient(HttpClient http)
@@ -92,6 +102,7 @@ public sealed class AiApiClient(HttpClient http)
             return response.IsSuccessStatusCode ? null : await ErrorTextAsync(provider, response, ct);
         }
         catch (HttpRequestException ex) { return NetError.IsNetwork(ex) ? NetError.Describe(ex) : L("Keine Verbindung: ") + ex.Message; }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return NetError.NoAnswerText; }   // the time ran out, nobody cancelled
     }
 
     static HttpRequestMessage Get(string url, params (string Name, string Value)[] headers)
@@ -105,17 +116,39 @@ public sealed class AiApiClient(HttpClient http)
     /// Asks one question and runs the tools the model calls until it has answered. <paramref name="runTool"/> gets a tool name and its
     /// arguments and returns the tool's JSON answer.
     /// </summary>
-    public Task AskAsync(AiApiConversation conversation, string key, string? model, string systemPrompt, string question,
+    public async Task AskAsync(AiApiConversation conversation, string key, string? model, string systemPrompt, string question,
         Func<string, JsonElement, Task<string>> runTool, Action<AiApiEvent> onEvent, CancellationToken ct)
     {
         var m = string.IsNullOrWhiteSpace(model) ? AiApi.DefaultModel(conversation.Provider) : model.Trim();
-        return conversation.Provider switch
+        var before = conversation.History.Count;
+        var said = new StringBuilder();
+        void Heard(AiApiEvent e)
         {
-            AiApi.Gemini => AskGeminiAsync(conversation, key, m, systemPrompt, question, runTool, onEvent, ct),
-            AiApi.OpenAi => AskOpenAiAsync(conversation, key, m, systemPrompt, question, runTool, onEvent, ct),
-            _ => AskClaudeAsync(conversation, key, m, systemPrompt, question, runTool, onEvent, ct),
-        };
+            if (e is AiApiText t) said.Append(t.Text);
+            else if (e is AiApiBlockEnd && said.Length > 0 && said[^1] != '\n') said.Append('\n');
+            onEvent(e);
+        }
+        try
+        {
+            await (conversation.Provider switch
+            {
+                AiApi.Gemini => AskGeminiAsync(conversation, key, m, systemPrompt, question, runTool, Heard, ct),
+                AiApi.OpenAi => AskOpenAiAsync(conversation, key, m, systemPrompt, question, runTool, Heard, ct),
+                _ => AskClaudeAsync(conversation, key, m, systemPrompt, question, runTool, Heard, ct),
+            });
+        }
+        catch
+        {
+            // Stopped or failed in the middle: a tool call without its answer may be left in the history, and the provider would refuse
+            // every later question of this conversation. Only the question and the words that did arrive are kept.
+            conversation.History.RemoveRange(before, conversation.History.Count - before);
+            if (said.ToString().Trim() is { Length: > 0 } text) conversation.Remember(question, text);
+            throw;
+        }
     }
+
+    /// <summary>The first entry of a list in an answer; null when the list is missing or empty.</summary>
+    static JsonNode? First(JsonNode? list) => list is JsonArray { Count: > 0 } a ? a[0] : null;
 
     // ---- Claude (Anthropic Messages API) ------------------------------------------------------------------------------------
 
@@ -201,7 +234,11 @@ public sealed class AiApiClient(HttpClient http)
             }
             onEvent(new AiApiBlockEnd());
             var invalid = blocks.Values.Where(b => b.Remove("bs_invalid")).Select(b => (string?)b["id"]).ToHashSet();
-            c.History.Add(new JsonObject { ["role"] = "assistant", ["content"] = new JsonArray(blocks.Values.Select(b => (JsonNode)b).ToArray()) });
+            // The API takes no empty message and no empty text back, and no tool call that nobody answers (the answer was cut off at its
+            // longest length in the middle of a call): only the text stays then.
+            var keep = blocks.Values.Where(b => (string?)b["type"] == "text" ? ((string?)b["text"] ?? "").Trim().Length > 0 : stop == "tool_use" || !partialJson.Any()).ToList();
+            if (keep.Any(b => (string?)b["type"] is "text" or "tool_use"))
+                c.History.Add(new JsonObject { ["role"] = "assistant", ["content"] = new JsonArray(keep.Select(b => (JsonNode)b).ToArray()) });
             if (stop == "refusal") throw new AiApiException(L("Claude hat diese Anfrage abgelehnt."));
             if (stop != "tool_use") return;
 
@@ -247,7 +284,7 @@ public sealed class AiApiClient(HttpClient http)
             {
                 var chunk = JsonNode.Parse(data);
                 if (chunk?["error"] is { } error) throw new AiApiException((string?)error["message"] ?? L("Gemini meldet einen Fehler."));
-                var candidate = chunk?["candidates"]?[0];
+                var candidate = First(chunk?["candidates"]);
                 if (candidate is null) continue;
                 finish = (string?)candidate["finishReason"] ?? finish;
                 if (candidate["content"]?["parts"] is not JsonArray got) continue;
@@ -309,7 +346,7 @@ public sealed class AiApiClient(HttpClient http)
                 if (data == "[DONE]") break;
                 var chunk = JsonNode.Parse(data);
                 if (chunk?["error"] is { } error) throw new AiApiException((string?)error["message"] ?? L("ChatGPT meldet einen Fehler."));
-                var delta = chunk?["choices"]?[0]?["delta"];
+                var delta = First(chunk?["choices"])?["delta"];   // the last chunk may come with an empty list
                 if (delta is null) continue;
                 if ((string?)delta["content"] is { Length: > 0 } piece) { text.Append(piece); onEvent(new AiApiText(piece)); }
                 if (delta["refusal"] is JsonValue refusal && (string?)refusal is { Length: > 0 } r) { text.Append(r); onEvent(new AiApiText(r)); }
@@ -335,7 +372,7 @@ public sealed class AiApiClient(HttpClient http)
                 {
                     ["id"] = call.Id, ["type"] = "function", ["function"] = new JsonObject { ["name"] = call.Name, ["arguments"] = call.Args.ToString() },
                 }).ToArray());
-            c.History.Add(assistant);
+            if (text.Length > 0 || calls.Count > 0) c.History.Add(assistant);   // an empty message would be refused with the next question
             if (calls.Count == 0) return;
             foreach (var call in calls.Values)
             {
@@ -362,7 +399,9 @@ public sealed class AiApiClient(HttpClient http)
             output = await runTool(name, doc.RootElement.Clone());
         }
         catch (Exception ex) when (ex is not OperationCanceledException) { output = JsonSerializer.Serialize(new { error = ex.Message }); }
-        return output.Length > MaxToolResult ? output[..MaxToolResult] + "\n[… cut off, ask for less]" : output;
+        if (output.Length <= MaxToolResult) return output;
+        var cut = char.IsHighSurrogate(output[MaxToolResult - 1]) ? MaxToolResult - 1 : MaxToolResult;   // never half a character
+        return output[..cut] + "\n[… cut off, ask for less]";
     }
 
     /// <summary>Sends the request and yields the data lines of the server-sent events. A refused request becomes an <see cref="AiApiException"/>.</summary>
@@ -371,6 +410,7 @@ public sealed class AiApiClient(HttpClient http)
         HttpResponseMessage response;
         try { response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct); }
         catch (HttpRequestException ex) { throw new AiApiException(NetError.IsNetwork(ex) ? NetError.Describe(ex) : L("Keine Verbindung: ") + ex.Message); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new AiApiException(NetError.NoAnswerText); }   // the time ran out, nobody pressed stop
         using (response)
         {
             if (!response.IsSuccessStatusCode) throw new AiApiException(await ErrorTextAsync(provider, response, ct));

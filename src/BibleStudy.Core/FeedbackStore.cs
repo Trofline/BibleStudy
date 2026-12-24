@@ -116,7 +116,7 @@ public sealed class FeedbackStore(string path)
             var known = item.Replies.Select(r => r.Id).ToHashSet();
             if (s.Replies.Any(r => !known.Contains(r.Id))) fresh = true;
             // the user's own answers: the text as typed is kept on the device (the relay shows links as text); one just sent stays until the relay knows it
-            var mine = item.Replies.Where(r => r.Mine).ToDictionary(r => r.Id);
+            var mine = item.Replies.Where(r => r.Mine).GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.Last());   // (two without a number have the same id: 0)
             var yours = s.Yours.Select(r => mine.TryGetValue(r.Id, out var had) ? had : r).ToList();
             yours.AddRange(mine.Values.Where(m => !s.Yours.Any(y => y.Id == m.Id) && now - m.At < TimeSpan.FromDays(1)));
             item.Replies = s.Replies.Concat(yours).OrderBy(r => r.At).ToList();

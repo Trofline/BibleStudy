@@ -36,14 +36,17 @@ public partial class MainWindow
             go.IsEnabled = selected.Count > 0;
         }
 
+        var findRun = 0;
         async Task Find()
         {
+            var run = ++findRun;
             var t = topic.Text?.Trim() ?? "";
             if (t.Length < 2) { info.Text = L("Gib ein Thema ein."); return; }
             info.Text = L("Suche verwandte Wörter …");
             all.Clear(); selected.Clear();
             all.Add(t); selected.Add(t);
             var syn = await SynonymsAsync(t);
+            if (run != findRun) return;   // another topic was asked for meanwhile: the words of both would mix
             foreach (var s in syn.Where(s => !s.Contains(' ')).Take(16)) all.Add(s);
             foreach (var s in all.Skip(1).Take(5)) selected.Add(s);
             info.Text = syn.Count == 0

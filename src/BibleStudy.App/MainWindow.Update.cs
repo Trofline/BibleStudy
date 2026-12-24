@@ -65,7 +65,7 @@ public partial class MainWindow
             UpdateStatus.Text = L("Updates kommen über den Microsoft Store.");
         }
         // older versions downloaded updates in the background and installed them without asking: nothing waiting is installed any more
-        if (_settings.PendingUpdateFile is { } waiting) { try { File.Delete(waiting); } catch (IOException) { } _settings.PendingUpdateFile = null; _settings.PendingUpdateVersion = null; SaveSettings(); }
+        if (_settings.PendingUpdateFile is { } waiting) { try { File.Delete(waiting); } catch (IOException) { } catch (UnauthorizedAccessException) { } _settings.PendingUpdateFile = null; _settings.PendingUpdateVersion = null; SaveSettings(); }
         if (DeltaUpdate.LastFailed(AppPaths.Root) is { } failedUpdate && failedUpdate.Version != AppPaths.Version && Updater.Parse(failedUpdate.Version) > Updater.Parse(AppPaths.Version))
             UpdateStatus.Text = L("Das Update auf {0} hat nicht geklappt, die bisherige Version läuft weiter: {1}", failedUpdate.Version, failedUpdate.Reason);
         InitBackup();
@@ -178,7 +178,7 @@ public partial class MainWindow
                     {
                         // a database is copied through SQLite: a plain copy taken while it is being written can be unusable
                         try { using var src = File.OpenRead(snapshot); src.CopyTo(dst); }
-                        finally { try { File.Delete(snapshot); } catch (IOException) { } }
+                        finally { try { File.Delete(snapshot); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
                     }
                     else
                     {
@@ -187,7 +187,7 @@ public partial class MainWindow
                         src.CopyTo(dst);
                     }
                 }
-                catch (IOException) { /* a temporary file that vanished meanwhile */ }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); }   // a temporary file that vanished meanwhile, or one that is locked: the rest is still worth a backup
             }
         return path;
     }
@@ -206,7 +206,7 @@ public partial class MainWindow
             }
             return tmp;
         }
-        catch (Microsoft.Data.Sqlite.SqliteException) { try { File.Delete(tmp); } catch (IOException) { } return null; }
+        catch (Microsoft.Data.Sqlite.SqliteException) { try { File.Delete(tmp); } catch (IOException) { } catch (UnauthorizedAccessException) { } return null; }
     }
 
     // ---- updating ------------------------------------------------------------------------------------------------------------
@@ -482,6 +482,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
+            ErrorLog.Write(ex);
             _updating = false;
             UpdateStatus.Text = L("Update fehlgeschlagen, deine Daten sind unverändert: ") + NetError.Describe(ex);
         }

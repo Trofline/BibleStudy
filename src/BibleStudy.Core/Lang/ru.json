@@ -4643,5 +4643,6 @@
   "Wähle die Version, die du haben möchtest, zum Beispiel die vorige, wenn die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Выбери нужную версию, например предыдущую, если с новой что-то не так. Сначала создаётся резервная копия твоих данных.",
   "läuft gerade": "запущена сейчас",
   "neueste": "новейшая",
-  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Выбрать и установить определённую версию, в том числе более старую, если с новой что-то не так. Сначала создаётся резервная копия твоих данных."
+  "Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt.": "Выбрать и установить определённую версию, в том числе более старую, если с новой что-то не так. Сначала создаётся резервная копия твоих данных.",
+  "Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen.": "Файл повреждён или устроен иначе, чем ожидалось, и не может быть прочитан."
 }
