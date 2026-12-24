@@ -12,8 +12,7 @@ namespace BibleStudy.App;
 /// <summary>Searches kept under a name (with their options), and what to do with the hits: save them as a document or export them as a table.</summary>
 public partial class MainWindow
 {
-    readonly Button _saveSearchBtn = new() { Content = "☆", Classes = { "seg" }, Margin = new(0, 0, 8, 4) };
-    readonly Button _savedListBtn = new() { Content = "", Classes = { "seg" }, Margin = new(0, 0, 8, 4) };
+    readonly Button _saveSearchBtn = new() { Classes = { "ghost" }, MinHeight = 0, Height = 30, Padding = new(10, 0), FontSize = 12.5, VerticalContentAlignment = VerticalAlignment.Center };
     readonly Button _hitsDocBtn = new() { Classes = { "seg" }, IsVisible = false, Margin = new(0, 0, 8, 4) };
     readonly Button _hitsCsvBtn = new() { Classes = { "seg" }, IsVisible = false, Margin = new(0, 0, 8, 4) };
     readonly Button _hitsMapBtn = new() { Classes = { "seg" }, IsVisible = false, Margin = new(0, 0, 8, 4) };
@@ -21,27 +20,21 @@ public partial class MainWindow
     void InitSavedSearches()
     {
         ToolTip.SetTip(_saveSearchBtn, L("Diese Suche mit ihren Optionen unter einem Namen merken"));
-        ToolTip.SetTip(_savedListBtn, L("Gemerkte Suchen"));
-        _savedListBtn.Content = L("Gemerkte Suchen ▾");
+        _saveSearchBtn.Content = L("☆ Merken");
         _hitsDocBtn.Content = L("Treffer als Dokument");
         _hitsCsvBtn.Content = L("Treffer als Tabelle (CSV)");
         _hitsMapBtn.Content = L("Orte auf der Karte");
         ToolTip.SetTip(_hitsMapBtn, L("Zeigt auf der Karte, wo die Orte der Treffer liegen; je mehr Verse, desto größer der Punkt"));
         ToolTip.SetTip(_hitsDocBtn, L("Legt ein Dokument mit allen Treffern und Versen an"));
         ToolTip.SetTip(_hitsCsvBtn, L("Speichert die Treffer als CSV-Datei, die sich in Excel öffnen lässt"));
-        if (SearchScopeBox.Parent?.Parent is Panel options)
-        {
-            options.Children.Add(_saveSearchBtn);
-            options.Children.Add(_savedListBtn);
-        }
+        Grid.SetColumn(_saveSearchBtn, 1);
+        SearchInfoRow.Children.Add(_saveSearchBtn);   // beside what was found: this is the search that is kept
         _saveSearchBtn.Flyout = BuildSaveFlyout();
-        _savedListBtn.Click += (_, _) => ShowSavedMenu();
         _hitsDocBtn.Click += (_, _) => SaveHitsAsDocument();
         _hitsCsvBtn.Click += (_, _) => ExportHitsCsv();
         _hitsMapBtn.Click += async (_, _) => await ShowHitsOnMapAsync();
         InitSearchViews();
         InitWordStats();
-        InitCalculator();
     }
 
     void UpdateHitActions(bool visible) { _hitsDocBtn.IsVisible = visible; _hitsCsvBtn.IsVisible = visible; _hitsMapBtn.IsVisible = visible; _hitsStatsBtn.IsVisible = visible; }
@@ -103,7 +96,7 @@ public partial class MainWindow
                 run.Click += async (_, _) => { fly.Hide(); await RunSavedSearchAsync(saved); };
                 var del = new Button { Content = "✕", Classes = { "tool" }, Width = 28, Height = 28 };
                 ToolTip.SetTip(del, L("Entfernen"));
-                del.Click += (_, _) => { _settings.SavedSearches.Remove(saved); SaveSettings(); Fill(); };
+                del.Click += (_, _) => { _settings.SavedSearches.Remove(saved); SaveSettings(); Fill(); if (SearchStart.IsVisible) FillSearchStart(); };
                 var row = new DockPanel();
                 DockPanel.SetDock(del, Dock.Right);
                 row.Children.Add(del); row.Children.Add(run);
@@ -111,7 +104,8 @@ public partial class MainWindow
             }
         }
         Fill();
-        fly.ShowAt(_savedListBtn);
+        fly.Placement = PlacementMode.BottomEdgeAlignedLeft;
+        fly.ShowAt(SearchFilterRow);
     }
 
     async Task RunSavedSearchAsync(SavedSearch s)

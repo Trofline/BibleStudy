@@ -12,8 +12,6 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    void InitTopics() => TopicBtn.Click += (_, _) => ShowTopicFlyout();
-
     void ShowTopicFlyout()
     {
         var fly = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
@@ -65,7 +63,7 @@ public partial class MainWindow
         };
         panel.Children.Add(new TextBlock { Text = L("THEMENSUCHE"), Classes = { "eyebrow" } });
         panel.Children.Add(topic); panel.Children.Add(findBtn); panel.Children.Add(chips); panel.Children.Add(info); panel.Children.Add(go);
-        fly.ShowAt(TopicBtn);
+        fly.ShowAt(SearchFilterRow);
         Avalonia.Threading.Dispatcher.UIThread.Post(() => topic.Focus());
     }
 }

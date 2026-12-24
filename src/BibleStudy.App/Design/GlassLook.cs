@@ -144,7 +144,8 @@ public partial class MainWindow
         static Selector Plain(Selector? x) => x.OfType<Button>().Not(y => y.Class("tool")).Not(y => y.Class("pillbtn")).Not(y => y.Class("primary")).Not(y => y.Class("toolx"))
             .Not(y => y.Class("picker")).Not(y => y.Class("caption")).Not(y => y.Class("rail")).Not(y => y.Class("seg")).Not(y => y.Class("ghost")).Not(y => y.Class("wtab"))
             .Not(y => y.Class("tinted")).Not(y => y.Class("actiontile")).Not(y => y.Class("aiexample")).Not(y => y.Class("aichatx"))
-            .Not(y => y.Class("sectionhead")).Not(y => y.Class("listrow")).Not(y => y.Class("droprow")).Not(y => y.Class("link")).Not(y => y.Class("mini")).Not(y => y.Class("tilebtn"));
+            .Not(y => y.Class("sectionhead")).Not(y => y.Class("listrow")).Not(y => y.Class("droprow")).Not(y => y.Class("link")).Not(y => y.Class("mini")).Not(y => y.Class("tilebtn"))
+            .Not(y => y.Class("searchtile")).Not(y => y.Class("searchrow"));
         Style S(Func<Selector?, Selector> sel, params (AvaloniaProperty p, object v)[] set)
         {
             var s = new Style(sel);

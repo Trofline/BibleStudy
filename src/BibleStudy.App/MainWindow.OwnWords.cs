@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BibleStudy.Core.Models;
@@ -23,7 +24,6 @@ public partial class MainWindow
     string? _wordsHint;
     readonly Button _wordsModeBtn = new() { Classes = { "seg" } }, _ownWordsModeBtn = new() { Classes = { "seg" } };
     readonly StackPanel _ownWordsCard = new() { Spacing = 8 };
-    readonly List<Control> _wordsOnly = [];
     Border? _ownWordsFrame;
     MeaningSearch? _meaning;
     /// <summary>Which verse of the Bible searched last is which row; made for this very list of verses, so it is made anew when the Bible changed (own translation, new import).</summary>
@@ -39,10 +39,11 @@ public partial class MainWindow
         _ownWordsModeBtn.Click += async (_, _) => await SwitchSearchModeAsync(true);
         _ownWordsFrame = new Border { Classes = { "card" }, IsVisible = false, Child = _ownWordsCard };
         if (SearchTopScroll.Content is not StackPanel head) return;
+        foreach (var b in new[] { _wordsModeBtn, _ownWordsModeBtn }) { b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Center; }
         head.Children.Insert(1, new Border
         {
-            Classes = { "segtrack" }, HorizontalAlignment = HorizontalAlignment.Left,
-            Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _wordsModeBtn, _ownWordsModeBtn } },
+            Classes = { "segtrack" }, HorizontalAlignment = HorizontalAlignment.Stretch,
+            Child = new UniformGrid { Rows = 1, Children = { _wordsModeBtn, _ownWordsModeBtn } },
         });
         head.Children.Insert(2, _ownWordsFrame);
         SetOwnWords(false);
@@ -61,14 +62,8 @@ public partial class MainWindow
     {
         _ownWords = own;
         _wordsModeBtn.Classes.Set("active", !own); _ownWordsModeBtn.Classes.Set("active", own);
-        if (own && _wordsOnly.Count == 0)
-        {
-            foreach (var t in new[] { SearchOptionsBtn, SearchBuilderBtn, SearchHelpBtn }) t.IsChecked = false;
-            _wordsOnly.AddRange(new Control?[] { SearchMatchBox.Parent as Control, SearchOptionsBtn, SearchBuilderBtn, SearchHelpBtn, TopicBtn, _searchKeyboardBtn, _calcBtn }.OfType<Control>().Where(c => c.IsVisible));
-        }
-        foreach (var c in _wordsOnly) c.IsVisible = !own;
-        if (!own) _wordsOnly.Clear();
-        if (SearchScopeBox.Parent is Control scope) Grid.SetColumnSpan(scope, own ? 2 : 1);   // on a phone it shares its row with the choice that is gone now
+        if (own) ShowSearchCard(null);
+        ShowSearchControls();
         if (!own && _ownWordsFrame is not null) _ownWordsFrame.IsVisible = false;
         if (own) _wordsHint ??= FullHints.TryGetValue(SearchBox, out var full) ? full : SearchBox.PlaceholderText;
         if ((own ? L("z. B. Gott tröstet mich in der Nacht") : _wordsHint) is { } hint)
@@ -177,6 +172,7 @@ public partial class MainWindow
         ClearSearchResults();
         SearchInfo.Text = ""; SearchList.ItemsSource = null; _hits = [];
         _ownWordsFrame!.IsVisible = true;
+        ShowSearchStart(false);
         if (_meaningLoad is not null) return;   // it is being loaded already: the card shows how far
         _ownWordsCard.Children.Clear();
         var info = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Dafür wird einmalig ein kleines Sprachmodell geladen (ca. {0}). Danach geht die Suche ohne Internet, und was du eingibst, bleibt auf deinem Gerät.", MbText(MeaningSource.SizeMb)) };

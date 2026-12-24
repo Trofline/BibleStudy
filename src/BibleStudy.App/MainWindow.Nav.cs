@@ -341,8 +341,8 @@ public partial class MainWindow
         var hint = group.Tabs.FirstOrDefault(t => t.Index == current)?.Hint ?? "";
         if (group.ShowVault) hint += $"";
         SubHint.Text = hint;
-        // the verse overview and studying together say what they are in their own heading: the line above it only repeated it
-        SubHint.IsVisible = !IsPhone && current is not (GuideTab or CollabTab);
+        // the search explains itself in its search help; the verse overview and studying together say what they are in their own heading: the line above it only repeated it
+        SubHint.IsVisible = !IsPhone && current is not (0 or GuideTab or CollabTab);
         ToolTip.SetTip(SubHint, hint.Length > 90 ? hint : null);   // the tip about dragging stood under every tab; it is in the tooltip of the rail now
     }
 }
