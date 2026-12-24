@@ -964,6 +964,13 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("not at a verse without one", !HasSign(1));
     var guideTask = (Task)typeof(MainWindow).GetMethod("ShowGuideAsync", All)!.Invoke(win, [at])!; Wait(() => guideTask.IsCompleted); Settle(200);
     Check("the verse overview lists it", C<StackPanel>("GuidePanel").GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Testnotiz") == true));
+    // the star in the head of the section "Querverweise" does its own job and leaves the section open; the head itself folds it
+    var refsHead = C<StackPanel>("GuidePanel").GetLogicalDescendants().OfType<Button>().First(b => b.Classes.Contains("sectionhead") && b.GetLogicalDescendants().OfType<Button>().Any());
+    var refsBody = ((Panel)refsHead.Parent!).Children[1];
+    Press2(refsHead.GetLogicalDescendants().OfType<Button>().First());
+    Check("the star of the cross references does not fold their section", refsBody.IsVisible);
+    Press2(refsHead); var refsFolded = !refsBody.IsVisible; Press2(refsHead);
+    Check("... the head folds it and opens it again", refsFolded && refsBody.IsVisible);
     Call("ShowVoiceRecorder", at, (Control)TbOf(2)); Settle(400);
     Shot(win, "voice-recorder");
     vv.DeleteVoiceNote(voiceId); Call("RefreshCells"); Settle(200);
@@ -2352,6 +2359,16 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("ShowWonderAsync", Wonder.Canvas); Settle(400);
     Check("canvas: comes back where it was left, with the new cards", view.OpenUid == uid && surf.Board.Cards.Count == 2);
     Shot(win, "canvas");
+    // the list: the three dots of a tile open their menu and nothing else, the tile itself opens the canvas
+    view.ShowList(); Settle(300);
+    var tile = view.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.GetVisualDescendants().OfType<Button>().Any());
+    var dots = tile.GetVisualDescendants().OfType<Button>().First();
+    bool MenuUp() => win.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Any(m => m.IsEffectivelyVisible);
+    Click(dots); Settle(300);
+    Check("canvas: the three dots of a tile open only the menu", view.OpenUid is null && MenuUp(), $"open {view.OpenUid ?? "none"}, menu {MenuUp()}");
+    Shot(win, "canvas-list-menu"); Key2(Key.Escape); Settle(300);
+    win.MouseMove(Center(tile, win)); win.MouseDown(Center(tile, win), MouseButton.Left); win.MouseUp(Center(tile, win), MouseButton.Left); Settle(300);
+    Check("canvas: the tile opens the canvas", view.OpenUid == uid);
     Call("ShowReader"); Pump();
 }
 
@@ -2503,6 +2520,33 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     // an empty chapter can be opened and leads on as well
     RunTask("GoToAsync", "JHN", 4, null); Settle(700);
     Check("own translation: an empty chapter says so", win.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Kapitel übersetzen" && b.IsEffectivelyVisible));
+}
+
+// a message of the developer to everybody: shown once, its button leads to the beta switch, later it is in the message center
+// (at the end of the run: it leads into the settings, and the steps before count on the reader as it was)
+{
+    object? Open() => typeof(MainWindow).GetField("_broadcastWin", All)!.GetValue(win);
+    List<BibleStudy.Core.Broadcast> Fresh() => (List<BibleStudy.Core.Broadcast>)Call("FreshBroadcasts")!;
+    var file = "# Try the beta\nbutton: Open the settings\nlink: beta\n\n" + string.Join("\n\n", Enumerable.Repeat("A long text about the beta.", 40)) + "\n\n# For nobody any more\nuntil: 2020-01-01\n\nOld.";
+    typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, BibleStudy.Core.Broadcasts.Parse(file, out _));
+    firstSettings.BetaUpdates = true;
+    Check("whoever has the beta is not invited to it", Fresh().Count == 0);
+    firstSettings.BetaUpdates = false;
+    Check("a message that ran out is left out", Fresh().Count == 1);
+    Call("ShowBroadcasts", Fresh()); Settle(400);
+    var page = (Window)Open()!;
+    var go = page.GetVisualDescendants().OfType<Button>().First(b => Equals(b.Content, "Open the settings"));
+    Check("the button of a message is inside the window, however long it is", go.TranslatePoint(new Point(0, go.Bounds.Height), page) is { } foot && foot.Y <= page.ClientSize.Height);
+    Check("... shown, it does not come by itself again", Fresh().Count == 0);
+    Press2(go); Settle(800);
+    Check("... its button closes it and shows the beta switch", Open() is null && C<CheckBox>("BetaUpdatesCheck").IsEffectivelyVisible);
+    Call("ShowMessageCenter"); Settle(300);
+    var center = (Window)typeof(MainWindow).GetField("_messageCenter", All)!.GetValue(win)!;
+    Press2(center.GetVisualDescendants().OfType<Button>().First(b => Equals(b.Content, "Try the beta"))); Settle(300);
+    Check("... and it can be read again in the message center", Open() is Window);
+    ((Window)Open()!).Close(); Settle(200);
+    Call("ShowReader"); Settle(300);
+    typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, new List<BibleStudy.Core.Broadcast>());
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
