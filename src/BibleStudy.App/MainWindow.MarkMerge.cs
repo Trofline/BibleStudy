@@ -19,7 +19,7 @@ public partial class MainWindow
             if (TranslationBox.SelectedItem is TranslationInfo t)
             {
                 var ch = await _provider.GetChapterAsync(t.Id, book, chapter);
-                return v => ch.Verses.FirstOrDefault(x => x.Number == v) is { } verse ? string.Concat(verse.Segments.Where(s => s.NoteId is null).Select(s => s.Text)) : "";
+                return v => ch.Verses.FirstOrDefault(x => x.Number == v) ?.Text ?? "";   // with a space where a footnote stood ("Gottes zu¹uns")
             }
         }
         catch { /* the text of the verses is only the short text kept with the mark */ }

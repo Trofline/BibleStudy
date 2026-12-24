@@ -1,0 +1,140 @@
+# Names the comparison in build_person_names.py gets wrong or cannot find, set by hand: id|German|Spanish|French|Russian.
+# Empty: what was found stays. !: no name, the English one is shown.
+abiel_23|Abiel|Abiel|Abiel|Авиил
+abijah_38|Abija|||Авия
+abishai_50||||Авесса
+ahab_113||Acab|Achab|Ахав
+ahasuerus_117||||Артаксеркс
+ahaz_118|||Achaz|Ахаз
+ahaziah_120|Ahasja|Ocozías|Achazia|Охозия
+ahaziah_121|Ahasja|Ocozías|Achazia|Охозия
+ahijah_135|||Achija|Ахия
+alphaeus_193||||Алфей
+amasa_207||||Амессай
+amoz_240|||Amots|
+anak_252|||Anak|
+armoni_309||||Армон
+artaxerxes_314|Artasasta|Artajerjes||
+asenath_335||||Асенефа
+athaliah_359||||Гофолия
+bashemath_1887||||Васемафа
+bathsheba_416|Batseba|Betsabé|Bath-Schéba|Вирсавия
+bethuel_487||||Вафуил
+bithiah_516||||Бифья
+caiaphas_532|||Caïphe|
+cyrenius_967||||Квириний
+cyrus_968|Kyrus|Ciro||
+darius_978||||Дарий
+daughter_of_putiel_990|!|!|!|!
+ehud_1039||||Аод
+er_1210|Er||Er|
+esau_1216||||Исав
+esther_1343||||Есфирь
+ezra_1245||Esdras|Esdras|
+gad_1263||||Гад
+gaius_1269||||Гаий
+gaius_1272||||Гаий
+god_1324|Gott|Dios|Dieu|Бог
+ham_1359||Cam|Cham|Хам
+heth_1510||||Хет
+hezekiah_1512|Hiskia|Ezequías|Ézéchias|Езекия
+hilkiah_1529||||Хелкия
+hivite_1534||Heveo|Hévien|Евей
+holy_spirit_7400|Heiliger Geist|Espíritu Santo|Saint-Esprit|Святой Дух
+hur_1571||||Ор
+huram_1569|Huram|||
+hushai_1577||||Хусий
+ish-bosheth_622||||Иевосфей
+ishmael_631||||Исмаил
+israel_682|Jakob|Jacob|Jacob|Иаков
+ithamar_649||||Ифамар
+james_717|Jakobus|Jacobo|Jacques|Иаков
+james_719|Jakobus|Jacobo|Jacques|Иаков
+jeberechiah_747||||Варахия
+jeduthun_1224||||Идифун
+jehoahaz_2516|Joahas|Joacaz|Joachaz|Иоахаз
+jehoahaz_784|Joahas|Joacaz|Joachaz|Иоахаз
+jehoiachin_791||Joaquín|Jojakin|Иехония
+jehoiada_792||||Иодай
+jehoiada_793||||Иодай
+jehoram_803||||Иорам
+jehudijah_824|!|!|!|!
+jephthah_839||||Иеффай
+jephunneh_840||||Иефонния
+jeshua_894||||Иисус
+jeshua_895||||Иисус
+jeshua_897||||Иисус
+jesse_903|Isai|Isaí|Isaï|Иессей
+jesus_905|Jesus Christus|Jesucristo|Jésus-Christ|Иисус Христос
+jethro_2431||||Иофор
+joah_1621|||Joach|Иоах
+john_1676|Johannes der Täufer|Juan el Bautista|Jean-Baptiste|Иоанн Креститель
+john_1677|Johannes|Juan|Jean|Иоанн
+jonah_1689||||Иона
+joseph_1716|Joseph von Arimathäa|José de Arimatea|Joseph d’Arimathée|Иосиф Аримафейский
+joshua_1727||||Иисус Навин
+joshua_1728||||Иисус
+joshua_1729||||Иисус
+joshua_893||||Иисус
+juda_1749||||Иуда
+juda_1750||||Иуда
+judas_1760|Judas Iskariot|Judas Iscariote|Judas Iscariot|Иуда Искариот
+kohath_1790||||Кааф
+laadan_1823|Ladan|Ladán|Laedan|Лаедан
+lazarus_1812||||Лазарь
+levi_1820||||Левий
+mary_1938||||Мария
+mary_1939||||Мария
+mary_1940||||Мария
+mary_1943|Maria Magdalena|María Magdalena|Marie de Magdala|Мария Магдалина
+mattathias_1963||||Маттафия
+mattathias_1964||||Маттафия
+matthew_1971|Matthäus|Mateo|Matthieu|Матфей
+mephibosheth_1999||||Мемфивосфей
+merab_2001||||Мерова
+meremoth_2006||||Меремоф
+meshach_2092||||Мисах
+micah_2049|Micha|Miqueas|Michée|Михей
+micah_2055|Micha|Mica|Mica|Миха
+micaiah_2054||||Михей
+michal_2073|||Mical|Мелхола
+miriam_2087|||Marie|
+mordecai_2107||Mardoqueo||Мардохей
+moses_2108||||Моисей
+mother_of_aholah_and_aholibah_2109|!|!|!|!
+naaman_2122||||Нееман
+naboth_2127||||Навуфей
+naomi_2147||||Ноеминь
+ner_2181||||Нир
+nereus_2182||||Нирей
+noah_2210||||Ной
+omri_2243||||Амврий
+ornan_289||||Орна
+othniel_2259||||Гофониил
+pekah_2299||||Факей
+peter_2745|Simon Petrus|Simón Pedro|Simon Pierre|Симон Пётр
+pharaoh_2329||||Фараон
+pharaoh_2336||||Фараон
+portius_2367||||Фест
+puah_2373||||Фуа
+queen_of_sheba_2379|Königin von Saba|Reina de Saba|Reine de Séba|Царица Савская
+rebekah_2401||||Ревекка
+reuben_2429||||Рувим
+reuel_2430||||Рагуил
+ruth_2450||||Руфь
+satan_2476||||Сатана
+sennacherib_2489|Sanherib|Senaquerib|Sanchérib|
+seth_2504|Set|Set||Сиф
+shamed_2532|Semed|||
+shuah_2729||||Шуах
+sihon_2739||||Сигон
+son_of_joiada_2768|Sohn Jojadas|||
+the_giant_in_gath_2848|Riese aus Gat|Gigante de Gat|Géant de Gath|Великан из Гефа
+thomas_2851||||Фома
+timaeus_2858||||Тимей
+uzziah_375|Ussia|Uzías|Ozias|Озия
+vashti_2937||||Астинь
+zebedee_2998||||Зеведей
+zedekiah_1950|Zedekia|Sedequías|Sédécias|Седекия
+zenas_3038||||Зина
+zeruiah_3055||||Саруия
