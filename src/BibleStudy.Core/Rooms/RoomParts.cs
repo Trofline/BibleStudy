@@ -40,6 +40,8 @@ static class RoomParts
         {
             b.Turned(Gold, V(0, 0, 0), sides, false, (0.30f, 0), (0.28f, 0.05f), (0.12f, 0.11f), (0.045f, 0.2f));
             b.Rod(Gold, 0.026f, sides, V(0, 0.18f, 0), V(0, 1.36f, 0));
+            // four cups on the shaft, three on every branch, and a bud under each pair of branches (25:33-35)
+            foreach (var y in new[] { 0.29f, 0.42f, 1.15f, 1.27f }) Blossom(b, V(0, y, 0));
             foreach (var (r, y) in new[] { (0.22f, 1.02f), (0.42f, 0.8f), (0.62f, 0.58f) })
             {
                 b.Ball(Gold, V(0, y - 0.03f, 0), V(0.055f, 0.045f, 0.055f), 8);
@@ -47,7 +49,7 @@ static class RoomParts
                 {
                     var arc = Enumerable.Range(0, 8).Select(i => { var a = i / 7f * MathF.PI / 2; return V(side * r * MathF.Sin(a), y + (1.36f - y) * (1 - MathF.Cos(a)), 0); }).ToArray();
                     b.Rod(Gold, 0.019f, 6, arc);
-                    foreach (var i in new[] { 3, 5 }) b.Ball(Gold, arc[i], V(0.034f, 0.034f, 0.034f), 6);
+                    foreach (var i in new[] { 2, 4, 6 }) Blossom(b, arc[i]);
                 }
             }
             for (var i = -3; i <= 3; i++)
@@ -66,14 +68,38 @@ static class RoomParts
         b.Pillar(at.X, at.Z, 0.35f * s, at.Y, at.Y + height);
     }
 
-    /// <summary>The table with twelve loaves in two rows (Leviticus 24:5-6); its length along x.</summary>
-    public static void Table(this RoomBuilder b, Vector3 at, Look look, bool bread = true, float l = 0.9f, float w = 0.45f, float h = 0.68f)
+    /// <summary>A cup like an almond blossom with its bud.</summary>
+    static void Blossom(RoomBuilder b, Vector3 at)
+    {
+        b.Turned(Gold, at, 5, false, (0, -0.045f), (0.030f, -0.018f), (0.022f, 0.004f), (0.046f, 0.034f), (0, 0.022f));
+    }
+
+    /// <summary>A ring for a pole that runs along x (or along z).</summary>
+    public static void Ring(RoomBuilder b, Look look, Vector3 at, float r, bool alongZ, float thick = 0.011f) =>
+        b.Rod(look, thick, 4, [.. Enumerable.Range(0, 9).Select(i => { var (s, c) = MathF.SinCos(i * MathF.Tau / 8); return at + (alongZ ? V(c * r, s * r, 0) : V(0, s * r, c * r)); })]);
+
+    /// <summary>The table with twelve loaves in two rows (Leviticus 24:5-6); its length along x: two cubits by one, a cubit and a half high.
+    /// <paramref name="holy"/>: with the rim, the rings, the poles and the golden vessels of the tabernacle (Exodus 25:23-30).</summary>
+    public static void Table(this RoomBuilder b, Vector3 at, Look look, bool bread = true, float l = 0.9f, float w = 0.45f, float h = 0.675f, bool holy = false)
     {
         b.At(at, 0, () =>
         {
             b.Box(look, -l / 2, h - 0.05f, -w / 2, l / 2, h, w / 2, "", false);
             b.Box(look, -l / 2 + 0.04f, h - 0.12f, -w / 2 + 0.04f, l / 2 - 0.04f, h - 0.05f, w / 2 - 0.04f, "t", false);
             foreach (var x in new[] { -1, 1 }) foreach (var z in new[] { -1, 1 }) b.Box(look, x * (l / 2 - 0.07f) - 0.03f, 0, z * (w / 2 - 0.07f) - 0.03f, x * (l / 2 - 0.07f) + 0.03f, h - 0.12f, z * (w / 2 - 0.07f) + 0.03f, "bt", false);
+            if (holy)
+            {
+                // a rim of a handbreadth around it, a molding on table and rim, a ring at each leg close to the rim
+                foreach (var y in new[] { h - 0.018f, h - 0.13f }) b.Box(look, -l / 2 - 0.012f, y - 0.012f, -w / 2 - 0.012f, l / 2 + 0.012f, y + 0.012f, w / 2 + 0.012f, "", false);
+                foreach (var z in new[] { -1, 1 })
+                {
+                    foreach (var x in new[] { -1, 1 }) Ring(b, look, V(x * (l / 2 - 0.07f), h - 0.165f, z * (w / 2 + 0.02f)), 0.032f, false);
+                    b.Rod(look, 0.02f, 6, V(-l, h - 0.165f, z * (w / 2 + 0.02f)), V(l, h - 0.165f, z * (w / 2 + 0.02f)));
+                    // jars and bowls for the drink offerings, plates and cups
+                    b.Turned(Gold, V(0, h, z * 0.135f), 10, false, (0.025f, 0), (0.042f, 0.05f), (0.016f, 0.11f), (0.024f, 0.14f), (0, 0.13f));
+                    foreach (var x in new[] { -1, 1 }) b.Turned(Gold, V(x * 0.395f, h, z * 0.15f), 10, false, (0.018f, 0), (0.045f, 0.035f), (0, 0.012f));
+                }
+            }
             if (!bread) return;
             foreach (var x in new[] { -1, 1 })
             {
@@ -84,8 +110,8 @@ static class RoomParts
         b.Block(at.X - l / 2, at.Z - w / 2, at.X + l / 2, at.Z + w / 2, at.Y, at.Y + 1);
     }
 
-    /// <summary>The altar of incense: a cubit square, two high, with horns.</summary>
-    public static void Incense(this RoomBuilder b, Vector3 at, float w = 0.45f, float h = 0.9f, Look? look = null)
+    /// <summary>The altar of incense: a cubit square, two high, with horns (Exodus 30:1-5); in the tabernacle with rings and poles.</summary>
+    public static void Incense(this RoomBuilder b, Vector3 at, float w = 0.45f, float h = 0.9f, Look? look = null, bool poles = false)
     {
         var gold = look ?? Gold;
         b.At(at, 0, () =>
@@ -94,6 +120,7 @@ static class RoomParts
             b.Box(gold, -w / 2 - 0.03f, h - 0.08f, -w / 2 - 0.03f, w / 2 + 0.03f, h, w / 2 + 0.03f, "", false);
             Horns(b, gold, w / 2, h, w * 0.16f);
             b.Box(Ember, -w / 4, h, -w / 4, w / 4, h + 0.02f, w / 4, "b", false);
+            if (poles) foreach (var z in new[] { -1, 1 }) { Ring(b, gold, V(0, h - 0.12f, z * (w / 2 + 0.025f)), 0.03f, false); b.Rod(gold, 0.018f, 6, V(-0.75f, h - 0.12f, z * (w / 2 + 0.025f)), V(0.75f, h - 0.12f, z * (w / 2 + 0.025f))); }
         });
         b.Block(at.X - w / 2, at.Z - w / 2, at.X + w / 2, at.Z + w / 2, at.Y, at.Y + h);
         b.Smoke(at + V(0, h, 0), 0.34f, 1.5f, 6, 0.24f);
@@ -118,31 +145,41 @@ static class RoomParts
             }
     }
 
-    /// <summary>The ark with the mercy seat, the two cherubim and the poles (Exodus 25:10-22); its length along z, as one sees it from the east.
+    /// <summary>The ark with the mercy seat, the two cherubim and the poles (Exodus 25:10-22): two and a half cubits long, one and a half wide and high; its length along z, as one sees it from the east.
+    /// The poles point to the east, as their ends were seen from the holy place (1 Kings 8:8).
     /// What lies in it belongs to the station "inside": the two tablets, and with <paramref name="all"/> also Aaron's staff and the jar of manna (Hebrews 9:4; in the temple only the tablets, 1 Kings 8:9).</summary>
     public static void Ark(this RoomBuilder b, Vector3 at, bool all)
     {
         b.At(at, 90, () =>
         {
-            b.Box(GoldWall with { Cell = 0.3f }, -0.56f, 0.10f, -0.34f, 0.56f, 0.70f, 0.34f, "t", false);
+            const float L = 0.5625f, W = 0.3375f, x1 = L - 0.03f, z1 = W - 0.03f, y0 = 0.13f, y1 = 0.675f;   // half the length, half the width, the inside
+            b.Box(Gold with { Cell = 0.3f }, -L, 0.07f, -W, L, y1, W, "t", false);
             // overlaid with gold inside too (25:11): the rim, the four walls and the floor
-            var inner = Gold with { Cell = 0.15f }; const float x1 = 0.53f, z1 = 0.31f, y0 = 0.13f, y1 = 0.70f;
+            var inner = Gold with { Cell = 0.15f };
             b.Shape(); b.Flat(inner, V(-x1, y0, -z1), V(-x1, y0, z1), V(x1, y0, z1), V(x1, y0, -z1));
             b.Shape(); b.Flat(inner, V(-x1, y0, z1), V(-x1, y1, z1), V(x1, y1, z1), V(x1, y0, z1)); b.Flat(inner, V(-x1, y0, -z1), V(x1, y0, -z1), V(x1, y1, -z1), V(-x1, y1, -z1));
             b.Flat(inner, V(-x1, y0, -z1), V(-x1, y1, -z1), V(-x1, y1, z1), V(-x1, y0, z1)); b.Flat(inner, V(x1, y0, -z1), V(x1, y0, z1), V(x1, y1, z1), V(x1, y1, -z1));
-            b.Shape(); foreach (var z in new[] { -1, 1 }) b.Flat(Gold, V(-0.56f, y1, z < 0 ? -0.34f : z1), V(-0.56f, y1, z < 0 ? -z1 : 0.34f), V(0.56f, y1, z < 0 ? -z1 : 0.34f), V(0.56f, y1, z < 0 ? -0.34f : z1));
-            foreach (var x in new[] { -1, 1 }) b.Flat(Gold, V(x < 0 ? -0.56f : x1, y1, -z1), V(x < 0 ? -0.56f : x1, y1, z1), V(x < 0 ? -x1 : 0.56f, y1, z1), V(x < 0 ? -x1 : 0.56f, y1, -z1));
+            b.Shape(); foreach (var z in new[] { -1, 1 }) b.Flat(Gold, V(-L, y1, z < 0 ? -W : z1), V(-L, y1, z < 0 ? -z1 : W), V(L, y1, z < 0 ? -z1 : W), V(L, y1, z < 0 ? -W : z1));
+            foreach (var x in new[] { -1, 1 }) b.Flat(Gold, V(x < 0 ? -L : x1, y1, -z1), V(x < 0 ? -L : x1, y1, z1), V(x < 0 ? -x1 : L, y1, z1), V(x < 0 ? -x1 : L, y1, -z1));
+            // the golden molding around it
+            foreach (var y in new[] { 0.10f, 0.635f })
+            {
+                foreach (var z in new[] { -1, 1 }) b.Rod(Gold, 0.016f, 6, V(-L - 0.008f, y, z * (W + 0.008f)), V(L + 0.008f, y, z * (W + 0.008f)));
+                foreach (var x in new[] { -1, 1 }) b.Rod(Gold, 0.016f, 6, V(x * (L + 0.008f), y, -W - 0.008f), V(x * (L + 0.008f), y, W + 0.008f));
+            }
             foreach (var x in new[] { -1, 1 })
+            {
                 foreach (var z in new[] { -1, 1 })
                 {
-                    b.Box(Gold, x * 0.5f - 0.05f, 0, z * 0.28f - 0.05f, x * 0.5f + 0.05f, 0.1f, z * 0.28f + 0.05f, "bt", false);
-                    b.Turned(Gold, V(x * 0.45f, 0.16f, z * 0.39f), 8, false, (0.06f, 0), (0.06f, 0.1f));
+                    b.Box(Gold, x * (L - 0.06f) - 0.045f, 0, z * (W - 0.06f) - 0.045f, x * (L - 0.06f) + 0.045f, 0.07f, z * (W - 0.06f) + 0.045f, "bt", false);
+                    Ring(b, Gold, V(x * (L + 0.045f), 0.20f, z * (W - 0.07f)), 0.040f, true, 0.013f);
                 }
-            foreach (var z in new[] { -1, 1 }) b.Rod(Gold, 0.028f, 8, V(-1.25f, 0.21f, z * 0.39f), V(1.25f, 0.21f, z * 0.39f));
+                b.Rod(Gold, 0.027f, 8, V(x * (L + 0.045f), 0.20f, -1.75f), V(x * (L + 0.045f), 0.20f, 1.75f));
+            }
             b.Lid(() =>
             {
-                b.Box(Gold, -0.60f, 0.705f, -0.38f, 0.60f, 0.78f, 0.38f, "", false);
-                foreach (var x in new[] { -1, 1 }) b.At(V(x * 0.44f, 0.78f, 0), x < 0 ? 90 : 270, () => Kneeling(b), 1.25f);
+                b.Box(Gold, -L, 0.68f, -W, L, 0.745f, W, "", false);   // as long and as wide as the ark (25:17)
+                foreach (var x in new[] { -1, 1 }) b.At(V(x * 0.43f, 0.745f, 0), x < 0 ? 90 : 270, () => Kneeling(b), 1.25f);
             });
             b.Thing("inside", () =>
             {
@@ -152,7 +189,7 @@ static class RoomParts
             });
         });
         b.Lamps.Add(new Lamp(at + V(0.12f, 0.64f, 0), V(0.62f, 0.54f, 0.42f), 1.2f));   // so that something is seen in it
-        b.Block(at.X - 0.36f, at.Z - 0.65f, at.X + 0.36f, at.Z + 0.65f, at.Y, at.Y + 1.2f);
+        b.Block(at.X - 0.36f, at.Z - 0.66f, at.X + 0.36f, at.Z + 0.66f, at.Y, at.Y + 1.2f);
     }
 
     /// <summary>A tablet of stone, leaning against the back of the ark, its writing to the one who looks in.</summary>
@@ -196,10 +233,11 @@ static class RoomParts
     /// <summary>A cherub on the mercy seat, looking north before it is turned: kneeling, bowed, its wings spread forward over the seat.</summary>
     static void Kneeling(RoomBuilder b)
     {
-        b.Ball(Gold, V(0, 0.09f, 0.04f), V(0.10f, 0.09f, 0.14f), 10);
-        b.Ball(Gold, V(0, 0.23f, 0.02f), V(0.075f, 0.13f, 0.065f), 10);
-        b.Ball(Gold, V(0, 0.39f, -0.04f), V(0.045f, 0.055f, 0.05f), 10);
-        foreach (var x in new[] { -1, 1 }) Wing(b, Gold, V(x * 0.05f, 0.30f, 0.05f), V(x * 0.10f, 0.20f, -0.08f), V(x * 0.06f, 0.20f, -0.33f), 0.24f);
+        b.Turned(Gold, V(0, 0, 0.02f), 14, false, (0.100f, 0), (0.098f, 0.05f), (0.066f, 0.15f), (0.072f, 0.26f), (0.052f, 0.325f), (0.022f, 0.355f));
+        b.Ball(Gold, V(0, 0.045f, -0.05f), V(0.085f, 0.045f, 0.10f), 12);   // the knees
+        b.Ball(Gold, V(0, 0.395f, -0.012f), V(0.040f, 0.052f, 0.045f), 12);
+        foreach (var x in new[] { -1, 1 }) b.Rod(Gold, 0.017f, 6, V(x * 0.068f, 0.30f, 0.01f), V(x * 0.080f, 0.20f, -0.03f), V(x * 0.015f, 0.215f, -0.095f));
+        foreach (var x in new[] { -1, 1 }) Wing(b, Gold, V(x * 0.055f, 0.29f, 0.05f), V(x * 0.10f, 0.20f, -0.08f), V(x * 0.05f, 0.20f, -0.325f), 0.17f);
     }
 
     /// <summary>A wing of long feathers from the shoulder over the bend to the tip.</summary>
@@ -221,12 +259,12 @@ static class RoomParts
     /// <summary>A standing cherub as in Solomon's temple: a robe, a face and two wide wings; looks north before it is turned; height 1, half the span 0.5.</summary>
     public static void Cherub(this RoomBuilder b, Look look)
     {
-        b.Turned(look, V(0, 0, 0), 14, false, (0.115f, 0), (0.10f, 0.1f), (0.075f, 0.42f), (0.085f, 0.62f), (0.06f, 0.74f), (0.028f, 0.79f));
-        b.Ball(look, V(0, 0.86f, -0.005f), V(0.05f, 0.065f, 0.055f), 12);
+        b.Turned(look, V(0, 0, 0), 14, false, (0.115f, 0), (0.10f, 0.1f), (0.075f, 0.45f), (0.085f, 0.67f), (0.06f, 0.80f), (0.028f, 0.855f));
+        b.Ball(look, V(0, 0.93f, -0.005f), V(0.052f, 0.07f, 0.057f), 14);
         foreach (var x in new[] { -1, 1 })
         {
-            b.Wing(look, V(x * 0.06f, 0.72f, 0.03f), V(x * 0.05f, 0.20f, 0.02f), V(x * 0.42f, 0.02f, 0), 0.30f);
-            b.Rod(look, 0.022f, 6, V(x * 0.08f, 0.68f, 0), V(x * 0.10f, 0.52f, -0.04f), V(x * 0.03f, 0.55f, -0.10f));
+            b.Wing(look, V(x * 0.06f, 0.76f, 0.03f), V(x * 0.05f, 0.18f, 0.02f), V(x * 0.44f, 0.02f, 0), 0.30f);
+            b.Rod(look, 0.022f, 6, V(x * 0.08f, 0.73f, 0), V(x * 0.10f, 0.56f, -0.04f), V(x * 0.03f, 0.59f, -0.10f));
         }
     }
 
@@ -257,9 +295,9 @@ static class RoomParts
         {
             b.Turned(Linen, V(0, 0, 0), 16, false, (0.15f, 0.005f), (0.142f, 0.12f));
             b.Turned(blue, V(0, 0, 0), 16, false, (0.158f, 0.10f), (0.112f, 0.44f), (0.106f, 0.56f), (0.124f, 0.74f), (0.085f, 0.82f), (0.035f, 0.85f));
-            for (var i = 0; i < 16; i++) { var a = i * MathF.Tau / 16; b.Ball(i % 2 == 0 ? Gold : new Look(Stuff.Plain, Rgb(0xA4323E)), V(MathF.Cos(a) * 0.158f, 0.095f, MathF.Sin(a) * 0.158f), V(0.011f, 0.014f, 0.011f), 6); }
+            for (var i = 0; i < 24; i++) { var a = i * MathF.Tau / 24; b.Ball(i % 2 == 0 ? Gold : new Look(Stuff.Plain, Rgb((i / 2 % 3) switch { 0 => 0x3E5FA8u, 1 => 0x7A3E9Du, _ => 0xA4323Eu })), V(MathF.Cos(a) * 0.158f, 0.095f, MathF.Sin(a) * 0.158f), V(0.011f, 0.014f, 0.011f), 6); }
             b.Turned(Woven, V(0, 0, 0), 16, false, (0.135f, 0.32f), (0.116f, 0.52f), (0.131f, 0.70f), (0.126f, 0.755f));
-            b.Turned(Gold, V(0, 0, 0), 16, false, (0.122f, 0.49f), (0.122f, 0.52f));
+            b.Turned(Woven, V(0, 0, 0), 16, false, (0.123f, 0.485f), (0.123f, 0.525f));   // the band is of the same work as the ephod (28:8)
             b.Box(Gold, -0.066f, 0.575f, -0.146f, 0.066f, 0.715f, -0.120f, "s", false);
             uint[] stones = [0xB3242E, 0xE3C04A, 0x2E8B57, 0x2F9E8F, 0x274E9C, 0xCFE6EE, 0xE07B2A, 0x8D8FA3, 0x7A3E9D, 0x59B7A6, 0x20222A, 0x5C9E52];
             for (var i = 0; i < 12; i++) { var (x, y) = (-0.045f + i % 3 * 0.045f, 0.695f - i / 3 * 0.034f); b.Ball(new Look(Stuff.Plain, Rgb(stones[i]), 0.7f), V(x, y, -0.147f), V(0.013f, 0.011f, 0.008f), 6); }
@@ -268,15 +306,24 @@ static class RoomParts
                 b.Rod(blue, 0.038f, 8, V(x * 0.105f, 0.775f, 0), V(x * 0.155f, 0.63f, -0.01f), V(x * 0.135f, 0.52f, -0.09f));
                 b.Ball(Skin, V(x * 0.13f, 0.515f, -0.115f), V(0.02f, 0.02f, 0.03f), 6);
                 b.Ball(new Look(Stuff.Plain, Rgb(0x25272E), 0.6f), V(x * 0.08f, 0.823f, -0.015f), V(0.018f, 0.012f, 0.018f), 6);
+                b.Rod(Gold, 0.004f, 4, V(x * 0.08f, 0.826f, -0.03f), V(x * 0.075f, 0.775f, -0.115f), V(x * 0.058f, 0.712f, -0.149f));   // chains to the breastpiece (28:24-25)
             }
             b.Rod(Skin, 0.03f, 8, V(0, 0.83f, 0), V(0, 0.88f, 0));
             b.Ball(Skin, V(0, 0.925f, -0.004f), V(0.05f, 0.066f, 0.056f), 12);
             b.Ball(new Look(Stuff.Plain, Rgb(0x5A4636)), V(0, 0.888f, -0.028f), V(0.042f, 0.05f, 0.034f), 10);
             b.Turned(Linen, V(0, 0.94f, 0.004f), 14, false, (0.062f, 0), (0.078f, 0.03f), (0.07f, 0.075f), (0, 0.10f));
-            b.Box(Gold, -0.045f, 0.948f, -0.078f, 0.045f, 0.972f, -0.066f, "s", false);
+            b.Turned(blue, V(0, 0.94f, 0.004f), 14, false, (0.075f, 0.012f), (0.078f, 0.026f)); b.Box(Gold, -0.045f, 0.948f, -0.083f, 0.045f, 0.972f, -0.070f, "s", false);   // the plate on a blue cord (28:36-37)
         }, 1.78f);
         b.Pillar(at.X, at.Z, 0.28f, at.Y, at.Y + 1.8f);
     }
+
+    /// <summary>A scroll, rolled up from both ends, lying along x.</summary>
+    public static void Scroll(this RoomBuilder b, Vector3 at, float yaw) => b.At(at, yaw, () =>
+    {
+        var skin = new Look(Stuff.Linen, Rgb(0xE2CFA4), Cell: 0.2f);
+        foreach (var z in new[] { -0.045f, 0.045f }) { b.Rod(skin, 0.045f, 10, V(-0.20f, 0.045f, z), V(0.20f, 0.045f, z)); }
+        b.Shape(); b.Flat(skin, V(-0.20f, 0.09f, 0.045f), V(0.20f, 0.09f, 0.045f), V(0.20f, 0.09f, -0.045f), V(-0.20f, 0.09f, -0.045f));
+    });
 
     /// <summary>How a four-legged animal is built (in parts of its shoulder height).</summary>
     public readonly record struct Beast(uint Color, float Height, float Long = 1.25f, float Fat = 0.30f, float Neck = 0.35f, float NeckUp = 0.35f, float Head = 0.17f, float Leg = 0.07f, uint HeadColor = 0, char Extra = ' ');

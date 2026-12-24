@@ -191,7 +191,7 @@ sealed class RoomPainter
 
     void Draw(Face f)
     {
-        if (_noRoof && f.Roof || _opened >= 1 && f.Lid) return;
+        if (_noRoof && f.Roof || _opened >= 1 && f.Lid || f.Points.Length == 0) return;   // no points: a sliver left over from cutting, too thin to be seen
         if (Vector3.Dot(f.Normal, _eye.At - f.Points[0]) <= 0 || !Seen(ToEye(f.Center), f.Reach)) return;
         var n = f.Points.Length; if (_cam.Length < n) _cam = new Vector3[Math.Max(n, _cam.Length * 2)];
         for (var i = 0; i < n; i++) _cam[i] = ToEye(f.Points[i]);
