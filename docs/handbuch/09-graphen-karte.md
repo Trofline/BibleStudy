@@ -53,7 +53,14 @@ Die Ortsdaten stammen aus den freien Quellen, die unter *Quellen und Lizenzen* a
 
 ## 9.5 Zeitleiste
 
-Der Knopf **Zeitleiste** zeigt die Zeitleiste der Bibel mit Karte. Wählst du ein Ereignis, zeigt die Karte seine Orte.
+Der Knopf **Zeitleiste** zeigt die Geschichte der Bibel von der Schöpfung bis zur Offenbarung auf einem Zeitstrahl: oben die Ereignisse, darunter Lebenszeiten, Richter, die Könige von Juda und Israel, Propheten und längere Zeiträume. Das geht ohne Internet.
+
+- **Bewegen und zoomen:** Zieh den Zeitstrahl; zoome mit dem Mausrad, zwei Fingern, einem Doppelklick oder **−** / **+**. Je näher du bist, desto mehr Ereignisse sind beschriftet. Der farbige Streifen darüber zeigt alle Epochen: Ein Klick springt dorthin, der Rahmen lässt sich ziehen.
+- **Eintrag:** Ein Klick öffnet eine Karte mit Jahr, Bibeltext, Personen, Orten, einer kleinen Landkarte und denen, die **zur selben Zeit** lebten, regierten oder weissagten. **Im Text öffnen** führt zur Stelle, die Pfeile (oder ← →) zum vorigen und nächsten Ereignis.
+- **Einer Person oder einem Ort folgen:** Klick auf den Namen in der Karte oder such ihn im Suchfeld: Nur seine Ereignisse bleiben hell, bis du auf den blauen Chip klickst.
+- **Liste** zeigt dieselben Einträge untereinander, **Zeitreise** geht von selbst durch die großen Ereignisse. Erzählt das offene Kapitel ein Ereignis, führt ein Knopf dorthin. Die farbigen Chips blenden Könige, Propheten usw. ein und aus.
+
+Die Jahre sind Näherungswerte, im Alten Testament meist nach James Ussher.
 
 ## 9.6 Stammbaum
 

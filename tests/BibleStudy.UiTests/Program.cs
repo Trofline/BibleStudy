@@ -2493,6 +2493,39 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("own translation: an empty chapter says so", win.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Kapitel übersetzen" && b.IsEffectivelyVisible));
 }
 
+// the timeline: pulled, zoomed, an entry with its card, one person, the list
+{
+    RunTask("ReloadTranslationsAsync", tid); RunTask("GoToAsync", "GEN", 1, null); Settle(300);
+    C<Button>("TimelineBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(600);
+    var pane = C<TimelineView>("TimelinePane"); var canvas = pane.GetVisualDescendants().OfType<TimelineCanvas>().First(); var strip = pane.GetVisualDescendants().OfType<TimelineStrip>().First();
+    Button Btn(string start) => pane.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content is string s && s.StartsWith(start));
+    bool Says(string text) => pane.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == text);
+    var mid = Center(canvas, win); double Span() => canvas.Window.To - canvas.Window.From;
+    var all = Span();
+    Check("timeline: begins with the whole Bible", pane.IsVisible && canvas.Window.From <= 0 && canvas.Window.To >= canvas.Whole);
+    win.MouseMove(mid); for (var i = 0; i < 6; i++) win.MouseWheel(mid, new Vector(0, 1)); Settle(500);
+    Check("timeline: the wheel zooms in", Span() < all / 2, $"{Span()} of {all}");
+    var from = canvas.Window.From; win.MouseDown(mid, MouseButton.Left); for (var i = 1; i <= 10; i++) win.MouseMove(mid + new Point(-20 * i, 0)); Pump(2); win.MouseUp(mid + new Point(-200, 0), MouseButton.Left); Settle(900);
+    Check("timeline: pulling moves it", canvas.Window.From > from + 1 && canvas.Chosen is null);
+    Click(strip); Settle(900);
+    Check("timeline: a tap on the strip goes to an epoch", canvas.Window.To < canvas.Whole);
+    Click(Btn("1. Mo 1: ")); Settle(1500);
+    Check("timeline: the open chapter leads to its event", canvas.Chosen is { Id: var id } && id.StartsWith("creation-of-all") && Says("Gott erschafft Himmel und Erde"), canvas.Chosen?.Id ?? "none");
+    Check("timeline: the card has the words of the Bible", pane.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.StartsWith("Dies ist der Vers 1 ") == true));
+    canvas.Focus(); win.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null); Settle(900);
+    Check("timeline: the arrow key goes to the next event", canvas.Chosen is { } n && !n.Id.StartsWith("creation-of-all"), canvas.Chosen?.Id ?? "none");
+    win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Settle(400);
+    Check("timeline: Esc closes the card", canvas.Chosen is null && pane.IsVisible);
+    var search = pane.GetVisualDescendants().OfType<TextBox>().First(); search.Focus(); search.Text = "Paulus"; Settle(300); win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Settle(900);
+    Check("timeline: a person is found and followed", Btn("Nur Paulus").IsVisible && canvas.Window.From > canvas.Whole / 2);
+    Click(pane.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Liste")); Settle(600);
+    Check("timeline: the list has only this person", Says("Bekehrung des Paulus") || pane.GetVisualDescendants().OfType<ListBox>().First().ItemCount is > 20 and < 80);
+    Shot(win, "timeline-list");
+    Click(Btn("Nur Paulus")); Click(pane.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Zeitstrahl")); Settle(600);
+    Shot(win, "timeline");
+    Click(Btn("← Zum Text")); Check("timeline: back to the text", !pane.IsVisible);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

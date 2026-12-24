@@ -100,7 +100,7 @@ public partial class MainWindow
         (L("Meint:Jesus"), L("Wo Jesus genannt oder gemeint ist: auch „er“, „ihn“ und Verben, deren Subjekt er ist, ohne dass sein Name dasteht")),
         (L("LXX:G26"), L("Septuaginta: welche hebräischen Wörter das griechische AT mit G26 (agapē) übersetzt; LXX:H2617 zeigt umgekehrt, womit es ein hebräisches Wort übersetzt")),
         (L("Kongruenz:\"adjective ~ noun G26\""), L("Übereinstimmung: zwei Wörter nah beieinander mit gleichem Fall, gleicher Zahl und gleichem Geschlecht")),
-        (L("Ereignis:Baptism"), L("Die Stellen eines Ereignisses der Zeitleiste (englische Namen), mit Wörtern kombinierbar")),
+        (L("Ereignis:Taufe"), L("Die Stellen eines Ereignisses der Zeitleiste, mit Wörtern kombinierbar")),
         (L("Wurzel:H6"), L("Hebräische Wurzel: alle Wörter derselben Wortfamilie nach dem BDB-Lexikon, z. B. zu אבד (verloren gehen) auch Verderben und Untergang")),
         ("G3056", L("Strong-Nummer (mehrere: alle müssen vorkommen)")),
         (L("H8392=Arche"), L("Strong-Nummer, übersetzt mit einem bestimmten Wort")),

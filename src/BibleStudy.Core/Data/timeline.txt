@@ -1,0 +1,880 @@
+# The timeline of the Bible (Core/Models/Timeline.cs): events, lives, judges, kings and prophets with their passages, people and places.
+# Years, durations, passages, people and places: Theographic Bible Metadata by Robert Rouse (CC BY-SA 4.0), https://github.com/robertrouse/theographic-bible-metadata.
+# This file is an adaptation of it and stands under the same licence (CC BY-SA 4.0). Changed: names in five languages, births and deaths joined
+# with the lives and reigns they belong to, the year of Jair (-1191, there -1991), the age of Jacob (147, Gen 47:28; there 180) and
+# the reign of Zechariah of Israel (six months, 2 Kings 15:8; there 11 years), some coordinates, and the events whose id begins with "own-" added.
+# Years count as in astronomy: 0 is 1 BC, -4003 is 4004 BC. Most dates of the Old Testament follow James Ussher and are approximate.
+# Names: German | English | Spanish | French | Russian.
+# P | id | names                                                        a person
+# L | id | latitude,longitude (empty: unknown) | kind | names           a place
+# E | id | kind | weight | year | years long | passages | people | places | names
+#     kind: event, period, life, judge, united, judah, israel (kings), prophet; weight: 1 = seen from afar … 4 = only from close by;
+#     no names: the first person's name
+P|jesus_905|Jesus|Jesus|Jesús|Jésus|Иисус
+P|paul_2479|Paulus|Paul|Pablo|Paul|Павел
+P|peter_2745|Petrus|Peter|Pedro|Pierre|Пётр
+P|israel_682|Jakob|Jacob|Jacob|Jacob|Иаков
+P|luke_1836|Lukas|Luke|Lucas|Luc|Лука
+P|holy_spirit_7400|Heiliger Geist|Holy Spirit|Espíritu Santo|Saint-Esprit|Святой Дух
+P|god_1324|Gott|God|Dios|Dieu|Бог
+P|silas_2740|Silas|Silas|Silas|Silas|Сила
+P|barnabas_1722|Barnabas|Barnabas|Bernabé|Barnabas|Варнава
+P|noah_2210|Noah|Noah|Noé|Noé|Ной
+P|timotheus_2863|Timotheus|Timothy|Timoteo|Timothée|Тимофей
+P|abraham_58|Abraham|Abraham|Abraham|Abraham|Авраам
+P|shem_2613|Sem|Shem|Sem|Sem|Сим
+P|joseph_1710|Josef|Joseph|José|Joseph|Иосиф
+P|john_1677|Johannes|John|Juan|Jean|Иоанн
+P|moses_2108|Mose|Moses|Moisés|Moïse|Моисей
+P|mary_1938|Maria, Mutter Jesu|Mary, mother of Jesus|María, madre de Jesús|Marie, mère de Jésus|Мария, мать Иисуса
+P|aristarchus_306|Aristarchus|Aristarchus|Aristarco|Aristarque|Аристарх
+P|leah_1813|Lea|Leah|Lea|Léa|Лия
+P|john_1676|Johannes der Täufer|John the Baptist|Juan el Bautista|Jean-Baptiste|Иоанн Креститель
+P|mark_1679|Johannes Markus|John Mark|Juan Marcos|Jean-Marc|Иоанн Марк
+P|ham_1359|Ham|Ham|Cam|Cham|Хам
+P|japheth_726|Jafet|Japheth|Jafet|Japhet|Иафет
+P|joseph_1715|Josef, Mann der Maria|Joseph, husband of Mary|José, esposo de María|Joseph, époux de Marie|Иосиф, муж Марии
+P|andrew_264|Andreas|Andrew|Andrés|André|Андрей
+P|philip_2347|Philippus der Evangelist|Philip the Evangelist|Felipe el evangelista|Philippe l’évangéliste|Филипп благовестник
+P|aquila_279|Aquila|Aquila|Aquila|Aquilas|Акила
+P|priscilla_2370|Priszilla|Priscilla|Priscila|Priscille|Прискилла
+P|reuben_2429|Ruben|Reuben|Rubén|Ruben|Рувим
+P|stephen_2802|Stephanus|Stephen|Esteban|Étienne|Стефан
+P|isaac_616|Isaak|Isaac|Isaac|Isaac|Исаак
+P|judah_1751|Juda|Judah|Judá|Juda|Иуда
+P|julius_1763|Julius|Julius|Julio|Julius|Юлий
+P|adam_78|Adam|Adam|Adán|Adam|Адам
+P|james_717|Jakobus|James|Jacobo|Jacques|Иаков Зеведеев
+P|joshua_1727|Josua|Joshua|Josué|Josué|Иисус Навин
+P|judas_1760|Judas Iskariot|Judas Iscariot|Judas Iscariote|Judas Iscariote|Иуда Искариот
+P|serug_2503|Serug|Serug|Serug|Serug|Серух
+P|levi_1820|Levi|Levi|Leví|Lévi|Левий
+P|portius_2367|Porzius Festus|Porcius Festus|Porcio Festo|Porcius Festus|Порций Фест
+P|enoch_1192|Henoch|Enoch|Enoc|Hénoc|Енох
+P|naphtali_2149|Naftali|Naphtali|Neftalí|Nephthali|Неффалим
+P|enos_1193|Enosch|Enosh|Enós|Énos|Енос
+P|james_719|Jakobus, Bruder Jesu|James, brother of Jesus|Jacobo, hermano de Jesús|Jacques, frère de Jésus|Иаков, брат Господень
+P|mahalaleel_1885|Mahalalel|Mahalalel|Mahalaleel|Mahalaleel|Малелеил
+P|cainan_534|Kenan|Kenan|Cainán|Kénan|Каинан
+P|jared_730|Jered|Jared|Jared|Jéred|Иаред
+P|herod_1506|Herodes Agrippa I.|Herod Agrippa I|Herodes Agripa I|Hérode Agrippa Ier|Ирод Агриппа I
+P|terah_2841|Terach|Terah|Taré|Térach|Фарра
+P|lamech_1809|Lamech|Lamech|Lamec|Lémec|Ламех
+P|methuselah_2042|Metuschelach|Methuselah|Matusalén|Metuschélah|Мафусал
+P|peleg_2308|Peleg|Peleg|Peleg|Péleg|Фалек
+P|sarah_2473|Sara|Sarah|Sara|Sara|Сарра
+P|job_1639|Hiob|Job|Job|Job|Иов
+P|seth_2504|Set|Seth|Set|Seth|Сиф
+P|reu_2428|Regu|Reu|Reu|Rehu|Рагав
+P|philip_2344|Philippus|Philip|Felipe|Philippe|Филипп
+P|zebulun_3002|Sebulon|Zebulun|Zabulón|Zabulon|Завулон
+P|simeon_2741|Simeon|Simeon|Simeón|Siméon|Симеон
+P|gad_1262|Gad|Gad|Gad|Gad|Гад
+P|dan_973|Dan|Dan|Dan|Dan|Дан
+P|issachar_645|Issachar|Issachar|Isacar|Issachar|Иссахар
+P|asher_337|Asser|Asher|Aser|Aser|Асир
+P|caiaphas_532|Kaiphas|Caiaphas|Caifás|Caïphe|Каиафа
+P|lot_1830|Lot|Lot|Lot|Lot|Лот
+P|eber_1030|Eber|Eber|Heber|Héber|Евер
+P|arphaxad_312|Arpachschad|Arpachshad|Arfaxad|Arpacschad|Арфаксад
+P|salah_2455|Schelach|Shelah|Sala|Schélach|Сала
+P|nahor_2142|Nahor|Nahor|Nacor|Nachor|Нахор
+P|ishmael_630|Ismael|Ishmael|Ismael|Ismaël|Измаил
+P|mary_1939|Maria von Bethanien|Mary of Bethany|María de Betania|Marie de Béthanie|Мария из Вифании
+P|lydia_1837|Lydia|Lydia|Lidia|Lydie|Лидия
+P|shallum_2514|Schallum|Shallum|Salum|Schallum|Селлум
+P|pekah_2299|Pekach|Pekah|Peka|Pékach|Факей
+P|menahem_1996|Menahem|Menahem|Manahem|Menahem|Менаим
+P|david_994|David|David|David|David|Давид
+P|samson_2468|Simson|Samson|Sansón|Samson|Самсон
+P|mary_1943|Maria Magdalena|Mary Magdalene|María Magdalena|Marie de Magdala|Мария Магдалина
+P|thomas_2851|Thomas|Thomas|Tomás|Thomas|Фома
+P|agabus_107|Agabus|Agabus|Agabo|Agabus|Агав
+P|eve_1231|Eva|Eve|Eva|Ève|Ева
+P|matthew_1971|Matthäus|Matthew|Mateo|Matthieu|Матфей
+P|trophimus_2880|Trophimus|Trophimus|Trófimo|Trophime|Трофим
+P|saul_2478|Saul|Saul|Saúl|Saül|Саул
+P|abijah_38|Abija|Abijah|Abías|Abija|Авия
+P|martha_1937|Marta|Martha|Marta|Marthe|Марфа
+P|lazarus_1812|Lazarus|Lazarus|Lázaro|Lazare|Лазарь
+P|omri_2243|Omri|Omri|Omri|Omri|Амврий
+P|rachel_2386|Rahel|Rachel|Raquel|Rachel|Рахиль
+P|pekahiah_2300|Pekachja|Pekahiah|Pekaía|Pekachia|Факия
+P|bilhah_502|Bilha|Bilhah|Bilha|Bilha|Валла
+P|jeroboam_873|Jerobeam II.|Jeroboam II|Jeroboam II|Jéroboam II|Иеровоам II
+P|zachariah_2969|Secharja|Zechariah|Zacarías|Zacharie|Захария
+P|rebekah_2401|Rebekka|Rebekah|Rebeca|Rébecca|Ревекка
+P|ahaz_118|Ahas|Ahaz|Acaz|Achaz|Ахаз
+P|tibni_2853|Tibni|Tibni|Tibni|Tibni|Фамний
+P|pharaoh_2329|Pharao zur Zeit Josefs|Pharaoh in Joseph’s time|Faraón en tiempos de José|Pharaon au temps de Joseph|Фараон времён Иосифа
+P|mary_1940|Maria, Frau des Klopas|Mary, wife of Clopas|María, mujer de Cleofas|Marie, femme de Clopas|Мария Клеопова
+P|salome_2464|Salome|Salome|Salomé|Salomé|Саломия
+P|elijah_1131|Elia|Elijah|Elías|Élie|Илия
+P|pilate_2365|Pontius Pilatus|Pontius Pilate|Poncio Pilato|Ponce Pilate|Понтий Пилат
+P|elisabeth_1152|Elisabeth|Elizabeth|Elisabet|Élisabeth|Елисавета
+P|hezekiah_1512|Hiskia|Hezekiah|Ezequías|Ézéchias|Езекия
+P|manasseh_1930|Manasse|Manasseh|Manasés|Manassé|Манассия
+P|ananias_260|Hananias, Hoher Priester|Ananias, high priest|Ananías, sumo sacerdote|Ananias, souverain sacrificateur|Анания, первосвященник
+P|bartholomew_405|Bartholomäus|Bartholomew|Bartolomé|Barthélemy|Варфоломей
+P|james_718|Jakobus, Sohn des Alphäus|James, son of Alphaeus|Jacobo, hijo de Alfeo|Jacques, fils d’Alphée|Иаков Алфеев
+P|lebbaeus_1815|Thaddäus|Thaddaeus|Tadeo|Thaddée|Фаддей
+P|simon_2746|Simon der Zelot|Simon the Zealot|Simón el Zelote|Simon le zélote|Симон Зилот
+P|augustus_366|Der Kaiser (Augustus)|The emperor (Augustus)|El emperador (Augusto)|L’empereur (Auguste)|Кесарь (Август)
+P|bernice_482|Bernice|Bernice|Berenice|Bérénice|Вереника
+P|agrippa_111|Agrippa|Agrippa|Agripa|Agrippa|Агриппа
+P|josiah_1730|Josia|Josiah|Josías|Josias|Иосия
+P|amon_236|Amon|Amon|Amón|Amon|Амон
+P|nicodemus_2204|Nikodemus|Nicodemus|Nicodemo|Nicodème|Никодим
+P|amaziah_214|Amazja|Amaziah|Amasías|Amatsia|Амасия
+P|jehoshaphat_808|Joschafat|Jehoshaphat|Josafat|Josaphat|Иосафат
+P|herod_1505|Herodes Antipas|Herod Antipas|Herodes Antipas|Hérode Antipas|Ирод Антипа
+P|zilpah_3081|Silpa|Zilpah|Zilpa|Zilpa|Зелфа
+P|canaan_914|Kanaan|Canaan|Canaán|Canaan|Ханаан
+P|simon_2753|Simon der Gerber|Simon the tanner|Simón el curtidor|Simon le corroyeur|Симон кожевник
+P|asa_318|Asa|Asa|Asa|Asa|Аса
+P|pharaoh_2328|Pharao zur Zeit Abrahams|Pharaoh in Abraham’s time|Faraón en tiempos de Abraham|Pharaon au temps d’Abraham|Фараон времён Авраама
+P|hoshea_1559|Hoschea|Hoshea|Oseas|Osée|Осия
+P|eli_1072|Eli|Eli|Elí|Éli|Илий
+P|herod_1504|Herodes der Große|Herod the Great|Herodes el Grande|Hérode le Grand|Ирод Великий
+P|aaron_1|Aaron|Aaron|Aarón|Aaron|Аарон
+P|jehu_817|Jehu|Jehu|Jehú|Jéhu|Ииуй
+P|uzziah_375|Usija|Uzziah|Uzías|Ozias|Озия
+P|jehoram_803|Joram|Jehoram|Joram|Joram|Иорам
+P|satan_2476|Satan|Satan|Satanás|Satan|Сатана
+P|cain_533|Kain|Cain|Caín|Caïn|Каин
+P|jehoahaz_784|Joahas|Jehoahaz|Joacaz|Joachaz|Иоахаз
+P|joash_1633|Joasch|Jehoash|Joás|Joas|Иоас
+P|zephaniah_3040|Zefanja|Zephaniah|Sofonías|Sophonie|Софония
+P|benjamin_463|Benjamin|Benjamin|Benjamín|Benjamin|Вениамин
+P|midian_2075|Midian|Midian|Madián|Madian|Мадиан
+P|manaen_1926|Manaën|Manaen|Manaén|Manahen|Манаил
+P|lucius_1833|Lucius|Lucius|Lucio|Lucius|Луций
+P|simeon_2744|Simeon Niger|Simeon Niger|Simón Niger|Siméon Niger|Симеон Нигер
+P|simon_2752|Simon der Zauberer|Simon the sorcerer|Simón el mago|Simon le magicien|Симон волхв
+P|jephthah_839|Jiftach|Jephthah|Jefté|Jephthé|Иеффай
+P|micah_2053|Micha|Micah|Miqueas|Michée|Михей
+P|eutychus_1230|Eutychus|Eutychus|Eutico|Eutychus|Евтих
+P|amram_242|Amram|Amram|Amram|Amram|Амрам
+P|jochebed_1645|Jochebed|Jochebed|Jocabed|Jokébed|Иохаведа
+P|jotham_1735|Jotam|Jotham|Jotam|Jotham|Иоафам
+P|nahum_2145|Nahum|Nahum|Nahúm|Nahum|Наум
+P|goliath_1327|Goliat|Goliath|Goliat|Goliath|Голиаф
+P|ananias_259|Hananias aus Damaskus|Ananias of Damascus|Ananías de Damasco|Ananias de Damas|Анания из Дамаска
+P|daniel_975|Daniel|Daniel|Daniel|Daniel|Даниил
+P|judas_1759|Judas Barsabbas|Judas Barsabbas|Judas Barsabás|Jude Barsabbas|Иуда Варсава
+P|malachi_1899|Maleachi|Malachi|Malaquías|Malachie|Малахия
+P|elon_1184|Elon|Elon|Elón|Élon|Елон
+P|amos_238|Amos|Amos|Amós|Amos|Амос
+P|rehoboam_2412|Rehabeam|Rehoboam|Roboam|Roboam|Ровоам
+P|mnason_2102|Mnason|Mnason|Mnasón|Mnason|Мнасон
+P|solomon_2762|Salomo|Solomon|Salomón|Salomon|Соломон
+P|barabbas_399|Barabbas|Barabbas|Barrabás|Barabbas|Варавва
+P|zacharias_2971|Zacharias|Zechariah|Zacarías|Zacharie|Захария
+P|sosthenes_2772|Sosthenes|Sosthenes|Sóstenes|Sosthène|Сосфен
+P|gallio_1275|Gallio|Gallio|Galión|Gallion|Галлион
+P|crispus_961|Krispus|Crispus|Crispo|Crispus|Крисп
+P|justus_1766|Justus|Justus|Justo|Justus|Иуст
+P|zechariah_3016|Sacharja|Zechariah|Zacarías|Zacharie|Захария
+P|elah_1045|Ela|Elah|Ela|Éla|Ила
+P|nathanael_2158|Nathanael|Nathanael|Natanael|Nathanaël|Нафанаил
+P|joash_1632|Joasch|Joash|Joás|Joas|Иоас
+P|elymas_403|Elymas|Elymas|Elimas|Élymas|Елима
+P|sergius_2502|Sergius Paulus|Sergius Paulus|Sergio Paulo|Sergius Paulus|Сергий Павел
+P|ezekiel_1237|Hesekiel|Ezekiel|Ezequiel|Ézéchiel|Иезекииль
+P|alexander_187|Alexander, Sohn Simons|Alexander, son of Simon|Alejandro, hijo de Simón|Alexandre, fils de Simon|Александр, сын Симона
+P|john_1678|Johannes, Verwandter des Hohen Priesters|John, of the high priest’s family|Juan, pariente del sumo sacerdote|Jean, parent du souverain sacrificateur|Иоанн, родственник первосвященника
+P|annas_269|Hannas|Annas|Anás|Anne|Анна
+P|abdon_10|Abdon|Abdon|Abdón|Abdon|Авдон
+P|caleb_537|Kaleb|Caleb|Caleb|Caleb|Халев
+P|publius_2374|Publius|Publius|Publio|Publius|Публий
+P|simon_2749|Simon von Kyrene|Simon of Cyrene|Simón de Cirene|Simon de Cyrène|Симон Киринеянин
+P|joanna_1629|Johanna|Joanna|Juana|Jeanne|Иоанна
+P|susanna_2804|Susanna|Susanna|Susana|Suzanne|Сусанна
+P|daughter_of_lot_younger_984|Lots jüngere Tochter|Lot’s younger daughter|Hija menor de Lot|Fille cadette de Lot|Младшая дочь Лота
+P|daughter_of_lot_older_985|Lots ältere Tochter|Lot’s older daughter|Hija mayor de Lot|Fille aînée de Lot|Старшая дочь Лота
+P|haggai_1349|Haggai|Haggai|Hageo|Aggée|Аггей
+P|chushan-rishathaim_944|Kuschan-Rischatajim|Cushan-Rishathaim|Cusán-risataim|Cuschan-Rischeathaïm|Хусарсафем
+P|nicolas_2205|Nikolaus|Nicolas|Nicolás|Nicolas|Николай
+P|parmenas_2272|Parmenas|Parmenas|Parmenas|Parménas|Пармен
+P|timon_2862|Timon|Timon|Timón|Timon|Тимон
+P|nicanor_2203|Nikanor|Nicanor|Nicanor|Nicanor|Никанор
+P|prochorus_2371|Prochorus|Prochorus|Prócoro|Prochore|Прохор
+P|jonah_1689|Jona|Jonah|Jonás|Jonas|Иона
+P|zedekiah_1950|Zedekia|Zedekiah|Sedequías|Sédécias|Седекия
+P|pharez_2338|Perez|Perez|Fares|Pérets|Фарес
+P|tamar_2821|Tamar|Tamar|Tamar|Tamar|Фамарь
+P|ahaziah_121|Ahasja|Ahaziah|Ocozías|Achazia|Охозия
+P|zacchaeus_2961|Zachäus|Zacchaeus|Zaqueo|Zachée|Закхей
+P|demas_1006|Demas|Demas|Demas|Démas|Димас
+P|epaphras_1195|Epaphras|Epaphras|Epafras|Épaphras|Епафрас
+P|zimri_3088|Simri|Zimri|Zimri|Zimri|Замврий
+P|tola_2879|Tola|Tola|Tola|Thola|Фола
+P|drusilla_1024|Drusilla|Drusilla|Drusila|Drusille|Друзилла
+P|tertullus_2844|Tertullus|Tertullus|Tértulo|Tertulle|Тертулл
+P|claudius_948|Klaudius Lysias|Claudius Lysias|Claudio Lisias|Claude Lysias|Клавдий Лисий
+P|felix_1257|Felix|Felix|Félix|Félix|Феликс
+P|jehoiachin_791|Jojachin|Jehoiachin|Joaquín|Jojakin|Иехония
+P|esau_1216|Esau|Esau|Esaú|Ésaü|Исав
+P|othniel_2259|Otniel|Othniel|Otoniel|Othniel|Гофониил
+P|jabin_677|Jabin|Jabin|Jabín|Jabin|Иавин
+P|cornelius_956|Kornelius|Cornelius|Cornelio|Corneille|Корнилий
+P|joram_804|Joram|Joram|Joram|Joram|Иорам
+P|obadiah_2226|Obadja|Obadiah|Abdías|Abdias|Авдий
+P|jehoiakim_1085|Jojakim|Jehoiakim|Joacim|Jojakim|Иоаким
+P|ibzan_1588|Ibzan|Ibzan|Ibzán|Ibtsan|Есевон
+P|nimrod_2206|Nimrod|Nimrod|Nimrod|Nimrod|Нимрод
+P|jehoahaz_2516|Joahas|Jehoahaz|Joacaz|Joachaz|Иоахаз
+P|erastus_1213|Erastus|Erastus|Erasto|Éraste|Ераст
+P|sceva_2480|Skevas|Sceva|Esceva|Scéva|Скева
+P|tyrannus_2886|Tyrannus|Tyrannus|Tiranno|Tyrannus|Тиранн
+P|isaiah_617|Jesaja|Isaiah|Isaías|Ésaïe|Исаия
+P|zebedee_2998|Zebedäus|Zebedee|Zebedeo|Zébédée|Зеведей
+P|ahab_113|Ahab|Ahab|Acab|Achab|Ахав
+P|gamaliel_1277|Gamaliel|Gamaliel|Gamaliel|Gamaliel|Гамалиил
+P|mother_of_the_wife_of_simon_2111|Schwiegermutter des Petrus|Peter’s mother-in-law|Suegra de Pedro|Belle-mère de Pierre|Тёща Петра
+P|tychicus_2885|Tychikus|Tychicus|Tíquico|Tychique|Тихик
+P|gaius_1270|Gaius von Derbe|Gaius of Derbe|Gayo de Derbe|Gaïus de Derbe|Гаий Дервянин
+P|secundus_2482|Secundus|Secundus|Segundo|Second|Секунд
+P|sopater_2770|Sopater|Sopater|Sópater|Sopater|Сосипатр
+P|joel_1660|Joel|Joel|Joel|Joël|Иоиль
+P|habakkuk_1334|Habakuk|Habakkuk|Habacuc|Habacuc|Аввакум
+P|bartimaeus_406|Bartimäus|Bartimaeus|Bartimeo|Bartimée|Вартимей
+P|nadab_2129|Nadab|Nadab|Nadab|Nadab|Нават
+P|jair_709|Jaïr|Jair|Jair|Jaïr|Иаир
+P|sapphira_2472|Saphira|Sapphira|Safira|Saphira|Сапфира
+P|ananias_258|Ananias|Ananias|Ananías|Ananias|Анания
+P|elisha_1153|Elisa|Elisha|Eliseo|Élisée|Елисей
+P|rhoda_2439|Rhode|Rhoda|Rode|Rhode|Рода
+P|mary_1941|Maria, Mutter des Markus|Mary, mother of Mark|María, madre de Marcos|Marie, mère de Marc|Мария, мать Марка
+P|jeroboam_872|Jerobeam I.|Jeroboam I|Jeroboam I|Jéroboam Ier|Иеровоам I
+P|gideon_1314|Gideon|Gideon|Gedeón|Gédéon|Гедеон
+P|alexander_188|Alexander aus Ephesus|Alexander of Ephesus|Alejandro de Éfeso|Alexandre d’Éphèse|Александр из Ефеса
+P|gaius_1269|Gaius aus Mazedonien|Gaius of Macedonia|Gayo de Macedonia|Gaïus de Macédoine|Гаий Македонянин
+P|demetrius_1007|Demetrius|Demetrius|Demetrio|Démétrius|Димитрий
+P|athaliah_359|Atalja|Athaliah|Atalía|Athalie|Гофолия
+P|matthias_1972|Matthias|Matthias|Matías|Matthias|Матфий
+P|barsabas_1720|Josef Barsabbas|Joseph Barsabbas|José Barsabás|Joseph Barsabbas|Иосиф Варсава
+P|alphaeus_192|Alphäus|Alphaeus|Alfeo|Alphée|Алфей
+P|eglon_1037|Eglon|Eglon|Eglón|Églon|Еглон
+P|mother_of_zebedees_children_2112|Mutter der Zebedäussöhne|Mother of Zebedee’s sons|Madre de los hijos de Zebedeo|Mère des fils de Zébédée|Мать сыновей Зеведеевых
+P|joseph_1716|Josef von Arimathäa|Joseph of Arimathea|José de Arimatea|Joseph d’Arimathée|Иосиф из Аримафеи
+P|jason_742|Jason|Jason|Jasón|Jason|Иасон
+P|dorcas_2810|Tabita|Dorcas|Dorcas|Dorcas|Тавифа
+P|aeneas_106|Äneas|Aeneas|Eneas|Énée|Эней
+P|candace_916|Kandake|Candace|Candace|Candace|Кандакия
+P|abimelech_41|Abimelech|Abimelech|Abimelec|Abimélec|Авимелех
+P|hosea_1555|Hosea|Hosea|Oseas|Osée|Осия
+P|abel_13|Abel|Abel|Abel|Abel|Авель
+P|ehud_1039|Ehud|Ehud|Aod|Éhud|Аод
+P|moab_2103|Moab|Moab|Moab|Moab|Моав
+P|dinah_1012|Dina|Dinah|Dina|Dina|Дина
+P|jeremiah_853|Jeremia|Jeremiah|Jeremías|Jérémie|Иеремия
+P|hagar_1348|Hagar|Hagar|Agar|Agar|Агарь
+P|ahaziah_120|Ahasja|Ahaziah|Ocozías|Achazia|Охозия
+P|barak_401|Barak|Barak|Barac|Barak|Варак
+P|deborah_997|Debora|Deborah|Débora|Débora|Девора
+P|damaris_972|Damaris|Damaris|Dámaris|Damaris|Дамарь
+P|dionysius_1013|Dionysius|Dionysius|Dionisio|Denys|Дионисий
+P|baasha_589|Baësa|Baasha|Baasa|Baescha|Вааса
+P|apollos_276|Apollos|Apollos|Apolos|Apollos|Аполлос
+P|esther|Ester|Esther|Ester|Esther|Есфирь
+P|ezra|Esra|Ezra|Esdras|Esdras|Ездра
+P|nehemiah|Nehemia|Nehemiah|Nehemías|Néhémie|Неемия
+P|samuel|Samuel|Samuel|Samuel|Samuel|Самуил
+P|ruth|Rut|Ruth|Rut|Ruth|Руфь
+P|boaz|Boas|Boaz|Booz|Boaz|Вооз
+P|naomi|Noomi|Naomi|Noemí|Naomi|Ноеминь
+P|melchizedek|Melchisedek|Melchizedek|Melquisedec|Melchisédek|Мелхиседек
+P|bathsheba|Batseba|Bathsheba|Betsabé|Bath-Schéba|Вирсавия
+P|nathan|Nathan|Nathan|Natán|Nathan|Нафан
+P|absalom|Absalom|Absalom|Absalón|Absalom|Авессалом
+P|naaman|Naaman|Naaman|Naamán|Naaman|Нееман
+P|nebuchadnezzar|Nebukadnezar|Nebuchadnezzar|Nabucodonosor|Nebucadnetsar|Навуходоносор
+P|balaam|Bileam|Balaam|Balaam|Balaam|Валаам
+P|rahab|Rahab|Rahab|Rahab|Rahab|Раав
+L|jerusalem_636|31.7767,35.2342|City|Jerusalem|Jerusalem|Jerusalén|Jérusalem|Иерусалим
+L|samaria_1022|32.3314,35.2286|Region|Samaria|Samaria|Samaria|Samarie|Самария
+L|canaan_272|31.6935,34.8439|Region|Kanaan|Canaan|Canaán|Canaan|Ханаан
+L|capernaum_274|32.8809,35.5754|City|Kapernaum|Capernaum|Capernaúm|Capernaüm|Капернаум
+L|egypt_362|30.0,31.2|Region|Ägypten|Egypt|Egipto|Égypte|Египет
+L|galilee_433|32.7067,35.3015|Region|Galiläa|Galilee|Galilea|Galilée|Галилея
+L|caesarea_266|32.4988,34.8913|City|Cäsarea|Caesarea|Cesarea|Césarée|Кесария
+L|nazareth_878|32.7010,35.3001|City|Nazareth|Nazareth|Nazaret|Nazareth|Назарет
+L|philippi_942|41.0132,24.2841|City|Philippi|Philippi|Filipos|Philippes|Филиппы
+L|antioch_68|36.2007,36.1653|City|Antiochia in Syrien|Antioch in Syria|Antioquía de Siria|Antioche de Syrie|Антиохия Сирийская
+L|eden_354||Region|Eden|Eden|Edén|Éden|Эдем
+L|judea_657|31.55,35.05|Region|Judäa|Judea|Judea|Judée|Иудея
+L|cyprus_316|35.0409,33.2753|Island|Zypern|Cyprus|Chipre|Chypre|Кипр
+L|asia_108|38.6,28.2|Region|Asien|Asia|Asia|Asie|Асия
+L|sea_of_galilee_1032|32.8138,35.5906|Water|See Genezareth|Sea of Galilee|Mar de Galilea|Lac de Galilée|Море Галилейское
+L|pamphylia_918|36.9907,30.9864|Region|Pamphylien|Pamphylia|Panfilia|Pamphylie|Памфилия
+L|jordan_653|31.84,35.55|Water|Jordan|Jordan|Jordán|Jourdain|Иордан
+L|troas_1182|39.7514,26.1577|City|Troas|Troas|Troas|Troas|Троада
+L|iconium_590|37.87,32.49|City|Ikonion|Iconium|Iconio|Iconium|Икония
+L|lystra_742|37.6020,32.3385|City|Lystra|Lystra|Listra|Lystre|Листра
+L|olivet_907|31.7781,35.2472|Mountain|Ölberg|Mount of Olives|Monte de los Olivos|Mont des Oliviers|Елеонская гора
+L|ephesus_400|37.9419,27.3397|City|Ephesus|Ephesus|Éfeso|Éphèse|Ефес
+L|bethany_186|31.7708,35.2692|City|Bethanien|Bethany|Betania|Béthanie|Вифания
+L|bethlehem_218|31.7043,35.2075|City|Bethlehem|Bethlehem|Belén|Bethléhem|Вифлеем
+L|syria_1122|35.0,37.5|Region|Syrien|Syria|Siria|Syrie|Сирия
+L|crete_310|35.2310,24.8516|Island|Kreta|Crete|Creta|Crète|Крит
+L|cilicia_300|36.9180,34.8915|Region|Zilizien|Cilicia|Cilicia|Cilicie|Киликия
+L|sidon_1093|33.5602,35.3712|City|Sidon|Sidon|Sidón|Sidon|Сидон
+L|ararat_86|39.7029,44.2982|Region|Ararat|Ararat|Ararat|Ararat|Арарат
+L|perga_936|36.9614,30.8543|City|Perge|Perga|Perge|Perge|Пергия
+L|antioch_69|38.3047,31.1905|City|Antiochia in Pisidien|Antioch in Pisidia|Antioquía de Pisidia|Antioche de Pisidie|Антиохия Писидийская
+L|paphos_919|34.7071,32.5737|City|Paphos|Paphos|Pafos|Paphos|Паф
+L|rome_1013|41.8926,12.4843|City|Rom|Rome|Roma|Rome|Рим
+L|decapolis_328|32.5,35.95|Region|Dekapolis|Decapolis|Decápolis|Décapole|Десятиградие
+L|haran_527|36.8600,39.0314|City|Haran|Haran|Harán|Charan|Харран
+L|damascus_322|33.5116,36.3091|City|Damaskus|Damascus|Damasco|Damas|Дамаск
+L|mount_of_olives_828|31.7781,35.2472|Mountain|Ölberg|Mount of Olives|Monte de los Olivos|Mont des Oliviers|Елеонская гора
+L|tyre_1184|33.2681,35.2094|City|Tyrus|Tyre|Tiro|Tyr|Тир
+L|phenice_945|35.1989,24.0810|City|Phönix|Phoenix|Fenice|Phénix|Финик
+L|lasea_717|34.94,24.79|City|Lasäa|Lasea|Lasea|Lasée|Ласея
+L|fair_havens_424|34.9214,24.7311|City|Guthafen|Fair Havens|Buenos Puertos|Beaux Ports|Хорошие Пристани
+L|cnidus_304|36.6862,27.3740|City|Knidos|Cnidus|Gnido|Cnide|Книд
+L|salmone_1020|35.32,26.31|City|Salmone|Salmone|Salmón|Salmoné|Салмона
+L|alexandria_46|31.1954,29.9041|City|Alexandria|Alexandria|Alejandría|Alexandrie|Александрия
+L|lycia_740|36.5137,29.1296|Region|Lyzien|Lycia|Licia|Lycie|Ликия
+L|myra_864|36.2584,29.9856|City|Myra|Myra|Mira|Myra|Миры
+L|adramyttium_29|39.5040,26.9346|City|Adramyttion|Adramyttium|Adramitio|Adramytte|Адрамит
+L|italy_601|42.7874,12.0811|Region|Italien|Italy|Italia|Italie|Италия
+L|achaia_16|37.5000,22.5000|Region|Achaja|Achaia|Acaya|Achaïe|Ахаия
+L|attalia_120|36.8839,30.7054|City|Attalia|Attalia|Atalia|Attalie|Атталия
+L|pisidia_952|37.2500,30.7500|Region|Pisidien|Pisidia|Pisidia|Pisidie|Писидия
+L|seleucia_1045|36.1170,35.9382|City|Seleuzia|Seleucia|Seleucia|Séleucie|Селевкия
+L|salamis_1016|35.1793,33.9029|City|Salamis|Salamis|Salamina|Salamine|Саламин
+L|babel_150|32.5365,44.4209|City|Babel|Babel|Babel|Babel|Вавилон
+L|caesarea_philippi_267|33.2481,35.6946|City|Cäsarea Philippi|Caesarea Philippi|Cesarea de Filipo|Césarée de Philippe|Кесария Филиппова
+L|mount_hermon_841|33.4161,35.8575|Mountain|Hermon|Mount Hermon|Monte Hermón|Mont Hermon|Гора Ермон
+L|adria_30|36.5,18.0|Water|Adria|Adriatic Sea|Mar Adriático|Mer Adriatique|Адриатическое море
+L|syrtis_1123|31.5000,18.0000|Water|Syrte|Syrtis|Sirte|Syrte|Сирт
+L|clauda_280|34.84,24.08|Island|Kauda|Cauda|Clauda|Clauda|Клавда
+L|solomons_portico_1109|31.7774,35.2349|Landmark|Halle Salomos|Solomon’s Portico|Pórtico de Salomón|Portique de Salomon|Притвор Соломонов
+L|melita_761|35.8737,14.4487|Island|Malta|Malta|Malta|Malte|Мальта
+L|golgotha_487|31.7774,35.2349|Landmark|Golgatha|Golgotha|Gólgota|Golgotha|Голгофа
+L|sodom_1107|31.1966,35.3965|City|Sodom|Sodom|Sodoma|Sodome|Содом
+L|phrygia_946|38.8,30.3|Region|Phrygien|Phrygia|Frigia|Phrygie|Фригия
+L|galatia_431|39.6,32.8|Region|Galatien|Galatia|Galacia|Galatie|Галатия
+L|jericho_634|31.8700,35.4439|City|Jericho|Jericho|Jericó|Jéricho|Иерихон
+L|syracuse_1121|37.0596,15.2938|City|Syrakus|Syracuse|Siracusa|Syracuse|Сиракузы
+L|rhegium_999|38.1111,15.6492|City|Rhegion|Rhegium|Regio|Reggio|Ригия
+L|puteoli_963|40.8280,14.1219|City|Puteoli|Puteoli|Puteoli|Pouzzoles|Путеолы
+L|three_taverns_1159|41.5913,12.8286|Landmark|Tres Tabernae|Three Taverns|Tres Tabernas|Trois-Tavernes|Три Гостиницы
+L|joppa_652|32.0537,34.7521|City|Joppe|Joppa|Jope|Joppé|Иоппия
+L|macedonia_747|40.7329,22.9352|Region|Mazedonien|Macedonia|Macedonia|Macédoine|Македония
+L|miletus_801|37.5292,27.2775|City|Milet|Miletus|Mileto|Milet|Милит
+L|bethsaida_231|32.9103,35.6307|City|Bethsaida|Bethsaida|Betsaida|Bethsaïda|Вифсаида
+L|derbe_330|37.3486,33.3615|City|Derbe|Derbe|Derbe|Derbe|Дервия
+L|hebron_551|31.5244,35.1085|City|Hebron|Hebron|Hebrón|Hébron|Хеврон
+L|ephrath_403|31.7054,35.2103||Efrata|Ephrath|Efrata|Éphrata|Ефрафа
+L|midian_796|28.7500,34.7500|Region|Midian|Midian|Madián|Madian|Мадиам
+L|straight_1112|33.5193,36.3134|Landmark|Die Gerade Straße|Straight Street|Calle Derecha|La rue Droite|Прямая улица
+L|ptolemais_959|32.9207,35.0686|City|Ptolemais|Ptolemais|Tolemaida|Ptolémaïs|Птолемаида
+L|phenicia_944|33.2500,35.2500|Region|Phönizien|Phoenicia|Fenicia|Phénicie|Финикия
+L|patara_924|36.2602,29.3143|City|Patara|Patara|Pátara|Patara|Патара
+L|rhodes_1000|36.4145,28.1563|Island|Rhodos|Rhodes|Rodas|Rhodes|Родос
+L|coos_308|36.8440,27.1700|Island|Kos|Cos|Cos|Cos|Кос
+L|dalmanutha_320|32.8473,35.5229||Dalmanuta|Dalmanutha|Dalmanuta|Dalmanutha|Далмануфа
+L|berea_177|40.5245,22.2050|City|Beröa|Berea|Berea|Bérée|Верия
+L|corinth_306|37.9060,22.8787|City|Korinth|Corinth|Corinto|Corinthe|Коринф
+L|tarsus_1140|36.9124,34.8959|City|Tarsus|Tarsus|Tarso|Tarse|Тарс
+L|beautiful_gate_163|31.7774,35.2349|Landmark|Die Schöne Pforte|The Beautiful Gate|La puerta la Hermosa|La Belle Porte|Красные ворота
+L|gomorrah_489|31.1572,35.4740|City|Gomorra|Gomorrah|Gomorra|Gomorrhe|Гоморра
+L|mesopotamia_790|35.0,41.5|Region|Mesopotamien|Mesopotamia|Mesopotamia|Mésopotamie|Месопотамия
+L|gethsemane_462|31.7794,35.2397|Landmark|Gethsemane|Gethsemane|Getsemaní|Gethsémané|Гефсимания
+L|cenchreae_281|37.8824,22.9925|City|Kenchreä|Cenchreae|Cencrea|Cenchrées|Кенхреи
+L|antipatris_70|32.1048,34.9308|City|Antipatris|Antipatris|Antípatris|Antipatris|Антипатрида
+L|hazor_545|33.0175,35.5681|City|Hazor|Hazor|Hazor|Hatsor|Асор
+L|shechem_1069|32.2211,35.2544|City|Sichem|Shechem|Siquem|Sichem|Сихем
+L|moreh_817|32.2137,35.2818||More|Moreh|More|Moré|Море
+L|ai_36|31.9167,35.2616|City|Ai|Ai|Hai|Aï|Гай
+L|bethel_202|31.9305,35.2210||Bethel|Bethel|Betel|Béthel|Вефиль
+L|negeb_885|30.2500,34.7500|Region|Negev|Negev|Neguev|Néguev|Негев
+L|bethesda_205|31.7774,35.2349|Landmark|Teich Betesda|Pool of Bethesda|Estanque de Betesda|Piscine de Béthesda|Купальня Вифезда
+L|shinar_1084|32.5365,44.4209|Region|Schinar|Shinar|Sinar|Schinear|Сеннаар
+L|assyria_111|36.5097,43.2282|Region|Assyrien|Assyria|Asiria|Assyrie|Ассирия
+L|accad_14|33.0920,44.1292|City|Akkad|Akkad|Acad|Accad|Аккад
+L|calah_268|36.1429,43.3122|City|Kelach|Calah|Cala|Calach|Калах
+L|calneh_269|32.1272,45.2300|City|Kalne|Calneh|Calne|Calné|Халне
+L|erech_407|32.3222,45.6361|City|Erech|Erech|Erec|Érec|Эрех
+L|nineveh_899|36.3477,43.1609|City|Ninive|Nineveh|Nínive|Ninive|Ниневия
+L|rehoboth-ir_992|36.3594,43.1529|City|Rehobot-Ir|Rehoboth-Ir|Rehobot|Rehoboth-Ir|Реховоф-Ир
+L|resen_997|36.3594,43.1529|City|Resen|Resen|Resén|Résen|Ресен
+L|mount_gilboa_837|32.5098,35.4084|Mountain|Gilboa|Mount Gilboa|Monte Gilboa|Mont Guilboa|Гора Гелвуй
+L|greece_495|39.0470,22.9795|Region|Griechenland|Greece|Grecia|Grèce|Греция
+L|mount_nebo_849|31.7614,35.7461|Mountain|Nebo|Mount Nebo|Monte Nebo|Mont Nebo|Гора Нево
+L|nain_872|32.6308,35.3478|City|Nain|Nain|Naín|Naïn|Наин
+L|mount_sinai_855|28.5877,33.9217|Mountain|Berg Sinai|Mount Sinai|Monte Sinaí|Mont Sinaï|Гора Синай
+L|chios_296|38.4,26.05|Island|Chios|Chios|Quío|Chios|Хиос
+L|samos_1024|37.7300,26.9762|Island|Samos|Samos|Samos|Samos|Самос
+L|mitylene_808|39.1077,26.5553|City|Mitylene|Mitylene|Mitilene|Mytilène|Митилина
+L|assos_110|39.4906,26.3371|City|Assos|Assos|Asón|Assos|Асс
+L|trogyllium_1278|37.6570,27.0060|City|Trogyllion|Trogyllium|Trogilio|Trogylle|Трогиллия
+L|gennesaret_458|32.8594,35.5099|City|Genezareth|Gennesaret|Genesaret|Génésareth|Геннисарет
+L|moab_815|31.4992,35.7805|Region|Moab|Moab|Moab|Moab|Моав
+L|nod_902||Region|Nod|Nod|Nod|Nod|Нод
+L|thessalonica_1158|40.6303,22.9496|City|Thessalonich|Thessalonica|Tesalónica|Thessalonique|Фессалоники
+L|saron_1063|32.6391,34.9459|Region|Scharon|Sharon|Sarón|Saron|Сарон
+L|lydda_741|31.9509,34.8931|City|Lydda|Lydda|Lida|Lydde|Лидда
+L|gaza_446|31.5040,34.4620|City|Gaza|Gaza|Gaza|Gaza|Газа
+L|neapolis_880|40.9350,24.4150|City|Neapolis|Neapolis|Neápolis|Néapolis|Неаполь
+L|samothrace_1025|40.5009,25.5302|Island|Samothrake|Samothrace|Samotracia|Samothrace|Самофракия
+L|ephraim_401|31.9538,35.2991||Ephraim|Ephraim|Efraín|Éphraïm|Ефраим
+L|sychar_1119|32.2031,35.3119||Sychar|Sychar|Sicar|Sychar|Сихарь
+L|siloam_1096|31.7774,35.2349|Landmark|Teich Siloah|Pool of Siloam|Estanque de Siloé|Piscine de Siloé|Купальня Силоам
+L|timnath-serah_1167|32.1215,35.1504|City|Timnat-Serach|Timnath-Serah|Timnat-sera|Thimnath-Sérach|Фамнаф-Сараи
+L|aenon_33|32.3989,35.5435||Änon|Aenon|Enón|Énon|Енон
+L|cana_271|32.8239,35.3028|City|Kana|Cana|Caná|Cana|Кана
+L|appii_forum_427|41.4680,12.9937|Landmark|Forum Appii|Forum of Appius|Foro de Apio|Forum d’Appius|Аппиева площадь
+L|red_sea_986|29.4,32.65|Water|Schilfmeer|Red Sea|Mar Rojo|Mer Rouge|Чермное море
+L|succoth_1114|30.6208,32.2587||Sukkot|Succoth|Sucot|Succoth|Сокхоф
+L|etham_417|30.4675,32.2828||Etam|Etham|Etam|Étham|Ефам
+L|pi-hahiroth_948|29.9466,32.4251||Pi-Hachirot|Pi-hahiroth|Pi-hahirot|Pi-Hahiroth|Пи-Гахироф
+L|migdol_799|30.9727,32.4446||Migdol|Migdol|Migdol|Migdol|Мигдол
+L|baal-zephon_149|29.9384,32.3955|City|Baal-Zefon|Baal-zephon|Baal-zefón|Baal-Tsephon|Ваал-Цефон
+L|shur_1090|30.2354,33.2470||Wüste Schur|Wilderness of Shur|Desierto de Shur|Désert de Schur|Пустыня Сур
+L|marah_765|29.3500,32.9333||Mara|Marah|Mara|Mara|Мерра
+L|elim_369|29.3062,32.9809||Elim|Elim|Elim|Élim|Елим
+L|sin_1097|28.8388,33.4206|Region|Wüste Sin|Wilderness of Sin|Desierto de Sin|Désert de Sin|Пустыня Син
+L|sinai_1098|29.5000,34.0000|Region|Wüste Sinai|Wilderness of Sinai|Desierto de Sinaí|Désert du Sinaï|Пустыня Синайская
+L|rephidim_996|28.7311,33.8417||Refidim|Rephidim|Refidim|Rephidim|Рефидим
+L|horeb_576|28.5877,33.9217||Horeb|Horeb|Horeb|Horeb|Хорив
+L|massah_771|28.7311,33.8417||Massa|Massah|Masah|Massa|Масса
+L|meribah_783|28.7311,33.8417|Landmark|Meriba|Meribah|Meriba|Mériba|Мерива
+L|plain_of_jordan_654|32.3091,35.5599||Jordantal|Plain of the Jordan|Llanura del Jordán|Plaine du Jourdain|Долина Иордана
+L|areopagus_87|37.9586,23.7111|Landmark|Areopag|Areopagus|Areópago|Aréopage|Ареопаг
+L|athens_118|37.9717,23.7265|City|Athen|Athens|Atenas|Athènes|Афины
+L|mysia_865|40.2500,27.7500|Region|Mysien|Mysia|Misia|Mysie|Мисия
+L|babylon|32.5422,44.4211|City|Babylon|Babylon|Babilonia|Babylone|Вавилон
+L|carmel|32.73,35.05|Mountain|Berg Karmel|Mount Carmel|Monte Carmelo|Mont Carmel|Гора Кармил
+L|patmos|37.31,26.55|Island|Patmos|Patmos|Patmos|Patmos|Патмос
+L|susa|32.19,48.25|City|Susa|Susa|Susa|Suse|Сузы
+L|shiloh|32.0556,35.2896||Silo|Shiloh|Silo|Silo|Силом
+E|creation-of-all-things_1|event|1|-4003|0|GEN 1:1-31;GEN 2:1-3|god_1324,jesus_905,holy_spirit_7400||Gott erschafft Himmel und Erde|God creates heaven and earth|Dios crea los cielos y la tierra|Dieu crée le ciel et la terre|Сотворение неба и земли
+E|creation-of-adam-and-eve_2|event|2|-4003|0|GEN 2:4-25|adam_78,eve_1231,god_1324|eden_354|Adam und Eva|Adam and Eve|Adán y Eva|Adam et Ève|Адам и Ева
+E|the-fall_3|event|1|-4003|0|GEN 3:1-24|adam_78,eve_1231,god_1324|eden_354|Der Sündenfall|The Fall|La caída|La chute|Грехопадение
+E|lifetime-of-adam_4|life|3|-4003|930|GEN 5:3-5;GEN 5:5|adam_78|eden_354|||||
+E|cain-kills-abel_5|event|2|-3874|0|GEN 4:1-10|cain_533,abel_13|eden_354|Kain tötet Abel|Cain kills Abel|Caín mata a Abel|Caïn tue Abel|Каин убивает Авеля
+E|god-curses-cain_6|event|4|-3874|0|GEN 4:11-16|cain_533,god_1324|eden_354,nod_902|Gott verflucht Kain|God curses Cain|Dios maldice a Caín|Dieu maudit Caïn|Проклятие Каина
+E|lifetime-of-seth_8|life|3|-3873|912|GEN 4:25;GEN 5:3;1CH 1:1;LUK 3:38;GEN 5:6-8;GEN 5:8|seth_2504||||||
+E|lifetime-of-enos_10|life|3|-3768|905|GEN 4:26;GEN 5:6;1CH 1:1;GEN 5:9-11;GEN 5:11|enos_1193||||||
+E|lifetime-of-cainan_12|life|3|-3678|910|GEN 5:9;1CH 1:2;LUK 3:37;GEN 5:12-14;GEN 5:14|cainan_534||||||
+E|lifetime-of-mahlaleel_14|life|3|-3608|895|GEN 5:12;GEN 5:15-17;GEN 5:17|mahalaleel_1885||||||
+E|lifetime-of-jared_16|life|3|-3543|962|GEN 5:15;GEN 5:18-20;GEN 5:20|jared_730||||||
+E|lifetime-of-enoch_18|life|3|-3381|365|GEN 5:18;GEN 5:21-24|enoch_1192||||||
+E|lifetime-of-methuselah_20|life|3|-3316|969|GEN 5:21;GEN 5:25-27;GEN 5:27|methuselah_2042||||||
+E|lifetime-of-lamech_22|life|3|-3129|777|GEN 5:25;GEN 5:28-31;GEN 5:31|lamech_1809||||||
+E|enoch-taken-up_24|event|2|-3016|0|GEN 5:24;HEB 11:5|enoch_1192||Henoch wird entrückt|Enoch is taken up|Enoc es llevado por Dios|Hénoc est enlevé|Взятие Еноха
+E|lifetime-of-noah_27|life|3|-2947|950|GEN 5:28-29;GEN 5:32;GEN 7:6;GEN 9:28-29;GEN 9:29|noah_2210||||||
+E|god-decides-to-destroy-every-living-thing_32|event|3|-2467|0|GEN 6:1-7|god_1324||Gott beschließt das Gericht|God resolves to judge the earth|Dios decide el juicio|Dieu décide le jugement|Бог решает судить землю
+E|lifetime-of-shem_34|life|3|-2445|600|GEN 5:32;GEN 11:10-11;GEN 11:11|shem_2613||||||
+E|god-instructs-noah-to-build-the-ark_35|event|2|-2399|0|GEN 6:8-22;GEN 7:1-5|noah_2210,god_1324||Noah baut die Arche|Noah builds the ark|Noé construye el arca|Noé construit l’arche|Ной строит ковчег
+E|the-great-flood-begins_38|event|3|-2347|0|GEN 7:6-17|noah_2210,shem_2613,ham_1359,japheth_726||Die Flut beginnt|The flood begins|Comienza el diluvio|Le déluge commence|Начало потопа
+E|the-great-flood_39|event|1|-2347|1|GEN 7:6-24;GEN 8:1-19|noah_2210,shem_2613,ham_1359,japheth_726|ararat_86|Die Sintflut|The Flood|El diluvio|Le déluge|Всемирный потоп
+E|water-covers-the-earth_40|event|4|-2347|0|GEN 7:18-24|noah_2210,shem_2613,ham_1359,japheth_726||Wasser bedeckt die Erde|Water covers the earth|El agua cubre la tierra|L’eau couvre la terre|Вода покрывает землю
+E|the-flood-subsides_41|event|4|-2346|0|GEN 8:1-14|noah_2210,shem_2613,ham_1359,japheth_726|ararat_86|Das Wasser geht zurück|The waters go down|Las aguas bajan|Les eaux baissent|Вода убывает
+E|leaving-the-ark_42|event|3|-2346|0|GEN 8:15-19|noah_2210,shem_2613,ham_1359,japheth_726|ararat_86|Noah verlässt die Arche|Noah leaves the ark|Noé sale del arca|Noé sort de l’arche|Ной выходит из ковчега
+E|god-makes-a-covenant-with-noah_43|event|2|-2346|0|GEN 8:20-22;GEN 9:1-17|god_1324,noah_2210||Gottes Bund mit Noah|God’s covenant with Noah|El pacto de Dios con Noé|L’alliance de Dieu avec Noé|Завет Бога с Ноем
+E|noah-gets-drunk-and-canaan-is-cursed_44|event|4|-2345|0|GEN 9:20-27|noah_2210,shem_2613,ham_1359,japheth_726,canaan_914||Noahs Rausch, Kanaan wird verflucht|Noah is drunk, Canaan is cursed|Noé se embriaga, Canaán es maldecido|Noé s’enivre, Canaan est maudit|Опьянение Ноя, проклятие Ханаана
+E|lifetime-of-arphaxad_46|life|3|-2345|438|GEN 11:10;GEN 11:12-13;GEN 11:13|arphaxad_312||||||
+E|lifetime-of-salah_48|life|3|-2310|433|GEN 11:12;GEN 11:14-15;GEN 11:15|salah_2455||||||
+E|lifetime-of-eber_50|life|3|-2280|464|GEN 11:14;GEN 11:16-17;GEN 11:17|eber_1030||||||
+E|lifetime-of-peleg_52|life|3|-2246|239|GEN 11:16;GEN 11:18-19;GEN 11:19|peleg_2308||||||
+E|tower-of-babel_53|event|1|-2245|0|GEN 11:1-9||babel_150|Der Turm von Babel|The tower of Babel|La torre de Babel|La tour de Babel|Вавилонская башня
+E|lifetime-of-reu_55|life|3|-2216|239|GEN 11:18;GEN 11:20-21;GEN 11:21|reu_2428||||||
+E|lifetime-of-serug_57|life|3|-2184|230|GEN 11:20;GEN 11:22-23;GEN 11:23|serug_2503||||||
+E|lifetime-of-nahor_59|life|3|-2154|148|GEN 11:22;GEN 11:24-25;GEN 11:25|nahor_2142||||||
+E|lifetime-of-terah_61|life|3|-2125|205|GEN 11:24;GEN 11:26-28;GEN 11:32|terah_2841||||||
+E|lifetime-of-abraham_66|life|3|-1996|175|GEN 11:26-27;GEN 21:5;GEN 25:7|abraham_58||||||
+E|abraham-enters-canaan_71|event|1|-1920|0|GEN 11:31-32;GEN 12:1-9|abraham_58,lot_1830,sarah_2473|canaan_272,haran_527,shechem_1069,moreh_817,ai_36,bethel_202,negeb_885|Abraham zieht nach Kanaan|Abraham goes to Canaan|Abraham va a Canaán|Abraham part pour Canaan|Авраам идёт в Ханаан
+E|abrahamic-covenant_72|event|2|-1920|0|GEN 12:1-3|abraham_58,god_1324||Gottes Verheißung an Abraham|God’s promise to Abraham|La promesa de Dios a Abraham|La promesse de Dieu à Abraham|Обетование Аврааму
+E|abraham-goes-to-egypt_73|event|3|-1920|0|GEN 12:10-20|abraham_58,sarah_2473,pharaoh_2328|egypt_362|Abraham in Ägypten|Abraham in Egypt|Abraham en Egipto|Abraham en Égypte|Авраам в Египте
+E|sojourn-in-canaan-and-egypt_74|period|3|-1920|430|EXO 12:40;GAL 3:17|abraham_58,sarah_2473,lot_1830,pharaoh_2328|egypt_362|Fremdlinge in Kanaan und Ägypten|Strangers in Canaan and Egypt|Extranjeros en Canaán y Egipto|Étrangers en Canaan et en Égypte|Странники в Ханаане и Египте
+E|abraham-and-lot-separate_75|event|3|-1919|0|GEN 13:1-18|abraham_58,lot_1830|sodom_1107,plain_of_jordan_654,canaan_272,hebron_551|Abraham und Lot trennen sich|Abraham and Lot part|Abraham y Lot se separan|Abraham et Lot se séparent|Авраам и Лот расходятся
+E|own-melchizedek|event|3|-1912|0|GEN 14:17-24;HEB 7:1-3|abraham_58,melchizedek||Melchisedek segnet Abraham|Melchizedek blesses Abraham|Melquisedec bendice a Abraham|Melchisédek bénit Abraham|Мелхиседек благословляет Авраама
+E|own-covenant-abraham|event|2|-1911|0|GEN 15:1-21|abraham_58||Gottes Bund mit Abraham|God’s covenant with Abraham|El pacto de Dios con Abraham|L’alliance de Dieu avec Abraham|Завет Бога с Авраамом
+E|birth-of-ishmael_76|event|3|-1909|0|GEN 16:11-16|ishmael_630,abraham_58,hagar_1348||Geburt Ismaels|Birth of Ishmael|Nacimiento de Ismael|Naissance d’Ismaël|Рождение Измаила
+E|lifetime-of-ishmael_77|life|3|-1909|137|GEN 16:16;GEN 25:17|ishmael_630||||||
+E|sodom-destroyed_79|event|2|-1896|0|GEN 18:20-33;GEN 19:1-29|abraham_58,god_1324,lot_1830,daughter_of_lot_younger_984,daughter_of_lot_older_985|sodom_1107,gomorrah_489|Sodom und Gomorra werden zerstört|Sodom and Gomorrah destroyed|Destrucción de Sodoma y Gomorra|Destruction de Sodome et Gomorrhe|Гибель Содома и Гоморры
+E|birth-of-isaac_80|event|2|-1895|0|GEN 17:19;GEN 21:3|isaac_616,abraham_58,sarah_2473||Geburt Isaaks|Birth of Isaac|Nacimiento de Isaac|Naissance d’Isaac|Рождение Исаака
+E|lifetime-of-isaac_81|life|3|-1895|180|GEN 17:19;GEN 21:3;GEN 35:28;GEN 35:28-29|isaac_616||||||
+E|own-binding-of-isaac|event|1|-1870|0|GEN 22:1-19|abraham_58,isaac_616||Abraham soll Isaak opfern|Abraham offers Isaac|Abraham ofrece a Isaac|Abraham offre Isaac|Жертвоприношение Исаака
+E|isaac-marries-rebekah_83|event|3|-1855|0|GEN 25:20|isaac_616,rebekah_2401||Isaak heiratet Rebekka|Isaac marries Rebekah|Isaac se casa con Rebeca|Isaac épouse Rébecca|Исаак берёт в жёны Ревекку
+E|birth-of-jacob-and-esau_85|event|2|-1835|0|GEN 25:24-26|esau_1216,israel_682,rebekah_2401,isaac_616||Geburt von Jakob und Esau|Birth of Jacob and Esau|Nacimiento de Jacob y Esaú|Naissance de Jacob et Ésaü|Рождение Иакова и Исава
+E|lifetime-of-jacob_86|life|3|-1835|147|GEN 25:24-26;GEN 49:33|israel_682||||||
+E|nimrod-s-kingdom-begins_87|event|4|-1821|0|GEN 10:8-12|nimrod_2206|shinar_1084,assyria_111,accad_14,babel_150,calah_268,calneh_269,erech_407,nineveh_899,rehoboth-ir_992,resen_997|Nimrods Reich|Nimrod’s kingdom|El reino de Nimrod|Le royaume de Nimrod|Царство Нимрода
+E|own-jacobs-ladder|event|2|-1764|0|GEN 28:10-22|israel_682|bethel_202|Jakobs Traum von der Himmelsleiter|Jacob’s ladder|La escalera de Jacob|L’échelle de Jacob|Лестница Иакова
+E|birth-of-reuben_91|event|3|-1757|0|GEN 29:32|reuben_2429,israel_682,leah_1813||Geburt Rubens|Birth of Reuben|Nacimiento de Rubén|Naissance de Ruben|Рождение Рувима
+E|birth-of-simeon_92|event|4|-1756|0|GEN 29:33|simeon_2741,israel_682,leah_1813||Geburt Simeons|Birth of Simeon|Nacimiento de Simeón|Naissance de Siméon|Рождение Симеона
+E|birth-of-levi_93|event|4|-1755|0|GEN 29:34|levi_1820,israel_682,leah_1813||Geburt Levis|Birth of Levi|Nacimiento de Leví|Naissance de Lévi|Рождение Левия
+E|birth-of-judah_94|event|3|-1754|0|GEN 29:35|judah_1751,israel_682,leah_1813||Geburt Judas|Birth of Judah|Nacimiento de Judá|Naissance de Juda|Рождение Иуды
+E|birth-of-dan_95|event|4|-1754|0|GEN 30:6|dan_973,israel_682,bilhah_502||Geburt Dans|Birth of Dan|Nacimiento de Dan|Naissance de Dan|Рождение Дана
+E|birth-of-naphtali_96|event|4|-1753|0|GEN 30:7-8|naphtali_2149,israel_682,bilhah_502||Geburt Naftalis|Birth of Naphtali|Nacimiento de Neftalí|Naissance de Nephthali|Рождение Неффалима
+E|birth-of-gad_97|event|4|-1752|0|GEN 30:10-11|gad_1262,israel_682,zilpah_3081||Geburt Gads|Birth of Gad|Nacimiento de Gad|Naissance de Gad|Рождение Гада
+E|birth-of-asher_98|event|4|-1751|0|GEN 30:12-13|asher_337,israel_682,zilpah_3081||Geburt Assers|Birth of Asher|Nacimiento de Aser|Naissance d’Aser|Рождение Асира
+E|birth-of-issachar_99|event|4|-1751|0|GEN 30:17-18|issachar_645,israel_682,leah_1813||Geburt Issachars|Birth of Issachar|Nacimiento de Isacar|Naissance d’Issachar|Рождение Иссахара
+E|birth-of-zebulon_100|event|4|-1750|0|GEN 30:19-20|zebulun_3002,israel_682,leah_1813||Geburt Sebulons|Birth of Zebulun|Nacimiento de Zabulón|Naissance de Zabulon|Рождение Завулона
+E|birth-of-dinah_101|event|4|-1749|0|GEN 30:21|dinah_1012,israel_682,leah_1813||Geburt Dinas|Birth of Dinah|Nacimiento de Dina|Naissance de Dina|Рождение Дины
+E|birth-of-joseph_102|event|3|-1744|0|GEN 30:23-24|joseph_1710,israel_682,rachel_2386|egypt_362|Geburt Josefs|Birth of Joseph|Nacimiento de José|Naissance de Joseph|Рождение Иосифа
+E|lifetime-of-joseph_103|life|3|-1744|110|GEN 30:23-24;GEN 50:22|joseph_1710|egypt_362|||||
+E|own-jacob-wrestles|event|2|-1738|0|GEN 32:22-32;GEN 33:1-20|israel_682,esau_1216||Jakob ringt mit Gott und versöhnt sich mit Esau|Jacob wrestles with God and meets Esau|Jacob lucha con Dios y se reconcilia con Esaú|Jacob lutte avec Dieu et retrouve Ésaü|Иаков борется с Богом и мирится с Исавом
+E|rachel-dies-giving-birth-to-benjamin_104|event|3|-1738|0|GEN 35:16-27|israel_682,rachel_2386,benjamin_463|ephrath_403|Rahel stirbt bei der Geburt Benjamins|Rachel dies giving birth to Benjamin|Raquel muere al nacer Benjamín|Rachel meurt à la naissance de Benjamin|Рахиль умирает, рождая Вениамина
+E|joseph-sold-to-egypt_105|event|1|-1727|0|GEN 37:3-36|joseph_1710,israel_682,reuben_2429,zebulun_3002,simeon_2741,naphtali_2149,levi_1820,judah_1751,gad_1262,dan_973,issachar_645,asher_337|egypt_362|Josef wird nach Ägypten verkauft|Joseph is sold into Egypt|José es vendido a Egipto|Joseph est vendu en Égypte|Иосиф продан в Египет
+E|birth-of-perez_106|event|4|-1720|0|GEN 38:29|pharez_2338,judah_1751,tamar_2821||Geburt des Perez|Birth of Perez|Nacimiento de Fares|Naissance de Pérets|Рождение Фареса
+E|lifetime-of-job_108|life|3|-1719|140|GEN 46:13;JOB 42:16-17|job_1639||||||
+E|joseph-imprisoned_109|period|3|-1717|3|GEN 39:20-23;GEN 40:1-23;GEN 41:1-14|joseph_1710,israel_682,reuben_2429,pharaoh_2329|egypt_362|Josef im Gefängnis|Joseph in prison|José en la cárcel|Joseph en prison|Иосиф в темнице
+E|joseph-promoted-in-egypt_111|event|2|-1714|0|GEN 41:37-46|joseph_1710|egypt_362|Josef wird Herr über Ägypten|Joseph is set over Egypt|José gobierna Egipto|Joseph gouverne l’Égypte|Иосиф поставлен над Египтом
+E|7-years-of-plenty_112|period|4|-1714|7|GEN 41:47-53|joseph_1710,pharaoh_2329|egypt_362|Sieben fette Jahre|Seven years of plenty|Siete años de abundancia|Sept années d’abondance|Семь лет изобилия
+E|7-years-of-famine_113|period|3|-1707|7|GEN 41:54-57;GEN 42:1-38;GEN 43:1-34|joseph_1710,israel_682,reuben_2429,zebulun_3002,simeon_2741,naphtali_2149,levi_1820,judah_1751,gad_1262,dan_973,issachar_645,asher_337||Sieben Hungerjahre|Seven years of famine|Siete años de hambre|Sept années de famine|Семь лет голода
+E|joseph-s-brothers-go-to-egypt_114|event|3|-1706|1|GEN 42:1-38|||Josefs Brüder kommen nach Ägypten|Joseph’s brothers go to Egypt|Los hermanos de José van a Egipto|Les frères de Joseph vont en Égypte|Братья Иосифа идут в Египет
+E|joseph-s-brothers-return-to-egypt_115|period|2|-1705|2|GEN 43:1-34;GEN 44:1-34;GEN 45:1-28|joseph_1710,israel_682,reuben_2429,zebulun_3002,simeon_2741,naphtali_2149,levi_1820,judah_1751,gad_1262,dan_973,issachar_645,asher_337|egypt_362|Josef gibt sich zu erkennen|Joseph makes himself known|José se da a conocer|Joseph se fait reconnaître|Иосиф открывается братьям
+E|death-of-jacob_116|event|3|-1688|0|GEN 47:28;GEN 49:28-31|israel_682|egypt_362|Tod Jakobs|Death of Jacob|Muerte de Jacob|Mort de Jacob|Смерть Иакова
+E|job-s-trial_117|event|2|-1649|0|JOB 1:1-22;JOB 2:1-13;JOB 3:1-26;JOB 4:1-21;JOB 5:1-27;JOB 6:1-30;JOB 7:1-21;JOB 8:1-22;JOB 9:1-35;JOB 10:1-22;JOB 11:1-20;JOB 12:1-25;JOB 13:1-28;JOB 14:1-22;JOB 15:1-35;JOB 16:1-22;JOB 17:1-16;JOB 18:1-21;JOB 19:1-29;JOB 20:1-29;JOB 21:1-34;JOB 22:1-30;JOB 23:1-17;JOB 24:1-25;JOB 25:1-6;JOB 26:1-14;JOB 27:1-23;JOB 28:1-28;JOB 29:1-25;JOB 30:1-31;JOB 31:1-40;JOB 32:1-22;JOB 33:1-33;JOB 34:1-37;JOB 35:1-16;JOB 36:1-33;JOB 37:1-24;JOB 38:1-41;JOB 39:1-30;JOB 40:1-24;JOB 41:1-34;JOB 42:1-17|job_1639||Hiobs Prüfung|Job’s trial|La prueba de Job|L’épreuve de Job|Испытание Иова
+E|death-of-joseph_118|event|3|-1634|0|GEN 50:22-26|joseph_1710|egypt_362|Tod Josefs|Death of Joseph|Muerte de José|Mort de Joseph|Смерть Иосифа
+E|birth-of-moses_120|event|1|-1570|0|EXO 2:1-10|moses_2108,amram_242,jochebed_1645|egypt_362|Geburt Moses|Birth of Moses|Nacimiento de Moisés|Naissance de Moïse|Рождение Моисея
+E|lifetime-of-moses_121|life|3|-1570|120|EXO 2:2;DEU 34:7|moses_2108|egypt_362|||||
+E|moses-flees-pharaoh_122|period|2|-1530|40|EXO 2:11-15|||Mose flieht vor dem Pharao|Moses flees from Pharaoh|Moisés huye de Faraón|Moïse fuit Pharaon|Моисей бежит от фараона
+E|birth-of-caleb_123|event|4|-1528|0|NUM 13:6|caleb_537||Geburt Kalebs|Birth of Caleb|Nacimiento de Caleb|Naissance de Caleb|Рождение Халева
+E|lifetime-of-joshua_124|life|3|-1520|110|JDG 2:8|joshua_1727||||||
+E|own-burning-bush|event|1|-1490|0|EXO 3:1-22|moses_2108|horeb_576|Der brennende Dornbusch|The burning bush|La zarza ardiente|Le buisson ardent|Неопалимая купина
+E|exodus-from-egypt_125|event|1|-1490|0|EXO 6:7-30;EXO 7:1-25;EXO 8:1-32;EXO 9:1-35;EXO 10:1-29;EXO 11:1-10;EXO 12:1-51;EXO 13:1-17|moses_2108,aaron_1|egypt_362|Auszug aus Ägypten|Exodus from Egypt|Éxodo de Egipto|Sortie d’Égypte|Исход из Египта
+E|own-red-sea|event|1|-1490|0|EXO 14:1-31;EXO 15:1-21|moses_2108,aaron_1|red_sea_986|Durchzug durch das Schilfmeer|Crossing the Red Sea|El paso del mar Rojo|Le passage de la mer Rouge|Переход через Чермное море
+E|own-manna|event|3|-1490|0|EXO 16:1-36|moses_2108,aaron_1||Manna vom Himmel|Manna from heaven|Maná del cielo|La manne du ciel|Манна с неба
+E|wilderness-wanderings_126|period|2|-1490|40|EXO 13:18-22;EXO 14:1-31;EXO 15:1-27;EXO 16:1-36;EXO 17:1-16;EXO 18:1-27|moses_2108,aaron_1|egypt_362,red_sea_986,succoth_1114,etham_417,pi-hahiroth_948,migdol_799,baal-zephon_149,shur_1090,marah_765,elim_369,sin_1097,sinai_1098,rephidim_996,horeb_576,massah_771,meribah_783|Wüstenwanderung|Wandering in the wilderness|Peregrinación por el desierto|Marche dans le désert|Странствие по пустыне
+E|ten-commandments-given_127|event|1|-1490|0|EXO 19:1-25;EXO 20:1-17|moses_2108,god_1324|mount_sinai_855|Die Zehn Gebote|The Ten Commandments|Los Diez Mandamientos|Les dix commandements|Десять заповедей
+E|own-golden-calf|event|2|-1490|0|EXO 32:1-35|moses_2108,aaron_1|mount_sinai_855|Das goldene Kalb|The golden calf|El becerro de oro|Le veau d’or|Золотой телец
+E|tabernacle-built_128|event|2|-1489|0|EXO 25:1-40;EXO 26:1-37;EXO 27:1-21;EXO 28:1-43;EXO 29:1-46;EXO 30:1-38;EXO 31:1-18;EXO 32:1-35;EXO 33:1-23|moses_2108||Bau der Stiftshütte|The tabernacle is built|Construcción del tabernáculo|Construction du tabernacle|Строительство скинии
+E|own-spies|event|2|-1489|0|NUM 13:1-33;NUM 14:1-45|moses_2108,joshua_1727,caleb_537|hebron_551|Zwölf Kundschafter in Kanaan|Twelve spies in Canaan|Doce espías en Canaán|Douze espions en Canaan|Двенадцать соглядатаев в Ханаане
+E|own-bronze-serpent|event|3|-1451|0|NUM 21:4-9;JHN 3:14-15|moses_2108||Die eherne Schlange|The bronze serpent|La serpiente de bronce|Le serpent d’airain|Медный змей
+E|own-balaam|event|3|-1451|0|NUM 22:1-41;NUM 23:1-30;NUM 24:1-25|balaam|moab_815|Bileam muss Israel segnen|Balaam must bless Israel|Balaam tiene que bendecir a Israel|Balaam doit bénir Israël|Валаам благословляет Израиль
+E|death-of-moses_129|event|2|-1451|0|GEN 34:1;DEU 34:1-12|moses_2108|mount_nebo_849|Tod Moses|Death of Moses|Muerte de Moisés|Mort de Moïse|Смерть Моисея
+E|crossing-the-jordan-into-canaan_130|event|1|-1450|0|JOS 1:1-18;JOS 2:1-24;JOS 3:1-17|joshua_1727|jordan_653|Zug durch den Jordan|Crossing the Jordan|Cruce del Jordán|Traversée du Jourdain|Переход через Иордан
+E|own-jericho|event|2|-1450|0|JOS 6:1-27;HEB 11:30-31|joshua_1727,rahab|jericho_634|Die Mauern von Jericho fallen|The walls of Jericho fall|Caen las murallas de Jericó|Les murs de Jéricho tombent|Падение стен Иерихона
+E|war-with-canaanites_131|period|2|-1450|7|JOS 4:1-24;JOS 5:1-15;JOS 6:1-27;JOS 7:1-26;JOS 8:1-35;JOS 9:1-27;JOS 10:1-43;JOS 11:1-23;JOS 12:1-24|joshua_1727,canaan_914||Eroberung Kanaans|Conquest of Canaan|Conquista de Canaán|Conquête de Canaan|Завоевание Ханаана
+E|dividing-the-land_132|event|3|-1444|0|JOS 13:1-33;JOS 14:1-10|joshua_1727||Das Land wird verteilt|The land is divided|Reparto de la tierra|Partage du pays|Раздел земли
+E|death-of-joshua_133|event|3|-1423|0|JOS 24:29-30;JDG 2:8|joshua_1727|timnath-serah_1167|Tod Josuas|Death of Joshua|Muerte de Josué|Mort de Josué|Смерть Иисуса Навина
+E|subjugation-by-cushan-rishathaim_134|period|4|-1417|8|JDG 3:7-8|chushan-rishathaim_944|canaan_272,mesopotamia_790|Bedrückung durch Kuschan-Rischatajim|Oppression by Cushan-Rishathaim|Opresión de Cusán-risataim|Oppression par Cuschan-Rischeathaïm|Угнетение Хусарсафемом
+E|deliverance-by-othniel_135|judge|3|-1409|32|JDG 2:16-23;JDG 3:9-11|othniel_2259|canaan_272|||||
+E|subjugation-by-eglon_136|period|4|-1377|18|JDG 3:12-14|eglon_1037|canaan_272,moab_815|Bedrückung durch Eglon von Moab|Oppression by Eglon of Moab|Opresión de Eglón de Moab|Oppression par Églon de Moab|Угнетение Еглоном Моавским
+E|deliverance-by-ehud_137|judge|3|-1360|62|JDG 3:15-30|ehud_1039,moab_2103|canaan_272|||||
+E|own-ruth|event|2|-1311|0|RUT 1:1-22;RUT 2:1-23;RUT 3:1-18;RUT 4:1-22|ruth,naomi,boaz|bethlehem_218,moab_815|Rut und Boas|Ruth and Boaz|Rut y Booz|Ruth et Boaz|Руфь и Вооз
+E|subjugation-by-jabin_138|period|4|-1297|20|JDG 4:1-3|jabin_677|canaan_272,hazor_545|Bedrückung durch Jabin|Oppression by Jabin|Opresión de Jabín|Oppression par Jabin|Угнетение Иавином
+E|deliverance-by-barak-and-deborah_139|judge|3|-1277|20|JDG 4:4-24;JDG 5:1-31|barak_401,deborah_997|canaan_272|||||
+E|subjugation-by-midian_140|period|4|-1257|7|JDG 6:1-10|midian_2075|canaan_272,midian_796|Bedrückung durch Midian|Oppression by Midian|Opresión de Madián|Oppression par Madian|Угнетение мадианитянами
+E|deliverance-by-gideon_141|judge|3|-1250|33|JDG 6:11-40;JDG 7:1-25;JDG 8:1-28|gideon_1314|canaan_272|||||
+E|own-gideon|event|2|-1244|0|JDG 7:1-25|gideon_1314||Gideon siegt mit 300 Mann|Gideon wins with 300 men|Gedeón vence con 300 hombres|Gédéon vainc avec 300 hommes|Гедеон побеждает с 300 воинами
+E|usurpation-by-abimelech_142|judge|3|-1217|3|JDG 8:29-35;JDG 9:1-57|abimelech_41|canaan_272|||||
+E|judgeship-of-tola_143|judge|3|-1214|23|JDG 10:1-2|tola_2879|canaan_272|||||
+E|judgeship-of-jair_67|judge|3|-1191|22|JDG 10:3-5|jair_709|canaan_272|||||
+E|oppression-by-ammon-and-philistia_144|period|4|-1169|18|JDG 10:6-18||canaan_272|Bedrückung durch Ammoniter und Philister|Oppression by Ammon and the Philistines|Opresión de amonitas y filisteos|Oppression par Ammon et les Philistins|Угнетение аммонитянами и филистимлянами
+E|judgeship-of-eli_145|judge|3|-1161|40|1SA 4:15-18|eli_1072|canaan_272|||||
+E|deliverance-by-jephthah_146|judge|3|-1151|6|JDG 11:1-40;JDG 12:1-7|jephthah_839|canaan_272|||||
+E|judgeship-of-ibzan_147|judge|3|-1145|7|JDG 12:8-10|ibzan_1588|canaan_272|||||
+E|philistine-dominion_148|period|4|-1140|40|JDG 13:1;JDG 14:4;JDG 15:11;JDG 15:20|samson_2468|canaan_272|Herrschaft der Philister|Philistine rule|Dominio de los filisteos|Domination des Philistins|Власть филистимлян
+E|own-samuel|event|2|-1140|0|1SA 3:1-21|samuel,eli_1072|shiloh|Gott ruft Samuel|God calls Samuel|Dios llama a Samuel|Dieu appelle Samuel|Бог призывает Самуила
+E|judgeship-of-elon_149|judge|3|-1138|10|JDG 12:11-12|elon_1184|canaan_272|||||
+E|judgeship-of-abdon_151|judge|3|-1128|8|JDG 12:13-15|abdon_10|canaan_272|||||
+E|death-of-eli-ark-captured_152|event|2|-1121|0|1SA 4:15-18|eli_1072||Eli stirbt, die Bundeslade ist verloren|Eli dies, the ark is captured|Muere Elí, el arca es capturada|Mort d’Éli, l’arche est prise|Смерть Илия, ковчег захвачен
+E|judgeship-of-samson_153|judge|3|-1120|20|JDG 15:20;JDG 16:31|samson_2468|canaan_272|||||
+E|sampson-destroys-temple-of-dagon_154|event|2|-1101|0|JDG 16:23-31|samson_2468||Simson bringt den Dagontempel zum Einsturz|Samson brings down the temple of Dagon|Sansón derriba el templo de Dagón|Samson renverse le temple de Dagon|Самсон разрушает храм Дагона
+E|reign-of-saul_155|united|3|-1094|40|1SA 9:2;1SA 10:1-27;1SA 11:1-15;1SA 12:1-25;1SA 13:1-23;1SA 14:1-52;1SA 15:1-35;1SA 16:1-23;1SA 17:1-58;1SA 18:1-30;1SA 19:1-24;1SA 20:1-42;1SA 21:1-15;1SA 22:1-23;1SA 23:1-29;1SA 24:1-22;1SA 25:1-44;1SA 26:1-25;1SA 27:1-12;1SA 28:1-25;1SA 29:1-11;1SA 30:1-31;1SA 31:1-2|saul_2478||||||
+E|own-david-anointed|event|2|-1067|0|1SA 16:1-13|david_994,samuel|bethlehem_218|Samuel salbt David|Samuel anoints David|Samuel unge a David|Samuel oint David|Самуил помазывает Давида
+E|david-kills-goliath_157|event|1|-1066|0|1SA 17:1-58|david_994,goliath_1327||David besiegt Goliat|David defeats Goliath|David vence a Goliat|David bat Goliath|Давид побеждает Голиафа
+E|death-of-saul_158|event|2|-1054|0|1SA 31:3-13|saul_2478|mount_gilboa_837|Tod Sauls|Death of Saul|Muerte de Saúl|Mort de Saül|Смерть Саула
+E|reign-of-david_159|united|3|-1054|40|2SA 2:1-32;2SA 3:1-39;2SA 4:1-12;2SA 5:1-25;2SA 6:1-23;2SA 7:1-29;2SA 8:1-18;2SA 9:1-13;2SA 10:1-19;2SA 11:1-27;2SA 12:1-31;2SA 13:1-39;2SA 14:1-33;2SA 15:1-37;2SA 16:1-23;2SA 17:1-29;2SA 18:1-33;2SA 19:1-43;2SA 20:1-26;2SA 21:1-22;2SA 22:1-51;2SA 23:1-39;2SA 24:1-25|david_994|hebron_551,jerusalem_636|||||
+E|own-david-jerusalem|event|2|-1046|0|2SA 5:1-10|david_994|jerusalem_636|David erobert Jerusalem|David takes Jerusalem|David conquista Jerusalén|David prend Jérusalem|Давид берёт Иерусалим
+E|own-covenant-david|event|1|-1043|0|2SA 7:1-29|david_994|jerusalem_636|Gottes Bund mit David|God’s covenant with David|El pacto de Dios con David|L’alliance de Dieu avec David|Завет Бога с Давидом
+E|own-bathsheba|event|2|-1034|0|2SA 11:1-27;2SA 12:1-25;PSA 51:1-19|david_994,bathsheba,nathan|jerusalem_636|David und Batseba|David and Bathsheba|David y Betsabé|David et Bath-Schéba|Давид и Вирсавия
+E|own-absalom|event|3|-1022|0|2SA 15:1-37;2SA 18:1-33|david_994,absalom|jerusalem_636|Absaloms Aufstand|Absalom’s revolt|La rebelión de Absalón|La révolte d’Absalom|Восстание Авессалома
+E|death-of-david_160|event|3|-1014|0|1KI 2:10-11|david_994|jerusalem_636|Tod Davids|Death of David|Muerte de David|Mort de David|Смерть Давида
+E|reign-of-solomon_161|united|3|-1014|40|1KI 2:12-46;1KI 3:1-28;1KI 4:1-34;1KI 5:1-18;1KI 6:1-38;1KI 7:1-51;1KI 8:1-66;1KI 9:1-28;1KI 10:1-29;1KI 11:1-42;1KI 11:43|solomon_2762|jerusalem_636|||||
+E|own-wisdom|event|2|-1013|0|1KI 3:4-28;2CH 1:1-13|solomon_2762||Salomo bittet um Weisheit|Solomon asks for wisdom|Salomón pide sabiduría|Salomon demande la sagesse|Соломон просит мудрости
+E|construction-of-solomon-s-temple_162|period|1|-1011|7|1KI 5:1-18;1KI 6:1-38;1KI 7:1-51||jerusalem_636|Salomo baut den Tempel|Solomon builds the temple|Salomón construye el templo|Salomon construit le temple|Соломон строит храм
+E|own-temple-dedicated|event|2|-1004|0|1KI 8:1-66|solomon_2762|jerusalem_636|Einweihung des Tempels|Dedication of the temple|Dedicación del templo|Dédicace du temple|Освящение храма
+E|own-sheba|event|3|-991|0|1KI 10:1-13;2CH 9:1-12|solomon_2762|jerusalem_636|Die Königin von Saba besucht Salomo|The queen of Sheba visits Solomon|La reina de Saba visita a Salomón|La reine de Séba chez Salomon|Царица Савская у Соломона
+E|own-kingdom-divided|event|1|-974|0|1KI 12:1-24|rehoboam_2412,jeroboam_872|shechem_1069|Das Reich zerbricht|The kingdom is divided|El reino se divide|Le royaume se divise|Разделение царства
+E|reign-of-rehoboam_165|judah|3|-974|17|1KI 12:17-24|rehoboam_2412|jerusalem_636|||||
+E|reign-of-jeroboam-i_167|israel|3|-974|22|1KI 12:20;1KI 12:25-33;1KI 13:1-34;1KI 14:1-20|jeroboam_872|samaria_1022|||||
+E|reign-of-abijam_168|judah|3|-957|3|1KI 15:1-8;1KI 15:8|abijah_38|jerusalem_636|||||
+E|reign-of-asa_170|judah|3|-954|41|1KI 15:9-24;1KI 15:24|asa_318|jerusalem_636|||||
+E|reign-of-nadab_171|israel|3|-953|2|1KI 15:25-26|nadab_2129|samaria_1022|||||
+E|reign-of-baasha_172|israel|3|-952|24|1KI 15:33-34;1KI 16:1-5|baasha_589|samaria_1022|||||
+E|reign-of-elah_173|israel|3|-929|2|1KI 16:6-8|elah_1045|samaria_1022|||||
+E|reign-of-zimri_174|israel|3|-928|0|1KI 16:15-16|zimri_3088|samaria_1022|||||
+E|reign-of-tibni_175|israel|3|-928|4|1KI 16:21-22;1KI 16:22|tibni_2853|samaria_1022|||||
+E|reign-of-omri_176|israel|3|-928|12|1KI 16:22-28;1KI 16:28|omri_2243|samaria_1022|||||
+E|reign-of-ahab_178|israel|3|-917|22|1KI 16:28-30|ahab_113|samaria_1022|||||
+E|reign-of-jehoshaphat_181|judah|3|-913|25|1KI 22:41-44;1KI 22:46-50;1KI 22:50|jehoshaphat_808|jerusalem_636|||||
+E|prophecies-of-elijah_182|prophet|3|-909|13|1KI 17:1-24;1KI 18:1-46;1KI 19:1-21;1KI 21:17-29;2KI 1:1-18;2KI 2:1-14;2KI 5:1-27|elijah_1131||||||
+E|own-ravens|event|3|-909|0|1KI 17:1-24|elijah_1131,ahab_113||Elia, die Raben und die Witwe|Elijah, the ravens and the widow|Elías, los cuervos y la viuda|Élie, les corbeaux et la veuve|Илия, вороны и вдова
+E|own-carmel|event|1|-905|0|1KI 18:20-46|elijah_1131,ahab_113|carmel|Elia auf dem Karmel|Elijah on Mount Carmel|Elías en el monte Carmelo|Élie au mont Carmel|Илия на горе Кармил
+E|own-elijah-horeb|event|2|-905|0|1KI 19:1-18|elijah_1131|horeb_576|Gott begegnet Elia am Horeb|God meets Elijah at Horeb|Dios se encuentra con Elías en Horeb|Dieu rencontre Élie à l’Horeb|Бог является Илии на Хориве
+E|reign-of-ahaziah_184|israel|3|-897|2|1KI 22:51-53|ahaziah_120|samaria_1022|||||
+E|elijah-translated_185|event|1|-896|0|2KI 2:1-14|||Elia fährt zum Himmel auf|Elijah is taken up to heaven|Elías es llevado al cielo|Élie est enlevé au ciel|Вознесение Илии
+E|prophecies-of-elisha_186|prophet|3|-896|59|2KI 2:15-25;2KI 3:11-27;2KI 4:1-44;2KI 6:1-33;2KI 7:1-20;2KI 8:1-15;2KI 13:14-21|elisha_1153||||||
+E|reign-of-joram_187|israel|3|-896|12|2KI 3:1-6|joram_804|samaria_1022|||||
+E|own-naaman|event|3|-893|0|2KI 5:1-19|elisha_1153,naaman|jordan_653|Naaman wird vom Aussatz geheilt|Naaman is healed of leprosy|Naamán es sanado de la lepra|Naaman est guéri de la lèpre|Исцеление Неемана
+E|reign-of-jehoram_188|judah|3|-892|8|2KI 1:17;2KI 8:16-24;2KI 8:24|jehoram_803|jerusalem_636|||||
+E|reign-of-ahaziah-jehoahaz_189|judah|3|-885|1|2KI 8:25-29|ahaziah_121|jerusalem_636|||||
+E|reign-of-jehu_190|israel|3|-885|28|2KI 9:2-37;2KI 10:1-36;2KI 10:35|jehu_817|samaria_1022|||||
+E|reign-of-athaliah_191|judah|3|-885|7|2KI 11:1-3|athaliah_359|jerusalem_636|||||
+E|reign-of-joash_193|judah|3|-878|40|2KI 11:21;2KI 12:1-21|joash_1632|jerusalem_636|||||
+E|reign-of-jehoahaz_195|israel|3|-856|17|2KI 13:1-9;2KI 13:9|jehoahaz_784|samaria_1022|||||
+E|reign-of-jehoash_197|israel|3|-839|16|2KI 13:10-13;2KI 13:13|joash_1633|samaria_1022|||||
+E|reign-of-amaziah_198|judah|3|-838|29|2KI 14:1-22;2KI 14:22|amaziah_214|jerusalem_636|||||
+E|reign-of-jeroboam-ii_199|israel|3|-824|41|2KI 14:23-29;2KI 14:29|jeroboam_873|samaria_1022|||||
+E|prophecies-of-jonah_200|prophet|3|-824|0|JON 1:1-17;JON 2:1-10;JON 3:1-10;JON 4:1-11|jonah_1689||||||
+E|own-jonah|event|2|-824|0|JON 1:1-16;JON 2:1-10;JON 3:1-10|jonah_1689|nineveh_899|Jona, der Fisch und Ninive|Jonah, the fish and Nineveh|Jonás, el pez y Nínive|Jonas, le poisson et Ninive|Иона, рыба и Ниневия
+E|prophecies-of-joel_202|prophet|3|-819|0|JOL 1:1-20;JOL 2:1-32;JOL 3:1-21|joel_1660||||||
+E|reign-of-uzziah_204|judah|3|-809|52|2KI 15:1-7;2KI 15:7|uzziah_375|jerusalem_636|||||
+E|prophecies-of-amos_205|prophet|3|-787|1|AMO 1:1-15;AMO 2:1-16;AMO 3:1-15;AMO 4:1-13;AMO 5:1-27;AMO 6:1-14;AMO 7:1-17;AMO 8:1-14;AMO 9:1-15|amos_238||||||
+E|prophecies-of-hosea_206|prophet|3|-784|65|HOS 1:1-11;HOS 2:1-23;HOS 3:1-5;HOS 4:1-19;HOS 5:1-15;HOS 6:1-11;HOS 7:1-16;HOS 8:1-14;HOS 9:1-17;HOS 10:1-15;HOS 11:1-12;HOS 12:1-14;HOS 13:1-16;HOS 14:1-9|hosea_1555||||||
+E|reign-of-zachariah_208|israel|3|-771|0|2KI 15:8-9;2KI 15:10|zachariah_2969|samaria_1022|||||
+E|reign-of-shallum_209|israel|3|-771|0|2KI 15:10;2KI 15:14|shallum_2514|samaria_1022|||||
+E|reign-of-menahem_212|israel|3|-770|10|2KI 15:17-22;2KI 15:22|menahem_1996|samaria_1022|||||
+E|reign-of-pekahiah_214|israel|3|-760|2|2KI 15:23-26;2KI 15:25|pekahiah_2300|samaria_1022|||||
+E|reign-of-pekah_216|israel|3|-758|20|2KI 15:27-31;2KI 15:30|pekah_2299|samaria_1022|||||
+E|prophecies-of-isaiah_217|prophet|3|-758|62|ISA 1:1-31;ISA 2:1-22;ISA 3:1-26;ISA 4:1-6;ISA 5:1-30;ISA 6:1-13;ISA 7:1-25;ISA 8:1-22;ISA 9:1-21;ISA 10:1-34;ISA 11:1-16;ISA 12:1-6;ISA 13:1-22;ISA 14:1-32;ISA 15:1-9;ISA 16:1-14;ISA 17:1-14;ISA 18:1-7;ISA 19:1-25;ISA 20:1-6;ISA 21:1-17;ISA 22:1-25;ISA 23:1-18;ISA 24:1-23;ISA 25:1-12;ISA 26:1-21;ISA 27:1-13;ISA 28:1-29;ISA 29:1-24;ISA 30:1-33;ISA 31:1-9;ISA 32:1-20;ISA 33:1-24;ISA 34:1-17;ISA 35:1-10;ISA 36:1-22;ISA 37:1-38;ISA 38:1-22;ISA 39:1-8;ISA 40:1-31;ISA 41:1-29;ISA 42:1-25;ISA 43:1-28;ISA 44:1-28;ISA 45:1-25;ISA 46:1-13;ISA 47:1-15;ISA 48:1-22;ISA 49:1-26;ISA 50:1-11;ISA 51:1-23;ISA 52:1-15;ISA 53:1-12;ISA 54:1-17;ISA 55:1-13;ISA 56:1-12;ISA 57:1-21;ISA 58:1-14;ISA 59:1-21;ISA 60:1-22;ISA 61:1-11;ISA 62:1-12;ISA 63:1-19;ISA 64:1-12;ISA 65:1-25;ISA 66:1-24|isaiah_617||||||
+E|own-isaiah-call|event|2|-757|0|ISA 6:1-13|isaiah_617|jerusalem_636|Jesajas Berufung im Tempel|Isaiah’s call in the temple|El llamado de Isaías en el templo|La vocation d’Ésaïe au temple|Призвание Исаии в храме
+E|reign-of-jotham_219|judah|3|-757|16|2KI 15:32-38;2KI 15:38|jotham_1735|jerusalem_636|||||
+E|prophecies-of-micah_220|prophet|3|-753|57|MIC 1:1-16;MIC 2:1-13;MIC 3:1-12;MIC 4:1-13;MIC 5:1-15;MIC 6:1-16;MIC 7:1-20|micah_2053||||||
+E|reign-of-ahaz_221|judah|3|-742|16|2KI 16:1-20;2KI 16:20|ahaz_118|jerusalem_636|||||
+E|reign-of-hoshea_224|israel|3|-729|9|2KI 17:1-4|hoshea_1559|samaria_1022|||||
+E|reign-of-hezekiah_226|judah|3|-725|29|2KI 18:1-37;2KI 19:1-37;2KI 20:1-21;2KI 20:21|hezekiah_1512|jerusalem_636|||||
+E|own-samaria-falls|event|1|-720|0|2KI 17:5-23|hoshea_1559|samaria_1022,assyria_111|Fall Samarias, Israel wird weggeführt|Fall of Samaria, Israel is exiled|Caída de Samaria, Israel es deportado|Chute de Samarie, Israël déporté|Падение Самарии, Израиль уведён в плен
+E|own-sennacherib|event|2|-700|0|2KI 18:13-37;2KI 19:1-37;ISA 37:1-38|hezekiah_1512,isaiah_617|jerusalem_636|Jerusalem wird vor Sanherib gerettet|Jerusalem is saved from Sennacherib|Jerusalén es librada de Senaquerib|Jérusalem délivrée de Sanchérib|Иерусалим спасён от Сеннахирима
+E|reign-of-manasseh_228|judah|3|-696|55|2KI 21:1-18;2KI 21:18|manasseh_1930|jerusalem_636|||||
+E|prophecies-of-nahum_229|prophet|3|-662|48|NAM 1:1-15;NAM 2:1-13;NAM 3:1-19|nahum_2145||||||
+E|reign-of-amon_231|judah|3|-641|2|2KI 21:19-26;2KI 21:23|amon_236|jerusalem_636|||||
+E|reign-of-josiah_233|judah|3|-640|31|2KI 22:1-20;2KI 23:1-30;2KI 23:29|josiah_1730|jerusalem_636|||||
+E|prophecies-of-jeremiah_234|prophet|3|-627|67|JER 1:1-19;JER 2:1-37;JER 3:1-25;JER 4:1-31;JER 5:1-31;JER 6:1-30;JER 7:1-34;JER 8:1-22;JER 9:1-26;JER 10:1-25;JER 11:1-23;JER 12:1-17;JER 13:1-27;JER 14:1-22;JER 15:1-21;JER 16:1-21;JER 17:1-27;JER 18:1-23;JER 19:1-15;JER 20:1-18;JER 21:1-14;JER 22:1-30;JER 23:1-40;JER 24:1-10;JER 25:1-38;JER 26:1-24;JER 27:1-22;JER 28:1-17;JER 29:1-32;JER 30:1-24;JER 31:1-40;JER 32:1-44;JER 33:1-26;JER 34:1-22;JER 35:1-19;JER 36:1-32;JER 37:1-21;JER 38:1-28;JER 39:1-18;JER 40:1-16;JER 41:1-18;JER 42:1-22;JER 43:1-13;JER 44:1-30;JER 45:1-5;JER 46:1-28;JER 47:1-7;JER 48:1-47;JER 49:1-39;JER 50:1-46;JER 51:1-64;JER 52:1-34|jeremiah_853||||||
+E|own-book-of-law|event|2|-621|0|2KI 22:3-20;2KI 23:1-25|josiah_1730|jerusalem_636|Josia findet das Gesetzbuch|Josiah finds the book of the law|Josías halla el libro de la ley|Josias retrouve le livre de la loi|При Иосии найдена книга закона
+E|prophecies-of-zephaniah_235|prophet|3|-609|1|ZEP 1:1-18;ZEP 2:1-15;ZEP 3:1-20|zephaniah_3040||||||
+E|reign-of-johoahaz-shallum_237|judah|3|-608|0|2KI 23:31-35|jehoahaz_2516|jerusalem_636|||||
+E|reign-of-jehoiakim_238|judah|3|-608|11|2KI 23:36-37;2KI 24:1-7|jehoiakim_1085|jerusalem_636|||||
+E|prophecies-of-habakkuk_239|prophet|3|-606|1|HAB 1:1-17;HAB 2:1-20;HAB 3:1-19|habakkuk_1334||||||
+E|prophecies-of-daniel_240|prophet|3|-605|72|DAN 1:1-21;DAN 2:1-49;DAN 3:1-30;DAN 4:1-37;DAN 5:1-31;DAN 6:1-28;DAN 7:1-28;DAN 8:1-27;DAN 9:1-27;DAN 10:1-21;DAN 11:1-45;DAN 12:1-13|daniel_975||||||
+E|own-daniel-babylon|event|2|-605|0|DAN 1:1-21|daniel_975,nebuchadnezzar|babylon|Daniel kommt nach Babylon|Daniel is taken to Babylon|Daniel es llevado a Babilonia|Daniel est emmené à Babylone|Даниила уводят в Вавилон
+E|reign-of-jeconiah_241|judah|3|-597|0|2KI 24:8-17|jehoiachin_791|jerusalem_636|||||
+E|reign-of-zedekiah_242|judah|3|-596|11|2KI 24:18-20;2KI 25:1-7|zedekiah_1950|jerusalem_636|||||
+E|prophecies-of-ezekiel_243|prophet|3|-592|23|EZK 1:1-28;EZK 2:1-10;EZK 3:1-27;EZK 4:1-17;EZK 5:1-17;EZK 6:1-14;EZK 7:1-27;EZK 8:1-18;EZK 9:1-11;EZK 10:1-22;EZK 11:1-25;EZK 12:1-28;EZK 13:1-23;EZK 14:1-23;EZK 15:1-8;EZK 16:1-63;EZK 17:1-24;EZK 18:1-32;EZK 19:1-14;EZK 20:1-49;EZK 21:1-32;EZK 22:1-31;EZK 23:1-49;EZK 24:1-27;EZK 25:1-17;EZK 26:1-21;EZK 27:1-36;EZK 28:1-26;EZK 29:1-21;EZK 30:1-26;EZK 31:1-18;EZK 32:1-32;EZK 33:1-33;EZK 34:1-31;EZK 35:1-15;EZK 36:1-38;EZK 37:1-28;EZK 38:1-23;EZK 39:1-29;EZK 40:1-49;EZK 41:1-26;EZK 42:1-20;EZK 43:1-27;EZK 44:1-31;EZK 45:1-25;EZK 46:1-24;EZK 47:1-23;EZK 48:1-35|ezekiel_1237||||||
+E|own-jerusalem-falls|event|1|-585|0|2KI 25:1-21;JER 39:1-10|zedekiah_1950|jerusalem_636,babylon|Jerusalem wird zerstört, Juda geht ins Exil|Jerusalem is destroyed, Judah goes into exile|Jerusalén es destruida, Judá va al exilio|Jérusalem détruite, Juda part en exil|Разрушение Иерусалима, вавилонский плен
+E|prophecies-of-obadiah_244|prophet|3|-584|1|OBA 1:1-21|obadiah_2226||||||
+E|own-furnace|event|2|-579|0|DAN 3:1-30|nebuchadnezzar|babylon|Drei Männer im Feuerofen|Three men in the fiery furnace|Tres hombres en el horno de fuego|Trois hommes dans la fournaise|Трое в огненной печи
+E|own-belshazzar|event|2|-538|0|DAN 5:1-30|daniel_975|babylon|Die Schrift an der Wand: Babylon fällt|The writing on the wall: Babylon falls|La escritura en la pared: cae Babilonia|L’écriture sur le mur : chute de Babylone|Надпись на стене: падение Вавилона
+E|own-lions|event|2|-537|0|DAN 6:1-28|daniel_975|babylon|Daniel in der Löwengrube|Daniel in the lions’ den|Daniel en el foso de los leones|Daniel dans la fosse aux lions|Даниил во рву львином
+E|own-cyrus|event|1|-537|0|EZR 1:1-11;2CH 36:22-23||babylon,jerusalem_636|Kyrus lässt die Juden heimkehren|Cyrus lets the Jews return|Ciro permite el regreso de los judíos|Cyrus laisse revenir les Juifs|Кир отпускает иудеев домой
+E|own-foundation|event|3|-535|0|EZR 3:8-13||jerusalem_636|Grundstein des zweiten Tempels|Foundation of the second temple|Cimientos del segundo templo|Fondations du second temple|Основание второго храма
+E|prophecies-of-haggai_245|prophet|3|-519|1|HAG 1:1-15;HAG 2:1-23|haggai_1349||||||
+E|prophecies-of-zechariah_246|prophet|3|-519|2|ZEC 1:1-21;ZEC 2:1-13;ZEC 3:1-10;ZEC 4:1-14;ZEC 5:1-11;ZEC 6:1-15;ZEC 7:1-14;ZEC 8:1-23;ZEC 9:1-17;ZEC 10:1-12;ZEC 11:1-17;ZEC 12:1-14;ZEC 13:1-9;ZEC 14:1-21|zechariah_3016||||||
+E|own-second-temple|event|1|-514|0|EZR 6:13-22||jerusalem_636|Der zweite Tempel ist fertig|The second temple is finished|Se termina el segundo templo|Le second temple est achevé|Завершение второго храма
+E|own-esther|event|1|-478|0|EST 2:1-18;EST 4:1-17;EST 7:1-10|esther|susa|Ester wird Königin|Esther becomes queen|Ester llega a ser reina|Esther devient reine|Есфирь становится царицей
+E|own-ezra|event|2|-457|0|EZR 7:1-28|ezra|jerusalem_636|Esra kommt nach Jerusalem|Ezra comes to Jerusalem|Esdras llega a Jerusalén|Esdras arrive à Jérusalem|Ездра приходит в Иерусалим
+E|own-nehemiah|event|1|-444|0|NEH 2:1-20;NEH 6:15-19|nehemiah|jerusalem_636,susa|Nehemia baut die Mauer|Nehemiah rebuilds the wall|Nehemías reconstruye el muro|Néhémie rebâtit la muraille|Неемия восстанавливает стену
+E|prophecies-of-malachi_247|prophet|3|-441|1|MAL 1:1-14;MAL 2:1-17;MAL 3:1-18;MAL 4:1-6|malachi_1899||||||
+E|john-s-birth-predicted_248|event|2|-5|0|LUK 1:5-25|elisabeth_1152,zacharias_2971|jerusalem_636|Die Geburt des Täufers wird angekündigt|John’s birth is foretold|Anuncio del nacimiento de Juan|Annonce de la naissance de Jean|Предсказано рождение Иоанна
+E|espousal-of-mary_249|event|3|-5|0|MAT 1:18;LUK 1:27|mary_1938,joseph_1715|nazareth_878|Maria ist mit Josef verlobt|Mary is betrothed to Joseph|María, desposada con José|Marie fiancée à Joseph|Обручение Марии
+E|the-annuciation_250|event|2|-4|0|LUK 1:26-38|mary_1938|nazareth_878|Ein Engel kommt zu Maria|The angel comes to Mary|La anunciación a María|L’annonce faite à Marie|Благовещение
+E|mary-visits-elizabeth_251|event|3|-4|0|LUK 1:39-56|mary_1938,elisabeth_1152||Maria besucht Elisabeth|Mary visits Elizabeth|María visita a Elisabet|Marie rend visite à Élisabeth|Мария у Елисаветы
+E|birth-of-john-the-baptist_252|event|3|-4|0|LUK 1:57-80|john_1676||Geburt Johannes des Täufers|Birth of John the Baptist|Nacimiento de Juan el Bautista|Naissance de Jean-Baptiste|Рождение Иоанна Крестителя
+E|an-angel-speaks-to-joseph-in-a-dream_253|event|3|-4|0|MAT 1:19-25|joseph_1715|nazareth_878|Ein Engel spricht im Traum zu Josef|An angel speaks to Joseph in a dream|Un ángel habla a José en sueños|Un ange parle à Joseph en songe|Ангел говорит Иосифу во сне
+E|birth-of-jesus_254|event|1|-3|0|LUK 2:1-20|jesus_905|bethlehem_218|Geburt Jesu|Birth of Jesus|Nacimiento de Jesús|Naissance de Jésus|Рождество Иисуса
+E|wise-men-visit-herod_255|event|4|-3|0|MAT 2:1-8|herod_1504|jerusalem_636|Die Weisen bei Herodes|The wise men visit Herod|Los magos ante Herodes|Les mages chez Hérode|Волхвы у Ирода
+E|wise-men-visit-jesus_256|event|2|-3|0|MAT 2:9-12||bethlehem_218|Die Weisen kommen zu Jesus|The wise men visit Jesus|Los magos adoran a Jesús|Les mages auprès de Jésus|Поклонение волхвов
+E|joseph-and-mary-flee-to-egypt_257|event|3|-3|0|MAT 2:13-15|joseph_1715,mary_1938|egypt_362|Flucht nach Ägypten|Flight to Egypt|Huida a Egipto|Fuite en Égypte|Бегство в Египет
+E|herod-slays-male-children_258|event|3|-3|0|MAT 2:16-18|herod_1504|bethlehem_218|Kindermord in Bethlehem|Herod kills the children|Matanza de los niños|Massacre des enfants|Избиение младенцев
+E|jesus-circumsized_259|event|4|-3|0|LUK 2:21|jesus_905||Beschneidung Jesu|Circumcision of Jesus|Circuncisión de Jesús|Circoncision de Jésus|Обрезание Иисуса
+E|joseph-and-mary-return-from-egypt_260|event|4|-3|0|MAT 2:19-22|joseph_1715,mary_1938,jesus_905|jerusalem_636|Rückkehr aus Ägypten|Return from Egypt|Regreso de Egipto|Retour d’Égypte|Возвращение из Египта
+E|temple-presentation-of-jesus_261|event|3|-3|0|LUK 2:22-38|joseph_1715,mary_1938,jesus_905|jerusalem_636|Jesus wird in den Tempel gebracht|Jesus is presented in the temple|Presentación de Jesús en el templo|Présentation de Jésus au temple|Сретение
+E|joseph-and-mary-return-to-nazareth_262|event|4|-3|0|MAT 2:22-23;LUK 2:39|joseph_1715,mary_1938,jesus_905|nazareth_878|Rückkehr nach Nazareth|Return to Nazareth|Regreso a Nazaret|Retour à Nazareth|Возвращение в Назарет
+E|childhood-of-jesus_263|event|4|-3|0|LUK 2:40|jesus_905|nazareth_878|Kindheit Jesu|Childhood of Jesus|Infancia de Jesús|Enfance de Jésus|Детство Иисуса
+E|jesus-as-a-child-in-the-temple_264|event|2|9|0|LUK 2:41-50|jesus_905|jerusalem_636|Der zwölfjährige Jesus im Tempel|The boy Jesus in the temple|El niño Jesús en el templo|Jésus à douze ans au temple|Отрок Иисус в храме
+E|jesus-growing-up_265|period|4|9|17|LUK 2:51-52|jesus_905|nazareth_878|Jesus wächst heran|Jesus grows up|Jesús crece|Jésus grandit|Иисус возрастает
+E|john-the-baptist-begins-ministry_266|event|3|26|0|MAT 3:1-12;MRK 1:1-8;LUK 3:1-18;JHN 1:6-8|john_1676|jordan_653|Johannes der Täufer tritt auf|John the Baptist begins to preach|Juan el Bautista comienza a predicar|Jean-Baptiste commence à prêcher|Проповедь Иоанна Крестителя
+E|john-baptizes-jesus_267|event|1|26|0|MAT 3:13-17;MRK 1:9-11;LUK 3:21-22|john_1676,jesus_905|jordan_653|Taufe Jesu|Baptism of Jesus|Bautismo de Jesús|Baptême de Jésus|Крещение Иисуса
+E|temptations-of-jesus_268|event|2|26|0|MAT 4:1-11;MRK 1:12-13;LUK 4:1-13|jesus_905,satan_2476||Versuchung in der Wüste|Temptation in the wilderness|Tentación en el desierto|Tentation au désert|Искушение в пустыне
+E|john-s-witness_269|event|4|27|0|JHN 1:15-34|||Zeugnis des Täufers|John’s testimony|Testimonio de Juan|Témoignage de Jean|Свидетельство Иоанна
+E|first-disciples-gathered_270|event|2|27|0|JHN 1:35-51|nathanael_2158,andrew_264,peter_2745,philip_2344,john_1677||Die ersten Jünger|The first disciples|Los primeros discípulos|Les premiers disciples|Первые ученики
+E|water-to-wine_271|event|2|27|0|JHN 2:1-11|jesus_905|cana_271|Hochzeit in Kana: Wasser wird Wein|Water into wine at Cana|Agua en vino en Caná|L’eau changée en vin à Cana|Вода становится вином в Кане
+E|visiting-capernaum_272|event|4|27|0|JHN 2:12|jesus_905|capernaum_274|Besuch in Kapernaum|Visit to Capernaum|Visita a Capernaúm|Visite à Capernaüm|В Капернауме
+E|first-passover-and-temple-cleansing_273|event|3|27|0|JHN 2:13-25|jesus_905|jerusalem_636|Erstes Passah, Tempelreinigung|First Passover, cleansing of the temple|Primera Pascua, purificación del templo|Première Pâque, purification du temple|Первая Пасха, очищение храма
+E|jesus-and-nicodemus_274|event|2|27|0|JHN 3:1-21|jesus_905,nicodemus_2204|jerusalem_636|Jesus und Nikodemus|Jesus and Nicodemus|Jesús y Nicodemo|Jésus et Nicodème|Иисус и Никодим
+E|john-the-baptist-witnesses_275|event|4|27|0|JHN 3:22-36|john_1676|aenon_33|Der Täufer bezeugt Jesus|John bears witness to Jesus|Juan da testimonio de Jesús|Jean rend témoignage à Jésus|Иоанн свидетельствует об Иисусе
+E|john-the-baptist-imprisoned_276|event|3|27|0|MAT 14:1-5;MRK 6:14-20;LUK 3:19-20|herod_1505,john_1676||Der Täufer wird gefangen gesetzt|John the Baptist is imprisoned|Juan el Bautista es encarcelado|Jean-Baptiste est emprisonné|Иоанн Креститель в темнице
+E|jesus-leaves-judea-toward-galilee_277|event|4|27|0|MAT 4:12;MRK 1:14;LUK 4:14;JHN 4:1-4|jesus_905|judea_657,galilee_433|Jesus zieht von Judäa nach Galiläa|Jesus leaves Judea for Galilee|Jesús sale de Judea a Galilea|Jésus quitte la Judée pour la Galilée|Иисус идёт из Иудеи в Галилею
+E|the-samaritan-woman_278|event|2|27|0|JHN 4:5-42|jesus_905|sychar_1119|Die Frau am Jakobsbrunnen|The woman at the well|La mujer junto al pozo|La femme au puits|Самарянка у колодца
+E|jesus-visits-galilee_279|event|4|27|0|MAT 4:12;MRK 1:14-15;LUK 4:14-15;JHN 4:43-54|jesus_905|galilee_433|Jesus kommt nach Galiläa|Jesus comes to Galilee|Jesús llega a Galilea|Jésus arrive en Galilée|Иисус в Галилее
+E|jesus-rejected-at-nazareth_280|event|3|27|0|LUK 4:16-30|jesus_905|nazareth_878|Jesus wird in Nazareth abgelehnt|Jesus is rejected at Nazareth|Jesús es rechazado en Nazaret|Jésus est rejeté à Nazareth|Иисус отвергнут в Назарете
+E|jesus-in-capernaum_281|event|4|27|0|MAT 4:13-17;LUK 4:31|jesus_905|capernaum_274|Jesus wohnt in Kapernaum|Jesus settles in Capernaum|Jesús se establece en Capernaúm|Jésus s’établit à Capernaüm|Иисус поселяется в Капернауме
+E|fishers-of-men_282|event|2|27|0|MAT 4:18-22;MRK 1:16-20;LUK 5:1-11|jesus_905,andrew_264,peter_2745,zebedee_2998,james_717|sea_of_galilee_1032|Menschenfischer|Fishers of men|Pescadores de hombres|Pêcheurs d’hommes|Ловцы человеков
+E|the-demoniac_283|event|4|27|0|MRK 1:21-28;LUK 4:32-37|jesus_905|capernaum_274|Ein Besessener wird befreit|A possessed man is set free|Un endemoniado es liberado|Un possédé est délivré|Исцеление бесноватого
+E|peter-s-mother-in-law-and-others-healed_284|event|4|27|0|MAT 8:14-17;MRK 1:29-34;LUK 4:38-41|jesus_905,mother_of_the_wife_of_simon_2111|capernaum_274|Die Schwiegermutter des Petrus wird gesund|Peter’s mother-in-law is healed|Curación de la suegra de Pedro|Guérison de la belle-mère de Pierre|Исцеление тёщи Петра
+E|jesus-1st-tour-of-galilee_285|event|4|28|0|MAT 4:23-25;MRK 1:35-39;LUK 4:42-44|jesus_905,peter_2745|galilee_433|Erste Reise durch Galiläa|First tour of Galilee|Primer recorrido por Galilea|Première tournée en Galilée|Первый обход Галилеи
+E|healing-the-leper_286|event|3|28|0|MAT 8:1-4;MRK 1:40-44;LUK 5:12-14|jesus_905|galilee_433|Ein Aussätziger wird rein|A leper is cleansed|Un leproso es limpiado|Un lépreux est purifié|Очищение прокажённого
+E|healing-the-man-with-palsy_287|event|3|28|0|MAT 9:1-8;MRK 1:45;MRK 2:1-12;LUK 5:15-26|jesus_905|capernaum_274|Der Gelähmte und seine Freunde|The paralysed man and his friends|El paralítico y sus amigos|Le paralytique et ses amis|Исцеление расслабленного
+E|jesus-calls-matthew_288|event|3|28|0|MAT 9:9-13;MRK 2:13-17;LUK 5:27-32|jesus_905,matthew_1971|capernaum_274|Berufung des Matthäus|Jesus calls Matthew|Llamamiento de Mateo|Appel de Matthieu|Призвание Матфея
+E|fasting-question_289|event|4|28|0|MAT 9:14-15;MRK 2:18-20;LUK 5:33-35|jesus_905|capernaum_274|Frage nach dem Fasten|The question about fasting|La pregunta sobre el ayuno|La question du jeûne|Вопрос о посте
+E|parable-of-the-winseskins_290|event|4|28|0|MAT 9:16-17;MRK 2:21-22;LUK 5:36-39|jesus_905|capernaum_274|Neuer Wein in neue Schläuche|New wine in new wineskins|Vino nuevo en odres nuevos|Vin nouveau, outres neuves|Новое вино в новые мехи
+E|bethesda-pool-healing_291|event|3|28|0|JHN 5:1-47|jesus_905|bethesda_205|Heilung am Teich Betesda|Healing at the pool of Bethesda|Curación en el estanque de Betesda|Guérison à la piscine de Béthesda|Исцеление у купальни Вифезда
+E|corn-on-the-sabbath_292|event|4|28|0|MAT 12:1-8;MRK 2:23-28;LUK 6:1-5|jesus_905|galilee_433|Ährenraufen am Sabbat|Plucking grain on the Sabbath|Espigas en el día de reposo|Les épis arrachés le jour du sabbat|Колосья в субботу
+E|healing-a-withered-hand_293|event|4|28|0|MAT 12:9-14;MRK 3:1-6;LUK 6:6-11|jesus_905|capernaum_274|Die verdorrte Hand|The withered hand|La mano seca|La main sèche|Исцеление сухой руки
+E|healing-multitudes_294|event|4|28|0|MAT 12:15-21;MRK 3:7-12;LUK 6:17-19|jesus_905|galilee_433|Viele werden geheilt|Many are healed|Muchos son sanados|Beaucoup sont guéris|Исцеление многих
+E|apostles-chosen_295|event|2|28|0|MAT 10:2-4;MRK 3:13-18;LUK 6:12-16|peter_2745,andrew_264,james_717,john_1677,philip_2344,bartholomew_405,thomas_2851,matthew_1971,james_718,lebbaeus_1815,simon_2746,judas_1760|capernaum_274|Jesus wählt die zwölf Apostel|Jesus chooses the twelve|Jesús elige a los doce|Jésus choisit les douze|Избрание двенадцати
+E|sermon-on-the-mount_296|event|1|28|0|MAT 5:1-48;MAT 6:1-34;MAT 7:1-29;LUK 6:20-49|jesus_905|jerusalem_636|Bergpredigt|Sermon on the Mount|Sermón del monte|Sermon sur la montagne|Нагорная проповедь
+E|healing-centurion-s-servant_297|event|3|28|0|MAT 8:5-13;LUK 7:1-10|jesus_905|capernaum_274|Der Hauptmann von Kapernaum|The centurion of Capernaum|El centurión de Capernaúm|Le centurion de Capernaüm|Сотник из Капернаума
+E|widow-s-son-resurrected_298|event|3|28|0|LUK 7:11-17|jesus_905|nain_872|Der Sohn der Witwe von Nain|The widow’s son at Nain|El hijo de la viuda de Naín|Le fils de la veuve de Naïn|Воскрешение сына вдовы в Наине
+E|jesus-message-on-john-the-baptist_299|event|4|28|0|MAT 11:2-19;LUK 7:18-35|jesus_905,john_1676|galilee_433|Jesus über den Täufer|Jesus speaks about John|Jesús habla de Juan|Jésus parle de Jean|Иисус об Иоанне
+E|woe-to-chorazin-and-bethsaida_300|event|4|28|0|MAT 11:20-30|jesus_905|galilee_433|Weheruf über Chorazin und Bethsaida|Woe to Chorazin and Bethsaida|¡Ay de Corazín y Betsaida!|Malheur à Chorazin et Bethsaïda|Горе Хоразину и Вифсаиде
+E|anointed-by-a-sinner-woman_301|event|3|28|0|LUK 7:36-50|jesus_905|galilee_433|Die Sünderin salbt Jesus|A sinful woman anoints Jesus|Una pecadora unge a Jesús|Une pécheresse oint Jésus|Грешница помазывает Иисуса
+E|jesus-2nd-tour-of-galilee_302|event|4|28|0|LUK 8:1-3|jesus_905,mary_1943,joanna_1629,susanna_2804|galilee_433|Zweite Reise durch Galiläa|Second tour of Galilee|Segundo recorrido por Galilea|Deuxième tournée en Galilée|Второй обход Галилеи
+E|blind-and-dumb-demoniac-and-following-discourse_303|event|4|28|0|MAT 12:22-50;MRK 3:19-30;LUK 8:19-21;LUK 11:14-36|jesus_905|capernaum_274|Streit um Beelzebul|The dispute about Beelzebul|La disputa sobre Beelzebú|La dispute sur Béelzébul|Спор о веельзевуле
+E|seaside-parables-and-miracle_386|event|2|28|0|MAT 8:18-27;MAT 13:1-53;MRK 4:1-41;LUK 8:4-18;LUK 8:22-25;LUK 9:57-62|jesus_905|sea_of_galilee_1032|Gleichnisse am See, Sturmstillung|Parables by the sea, the storm is stilled|Parábolas junto al mar, la tempestad calmada|Paraboles au bord du lac, tempête apaisée|Притчи у моря, усмирение бури
+E|gadarene-demoniacs_387|event|3|28|0|MAT 8:28-34;MRK 5:1-20;LUK 8:26-39|jesus_905||Die Besessenen von Gadara|The possessed men of Gadara|Los endemoniados gadarenos|Les démoniaques de Gadara|Гадаринские бесноватые
+E|capernaum-miracles_388|event|3|28|0|MAT 9:18-34;MRK 5:21-43;LUK 8:40-48|jesus_905|capernaum_274|Die Tochter des Jaïrus und die kranke Frau|Jairus’s daughter and the sick woman|La hija de Jairo y la mujer enferma|La fille de Jaïrus et la femme malade|Дочь Иаира и больная женщина
+E|2nd-rejection-at-nazareth_389|event|4|29|0|MAT 13:54-58;MRK 6:1-6|jesus_905|nazareth_878|Zweite Ablehnung in Nazareth|Second rejection at Nazareth|Segundo rechazo en Nazaret|Second rejet à Nazareth|Снова отвергнут в Назарете
+E|3rd-tour-of-galilee_390|event|4|29|0|MAT 9:35-38;MAT 10:1-42;MAT 11:1;MRK 6:7-13;LUK 9:1-6|jesus_905|galilee_433|Dritte Reise, Aussendung der Zwölf|Third tour, the twelve are sent out|Tercer recorrido, envío de los doce|Troisième tournée, envoi des douze|Третий обход, послание двенадцати
+E|john-beheaded_391|event|3|29|0|MAT 14:6-12;MRK 6:21-29;LUK 9:7-9|john_1676,herod_1505||Johannes der Täufer wird enthauptet|John the Baptist is beheaded|Decapitación de Juan el Bautista|Décapitation de Jean-Baptiste|Казнь Иоанна Крестителя
+E|feeding-of-five-thousand_393|event|1|29|0|MAT 14:13-21;MRK 6:30-44;LUK 9:10-17;JHN 6:1-14|jesus_905,andrew_264,philip_2344|bethsaida_231|Speisung der Fünftausend|Feeding of the five thousand|Alimentación de los cinco mil|Multiplication des pains|Насыщение пяти тысяч
+E|jesus-walks-on-water_394|event|2|29|0|MAT 14:22-33;MRK 6:45-52;JHN 6:15-21|jesus_905,peter_2745|sea_of_galilee_1032|Jesus geht auf dem Wasser|Jesus walks on the water|Jesús camina sobre el agua|Jésus marche sur l’eau|Хождение по воде
+E|healing-in-gennesaret_396|event|4|29|0|MAT 14:34-36;MRK 6:53-56|jesus_905|gennesaret_458|Heilungen in Genezareth|Healings at Gennesaret|Curaciones en Genesaret|Guérisons à Génésareth|Исцеления в Геннисарете
+E|bread-of-life-sermon_397|event|2|29|0|JHN 6:22-71|jesus_905,peter_2745|capernaum_274|„Ich bin das Brot des Lebens“|“I am the bread of life”|«Yo soy el pan de vida»|« Je suis le pain de vie »|«Я есмь хлеб жизни»
+E|commandments-and-tradition-discourse_398|event|4|29|0|MAT 15:1-20;MRK 7:1-23|jesus_905,peter_2745|capernaum_274|Gebote Gottes und Überlieferung|God’s commands and tradition|Mandamientos y tradición|Commandements et tradition|Заповеди и предания
+E|healing-canaanite-daughter_399|event|3|29|0|MAT 15:21-28;MRK 7:24-30|jesus_905|tyre_1184,sidon_1093|Die kanaanäische Frau|The Canaanite woman|La mujer cananea|La femme cananéenne|Хананеянка
+E|healing-a-crowd-near-sea-of-galilee_400|event|4|29|0|MAT 15:29-31;MRK 7:31-37|jesus_905|decapolis_328,sea_of_galilee_1032|Heilungen am See Genezareth|Healings by the Sea of Galilee|Curaciones junto al mar de Galilea|Guérisons au bord du lac|Исцеления у моря Галилейского
+E|feeding-of-four-thousand_401|event|3|29|0|MAT 15:32-39;MRK 8:1-9|jesus_905|decapolis_328|Speisung der Viertausend|Feeding of the four thousand|Alimentación de los cuatro mil|Seconde multiplication des pains|Насыщение четырёх тысяч
+E|discourse-with-pharisees-and-saducees_402|event|4|29|0|MAT 16:1-12;MRK 8:10-21|jesus_905|dalmanutha_320|Die Pharisäer fordern ein Zeichen|The Pharisees ask for a sign|Los fariseos piden una señal|Les pharisiens demandent un signe|Фарисеи требуют знамения
+E|healing-a-blind-man-at-bethsaida_403|event|4|29|0|MRK 8:22-26|jesus_905|bethsaida_231|Der Blinde von Bethsaida|The blind man of Bethsaida|El ciego de Betsaida|L’aveugle de Bethsaïda|Слепой в Вифсаиде
+E|peter-s-confession-upon-this-rock_404|event|2|29|0|MAT 16:13-20;MRK 8:27-30;LUK 9:18-21|jesus_905,peter_2745|caesarea_philippi_267|Petrus bekennt: „Du bist der Christus“|Peter confesses: “You are the Christ”|Pedro confiesa: «Tú eres el Cristo»|Pierre confesse : « Tu es le Christ »|Пётр исповедует: «Ты — Христос»
+E|foretelling-the-death-and-resurrection_405|event|3|29|0|MAT 16:21-28;MRK 8:31-38;MRK 9:1;LUK 9:22-27|jesus_905,peter_2745|caesarea_philippi_267|Jesus kündigt seinen Tod an|Jesus foretells his death|Jesús anuncia su muerte|Jésus annonce sa mort|Иисус предсказывает Свою смерть
+E|the-transfiguation_406|event|1|29|0|MAT 17:1-13;MRK 9:2-13;LUK 9:28-36|jesus_905,peter_2745,moses_2108,elijah_1131,john_1677,james_717|mount_hermon_841|Verklärung Jesu|The Transfiguration|La transfiguración|La transfiguration|Преображение
+E|healing-a-boy-with-a-demon_407|event|3|29|0|MAT 17:14-21;MRK 9:14-29;LUK 9:37-42|jesus_905|mount_hermon_841|Der besessene Junge|The boy with a demon|El muchacho endemoniado|L’enfant possédé|Исцеление одержимого отрока
+E|second-foretelling-of-death-and-resurrection_408|event|4|29|0|MAT 17:22-23;MRK 9:30-32;LUK 9:43-45|jesus_905|galilee_433|Zweite Ankündigung des Todes|Death foretold a second time|Segundo anuncio de su muerte|Deuxième annonce de sa mort|Второе предсказание о смерти
+E|tax-coin-in-a-fish-s-mouth_409|event|4|29|0|MAT 17:24-27|jesus_905,peter_2745|capernaum_274|Die Münze im Fischmaul|The coin in the fish’s mouth|La moneda en la boca del pez|La pièce dans la bouche du poisson|Монета во рту рыбы
+E|teachings-on-humility-temptation-reconciliation_410|event|4|29|0|MAT 18:1-35;MRK 9:33-50;LUK 9:46-50|jesus_905|capernaum_274|Über Demut und Vergebung|On humility and forgiveness|Sobre la humildad y el perdón|Sur l’humilité et le pardon|О смирении и прощении
+E|feast-of-tabernacles_412|event|3|29|0|JHN 7:1-52|jesus_905,nicodemus_2204|galilee_433,jerusalem_636|Jesus beim Laubhüttenfest|Jesus at the Feast of Tabernacles|Jesús en la fiesta de los Tabernáculos|Jésus à la fête des Tabernacles|Иисус на празднике кущей
+E|woman-caught-in-adultery_419|event|3|29|0|JHN 7:53;JHN 8:1-11|jesus_905|jerusalem_636|Die Ehebrecherin|The woman caught in adultery|La mujer adúltera|La femme adultère|Женщина, взятая в прелюбодеянии
+E|light-of-the-world-i-am-discourse_420|event|2|29|0|JHN 8:12-59|jesus_905|jerusalem_636|„Ich bin das Licht der Welt“|“I am the light of the world”|«Yo soy la luz del mundo»|« Je suis la lumière du monde »|«Я свет миру»
+E|samaritans-reject-jesus_421|event|4|29|0|LUK 9:51-56|jesus_905|jerusalem_636|Die Samariter nehmen Jesus nicht auf|Samaritans refuse Jesus|Los samaritanos rechazan a Jesús|Les Samaritains refusent Jésus|Самаряне не принимают Иисуса
+E|70-sent-out_422|event|3|29|0|LUK 10:1-24|jesus_905||Aussendung der Siebzig|The seventy are sent out|Envío de los setenta|Envoi des soixante-dix|Послание семидесяти
+E|good-samaritan-parable-taught_423|event|2|29|0|LUK 10:25-37|jesus_905|judea_657|Der barmherzige Samariter|The good Samaritan|El buen samaritano|Le bon Samaritain|Милосердный самарянин
+E|jesus-meets-martha-and-mary_424|event|3|29|0|LUK 10:38-42|jesus_905,martha_1937,mary_1939|bethany_186|Bei Marta und Maria|With Martha and Mary|Con Marta y María|Chez Marthe et Marie|У Марфы и Марии
+E|lord-s-prayer-taught_425|event|2|29|0|LUK 11:1-13|jesus_905||Jesus lehrt das Vaterunser|Jesus teaches the Lord’s Prayer|Jesús enseña el Padrenuestro|Jésus enseigne le Notre Père|Иисус учит молитве «Отче наш»
+E|blind-man-healed_426|event|3|29|0|JHN 9:1-41|jesus_905|siloam_1096|Der Blindgeborene|The man born blind|El ciego de nacimiento|L’aveugle-né|Слепорождённый
+E|the-good-shepherd-teaching_427|event|2|29|0|JHN 10:1-21|jesus_905|jerusalem_636|„Ich bin der gute Hirte“|“I am the good shepherd”|«Yo soy el buen pastor»|« Je suis le bon berger »|«Я есмь пастырь добрый»
+E|woes-and-parables-with-pharisees_428|event|4|29|0|LUK 11:37-54;LUK 12:1-59;LUK 13:1-9|jesus_905,peter_2745||Weherufe und Gleichnisse|Woes and parables|Ayes y parábolas|Malheurs et paraboles|Обличения и притчи
+E|healing-woman-with-18-year-infirmity_429|event|4|29|0|LUK 13:10-17|jesus_905||Die gekrümmte Frau|The woman bent double|La mujer encorvada|La femme courbée|Скорченная женщина
+E|mustard-seed-and-leaven-teaching_430|event|4|29|0|LUK 13:18-21|jesus_905||Senfkorn und Sauerteig|Mustard seed and leaven|El grano de mostaza y la levadura|Le grain de moutarde et le levain|Горчичное зерно и закваска
+E|feast-of-dedication_431|event|3|29|0|JHN 10:22-39|jesus_905|jerusalem_636|Jesus beim Tempelweihfest|Jesus at the Feast of Dedication|Jesús en la fiesta de la Dedicación|Jésus à la fête de la Dédicace|Иисус на празднике обновления
+E|teaching-and-healing-in-perea-to-jerusalem_432|event|3|30|0|LUK 13:22-35;LUK 14:1-35;LUK 15:1-32;LUK 16:1-31;LUK 17:1-10;JHN 10:40-42|jesus_905|jordan_653|Der verlorene Sohn und andere Gleichnisse|The prodigal son and other parables|El hijo pródigo y otras parábolas|Le fils prodigue et autres paraboles|Блудный сын и другие притчи
+E|lazarus-raised-form-the-dead_433|event|1|30|0|JHN 11:1-46|jesus_905,mary_1939,lazarus_1812|bethany_186|Jesus weckt Lazarus auf|Jesus raises Lazarus|Jesús resucita a Lázaro|Jésus ressuscite Lazare|Воскрешение Лазаря
+E|chief-priests-conspire-against-jesus_434|event|4|30|0|JHN 11:47-53|caiaphas_532|jerusalem_636|Der Hohe Rat will Jesus töten|The council plots against Jesus|El concilio conspira contra Jesús|Le sanhédrin complote contre Jésus|Синедрион замышляет убить Иисуса
+E|jesus-withdraws-to-ephraim_435|event|4|30|0|JHN 11:54-57|jesus_905|ephraim_401|Jesus zieht sich nach Ephraim zurück|Jesus withdraws to Ephraim|Jesús se retira a Efraín|Jésus se retire à Éphraïm|Иисус удаляется в Ефраим
+E|lepers-healed_436|event|3|30|0|LUK 17:11-19|jesus_905|galilee_433|Zehn Aussätzige, einer dankt|Ten lepers, one gives thanks|Diez leprosos, uno da gracias|Dix lépreux, un seul remercie|Десять прокажённых, один благодарит
+E|discourse-on-the-kingdom-and-other-parables_437|event|4|30|0|LUK 17:20-37;LUK 18:1-14|jesus_905|galilee_433|Vom Kommen des Reiches|On the coming of the kingdom|Sobre la venida del reino|Sur la venue du royaume|О пришествии Царства
+E|jesus-teaches-in-perea_438|event|3|30|0|MAT 19:1-30;MAT 20:1-28;MRK 10:1-45;LUK 18:15-34|jesus_905||Jesus lehrt in Peräa|Jesus teaches in Perea|Jesús enseña en Perea|Jésus enseigne en Pérée|Иисус учит в Перее
+E|healing-blind-bartimaeus_439|event|3|30|0|MAT 20:29-34;MRK 10:46-52;LUK 18:35-43|jesus_905,bartimaeus_406|jericho_634|Der blinde Bartimäus|Blind Bartimaeus|El ciego Bartimeo|L’aveugle Bartimée|Слепой Вартимей
+E|zaccheus-converted-and-parable-of-the-pounds_440|event|2|30|0|LUK 19:1-28|jesus_905,zacchaeus_2961|jericho_634|Zachäus|Zacchaeus|Zaqueo|Zachée|Закхей
+E|mary-anoints-jesus_441|event|3|30|0|JHN 12:1-11|jesus_905,mary_1939,martha_1937,lazarus_1812|bethany_186|Maria salbt Jesus|Mary anoints Jesus|María unge a Jesús|Marie oint Jésus|Мария помазывает Иисуса
+E|holy-week_443|event|4|30|0|MAT 21:1-46;MAT 22:1-46;MAT 23:1-39;MAT 24:1-51;MAT 25:1-46;MAT 26:1-5;MAT 26:14-75;MAT 27:1-66;MAT 28:1-20;MRK 11:1-33;MRK 12:1-44;MRK 13:1-37;MRK 14:1-2;MRK 14:10-72;MRK 15:1-47;MRK 16:1-20;LUK 19:29-48;LUK 20:1-47;LUK 21:1-36;LUK 22:1-71;LUK 23:1-56;LUK 24:1-53;JHN 12:12-19;JHN 13:1-38;JHN 14:1-31;JHN 15:1-27;JHN 16:1-33;JHN 17:1-26;JHN 18:1-40;JHN 19:1-42;JHN 20:1-31||jerusalem_636|Die Passionswoche|Holy Week|Semana Santa|La semaine sainte|Страстная неделя
+E|triumphal-entry_444|event|1|30|0|MAT 21:1-11;MRK 11:1-10;LUK 19:29-44;JHN 12:12-19|jesus_905|jerusalem_636|Einzug in Jerusalem|Entry into Jerusalem|Entrada en Jerusalén|Entrée à Jérusalem|Вход в Иерусалим
+E|temple-cleansed_445|event|3|30|0|MAT 21:12-17;MRK 11:15-19;LUK 19:45-48|jesus_905|jerusalem_636|Jesus reinigt den Tempel|Jesus cleanses the temple|Jesús purifica el templo|Jésus purifie le temple|Очищение храма
+E|fig-tree-cursed_446|event|4|30|0|MAT 21:18-19;MRK 11:11-14|jesus_905|olivet_907|Der verfluchte Feigenbaum|The cursed fig tree|La higuera maldecida|Le figuier maudit|Проклятие смоковницы
+E|teaching-by-the-fig-tree_447|event|4|30|0|MAT 21:20-22;MRK 11:20-26|jesus_905,peter_2745|olivet_907|Lehre am Feigenbaum|The lesson of the fig tree|La lección de la higuera|La leçon du figuier|Урок смоковницы
+E|debates-in-the-temple_448|event|3|30|0|MAT 21:23-46;MAT 22:1-46;MAT 23:1-39;MRK 11:27-33;MRK 12:1-44;LUK 20:1-47;LUK 21:1-4|jesus_905|jerusalem_636|Streitgespräche im Tempel|Debates in the temple|Debates en el templo|Controverses au temple|Споры в храме
+E|olivet-discourse_449|event|2|30|0|MAT 24:1-51;MAT 25:1-46;MRK 13:1-37;LUK 21:5-36|peter_2745,james_717,john_1677,andrew_264,jesus_905|mount_of_olives_828|Endzeitrede auf dem Ölberg|Discourse on the Mount of Olives|Discurso en el monte de los Olivos|Discours sur le mont des Oliviers|Беседа на горе Елеонской
+E|sanhedrin-conspiracy_450|event|4|30|0|MAT 26:1-5;MRK 14:1-2;LUK 22:1-2|caiaphas_532|jerusalem_636|Der Hohe Rat beschließt die Verhaftung|The council decides to arrest Jesus|El concilio decide arrestar a Jesús|Le sanhédrin décide l’arrestation|Синедрион решает взять Иисуса
+E|judas-plans-betrayal_451|event|3|30|0|MAT 26:14-16;MRK 14:10-11;LUK 22:3-6|judas_1760|jerusalem_636|Judas plant den Verrat|Judas plans the betrayal|Judas planea la traición|Judas prépare sa trahison|Иуда замышляет предательство
+E|the-last-supper_452|event|1|30|0|MAT 26:17-35;MRK 14:12-31;LUK 22:7-38;JHN 13:1-30|jesus_905|jerusalem_636|Das letzte Abendmahl|The Last Supper|La última cena|La dernière Cène|Тайная вечеря
+E|upper-room-discourse_453|event|3|30|0|JHN 13:31-38;JHN 14:1-31;JHN 15:1-27;JHN 16:1-33;JHN 17:1-26|jesus_905|jerusalem_636|Abschiedsreden Jesu|Jesus’ farewell discourse|Discurso de despedida|Les discours d’adieu|Прощальная беседа
+E|prayer-and-betrayal-in-gethsemane_454|event|2|30|0|MAT 26:36-56;MRK 14:32-52;LUK 22:39-53;JHN 18:1-12|jesus_905,judas_1760,peter_2745|gethsemane_462|Gebet und Verrat in Gethsemane|Prayer and betrayal in Gethsemane|Oración y traición en Getsemaní|Prière et trahison à Gethsémané|Моление и предательство в Гефсимании
+E|jewish-trials_455|event|3|30|0|MAT 26:57-75;MAT 27:1-2;MRK 14:53-72;LUK 22:54-71;JHN 18:13-27|jesus_905,peter_2745,caiaphas_532|jerusalem_636|Verhör vor dem Hohen Rat|Trial before the council|Juicio ante el concilio|Procès devant le sanhédrin|Суд синедриона
+E|roman-trials_456|event|3|30|0|MAT 27:11-31;MRK 15:1-20;LUK 23:1-25;JHN 18:28-40;JHN 19:1-16|jesus_905,peter_2745,pilate_2365,barabbas_399|jerusalem_636|Jesus vor Pilatus|Jesus before Pilate|Jesús ante Pilato|Jésus devant Pilate|Иисус перед Пилатом
+E|judas-suicide_457|event|4|30|0|MAT 27:3-10|jesus_905,judas_1760|jerusalem_636|Judas nimmt sich das Leben|Judas takes his own life|Judas se quita la vida|Judas se donne la mort|Смерть Иуды
+E|bearing-cross-to-golgotha_458|event|3|30|0|MAT 27:32-34;MRK 15:21-23;LUK 23:26-32;JHN 19:17|jesus_905,simon_2749|golgotha_487|Der Weg nach Golgatha|The way to Golgotha|El camino al Gólgota|Le chemin de Golgotha|Путь на Голгофу
+E|crucifixion-and-burial_459|event|1|30|0|MAT 27:35-66;MRK 15:24-47;LUK 23:33-56;JHN 19:18-42|jesus_905,mary_1940,mary_1943,mother_of_zebedees_children_2112,joseph_1716,pilate_2365,salome_2464|golgotha_487|Kreuzigung und Begräbnis|Crucifixion and burial|Crucifixión y sepultura|Crucifixion et mise au tombeau|Распятие и погребение
+E|resurrection-and-ascension_460|event|1|30|0|MAT 28:1-20;MRK 16:1-20;LUK 24:1-53;JHN 20:1-31|jesus_905,mary_1940,mary_1943,salome_2464,thomas_2851|jerusalem_636,mount_of_olives_828,sea_of_galilee_1032|Auferstehung Jesu|Resurrection of Jesus|Resurrección de Jesús|Résurrection de Jésus|Воскресение Иисуса
+E|the-holy-spirit-is-promised_304|event|4|30|0|ACT 1:4-5|jesus_905,god_1324,holy_spirit_7400|olivet_907|Der Heilige Geist wird verheißen|The Holy Spirit is promised|Promesa del Espíritu Santo|Promesse du Saint-Esprit|Обещание Святого Духа
+E|jesus-ascends-to-heaven_305|event|1|30|0|ACT 1:6-11|jesus_905,god_1324|olivet_907|Himmelfahrt|The Ascension|La ascensión|L’ascension|Вознесение
+E|matthias-replaces-judas_306|event|4|30|0|ACT 1:12-26|matthias_1972,barsabas_1720,mary_1938,lebbaeus_1815,simon_2746,alphaeus_192,matthew_1971,bartholomew_405,thomas_2851,philip_2344,andrew_264,john_1677,james_718,peter_2745|jerusalem_636|Matthias tritt an die Stelle des Judas|Matthias replaces Judas|Matías reemplaza a Judas|Matthias remplace Judas|Матфий вместо Иуды
+E|the-holy-spirit-comes_307|event|1|30|0|ACT 2:1-13|god_1324,holy_spirit_7400|jerusalem_636|Pfingsten: Der Heilige Geist kommt|Pentecost: the Holy Spirit comes|Pentecostés: viene el Espíritu Santo|Pentecôte : le Saint-Esprit descend|Пятидесятница: сошествие Святого Духа
+E|peter-preaches-at-pentecost_308|event|2|30|0|ACT 2:14-41|peter_2745|jerusalem_636|Pfingstpredigt des Petrus|Peter preaches at Pentecost|Pedro predica en Pentecostés|Pierre prêche à la Pentecôte|Проповедь Петра в Пятидесятницу
+E|the-church-grows_309|event|3|30|0|ACT 2:42-47||jerusalem_636|Die erste Gemeinde|The first church|La primera iglesia|La première Église|Первая церковь
+E|lame-man-healed_310|event|3|30|0|ACT 3:1-10|john_1677,peter_2745|beautiful_gate_163|Ein Gelähmter wird geheilt|A lame man is healed|Un cojo es sanado|Un boiteux est guéri|Исцеление хромого
+E|peter-preaches-in-solomon-s-portico_311|event|4|30|0|ACT 3:11-26|peter_2745|solomons_portico_1109|Petrus predigt in der Halle Salomos|Peter preaches in Solomon’s Portico|Pedro predica en el pórtico de Salomón|Pierre prêche au portique de Salomon|Пётр проповедует в притворе Соломона
+E|peter-and-john-s-trial_312|event|3|30|0|ACT 4:1-22|john_1677,holy_spirit_7400,peter_2745,alexander_187,john_1678,caiaphas_532,annas_269|jerusalem_636|Petrus und Johannes vor dem Hohen Rat|Peter and John before the council|Pedro y Juan ante el concilio|Pierre et Jean devant le sanhédrin|Пётр и Иоанн перед синедрионом
+E|believers-pray-for-boldness_313|event|4|30|0|ACT 4:23-31|holy_spirit_7400,god_1324|jerusalem_636|Gebet um Freimut|Prayer for boldness|Oración por valentía|Prière pour avoir de l’assurance|Молитва о дерзновении
+E|believers-share-all-things_314|event|4|30|0|ACT 4:32-37|barnabas_1722|jerusalem_636|Gütergemeinschaft|The believers share everything|Los creyentes lo comparten todo|Les croyants partagent tout|У верующих всё общее
+E|ananias-and-sapphira-lie-to-god_315|event|3|30|0|ACT 5:1-11|god_1324,holy_spirit_7400,satan_2476,peter_2745,sapphira_2472,ananias_258|jerusalem_636|Ananias und Saphira|Ananias and Sapphira|Ananías y Safira|Ananias et Saphira|Анания и Сапфира
+E|apostles-work-signs-and-wonders-in-solomon-s-portico_316|event|4|30|0|ACT 5:12-17|peter_2745|solomons_portico_1109|Zeichen und Wunder der Apostel|Signs and wonders of the apostles|Señales y prodigios de los apóstoles|Signes et prodiges des apôtres|Знамения и чудеса апостолов
+E|apostles-arrested-put-on-trial_317|event|4|30|0|ACT 5:18-33|peter_2745|jerusalem_636|Die Apostel werden verhaftet|The apostles are arrested|Los apóstoles son arrestados|Les apôtres sont arrêtés|Арест апостолов
+E|gamaliel-advises-the-counsel-and-apostles-freed_318|event|4|30|0|ACT 5:34-42|gamaliel_1277|jerusalem_636|Rat des Gamaliel|Gamaliel’s advice|El consejo de Gamaliel|Le conseil de Gamaliel|Совет Гамалиила
+E|seven-chosen-to-serve_319|event|3|30|0|ACT 6:1-7|nicolas_2205,parmenas_2272,timon_2862,nicanor_2203,prochorus_2371,philip_2347,stephen_2802,holy_spirit_7400|jerusalem_636|Wahl der sieben Diakone|Seven are chosen to serve|Elección de los siete|Choix des sept|Избрание семи
+E|stephen-is-seized_320|event|4|30|0|ACT 6:8-15|stephen_2802|jerusalem_636|Stephanus wird ergriffen|Stephen is seized|Esteban es arrestado|Étienne est arrêté|Стефан схвачен
+E|stephen-addresses-the-council_321|event|4|30|0|ACT 7:1-53|stephen_2802|jerusalem_636|Rede des Stephanus|Stephen’s speech|Discurso de Esteban|Discours d’Étienne|Речь Стефана
+E|stephen-is-stoned_322|event|2|31|0|ACT 7:54-60|stephen_2802,paul_2479|jerusalem_636|Stephanus wird gesteinigt|Stephen is stoned|Esteban es apedreado|Étienne est lapidé|Побиение Стефана камнями
+E|saul-persecutes-the-church_323|event|3|31|0|ACT 8:1-3|paul_2479,stephen_2802|jerusalem_636|Saulus verfolgt die Gemeinde|Saul persecutes the church|Saulo persigue a la iglesia|Saul persécute l’Église|Савл преследует церковь
+E|philip-preaches-in-samaria_324|event|3|31|0|ACT 8:4-25|holy_spirit_7400,john_1677,peter_2745,simon_2752,philip_2347|samaria_1022|Philippus in Samaria|Philip in Samaria|Felipe en Samaria|Philippe en Samarie|Филипп в Самарии
+E|conversion-of-ethiopian-eunuch_325|event|2|32|0|ACT 8:26-40|holy_spirit_7400,candace_916,philip_2347|gaza_446|Der äthiopische Kämmerer|The Ethiopian eunuch|El eunuco etíope|L’eunuque éthiopien|Эфиопский евнух
+E|saul-is-converted_326|event|1|32|0|ACT 9:1-19|holy_spirit_7400,ananias_259,paul_2479|straight_1112,damascus_322|Bekehrung des Paulus|Conversion of Paul|Conversión de Pablo|Conversion de Paul|Обращение Павла
+E|saul-proclaims-jesus_327|event|4|38|0|ACT 9:20-31|holy_spirit_7400,barnabas_1722,paul_2479|tarsus_1140,caesarea_266,damascus_322,jerusalem_636|Saulus verkündigt Jesus|Saul proclaims Jesus|Saulo proclama a Jesús|Saul annonce Jésus|Савл проповедует Иисуса
+E|peter-heals-aeneas-and-dorcas_328|event|3|38|0|ACT 9:32-43|simon_2753,dorcas_2810,aeneas_106,peter_2745|joppa_652,saron_1063,lydda_741|Petrus heilt Äneas und weckt Tabita auf|Peter heals Aeneas and raises Dorcas|Pedro sana a Eneas y resucita a Dorcas|Pierre guérit Énée et ressuscite Dorcas|Пётр исцеляет Энея и воскрешает Тавифу
+E|peter-meets-cornelius_329|event|2|38|0|ACT 10:1-33|holy_spirit_7400,simon_2753,peter_2745,cornelius_956|joppa_652,caesarea_266|Petrus und Kornelius|Peter and Cornelius|Pedro y Cornelio|Pierre et Corneille|Пётр и Корнилий
+E|peter-preaches-to-gentiles-in-caesarea_330|event|4|38|0|ACT 10:34-48|holy_spirit_7400,peter_2745|caesarea_266|Petrus predigt den Heiden|Peter preaches to the Gentiles|Pedro predica a los gentiles|Pierre prêche aux païens|Пётр проповедует язычникам
+E|peter-defends-gentile-salvation_331|event|4|38|0|ACT 11:1-18|peter_2745|jerusalem_636|Petrus rechtfertigt sich in Jerusalem|Peter explains himself in Jerusalem|Pedro se defiende en Jerusalén|Pierre se justifie à Jérusalem|Пётр объясняется в Иерусалиме
+E|disciples-first-called-christians_332|event|3|40|0|ACT 11:19-30|agabus_107,paul_2479,barnabas_1722|antioch_68|Die Jünger heißen zuerst Christen|The disciples are first called Christians|Los discípulos son llamados cristianos|Les disciples appelés chrétiens|Ученики впервые названы христианами
+E|herod-kills-james_333|event|3|40|0|ACT 12:1-2|james_717,herod_1506|judea_657|Herodes tötet Jakobus|Herod kills James|Herodes mata a Jacobo|Hérode fait mourir Jacques|Ирод убивает Иакова
+E|herod-imprisons-peter_334|event|4|40|0|ACT 12:3-5|peter_2745,herod_1506|judea_657|Petrus im Gefängnis|Peter in prison|Pedro en la cárcel|Pierre en prison|Пётр в темнице
+E|an-angel-rescues-peter-from-prison_335|event|2|40|0|ACT 12:6-19|james_719,rhoda_2439,mary_1941,peter_2745,herod_1506|judea_657|Ein Engel befreit Petrus|An angel frees Peter|Un ángel libera a Pedro|Un ange délivre Pierre|Ангел освобождает Петра
+E|herod-dies_336|event|4|45|0|ACT 12:20-23|herod_1506|caesarea_266|Tod des Herodes Agrippa|Death of Herod Agrippa|Muerte de Herodes Agripa|Mort d’Hérode Agrippa|Смерть Ирода Агриппы
+E|first-missionary-journey-begins_337|event|4|45|0|ACT 12:24-25;ACT 13:1-3|holy_spirit_7400,manaen_1926,lucius_1833,simeon_2744,mark_1679,paul_2479,barnabas_1722|antioch_68|Barnabas und Saulus werden ausgesandt|Barnabas and Saul are sent out|Bernabé y Saulo son enviados|Barnabas et Saul sont envoyés|Послание Варнавы и Савла
+E|first-missionary-journey_338|period|1|45|1|ACT 12:24-25;ACT 13:1-52;ACT 14:1-28|paul_2479,barnabas_1722,mark_1679|antioch_68,perga_936,attalia_120,pamphylia_918,pisidia_952,iconium_590,lystra_742,antioch_69,seleucia_1045,cyprus_316,salamis_1016,paphos_919,jerusalem_636|Erste Missionsreise|First missionary journey|Primer viaje misionero|Premier voyage missionnaire|Первое миссионерское путешествие
+E|barnabas-and-saul-go-to-cyprus_339|event|4|45|0|ACT 13:4-12|elymas_403,paul_2479,barnabas_1722,sergius_2502,mark_1679|paphos_919,salamis_1016,cyprus_316,seleucia_1045|Barnabas und Saulus auf Zypern|Barnabas and Saul on Cyprus|Bernabé y Saulo en Chipre|Barnabas et Saul à Chypre|Варнава и Савл на Кипре
+E|mission-to-antioch-in-pisidia_340|event|4|45|0|ACT 13:13-52|barnabas_1722,mark_1679,paul_2479|iconium_590,antioch_69,paphos_919,jerusalem_636,pamphylia_918,perga_936|Antiochia in Pisidien|Antioch in Pisidia|Antioquía de Pisidia|Antioche de Pisidie|Антиохия Писидийская
+E|mission-to-iconium_341|event|4|46|0|ACT 14:1-5|paul_2479,barnabas_1722|iconium_590|Ikonion|Iconium|Iconio|Iconium|Икония
+E|mission-to-lystra-and-derbe_342|event|4|46|0|ACT 14:6-20|barnabas_1722,paul_2479|derbe_330,lystra_742|Lystra und Derbe|Lystra and Derbe|Listra y Derbe|Lystre et Derbe|Листра и Дервия
+E|return-to-antioch-in-syria_343|event|4|46|0|ACT 14:21-28|barnabas_1722,paul_2479|antioch_68,perga_936,attalia_120,pamphylia_918,pisidia_952,iconium_590,lystra_742,antioch_69|Rückkehr nach Antiochia in Syrien|Return to Antioch in Syria|Regreso a Antioquía de Siria|Retour à Antioche de Syrie|Возвращение в Антиохию Сирийскую
+E|jerusalem-council_344|event|1|46|0|ACT 15:1-34|silas_2740,judas_1759,james_719,peter_2745,barnabas_1722,paul_2479|jerusalem_636|Apostelkonzil in Jerusalem|Council of Jerusalem|Concilio de Jerusalén|Concile de Jérusalem|Иерусалимский собор
+E|second-missionary-journey_345|period|1|46|3|ACT 15:1-41;ACT 16:1-40;ACT 17:1-34;ACT 18:1-23|peter_2745,paul_2479,luke_1836,silas_2740,barnabas_1722,timotheus_2863,mark_1679,aquila_279,priscilla_2370,james_719,lydia_1837||Zweite Missionsreise|Second missionary journey|Segundo viaje misionero|Deuxième voyage missionnaire|Второе миссионерское путешествие
+E|paul-and-barnabas-part-ways_346|event|4|47|0|ACT 15:35-39|mark_1679,barnabas_1722,paul_2479|cyprus_316,antioch_68|Paulus und Barnabas trennen sich|Paul and Barnabas part ways|Pablo y Bernabé se separan|Paul et Barnabas se séparent|Павел и Варнава расходятся
+E|second-missionary-journey-begins_348|event|4|47|0|ACT 15:40-41|silas_2740,paul_2479|syria_1122,cilicia_300,antioch_68|Aufbruch mit Silas|Setting out with Silas|Partida con Silas|Départ avec Silas|Отправление с Силой
+E|timothy-joins-paul-and-silas_349|event|4|47|0|ACT 16:1-5|paul_2479,timotheus_2863,silas_2740|lystra_742,derbe_330|Timotheus kommt dazu|Timothy joins them|Timoteo se une|Timothée se joint à eux|Тимофей присоединяется
+E|mission-to-phrygia-galatia-and-asia_350|event|4|47|0|ACT 16:6-8|timotheus_2863,paul_2479,silas_2740,holy_spirit_7400|troas_1182,mysia_865,asia_108,galatia_431,phrygia_946|Phrygien, Galatien und Asien|Phrygia, Galatia and Asia|Frigia, Galacia y Asia|Phrygie, Galatie et Asie|Фригия, Галатия и Асия
+E|call-to-macedonia_351|event|3|47|0|ACT 16:9-12|paul_2479,timotheus_2863,silas_2740,luke_1836|philippi_942,neapolis_880,samothrace_1025,troas_1182,macedonia_747|Ruf nach Mazedonien|The call to Macedonia|El llamado a Macedonia|L’appel de la Macédoine|Призыв в Македонию
+E|lydia-s-conversion_352|event|2|47|0|ACT 16:13-15|paul_2479,lydia_1837,timotheus_2863,silas_2740,luke_1836|philippi_942|Bekehrung der Lydia|Conversion of Lydia|Conversión de Lidia|Conversion de Lydie|Обращение Лидии
+E|paul-casts-demon-out-of-soothsayer_353|event|4|47|0|ACT 16:16-18|paul_2479,timotheus_2863,silas_2740,luke_1836|philippi_942|Die Magd mit dem Wahrsagegeist|The slave girl with a spirit|La muchacha adivina|La servante devineresse|Служанка с духом прорицания
+E|paul-and-silas-imprisoned_354|event|3|47|0|ACT 16:19-34|silas_2740,paul_2479|philippi_942|Paulus und Silas im Gefängnis|Paul and Silas in prison|Pablo y Silas en la cárcel|Paul et Silas en prison|Павел и Сила в темнице
+E|philippian-jailer-converted_355|event|2|47|0|ACT 16:25-34|silas_2740,paul_2479|philippi_942|Der Kerkermeister von Philippi|The jailer of Philippi|El carcelero de Filipos|Le geôlier de Philippes|Филиппийский тюремщик
+E|paul-and-silas-released_356|event|4|47|0|ACT 16:35-40|lydia_1837,paul_2479,silas_2740|philippi_942|Paulus und Silas kommen frei|Paul and Silas are released|Pablo y Silas son liberados|Paul et Silas sont libérés|Освобождение Павла и Силы
+E|uproar-in-thessalonica_357|event|4|48|0|ACT 17:1-9|jason_742,silas_2740,paul_2479|thessalonica_1158|Aufruhr in Thessalonich|Uproar in Thessalonica|Alboroto en Tesalónica|Émeute à Thessalonique|Смятение в Фессалонике
+E|mission-to-berea_358|event|4|48|0|ACT 17:10-15|timotheus_2863,silas_2740,paul_2479|berea_177|Beröa prüft die Schrift|Berea examines the Scriptures|Berea examina las Escrituras|Bérée examine les Écritures|Верия исследует Писания
+E|paul-preaches-in-athens_359|event|2|48|0|ACT 17:16-34|damaris_972,dionysius_1013,paul_2479|areopagus_87,athens_118|Paulus in Athen|Paul in Athens|Pablo en Atenas|Paul à Athènes|Павел в Афинах
+E|mission-to-corinth-1-2-thess-written_360|event|2|49|0|ACT 18:1-17|sosthenes_2772,gallio_1275,crispus_961,justus_1766,timotheus_2863,silas_2740,priscilla_2370,aquila_279,paul_2479|achaia_16,corinth_306|Paulus in Korinth, 1. und 2. Thessalonicher|Paul in Corinth, 1 and 2 Thessalonians|Pablo en Corinto, 1 y 2 Tesalonicenses|Paul à Corinthe, 1 et 2 Thessaloniciens|Павел в Коринфе, 1 и 2 Фессалоникийцам
+E|paul-writes-galatians_347|event|3|49|0|GAL 1:1|paul_2479||Paulus schreibt den Galaterbrief|Paul writes Galatians|Pablo escribe Gálatas|Paul écrit aux Galates|Павел пишет Послание к Галатам
+E|return-from-second-missionary-journey_361|event|4|50|0|ACT 18:18-23|aquila_279,priscilla_2370,paul_2479|phrygia_946,galatia_431,caesarea_266,antioch_68,ephesus_400,syria_1122,cenchreae_281|Rückkehr von der zweiten Reise|Return from the second journey|Regreso del segundo viaje|Retour du deuxième voyage|Возвращение из второго путешествия
+E|third-missionary-journey-begins_362|event|4|50|0|ACT 18:24-28|priscilla_2370,aquila_279,apollos_276|achaia_16,ephesus_400|Aufbruch zur dritten Reise|Start of the third journey|Comienzo del tercer viaje|Départ du troisième voyage|Начало третьего путешествия
+E|third-missionary-journey_363|period|1|50|4|ACT 18:24-28;ACT 19:1-41;ACT 20:1-16|paul_2479,luke_1836,timotheus_2863,aristarchus_306,aquila_279,priscilla_2370,trophimus_2880,agabus_107,philip_2347||Dritte Missionsreise|Third missionary journey|Tercer viaje misionero|Troisième voyage missionnaire|Третье миссионерское путешествие
+E|mission-to-ephesus-1-cor-written_364|period|2|53|2|ACT 19:1-22|erastus_1213,timotheus_2863,sceva_2480,tyrannus_2886,paul_2479|asia_108,ephesus_400|Paulus in Ephesus, 1. Korinther|Paul in Ephesus, 1 Corinthians|Pablo en Éfeso, 1 Corintios|Paul à Éphèse, 1 Corinthiens|Павел в Ефесе, 1 Коринфянам
+E|riot-in-ephesus_365|event|3|53|0|ACT 19:23-41|alexander_188,aristarchus_306,gaius_1269,paul_2479,demetrius_1007|asia_108,ephesus_400|Aufruhr der Silberschmiede in Ephesus|Riot of the silversmiths in Ephesus|Alboroto de los plateros en Éfeso|Émeute des orfèvres à Éphèse|Мятеж серебряников в Ефесе
+E|mission-to-macedonia-and-greece_366|event|4|54|1|ACT 20:1-6|trophimus_2880,tychicus_2885,timotheus_2863,gaius_1270,secundus_2482,aristarchus_306,sopater_2770,paul_2479,luke_1836|philippi_942,troas_1182,greece_495,macedonia_747|Mazedonien und Griechenland|Macedonia and Greece|Macedonia y Grecia|Macédoine et Grèce|Македония и Греция
+E|eutychus-revived_367|event|3|54|0|ACT 20:7-12|eutychus_1230,paul_2479,luke_1836|troas_1182|Eutychus fällt aus dem Fenster|Eutychus falls from the window|Eutico cae de la ventana|Eutychus tombe de la fenêtre|Евтих падает из окна
+E|voyage-to-miletus_368|event|4|54|0|ACT 20:13-16|paul_2479,luke_1836|asia_108,chios_296,miletus_801,samos_1024,mitylene_808,assos_110,trogyllium_1278|Fahrt nach Milet|Voyage to Miletus|Viaje a Mileto|Voyage à Milet|Плавание в Милит
+E|paul-speaks-to-ephesian-elders_369|event|3|54|0|ACT 20:17-38|paul_2479,luke_1836|miletus_801|Abschied von den Ältesten aus Ephesus|Farewell to the elders of Ephesus|Despedida de los ancianos de Éfeso|Adieux aux anciens d’Éphèse|Прощание с ефесскими пресвитерами
+E|voyage-from-miletus-to-jerusalem_370|event|4|54|0|ACT 21:1-17|mnason_2102,agabus_107,philip_2347,paul_2479,luke_1836|judea_657,caesarea_266,ptolemais_959,jerusalem_636,tyre_1184,syria_1122,cyprus_316,phenicia_944,patara_924,rhodes_1000,coos_308|Von Milet nach Jerusalem|From Miletus to Jerusalem|De Mileto a Jerusalén|De Milet à Jérusalem|Из Милита в Иерусалим
+E|paul-visits-elders-in-jerusalem_371|event|4|54|0|ACT 21:18-26|james_719,paul_2479,luke_1836|jerusalem_636|Paulus bei den Ältesten in Jerusalem|Paul visits the elders in Jerusalem|Pablo con los ancianos de Jerusalén|Paul chez les anciens de Jérusalem|Павел у пресвитеров в Иерусалиме
+E|paul-arrested-in-the-temple_372|event|2|54|0|ACT 21:27-36|paul_2479,trophimus_2880|jerusalem_636|Paulus wird im Tempel verhaftet|Paul is arrested in the temple|Pablo es arrestado en el templo|Paul est arrêté au temple|Арест Павла в храме
+E|paul-gives-his-testimony_373|event|4|54|0|ACT 21:37-40;ACT 22:1-29|paul_2479|jerusalem_636|Paulus erzählt von seiner Bekehrung|Paul tells of his conversion|Pablo cuenta su conversión|Paul raconte sa conversion|Павел рассказывает о своём обращении
+E|paul-goes-before-the-council_374|event|4|54|0|ACT 22:30;ACT 23:1-11|ananias_260,paul_2479|jerusalem_636|Paulus vor dem Hohen Rat|Paul before the council|Pablo ante el concilio|Paul devant le sanhédrin|Павел перед синедрионом
+E|the-conspiracy-to-kill-paul_375|event|4|54|0|ACT 23:12-22|paul_2479|jerusalem_636|Mordplan gegen Paulus|The plot to kill Paul|Complot para matar a Pablo|Complot pour tuer Paul|Заговор против Павла
+E|paul-sent-to-felix_376|period|3|56|2|ACT 23:23-35;ACT 24:1-27|portius_2367,drusilla_1024,tertullus_2844,ananias_260,claudius_948,felix_1257,paul_2479|antipatris_70,caesarea_266|Paulus vor Felix|Paul before Felix|Pablo ante Félix|Paul devant Félix|Павел перед Феликсом
+E|paul-appeals-to-caesar_377|event|3|56|0|ACT 25:1-12|paul_2479,portius_2367|caesarea_266|Paulus beruft sich auf den Kaiser|Paul appeals to Caesar|Pablo apela a César|Paul en appelle à César|Павел требует суда кесаря
+E|agrippa-and-bernice-meet-festus_378|event|4|56|0|ACT 25:13-21|augustus_366,paul_2479,portius_2367,bernice_482,agrippa_111|caesarea_266|Agrippa und Bernice bei Festus|Agrippa and Bernice visit Festus|Agripa y Berenice visitan a Festo|Agrippa et Bérénice chez Festus|Агриппа и Вереника у Феста
+E|paul-goes-before-agrippa_379|event|3|56|0|ACT 25:22-27;ACT 26:1-32|augustus_366,paul_2479,bernice_482,portius_2367,agrippa_111|caesarea_266|Paulus vor Agrippa|Paul before Agrippa|Pablo ante Agripa|Paul devant Agrippa|Павел перед Агриппой
+E|journey-to-rome-begins_380|event|4|56|0|ACT 27:1-12|aristarchus_306,julius_1763,paul_2479,luke_1836|phenice_945,lasea_717,fair_havens_424,crete_310,cnidus_304,salmone_1020,alexandria_46,cilicia_300,lycia_740,myra_864,pamphylia_918,cyprus_316,sidon_1093,asia_108,adramyttium_29,italy_601|Aufbruch nach Rom|Departure for Rome|Salida hacia Roma|Départ pour Rome|Отплытие в Рим
+E|paul-s-journey-to-rome_381|period|1|56|4|ACT 27:1-44;ACT 28:1-31|paul_2479,luke_1836,aristarchus_306,julius_1763|phenice_945,lasea_717,fair_havens_424,crete_310,cnidus_304,salmone_1020,alexandria_46,cilicia_300,lycia_740,myra_864,pamphylia_918,cyprus_316,sidon_1093,asia_108,adramyttium_29,italy_601,rome_1013,clauda_280,syrtis_1123,adria_30,melita_761,syracuse_1121,rhegium_999,puteoli_963,three_taverns_1159|Reise nach Rom|Journey to Rome|Viaje a Roma|Voyage à Rome|Путешествие в Рим
+E|paul-is-shipwrecked-by-a-storm_382|event|2|57|0|ACT 27:13-44|paul_2479,julius_1763,aristarchus_306,luke_1836|adria_30,syrtis_1123,clauda_280,crete_310|Schiffbruch|Shipwreck|Naufragio|Naufrage|Кораблекрушение
+E|paul-stays-at-malta_383|event|3|57|0|ACT 28:1-10|publius_2374,paul_2479,julius_1763,aristarchus_306,luke_1836|melita_761|Paulus auf Malta|Paul on Malta|Pablo en Malta|Paul à Malte|Павел на Мальте
+E|paul-arrives-at-rome_384|event|2|57|0|ACT 28:11-16|paul_2479,julius_1763,aristarchus_306,luke_1836|three_taverns_1159,appii_forum_427,rome_1013,puteoli_963,rhegium_999,syracuse_1121|Ankunft in Rom|Arrival in Rome|Llegada a Roma|Arrivée à Rome|Прибытие в Рим
+E|paul-s-first-roman-imprisonment_385|period|3|57|3|ACT 28:17-31|paul_2479,luke_1836,demas_1006,epaphras_1195|rome_1013|Paulus gefangen in Rom|Paul imprisoned in Rome|Pablo preso en Roma|Paul prisonnier à Rome|Павел в узах в Риме
+E|own-patmos|event|1|95|0|REV 1:9-20|john_1677|patmos|Johannes auf Patmos: die Offenbarung|John on Patmos: the Revelation|Juan en Patmos: el Apocalipsis|Jean à Patmos : l’Apocalypse|Иоанн на Патмосе: Откровение

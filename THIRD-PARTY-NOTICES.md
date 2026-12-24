@@ -11,7 +11,7 @@ The license of each translation or commentary is shown in the program next to th
 | [Free Use Bible API](https://bible.helloao.org) (HelloAO) | Translations, commentaries, datasets | Free use; each translation carries its own license, shown in the footer |
 | Berean Standard Bible and interlinear | Hebrew/Greek word data | Public domain |
 | Open Cross Reference data (OpenBible.info) | Cross references | CC BY 4.0 |
-| Theographic Bible Metadata | People, places, events, timeline | CC BY-SA 4.0 |
+| [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) (Robert Rouse) | People, places, family tree; the timeline is an adaptation bundled as `src/BibleStudy.Core/Data/timeline.txt` (names in five languages, corrections and further events; the changes are listed at its top), itself under the same license | CC BY-SA 4.0 |
 | [MACULA Greek / Hebrew](https://github.com/Clear-Bible) (Clear Bible, Biblica) | Morphology and syntax trees | CC BY 4.0 |
 | Easton's Bible Dictionary (via Theographic) | Bible dictionary | Public domain (1897) |
 | STEPBible lexicon (Tyndale House, Cambridge) | Strong's dictionary | CC BY 4.0 |
