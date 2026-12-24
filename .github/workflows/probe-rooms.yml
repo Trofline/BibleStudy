@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [mini, full]
+        app: [mini]
     runs-on: macos-26
     timeout-minutes: 75
     steps:
@@ -38,8 +38,8 @@ jobs:
         if: matrix.app == 'mini'
         run: |
           dotnet build tools/probe/probe.csproj -c Release -r iossimulator-arm64 -p:MtouchUseLlvm=true -v:n > build.txt 2>&1 || { tail -40 build.txt; exit 1; }
-          grep -E "llvm" build.txt | cut -c1-500 | head -5
-          APP=$(find tools/probe/bin/Release -name "*.app" -type d | head -1); codesign --force --deep --sign - "$APP"
+          grep -E "mono-aot-cross" build.txt | grep Core.aotdata | grep -oE "llvm-path|--llvm|-O=[a-z0-9,]*|mtriple=[a-z0-9-]*" | sort | uniq -c
+          APP=$(find tools/probe/bin/Release -name "*.app" -type d | head -1); find "$APP" \( -name "*.dylib" -o -name "*.framework" \) | while read f; do codesign --remove-signature "$f" 2>/dev/null || true; codesign --force --sign - --timestamp=none "$f"; done; codesign --remove-signature "$APP" || true; codesign --force --sign - --timestamp=none "$APP"; codesign --verify --deep --strict "$APP" && echo signed
           DEV=$(xcrun simctl list devices available | grep -E "iPhone.*Pro" | head -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot $DEV; xcrun simctl bootstatus $DEV -b >/dev/null; xcrun simctl install $DEV "$APP"
           for ROOM in tabernacle solomon herod ezekiel ark; do
@@ -47,7 +47,7 @@ jobs:
             T=0; until grep -q "all done\|FAILED" $ROOM.txt || ! kill -0 $PID 2>/dev/null || [ $T -ge 90 ]; do sleep 1; T=$((T+1)); done
             echo "==== $ROOM after $T s"; tail -30 $ROOM.txt; kill $PID 2>/dev/null || true; xcrun simctl terminate $DEV de.trofline.probe 2>/dev/null || true
           done
-          sleep 15; for f in $(ls -t ~/Library/Logs/DiagnosticReports/*probe* 2>/dev/null | head -2); do echo "---- $f"; head -c 60000 "$f"; echo; done
+          sleep 15; for f in $(ls -t ~/Library/Logs/DiagnosticReports/*probe* 2>/dev/null | head -2); do echo "---- $f"; head -c 90000 "$f"; echo; done
       - name: Build for the simulator
         if: matrix.app == 'full'
         run: |
@@ -93,7 +93,7 @@ jobs:
             kill $PID 2>/dev/null || true
           done
           sleep 15
-          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*Bible* 2>/dev/null | head -2); do echo "---- $f"; head -c 60000 "$f"; echo; done
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*Bible* 2>/dev/null | head -2); do echo "---- $f"; head -c 90000 "$f"; echo; done
           cat "$DATADIR/errors.log" | tail -80 || true
       - uses: actions/upload-artifact@v4
         if: always() && matrix.app == 'full'
