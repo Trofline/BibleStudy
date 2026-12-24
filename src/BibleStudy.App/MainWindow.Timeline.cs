@@ -7,6 +7,9 @@ public partial class MainWindow
     {
         FamilyPane.CloseRequested += ShowReader;
         FamilyPane.PersonProvider = id => _hello.GetPersonAsync(id);
+        FamilyPane.Label = r => Label(r);
+        FamilyPane.OpenVerse += OpenWonderVerse;
+        FamilyPane.FindVerses += async name => { ShowReader(); RevealSideTab(0); SearchBox.Text = $"Person:\"{name}\""; await SearchAsync(); };
         FamilyPane.PeopleProvider = async () => _lexIndex ??= await _hello.GetLexiconIndexAsync();
         FamilyBtn.Click += async (_, _) =>
         {

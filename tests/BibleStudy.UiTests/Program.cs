@@ -2552,6 +2552,48 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("features: back to the help page", !page.IsVisible && C<Button>("TourBtn").IsEffectivelyVisible);
 }
 
+// ---- the family tree: tap someone, search, back, bigger ----
+{
+    static BibleStudy.Core.Models.PersonNode Who(string id, string name, string gender, string parents, string children, string partners, params BibleStudy.Core.Models.VerseRef[] at)
+    {
+        static List<(string, string)> L(string s) => s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => (x, x)).ToList();
+        return new(id, name, gender, null, null, L(parents), L(children), L(partners)) { References = at };
+    }
+    var family = C<FamilyView>("FamilyPane");
+    var people = new[]
+    {
+        Who("jesse_903", "Jesse", "Male", "", "eliab_1075 david_994", ""), Who("eliab_1075", "Eliab", "Male", "jesse_903", "", ""),
+        Who("david_994", "David", "Male", "jesse_903", "solomon_2762 tamar_2822", "bathsheba_416", new BibleStudy.Core.Models.VerseRef("RUT", 4, 17)),
+        Who("bathsheba_416", "Bathsheba", "Female", "", "solomon_2762", "david_994"), Who("tamar_2822", "Tamar", "Female", "david_994", "", ""),
+        Who("solomon_2762", "Solomon", "Male", "david_994 bathsheba_416", "", ""),
+    }.ToDictionary(p => p.Id);
+    var (oldPerson, oldPeople) = (family.PersonProvider, family.PeopleProvider);
+    family.PersonProvider = id => Task.FromResult(people[id]);
+    family.PeopleProvider = () => Task.FromResult<IReadOnlyList<BibleStudy.Core.Models.LexiconItem>>(people.Values.Select(p => new BibleStudy.Core.Models.LexiconItem("people", p.Id, p.Name, 1)).ToList());
+    void Rest() { for (var i = 0; i < 45; i++) { Pump(1); Thread.Sleep(15); } }   // until everyone has glided to their place
+    Button Name(string id) => family.GetVisualDescendants().OfType<Button>().First(b => b.Tag as string == id && !b.Classes.Contains("softpill"));
+    string Middle() => typeof(FamilyView).GetField("_id", All)!.GetValue(family) as string ?? "";
+    C<Button>("FamilyBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Rest();
+    Check("family tree: opens with David", family.IsVisible && Middle() == "david_994", Middle());
+    double Y(string id) => Name(id).TranslatePoint(default, family)!.Value.Y;
+    Check("family tree: father above, brothers beside, children below", Y("jesse_903") < Y("eliab_1075") && Y("eliab_1075") < Y("bathsheba_416") && Y("bathsheba_416") < Y("solomon_2762"));
+    Click(Name("solomon_2762")); Rest();
+    Check("family tree: a tap brings a child into the middle", Middle() == "solomon_2762" && Y("jesse_903") < Y("david_994"), Middle());
+    var words = family.GetVisualDescendants().OfType<TextBox>().First();
+    words.Focus(); win.KeyTextInput("Isa"); Rest();   // Jesse in the language of the test
+    win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Rest();
+    Check("family tree: found by the German name", Middle() == "jesse_903" && string.IsNullOrEmpty(words.Text), Middle());
+    Click(family.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) as string == "Zurück zur vorigen Person")); Rest();
+    Check("family tree: back to the person before", Middle() == "solomon_2762", Middle());
+    var wide = Name("david_994").Bounds.Width * Name("david_994").GetTransformedBounds()!.Value.Transform.M11;
+    Click(family.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) as string == "Größer")); Rest();
+    Check("family tree: bigger", Name("david_994").Bounds.Width * Name("david_994").GetTransformedBounds()!.Value.Transform.M11 > wide * 1.1);
+    Shot(win, "family-tree");
+    Click(family.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "← Zum Text")); Pump();
+    Check("family tree: back to the text", !family.IsVisible && C<Control>("ReaderHost").IsVisible);
+    (family.PersonProvider, family.PeopleProvider) = (oldPerson, oldPeople);
+}
+
 // a message of the developer to everybody: shown once, its button leads to the beta switch, later it is in the message center
 // (at the end of the run: it leads into the settings, and the steps before count on the reader as it was)
 {
