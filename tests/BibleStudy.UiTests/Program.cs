@@ -2413,8 +2413,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("start page: the note waits when this start already asked about the landscapes", Btn("Startseite anpassen") is null && !set.HomeHintSeen);
     asked.SetValue(win, false); Show();
     Check("start page: the note is there", Btn("Startseite anpassen") is not null);
-    Click(Btn("Startseite anpassen")!); Thread.Sleep(500); Pump(10);
-    Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite");
+    Click(Btn("Startseite anpassen")!); Wait(() => set.HomeHintSeen && checks["daily"].IsEffectivelyVisible, 5);   // (a loaded machine needs more than half a second)
+    Check("start page: the note leads to its settings", set.HomeHintSeen && checks["daily"].IsEffectivelyVisible && F<TextBlock>("_settingsHeadTitle").Text == "Startseite", $"seen {set.HomeHintSeen}, visible {checks["daily"].IsEffectivelyVisible}, title {F<TextBlock>("_settingsHeadTitle").Text}");
     Shot(win, "home-settings");
     Show();
     Check("start page: the note comes once", Btn("Startseite anpassen") is null && Has("Lesereise") && Has("Vers des Tages"));
@@ -2506,6 +2506,48 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("changed verse: one from another device is drawn", Now(3).Text == "vom Handy", Cell(3));
     edits.Remove(tid, new("GEN", 1, 2));
     F<BibleStudy.Core.Import.LocalBibleStore>("_local").Remove(Bible().Id); RunTask("ReloadTranslationsAsync", tid); Settle(400);
+}
+
+// the presentation follows what is chosen in the text, and a step takes the text along (MainWindow.Projector, PresenterView)
+{
+    RunTask("ReloadTranslationsAsync", F<BibleStudy.Core.Import.LocalBibleStore>("_local").Save(new BibleStudy.Core.Import.ParsedBible("Testbibel Präsentation", "TPR", "de",
+        [.. Enumerable.Range(3, 2).SelectMany(c => Enumerable.Range(1, 20).Select(n => new BibleStudy.Core.Import.ParsedVerse("JHN", c, n, [new BibleStudy.Core.Models.Segment($"Kapitel {c}, Vers {n}.")])))], []))); Settle(400);
+    RunTask("GoToAsync", "JHN", 3, 16); Settle(700);
+    ProjectorWindow? Show() => typeof(MainWindow).GetField("_projector", All)!.GetValue(win) as ProjectorWindow;
+    string Shown() => Show()?.ShownTitle.Split("  ·  ")[0] ?? "";
+    // no main loop runs here: the short wait before a choice is shown must be moved on by hand
+    void Follow() { Settle(300); typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle(500); }
+    var picked = F<HashSet<int>>("_selVerses");
+    RunTask("ProjectChosenVersesAsync"); Settle(500);
+    Check("presentation: opens with the chosen verse", Shown() == "Johannes 3:16", Shown());
+    var view = (PresenterView)typeof(MainWindow).GetField("_presenter", All)!.GetValue(win)!;
+    Check("presentation: the speaker's view stands beside the text", view.IsEffectivelyVisible && view.Bounds.Width > 300, view.Bounds.ToString());
+    Call("SelectVerse", 3); Follow();
+    Check("presentation: another verse chosen in the text is shown", Shown() == "Johannes 3:3", Shown());
+    Call("ChooseVerseRange", 16, 18); Follow();
+    Check("presentation: several chosen verses are shown together", Shown() == "Johannes 3:16–18", Shown());
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: a presenter goes on by as many verses, the text goes along", Shown() == "Johannes 3:19–20" && picked.Order().SequenceEqual([19, 20]), Shown() + " " + string.Join(",", picked));
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: over the end of the chapter", Shown() == "Johannes 4:1–3" && typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win) is 4, Shown());
+    win.KeyPress(Key.B, RawInputModifiers.None, PhysicalKey.B, null); Settle();
+    Call("SelectVerse", 7); Follow();
+    Check("presentation: a black screen stays black while something else is chosen", Show()!.Covered == ProjectorWindow.Cover.Black && Shown() == "Johannes 4:7", Shown());
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: the first step only brings the slide back", Show()!.Covered == ProjectorWindow.Cover.None && Shown() == "Johannes 4:7", Shown());
+    var follow = view.GetVisualDescendants().OfType<CheckBox>().First();
+    follow.IsChecked = false; Call("SelectVerse", 9); Follow();
+    Check("presentation: with following off the listeners keep their slide", Shown() == "Johannes 4:7", Shown());
+    follow.IsChecked = true; Follow();
+    Check("presentation: following on again shows the choice", Shown() == "Johannes 4:9", Shown());
+    Call("AddShownToOwnSlides"); Call("AddVersesToOwnSlides", new List<int> { 2, 3 }); RunTask("ShowOwnSlideAsync", 0, 0); Follow();
+    Call("SelectVerse", 12); Follow();
+    win.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Follow();
+    Check("presentation: after a verse in between, on goes to the next own slide", Shown() == "Johannes 4:2–3", Shown());
+    Show()!.Close(); Settle(400);
+    Check("presentation: ended, the speaker's view is gone", Show() is null && TopLevel.GetTopLevel(view) is null);
+    Call("SelectVerse", 5); Follow();
+    Check("presentation: a choice afterwards opens nothing", Show() is null);
 }
 
 // "Meine Übersetzung": a verse is written, saved by itself, and then read as a Bible of its own (MainWindow.Translate)

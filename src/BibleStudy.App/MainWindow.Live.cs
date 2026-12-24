@@ -74,7 +74,7 @@ public partial class MainWindow
         _live = null;
         _liveHandoutDoc = 0;
         // a QR code that leads nowhere any more does not stay on the projector
-        if (_projector is { ShowsQr: true } p) { p.Show("", ""); UpdateProjectorChip(); }
+        if (_projector is { ShowsQr: true }) ShowOther(new Slide("", "", [], false), 0);
         BuildLiveUi();
         if (keep) StatusText.Text = L("Die Bibelstunde ist im Archiv festgehalten.");
     }
@@ -174,7 +174,7 @@ public partial class MainWindow
                 if (nets.SelectedIndex < 0 || addresses[nets.SelectedIndex].Address == _liveAddress) return;
                 _liveAddress = addresses[nets.SelectedIndex].Address;
                 // the code on the projector follows, otherwise it would lead to the old address
-                if (_projector is { ShowsQr: true } shown) shown.ShowQr(LiveUrl, L("Mit dem Handy scannen und mitlesen"));
+                if (_projector is { ShowsQr: true }) ProjectQr(LiveUrl, L("Mit dem Handy scannen und mitlesen"));
                 Dispatcher.UIThread.Post(BuildLiveUi);
             };
             qrCard.Children.Add(new TextBlock { Text = L("Netzwerk (das WLAN der Handys):"), Classes = { "caption" } });
@@ -183,7 +183,7 @@ public partial class MainWindow
         LivePanel.Children.Add(new Border { Classes = { "card" }, Child = qrCard });
 
         var toProjector = new Button { Content = L("QR-Code auf den Beamer") };
-        toProjector.Click += (_, _) => { if (LiveUrl.Length > 0) { Projector().ShowQr(LiveUrl, L("Mit dem Handy scannen und mitlesen")); _projectVerses = null; UpdateProjectorChip(); } };
+        toProjector.Click += (_, _) => { if (LiveUrl.Length > 0) ProjectQr(LiveUrl, L("Mit dem Handy scannen und mitlesen")); };
         var copy = new Button { Content = L("Adresse kopieren") };
         copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } c && LiveUrl.Length > 0) { await c.SetTextAsync(LiveUrl); StatusText.Text = L("Adresse kopiert."); } };
         var stop = new Button { Content = L("Beenden …") };

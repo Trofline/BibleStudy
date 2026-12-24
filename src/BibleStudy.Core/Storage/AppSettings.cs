@@ -422,6 +422,12 @@ public sealed class AppSettings
     public string ProjectorLook { get; set; } = "Scene";
     public double ProjectorSize { get; set; } = 1;
 
+    /// <summary>The presentation: whether it follows the verses chosen in the text, whether the speaker's view is open, how large its notes are, and the slides put aside.</summary>
+    public bool ShowFollows { get; set; } = true;
+    public bool SpeakerView { get; set; } = true;
+    public double SpeakerNoteSize { get; set; } = 15;
+    public List<BibleStudy.Core.Models.ShowSlide> ShowSlides { get; set; } = [];
+
     /// <summary>Older settings only: the former choice "Stärke der Animationen" (0 = subtle, 1 = big). Subtle becomes
     /// <see cref="ReducedMotion"/> once when the settings are read, then this is cleared.</summary>
     public int? AnimationLevel { get; set; }

@@ -52,7 +52,7 @@ Ein Klick auf einen Vers **wählt ihn aus**. Alles, was sich auf einen Vers bezi
 | **Kopieren** › | den markierten Text, den Vers mit Stelle, nur die Stelle oder einen Link, der den Vers in BibleStudy öffnet |
 | **Notizen** › | Notiz schreiben, Merken, Ganzes Kapitel merken, Überschrift davor einfügen, Sprachnotiz, Kommentar zu diesem Vers |
 | **Lesepfad** › | Verse in eine Lesereihenfolge bringen, siehe [Lesepfade](05-notizen-markierungen-lesezeichen.md#lesepfade) |
-| **Mehr mit diesem Vers** › | Auf dem Beamer zeigen, Als Bild exportieren, Zum Auswendiglernen, Zur Leseliste, In neuem Lese-Reiter öffnen, Auf eine Canvas legen, Zum To-do hinzufügen, Neues Dokument aus diesem Vers, In offenes Dokument einfügen, Vorlesen |
+| **Mehr mit diesem Vers** › | Auf dem Beamer zeigen, Zu meinen Folien, Als Bild exportieren, Zum Auswendiglernen, Zur Leseliste, In neuem Lese-Reiter öffnen, Auf eine Canvas legen, Zum To-do hinzufügen, Neues Dokument aus diesem Vers, In offenes Dokument einfügen, Vorlesen |
 | **Studium** › | Kapitel-Bericht, Querverweise, Eigenen Querverweis setzen, Grundtext Wort für Wort, Wort erklären (nur mit markiertem Wort), Lesarten (nur Neues Testament) |
 
 Ist die Übersetzung nicht gemeinfrei, steht beim Kopieren die Adresse des Lizenztextes mit dabei.
@@ -172,12 +172,26 @@ Der Knopf mit dem geteilten Rechteck oben rechts schaltet die **geteilte Ansicht
 - Beim Einschalten klappt die Seitenleiste ein, damit die Bereiche Platz haben (**Strg+B** holt sie zurück).
 - Ob die geteilte Ansicht an ist, welche Bereiche es gibt und wie breit sie sind, bleibt beim nächsten Start erhalten.
 
-## 2.13 Präsentation: Beamer und Fernseher
+## 2.13 Präsentation auf Beamer oder Fernseher
 
-Für eine Bibelstunde mit Beamer oder Fernseher: Drücke **F5**, wähle **Ansichten → Präsentation** oder **Rechtsklick auf einen Vers → „Mehr mit diesem Vers“ → „Auf dem Beamer zeigen“**. Die gewählten Verse erscheinen groß und ruhig auf dem zweiten Bildschirm; das Programm selbst bleibt auf deinem Bildschirm, wie es ist. Ist nur ein Bildschirm da, öffnet sich ein eigenes Fenster, das du zum Beamer ziehst (**F11** macht es bildschirmfüllend). Lange Abschnitte werden kleiner, damit alles passt.
+Für eine Bibelstunde mit Beamer oder Fernseher: Drücke **F5**, wähle **Ansichten → Präsentation** oder **Rechtsklick auf einen Vers → „Mehr mit diesem Vers“ → „Auf dem Beamer zeigen“**. Die gewählten Verse erscheinen groß und ruhig auf dem zweiten Bildschirm; das Programm bleibt auf deinem Bildschirm. Schließt du den Beamer erst später an, wandert die Präsentation von selbst dorthin. Ist nur ein Bildschirm da, öffnet sich ein eigenes Fenster (**F11** macht es bildschirmfüllend). Lange Abschnitte werden kleiner, damit alles passt.
 
-- **Pfeiltasten, Leertaste, Bild auf/ab, Enter:** weiter und zurück. Bei mehreren Versen geht es um so viele Verse weiter, wie gerade zu sehen sind, auch über das Kapitelende hinaus.
-- **B:** schwarz schalten und wieder zeigen. **L:** Hintergrund als Landschaft, dunkel oder Papier. **+ / −:** größere oder kleinere Schrift. **Esc:** schließen.
-- Unten in der Leiste steht **„Beamer: …“** mit dem, was gerade gezeigt wird; ein Klick darauf bietet Weiter, Zurück, Schwarz, Vollbild und Schließen.
+**Die Präsentation folgt deiner Auswahl.** Was du im Text wählst, sehen alle gleich mit: einen anderen Vers, mehrere Verse (Strg oder Umschalt und Klick, oder über die Versnummern ziehen) oder einzelne Wörter, die dann aufleuchten. Willst du in Ruhe nachschlagen, nimm in der Referentenansicht den Haken bei **„Auswahl im Text gleich zeigen“** weg; mit **„Auswahl zeigen“** schickst du deine Auswahl dann selbst hinaus.
+
+**Die Referentenansicht** steht rechts neben dem Text, nur auf deinem Bildschirm:
+
+- oben die Zeit seit Beginn (anhalten, auf null) und die Uhr,
+- die Folie, die gerade alle sehen, mit **Zurück** und **Weiter** (bei mehreren Versen geht es um so viele Verse weiter, wie zu sehen sind; am Ende des Kapitels ins nächste),
+- **Zeiger** (roter Punkt), **Stift**, **Textmarker** und **Radierer**: Fahre oder zeichne auf dem Bild der Folie, alle sehen es auf dem Beamer,
+- **Schwarz** und **Weiß** für Momente ohne Text; unter **…** Schriftgröße, Hintergrund (Landschaft, Nacht, Papier), Vollbild und der andere Bildschirm,
+- **Als Nächstes:** die nächste Folie,
+- **Notizen:** deine Notizen zu den gezeigten Versen, in der Größe, die du brauchst,
+- alle Verse des Kapitels zum Anklicken; mit Strg und Klick kommt ein Vers dazu.
+
+Der Knopf oben macht die Referentenansicht so groß wie das ganze Fenster, der Pfeil klappt sie ein. Unten in der Leiste steht **„Präsentation: …“**; ein Klick darauf klappt sie wieder auf.
+
+**Meine Folien:** Für einen Abend mit festem Ablauf legst du dir Folien zurecht, mit **„Diese Folie dazu“** oder im Text mit Rechtsklick → „Mehr mit diesem Vers“ → **„Zu meinen Folien“**. „Weiter“ geht dann durch deine Liste. Zeigst du zwischendurch etwas anderes, geht es danach mit der nächsten Folie der Liste weiter. Zu jeder Folie kannst du aufschreiben, was du sagen willst. Die Liste bleibt für das nächste Mal erhalten.
+
+- **Presenter in der Hand:** Er sendet Bild auf/ab und den Punkt; das geht auch, während du im Programm arbeitest. Alle Tasten stehen in Kapitel 14.6.
 - Aus den **Materialien** (Kapitel 6.11) zeigt ein Rechtsklick ausgewählten Text, einen ganzen Absatz oder eine Bibelstelle auf dem Beamer.
-- **Am Handy** füllt die Präsentation den Bildschirm: Tippen oder Wischen geht weiter. Verbinde das Handy per Kabel mit dem Fernseher oder übertrage seinen Bildschirm.
+- **Am Handy** füllt die Präsentation den Bildschirm; über HDMI oder Bildschirmübertragung erscheint sie auf dem Fernseher. Wischen blättert, Tippen zeigt die Leiste mit Übersicht, Zeiger, Stift und Schwarz.
