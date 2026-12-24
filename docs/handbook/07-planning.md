@@ -20,15 +20,15 @@ A to-do is a task for your study, optionally with a verse and a date. (Some of t
 
 - Type into the field at the top and press Enter, for example "Compare Romans 8".
 - Or: right-click a verse → **Save as to-do**. The to-do is then called "Study passage" and attaches the verse.
-- The same is available in the small window that the **To-dos** button at the top opens: type, press Enter, check off.
+- The same is available in the small window that the **To-dos** button at the top opens: type, press Enter (or **＋**), check off. On a phone it comes up as a sheet from below.
 
 ### Sub-to-dos, date, order
 
-Using the **⋯** on a to-do, you can edit it, add a **sub-to-do**, set a **date**, or move it. You decide the order yourself. Delete removes a to-do together with its sub-to-dos.
+Using the **⋯** on a to-do, you can edit it, add a **sub-to-do**, set a **date**, move it, or delete it. You decide the order yourself. Delete removes a to-do together with its sub-to-dos.
 
 ### Progress and finished items
 
-A progress indicator shows how much of a to-do with sub-to-dos is done. Finished to-dos collect in a section of their own; "Remove done" tidies it up.
+A progress indicator shows how much of a to-do with sub-to-dos is done. Finished to-dos collect, folded away, under **Done**; unfolded, "Remove done" tidies up there.
 
 ## 7.3 Prayers
 

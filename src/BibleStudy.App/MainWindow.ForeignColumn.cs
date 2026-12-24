@@ -243,7 +243,7 @@ public partial class MainWindow
         menu.Items.Add(PathMenu(verse, box, r));   // reading paths: this verse of this column as a step
         Item(_vault.GetBookmarkedVerses(r.Book, r.Chapter).Contains(verse) ? L("Nicht mehr merken") : L("Merken"), () =>
         {
-            StatusText.Text = _vault.ToggleBookmark(r, ColVerseText(col, verse)) ? L("{0} gemerkt – zu finden unter „Lesezeichen“ rechts.", Label(r)) : L("{0} nicht mehr gemerkt.", Label(r));
+            if (_vault.ToggleBookmark(r, ColVerseText(col, verse))) SayRemembered(L("{0} gemerkt.", Label(r))); else StatusText.Text = L("{0} nicht mehr gemerkt.", Label(r));
             RefreshBookmarks(); AfterForeignChange();
         });
         foreach (var v in VoiceMenuItems(r, box, Make, Group)) menu.Items.Add(v);

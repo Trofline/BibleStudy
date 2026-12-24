@@ -29,7 +29,7 @@ public partial class MainWindow
         var marks = _vault.GetMarks().Where(m => Known(m.FolderId) is null).Select(m => m.Id).ToList();
         var notes = _vault.GetNotes().Where(n => Known(n.FolderId) is null).Select(n => n.Ref).ToList();
         var docs = _vault.GetDocuments().Where(d => Known(d.FolderId) is null).Select(d => d.Id).ToList();
-        return ShareAsync(top, marks, notes, docs, L("Alle Markierungen"));
+        return ShareAsync(top, marks, notes, docs, L("Meine Sammlung"));
     }
 
     /// <summary>"Teilen …" for the chosen rows of the explorer: folders come with everything in them, marks, notes and documents on their own.</summary>

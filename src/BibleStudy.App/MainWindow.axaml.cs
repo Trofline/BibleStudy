@@ -178,13 +178,6 @@ public partial class MainWindow : AppWindow
         BookmarkBtn.Click += (_, _) => ToggleBookmark();
         ParallelBtn.Click += (_, _) => AddColumn();
         NoteSaveBtn.Click += async (_, _) => await SaveNoteAsync(NoteText);
-        NoteDeleteBtn.Click += async (_, _) =>
-        {
-            // a saved note goes into the trash and can come back; a draft that was never saved is just emptied
-            var at = _noteRef ?? (_selected is int v ? new VerseRef(_curBook, _curChapter, v) : null);
-            if (at is { } r && _vault.GetNotes().Any(x => x.Ref == r)) TrashNoteWithUndo(r);
-            else { NoteText = ""; await SaveNoteAsync(""); }
-        };
         InitSearch();
         InitKeyboards();
         InitSavedSearches();

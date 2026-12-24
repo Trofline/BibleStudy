@@ -321,8 +321,8 @@ public partial class MainWindow
         if (btn is null) return;
         if (SidePanel.IsVisible && btn.Classes.Contains("active")) { SetPanelOpen(false); return; }
         btn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        // on the phone the notes open on the explorer: all marks and notes in their folders, what one looks for there most
-        if (groupName == "Notizen" && SideTabs.SelectedIndex != ExplorerTab) SideTabs.SelectedIndex = ExplorerTab;
+        // on the phone the notes open on "Alles": remembered verses, notes, marks and documents in one list, the newest on top
+        if (groupName == "Notizen" && SideTabs.SelectedIndex != BookmarksTab) SideTabs.SelectedIndex = BookmarksTab;
     }
 
     // ---- state ------------------------------------------------------------------------------------------------------------

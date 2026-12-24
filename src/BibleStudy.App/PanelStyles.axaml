@@ -106,6 +106,69 @@
     </Style>
     <Style Selector="Button.searchtile:pressed, Button.searchrow:pressed"><Setter Property="RenderTransform" Value="scale(0.985)" /></Style>
 
+    <!-- the list "Alles": a kind as a tile (lit while only it is shown), the entries of one day or book in one card -->
+    <Style Selector="Button.owntile">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="10,9" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsSeparator}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.owntile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsSeparator}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.owntile.active /template/ ContentPresenter#PART_ContentPresenter, Button.owntile.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsAccent}" />
+    </Style>
+    <Style Selector="Button.owntile:pressed"><Setter Property="RenderTransform" Value="scale(0.97)" /></Style>
+    <Style Selector="Border.owncard">
+        <Setter Property="Background" Value="{DynamicResource BsCard}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsSeparator}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.ownline">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="54,0,0,0" />
+        <Setter Property="Background" Value="{DynamicResource BsSeparator}" />
+    </Style>
+    <Style Selector="Button.ownrow">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+    <Style Selector="Button.ownrow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+    </Style>
+
+    <!-- the to-dos: a round box to tick as in a reminders list, the plus inside the field -->
+    <Style Selector="CheckBox.todo /template/ Border#NormalRectangle">
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.todoadd">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
     <!-- a small round tool in a section header (e.g. "Als Stern zeigen") -->
     <Style Selector="Button.mini">
         <Setter Property="Width" Value="28" />

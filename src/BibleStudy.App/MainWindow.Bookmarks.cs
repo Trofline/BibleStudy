@@ -9,7 +9,8 @@ using BibleStudy.Core.Storage;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The "Merkliste": a plain list of verses to jump back to later. No notes, colors, folders or tags – those belong to the notes and highlights.
+/// The "Merkliste": verses to jump back to later. No notes, colors, folders or tags – those belong to the notes and highlights.
+/// They are listed under "Alles" (MainWindow.OwnList).
 /// </summary>
 public partial class MainWindow
 {
@@ -32,9 +33,7 @@ public partial class MainWindow
         var on = _vault.ToggleBookmarks(_curBook, _curChapter, [.. runs.Select(r => (r.First, r.Last, PassageText(r.First, r.Last)))]);
         Haptics.Tap();
         var labels = string.Join(", ", runs.Select(r => BookmarkLabel(new VerseRef(_curBook, _curChapter, r.First), r.Last)));
-        StatusText.Text = !on ? L("{0} nicht mehr gemerkt.", labels)
-            : runs.Count > 1 ? L("{0} gemerkt – die Verse hängen nicht zusammen, darum {1} Einträge unter „Lesezeichen“ rechts.", labels, runs.Count)
-            : L("{0} gemerkt – zu finden unter „Lesezeichen“ rechts.", labels);
+        if (on) SayRemembered(L("{0} gemerkt.", labels)); else StatusText.Text = L("{0} nicht mehr gemerkt.", labels);
         RefreshBookmarks();
         RefreshCells();   // the star next to the verse numbers
     }
@@ -48,7 +47,7 @@ public partial class MainWindow
         var label = Label(VerseRef.WholeChapter(_curBook, _curChapter));
         var on = _vault.ToggleChapterBookmark(_curBook, _curChapter, Shorten(PassageText(1, 3), 300));
         Haptics.Tap();
-        StatusText.Text = on ? L("Ganzes Kapitel {0} gemerkt – zu finden unter „Lesezeichen“ rechts.", label) : L("Kapitel {0} nicht mehr gemerkt.", label);
+        if (on) SayRemembered(L("Ganzes Kapitel {0} gemerkt.", label)); else StatusText.Text = L("Kapitel {0} nicht mehr gemerkt.", label);
         RefreshBookmarks();   // also the chip under the chapter number
     }
 
@@ -73,44 +72,12 @@ public partial class MainWindow
 
     string BookmarkLabel(VerseRef r, int last) => RangeLabel(Label, r, last);
 
+    /// <summary>The Merkliste changed: the chip under the chapter number and the list "Alles" follow.</summary>
     void RefreshBookmarks()
     {
         if (_vault is null) return;
         RefreshChapterBookmarkChip();
-        var list = _vault.GetBookmarks();
-        BookmarkPanel.Children.Clear();
-        var intro = new TextBlock { Text = L("Deine gemerkten Verse: einfach eine Liste, um später zurückzuspringen – ohne Notizen. Merken mit dem Knopf „Merken“ oben oder Strg+D; mehrere gewählte Verse werden ein Eintrag (z. B. 9–15), „Ganzes Kapitel merken“ unter der Kapitelnummer merkt das Kapitel zum Lesen. Ein Klick auf den Eintrag springt zur Stelle."), TextWrapping = TextWrapping.Wrap };
-        intro.Classes.Add("caption");
-        BookmarkPanel.Children.Add(intro);
-        if (list.Count == 0)
-        {
-            var empty = new TextBlock { Text = L("Noch nichts gemerkt. Klicke im Text einen Vers an und dann oben auf „Merken“."), TextWrapping = TextWrapping.Wrap, Margin = new(0, 6, 0, 0) };
-            empty.Classes.Add("caption");
-            BookmarkPanel.Children.Add(empty);
-            return;
-        }
-        foreach (var b in list)
-        {
-            var bm = b;
-            var title = new TextBlock { Text = bm.IsChapter ? L("{0} · ganzes Kapitel", Label(bm.Ref)) : BookmarkLabel(bm.Ref, bm.Last), FontWeight = FontWeight.SemiBold };
-            var text = new TextBlock { Text = Shorten(bm.Text, 140), TextWrapping = TextWrapping.Wrap, FontSize = 12, MaxHeight = 36, TextTrimming = TextTrimming.CharacterEllipsis };
-            text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
-            var remove = new Button { Content = "✕", Classes = { "tool" }, Width = 26, Height = 26, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
-            ToolTip.SetTip(remove, L("Lesezeichen entfernen"));
-            remove.Click += (_, _) => { _vault.RemoveBookmark(bm.Id); RefreshBookmarks(); if (bm.Ref.Book == _curBook && bm.Ref.Chapter == _curChapter) RefreshCells(); };
-            var grid = new Grid { ColumnDefinitions = new("*,Auto") };
-            grid.Children.Add(new StackPanel { Spacing = 2, Children = { title, text } });
-            Grid.SetColumn(remove, 1); grid.Children.Add(remove);
-            var card = new Border { Child = grid, Padding = new(12, 8), CornerRadius = new(10), BorderThickness = new(1), Margin = new(0, 6, 0, 0), Cursor = new Cursor(StandardCursorType.Hand), Classes = { "tile" } };
-            card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-            card.OnPress((_, e) =>
-            {
-                if (!e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) return;
-                if (bm.IsChapter) _ = GoToAsync(bm.Ref.Book, bm.Ref.Chapter);   // the chapter from its start (verse 0 would open the chapter's note)
-                else _ = GoToRangeAsync(bm.Ref, bm.Last);                          // a range is chosen as a whole, so it stands out
-            });
-            BookmarkPanel.Children.Add(card);
-        }
+        OwnListChanged();
     }
 
     Button? _chapterBookmarkChip;
@@ -123,7 +90,7 @@ public partial class MainWindow
         if (has) chip.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
         else chip.Opacity = 0.75;
         var button = new Button { Classes = { "ghost" }, Padding = new(0), Background = Brushes.Transparent, Content = chip, Cursor = new Cursor(StandardCursorType.Hand) };
-        ToolTip.SetTip(button, has ? L("Kapitel nicht mehr merken") : L("Das ganze Kapitel merken, um es später zu lesen (unter „Lesezeichen“)"));
+        ToolTip.SetTip(button, has ? L("Kapitel nicht mehr merken") : L("Das ganze Kapitel merken, um es später zu lesen (unter „Notizen“)"));
         button.Click += (_, _) => ToggleChapterBookmark();
         return button;
     }

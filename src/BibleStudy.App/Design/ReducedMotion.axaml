@@ -18,7 +18,7 @@
     <!-- PanelStyles.axaml -->
     <Style Selector="Window.lessmotion Button.sectionhead:pressed"><Setter Property="RenderTransform" Value="scale(0.9925)" /></Style>
     <Style Selector="Window.lessmotion Button.actiontile:pressed"><Setter Property="RenderTransform" Value="scale(0.965)" /></Style>
-    <Style Selector="Window.lessmotion Button.searchtile:pressed, Window.lessmotion Button.searchrow:pressed"><Setter Property="RenderTransform" Value="scale(0.9925)" /></Style>
+    <Style Selector="Window.lessmotion Button.searchtile:pressed, Window.lessmotion Button.searchrow:pressed, Window.lessmotion Button.owntile:pressed"><Setter Property="RenderTransform" Value="scale(0.9925)" /></Style>
     <Style Selector="Window.lessmotion Button.listrow:pressed"><Setter Property="RenderTransform" Value="scale(0.9925)" /></Style>
     <Style Selector="Window.lessmotion Button.callbtn:pressed"><Setter Property="RenderTransform" Value="scale(0.96)" /></Style>
     <Style Selector="Window.lessmotion Button.ptt:pressed"><Setter Property="RenderTransform" Value="scale(0.985)" /></Style>
