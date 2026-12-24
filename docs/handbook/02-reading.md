@@ -4,20 +4,32 @@
 
 There are three ways:
 
-1. **Home:** the house icon (Alt+Home). All books, with a progress bar for each book. Click a book to see its chapters.
-2. **Selection bar:** you choose language, translation, book and chapter with the buttons. The Book button shows *all books at a glance*, the Chapter button *all chapters at a glance*.
+1. **Home:** the house icon (Alt+Home). All books, whose tiles fill with color as you read. Click a book to see its chapters.
+2. **Top bar:** you choose language, translation, book and chapter with the buttons. The Book button shows *all books at a glance*, the Chapter button *all chapters at a glance*.
 3. **Go to … (Ctrl+K):** type "Rom 8:28" and press Enter.
 
-With ◀ ▶ (or Ctrl+← / Ctrl+→) you page through chapter by chapter, even across book boundaries. **Alt+←** jumps back to the previous passage, just like the Back button in a browser.
+With ◀ ▶ (or Ctrl+← / Ctrl+→) you page through chapter by chapter, even across book boundaries. **Alt+←** jumps back to the previous passage, just like the Back button in a browser, and **Alt+→** goes forward again. In the text you can also type a number: the reader jumps to that verse.
 
-## 2.2 Read marking and progress
+## 2.2 The start page and your progress
 
-- The **Read** button (Ctrl+R) marks the chapter as read.
-- On the Home page, a bar for each book shows your progress. A section (for example "Gospels") can be marked as read or reset as a whole.
-- Under **Continue** the **verse of the day** is shown. A click opens it; in the text it lies on a **sand-coloured strip** that does not look like a selection or a mark. At the start the start page no longer shows the last book read in the top bar.
+The start page (Home) shows from top to bottom:
+
+- **Greeting** with **Continue reading** and your progress.
+- **Verse of the day.** A click opens it; in the text it lies on a **sand-colored strip** that does not look like a selection or a mark.
+- **Reading journey:** a map of the 66 books. Every chapter you read brings light to it.
+- **Discover:** Bible globe, From Adam to Jesus, My artwork and Places in 3D (see [Chapter 9](09-graphs-map.md)).
+- **Continue working:** today's reading, verses due for learning, your last documents and marks.
+- **All books** of the Old and New Testament. This part is always there.
+
+**Make it your own:** *Settings → Home* hides cards or parts of them and changes their order with arrows. *Restore defaults* brings everything back.
+
+**Marking chapters as read:**
+
+- The **Read** button (Ctrl+R) marks the open chapter as read.
+- On the start page a right click (or Ctrl+click) on a chapter marks it. A section (for example "Gospels") can be marked as read or reset as a whole.
 - In the settings you can choose that a chapter counts as read automatically when you page on with ▶ or have scrolled to the end.
 
-Your reading progress belongs to the active **vault** (see [Chapter 15](15-backup-privacy.md)).
+When a book is finished, a small card celebrates it. What you have read counts for **all vaults together**.
 
 ## 2.3 Translations
 
@@ -25,7 +37,7 @@ The available translations depend on the free sources; you can see which ones ar
 
 **Own names:** right-click a translation in the translation button → *Rename …*. You assign a **name** and a **short name** (the short name appears at the top of the bar), for example "Luther Bible (Study)" and "Luther-S". This helps most when you have several similar or imported translations. Empty fields keep the original name; *Restore the original name* undoes the change. The names apply throughout the whole interface, including the parallel view.
 
-**Import your own translation:** *Settings → Import own translation → Choose file …*. Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
+**Import your own translation:** *Settings → Translations and sources → Choose file …*. Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
 
 ## 2.4 Clicking verses
 
@@ -36,26 +48,16 @@ A click on a verse **selects it**. Everything that relates to a verse relates to
 | Entry | Effect |
 |---|---|
 | Verse overview | Everything about the verse at a glance |
-| Copy marked text | (only if you have marked text) copies exactly what is marked |
-| Copy verse with reference | "Text" – Passage (translation); for texts that are not public domain, with the license address |
-| Export as picture | turns the verse into a picture |
-| For memorizing | queues the verse up for training |
-| Highlight (choose color) … | colors the verse |
-| Bookmark / remove bookmark | bookmark |
-| Reading path › … | puts verses into a reading order, see [Reading paths](05-notes-highlights-bookmarks.md#reading-paths) |
-| Write note | jumps to the note field |
-| New document from this verse | starts a document with the verse |
-| Insert into open document | inserts the verse as a quote |
-| To reading list | appends the verse to the reading list |
-| Save as to-do | creates a to-do "Study passage" with the verse |
-| Cross-references | opens the cross-references |
-| Add own cross reference … | links the verse to another passage |
-| Original text word by word | shows the original text |
-| Explain word | explains the marked word (only if one is marked) |
-| Variant readings of the Greek editions | (New Testament only) |
-| Read aloud | reads aloud |
+| Highlight … | colors the verse; on a verse that is already marked, you change or remove the color |
+| **Copy** › | the marked text, the verse with its reference, only the reference, or a link that opens the verse in BibleStudy |
+| **Notes** › | Write note, Bookmark, Bookmark whole chapter, Insert heading in front, Voice note, Commentary on this verse |
+| **Reading path** › | puts verses into a reading order, see [Reading paths](05-notes-highlights-bookmarks.md#reading-paths) |
+| **More with this verse** › | Show on the projector, Export as picture, For memorizing, To reading list, Open in a new reading tab, Put on a canvas, Save as to-do, New document from this verse, Insert into open document, Read aloud |
+| **Study** › | Chapter report, Cross-references, Add own cross reference, Original text word by word, Explain word (only with a marked word), Variant readings (New Testament only) |
 
-> **Note:** Previously, when you right-clicked without a selection, a small "Copy Ctrl+C" button was laid over this menu. This is fixed: the verse menu stays on top, and copying marked text is now in the menu itself.
+If the translation is not public domain, the address of its license text goes along when you copy.
+
+**Several verses at once:** when several verses are chosen and you right-click one of them, the menu applies to **all of them**; its head says how many ("3 verses chosen"). Notes, heading, commentary, cross-references, original text and *Explain word* always concern only the verse you clicked.
 
 ## 2.5 Parallel: several translations side by side
 
@@ -96,12 +98,16 @@ The **Word study** switch underlines words that have a Strong's number (in trans
 
 Words with a footnote are clickable in the text; the footnote appears in a small window next to the word.
 
-## 2.8 Reading aids
+## 2.8 Reading aids and the look of the text
 
-Under *Settings → Appearance* you will find:
+Under *Settings → Look* and *Settings → Reading* you will find:
 
-- **Font size** (also A−/A+ at the top, Ctrl+Plus/Minus, Ctrl+0 resets),
-- **Line spacing**, **Justified text**,
+- **Reading mood:** Paper, Parchment, Sepia, Night blue or Night black for the reading area.
+- **Font:** Crimson Text (default), Literata, Source Serif 4, EB Garamond, Lora or Inter, each with a preview,
+- **Font size** (also A−/A+ at the top, Ctrl+Plus/Minus, Ctrl+0 resets), **Line spacing**, **Justified text**,
+- **Text width:** how wide the column is on a computer, up to the full width,
+- **Large first letter** at the beginning of a chapter,
+- **Psalms and other poetry in lines** (not while several translations stand side by side),
 - **Easier-to-read font** (plain, with more letter spacing, for example for dyslexia),
 - **High contrast**,
 - **Verse numbers**: small and raised, normal in the text, or hidden,
@@ -110,13 +116,19 @@ Under *Settings → Appearance* you will find:
 - **Light / Dark / System** (Ctrl+T switches),
 - **Focus mode** (F11): only the text, everything else disappears.
 
+A thin line at the top shows how far you are in the chapter. When you turn a page, the chapter glides sideways; on a phone it follows your finger.
+
+**Landscapes:** behind the chapter heading and on the start page lies a landscape that suits the book, for example the desert for the books of Moses. It follows the time of day, the season and now and then the weather of the passage. If you prefer it plain, switch it off in *Settings → Look*.
+
+**Loupe:** **Ctrl+Space** switches on a magnifier that follows the mouse over the text. On a phone it appears above your finger while you select text.
+
 ## 2.9 Read aloud
 
-The **Read aloud** button reads aloud from the verse you clicked to the end of the chapter (with no verse clicked: the whole chapter). While it reads, a bar appears at the bottom with **−**, **Speed** and **+**: slower or faster (a click on “Speed” goes back to normal; the Windows voice goes on at the same place). **×** stops. In the settings (“Read aloud: voice”) you choose the voice: the **Windows voice** (sounds robotic) or a **natural voice** made with Piper. The natural voice runs offline on your computer (Windows, 64-bit only) and is downloaded the first time (about 85 MB). It exists for German, English, Spanish, French and Russian, each with several voices (for example Thorsten, Cori, Claude, Gilles, Dmitri), all freely licensed. You pick the voice per language in the settings. For other languages the Windows voice is used.
+**Listen → Read aloud** reads aloud from the verse you clicked to the end of the chapter (with no verse clicked: the whole chapter). A soft light moves along with the verse being read, and the page follows as long as you do not scroll away yourself. While it reads, a bar appears at the bottom with **−**, **Speed** and **+**: slower or faster (a click on “Speed” goes back to normal; the Windows voice goes on at the same place). **×** stops. In the settings (“Read aloud: voice”) you choose the voice: the **Windows voice** (sounds robotic) or a **natural voice** made with Piper. The natural voice runs offline on your computer (Windows, 64-bit only) and is downloaded the first time (about 85 MB). It exists for German, English, Spanish, French and Russian, each with several voices (for example Thorsten, Cori, Claude, Gilles, Dmitri), all freely licensed. You pick the voice per language in the settings. For other languages the Windows voice is used.
 
 ## 2.9a Audio Bible
 
-The **Listen** button plays a **spoken recording** of the chapter you are reading. Unlike Read aloud this is not a computer voice but a real speaker: the **World English Bible**, read by Winfred W. Henson. Text and recording are in the public domain and are hosted by eBible.org.
+**Listen → Listen** plays a **spoken recording** of the chapter you are reading. Unlike Read aloud this is not a computer voice but a real speaker: the **World English Bible**, read by Winfred W. Henson. Text and recording are in the public domain and are hosted by eBible.org.
 
 - A player appears at the bottom: **previous chapter**, **pause / resume**, **next chapter**, a slider to jump around, and the time. The **×** closes the audio Bible.
 - At the end of a chapter it continues with the next one, across book borders as well. The text in the reader turns the page with it as long as it shows the chapter that is playing. If “Mark chapter as read when turning forward (▶)” is on in the settings, a chapter you listened to the end is marked as read.
@@ -137,7 +149,18 @@ Verses with a bookmark carry a star ★ next to the verse number. More on this i
 - In the colors the **arrow keys** pick a color, **Enter** or **Space** applies it. **Esc** or **↑** in the top row closes the colors; then the arrow keys move between verses again.
 - **Esc** without colors open clears the choice.
 
-## 2.12 Split view
+## 2.12 Several reading tabs
+
+You can have several passages open at once, like tabs in a browser (on a computer, up to eight).
+
+- **Open one:** **Ctrl+Shift+T**, the **+** in the tab strip → *Read – new reading tab*, or *Open in a new reading tab* in the verse menu. A right click on a reading tab duplicates it.
+- **Every tab keeps its own** passage, scroll position, translation, parallel columns, side panel and settings for the cross-references, also after a restart.
+- **Switch:** click the tab or **Ctrl+Tab** / **Ctrl+Shift+Tab**.
+- **Close:** **✕** on the tab, the middle mouse button or **Ctrl+W**.
+
+Two reading tabs cannot stand side by side in the split view. For that, open a passage *in context* (see [Chapter 4.11](04-original-text-word-study.md)) or use a parallel column with a passage of its own (2.5).
+
+## 2.12a Split view
 
 The button with the split rectangle at the top right turns on the **split view** (it is off at first). Then up to **four areas stand side by side**, for example the Bible on the left and the document you are writing, or the materials of a Bible study, on the right.
 
@@ -149,11 +172,12 @@ The button with the split rectangle at the top right turns on the **split view**
 - Turning it on folds the side panel away so the areas have room (**Ctrl+B** brings it back).
 - Whether the split view is on, its areas and their widths are kept for the next start.
 
-## 2.13 Projector view
+## 2.13 Presentation: projector and TV
 
-For a Bible study with a projector or TV: **right-click a verse → "More with this verse" → "Show on the projector"** (or **Ctrl+K** → "Projector"). The chosen verses appear large and calm, light on dark, on the second screen; the program itself stays on your screen as it is. With only one screen, a window of its own opens that you drag to the projector (**F11** makes it full screen). Long passages get smaller so that all of it fits.
+For a Bible study with a projector or TV: press **F5**, choose **Views → Presentation**, or **right-click a verse → "More with this verse" → "Show on the projector"**. The chosen verses appear large and calm on the second screen; the program itself stays on your screen as it is. With only one screen, a window of its own opens that you drag to the projector (**F11** makes it full screen). Long passages get smaller so that all of it fits.
 
-- **Arrow keys, space, Page up/down:** on and back (with several verses, by as many verses as are shown).
-- **B:** black screen and back. **Esc:** close.
+- **Arrow keys, space, Page up/down, Enter:** on and back. With several verses it moves by as many verses as are shown, and it goes on across the end of a chapter.
+- **B:** black screen and back. **L:** background as a landscape, dark or paper. **+ / −:** larger or smaller text. **Esc:** close.
 - The bar at the bottom shows **"Projector: …"** with what is shown; a click on it offers next, back, black, full screen and close.
 - From the **materials** (chapter 6.11), a right-click shows selected text, a whole paragraph or a Bible reference on the projector.
+- **On a phone** the presentation fills the screen: tap or swipe to go on. Connect the phone to the TV by cable or cast its screen.

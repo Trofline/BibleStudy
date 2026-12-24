@@ -8,7 +8,9 @@ A **vault** is a single file (SQLite) holding everything personal in a study pro
 - Notes and bookmarks,
 - Documents (including sermons),
 - Reading list, to-dos, prayers,
-- Reading progress, memory verses, your own cross-references.
+- Memory verses, your own cross-references, reading paths, canvases.
+
+What you have **read** is not tied to a vault: it counts for all vaults together.
 
 You can keep several vaults, for example "Sermon" and "Private", and switch between them with the vault button at the top. This is the best way to keep things separate.
 
@@ -18,7 +20,7 @@ You can keep several vaults, for example "Sermon" and "Private", and switch betw
 
 *Settings → Backup*: **Daily, Weekly or Monthly**; the destination is a folder of your choice. Before every update and before deleting a vault, the program also creates a backup on its own.
 
-**Cleaning up:** every update creates a backup, which can take a lot of space. *Settings → Backup → Clean up backups …* lists all backups with date, kind (for example “Before the update to 1.5.2”) and size. Check what can go, or choose “All but the 3 newest”; deleting asks first and is permanent.
+**Cleaning up:** of the backups before updates, only the 3 newest are kept. Others can take a lot of space: *Settings → Backup → Clean up backups …* lists all backups with date, kind (for example “Before the update to 1.5.2”) and size. Check what can go, or choose “All but the 3 newest”; deleting asks first and is permanent.
 
 ### Manual
 
@@ -31,7 +33,9 @@ You can keep several vaults, for example "Sermon" and "Private", and switch betw
 
 ### Multiple devices
 
-Put the backups in a **Syncthing folder**. **Never sync the live data folder**, as this can corrupt files.
+PC and phone keep each other up to date with the built-in **sync** (see [Chapter 19.3](19-phone.md)). That is the easiest way and needs no account.
+
+If you prefer to carry **backups** between computers yourself, put them in a Syncthing or cloud folder. **Never sync the live data folder**, as this can corrupt files.
 
 ## 15.3 Safe storage
 
@@ -44,7 +48,7 @@ The full privacy policy is at [trofline.github.io/BibleStudy/privacy.html](https
 - **No account, no sign-in, no telemetry, no analytics.** For updates and messages to everybody the program only reads from GitHub.
 - The program contains no Bible texts; it downloads them from their original sources when you need them. The same goes for the audio Bible (eBible.org): a chapter is only downloaded when you want to hear it.
 - Your notes, documents and highlights stay on your devices unless you send them yourself (sync, Study together, export).
-- **Syncing over the internet** (on by default, *Settings → Sync devices*): each device leaves a copy of its vaults on the BibleStudy server at Cloudflare, **encrypted on the device** with your pairing code. The server cannot read it; it is used **only for syncing**. At most 50 MB; deleted 90 days after the last use, or at once with *Delete my data from the server*. A **recovery code** brings your data back to a new device if all are lost; whoever has it (or the pairing code) can read your synced data, so keep it private.
+- **Syncing over the internet** (on by default, *Settings → Sync*): each device leaves a copy of its vaults and settings (and of the translations and commentaries you imported) on the BibleStudy server at Cloudflare, **encrypted on the device** with your pairing code. The server cannot read it; it is used **only for syncing**. At most 50 MB; deleted 90 days after the last use, or at once with *Delete my data from the server*. A **recovery code** brings your data back to a new device if all are lost; whoever has it (or the pairing code) can read your synced data, so keep it private.
 - **AI:** With Claude Code, Gemini CLI or Codex your question goes to that provider through your own sign-in; with your **own API key** it goes directly from your device to Anthropic, Google or OpenAI. With **Ollama**, everything stays local.
 - **Feedback:** A report from the form becomes a **public** ticket on GitHub, with program version and system (and the last error only if you tick it). No name or e-mail is sent. Under **My feedback** (bug symbol at the top or Settings → Feedback, on a phone under “More”) you see where your reports stand (sent, open, done) and my replies; when a new one comes, the app shows a notice at the start. For this the ticket only carries a one-way hash of a random code that stays on your device.
 - **Study together:** In the same network the other person sees your internet address. With a room code the relay passes on only end-to-end encrypted messages and stores nothing.

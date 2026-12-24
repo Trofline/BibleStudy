@@ -1,10 +1,12 @@
 # 13. Einstellungen
 
-Öffnen: Zahnrad oben rechts oder rechte Leiste → **Mehr → Einstellungen**. Die Einstellungen sind in Abschnitte gegliedert, die sich einklappen lassen; eine **Sprungliste** mit den vollen Namen bringt dich direkt zu einem Abschnitt.
+Öffnen: Zahnrad oben rechts oder rechte Leiste → **Optionen → Einstellungen**, am Handy *Mehr → Einstellungen*.
+
+Die Seite beginnt mit einer **Übersicht aus Kacheln**: *Aussehen, Lesen, Startseite, Bibeln herunterladen, Übersetzungen und Quellen, Plugins, Vaults, Sicherung, Synchronisieren, Fenster und Tastenkürzel, Programm und Start, KI, Hilfe, Updates, Feedback*. Ein Klick öffnet einen Bereich, der Pfeil oben führt zurück. Das **Suchfeld** oben findet jede Einstellung in allen Bereichen, zum Beispiel „Schrift“ oder „Landschaft“. Auch der Schalter für den **Einfach-Modus** steht oben (siehe [Kapitel 1.7](01-erste-schritte.md)).
 
 Alle Einstellungen werden automatisch gespeichert.
 
-## 13.1 Sprache
+## 13.1 Sprache (in *Aussehen*)
 
 Sprache der Oberfläche: Deutsch, Englisch, Spanisch, Französisch, Russisch.
 
@@ -12,28 +14,32 @@ Sprache der Oberfläche: Deutsch, Englisch, Spanisch, Französisch, Russisch.
 
 Deine Sprache fehlt? Speichere die **Vorlage mit der KI-Anweisung**, lass sie von einer KI übersetzen und **importiere die Sprachdatei**. Fehlende Texte bleiben Deutsch. *Nur fehlende Texte exportieren* spart bei einer unvollständigen Sprache Arbeit. Die Datei ist ein JSON, in dem der deutsche Text der Schlüssel ist.
 
-## 13.2 Darstellung
+## 13.2 Aussehen
 
+- **Lese-Stimmung:** Papier, Pergament, Sepia, Nachtblau oder Nachtschwarz für den Lesebereich.
 - **Design:** System, Hell, Dunkel.
 - **Akzentfarbe** des Programms: sechs fertige Farben oder mit **+** eine eigene (Farbwähler mit Vorschau; Hell und Dunkel werden so angepasst, dass Schrift lesbar bleibt). Eigene Farben entfernst du per Rechtsklick.
-- **Schrift:** Größe, Zeilenabstand, Blocksatz, leichter lesbare Schrift (zum Beispiel bei Legasthenie), hoher Kontrast.
+- **Schrift:** sechs Leseschriften mit Vorschau (Crimson Text ist der Standard), Größe, Zeilenabstand, **Textbreite**, Blocksatz, leichter lesbare Schrift (zum Beispiel bei Legasthenie), hoher Kontrast.
 - **Versnummern:** klein hochgestellt, normal im Text, ausblenden.
+- **Kapitel:** großer Anfangsbuchstabe, Psalmen und andere Dichtung in Verszeilen, eine dünne Linie, die zeigt, wie weit du bist.
+- **Überschriften:** welche gezeigt werden (deine eigenen, die der Übersetzung, beide oder keine) und wie groß.
 - **Worte Jesu** farbig hervorheben, mit eigener Farbe (unabhängig vom Farbschema; eigene Farben mit **+**).
 - **Worte Jesu ergänzen**: Bei Übersetzungen, die die Worte Jesu nicht selbst kennzeichnen (viele importierte Bibeln), werden sie aus der KJV geschätzt. Ganz rote Verse werden ganz rot, bei teilweise roten Versen zählt der Text in Anführungszeichen. Das ist eine Schätzung und kann an den Rändern danebenliegen. Kennzeichnet die importierte Datei die Worte Jesu selbst (OSIS, USFM, USX, Zefania, e-Sword, MySword, EPUB, Word, Webseiten), wird ihre Markierung genommen.
 - **Dunkler Hintergrund:** Nachtblau, Schwarz, Grau, Warm, Wald oder Violett (gilt im dunklen Design).
 - **Farbe der Auswahl:** Akzentfarbe (Standard), Grau oder Blau.
 - **Hebräisch:** Vokalzeichen und Akzentzeichen (Kantillation) ein-/ausblenden.
 - **Wortbedeutungen in meine Sprache übersetzen** (KI).
-- **Eigene Kommentare anzeigen** (BibleStudy bringt keine mit; du liest eigene Dateien ein, siehe [Kapitel 4.17](04-grundtext-wortstudie.md)) und der Knopf **Eigenen Kommentar einlesen …**.
-- **Animationen:** Seitenleiste, Reiter und Kapitel gleiten sanft ein; Stärke *Dezent* bis *Groß*.
+- **Eigene Kommentare anzeigen** (BibleStudy bringt keine mit; du liest eigene Dateien ein, siehe [Kapitel 4.17](04-grundtext-wortstudie.md)) und der Knopf **Eigenen Kommentar einlesen …**. **Kommentare im Lesetext** zeigt sie unter dem jeweiligen Vers, am Ende des Kapitels oder nur in der Seitenleiste; **Kommentare übersetzen** bringt sie in deine Sprache.
+- **Animationen:** Seitenleiste, Reiter und Kapitel gleiten sanft ein; Stärke *Dezent* bis *Groß*. **Reduzierte Bewegung** macht alle halb so stark.
+- **Glassy Look:** Leisten aus flüssigem Glas wie auf dem iPhone (an).
 - **Schließ-Animation:** wie sich das Programm verabschiedet: *Weich* (wegzoomen), *Unscharf* (verschwimmen), *Dezent* (nur ausblenden), *Röhrenfernseher* oder *Keine*.
 - **Großes Kapitel-Kopfstück** (sonst schlicht).
-- **Landschaft:** folgt der Uhrzeit, der **Jahreszeit** (Frühlingsgrün, Sommergold, Herbstlaub, Schnee) und bekommt ab und zu **Wetter**: Regen oder Schnee, immer dort, wo der Text davon erzählt (zum Beispiel 1. Mose 7 oder Psalm 147), sonst selten. Alles einzeln abschaltbar.
+- **Landschaft** des Buches hinter Kapitelkopf und Startseite: Sie lebt (Wolken, Wasser, Sterne), folgt der Uhrzeit, der **Jahreszeit** (Frühlingsgrün, Sommergold, Herbstlaub, Schnee) und bekommt ab und zu **Wetter**: Regen oder Schnee, immer dort, wo der Text davon erzählt (zum Beispiel 1. Mose 7 oder Psalm 147), sonst selten und so, wie es zum gezeigten Ort passt: Schnee ist am Sinai und in Jerusalem selten, am See Genezareth und auf dem Meer gibt es keinen, und die hohen Berge sind den ganzen Winter weiß. Alles einzeln abschaltbar.
 - **Ruhemodus:** Nach 3 Minuten ohne Eingabe füllt eine Landschaft mit dem Vers des Tages den Bildschirm. Eine Taste, die Maus oder ein Tippen bringt alles zurück. *Ruhemodus jetzt ansehen* zeigt ihn sofort.
 - **Programmsymbol** für Fenster, Taskleiste, Titelleiste und Startbild.
 - **Darstellung zurücksetzen.**
 
-## 13.3 Verhalten
+## 13.3 Lesen
 
 - Beim Start die **Startseite** zeigen.
 - Kapitel beim Weiterblättern (▶) als **gelesen** markieren.
@@ -42,6 +48,8 @@ Deine Sprache fehlt? Speichere die **Vorlage mit der KI-Anweisung**, lass sie vo
 - **Standard-Markierfarbe.**
 - **Farben über dem Text** beim Auswählen (standardmäßig an) und **Text markieren** wahlweise **Wort für Wort** (Standard) oder **Buchstabe für Buchstabe**.
 - **Markierungen aus anderen Übersetzungen mitzeigen** (gleiche Wörter oder Strong-Nummern).
+- **Klick auf einen Querverweis** öffnet ihn im Zusammenhang in einem neuen Reiter (aus).
+- **Kurzes Tippen spüren** beim Markieren und Abhaken und **Lesezeit auf dem Sperrbildschirm** (nur am Handy, siehe [Kapitel 19](19-handy.md)).
 - **Namen der Bibelbücher:** wie in der Übersetzung, immer Deutsch oder immer Englisch (auch die Kürzel in Auswahl und Diagrammen).
 - **Farbe der Untermarkierung:** Akzentfarbe, eine feste Farbe oder eine eigene (**+**).
 - **Audio** (die Suche findet es auch unter „Klang“ und „Sound“):
@@ -50,6 +58,7 @@ Deine Sprache fehlt? Speichere die **Vorlage mit der KI-Anweisung**, lass sie vo
   - **Audio-Lautstärke** für beides, auf jedem Gerät für sich.
 - **Vorlesen: Geschwindigkeit.**
 - **Vorlesen: Stimme.** Windows-Stimme oder natürliche Stimme (Piper, wird beim ersten Mal geladen).
+- **Erinnerung zum Lesen** ab einer Uhrzeit, wenn heute noch nichts gelesen wurde (siehe [Kapitel 7](07-planen.md)).
 - **Suchverlauf löschen.**
 
 ## 13.4 Fenster und Layouts
@@ -67,7 +76,7 @@ Fertige Layouts (ein Layout merkt sich auch die geteilte Ansicht und den Schalte
 - **Zusammen:** der Text mit *Zusammen studieren* in der Seitenleiste.
 - **Dashboard:** Text links, Bücher (Lexikon) und Notizen als eigene Fenster rechts daneben.
 
-Weitere Optionen:
+Weitere Optionen unter *Programm und Start*:
 
 - Mit Windows starten (nur mit der fertig installierten Programmdatei, nicht bei `dotnet run`),
 - Startzustand des Fensters: Normal, Maximiert, Minimiert,
@@ -76,7 +85,6 @@ Weitere Optionen:
 - Fensterposition und -größe merken,
 - Geöffnete Fenster (Dokumente, Bücher …) beim Start wiederherstellen.
 - **BibleStudy von überall nach vorn holen** mit einer Tastenkombination (Strg+Alt+B und drei weitere zur Wahl, nur Windows; liegt in der Karte *Tastenkürzel*, siehe [Kapitel 14](14-tastenkuerzel.md)),
-- **Erinnerung zum Lesen** ab einer Uhrzeit, wenn heute noch nichts gelesen wurde (unter *Lesen*, siehe [Kapitel 7](07-planen.md)).
 
 ## 13.5 Tastenkürzel
 
@@ -88,16 +96,20 @@ Ein **Vault** ist wie eine eigene Mappe für ein Studienprojekt: Markierungen, N
 
 - **Anlegen** erzeugt einen neuen Vault.
 - **Diesen Vault löschen …** löscht ihn endgültig mit allem, was darin ist. Vorher legt das Programm eine Sicherung an; danach lässt er sich nur noch daraus zurückholen.
+- **Diesen Vault umbenennen …** ändert seinen Namen.
+- **Gemeinsame Vaults:** Der Inhalt eines Vaults, den du hier ankreuzt (Markierungen, Dokumente, Explorer), wird in jedem anderen Vault mit gezeigt.
 
 ## 13.7 Eigene Übersetzung importieren
 
-*Datei wählen …* importiert eine Bibel aus einer Datei. Importierte Übersetzungen bleiben auf deinem Computer, nur für deinen privaten Gebrauch, und lassen sich unter „Importierte Übersetzungen“ wieder **entfernen**.
+Unter *Übersetzungen und Quellen* markiert der Stern deine **Lieblingsübersetzungen**: Sie stehen beim Wechseln der Übersetzung ganz oben, auch solche aus anderen Sprachen.
+
+*Datei wählen …* importiert eine Bibel aus einer Datei. Gelesen werden: e-Sword und MySword (`.bblx`, `.mybible`), SWORD-Module (`.zip`, `.conf`), Exporte aus Logos (Word, RTF, PDF), Zefania, OSIS, USX, USFM, EPUB, Word, OpenDocument, RTF, FictionBook, PDF, Webseiten (HTML), Markdown, Text, CSV und JSON. Bei Büchern und Dokumenten ist die Erkennung von Büchern, Kapiteln und Versen eine Schätzung, prüfe also das Ergebnis; dabei helfen **Mit KI korrigieren** und **Prüfbericht für KI speichern**. Kopiergeschützte Dateien (zum Beispiel Kindle) werden nicht gelesen. Importierte Übersetzungen bleiben auf deinem Computer, nur für deinen privaten Gebrauch, und lassen sich unter „Importierte Übersetzungen“ wieder **entfernen**. **Aktuelle Übersetzung als TXT exportieren …** schreibt die offene Übersetzung als Textdatei.
 
 ## 13.8 Offline
 
 *Gewählte Übersetzung offline verfügbar machen* lädt sie komplett. Es werden nur Texte geladen, die die Quelle zur freien Nutzung anbietet; Lizenz und Namensnennung stehen in der Fußzeile. Die Daten liegen lokal und gehören dir.
 
-**Alles herunterladen:** Der Knopf *Alles herunterladen …* (oben bei den Einstellungen für Daten) öffnet ein Fenster mit Haken für alles, was BibleStudy laden kann. Das meiste davon kommt nach der Einrichtung von selbst (Haken *Alles automatisch laden*); hier siehst du, was da ist, holst mehr dazu oder nimmst etwas weg: die gewählte Übersetzung oder alle in deiner Sprache, Querverweise, Personen und Orte, den Grundtext Wort für Wort, Strong-, STEPBible-, BDB- und LSJ-Wörterbuch, Textkritik, die Syntaxdaten für Griechisch und Hebräisch, die Stimmen zum Vorlesen und ein lokales KI-Modell für Ollama. Alles wird nacheinander geladen, du kannst weiterarbeiten. So wartest du später nie.
+**Alles herunterladen:** Der **Download-Manager** (*Einstellungen → Bibeln herunterladen → Download-Manager öffnen …*) öffnet ein Fenster mit Haken für alles, was BibleStudy laden kann. Das meiste davon kommt nach der Einrichtung von selbst (Haken *Alles automatisch laden*); hier siehst du, was da ist, holst mehr dazu oder nimmst etwas weg: die gewählte Übersetzung oder alle in deiner Sprache, Querverweise, Personen und Orte, den Grundtext Wort für Wort, Strong-, STEPBible-, BDB- und LSJ-Wörterbuch, Textkritik, die Syntaxdaten für Griechisch und Hebräisch, die Stimmen zum Vorlesen und ein lokales KI-Modell für Ollama. Alles wird nacheinander geladen, du kannst weiterarbeiten. So wartest du später nie.
 
 **Übersetzen ohne Internet:** Wählst du unter *KI und MCP* den Motor *Ollama*, übersetzt das Programm auch die englischen Wortbedeutungen (zum Beispiel im Satzdiagramm) mit dem lokalen Modell, ohne Netz und ohne Claude Code. Die Qualität hängt vom Modell ab.
 
@@ -116,13 +128,16 @@ Plugin-Ordner öffnen, **Neu einlesen**, Plugins erlauben, Anleitung für Autore
 
 ## 13.12 Feedback und Windows-Suche
 
-*Fehler melden …*, *Idee vorschlagen …*, *Feedback geben …* öffnen ein kleines Formular (auch über das Feedback-Symbol oben in der Leiste). **Ohne Konto:** *Senden* stellt es direkt als **öffentliches Ticket** auf GitHub, mit Programmversion und System und, nur wenn du es ankreuzt, dem letzten Fehler aus dem Protokoll; sonst nichts. Schreib also bitte nichts Persönliches hinein. *Lieber auf GitHub …* öffnet dasselbe Ticket stattdessen vorausgefüllt auf GitHub (dafür brauchst du ein GitHub-Konto). *Ideen und Fehler ansehen …* zeigt alle Tickets. *Letzten Fehler anzeigen* zeigt, was das Programm zuletzt protokolliert hat.
+*Fehler melden …*, *Idee vorschlagen …*, *Feedback geben …* öffnen ein kleines Formular (auch über das Feedback-Symbol oben in der Leiste). **Ohne Konto:** *Senden* stellt es direkt als **öffentliches Ticket** auf GitHub, mit Programmversion und System und, nur wenn du es ankreuzt, dem letzten Fehler aus dem Protokoll; sonst nichts. Schreib also bitte nichts Persönliches hinein. *Lieber auf GitHub …* öffnet dasselbe Ticket stattdessen vorausgefüllt auf GitHub (dafür brauchst du ein GitHub-Konto). *Ideen und Fehler ansehen …* zeigt alle Tickets. **Mein Feedback …** zeigt, wie es um deine Meldungen steht (gesendet, offen, erledigt), und die Antworten darauf; du kannst dort auch zurückschreiben. Deine Antworten sind ebenfalls öffentlich auf GitHub.
+
+*Letzten Fehler anzeigen* zeigt, was das Programm zuletzt protokolliert hat, mit den letzten Schritten davor (welche Knöpfe und Tasten, nie, was du getippt hast). Das Protokoll bleibt auf deinem Computer und ist höchstens 1 MB groß.
 
 *Im Startmenü eintragen (Windows-Suche)* sorgt dafür, dass Windows BibleStudy über seine Suche findet.
 
 ## 13.13 Sicherung und Austausch
 
 - **Exportieren …** schreibt den aktiven Vault (Markierungen, Ordner, Tags, Notizen, Dokumente, Leseliste, To-dos, Lesefortschritt) und deine Einstellungen als ZIP. **Importieren …** legt daraus einen neuen Vault an.
+- **Vaults exportieren …** schreibt mehrere Vaults auf einmal. **Einmischen rückgängig** nimmt den letzten Import zurück, der in einen Vault eingemischt wurde.
 - **Als Gast importieren …** öffnet die ZIP nur für diese Sitzung, zum Beispiel am Computer von jemand anderem: Der Gast-Vault wird nicht gesichert, nicht beim nächsten Start geöffnet und verschwindet beim Schließen des Programms. Vorhandene Vaults und Einstellungen bleiben unberührt.
 - **Als Obsidian-Vault exportieren …** (siehe [Kapitel 6](06-dokumente-wissen.md)).
 - **Markdown-Ordner einlesen …** (Gegenstück zum Export, siehe [Kapitel 5](05-notizen-markierungen-lesezeichen.md)).
@@ -134,13 +149,21 @@ Mehr in [Kapitel 15](15-sicherung-datenschutz.md).
 
 ## 13.14 KI
 
-Claude Code (mit Bibel-Werkzeugen) oder Ollama; die Anweisung für Claude; der MCP-Server (siehe [Kapitel 11](11-ki.md)).
+- **KI-Motor:** Claude Code, Gemini CLI, ChatGPT über Codex, ein **eigener API-Schlüssel** (Claude, Gemini oder ChatGPT, auch am Handy) oder **Ollama** (lokale KI, alles bleibt auf deinem Computer).
+- Die **Anweisung für die KI** wird jedem Gespräch vorangestellt und lässt sich frei ändern. Der Standardtext hat einen klaren Standpunkt (die Bibel allein ist Maßstab); **Neutral (ohne Standpunkt)** bietet einen ohne.
+- **Ollama:** Modell wählen, bei Bedarf selbst starten lassen, Wortbedeutungen damit übersetzen.
+- **MCP-Server** und **Programmierschnittstelle (API)** für andere Programme.
+
+Mehr in [Kapitel 11](11-ki.md).
 
 ## 13.15 Updates und Programm
 
-- **Jetzt nach Updates suchen.** Ab Version 1.6.7 lädt ein Update nur die geänderten Dateien (meist wenige MB), auf Windows, Linux und macOS. Startet die neue Version nicht, kommt die alte automatisch zurück. *Jetzt installieren* startet kurz neu und du liest genau dort weiter, wo du warst. *Beim Schließen installieren* lädt im Hintergrund und spielt das Update beim nächsten Beenden ein.
+- **Bei jedem Start nach Updates suchen** (eine Anfrage an GitHub, es werden keine Daten gesendet) und **Jetzt nach Updates suchen.** Ab Version 1.6.7 lädt ein Update nur die geänderten Dateien (meist wenige MB), auf Windows, Linux und macOS. Startet die neue Version nicht, kommt die alte automatisch zurück. *Jetzt installieren* startet kurz neu und du liest genau dort weiter, wo du warst. *Beim Schließen installieren* lädt im Hintergrund und spielt das Update beim nächsten Beenden ein.
+- **Updates automatisch installieren** (nur am Computer, standardmäßig an): Updates werden beim Start installiert, bevor du etwas tun kannst, oder beim Schließen, nie mitten in der Arbeit. Vorher werden deine Daten gesichert. Nimm den Haken weg, wenn du jedes Mal selbst entscheiden willst.
+- **Beta-Versionen erhalten** (nur am Computer, standardmäßig aus): Du bekommst jede Änderung, sobald sie fertig ist. Beta-Versionen sind weniger getestet. Schaltest du es aus, behältst du deine Version, bis die nächste volle Version erscheint.
+- **Andere Version installieren …** geht zu einer älteren Version zurück (ab 1.6.7) oder wählt eine bestimmte. Vorher werden deine Daten gesichert. Ältere Versionen zeigen vielleicht nicht, was du mit neueren Funktionen angelegt hast, es bleibt aber gespeichert.
 - **Update-Datei installieren …** Für Testversionen (Beta), die du als Datei `BibleStudy-Beta-….bsupdate` bekommen hast, ohne dass sie öffentlich erschienen sind. Vorher wird deine Arbeit gesichert, danach startet das Programm neu; klappt etwas nicht, kommt die bisherige Version von selbst zurück. Die nächste normale Version kommt danach wie gewohnt als Update. Auf Android installierst du eine Testversion als APK-Datei, auf dem iPhone über SideStore.
-- **Patch Notes** (was ist neu).
+- **Patch Notes** (was ist neu). Nach einem Update zeigt eine Seite *Neu in dieser Version* das Wichtigste.
 - **Nachrichten von BibleStudy zeigen:** Ab und zu schreibt der Entwickler eine kurze Nachricht an alle, zum Beispiel eine Einladung, die Beta zu testen. Sie erscheint einmal, ohne Update. Dafür liest das Programm eine Datei von GitHub; es werden keine Daten gesendet. Aktuelle Nachrichten findest du unter **Mitteilungen und Vorschläge** wieder.
 - **Projekt auf GitHub.**
 - **Programm neu starten.**
@@ -149,6 +172,14 @@ Claude Code (mit Bibel-Werkzeugen) oder Ollama; die Anweisung für Claude; der M
 ## 13.16 Uhr, Timer und Taskleiste
 
 - **Uhr unten rechts zeigen**: die Uhrzeit in der Statusleiste. Ein Klick auf die Uhr stellt einen **Timer** (5 bis 90 Minuten oder eine eigene Zeit). Die Restzeit steht neben der Uhr; ein Klick darauf hält den Timer an, setzt ihn fort oder beendet ihn. Ist er abgelaufen, kommt das Fenster nach vorn und eine Leiste bietet „Noch einmal“ an.
-- **Maximiert: automatisch ausgeblendete Taskleiste … einblenden** (nur Windows, standardmäßig aus): Ist die Windows-Taskleiste auf „automatisch ausblenden“ gestellt, kommt sie bei einem maximierten Programm sonst nicht hoch. Mit dieser Einstellung lässt das Fenster am Rand der Taskleiste eine Pixelzeile frei; fährt die Maus dorthin, erscheint die Taskleiste.
+- **Maximiert: automatisch ausgeblendete Taskleiste … einblenden** (nur Windows, standardmäßig an): Ist die Windows-Taskleiste auf „automatisch ausblenden“ gestellt, kommt sie bei einem maximierten Programm sonst nicht hoch. Mit dieser Einstellung lässt das Fenster am Rand der Taskleiste eine Pixelzeile frei; fährt die Maus dorthin, erscheint die Taskleiste.
 - Der **Marker-Knopf** oben neben den To-dos schaltet die Markierungen aller Vaults ein und aus, wie der Knopf in der Markierungsliste.
 - **Ablauf:** Im Timer-Menü (Klick auf die Uhr) schreibst du unter **Ablauf** die Teile einer Bibelstunde mit ihrer Zeit, z. B. Lied 5, Gebet 5, Bibelarbeit 40 Minuten („Beispiel einfügen“ füllt einen Vorschlag ein). **Ablauf starten** lässt die Teile nacheinander laufen: Neben der Uhr steht der Teil, der dran ist, und seine Restzeit. Ist ein Teil um, beginnt der nächste mit einem kurzen Ton und einer Meldung. **Nächster Teil** springt vorher weiter. Der Ablauf bleibt für das nächste Mal gespeichert.
+
+## 13.17 Startseite
+
+Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). Auch Teile einer Karte lassen sich ausblenden. *Standard wiederherstellen* holt alles zurück. Die Liste der Bibelbücher bleibt immer (siehe [Kapitel 2.2](02-lesen.md)).
+
+## 13.18 Synchronisieren
+
+Verbindet PC und Handy ohne Konto: QR-Code, Synchronisieren über das Internet oder einen Cloud-Ordner, Wiederherstellungscode, verlorenes Gerät. *Importierte Übersetzungen und Kommentare mit übertragen* nimmt deine eigenen Dateien mit; *Beim Schließen auf das Handy warten* sorgt dafür, dass das Handy den neuesten Stand hat. Wie es geht, steht in [Kapitel 19.3](19-handy.md).

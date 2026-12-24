@@ -23,7 +23,7 @@ Texte von Plugin-Übersetzungen liegen nur im Arbeitsspeicher, werden nie auf di
 
 ## 12.4 Eigene Plugins schreiben
 
-Die Anleitung steht in [PLUGINS.md](../../PLUGINS.md) (auch im Programm unter *Einstellungen → Anleitung für Plugin-Autoren*). Kurz:
+Die Anleitung steht in [PLUGINS.md](../../PLUGINS.md) (auch im Programm unter *Einstellungen → Plugins → Anleitung für Plugin-Autoren*). Kurz:
 
 - Ein Plugin ist ein Ordner mit einer `plugin.json` (id, Name, Version, Autor, Beschreibung, **contentNotice**, `provides`, `command`, `args`).
 - Anfragen und Antworten sind **je eine Zeile JSON** über Standardein- und -ausgabe. Eine Anfrage, die länger als 30 Sekunden dauert, wird abgebrochen und das Plugin neu gestartet.

@@ -8,7 +8,7 @@ This chapter is one of the core features: you don't just read a translation, you
 |---|---|---|
 | **Word study** | "Word study" toggle above the text, then click an underlined word | Original-text word, meaning, all occurrences |
 | **Original text** | Right sidebar → Verse → Original text | the whole clicked verse in the original, word by word |
-| **Strong's dictionary** | Right sidebar → Search → Strong's dictionary | Look up by number, word, transliteration or English meaning |
+| **Strong's dictionary** | Right sidebar → Learn → Strong's dictionary | Look up by number, word, transliteration or English meaning |
 
 ## 4.2 Strong's numbers
 
@@ -29,7 +29,7 @@ A word can have several numbers; in that case a card appears for each one.
 
 ## 4.4 The "Original text" tab
 
-The tab shows the clicked verse in the original, word by word with its meaning. Words can be clicked to learn more. For Hebrew you can show or hide vowel points and accent marks (cantillation) in the settings.
+The tab shows the clicked verse in the original: at the top the whole verse, below it a card for every word with its meaning. The switch **Hebrew | Greek** changes the language: the New Testament can also be read in Hebrew, where meaning, grammar and Strong's number are taken from the same word forms in the Old Testament (a word form that does not occur there has no information). Words can be clicked to learn more. For Hebrew you can show or hide vowel points and accent marks (cantillation) in the settings.
 
 ## 4.5 Dictionaries and lexicons
 
@@ -85,11 +85,11 @@ In the New Testament, the major Greek editions differ in some places. Right-clic
 
 The tab *Verse → Cross-references* shows verses that are related to the clicked verse, with vote count, strongest first. You can
 
-- **read a cross reference in context**: right click → *Open in context in a new tab* shows the whole chapter in a tab of its own with the verses of the reference highlighted, while your reader stays where it is. With *In its own window* (or by dragging the tab downward) you read both passages side by side. To make a plain click open it this way, switch that on under *Settings → Reading and behavior*,
-- **hide a cross reference permanently** (and show it again under *Settings → Hidden cross references …*),
+- **read a cross reference in context**: right click → *Open in context in a new tab* shows the whole chapter in a tab of its own with the verses of the reference highlighted, while your reader stays where it is. With *In its own window* (or by dragging the tab downward) you read both passages side by side. To make a plain click open it this way, switch that on under *Settings → Reading*,
+- **hide a cross reference permanently** (and show it again under *Settings → Translations and sources → Hidden cross references …*),
 - add an **own cross reference** (right-click the verse → *Add own cross reference …*): enter a passage and a short note. It appears as a golden chip with ★ below the verse and as a way back below the target verse; right-clicking the chip deletes it. Own cross references belong to the vault and are included in the backup.
 
-**What shows in the text and in the graph beside it** you set at the top under *View* (this applies to the whole program, not to one vault):
+**What shows in the text and in the graph beside it** you set at the top under *Cross-references* (this applies to the whole program, not to one vault):
 
 - **Which cross references:** *Printed and your own*, *Only mine* or *Printed only*.
 - **Minimum votes:** printed cross references with fewer votes are left out (for example 100: only the most important ones).
@@ -189,9 +189,12 @@ The list of parallels was compiled for this program and follows the usual divisi
 
 BibleStudy brings **no commentaries** and loads none from the net: what a commentary teaches is for you to judge. But you can **read in commentaries of your own**, ones you own or wrote yourself. They stay on your computer and are not checked.
 
-- **Reading in:** *Settings → Appearance → Read in own commentary …* or, in the **Commentaries** tab ("Books" rail), the button **Read in own commentary …**. Reading one in switches the commentaries on.
-- **Formats:** e-Sword commentaries (`.cmtx`), MySword commentaries (`.cmt.mybible`) and **Markdown or text files**. In such a file a line that holds only a Bible reference (also as a heading, bold or with a colon, for example `## John 3:16-18`) starts the entry for these verses; the lines below belong to it. A heading with a book and a chapter (`## John 3`) is the introduction of that chapter. A first heading that is no Bible reference becomes the name of the commentary.
-- **Reading:** The tab shows the entries of the open chapter; the verse clicked is highlighted. The verse overview shows the entry for the verse, **Quote in document** takes it over, and the search box above finds words in the whole commentary.
+- **Reading in:** *Settings → Look → Read in own commentary …* or, in the **Commentaries** tab (under *Books* in the **+** of the tab strip), the button **Read in own commentary …**. Reading one in switches the commentaries on and opens it.
+- **Formats:** e-Sword (`.cmtx`, `.cmti`), MySword (`.cmt.mybible`), MyBible (`.SQLite3`), theWord (`.cmt.twm`), SWORD (`.zip`, `.conf`, `.imp`), OSIS, an e-book (**EPUB**) or a **document** (Word, RTF, PDF, HTML, Markdown, text), also one exported from Logos. In an EPUB, notes that are numbered by verse ("26." or "1-3.") land at their verse. Copy-protected files are not read.
+- **Documents:** a line that holds only a Bible reference (also as a heading, bold or with a colon, for example `## John 3:16-18`) starts the entry for these verses; the lines below belong to it. A heading with a book and a chapter (`## John 3`) is the introduction of that chapter. A first heading that is no Bible reference becomes the name of the commentary.
+- **Reading:** The tab shows the entries of the open chapter; the verse clicked is highlighted. The verse overview shows the entries of **all** commentaries you have read in, the chosen one first. Works in several volumes change the volume by themselves. **Quote in document** takes it over, and the search box above finds words in the whole commentary.
+- **In the reading text:** *Settings → Look → Commentaries in the reading text* shows the notes under each verse, at the end of the chapter or only in the side panel. Long notes are shortened; *Read more* opens them.
+- **Translating:** *Translate commentaries* in the same place brings notes into your language, with Ollama (free, on your computer) or with the AI. Only notes you actually see are translated, each one once; *Show original* brings the original back. These are machine translations, so check important passages.
 - **Removing:** The **Remove** button takes the chosen commentary out of BibleStudy; your file stays. Reading the same file in again replaces the commentary of the same name.
 - **As notes:** *Import notes from e-Sword …* turns the entries of an e-Sword or MySword commentary into your own notes on the verses instead (see [Chapter 6.15](06-documents-knowledge.md)).
 
