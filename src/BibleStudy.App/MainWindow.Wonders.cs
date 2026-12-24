@@ -15,9 +15,9 @@ public partial class MainWindow
         {
             if (view is GlobeView globe) { globe.Label = r => Label(r); globe.OpenVerse += OpenWonderVerse; globe.CloseRequested += ShowReader; }
             if (view is LineageView line) { line.Label = r => Label(r); line.OpenVerse += OpenWonderVerse; line.CloseRequested += ShowReader; }
-            if (view is RoomsView rooms) { rooms.Label = r => Label(r); rooms.OpenVerse += OpenWonderVerse; rooms.CloseRequested += ShowReader; }
+            if (view is RoomsView rooms) { rooms.Label = r => Label(r); rooms.OpenVerse += OpenWonderVerse; rooms.CloseRequested += ShowReader; rooms.ShareRequested += ShareArt; }
             if (view is TranslateView own) ConnectTranslate(own);
-            if (view is ArtView art) { art.CloseRequested += ShowReader; art.ShareRequested += ShareArt; }
+            if (view is ArtView art) { art.CloseRequested += ShowReader; art.ShareRequested += p => ShareArt(p, L("Meine Bibel")); }
         };
         // whatever else takes the main area ends this page (so that the other pages need not know it)
         foreach (var pane in new Control[] { Home, ReaderHost, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane })
@@ -61,11 +61,11 @@ public partial class MainWindow
         return new BibleArt.Data(books, _read, marks);
     }
 
-    void ShareArt(RenderTargetBitmap picture)
+    void ShareArt(RenderTargetBitmap picture, string name)
     {
         using (picture)
         {
-            var path = Path.Combine(ExportFolder, $"{L("Meine Bibel")} {DateTime.Now:yyyy-MM-dd HH-mm-ss}.png");
+            var path = Path.Combine(ExportFolder, $"{name} {DateTime.Now:yyyy-MM-dd HH-mm-ss}.png");
             try { picture.Save(path); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = ex.Message; return; }
             StatusText.Text = L("Bild gespeichert: {0}", path);
