@@ -72,6 +72,8 @@ public sealed class RoomCanvas : Control
     /// <summary>How much of the left side lies under the card: the middle of the picture moves over.</summary>
     public double Covered { get => _covered; set { if (_covered == value) return; _covered = value; InvalidateVisual(); } }
     double _covered;
+    /// <summary>Drawn without the graphics card.</summary>
+    internal bool NoCard { get => _brush.NoCard; set => _brush.NoCard = value; }
     internal Vector3 Feet => _feet;
     internal bool Moving => _running;
 

@@ -24,6 +24,11 @@ sealed class RoomBrush
     /// <summary>The graphics card draws, and quickly: flames may move while nothing else does.</summary>
     public bool Fast => _fast;
     double _ms = 10;
+    /// <summary>The place whose first picture is in the log: before it and after it, as a crash while drawing leaves no error behind.</summary>
+    public string? Logged;
+    volatile bool _noCard;
+    /// <summary>The app ended while the graphics card drew this place (<see cref="RoomTrial"/>): it is drawn without it.</summary>
+    public bool NoCard { get => _noCard; set => _noCard = value; }
 
     /// <summary>After a picture: a slow device gets coarser ones while it moves, and finer ones again as soon as they are ready in time.</summary>
     public void Took(double ms, bool gpu)
@@ -47,7 +52,7 @@ sealed class RoomGround(Rect bounds, RoomBrush brush, RoomShot shot) : ICustomDr
     {
         if (context.TryGetFeature<ISkiaSharpApiLeaseFeature>() is not { } feature) return;
         using var lease = feature.Lease();
-        lock (brush.Gate) Paint(lease.SkCanvas, lease.GrContext);
+        lock (brush.Gate) Paint(lease.SkCanvas, brush.NoCard ? null : lease.GrContext);
     }
 
     void Paint(SKCanvas canvas, GRContext? card)
@@ -60,6 +65,8 @@ sealed class RoomGround(Rect bounds, RoomBrush brush, RoomShot shot) : ICustomDr
         if (gpu) scale = Math.Min(scale, AppPlatform.IsMobile ? 2 : 3);
         else if (w * h * scale * scale is var pixels && (shot.Moving ? RoomBrush.SoftwareMoving : RoomBrush.SoftwareStill) is var most && pixels > most) scale *= MathF.Sqrt(most / pixels);
         var info = new SKImageInfo(Math.Max(1, (int)MathF.Ceiling(w * scale)), Math.Max(1, (int)MathF.Ceiling(h * scale)), SKColorType.Rgba8888, SKAlphaType.Premul);
+        var first = brush.Logged != shot.Room.Id && shot.Cuts is null;
+        if (first) { brush.Logged = shot.Room.Id; ErrorLog.Trace($"3D {shot.Room.Id}: drawing, {info.Width}x{info.Height}, graphics card {(gpu ? "yes" : "no")}"); }
         using (var surface = card is not null ? SKSurface.Create(card, true, info, 4) : SKSurface.Create(info))
         {
             if (surface is null)   // the card cannot do it: straight onto the window
@@ -73,6 +80,7 @@ sealed class RoomGround(Rect bounds, RoomBrush brush, RoomShot shot) : ICustomDr
                 using var picture = surface.Snapshot(); canvas.DrawImage(picture, full, new SKSamplingOptions(SKFilterMode.Linear));
             }
         }
+        if (first) { card?.Flush(); ErrorLog.Trace($"3D {shot.Room.Id}: first picture done, {brush.Painter.Triangles} triangles, {watch.ElapsedMilliseconds} ms"); }
         if (shot.Moving) brush.Took(watch.Elapsed.TotalMilliseconds, gpu);
     }
 }

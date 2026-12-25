@@ -12,6 +12,24 @@ public class RoomTests
     static readonly string[] Ids = ["tabernacle", "solomon", "herod", "ezekiel", "ark"];
 
     [Fact]
+    public void APlaceThatEndedTheAppIsDrawnWithoutTheCardUntilTheNextVersion()
+    {
+        var file = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            var trial = new RoomTrial(file, "2.0.3");
+            Assert.True(trial.Begin("ark")); trial.Passed("ark"); Assert.True(trial.Begin("ark")); trial.Passed("ark");
+            Assert.False(File.Exists(file));
+            Assert.True(trial.Begin("tabernacle"));   // and the app ends
+            var after = new RoomTrial(file, "2.0.3");
+            Assert.False(after.Begin("tabernacle")); Assert.False(after.Begin("tabernacle"));
+            Assert.True(after.Begin("solomon")); after.Passed("solomon"); Assert.False(after.Begin("tabernacle"));
+            Assert.True(new RoomTrial(file, "2.0.4").Begin("tabernacle"));
+        }
+        finally { File.Delete(file); }
+    }
+
+    [Fact]
     public void EveryRowHasAllLanguages()
     {
         foreach (var group in NamedLists.Rows("data/rooms.txt").GroupBy(r => r[0]))

@@ -68,6 +68,9 @@ public sealed partial class LogBook(string path, string version, Func<DateTime>?
     /// <summary>One line about something worth knowing that is no error (for example a window that did not answer for a while).</summary>
     public void Note(string text) => Append($"{Stamp()} [note] {text}{Steps()}\n");
 
+    /// <summary>One short line that is on the disk at once: where the system ends the program from outside (a crash in the graphics part of a phone), nothing else is left to tell how far it came.</summary>
+    public void Trace(string text) => Append($"{Stamp()} [step] {text}\n");
+
     /// <summary>Writes an error. The place that caught it is added by the compiler.</summary>
     public void Write(Exception ex, bool crash = false, [CallerMemberName] string member = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {

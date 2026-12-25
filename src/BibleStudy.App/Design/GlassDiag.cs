@@ -35,6 +35,8 @@ public partial class MainWindow
         var show = Environment.GetEnvironmentVariable("BIBLESTUDY_GLASSDIAG_SHOW");
         if (show is "tools" or "more")
             DispatcherTimer.RunOnce(() => { if (!_phone) return; if (show == "tools") ShowToolsSheet(); else ShowMoreSheet(); }, TimeSpan.FromSeconds(25));
+        // …=rooms: every place in 3D is entered and walked through, station by station
+        if (show == "rooms") DispatcherTimer.RunOnce(() => _ = WalkRoomsAsync(), TimeSpan.FromSeconds(8));
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         timer.Tick += (_, _) =>
         {
@@ -51,5 +53,29 @@ public partial class MainWindow
             try { File.AppendAllText(Path.Combine(BibleStudy.Core.AppPaths.Root, "glassdiag.log"), line + Environment.NewLine); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         };
         timer.Start();
+    }
+    /// <summary>Each place as a person enters it (down from above, every station, once more from above), with a line for each step: the last line before a crash names the place.</summary>
+    async Task WalkRoomsAsync()
+    {
+        try
+        {
+            // the way a person comes: the start page first
+            ShowHome(); await Task.Delay(4000);
+            await ShowWonderAsync(Wonder.Rooms); await Task.Delay(2000);
+            var rooms = WonderPane.Rooms; var only = Environment.GetEnvironmentVariable("BIBLESTUDY_ROOM");
+            foreach (var place in BibleStudy.Core.Rooms.RoomInfo.Load().Where(p => string.IsNullOrEmpty(only) || p.Id == only))
+            {
+                Console.WriteLine($"[rooms] {place.Id}: build");
+                await rooms.EnterAsync(place);
+                Console.WriteLine($"[rooms] {place.Id}: {(rooms.Canvas.Shown is null ? "NOT BUILT" : "built")}, {Environment.WorkingSet >> 20} MB");
+                await Task.Delay(5000);
+                for (var i = 0; i < rooms.Canvas.StationCount; i++) { rooms.Canvas.GoTo(i); await Task.Delay(1500); Console.WriteLine($"[rooms] {place.Id}: station {i}"); }
+                rooms.Canvas.SeeFromAbove(true); await Task.Delay(3000);
+                Console.WriteLine($"[rooms] {place.Id}: done");
+                rooms.Choose();
+            }
+            Console.WriteLine("[rooms] all done");
+        }
+        catch (Exception ex) { Console.WriteLine("[rooms] FAILED " + ex); }
     }
 }
