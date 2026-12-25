@@ -14,11 +14,13 @@ workflow. These locks belong together:
 
 ## Setup (Intel Mac, macOS 15 or later, Xcode 26.6 at `/Applications/Xcode_26.6.app` and chosen as command line tools)
 
-1. Make the standard account and log in to it.
-2. GitHub: Settings → Actions → Runners → New self-hosted runner → macOS, x64. Run the commands of "Download" and the `config.sh` line
-   there; accept every suggestion with Enter. Do not run `run.sh`. The token on that page belongs in no chat and no file.
-3. Run `setup.sh` from this folder. Without it the lock (point 4) is missing.
-4. GitHub: Settings → Secrets and variables → Actions → Variables → `OWN_MAC` = `simulator iphone` (or only one of the two).
+1. In your everyday account: run `prepare.sh` from this folder. It lays the runner and the lock into `/Users/Shared/mac-runner`.
+2. Still there: `chmod 700 ~`, else the new account could read parts of your home folder. Turn off sleeping while on power (System
+   Settings → Battery → Options).
+3. Make a separate standard account and log in to it.
+4. There, double-click `/Users/Shared/mac-runner/start.command` and paste the token of GitHub: Settings → Actions → Runners → New
+   self-hosted runner. The token belongs in no chat and no file.
+5. GitHub: Settings → Secrets and variables → Actions → Variables → `OWN_MAC` = `simulator iphone` (or only one of the two).
 
 The account has to stay logged in (switching to another user is fine) and the Mac awake; otherwise jobs wait. If the Mac is away for
 longer, delete `OWN_MAC`. To remove the runner: `./svc.sh uninstall` in `~/actions-runner`, then remove it on the GitHub page.
