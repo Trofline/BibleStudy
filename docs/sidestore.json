@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "2.0.3",
+          "buildVersion": "72",
+          "date": "2026-12-25",
+          "localizedDescription": "## New in 2.0.3\n**Kind of update:** New feature, Improvement, Bug fix\n\n- **[New feature]** **Everything in one place:** under “Notes”, the new tab “Everything” brings together what is yours: bookmarked verses, notes, highlights and documents, the newest on top. Four tiles show only one kind, and one search field finds words, passages, folders and tags.\n- **[Improvement]** **Find it again faster:** after bookmarking a verse, “Show” takes you straight to your bookmarks. When you remove one, “Undo” brings it back.\n- **[Improvement]** **To-dos:** a calmer list with round check boxes, date and verse below the text, and finished to-dos folded away.\n- **[Improvement]** **Tidier Explorer:** fewer buttons, clear signs for every kind, and on a phone every entry shows its passage.\n- **[Bug fix]** On a phone the to-dos fit the screen and open as a sheet from below.\n- **[Bug fix]** On a phone “Undo” also shows above an open page.\n- **[Bug fix]** In the family tree, tapping a name in the search list now always works; before, sometimes only the list closed.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v2.0.3/BibleStudy-iOS-2.0.3.ipa",
+          "size": 58018866,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.0.2",
           "buildVersion": "70",
           "date": "2026-12-24",
