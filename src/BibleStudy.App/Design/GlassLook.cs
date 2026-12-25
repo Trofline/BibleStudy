@@ -522,7 +522,9 @@ public partial class MainWindow
         ComboBox.IsDropDownOpenProperty.Changed.AddClassHandler<ComboBox>((c, e) => { if (e.NewValue is true) _openDrops[c] = DateTime.UtcNow; else _openDrops.Remove(c); });
         ScrollViewer.ScrollChangedEvent.AddClassHandler<ScrollViewer>((sv, e) =>
         {
-            if (_openDrops.Count == 0 || Math.Abs(e.OffsetDelta.Y) < 0.5) return;
+            // (only the page itself: the event of the list inside the drop-down travels on through the box to the page around it, and the list
+            // closed under the finger as soon as it was scrolled, as if the entry under the finger had been chosen)
+            if (_openDrops.Count == 0 || Math.Abs(e.OffsetDelta.Y) < 0.5 || !ReferenceEquals(e.Source, sv)) return;
             // (not in the first moments: opening may bring the box into view itself)
             foreach (var (c, at) in _openDrops.ToList())
                 if ((DateTime.UtcNow - at).TotalMilliseconds > 350 && c.GetVisualAncestors().Contains(sv)) c.IsDropDownOpen = false;

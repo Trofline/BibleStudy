@@ -354,6 +354,50 @@ foreach (var (w, h) in sizes)
         void OpenExplorer() { CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("ExplorerTab", All)!.GetValue(null)!); Settle(1200); }
 
         report.Add($"== {w}x{h}_touch");
+        // the lists of the drop-downs: swiping scrolls them and chooses nothing, wherever the list stands; only a tap chooses
+        {
+            // (as on a phone, where every popup lies in the window itself)
+            win.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<Popup>(x)) { Setters = { new Avalonia.Styling.Setter(Popup.ShouldUseOverlayLayerProperty, true) } });
+            CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("SettingsTab", All)!.GetValue(null)!); Call("ShowSettingsArea", (int?)1); Settle(700);
+            var drop = win.FindControl<ComboBox>("ReminderTimeBox")!;
+            drop.IsEnabled = true; drop.BringIntoView(); Settle(500);
+            var last = drop.ItemCount - 1;
+            foreach (var (where, start, dy, sway) in new[] { ("Mitte, hoch", 24, -160.0, 0.0), ("Mitte, runter", 24, 160.0, 0.0), ("Mitte, kurz", 24, -14.0, 0.0), ("Mitte, schräg", 24, -120.0, 40.0), ("ganz unten, weiter hoch", last, -160.0, 0.0), ("ganz unten, kurz hoch", last, -14.0, 0.0), ("ganz unten, runter", last, 160.0, 0.0), ("ganz oben, weiter runter", 0, 160.0, 0.0), ("ganz oben, kurz runter", 0, 14.0, 0.0), ("ganz oben, hoch", 0, -160.0, 0.0) })
+            {
+                drop.SelectedIndex = start; Settle(100);
+                Tap(drop.TranslatePoint(new Point(drop.Bounds.Width / 2, drop.Bounds.Height / 2), win)!.Value); Settle(500);
+                var items = drop.GetRealizedContainers().OfType<ComboBoxItem>().Where(c => TopLevel.GetTopLevel(c) == win).ToList();
+                if (!drop.IsDropDownOpen || items.Count == 0) { Check($"Auswahlliste ({where}): geht auf", false, $"offen={drop.IsDropDownOpen}, {items.Count} Einträge im Fenster"); continue; }
+                var list = items[0].FindAncestorOfType<ScrollViewer>()!;
+                var from = list.TranslatePoint(new Point(list.Bounds.Width / 2, list.Bounds.Height / 2), win)!.Value; var was = list.Offset.Y;
+                T(RawPointerEventType.TouchBegin, from);
+                for (var i = 1; i <= 10; i++) { T(RawPointerEventType.TouchUpdate, new Point(from.X + sway * i / 10, from.Y + dy * i / 10)); Settle(16); }
+                T(RawPointerEventType.TouchEnd, new Point(from.X + sway, from.Y + dy)); Settle(400); id++;
+                var room = dy < 0 ? list.Extent.Height - list.Viewport.Height - was : was;
+                Check($"Auswahlliste ({where}): wischen wählt nichts", drop.IsDropDownOpen && drop.SelectedIndex == start && (room < 2 || Math.Abs(list.Offset.Y - was) > 2), $"offen={drop.IsDropDownOpen}, gewählt {start}→{drop.SelectedIndex}, gescrollt {was:0}→{list.Offset.Y:0} von {list.Extent.Height - list.Viewport.Height:0}");
+                drop.IsDropDownOpen = false; Settle(300);
+            }
+            Tap(drop.TranslatePoint(new Point(drop.Bounds.Width / 2, drop.Bounds.Height / 2), win)!.Value); Settle(500);
+            var other = drop.GetRealizedContainers().First(c => drop.IndexFromContainer(c) == 3);
+            Tap(other.TranslatePoint(new Point(other.Bounds.Width / 2, other.Bounds.Height / 2), win)!.Value);
+            Check("Auswahlliste: Tippen wählt den Eintrag", !drop.IsDropDownOpen && drop.SelectedIndex == 3, $"offen={drop.IsDropDownOpen}, gewählt {drop.SelectedIndex}");
+
+            // a menu: a swipe that ends on an entry does nothing, a tap runs it
+            var ran = 0;
+            var entries = Enumerable.Range(1, 4).Select(i => new MenuItem { Header = $"Eintrag {i}" }).ToList();
+            foreach (var m in entries) m.Click += (_, _) => ran++;
+            var flyout = new MenuFlyout { ItemsSource = entries };
+            flyout.ShowAt(drop); Settle(600);
+            Point Entry(int i) => entries[i].TranslatePoint(new Point(entries[i].Bounds.Width / 2, entries[i].Bounds.Height / 2), win)!.Value;
+            var inWindow = TopLevel.GetTopLevel(entries[0]) == win;
+            if (inWindow) Drag(Entry(3), Entry(1).Y - Entry(3).Y, 0);
+            Check("Menü: wischen führt nichts aus", inWindow && ran == 0 && flyout.IsOpen, $"im Fenster={inWindow}, ausgeführt {ran}, offen={flyout.IsOpen}");
+            if (!flyout.IsOpen) { flyout.ShowAt(drop); Settle(600); }
+            ran = 0;
+            if (inWindow) Tap(Entry(2));
+            Check("Menü: Tippen führt den Eintrag aus", ran == 1 && !flyout.IsOpen, $"ausgeführt {ran}, offen={flyout.IsOpen}");
+            CloseAll();
+        }
         {
             // the three dots on a tile of the canvas list open their menu and not the canvas behind them
             var vault = (BibleStudy.Core.Storage.VaultStore)Get("_vault")!;

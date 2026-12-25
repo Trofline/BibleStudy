@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace BibleStudy.App;
 
@@ -32,6 +34,45 @@ static class TouchTap
     /// moves nor its lifting reach the handlers of the window: a long press that waits for them alone would still open its menu in mid-scroll.
     /// </summary>
     public static bool StillRests(IPointer finger) => finger.Captured is not null;
+
+    static bool _slipGuard;
+
+    /// <summary>
+    /// The entry of a list, a drop-down or a menu is chosen by a tap, never by a swipe that ends on it. Avalonia looks only at where the finger
+    /// lifts: a list that cannot scroll further that way (its top, its end, a short menu) does not take the finger, and the entry that
+    /// was under it was chosen although the finger had moved.
+    /// </summary>
+    public static void InstallSlipGuard()
+    {
+        if (_slipGuard) return;
+        _slipGuard = true;
+        IPointer? finger = null;
+        Point down = default;
+        void Down(PointerPressedEventArgs e) { if (e.Pointer.Type == PointerType.Touch) { finger = e.Pointer; down = e.GetPosition(null); } }
+        void Up(Control entry, PointerReleasedEventArgs e)
+        {
+            if (e.Pointer != finger || e.Source is not Visual source) return;
+            // a button inside an entry keeps its own way (it would stay pressed)
+            if (source.GetSelfAndVisualAncestors().TakeWhile(v => v != entry).Any(v => v is Button)) return;
+            var p = e.GetPosition(null);
+            if (Math.Abs(p.X - down.X) > Slop || Math.Abs(p.Y - down.Y) > Slop) e.Handled = true;
+        }
+        InputElement.PointerPressedEvent.AddClassHandler<ListBoxItem>((_, e) => Down(e), RoutingStrategies.Tunnel, handledEventsToo: true);
+        InputElement.PointerPressedEvent.AddClassHandler<MenuItem>((_, e) => Down(e), RoutingStrategies.Tunnel, handledEventsToo: true);
+        InputElement.PointerReleasedEvent.AddClassHandler<ListBoxItem>(Up, RoutingStrategies.Tunnel);
+        InputElement.PointerReleasedEvent.AddClassHandler<MenuItem>(Up, RoutingStrategies.Tunnel);
+        // A finger inside a popup (the list of a drop-down, a menu) never scrolls the page behind it. At its top or end the list lets the finger
+        // go on to the page, which moved away under the list, and the drop-down closed. The page is around the popup on the way of the
+        // event, so gestures stop here for the press (the page does not begin to follow the finger) and go on for the moves (the list does).
+        IPointer? held = null;
+        InputElement.PointerPressedEvent.AddClassHandler<Popup>((_, e) => { if (e.Pointer.Type == PointerType.Touch) { held = e.Pointer; e.PreventGestureRecognition(); } }, RoutingStrategies.Bubble, handledEventsToo: true);
+        InputElement.PointerMovedEvent.AddClassHandler<Popup>((_, e) =>
+        {
+            if (held is null || e.Pointer != held) return;
+            held = null;   // once: later moves may be held back on purpose (a row that moves sideways, see InstallAxisLock)
+            if (e.Pointer is Pointer p) p.IsGestureRecognitionSkipped = false;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
 
     /// <summary>Like <c>PointerPressed +=</c>, but for a finger only after it lifted without having moved.</summary>
     public static void OnPress(this InputElement control, EventHandler<PointerPressedEventArgs> handler)
