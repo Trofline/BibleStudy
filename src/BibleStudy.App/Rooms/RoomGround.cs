@@ -26,6 +26,9 @@ sealed class RoomBrush
     double _ms = 10;
     /// <summary>The place whose first picture is in the log: before it and after it, as a crash while drawing leaves no error behind.</summary>
     public string? Logged;
+    volatile bool _noCard;
+    /// <summary>The app ended while the graphics card drew this place (<see cref="RoomTrial"/>): it is drawn without it.</summary>
+    public bool NoCard { get => _noCard; set => _noCard = value; }
 
     /// <summary>After a picture: a slow device gets coarser ones while it moves, and finer ones again as soon as they are ready in time.</summary>
     public void Took(double ms, bool gpu)
@@ -49,7 +52,7 @@ sealed class RoomGround(Rect bounds, RoomBrush brush, RoomShot shot) : ICustomDr
     {
         if (context.TryGetFeature<ISkiaSharpApiLeaseFeature>() is not { } feature) return;
         using var lease = feature.Lease();
-        lock (brush.Gate) Paint(lease.SkCanvas, lease.GrContext);
+        lock (brush.Gate) Paint(lease.SkCanvas, brush.NoCard ? null : lease.GrContext);
     }
 
     void Paint(SKCanvas canvas, GRContext? card)

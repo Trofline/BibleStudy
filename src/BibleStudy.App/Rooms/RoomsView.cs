@@ -27,6 +27,7 @@ public sealed class RoomsView : UserControl
     readonly RoomCanvas _canvas = new();
     readonly IReadOnlyList<RoomInfo> _places = RoomInfo.Load();
     RoomInfo? _place; CancellationTokenSource? _building;
+    readonly RoomTrial _trial = new(System.IO.Path.Combine(BibleStudy.Core.AppPaths.Root, "rooms-3d.txt"), BibleStudy.Core.AppPaths.Version);
 
     readonly Button _all = new() { Content = L("Alle Orte"), VerticalAlignment = VerticalAlignment.Center };
     readonly TextBlock _title = new() { FontSize = 16, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
@@ -202,6 +203,9 @@ public sealed class RoomsView : UserControl
             if (stop.IsCancellationRequested) return;
             _wait.IsVisible = false; _card.IsEnabled = true;
             ErrorLog.Trace($"3D {place.Id}: built, {room.Tree.All.Count} faces, {GC.GetTotalMemory(false) >> 20} MB in use");
+            _canvas.NoCard = !_trial.Begin(place.Id);
+            if (_canvas.NoCard) ErrorLog.Trace($"3D {place.Id}: the app ended here last time, now without the graphics card");
+            else DispatcherTimer.RunOnce(() => _trial.Passed(place.Id), TimeSpan.FromSeconds(10));
             _canvas.Show(room, place.Stations.Select(s => s.Name));
         }
         else { _wait.IsVisible = false; _card.IsEnabled = true; Tell(_canvas.Station); }

@@ -2327,7 +2327,10 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         T R<T>(string field) => (T)typeof(RoomCanvas).GetField(field, All)!.GetValue(room)!;
         void Still() => Wait(() => !R<bool>("_running"), 30);
         Check("places: five cards", rooms.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b)?.Length > 0) >= 5);
+        // as if the app had ended the last time the graphics card drew it
+        var trial = Path.Combine(BibleStudy.Core.AppPaths.Root, "rooms-3d.txt"); File.WriteAllLines(trial, [BibleStudy.Core.AppPaths.Version + " tabernacle"]);
         Click(Of("Die Stiftshütte")); Wait(() => room.Shown is not null, 60); Still();
+        Check("places: after the app ended in one it is drawn without the graphics card", (bool)typeof(RoomCanvas).GetProperty("NoCard", All)!.GetValue(room)!); File.Delete(trial);
         Check("places: the tabernacle stands", room.Shown?.Id == "tabernacle" && room.Station == 0 && !room.FromAbove);
         Click(Of("Nächste Station")); Still();
         System.Numerics.Vector3 Feet() => R<System.Numerics.Vector3>("_feet");
