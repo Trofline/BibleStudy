@@ -423,6 +423,7 @@ public static class SearchEngine
 
     static bool Word(string text, CorpusVerse v, Ctx c, List<(int, int)> spans)
     {
+        if (SearchQuery.HasNoSpaces(text) && !SearchQuery.HasWildcard(text.Trim('*'))) return Inside(text.Trim('*'), v, c, spans);
         if (!c.Matchers.TryGetValue(text, out var test)) c.Matchers[text] = test = Matcher(text, c.Options);
         var hit = false;
         for (var i = 0; i < v.Words.Length; i++)
@@ -430,6 +431,16 @@ public static class SearchEngine
             if (!test(v.Word(i, !c.Options.CaseSensitive, c.Options.Accents))) continue;
             hit = true; spans.Add(v.Words[i]);
         }
+        return hit;
+    }
+
+    /// <summary>Writing without spaces: nothing says where a word begins, so it is found wherever it stands (耶稣 in 于是耶稣说), whatever way of matching is chosen.</summary>
+    static bool Inside(string text, CorpusVerse v, Ctx c, List<(int, int)> spans)
+    {
+        var q = SearchQuery.Compare(text, !c.Options.CaseSensitive, c.Options.Accents);
+        var all = c.Options.Accents ? (c.Options.CaseSensitive ? v.Text : v.ExactLower) : c.Options.CaseSensitive ? v.Fold : v.Lower;
+        var hit = false;
+        for (var at = all.IndexOf(q, StringComparison.Ordinal); at >= 0; at = all.IndexOf(q, at + q.Length, StringComparison.Ordinal)) { hit = true; spans.Add((at, q.Length)); }
         return hit;
     }
 
@@ -493,7 +504,12 @@ public static class SearchEngine
     {
         var cs = c.Options.CaseSensitive;
         if (!c.Phrases.TryGetValue(node, out var q))
-            c.Phrases[node] = q = node.Words.Select(w => SearchQuery.Compare(w, !cs, c.Options.Accents)).Select<string, Func<string, bool>>(f => SearchQuery.HasWildcard(f) ? SearchQuery.WildcardRegex(f).IsMatch : t => t == f).ToArray();
+            c.Phrases[node] = q = node.Words.Select(w => SearchQuery.Compare(w, !cs, c.Options.Accents)).Select<string, Func<string, bool>>((f, i) =>
+                SearchQuery.HasWildcard(f) ? SearchQuery.WildcardRegex(f).IsMatch
+                // (without spaces a "word" is a clause: the phrase may begin in the middle of the first and end in the middle of the last)
+                : SearchQuery.HasNoSpaces(f) && i == 0 ? t => t.EndsWith(f, StringComparison.Ordinal)
+                : SearchQuery.HasNoSpaces(f) && i == node.Words.Count - 1 ? t => t.StartsWith(f, StringComparison.Ordinal)
+                : t => t == f).ToArray();
         var hit = false;
         for (var i = 0; i + q.Length <= v.Words.Length; i++)
         {

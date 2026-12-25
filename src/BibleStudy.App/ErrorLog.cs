@@ -53,6 +53,9 @@ static class ErrorLog
     /// <summary>One line written at once, for what may end the program without an error (see <see cref="LogBook.Trace"/>). Only words of the program.</summary>
     public static void Trace(string what) => Book.Trace(what);
 
+    /// <summary>The run is over (once; the end of the process says it too).</summary>
+    public static void End() => Book.End();
+
     static string SystemLine() =>
         $"{RuntimeInformation.OSDescription.Trim()} {RuntimeInformation.ProcessArchitecture} · {RuntimeInformation.FrameworkDescription} · {Environment.ProcessorCount} cores · {GC.GetGCMemoryInfo().TotalAvailableMemoryBytes >> 20} MB";
 

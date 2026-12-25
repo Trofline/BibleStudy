@@ -70,8 +70,10 @@ public class LogBookTests : IDisposable
     public void A_run_that_broke_off_is_noted_at_the_next_start()
     {
         Book().Start("a");
-        Book().Start("b");
-        Book().End();
+        var run = Book();
+        run.Start("b");
+        run.End();   // a quick update ends the run before it starts the new version ...
+        run.End();   // ... and the end of the process says it again: one line only
         Book().Start("c");
         var lines = File.ReadAllLines(Path.Combine(_dir, "errors.log"));
         Assert.DoesNotContain("did not end", lines[0]);
