@@ -180,8 +180,14 @@ public static partial class DocumentLinks
     public static IReadOnlyList<VerseSpan> Spans(string text)
     {
         var result = new List<VerseSpan>();
+        // names of several words first ("Первое послание Иоанна 3:16"): their last word alone may be another book
+        if (_own is { Long: { } several })
+            foreach (Match m in several.Matches(text))
+                if (BookId(m.Groups["b"].Value) is { } named && !NoPlace(m)) result.Add(SpanOf(m, m.Index, m.Length, named));
+        var first = result.Count;
         foreach (Match m in Verse().Matches(text))
         {
+            if (first > 0 && result.Take(first).Any(r => m.Index < r.Index + r.Length && m.Index + m.Length > r.Index)) continue;
             var lead = 0;
             if (!TryName(m.Groups["b"].Value, out var book))
             {
@@ -242,15 +248,57 @@ public static partial class DocumentLinks
         var name = raw.Trim();
         book = "";
         if (name.Length == 0) return false;
-        book = Names.Value.TryGetValue(Normalize(name), out var id) ? id : "";
+        book = Known(Normalize(name)) ?? "";
         if (book == "") return false;
         return !(char.IsLower(name[0]) && EverydayWords.Contains(Normalize(name)));
     }
 
-    static readonly HashSet<string> EverydayWords = ["mal", "hab", "am", "ex", "job", "mark", "mi", "hi"];
+    static readonly HashSet<string> EverydayWords = ["mal", "hab", "am", "ex", "job", "mark", "mi", "hi",
+        "numeros", "nombres", "hechos", "actes", "jueces", "juges", "cantar", "sal", "ef", "fil", "числа", "исход", "суд", "судеи", "плач", "марка", "мар", "лук", "луки", "дан", "ис", "соф", "рим"];
 
-    /// <summary>USFM id for a book name or abbreviation (German or English), or null.</summary>
-    public static string? BookId(string name) => Names.Value.TryGetValue(Normalize(name), out var id) ? id : null;
+    /// <summary>USFM id for a book name or abbreviation (the languages of the program and the open Bible's own names), or null.</summary>
+    public static string? BookId(string name)
+    {
+        var key = Normalize(name);
+        if ((Known(key) ?? Typed.Value.GetValueOrDefault(key)) is { } id) return id;
+        // "II Samuel", "1st John"
+        if (Numbered().Match(name) is not { Success: true } m) return null;
+        var number = m.Groups["n"].Value.ToUpperInvariant() switch { "I" or "1ST" => 1, "II" or "2ND" => 2, "III" or "3RD" => 3, "IV" => 4, _ => 5 };
+        return Known(number + Normalize(m.Groups["rest"].Value));
+    }
+
+    [GeneratedRegex(@"^\s*(?<n>I{1,3}|IV|V|1st|2nd|3rd)(?:\.\s*|\s+)(?<rest>\p{L}.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Numbered();
+
+    static readonly Lazy<Dictionary<string, string>> Typed = new(() => BookData.TypedNames.Split(' ').Select(p => p.Split(':')).ToDictionary(p => Normalize(p[0]), p => p[1]));
+
+    static string? Known(string normalized) =>
+        normalized.Length == 0 ? null : _own is { } own && own.Ids.TryGetValue(normalized, out var mine) ? mine : Names.Value.GetValueOrDefault(normalized);
+
+    sealed record OwnNames(Dictionary<string, string> Ids, Regex? Long);
+    static volatile OwnNames? _own;
+
+    /// <summary>
+    /// The names the open Bible gives its books: the program writes places with them ("Yohana 3:16"), so they have to be read back, in whatever
+    /// language the Bible is. They go before the names built in.
+    /// </summary>
+    public static void UseBookNames(IEnumerable<(string Id, string Name)> books)
+    {
+        var ids = new Dictionary<string, string>();
+        var several = new List<string>();
+        foreach (var (id, name) in books)
+        {
+            var key = Normalize(name);
+            if (key.Length < 2 || !name.Any(char.IsLetter) || !ids.TryAdd(key, id)) continue;
+            // one word with a number at most is found by the usual pattern
+            if (!OneWord().IsMatch(name)) several.Add(string.Join(@"\s+", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape)));
+        }
+        _own = ids.Count == 0 ? null : new(ids, several.Count == 0 ? null
+            : new Regex(@"(?<![\p{L}\p{M}\d])(?<b>" + string.Join('|', several.OrderByDescending(n => n.Length)) + @")\s*" + Place, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+    }
+
+    [GeneratedRegex(@"^(?:[1-5]\s?\.?\s?)?\p{L}{1,20}$")]
+    private static partial Regex OneWord();
 
     static string Normalize(string name)
     {
@@ -290,8 +338,16 @@ public static partial class DocumentLinks
             // full names other than the ones this program shows: "2. Chronik" (Luther, Elberfelder), Catholic and ecumenical Bibles
             ("1Chronik", "1CH"), ("2Chronik", "2CH"), ("1Chroniken", "1CH"), ("2Chroniken", "2CH"), ("Levitikus", "LEV"), ("Numeri", "NUM"), ("Deuteronomium", "DEU"),
             ("Ester", "EST"), ("Sprichwörter", "PRO"), ("Kohelet", "ECC"), ("Hohelied", "SNG"), ("Ezechiel", "EZK"), ("Zefanja", "ZEP"), ("Apokalypse", "REV"),
-            ("Jude", "JUD"), ("Offbg", "REV"), ("Offenb", "REV"),
+            ("Jude", "JUD"), ("Offbg", "REV"), ("Offenb", "REV"), ("Song of Songs", "SNG"), ("Hohes Lied", "SNG"), ("Prediger Salomo", "ECC"), ("Ruth", "RUT"), ("Qoh", "ECC"), ("Qohelet", "ECC"),
         }) map.TryAdd(Normalize(alt), id);
+        for (var i = 0; i < BookData.UsfmIds.Length; i++) map.TryAdd(Normalize(BookData.EnglishAbbreviations[i]), BookData.UsfmIds[i]);
+        // Spanish, French and Russian: names and the usual short forms, in the order of the books, several for one book with "|"
+        foreach (var list in new[] { BookData.SpanishNames, BookData.FrenchNames, BookData.RussianNames })
+        {
+            var books = list.Split(',');
+            for (var i = 0; i < books.Length; i++)
+                foreach (var name in books[i].Split('|')) map.TryAdd(Normalize(name), BookData.UsfmIds[i]);
+        }
         return map;
     }
 
@@ -302,7 +358,7 @@ public static partial class DocumentLinks
     const string Place = @"(?<c>[0-9]{1,3})\s*[,:]\s*(?<v>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:\s*[-–—]\s*(?:(?<ec>[0-9]{1,3})\s*[,:]\s*)?(?<e>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?![,:]\s*[0-9]))?(?:\.(?<more>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:[-–](?<moreEnd>[0-9]{1,3}))?(?![0-9]|[,:]\s*[0-9]))*(?:\s?ff?\.(?!\p{L}))?";
 
     // a number before the book name goes up to 5: "4. Mose" and "5. Mose" are books of their own
-    [GeneratedRegex(@"(?<![\p{L}\d])(?<b>(?:[1-5]\s?\.?\s?)?\p{L}{1,20}\.?)\s*" + Place)]
+    [GeneratedRegex(@"(?<![\p{L}\d])(?<b>(?i:song\s+of\s+(?:songs|solomon)|hohes\s+lied|prediger\s+salomo|cantar\s+de\s+los\s+cantares|cantique\s+des\s+cantiques|песн[ьи]\s+песней|иисус\s+навин)|(?:[1-5]\s?\.?\s?)?\p{L}{1,20}\.?)\s*" + Place)]
     private static partial Regex Verse();
 
     // a place without a book right after "(", ";", "vgl.", "und" … (its book is that of the reference before it)

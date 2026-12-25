@@ -69,6 +69,7 @@ static class DeltaFinish
         Process.GetCurrentProcess().Dispose();   // what is needed after the swap is loaded before it: those files may be replaced
         var version = "?";
         var restart = DeltaUpdate.RestartRequested(root);
+        ErrorLog.End();   // before the new version writes its start into the same log
         try
         {
             version = DeltaUpdate.WaitingVersion(root);

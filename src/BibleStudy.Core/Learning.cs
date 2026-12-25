@@ -76,7 +76,7 @@ public sealed class LearnStore(string path)
                 for (var attempt = 0; _cards is null && attempt < 5; attempt++)
                 {
                     try { _cards = JsonSerializer.Deserialize<Dictionary<string, CardState>>(File.ReadAllText(path)) ?? []; _locked = false; }
-                    catch (IOException) { Thread.Sleep(150); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Thread.Sleep(150); }
                     catch (JsonException)
                     {
                         // an unreadable file is kept next to it, so nothing is lost when new progress is saved

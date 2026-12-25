@@ -30,6 +30,8 @@ var shots = args.Length > 0 ? args[0] : Path.Combine(bin, "phone-shots");
 Directory.CreateDirectory(shots);
 var touchOnly = Environment.GetEnvironmentVariable("AUDIT_TOUCH_ONLY") == "1";
 var sizes = touchOnly ? new[] { (390, 844) } : new[] { (390, 844), (375, 667), (360, 740) };
+// one size only (AUDIT_WIDTH=375): the three can run side by side, each from its own copy of the bin folder
+if (int.TryParse(Environment.GetEnvironmentVariable("AUDIT_WIDTH"), out var onlyWidth)) sizes = [.. sizes.Where(s => s.Item1 == onlyWidth)];
 
 AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).WithInterFont().SetupWithoutStarting();
 MainWindow.NoShell = true;

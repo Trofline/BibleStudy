@@ -59,11 +59,22 @@ public sealed partial class LogBook(string path, string version, Func<DateTime>?
     /// <summary>The first line of a run: the system and the version. Says so when the run before did not end in order (closed by force, or a crash without a message).</summary>
     public void Start(string system, bool endsInOrder = true)
     {
+        lock (_gate) _running = true;
         var broken = endsInOrder && LastRunBrokeOff();
         Append($"{Stamp()} {StartMark} {version} · {system}{(broken ? " · the run before did not end in order" : "")}\n");
     }
 
-    public void End() => Append($"{Stamp()} {EndMark}\n");
+    /// <summary>
+    /// The last line of a run; only once. A quick update starts the new version before this process is gone, so the end is written before that:
+    /// otherwise the new run is told that the one before broke off, and a crash of the new run hides behind the end of the old one.
+    /// </summary>
+    public void End()
+    {
+        lock (_gate) { if (!_running) return; _running = false; }
+        Append($"{Stamp()} {EndMark}\n");
+    }
+
+    bool _running;
 
     /// <summary>One line about something worth knowing that is no error (for example a window that did not answer for a while).</summary>
     public void Note(string text) => Append($"{Stamp()} [note] {text}{Steps()}\n");

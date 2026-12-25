@@ -24,6 +24,12 @@ public class CommentaryRangesTests
         Assert.Equal([(1, 1), (16, 21), (22, 22)], t);
     }
 
+    [Theory]
+    [InlineData("١:١-٣ في البدء")]
+    [InlineData("3:16-99999999999 a slip of the pen")]
+    public void A_note_that_begins_with_digits_no_number_can_be_read_from_does_no_harm(string text) =>
+        Assert.Single(CommentaryRanges.Of("tyndale", Notes((16, text)), 3, 36));
+
     [Fact]
     public void Verse_by_verse_works_keep_single_verses_so_a_verse_without_note_gets_none()
     {

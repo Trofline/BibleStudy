@@ -475,6 +475,7 @@ public partial class MainWindow : AppWindow
             var loaded = ApplyBookNames(await _provider.GetBooksAsync(t.Id));
             if (generation != _booksGeneration) return;
             _books = loaded;
+            DocumentLinks.UseBookNames(_books.Select(b => (b.Id, b.CommonName)));   // places are written with these names, so they are read with them as well
             GraphPane.NamesChanged();
             BookBox.ItemsSource = _books;
             BookBox.SelectedItem = _books.FirstOrDefault(b => b.Id == prev) ?? _books.FirstOrDefault(b => b.Id == "JHN") ?? _books.FirstOrDefault();
