@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using BibleStudy.Core.Import;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.Core.Search;
@@ -33,9 +34,19 @@ public static partial class PassageParser
             if (m.Groups["v1"].Success)
             {
                 var v1 = int.Parse(m.Groups["v1"].Value);
+                // "3,16f." is 16 and 17, "3,16ff." some more; how many is up to the writer
+                var follow = v1 + m.Groups["f"].Length;
                 if (m.Groups["c2"].Success) result.Add(new(book, c, v1, int.Parse(m.Groups["v2"].Value), int.Parse(m.Groups["c2"].Value)));
-                else result.Add(new(book, c, v1, m.Groups["v2"].Success ? int.Parse(m.Groups["v2"].Value) : v1));
+                else result.Add(new(book, c, v1, m.Groups["v2"].Success ? int.Parse(m.Groups["v2"].Value) : follow));
+                // "3,16.18-20": the further verses are in the chapter the reference ended in
+                foreach (Capture more in m.Groups["more"].Captures)
+                {
+                    var ends = more.Value.Split('-', '–');
+                    result.Add(new(book, result[^1].ToChapter ?? result[^1].Chapter, Number(ends[0]), Number(ends[^1])));
+                }
             }
+            else if (BookData.HasOneChapter(book) && m.Groups["b"].Success && (c > 1 || m.Groups["cend"].Success))
+                result.Add(new(book, 1, c, m.Groups["cend"].Success ? int.Parse(m.Groups["cend"].Value) : c));   // "Jude 5", "Obadiah 3-5"
             else if (m.Groups["cend"].Success) result.Add(new(book, c, null, null, int.Parse(m.Groups["cend"].Value)));
             else if (!m.Groups["b"].Success && result.Count > 0 && result[^1].FromVerse is not null) result.Add(new(book, result[^1].Chapter, c, c)); // "Joh 3,16; 18"
             else result.Add(new(book, c, null, null));
@@ -45,7 +56,10 @@ public static partial class PassageParser
         return result;
     }
 
-    [GeneratedRegex(@"^(?<b>(?:[1-5]\s?\.?\s?)?\p{L}{1,20}\.?)?\s*(?<c>[0-9]{1,3})(?:\s*[,:]\s*(?<v1>[0-9]{1,3})(?:\s*[-–]\s*(?:(?<c2>[0-9]{1,3})\s*[,:]\s*)?(?<v2>[0-9]{1,3}))?|\s*[-–]\s*(?<cend>[0-9]{1,3}))?$")]
+    static int Number(string verse) => int.Parse(verse.Trim().TrimEnd('a', 'b', 'c', 'd', 'e'));
+
+    // The whole input has to be a passage and the name a book, so this may be generous: names of several words, "3.16" and "3 16" (a phone's number pad), "16a", "16ff.", "16.18"
+    [GeneratedRegex(@"^(?<b>(?:[1-5]\s?\.?\s?)?\p{L}[\p{L}\p{M}\s.'’-]{0,60}?\.?)?\s*(?<c>[0-9]{1,3})(?:(?:\s*[,:.]\s*|\s+)(?<v1>[0-9]{1,3})(?:[a-e]|\s?(?<f>ff?)\.?)?(?:\s*[-–—]\s*(?:(?<c2>[0-9]{1,3})\s*[,:]\s*)?(?<v2>[0-9]{1,3})[a-e]?)?(?:\s*[.,]\s*(?<more>[0-9]{1,3}[a-e]?(?:\s*[-–]\s*[0-9]{1,3}[a-e]?)?))*|\s*[-–—]\s*(?<cend>[0-9]{1,3}))?$")]
     private static partial Regex Segment();
 
     /// <summary>
@@ -67,6 +81,8 @@ public static partial class PassageParser
                 var list = new List<PassageRef>();
                 foreach (Match m in Inline().Matches(piece))
                     if (Parse(m.Value, out _) is { Count: > 0 } one) list.AddRange(one);
+                if (list.Count == 0)   // a name of several words ("Song of Solomon 2:1") in the middle of a line
+                    list.AddRange(DocumentLinks.Spans(piece).Select(s => new PassageRef(s.Ref.Book, s.Ref.Chapter, s.Ref.Verse, s.EndVerse, s.EndChapter > s.Ref.Chapter ? s.EndChapter : null)));
                 parsed = list.Count > 0 ? list : null;
             }
             if (parsed is null) { unknown.Add(piece.Length > 40 ? piece[..40] + "…" : piece); continue; }

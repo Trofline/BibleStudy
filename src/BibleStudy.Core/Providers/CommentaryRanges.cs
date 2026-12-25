@@ -14,7 +14,7 @@ public static partial class CommentaryRanges
     /// <summary>Works whose notes run on to the next note (they comment sections, not single verses).</summary>
     static readonly HashSet<string> Sectional = new(StringComparer.OrdinalIgnoreCase) { "matthew-henry", "keil-delitzsch", "john-calvin" };
 
-    [GeneratedRegex(@"^\s*(?:[1-3]?\s?\p{L}+\.?\s+)?(\d+):(\d+)\s*[-–—]\s*(?:(\d+):)?(\d+)")]
+    [GeneratedRegex(@"^\s*(?:[1-3]?\s?\p{L}+\.?\s+)?([0-9]{1,3}):([0-9]{1,3})\s*[-–—]\s*(?:([0-9]{1,3}):)?([0-9]{1,3})")]
     private static partial Regex StartsWithRange();
 
     /// <summary>The first and last verse of every note (in the order of the notes). <paramref name="lastVerse"/> is the last verse of the chapter (0: unknown).</summary>

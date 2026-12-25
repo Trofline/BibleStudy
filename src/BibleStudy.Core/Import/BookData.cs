@@ -41,6 +41,38 @@ public static class BookData
         "1 Cor", "2 Cor", "Gal", "Eph", "Phil", "Col", "1 Thess", "2 Thess", "1 Tim", "2 Tim", "Titus", "Phlm", "Heb", "Jas", "1 Pet", "2 Pet", "1 John", "2 John", "3 John", "Jude", "Rev",
     ];
 
+    // The names people type in the program's other languages, for reading places only (the same order; "|" between several names of one book).
+    // Short forms that mean something else in a text ("Is", "pH 7,4", "Ag") are in TypedNames: they would turn into links there.
+    public const string SpanishNames =
+        "Génesis|Gn,Éxodo|Éx,Levítico|Lv,Números|Núm|Nm,Deuteronomio|Dt,Josué,Jueces|Jue,Rut,1 Samuel,2 Samuel,1 Reyes|1 Re|1 Rey,2 Reyes|2 Re|2 Rey,1 Crónicas|1 Cr|1 Cró,2 Crónicas|2 Cr|2 Cró," +
+        "Esdras|Esd,Nehemías,Ester,Job,Salmos|Salmo|Sal,Proverbios,Eclesiastés|Ecl,Cantares|Cantar de los Cantares|Cantar|Cnt,Isaías,Jeremías,Lamentaciones,Ezequiel,Daniel|Dn,Oseas,Joel|Jl,Amós,Abdías|Abd," +
+        "Jonás,Miqueas|Miq,Nahúm,Habacuc,Sofonías|Sof,Hageo|Ageo,Zacarías|Zac,Malaquías,Mateo|San Mateo,Marcos|San Marcos|Mc,Lucas|San Lucas|Lc,Juan|San Juan,Hechos|Hch|Hech,Romanos,1 Corintios,2 Corintios," +
+        "Gálatas|Gál,Efesios|Ef,Filipenses|Flp|Fil,Colosenses,1 Tesalonicenses|1 Tes|1 Ts,2 Tesalonicenses|2 Tes|2 Ts,1 Timoteo|1 Tm,2 Timoteo|2 Tm,Tito,Filemón|Flm,Hebreos,Santiago|Stg|Sant,1 Pedro|1 Pe,2 Pedro|2 Pe," +
+        "1 Juan,2 Juan,3 Juan,Judas|San Judas,Apocalipsis|Apoc";
+
+    public const string FrenchNames =
+        "Genèse|Gn,Exode,Lévitique|Lv,Nombres,Deutéronome|Dt,Josué,Juges,Ruth,1 Samuel,2 Samuel,1 Rois,2 Rois,1 Chroniques,2 Chroniques,Esdras|Esd,Néhémie,Esther,Job,Psaumes|Psaume," +
+        "Proverbes,Ecclésiaste|Qohélet|Ecc,Cantique|Cantique des cantiques,Ésaïe|Isaïe,Jérémie,Lamentations,Ézéchiel,Daniel,Osée,Joël,Amos,Abdias,Jonas,Michée,Nahum,Habacuc|Habaquq|Habakuk,Sophonie,Aggée," +
+        "Zacharie,Malachie,Matthieu,Marc,Luc,Jean,Actes,Romains,1 Corinthiens|1 Co,2 Corinthiens|2 Co,Galates,Éphésiens,Philippiens,Colossiens,1 Thessaloniciens,2 Thessaloniciens,1 Timothée|1 Tm," +
+        "2 Timothée|2 Tm,Tite,Philémon,Hébreux,Jacques,1 Pierre,2 Pierre,1 Jean,2 Jean,3 Jean,Jude,Apocalypse";
+
+    // (Synodal order of the books of Kings: 1–2 Царств are Samuel)
+    public const string RussianNames =
+        "Бытие|Быт,Исход|Исх,Левит|Лев,Числа|Чис,Второзаконие|Втор,Иисус Навин|Навин|Нав,Судьи|Судей|Суд,Руфь|Руф,1 Царств|1 Цар|1 Самуила|1 Сам,2 Царств|2 Цар|2 Самуила|2 Сам,3 Царств|3 Цар,4 Царств|4 Цар,1 Паралипоменон|1 Пар," +
+        "2 Паралипоменон|2 Пар,Ездра|Ездры|Езд|Ездр,Неемия|Неемии|Неем,Есфирь|Есф,Иов|Иова,Псалом|Псалтирь|Псалтырь|Псалмы|Пс,Притчи|Притчи Соломона|Прит|Притч,Екклесиаст|Екклесиаста|Еккл|Екк,Песня Песней|Песнь Песней|Песни Песней|Песн," +
+        "Исаия|Исаии|Ис,Иеремия|Иеремии|Иер,Плач|Плач Иеремии,Иезекииль|Иезекииля|Иез,Даниил|Даниила|Дан,Осия|Осии,Иоиль|Иоиля|Иоил,Амос|Амоса,Авдий|Авдия|Авд,Иона|Ионы|Ион,Михей|Михея|Мих,Наум|Наума,Аввакум|Аввакума|Авв," +
+        "Софония|Софонии|Соф,Аггей|Аггея|Агг,Захария|Захарии|Зах,Малахия|Малахии|Мал,Матфей|Матфея|Мф|Матф,Марк|Марка|Мк|Мар,Лука|Луки|Лк|Лук,Иоанн|Ин|Иоан,Деяния|Деян,Римлянам|Рим,1 Коринфянам|1 Кор,2 Коринфянам|2 Кор," +
+        "Галатам|Гал,Ефесянам|Эфесянам|Еф,Филиппийцам|Флп|Фил,Колоссянам|Кол,1 Фессалоникийцам|1 Фес,2 Фессалоникийцам|2 Фес,1 Тимофею|1 Тим,2 Тимофею|2 Тим,Титу|Тит,Филимону|Флм,Евреям|Евр,Иаков|Иакова|Иак,1 Петра|1 Пет," +
+        "2 Петра|2 Пет,1 Иоанна|1 Ин|1 Иоан,2 Иоанна|2 Ин|2 Иоан,3 Иоанна|3 Ин|3 Иоан,Иуда|Иуды|Иуд,Откровение|Откр";
+
+    /// <summary>Short forms that count only where a place is typed (the search, a field for a passage), never in a running text.</summary>
+    public const string TypedNames =
+        "Is:ISA Es:ISA Os:HOS Ph:PHP Ag:HAG Ct:SNG Pr:PRO Ac:ACT Ne:NEH Ep:EPH He:HEB Ml:MAL Mr:MRK Rm:ROM Jr:JER Ga:GAL Za:ZEC Nb:NUM Ap:REV Jg:JDG Jb:JOB Jc:JAS " +
+        "1S:1SA 2S:2SA 1R:1KI 2R:2KI 1P:1PE 2P:2PE Иоанна:JHN";
+
+    /// <summary>The books of one chapter: "Jude 5" is its verse 5.</summary>
+    public static bool HasOneChapter(string usfm) => usfm is "OBA" or "PHM" or "2JN" or "3JN" or "JUD";
+
     /// <summary>Short book name for the UI language: German abbreviations in German, English ones otherwise; null for an unknown id.</summary>
     public static string? ShortName(string usfm, string uiLanguageCode)
     {

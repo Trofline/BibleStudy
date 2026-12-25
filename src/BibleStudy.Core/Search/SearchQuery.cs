@@ -30,6 +30,7 @@ public static partial class SearchQuery
     {
         if (c == 'ß') return 's';
         if (c < 128 || char.IsSurrogate(c)) return c;   // half of a character outside the basic plane (an emoji in an imported text) has no form of its own
+        if (c is >= '\uAC00' and <= '\uD7A3') return c;   // a Korean syllable comes apart into its letters, not into a letter and marks: only its first consonant was left
         var d = c.ToString().Normalize(NormalizationForm.FormD);
         foreach (var x in d) if (CharUnicodeInfo.GetUnicodeCategory(x) != UnicodeCategory.NonSpacingMark) return x;
         return c;
@@ -61,6 +62,9 @@ public static partial class SearchQuery
 
     /// <summary>The form of a text for comparing: with or without umlauts and accents, with or without capitals.</summary>
     public static string Compare(string s, bool lower, bool accents) => accents ? Exact(s, lower) : Fold(Composed(s), lower);
+
+    /// <summary>True for writing without spaces between the words (Chinese, Japanese, Thai, Lao, Burmese, Khmer, Tibetan): a "word" of the text is a whole clause there.</summary>
+    public static bool HasNoSpaces(string s) => s.Any(c => c is >= '\u0E00' and <= '\u109F' or >= '\u1780' and <= '\u17FF' or >= '\u3040' and <= '\u30FF' or >= '\u3400' and <= '\u9FFF' or >= '\uF900' and <= '\uFAFF');
 
     /// <summary>True when the text looks like a Strong number (G3056, h1).</summary>
     public static bool IsStrongId(string s) => StrongRx().IsMatch(s);

@@ -102,6 +102,7 @@ public partial class MainWindow
                 Dispatcher.UIThread.Post(() => OpenLayoutWindows(last), DispatcherPriority.Background);
         };
         Closing += OnWindowClosing;
+        Closed += (_, _) => _lan?.Stop();   // a comparison still running would ask the window for its data after it is gone (an error in the log at every quick close)
     }
 
     void ToggleMaximize() => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
