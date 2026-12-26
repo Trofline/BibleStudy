@@ -299,7 +299,8 @@ public partial class MainWindow : AppWindow
         Home.Resume = _vault.GetLastPosition() is { } last && _books.Any(b => b.Id == last.Book) ? (last.Book, last.Chapter, $"{BookName(last.Book)} {last.Chapter}") : null;
         Home.ReadingLine = ReadingLine();
         var recent = new List<(string, string, string, Action)>();
-        bool Shows(string part) => HomeLayout.Shows(_settings.HomeHidden, part);
+        var leftOut = HomeLeftOut;
+        bool Shows(string part) => HomeLayout.Shows(leftOut, part);
         if (Shows(HomeLayout.Due) && PlanTodayCard() is { } planCard) recent.Add((L("Heute dran"), planCard.Label, planCard.Hint, planCard.Go));   // the running reading plan comes first
         PrepareDaily();
         var dueCards = !Shows(HomeLayout.Due) ? 0 : Memory.Ids.Count(i => Memory.IsDue(i, DateTime.Now));
@@ -316,7 +317,7 @@ public partial class MainWindow : AppWindow
         }
         Home.Recent = recent;
         Home.Scenes = _settings.BookScenes;
-        (Home.Order, Home.Hidden) = (HomeLayout.Order(_settings.HomeOrder), _settings.HomeHidden);
+        (Home.Order, Home.Hidden) = (HomeLayout.Order(_settings.HomeOrder), leftOut);
         PrepareHomeHint();
         Home.Show(_books, _read, Home.OpenBook);
         Home.IsVisible = true; ReaderHost.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false;

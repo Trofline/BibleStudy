@@ -35,7 +35,7 @@ public static partial class FeatureGuide
             new("journey", K("Lesereise"), "Startseite › Lesereise",
                 K("Eine Karte aller 66 Bücher. Jedes gelesene Kapitel bringt mehr Licht auf die Karte.")) { Go = "cmd:home", Words = "Fortschritt Karte" },
             new("home-setup", K("Startseite anpassen"), "Einstellungen › Startseite",
-                K("Blende Karten der Startseite aus und ändere mit den Pfeilen ihre Reihenfolge. „Standard wiederherstellen“ holt alles zurück.")) { Go = "set:area:Startseite" },
+                K("Blende Karten der Startseite aus und ändere mit den Pfeilen ihre Reihenfolge. Unter „Entdecken“ fügst du weitere Ansichten hinzu, zum Beispiel Stammbaum, Karte oder Canvas. „Standard wiederherstellen“ holt alles zurück.")) { Go = "set:area:Startseite", Words = "Kachel Ansicht hinzufügen" },
             new("reading-tabs", K("Mehrere Lese-Reiter"), "Reiterleiste ＋ › Lesen – neuer Lese-Reiter",
                 K("Öffne mehrere Bibelstellen zugleich, wie Reiter im Browser. Jeder Reiter merkt sich Stelle, Übersetzung und Spalten, auch nach einem Neustart.")) { On = FeatureOn.Computer, Go = "cmd:text", Keys = "@newreadtab", Words = "Tabs" },
             new("split", K("Geteilte Ansicht"), "Geteilte Ansicht",

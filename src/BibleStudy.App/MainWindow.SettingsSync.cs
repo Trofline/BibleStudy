@@ -17,6 +17,7 @@ public partial class MainWindow
         [nameof(AppSettings.StartOnHome)] = () => StartHomeCheck.IsChecked = _settings.StartOnHome,
         [nameof(AppSettings.HomeOrder)] = HomeLayoutChanged,
         [nameof(AppSettings.HomeHidden)] = HomeLayoutChanged,
+        [nameof(AppSettings.HomeAdded)] = HomeLayoutChanged,
         [nameof(AppSettings.AutoMarkRead)] = () => AutoReadCheck.IsChecked = _settings.AutoMarkRead,
         [nameof(AppSettings.AutoTagBook)] = () => AutoTagCheck.IsChecked = _settings.AutoTagBook,
         [nameof(AppSettings.ReaderFont)] = () => { BuildFontPanel(); _ = RedrawChapterAsync(); },

@@ -12,7 +12,8 @@ public class HomeLayoutTests
     {
         var s = new AppSettings();
         Assert.Equal(Usual, HomeLayout.Order(s.HomeOrder));
-        Assert.All(HomeLayout.Blocks, b => Assert.True(HomeLayout.Shows(s.HomeHidden, b.Id) && b.Parts.All(p => HomeLayout.Shows(s.HomeHidden, p))));
+        var leftOut = HomeLayout.LeftOut(s.HomeHidden, s.HomeAdded);
+        Assert.All(HomeLayout.Blocks, b => Assert.True(HomeLayout.Shows(leftOut, b.Id) && b.Parts.All(p => HomeLayout.Shows(leftOut, p) != HomeLayout.Extras.Contains(p))));
         Assert.False(s.HomeHintSeen);
     }
 
@@ -38,6 +39,18 @@ public class HomeLayoutTests
     {
         Assert.False(HomeLayout.Shows([HomeLayout.Discover], HomeLayout.Globe));
         Assert.True(HomeLayout.Shows([HomeLayout.Globe], HomeLayout.Discover));
-        Assert.False(HomeLayout.Shows([HomeLayout.Globe, HomeLayout.Lineage, HomeLayout.Art, HomeLayout.Rooms], HomeLayout.Discover));
+        Assert.False(HomeLayout.Shows([HomeLayout.Globe, HomeLayout.Lineage, HomeLayout.Art, HomeLayout.Rooms, .. HomeLayout.Extras], HomeLayout.Discover));
+    }
+
+    [Fact]
+    public void A_further_view_is_there_once_it_was_added()
+    {
+        Assert.False(HomeLayout.Shows(HomeLayout.LeftOut([], []), HomeLayout.Family));
+        Assert.True(HomeLayout.Shows(HomeLayout.LeftOut([], [HomeLayout.Family]), HomeLayout.Family));
+        Assert.False(HomeLayout.Shows(HomeLayout.LeftOut([HomeLayout.Discover], [HomeLayout.Family]), HomeLayout.Family));
+        // the usual four left out: the block stays as long as something was added to it
+        List<string> four = [HomeLayout.Globe, HomeLayout.Lineage, HomeLayout.Art, HomeLayout.Rooms];
+        Assert.False(HomeLayout.Shows(HomeLayout.LeftOut(four, []), HomeLayout.Discover));
+        Assert.True(HomeLayout.Shows(HomeLayout.LeftOut(four, [HomeLayout.Canvas]), HomeLayout.Discover));
     }
 }

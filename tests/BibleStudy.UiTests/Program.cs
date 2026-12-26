@@ -2451,6 +2451,21 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("start page: all left out, the books stay", !Has("Lesereise") && !Has("Vers des Tages") && !home.GetVisualDescendants().OfType<DiscoverRow>().Any() && !Has("Bibel") && Has("Altes Testament") && Has("Neues Testament"), string.Join("|", Texts().Take(12)));
     foreach (var id in new[] { "hero", "daily", "journey", "discover" }) Tick(id, true);
     Tick("discover.globe", false); Tick("hero.greeting", false);
+    // views that are not there until they are added
+    Check("start page: the further views are off at first", BibleStudy.Core.HomeLayout.Extras.All(e => checks[e].IsChecked == false));
+    foreach (var e in BibleStudy.Core.HomeLayout.Extras) Tick(e, true);
+    Show(); Shot(win, "home-extras");
+    DiscoverRow Cards() => home.GetVisualDescendants().OfType<DiscoverRow>().First();
+    Check("start page: added views have their cards", Cards().Children.Count == 10 && set.HomeAdded.Count == 7 && Has("Canvas") && Has("Stammbaum"), $"{Cards().Children.Count}, {set.HomeAdded.Count}");
+    foreach (var (card, pane) in new[] { ("Graph", "GraphPane"), ("Karte", "MapPane"), ("Zeitleiste", "TimelinePane"), ("Stammbaum", "FamilyPane"), ("Canvas", "WonderPane"), ("Meine Übersetzung", "WonderPane"), ("Wissensgraph", "KnowledgePane") })
+    {
+        Show();
+        Cards().Children.OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == card).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Wait(() => C<Control>(pane).IsVisible, 5);
+        Check($"start page: the card {card} opens its view", C<Control>(pane).IsVisible && !home.IsVisible);
+    }
+    foreach (var e in BibleStudy.Core.HomeLayout.Extras.Skip(1)) Tick(e, false);
+    Tick("discover.graph", false);
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     Show();
@@ -2459,7 +2474,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("start page: a block moved to the top", Top("Lesereise") < Top("Bibel") && !rows["journey"].Up.IsEnabled && ((Panel)rows["journey"].Row.Parent!).Children[0] == rows["journey"].Row);
     var reset = win.GetLogicalDescendants().OfType<Button>().First(b => b.Content as string == "Standard wiederherstellen");
     reset.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Show();
-    Check("start page: as it was", set.HomeOrder.Count == 0 && set.HomeHidden.Count == 0 && checks.Values.All(c => c.IsChecked == true && c.IsEnabled) && Top("Bibel") < Top("Lesereise"));
+    Check("start page: as it was", set.HomeOrder.Count == 0 && set.HomeHidden.Count == 0 && set.HomeAdded.Count == 0 && checks.All(c => c.Value.IsChecked == !BibleStudy.Core.HomeLayout.Extras.Contains(c.Key) && c.Value.IsEnabled) && Top("Bibel") < Top("Lesereise"));
     Call("ShowReader"); Pump();
 }
 

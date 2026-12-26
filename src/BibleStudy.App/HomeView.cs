@@ -236,7 +236,7 @@ public sealed class HomeView : UserControl
                 case HomeLayout.Daily: BuildDaily(panel); break;
                 case HomeLayout.Journey: BuildJourneyCard(panel); break;
                 case HomeLayout.Discover when Discover is { } discover:
-                    panel.Children.Add(new DiscoverRow(discover, ArtOf, w => Shows(w switch { Wonder.Globe => HomeLayout.Globe, Wonder.Lineage => HomeLayout.Lineage, Wonder.Rooms => HomeLayout.Rooms, _ => HomeLayout.Art })));
+                    panel.Children.Add(new DiscoverRow(discover, ArtOf, Shows));
                     break;
                 case HomeLayout.Recent: BuildRecent(panel); break;
             }
@@ -653,8 +653,8 @@ public sealed class HomeView : UserControl
         panel.Children.Add(card);
     }
 
-    /// <summary>Opens the globe, the line from Adam to Jesus or the personal picture (the cards "Entdecken").</summary>
-    public Action<Wonder>? Discover;
+    /// <summary>Opens the view of a card of "Entdecken", named as in <see cref="HomeLayout"/>.</summary>
+    public Action<string>? Discover;
     public Func<BibleArt.Data>? ArtOf;
 
     /// <summary>Opens the map of all books.</summary>
