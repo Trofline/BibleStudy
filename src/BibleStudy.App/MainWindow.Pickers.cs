@@ -271,12 +271,13 @@ public partial class MainWindow
 
     // ---- language -----------------------------------------------------------------------------------------------------
 
-    void ShowLanguagePicker()
+    void ShowLanguagePicker() => PickLanguage(Anchor(LangBtn), LanguageBox.SelectedItem as string, lang => LanguageBox.SelectedItem = lang);
+
+    void PickLanguage(Control anchor, string? current, Action<string> pick)
     {
         var langs = (LanguageBox.ItemsSource as IEnumerable<string>)?.ToList() ?? _langs.ToList();
         if (langs.Count == 0) return;
         Flyout? flyout = null;
-        var current = LanguageBox.SelectedItem as string;
         var search = new TextBox { PlaceholderText = L("Sprache suchen …"), Margin = new(0, 0, 0, 10) };
         TapToType(search);
         var grid = new WrapPanel();
@@ -292,7 +293,7 @@ public partial class MainWindow
             {
                 if (q.Length > 0 && !SearchQuery.Fold(l + " " + LangLabel(l), true).Contains(q)) continue;
                 var lang = l;
-                makers.Add(() => PickerTile(LangLabel(lang), lang == current, () => { LanguageBox.SelectedItem = lang; flyout!.Hide(); }, 150, null, 38, LangLabel(lang) != lang ? lang : null));
+                makers.Add(() => PickerTile(LangLabel(lang), lang == current, () => { flyout!.Hide(); pick(lang); }, 150, null, 38, LangLabel(lang) != lang ? lang : null));
             }
             AddLazily(grid, makers, () => my == gen);
         }
@@ -300,7 +301,7 @@ public partial class MainWindow
         Fill();
         var stack = new StackPanel { Width = PW(660), Children = { search, new ScrollViewer { Content = grid, Height = Math.Min(430, Math.Max(250, Bounds.Height - 230)), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } } };
         flyout = NewPickerFlyout(stack);
-        flyout.ShowAt(Anchor(LangBtn));
+        flyout.ShowAt(anchor);
         if (!_phone) search.Focus();
     }
 
@@ -308,10 +309,16 @@ public partial class MainWindow
 
     void ShowTranslationPicker(Control? anchor = null)
     {
-        if (TranslationBox.ItemsSource is not IEnumerable<TranslationInfo> list) return;
-        var items = list.ToList();
+        if (TranslationBox.ItemsSource is IEnumerable<TranslationInfo> list)
+            PickTranslation(anchor ?? TransBtn, [.. list], (TranslationBox.SelectedItem as TranslationInfo)?.Id);
+    }
+
+    /// <param name="pick">What to do with the chosen translation; null = it becomes the main text.</param>
+    /// <param name="language">A button above the list that leads to the translations of another language (for a parallel column, which has no language button of its own).</param>
+    /// <param name="openAll">The long list is open from the start.</param>
+    void PickTranslation(Control anchor, List<TranslationInfo> items, string? current, Action<TranslationInfo>? pick = null, (string Name, Action Change)? language = null, bool openAll = false)
+    {
         Flyout? flyout = null;
-        var current = (TranslationBox.SelectedItem as TranslationInfo)?.Id;
         // the favourites first, as books on a shelf; the long list waits behind "All translations"
         var shelf = new WrapPanel { Width = PW(700) };
         StackPanel? all = null;
@@ -326,7 +333,7 @@ public partial class MainWindow
             var favs = FavoriteTranslationList();
             shelf.IsVisible = shelfHead.IsVisible = allBtn.IsVisible = favs.Count > 0;
             hint.IsVisible = favs.Count == 0;
-            foreach (var t in favs) shelf.Children.Add(ShelfBook(t, current, () => flyout!.Hide(), FillShelf));
+            foreach (var t in favs) shelf.Children.Add(ShelfBook(t, current, () => flyout!.Hide(), FillShelf, pick));
             FitWidth();
         }
         // the menu is as wide as the books on the shelf need (two books do not get a menu of 700 px); the list of all translations takes the full width
@@ -358,7 +365,7 @@ public partial class MainWindow
             var b = new Button { Content = content, Width = PW(340), Height = 52, Margin = new(0, 0, 6, 6), Padding = new(8, 0, 76, 0), CornerRadius = new(10), HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Background = t.Id == current ? Res("BsAccentSoft") : Res("BsSurface2"), Foreground = Res("BsText") };
             b.Classes.Add("ghost");
-            b.Click += (_, _) => { TranslationBox.SelectedItem = tr; flyout!.Hide(); };
+            b.Click += (_, _) => { if (pick is null) TranslationBox.SelectedItem = tr; flyout!.Hide(); if (tr.Id != current) pick?.Invoke(tr); };
             var menu = new MenuFlyout();
             var rename = new MenuItem { Header = L("Umbenennen …") };
             rename.Click += (_, _) => { flyout!.Hide(); ShowRenameTranslation(tr); };
@@ -415,14 +422,20 @@ public partial class MainWindow
         allBtn.Click += (_, _) => SetAllOpen(!all.IsVisible);
         FillShelf();
         var hasShelf = shelf.Children.Count > 0;
-        SetAllOpen(!hasShelf);
+        SetAllOpen(!hasShelf || openAll);
         if (hasShelf) Stagger(shelf.Children.OfType<Control>());
 
         var body = new StackPanel { Children = { shelfHead, shelf, allBtn, hint, all } };
+        if (language is { } other)
+        {
+            var otherBtn = new Button { Classes = { "seg" }, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 10), Content = PickerLabel(L("Sprache") + ": " + LangLabel(other.Name)) };
+            otherBtn.Click += (_, _) => { flyout!.Hide(); other.Change(); };
+            body.Children.Insert(0, otherBtn);
+        }
         frame = new Border { Child = new ScrollViewer { Content = body, MaxHeight = Math.Max(300, Bounds.Height - 130), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
         FitWidth();
         flyout = NewPickerFlyout(frame);
-        flyout.ShowAt(anchor ?? TransBtn);
+        flyout.ShowAt(anchor);
         if (!hasShelf && search.IsVisible && !_phone) search.Focus();
     }
 }

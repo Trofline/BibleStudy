@@ -88,7 +88,7 @@ Mehrere dieser Kürzel funktionieren auch, während du in einem Textfeld tippst 
 
 ## 14.4 Eigene Kürzel für Spaltenfarben und mehr
 
-Die Spaltenfarben der Parallel-Ansicht haben kein Tastenkürzel; sie liegen am Farb-Knopf der Parallel-Leiste.
+Die Spaltenfarben der Parallel-Ansicht haben kein Tastenkürzel; sie liegen in der *Ansicht der Spalten* (Knopf mit den Reglern) unter *Farben …*.
 
 ## 14.5 Lesen mit den Pfeiltasten
 

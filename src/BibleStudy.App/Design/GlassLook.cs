@@ -46,7 +46,7 @@ public partial class MainWindow
             if (_glassOn) ApplyGlassCardStyle();
         };
         // whatever changes whether the reading bar or the phone bar can float: work that out again
-        foreach (var c in new Control[] { TabBar, ReadBar, ParallelBar, ParallelHeader, AudioBar, QueueBar, FocusBar, SidePanel, SideSplitter })
+        foreach (var c in new Control[] { TabBar, ReadBar, ParallelHeader, AudioBar, QueueBar, FocusBar, SidePanel, SideSplitter })
             c.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == BoundsProperty) QueueGlassFloat(); };
         // the panels of the program as they come from MainWindow.axaml (taken at the start, before code builds rows and lists of its own:
         // those may be moved or removed by their code, which must find them where it put them)
@@ -571,7 +571,7 @@ public partial class MainWindow
         double top = 0, bottom = 0;
         if (_glassOn)
         {
-            if (!_phone && ReadBar.IsVisible && !_settings.SplitView && !_settings.FocusMode && !ParallelBar.IsVisible && !ParallelHeader.IsVisible)
+            if (!_phone && ReadBar.IsVisible && !_settings.SplitView && !_settings.FocusMode && !ParallelHeader.IsVisible)
                 top = ReadBar.Bounds.Height;
             if (_phone && _pNav is { IsVisible: true } nav && !AudioBar.IsVisible && !QueueBar.IsVisible && !FocusBar.IsVisible)
                 bottom = nav.Bounds.Height + nav.Margin.Top + nav.Margin.Bottom;
@@ -579,12 +579,12 @@ public partial class MainWindow
         ReadBar.ZIndex = top > 0 ? 50 : 0;
         // the scroll bar of the text runs up under the floating bar: its last button (word study) keeps clear of it
         ReadBar.Padding = new Thickness(16, 7, top > 0 ? 30 : 16, 7);
-        // with glass the side panel is a sheet that reaches up to the tab bar: the bars above the reader (tabs, reading bar, parallel
-        // columns) end where it begins, and it takes their height (Elias: the sheet as high as the tabs)
+        // with glass the side panel is a sheet that reaches up to the tab bar: the bars above the reader (tabs, reading
+        // bar) end where it begins, and it takes their height (Elias: the sheet as high as the tabs)
         var side = _glassOn && !_phone && SidePanel.IsVisible && !_settings.FocusMode;
         var beside = side ? new Thickness(0, 0, SidePanel.Width + SideGap + (SideSplitter.IsVisible ? SideSplitter.Width : 0), 0) : default;
         double lift = 0;
-        foreach (var bar in new Control[] { TabBar, ReadBar, ParallelBar })
+        foreach (var bar in new Control[] { TabBar, ReadBar })
         {
             bar.Margin = beside;
             if (side && bar.IsVisible) lift += bar.Bounds.Height;

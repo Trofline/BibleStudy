@@ -104,7 +104,7 @@ public partial class MainWindow
     static readonly HashSet<string> RedrawSettings = new(StringComparer.Ordinal)
     {
         nameof(AppSettings.JesusColor), nameof(AppSettings.CustomJesusColors), nameof(AppSettings.TranslationAliases), nameof(AppSettings.ParallelColors),
-        nameof(AppSettings.ShowDifferences), nameof(AppSettings.XrefInText), nameof(AppSettings.MarkBoth), nameof(AppSettings.MarkStrong), nameof(AppSettings.MarkWord),
+        nameof(AppSettings.ShowDifferences), nameof(AppSettings.ParallelSync), nameof(AppSettings.ParallelStacked), nameof(AppSettings.XrefInText), nameof(AppSettings.MarkBoth), nameof(AppSettings.MarkStrong), nameof(AppSettings.MarkWord),
     };
 
     /// <summary>Shows the settings that came from another device (see the class).</summary>

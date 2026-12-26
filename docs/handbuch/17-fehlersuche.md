@@ -30,7 +30,7 @@
 
 **Es bewegt sich zu viel, oder es ruckelt.** *Einstellungen → Aussehen → Reduzierte Bewegung* macht alle Animationen halb so stark; Animationen, Glassy Look und lebende Landschaften lassen sich auch einzeln abschalten.
 
-**Meine Parallel-Spalten haben zu ähnliche Farben.** Ändere sie über den Farb-Knopf in der Parallel-Leiste ([Kapitel 2.5](02-lesen.md)).
+**Meine Parallel-Spalten haben zu ähnliche Farben.** Ändere sie unter *Farben …* in der *Ansicht der Spalten* (Knopf mit den Reglern) ([Kapitel 2.5](02-lesen.md)).
 
 **Die Leiste ist zu voll.** Schalte in den Einstellungen den *Einfach-Modus* ein oder lagere selten gebrauchte Ansichten in eigene Fenster aus.
 
