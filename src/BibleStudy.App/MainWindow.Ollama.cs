@@ -95,9 +95,9 @@ public partial class MainWindow
         if (chat.HasHint) { chat.Messages.Children.Clear(); chat.HasHint = false; }
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
-        AddUserMessage(chat, text);
+        var ask = AddQuestion(chat, text, 12_000);   // a local model reads little at once
         AddAnswerHead(chat, string.IsNullOrWhiteSpace(_settings.OllamaModel) ? "Ollama" : _settings.OllamaModel, "Ollama");
-        chat.History.Add(new OllamaMessage("user", text));
+        chat.History.Add(new OllamaMessage("user", ask.Prompt, ask.Images));
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
         SetChatStatus(chat, "");

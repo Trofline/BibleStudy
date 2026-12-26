@@ -149,7 +149,7 @@ public partial class MainWindow
         if (chat.HasHint) { chat.Messages.Children.Clear(); chat.HasHint = false; }
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
-        AddUserMessage(chat, text);
+        var ask = AddQuestion(chat, text);
         AddAnswerHead(chat, AiApi.DisplayName(provider), _settings.AiApiModel);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
@@ -170,7 +170,7 @@ public partial class MainWindow
                     case AiApiBlockEnd: OnClaudeEvent(chat, new ClaudeBlockEnd()); break;
                 }
             });
-            await _aiApi.AskAsync(chat.Api, key, _settings.AiApiModel, AiSystemPrompt(), text, RunAiToolAsync, OnEvent, chat.Cts.Token);
+            await _aiApi.AskAsync(chat.Api, key, _settings.AiApiModel, AiSystemPrompt(), ask.Prompt, RunAiToolAsync, OnEvent, chat.Cts.Token, ask.Images);
             SetChatStatus(chat, "");
         }
         catch (OperationCanceledException) { SetChatStatus(chat, L("Abgebrochen.")); }

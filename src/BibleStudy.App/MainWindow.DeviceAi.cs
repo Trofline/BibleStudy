@@ -99,7 +99,8 @@ public partial class MainWindow
         if (chat.HasHint) { chat.Messages.Children.Clear(); chat.HasHint = false; }
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
-        AddUserMessage(chat, text);
+        var files = chat.Files.Where(f => f.Text.Length > 0).Select(f => new DeviceAiPassage(f.Name, f.Text, File: true)).ToList();
+        AddQuestion(chat, text);
         AddAnswerHead(chat, ai.Name);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
@@ -110,9 +111,10 @@ public partial class MainWindow
         var over = false;
         try
         {
-            var passages = await PassagesForAsync(text, chat.DeviceTurns.LastOrDefault()?.Question, cts.Token);
+            var passages = files.Concat(await PassagesForAsync(text, chat.DeviceTurns.LastOrDefault()?.Question, cts.Token, namedOnly: files.Count > 0)).ToList();
             var request = DeviceAiPrompt.Build(_settings.AiContext, Loc.Code, chat.DeviceTurns, passages, text, await ai.ContextAsync());
-            foreach (var p in request.Passages) AddToolNote(chat, p.Reference);   // the user sees what the answer rests on
+            if (files.Any(f => !request.Passages.Contains(f))) AddFileNote(chat, L("Die KI dieses Handys liest nur wenig Text auf einmal. Sie hat nur einen Teil der Dateien bekommen; mit einem eigenen API-Schlüssel geht mehr."));
+            foreach (var p in request.Passages.Where(p => !p.File)) AddToolNote(chat, p.Reference);   // the user sees what the answer rests on
             var answer = await ai.AskAsync(request, soFar => Dispatcher.UIThread.Post(() => { if (!over) Show(soFar); }), cts.Token);
             over = true;
             Show(answer);
@@ -146,11 +148,15 @@ public partial class MainWindow
     [GeneratedRegex(@"\b(kapitel|chapter|cap[ií]tulo|chapitre)\b|глав", RegexOptions.IgnoreCase)]
     private static partial Regex ChapterWord();
 
+    /// <summary>"this verse", "here" in the languages of the program: then the question is about the clicked verse. (Not the "ce" of "qu'est-ce que".)</summary>
+    [GeneratedRegex(@"\b(dies\w*|hier|vers|verse|verset|vers[ií]culo|this|here|est[eao]|aqu[ií]|(?<!-)ce(t|tte)?|ici|здесь|это\w*|эти\w*)\b|стих", RegexOptions.IgnoreCase)]
+    private static partial Regex HereWord();
+
     /// <summary>
     /// The passages for a question, the most important first: those it names, else the open chapter when it speaks of the chapter, else the
-    /// clicked verse and the verses closest in meaning. What cannot be had (no internet, no language file) is left out: the question is asked anyway.
+    /// verses closest in meaning and the clicked verse (that one first when the question is about it). What cannot be had (no internet, no language file) is left out: the question is asked anyway.
     /// </summary>
-    async Task<List<DeviceAiPassage>> PassagesForAsync(string question, string? before, CancellationToken ct)
+    async Task<List<DeviceAiPassage>> PassagesForAsync(string question, string? before, CancellationToken ct, bool namedOnly = false)
     {
         var found = new List<DeviceAiPassage>();
         if (TranslationBox.SelectedItem is not TranslationInfo t) return found;
@@ -164,9 +170,11 @@ public partial class MainWindow
                 var last = p.ToChapter is { } c && c != p.Chapter ? int.MaxValue : p.ToVerse ?? p.FromVerse ?? int.MaxValue;
                 Add(p.Book, (await _provider.GetChapterAsync(t.Id, p.Book, p.Chapter)).Verses, p.Chapter, p.FromVerse, last);
             }
-            if (found.Count > 0) return found;
+            if (found.Count > 0 || namedOnly) return found;
             if (ChapterWord().IsMatch(question) && _curChapterData is { } open) { Add(_curBook, open.Verses, _curChapter, null, int.MaxValue); return found; }
-            if (_selected is { } v && _curChapterData is { } here)
+            // "what does this verse mean?": the clicked one leads; in a question about something else it comes last, or a small model talks about it
+            var aboutHere = HereWord().IsMatch(question);
+            if (aboutHere && _selected is { } v && _curChapterData is { } here)
             {
                 Add(_curBook, here.Verses, _curChapter, v, v);
                 Add(_curBook, here.Verses, _curChapter, Math.Max(1, v - 2), v + 2);   // what stands around it
@@ -174,6 +182,7 @@ public partial class MainWindow
             // "and what does that mean?" says too little on its own: the question before it helps the search
             var wanted = before is not null && question.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length < 6 ? before + " " + question : question;
             foreach (var hit in await ClosestVersesAsync(t, wanted, 8)) if (found.All(f => f.Reference != Label(hit.Ref))) found.Add(new(Label(hit.Ref), hit.Text));
+            if (!aboutHere && _selected is { } clicked && _curChapterData is { } chapter) Add(_curBook, chapter.Verses, _curChapter, clicked, clicked);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex) { ErrorLog.Write(ex); }

@@ -527,6 +527,8 @@ public static partial class FeatureGuide
                 K("Stell eine Frage zur Bibel. Die KI schlägt mit den Werkzeugen dieses Programms nach. Sie kann sich irren: Prüfe die Antwort am Text.")) { Go = "tab:ai", Words = "Claude ChatGPT Gemini fragen künstliche Intelligenz Chat" },
             new("ai-chats", K("Mehrere KI-Gespräche und speichern"), "KI",
                 K("Der Stift oben öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument. Auch eine einzelne Antwort lässt sich speichern.")) { Go = "tab:ai", Words = "Verlauf neues Gespräch Dokument" },
+            new("ai-files", K("Dateien und Bilder für die KI"), "KI",
+                K("Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.")) { Go = "tab:ai", Words = "Anhang anhängen Büroklammer PDF Word Foto Screenshot Dokument Bild hochladen" },
             new("ai-engine", K("KI auswählen"), "Einstellungen › KI › KI-Motor",
                 K("Wähle, welche KI antwortet: Claude Code, Gemini, ChatGPT, dein eigener Schlüssel oder Ollama auf deinem Computer.")) { On = FeatureOn.Computer, Go = "set:AiEngineBox", Words = "Claude Code Codex Gemini CLI Motor Modell" },
             new("ai-phone", K("Eingebaute KI des Handys"), "Einstellungen › KI › KI dieses Handys",

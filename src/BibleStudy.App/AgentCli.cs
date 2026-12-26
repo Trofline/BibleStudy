@@ -105,7 +105,7 @@ public static class AgentCli
 
     /// <summary>Asks Codex (codex exec --json) with the user's ChatGPT login. Read-only sandbox, only our MCP server added; sessions continue with exec resume.</summary>
     public static Task RunCodexAsync(string exe, string workDir, string prompt, string? sessionId, string systemPrompt, string mcpExe,
-        string? model, Action<ClaudeEvent> onEvent, CancellationToken ct)
+        string? model, Action<ClaudeEvent> onEvent, CancellationToken ct, IReadOnlyList<BibleStudy.Core.Ai.AiImage>? images = null)
     {
         Directory.CreateDirectory(workDir);
         var args = new List<string>
@@ -117,6 +117,14 @@ public static class AgentCli
         };
         if (!string.IsNullOrWhiteSpace(model)) args.AddRange(["--model", model]);
         if (!string.IsNullOrWhiteSpace(sessionId)) args.AddRange(["resume", sessionId]);
+        // pictures come as files, named from its working folder; "=" because the option would otherwise swallow what follows
+        foreach (var old in Directory.GetFiles(workDir, "picture*")) File.Delete(old);
+        for (var i = 0; i < (images?.Count ?? 0); i++)
+        {
+            var file = $"picture{i + 1}." + images![i].Mime.Split('/')[^1];
+            File.WriteAllBytes(Path.Combine(workDir, file), images[i].Data);
+            args.Add("--image=" + file);
+        }
         args.Add("-");   // the question comes on stdin
         var input = string.IsNullOrWhiteSpace(sessionId) ? WithInstruction(systemPrompt, prompt) : prompt;
         string? session = sessionId, lastError = null;

@@ -20,7 +20,7 @@ public partial class MainWindow
         {
             switch (chat.Messages.Children[i])
             {
-                case Border { Child: SelectableTextBlock u } when !string.IsNullOrWhiteSpace(u.Text): parts.Add((true, u.Text!.Trim())); break;
+                case Border { Child: SelectableTextBlock u } b when !string.IsNullOrWhiteSpace(u.Text): parts.Add((true, u.Text!.Trim() + (b.Tag is string files ? "\n\n" + files : ""))); break;
                 case SelectableTextBlock a when TextOf(a) is { Length: > 0 } text:
                     if (parts.Count > 0 && !parts[^1].Item1) parts[^1] = (false, parts[^1].Item2 + "\n\n" + text); else parts.Add((false, text));
                     break;

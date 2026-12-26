@@ -5649,5 +5649,21 @@
   "Noch keine KI eingerichtet": "No AI set up yet",
   "Sie antwortet jetzt.": "It answers now.",
   "Such dir einen Weg aus. Es geht auch kostenlos.": "Pick a way. It also works for free.",
-  "Wähle einen Anbieter, hole dort einen Schlüssel und füge ihn ein. Bei Google AI Studio gibt es einen kostenlosen für Gemini. Er bleibt sicher auf deinem Gerät.": "Choose a provider, get a key there and paste it in. Google AI Studio has a free one for Gemini. It stays safely on your device."
+  "Wähle einen Anbieter, hole dort einen Schlüssel und füge ihn ein. Bei Google AI Studio gibt es einen kostenlosen für Gemini. Er bleibt sicher auf deinem Gerät.": "Choose a provider, get a key there and paste it in. Google AI Studio has a free one for Gemini. It stays safely on your device.",
+  "{0} ist zu groß für die KI.": "{0} is too large for the AI.",
+  "{0}: Dieses Bildformat kann BibleStudy nicht lesen. Speichere das Bild als JPG oder PNG.": "{0}: BibleStudy cannot read this picture format. Save the picture as JPG or PNG.",
+  "Bildschirmfoto": "Screenshot",
+  "Datei oder Bild anhängen": "Attach a file or picture",
+  "Dateien und Bilder für die KI": "Files and pictures for the AI",
+  "Dateien: {0}": "Files: {0}",
+  "Die Dateien sind zu lang für eine Frage. Die KI hat nur den Anfang bekommen.": "The files are too long for one question. The AI only got the beginning.",
+  "Die KI dieses Handys liest hier nur Text, keine Bilder. Mit einem eigenen API-Schlüssel geht es, bei Google AI Studio auch kostenlos (Einstellungen → KI).": "This phone's AI only reads text here, no pictures. It works with your own API key, also for free from Google AI Studio (Settings → AI).",
+  "Die KI dieses Handys liest nur wenig Text auf einmal. Sie hat nur einen Teil der Dateien bekommen; mit einem eigenen API-Schlüssel geht mehr.": "This phone's AI reads only a little text at a time. It got only part of the files; with your own API key more is possible.",
+  "Dieses Ollama-Modell versteht keine Bilder. Wähle ein Modell, das Bilder kann, zum Beispiel gemma3.": "This Ollama model does not understand pictures. Choose one that does, for example gemma3.",
+  "Erkläre mir, was darin steht.": "Explain to me what it says.",
+  "Foto oder Screenshot": "Photo or screenshot",
+  "Gemini CLI nimmt hier keine Bilder an, nur Dokumente mit Text. Mit einem Gemini-Schlüssel aus Google AI Studio geht es (Einstellungen → KI).": "Gemini CLI takes no pictures here, only documents with text. It works with a Gemini key from Google AI Studio (Settings → AI).",
+  "In dieser Datei steht kein Text.": "There is no text in this file.",
+  "Mehr als {0} Dateien oder Bilder gehen nicht mit einer Frage.": "No more than {0} files or pictures fit with one question.",
+  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Tap the paper clip in the AI window and choose a document, a photo or a screenshot. On a computer you can also paste it or drag it in. Then ask something about it."
 }

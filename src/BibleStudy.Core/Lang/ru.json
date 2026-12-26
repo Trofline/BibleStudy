@@ -5649,5 +5649,21 @@
   "Noch keine KI eingerichtet": "ИИ ещё не настроен",
   "Sie antwortet jetzt.": "Сейчас отвечает он.",
   "Such dir einen Weg aus. Es geht auch kostenlos.": "Выбери способ. Можно и бесплатно.",
-  "Wähle einen Anbieter, hole dort einen Schlüssel und füge ihn ein. Bei Google AI Studio gibt es einen kostenlosen für Gemini. Er bleibt sicher auf deinem Gerät.": "Выбери провайдера, получи там ключ и вставь его. В Google AI Studio есть бесплатный для Gemini. Он надёжно хранится на твоём устройстве."
+  "Wähle einen Anbieter, hole dort einen Schlüssel und füge ihn ein. Bei Google AI Studio gibt es einen kostenlosen für Gemini. Er bleibt sicher auf deinem Gerät.": "Выбери провайдера, получи там ключ и вставь его. В Google AI Studio есть бесплатный для Gemini. Он надёжно хранится на твоём устройстве.",
+  "{0} ist zu groß für die KI.": "{0}: файл слишком большой для ИИ.",
+  "{0}: Dieses Bildformat kann BibleStudy nicht lesen. Speichere das Bild als JPG oder PNG.": "{0}: BibleStudy не читает этот формат изображений. Сохрани изображение как JPG или PNG.",
+  "Bildschirmfoto": "Снимок экрана",
+  "Datei oder Bild anhängen": "Прикрепить файл или изображение",
+  "Dateien und Bilder für die KI": "Файлы и изображения для ИИ",
+  "Dateien: {0}": "Файлы: {0}",
+  "Die Dateien sind zu lang für eine Frage. Die KI hat nur den Anfang bekommen.": "Файлы слишком длинные для одного вопроса. ИИ получил только начало.",
+  "Die KI dieses Handys liest hier nur Text, keine Bilder. Mit einem eigenen API-Schlüssel geht es, bei Google AI Studio auch kostenlos (Einstellungen → KI).": "ИИ этого телефона читает здесь только текст, без изображений. С собственным API-ключом это работает, в Google AI Studio даже бесплатно (Настройки → ИИ).",
+  "Die KI dieses Handys liest nur wenig Text auf einmal. Sie hat nur einen Teil der Dateien bekommen; mit einem eigenen API-Schlüssel geht mehr.": "ИИ этого телефона читает за раз лишь немного текста. Он получил только часть файлов; с собственным API-ключом можно больше.",
+  "Dieses Ollama-Modell versteht keine Bilder. Wähle ein Modell, das Bilder kann, zum Beispiel gemma3.": "Эта модель Ollama не понимает изображения. Выбери модель, которая это умеет, например gemma3.",
+  "Erkläre mir, was darin steht.": "Объясни мне, что там написано.",
+  "Foto oder Screenshot": "Фото или снимок экрана",
+  "Gemini CLI nimmt hier keine Bilder an, nur Dokumente mit Text. Mit einem Gemini-Schlüssel aus Google AI Studio geht es (Einstellungen → KI).": "Gemini CLI не принимает здесь изображения, только документы с текстом. С ключом Gemini из Google AI Studio это работает (Настройки → ИИ).",
+  "In dieser Datei steht kein Text.": "В этом файле нет текста.",
+  "Mehr als {0} Dateien oder Bilder gehen nicht mit einer Frage.": "К одному вопросу можно приложить не больше {0} файлов или изображений.",
+  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Нажми в окне ИИ на скрепку и выбери документ, фото или снимок экрана. На компьютере можно также вставить или перетащить файл. Потом задай вопрос о нём."
 }
