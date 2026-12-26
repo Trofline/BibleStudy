@@ -124,7 +124,7 @@ Liegt die Bibel in **mehreren Dateien** (ein Buch oder Kapitel pro Datei), wähl
 
 Name, Kürzel und Sprache änderst du gleich dort. Sind Buchstaben falsch (bei sehr alten Dateien kommt das vor), wähle unter der Kostprobe einen anderen **Zeichensatz**, und die Datei wird neu gelesen. **Bibel übernehmen** speichert, **Abbrechen** lässt alles, wie es war.
 
-Zählt deine Bibel Verse anders als andere (zum Beispiel die Psalmen oder Joel und Maleachi), bleibt ihre eigene Zählung. Zusammengefasste Verse („3–4“) stehen beim ersten Vers. Spätschriften (Apokryphen) werden mit eingelesen und stehen auf der Startseite in einer eigenen Gruppe.
+Zählt deine Bibel Verse anders als andere (zum Beispiel die Psalmen oder Joel und Maleachi), bleibt ihre eigene Zählung. Zusammengefasste Verse („3–4“) stehen beim ersten Vers. Spätschriften (Apokryphen) werden mit eingelesen und stehen auf der Startseite unter *Weitere Bücher*.
 
 **Grenzen:** Bei PDF und gestalteten Büchern ist die Erkennung von Kapiteln und Versen eine Schätzung, schau dir den Bericht dort genauer an. **Mit KI korrigieren** und **Prüfbericht für KI speichern** helfen beim Rest. Fehlt ein Vers schon in der Datei, kann ihn niemand ergänzen, BibleStudy sagt es dir aber. Eingescannte PDF ohne Text und kopiergeschützte Dateien (zum Beispiel Kindle) werden nicht gelesen.
 

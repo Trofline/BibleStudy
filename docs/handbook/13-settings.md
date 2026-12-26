@@ -124,7 +124,7 @@ If the Bible comes in **several files** (one book or chapter per file), choose t
 
 You change name, abbreviation and language right there. If letters are wrong (it happens with very old files), choose another **character set** below the sample, and the file is read again. **Add this Bible** saves it, **Cancel** leaves everything as it was.
 
-If your Bible counts verses differently from others (for example in the Psalms or in Joel and Malachi), it keeps its own numbering. Combined verses ("3–4") stand at the first verse. Late books (Apocrypha) are read too and have their own group on the start page.
+If your Bible counts verses differently from others (for example in the Psalms or in Joel and Malachi), it keeps its own numbering. Combined verses ("3–4") stand at the first verse. Late books (Apocrypha) are read too and stand on the start page under *More books*.
 
 **Limits:** in PDFs and designed books, recognizing chapters and verses is an estimate, so look at the report more closely there. **Correct with AI** and **Save check report for an AI** help with the rest. If a verse is already missing in the file, nobody can add it, but BibleStudy tells you. Scanned PDFs without text and copy-protected files (for example Kindle) are not read.
 
