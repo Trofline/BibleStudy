@@ -33,7 +33,6 @@ public partial class MainWindow
             if (SideTabs.SelectedIndex == GrundtextTab && _selected is int v) await ShowGrundtextAsync(new VerseRef(_curBook, _curChapter, v));
         };
         SpeakBtn.Click += async (_, _) => await ToggleSpeakAsync();
-        ExportBtn.Click += async (_, _) => await ExportAsync();
         ExportAllBtn.Click += async (_, _) => await ExportAllAsync();
         MergeUndoBtn.Click += async (_, _) => await UndoMergeAsync();
         MergeUndoBtn.IsVisible = File.Exists(Path.Combine(MergeUndoDir, "list.txt"));
@@ -227,26 +226,28 @@ public partial class MainWindow
 
     // ---- backup -------------------------------------------------------------------------------------------------------
 
-    async Task ExportAsync()
+    /// <summary>One vault as a ZIP file.</summary>
+    async Task ExportAsync(string vault)
     {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = L("Vault exportieren"), SuggestedFileName = $"BibleStudy-{_vault.Name}-{DateTime.Now:yyyyMMdd}.zip",
+            Title = L("Vault exportieren"), SuggestedFileName = $"BibleStudy-{vault}-{DateTime.Now:yyyyMMdd}.zip",
             FileTypeChoices = [new FilePickerFileType("ZIP-Archiv") { Patterns = ["*.zip"] }],
         });
         await using var target = await file.SaveTargetAsync();
         if (target?.Path is not { } path) return;
-        ExportToPath(path);
+        ExportToPath(path, vault);
     }
 
-    internal void ExportToPath(string path)
+    internal void ExportToPath(string path, string? vault = null)
     {
+        vault ??= _vault.Name;
         var snapshot = Path.Combine(Path.GetTempPath(), $"bs_{Guid.NewGuid():N}.db");
         SaveOpenEdits();   // what was typed a moment ago belongs into the file too
         try
         {
-            _vault.BackupTo(snapshot);
-            if (!IsGuestVault(_vault.Name)) _readStore.CopyInto(snapshot);   // the shared reading progress travels with the vault
+            StoreOf(vault).BackupTo(snapshot);
+            if (!IsGuestVault(vault)) _readStore.CopyInto(snapshot);   // the shared reading progress travels with the vault
             if (File.Exists(path)) File.Delete(path);
             using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
             {
@@ -254,10 +255,10 @@ public partial class MainWindow
                 // only the settings the import takes over: a vault is shared with other people, the relay password, the name for studying
                 // together, the allowed plugins or the AI instruction must not go along
                 using (var s = new StreamWriter(zip.CreateEntry("settings.json").Open())) s.Write(SharedSettingsJson());
-                using (var n = new StreamWriter(zip.CreateEntry("name.txt").Open(), new System.Text.UTF8Encoding(false))) n.Write(_vault.Name);   // the import gives the vault its name again
+                using (var n = new StreamWriter(zip.CreateEntry("name.txt").Open(), new System.Text.UTF8Encoding(false))) n.Write(vault);   // the import gives the vault its name again
                 var info = zip.CreateEntry("info.txt");
                 using var writer = new StreamWriter(info.Open());
-                writer.Write(L("BibleStudy vault \"{0}\", exported {1:yyyy-MM-dd HH:mm}", _vault.Name, DateTime.Now));
+                writer.Write(L("BibleStudy vault \"{0}\", exported {1:yyyy-MM-dd HH:mm}", vault, DateTime.Now));
             }
             BackupInfo.Text = L("Exportiert nach {0}", path);
         }
@@ -295,7 +296,7 @@ public partial class MainWindow
         try
         {
             using var zip = ZipFile.OpenRead(path);
-            if (zip.Entries.Any(e => e.FullName.StartsWith(BundleDir, StringComparison.Ordinal))) { await ImportAllAsync(zip, guest); return; }   // made by "export all vaults"
+            if (BundleVaults(zip).Any()) { await ImportAllAsync(zip, guest); return; }   // made by "export all vaults"
             var vaultEntry = zip.GetEntry("vault.db") ?? throw new InvalidDataException(L("Die Datei enthält keinen Vault (vault.db)."));
             // the vault keeps the name it had when it was exported; an export without a name (or an unusable one) gets a name of the time
             string? Read(string entry) { if (zip.GetEntry(entry) is not { } e) return null; using var r = new StreamReader(e.Open()); return r.ReadToEnd(); }

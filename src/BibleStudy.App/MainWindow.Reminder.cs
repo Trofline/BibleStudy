@@ -45,7 +45,7 @@ public partial class MainWindow
 
 
         // the key combination: Windows only; the combination itself is in the list of shortcuts ("bringforward")
-        HotkeyRow.IsVisible = OperatingSystem.IsWindows();
+        HotkeyCheck.IsVisible = OperatingSystem.IsWindows();
         HotkeyCheck.IsChecked = _settings.GlobalHotkeyEnabled;
         HotkeyCheck.IsCheckedChanged += (_, _) => { _settings.GlobalHotkeyEnabled = HotkeyCheck.IsChecked == true; SaveSettings(); ApplyHotkey(true); };
         // brought forward and minimised again within a moment: that was not the user, the window comes back (a stray key release, the system menu of Alt)

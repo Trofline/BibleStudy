@@ -29,13 +29,6 @@
     <Style Selector="Window.lessmotion Expander /template/ ToggleButton#ExpanderHeader:pressed"><Setter Property="RenderTransform" Value="scale(1)" /></Style>
     <Style Selector="Window.lessmotion Border.doccard.hot"><Setter Property="RenderTransform" Value="translateY(-0.5px)" /></Style>
     <Style Selector="Window.lessmotion Border.tile:pointerover"><Setter Property="RenderTransform" Value="translateY(-1px) scale(1.01)" /></Style>
-    <Style Selector="Window.lessmotion Button:pointerover Border.lift"><Setter Property="RenderTransform" Value="translateY(-1.5px)" /></Style>
-    <Style Selector="Window.lessmotion Button:pressed Border.lift"><Setter Property="RenderTransform" Value="translateY(0px) scale(0.99)" /></Style>
-    <Style Selector="Window.lessmotion Button.tilebtn Border.lift, Window.lessmotion Button.tilebtn:pointerover Border.lift, Window.lessmotion Button.tilebtn:pressed Border.lift">
-        <Setter Property="RenderTransform" Value="none" />
-    </Style>
-    <Style Selector="Window.lessmotion Button.tilebtn:pointerover"><Setter Property="RenderTransform" Value="translateY(-1.5px)" /></Style>
-    <Style Selector="Window.lessmotion Button.tilebtn:pressed"><Setter Property="RenderTransform" Value="scale(0.99)" /></Style>
     <Style Selector="Window.lessmotion Button.aiexample:pointerover"><Setter Property="RenderTransform" Value="translateY(-0.5px)" /></Style>
     <Style Selector="Window.lessmotion Button.aiexample:pressed"><Setter Property="RenderTransform" Value="scale(0.99)" /></Style>
 </Styles>

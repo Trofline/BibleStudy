@@ -79,24 +79,6 @@ public partial class MainWindow
         RefreshCells();   // the marks of the other vaults show in the text, or go away again
     }
 
-    /// <summary>The settings list of the vaults that are shared (they show in every other vault).</summary>
-    void FillSharedVaults()
-    {
-        SharedVaultsPanel.Children.Clear();
-        foreach (var name in VaultNames().Where(n => !IsGuestVault(n)))
-        {
-            var check = new CheckBox { Content = name, IsChecked = _settings.SharedVaults.Contains(name), Margin = new(0, 0, 14, 0) };
-            check.IsCheckedChanged += (_, _) =>
-            {
-                _settings.SharedVaults.Remove(name);
-                if (check.IsChecked == true) _settings.SharedVaults.Add(name);
-                SaveSettings();
-                AfterShownVaultsChanged();
-            };
-            SharedVaultsPanel.Children.Add(check);
-        }
-    }
-
     List<string> VaultNames()
     {
         var dir = Path.Combine(_root, "vaults");
@@ -137,19 +119,16 @@ public partial class MainWindow
         var name = NewVaultBox.Text?.Trim() ?? "";
         // "." or ".." would put the vault outside the vault folder; Windows also refuses names ending in a dot or space and device names like CON
         if (!MarkLogic.IsValidVaultName(name)) { VaultInfo.Text = L("Ungültiger Name (keine Sonderzeichen wie \\ / : * ? \" < > |)."); return; }
-        NewVaultBox.Text = "";
+        NewVaultBox.Text = ""; VaultInfo.Text = "";
         await SwitchVaultAsync(name);
     }
 
     void RefreshVaultUi()
     {
         _vaultUiLoading = true;
-        VaultBox.ItemsSource = VaultNames();
-        VaultBox.SelectedItem = _vault.Name;
         if (VaultQuickBox is not null) { VaultQuickBox.ItemsSource = VaultNames(); VaultQuickBox.SelectedItem = _vault.Name; }
         _vaultUiLoading = false;
-        VaultInfo.Text = L("Aktiver Vault: {0}", _vault.Name);
-        FillSharedVaults();
+        ShowVaultRows();
         UpdateVaultTopText();
     }
 
@@ -243,15 +222,12 @@ public partial class MainWindow
         TodoBox.KeyDown += (_, e) => { if (e.Key == Key.Enter) AddTodo(); };
         InitTodos();
 
-        VaultBox.SelectionChanged += async (_, _) => { if (!_vaultUiLoading && VaultBox.SelectedItem is string n && n != _vault.Name) await SwitchVaultAsync(n); };
         NewVaultBtn.Click += async (_, _) => await CreateVaultAsync();
         AutoTagCheck.IsChecked = _settings.AutoTagBook;
         AutoTagCheck.IsCheckedChanged += (_, _) => { _settings.AutoTagBook = AutoTagCheck.IsChecked == true; SaveSettings(); };
         BuildDefaultColorPanel();
         RefreshVaultUi(); RefreshQueue(); RefreshTodos(); RefreshBookmarks();
-        DeleteVaultBtn.Click += async (_, _) => await DeleteVaultAsync();
-        RenameVaultBtn.Click += (_, _) => ShowRenameVault();
-        InitChatSettings();
+        NewVaultBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; await CreateVaultAsync(); } };
     }
 
     // ---- highlights -------------------------------------------------------------------------------------------------
@@ -344,12 +320,10 @@ public partial class MainWindow
     void BuildColorNamesPanel()
     {
         ColorNamesPanel.Children.Clear();
-        ColorNamesPanel.Children.Add(new TextBlock { Text = L("Farbbedeutungen"), Margin = new(0, 4, 0, 0) });
-        ColorNamesPanel.Children.Add(new TextBlock { Text = L("Gib Farben einen Namen, etwa „Verheißung“ oder „Gebot“. Beim Markieren steht der Name dann neben der Farbe."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
         foreach (var hex in PresetColors.Concat(_settings.CustomColors))
         {
             var key = hex.ToUpperInvariant();
-            var box = new TextBox { Text = ColorName(hex), PlaceholderText = L("Name (z. B. Verheißung)"), MaxLength = 30, MinWidth = 240 };
+            var box = new TextBox { Text = ColorName(hex), PlaceholderText = L("Name (z. B. Verheißung)"), MaxLength = 30 };
             TreeSafe.OnLeave(box, () =>
             {
                 var t = (box.Text ?? "").Trim();
@@ -357,7 +331,8 @@ public partial class MainWindow
                 SaveSettings();
             });
             var dot = new Border { Width = 22, Height = 22, CornerRadius = new(11), Background = new SolidColorBrush(MarkColor(hex)), VerticalAlignment = VerticalAlignment.Center };
-            ColorNamesPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { dot, box } });
+            Grid.SetColumn(box, 1);
+            ColorNamesPanel.Children.Add(new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Children = { dot, box } });
         }
     }
 

@@ -1292,7 +1292,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 // the shortcut that brings the program forward from anywhere: it is in the card of the shortcuts and registers with the system
 {
     var hkCheck = C<CheckBox>("HotkeyCheck");
-    Check("shortcut from anywhere: sits in the card of the shortcuts", hkCheck.GetVisualAncestors().Any(a => a == C<StackPanel>("KeysPanel").Parent));
+    Call("RevealSetting", hkCheck); Pump(6);
+    Check("shortcut from anywhere: sits in the card of the shortcuts", hkCheck.GetVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("setcard")) is { } card && C<StackPanel>("KeysPanel").GetVisualAncestors().Contains(card));
     Check("shortcut from anywhere: and is in the list of shortcuts with Ctrl+Alt+B", ((System.Collections.IEnumerable)typeof(MainWindow).GetField("_keyActions", All)!.GetValue(win)!).Cast<object>().Any(a => (string)a.GetType().GetProperty("Id")!.GetValue(a)! == "bringforward" && (string)a.GetType().GetProperty("Default")!.GetValue(a)! == "Ctrl+Alt+B"));
     var hkField = typeof(MainWindow).GetField("_hotkey", All)!;
     hkCheck.IsChecked = false; Settle(200);
@@ -1888,8 +1889,10 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 {
     var grp = ((System.Collections.IEnumerable)F<object>("NavGroups")).Cast<object>().First(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Mehr");
     typeof(MainWindow).GetMethods(All).First(m => m.Name == "OpenWork" && m.GetParameters().Length == 2).Invoke(win, [grp, 12]); Pump(10);
-    Call("ShowSettingsArea", (int?)0); Pump(20);
-    var sv = C<ScrollViewer>("SettingsScroll"); var far = C<CheckBox>("AnimationsCheck");
+    // every control of the holder has found its place on a page; one that is left there could never be seen
+    Check("settings: nothing is left over", C<StackPanel>("SettingsParts").Children.Count == 0, string.Join(", ", C<StackPanel>("SettingsParts").Children.Select(c => c.Name)));
+    Call("ShowSettingsArea", (int?)4); Pump(20);   // text and font
+    var sv = C<ScrollViewer>("SettingsScroll"); var far = C<CheckBox>("ReadableTextCheck");
     far.Focus(); Pump(6);
     sv.Offset = new Vector(0, 100); Pump(6);
     var dlg = new Window { Width = 200, Height = 100 }; dlg.Show(win); dlg.Activate(); Pump(6); dlg.Close(); win.Activate(); Pump(10);
@@ -1899,17 +1902,18 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("focus: Tab to a control further down still scrolls to it", sv.Offset.Y > 100, $"offset {sv.Offset.Y}");
     Call("ShowSettingsArea", (int?)null); Pump(4);
 
-    // the search: the switch of simple mode (above the tiles, in no area) shows only when it fits the words
-    var search = F<TextBox>("_settingsSearch"); var easy = C<Border>("EasyModeCard"); var none = F<TextBlock>("_settingsNone");
-    search.Text = "sd"; Pump(6);
-    Check("settings search: simple mode hides under \"No setting found\"", !easy.IsVisible && none.IsVisible, $"easy {easy.IsVisible}, none {none.IsVisible}");
-    search.Text = ((string)C<CheckBox>("EasyModeCheck").Content!).Split(' ', ':')[0].ToLowerInvariant(); Pump(6);
-    Check("settings search: simple mode is found by its name", easy.IsVisible && !none.IsVisible, $"easy {easy.IsVisible}, none {none.IsVisible}");
+    // the search: a setting is found by its name, and nothing found is said
+    var search = F<TextBox>("_settingsSearch"); var none = F<TextBlock>("_settingsNone");
+    List<string?> Found() => [.. F<StackPanel>("_settingsResults").Children.OfType<Button>().Select(b => ((TextBlock)((StackPanel)b.Content!).Children[0]).Text)];
+    search.Text = "qqqq"; Pump(6);
+    Check("settings search: \"No setting found\" when nothing fits", Found().Count == 0 && none.IsVisible, string.Join(" | ", Found()));
+    search.Text = BibleStudy.Core.Loc.L("Einfach-Modus").ToLowerInvariant(); Pump(6);
+    Check("settings search: simple mode is found by its name", Found().Contains(BibleStudy.Core.Loc.L("Einfach-Modus")) && !none.IsVisible, string.Join(" | ", Found()));
     // the audio settings are found by the other words for them, and by Ctrl+K as well
     foreach (var word in new[] { "audio", "klang", "Klänge", "sound" })
     {
         search.Text = word; Pump(6);
-        var labels = F<StackPanel>("_settingsResults").Children.OfType<Button>().Select(b => ((TextBlock)((StackPanel)b.Content!).Children[0]).Text).ToList();
+        var labels = Found();
         Check($"settings search: \"{word}\" finds the audio settings", labels.Contains(C<TextBlock>("AudioHeading").Text) && labels.Contains(C<TextBlock>("SoundVolumeLabel").Text), string.Join(" | ", labels));
         Call("OpenPalette"); Pump(4);
         var palette = F<CommandPalette>("_palette"); palette.Box.Text = word;
@@ -1918,7 +1922,14 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         palette.IsOpen = false; Pump(4);
     }
     search.Text = ""; Pump(6);
-    Check("settings search: empty search shows simple mode again", easy.IsVisible);
+    Check("settings search: an empty search shows the page again", sv.IsEffectivelyVisible && Found().Count == 0);
+
+    // the vaults: a row for each, import and export on the same page
+    Call("ShowSettingsArea", (int?)9); Pump(20);
+    var rows = C<StackPanel>("VaultList").Children.Count; var names = F<BibleStudy.Core.Storage.VaultStore>("_vault").Name;
+    Check("vaults: the open one is the first row", rows >= 1 && C<StackPanel>("VaultList").Children[0].GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == names), $"{rows} rows");
+    Check("vaults: import and export stand on the page of the vaults", C<Button>("ImportBtn").IsEffectivelyVisible && C<Button>("ExportAllBtn").IsEffectivelyVisible);
+    Shot(win, "settings-vaults");
 }
 
 // friends only by request: two real windows connected in the network; nothing is kept until the other one accepts
@@ -2742,7 +2753,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("features: a click explains one", page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == guide[1].Text) && page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Leiste oben › Buch"));
     Shot(win, "features");
     search.Text = "Zeilenabstand"; Timers();
-    Check("features: the search finds one and opens it", Rows().Count == 1 && page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text!.EndsWith("Aussehen › Zeilenabstand")), $"{Rows().Count}");
+    Check("features: the search finds one and opens it", Rows().Count == 1 && page.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text!.EndsWith("Text und Schrift › Zeilenabstand")), $"{Rows().Count}");
     Shot(win, "features-search");
     Click(page.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == "Öffnen")); Timers(); Timers();
     Check("features: its button opens the setting", C<Slider>("LineSlider").IsEffectivelyVisible);

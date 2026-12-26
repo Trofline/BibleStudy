@@ -89,7 +89,6 @@ public partial class MainWindow
         if (!NaturalVoice.IsAvailable)
         {
             SpeakVoiceBox.IsVisible = SpeakVoicePanel.IsVisible = SpeakVoiceInfo.IsVisible = false;
-            if (SpeakVoiceBox.Parent is Panel parent && parent.Children.IndexOf(SpeakVoiceBox) is > 0 and var at && parent.Children[at - 1] is TextBlock label) label.IsVisible = false;
             return;
         }
         SpeakVoiceBox.ItemsSource = new[]
@@ -108,10 +107,11 @@ public partial class MainWindow
         {
             var voices = NaturalVoice.Voices.Where(v => v.Language == lang).ToArray();
             var name = CultureInfo.GetCultureInfo(lang).NativeName;
-            var box = new ComboBox { MinWidth = 320, ItemsSource = voices.Select(v => $"{v.Name} · {v.License} · {v.SizeMb} MB").ToArray() };
+            var box = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, ItemsSource = voices.Select(v => $"{v.Name} · {v.License} · {v.SizeMb} MB").ToArray() };
             box.SelectedIndex = Math.Max(0, Array.IndexOf(voices, NaturalVoice.For(lang, _settings.SpeakVoiceIds.GetValueOrDefault(lang))));
             box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) { _settings.SpeakVoiceIds[lang] = voices[box.SelectedIndex].Id; SaveSettings(); } };
-            SpeakVoicePanel.Children.Add(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 10, Children = { new TextBlock { Text = char.ToUpper(name[0]) + name[1..], Width = 90, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, box } });
+            var label = new TextBlock { Text = char.ToUpper(name[0]) + name[1..], VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+            SpeakVoicePanel.Children.Add(new SettingRow(label, label, new Border { Classes = { "pill" }, Child = box }, under: false));
         }
         SpeakVoiceInfo.Text = L("Piper läuft offline auf deinem Computer (nur Windows, 64 Bit). Jede Stimme wird beim ersten Benutzen geladen (60 bis 115 MB); alle sind frei lizenziert. Für andere Sprachen bleibt die Windows-Stimme.");
     }

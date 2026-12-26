@@ -70,7 +70,7 @@ public partial class MainWindow
             if (plugin.Problem is not null) panel.Children.Add(new TextBlock { Text = plugin.Problem, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed });
             else
             {
-                var allow = new CheckBox { Content = L("Dieses Plugin erlauben"), IsChecked = allowed };
+                var allow = new CheckBox { Classes = { "switch" }, Content = L("Dieses Plugin erlauben"), IsChecked = allowed };
                 allow.IsCheckedChanged += async (_, _) => await SetPluginAllowedAsync(plugin, allow.IsChecked == true, allow);
                 panel.Children.Add(allow);
                 if (_settings.AllowedPlugins.ContainsKey(m.Id) && !allowed)
@@ -78,10 +78,9 @@ public partial class MainWindow
                 if (allowed && _pluginProvider.Problems.TryGetValue(m.Id, out var problem))
                     panel.Children.Add(new TextBlock { Text = L("Das Plugin meldet einen Fehler: {0}", problem), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed });
             }
-            var card = new Border { Child = panel, Padding = new(12), CornerRadius = new(10), BorderThickness = new(1) };
-            card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-            PluginsList.Children.Add(card);
+            PluginsList.Children.Add(new Border { Classes = { "setrow" }, Child = panel });
         }
+        MarkFirstRow(PluginsList);
     }
 
     bool _quietPickers;

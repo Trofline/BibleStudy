@@ -1,6 +1,6 @@
-﻿using Avalonia;
+using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
@@ -9,193 +9,202 @@ using Avalonia.Threading;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The settings start with an overview: a search field and fifteen tiles (Appearance, Reading, Download Bibles, Backup …; the ones only for a computer are left out on a phone). A tile shows the cards of its
-/// area, the search shows every card that has the words. The cards themselves are the ones of the page as before: nothing is left out.
+/// The settings: the areas at the left (in four sections, with a search above), the chosen area at the right, as the settings of an iPad or a Mac.
+/// Where there is no room for both (a phone, a narrow window) the list fills the page and an area opens in its place, with a way back.
+/// What stands in the areas is written down in MainWindow.SettingsPages.cs.
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>
-    /// The areas with the cards they hold, by their position on the page (0 Display, 1 Reading, 2 Windows and layouts, 3 Shortcuts, 4 Program and start,
-    /// 5 Vault, 6 Own translation, 7 Download manager, 8 Offline, 9 Sources, 10 Plugins, 11 Feedback, 12 Backup, 13 Sync, 14 AI, 15 Updates, 16 Help, 17 Favourite translations: added in code, see InitTranslationFavorites, 18 Start page: see InitHomeSettings).
-    /// </summary>
-    static readonly (string Name, string Hint, string Icon, int[] Cards)[] SettingsAreas =
-    [
-        (K("Aussehen"), K("Sprache, Farben, Schrift"), "M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3-3.5 3H16a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z M7.5 10.5h.01 M10.5 7.5h.01 M14.5 7.5h.01 M17.5 10.5h.01", [0]),
-        (K("Lesen"), K("Markieren, Vorlesen, Verhalten"), "M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z", [1]),
-        (K("Startseite"), K("Was sie zeigt, Reihenfolge"), "M3 11l9-8 9 8 M5 9.5V20h14V9.5 M10 20v-6h4v6", [18]),
-        (K("Bibeln herunterladen"), K("Download-Manager, offline lesen"), "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3", [7, 8]),
-        (K("Übersetzungen und Quellen"), K("Lieblingsübersetzungen, Import, Quellen"), "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20 M9 7h7 M9 11h5", [17, 6, 9]),
-        (K("Plugins"), K("Bibel-Plugins"), "M12 2v4 M9 2v4 M15 2v4 M7 6h10v5a5 5 0 0 1-10 0z M12 16v6", [10]),
-        (K("Vaults"), K("Mappen mit Notizen und Markierungen"), "M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z", [5]),
-        (K("Sicherung"), K("Sichern und wiederherstellen"), "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4", [12]),
-        (K("Synchronisieren"), K("PC und Handy"), "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16 M16 16h5v5", [13]),
-        (K("Fenster und Tastenkürzel"), K("Layouts, Tastenkürzel"), "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M2 9h20 M6 6.5h.01 M9 6.5h.01", [2, 3]),
-        (K("Programm und Start"), K("Start, Infobereich, Uhr"), "M12 2v10 M18.4 6.6a9 9 0 1 1-12.8 0", [4]),
-        (K("KI"), K("Claude, Ollama"), "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z M19 3v4 M21 5h-4", [14]),
-        (K("Hilfe"), K("Rundgänge, Handbuch, Quiz"), "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01", [16]),
-        (K("Updates"), K("Version, was ist neu"), "M21 12a9 9 0 1 1-3-6.7L21 8 M21 3v5h-5", [15]),
-        (K("Feedback"), K("Fehler melden, Ideen"), "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01", [11]),
-    ];
+    /// <summary>From this width on the list of areas stands beside the area.</summary>
+    const double SettingsWide = 760;
 
-    readonly List<Border> _settingCards = [];
-    readonly HashSet<Border> _platformHidden = [];
-    readonly List<Control> _settingTiles = [];
-    StackPanel? _settingsOverview, _settingsHead, _settingsResults;
-    UniformGrid? _settingsTilesGrid;
-    TextBlock? _settingsHeadTitle, _settingsNone;
+    /// <summary>One area of the settings. The names are used by "Alle Funktionen" ("set:area:Vaults") and by the handbook.</summary>
+    internal sealed record SettingsArea(string Section, string Name, string Hint, string Icon, Func<MainWindow, SetGroup[]> Page, bool ComputerOnly = false);
+
+    readonly List<StackPanel> _settingsPages = [];
+    readonly List<Button> _settingsNavRows = [];
+    readonly List<Border> _settingsNavCards = [];
+    readonly List<Control> _settingsNavOnlyNarrow = [];
+    readonly List<SetEntry> _setEntries = [];
+    readonly List<(Control Body, Action Open)> _setFolds = [];
+    StackPanel? _settingsAreaList, _settingsResults;
+    Grid? _settingsNav, _settingsPageSide;
+    Button? _settingsBack;
+    TextBlock? _settingsHeadTitle, _settingsHeadHint, _settingsNone;
     TextBox? _settingsSearch;
+    bool _settingsWide = true;
+
+    /// <summary>The open area; null: none was chosen yet (a phone shows the list then, a wide window the first area).</summary>
+    int? _settingsArea;
 
     void InitSettingsLayout()
     {
-        var cards = SettingsStack.Children.OfType<Border>()
-            .Where(b => b.Classes.Contains("card") && b.Child is StackPanel sp && sp.Children.Count > 0 && sp.Children[0] is TextBlock tb && tb.Classes.Contains("eyebrow"))
-            .ToList();
-        foreach (var card in cards)
-        {
-            var panel = (StackPanel)card.Child!;
-            panel.Spacing = Math.Max(panel.Spacing, 14);   // the rows of a card had too little air between them
-            _settingCards.Add(card);
-            // what only a computer has, left out on a phone: keyboard shortcuts, windows and layouts, start with Windows and the tray,
-            // plugins (programs for a computer). The AI card stays: on a phone it shows only the own API key and the instruction (see InitAiApi)
-            if (AppPlatform.IsMobile && panel.GetLogicalDescendants().Any(d => d == KeysPanel || d == LayoutNameBox || d == StartWithWindowsCheck || d == PluginsList))
-            {
-                card.IsVisible = false; _platformHidden.Add(card); continue;
-            }
-            if (AppPlatform.IsMobile && panel.GetLogicalDescendants().Contains(StartMenuBtn)) ((TextBlock)panel.Children[0]).Text = L("FEEDBACK");
-        }
-
-        // the list of sections beside the page is not needed any more: the tiles and the search take its place
-        if (SettingsJump.Parent is ScrollViewer tocScroll) (tocScroll.Parent as Panel)?.Children.Remove(tocScroll);
-        else (SettingsJump.Parent as Panel)?.Children.Remove(SettingsJump);
-
-        _settingsSearch = new TextBox { PlaceholderText = L("Einstellung suchen, z. B. „Schrift“ oder „Sicherung“"), Margin = new(0, 0, 0, 4) };
-        _settingsSearch.TextChanged += (_, _) => ShowSettingsArea(null);
-        _settingsNone = new TextBlock { Text = L("Keine Einstellung gefunden."), Classes = { "caption" }, IsVisible = false };
-        _settingsTilesGrid = new UniformGrid { Columns = 2, Margin = new(0, 4, 0, 8) };   // room above and below for a tile that lifts
         for (var a = 0; a < SettingsAreas.Length; a++)
         {
-            var area = a;
-            var (name, hint, icon, ids) = SettingsAreas[a];
-            var content = new StackPanel
+            var area = SettingsAreas[a];
+            var page = new StackPanel { Spacing = 22, IsVisible = false, Classes = { "setpage" } };
+            _settingsPages.Add(page);
+            // what only a computer has is not there on a phone: windows, shortcuts, plugins
+            if (area.ComputerOnly && AppPlatform.IsMobile) continue;
+            foreach (var group in area.Page(this))
             {
-                Spacing = 4,
-                Children =
-                {
-                    TileIcon(icon, BookGradient(SettingsAreas.Length <= 1 ? 0 : (double)a / (SettingsAreas.Length - 1))),
-                    new TextBlock { Text = L(name), FontWeight = FontWeight.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 0) },
-                    new TextBlock { Text = L(hint), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
-                },
-            };
-            var tile = new Button
-            {
-                Classes = { "ghost", "tilebtn" }, Padding = new(0), Margin = new(4),
-                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
-                Content = new Border { Classes = { "card", "lift" }, Child = content, MinHeight = 112 },
-            };
-            tile.Click += (_, _) => ShowSettingsArea(area);
-            // an area whose cards are all for a computer only does not show on a phone
-            tile.IsVisible = ids.Any(i => i < _settingCards.Count && !_platformHidden.Contains(_settingCards[i]));
-            _settingTiles.Add(tile);
-            _settingsTilesGrid.Children.Add(tile);
+                page.Children.Add(group.Root);
+                foreach (var e in group.Entries) { e.Area = a; _setEntries.Add(e); }
+            }
         }
-        _settingsResults = new StackPanel { Spacing = 2 };
-        _settingsOverview = new StackPanel { Spacing = 8, Children = { _settingsSearch, _settingsNone, _settingsResults, _settingsTilesGrid } };
-        // simple mode on or off: on the first page of the settings, above the tiles, where whoever finds the program too full looks first
-        if (EasyModeCard.Parent is Panel easyHost) { easyHost.Children.Remove(EasyModeCard); _settingsOverview.Children.Insert(3, EasyModeCard); }
+        SettingsScroll.Content = new Panel { Classes = { "setpages" } };
+        ((Panel)SettingsScroll.Content).Children.AddRange(_settingsPages);
 
-        var back = new Button { Content = L("← Alle Einstellungen"), Classes = { "tinted" }, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(12, 6), CornerRadius = new(16) };
-        back.Click += (_, _) => { if (_settingsSearch is { } s) s.Text = ""; ShowSettingsArea(null); };
-        _settingsHeadTitle = new TextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, Margin = new(4, 0, 0, 0), TextWrapping = TextWrapping.Wrap };
-        _settingsHead = new StackPanel { Spacing = 4, IsVisible = false, Children = { back, _settingsHeadTitle } };
-
-        // the way back stays above the page while it scrolls (it scrolled away with the page: one had to go all the way up to leave an area)
-        if (SettingsScroll.Parent is Grid host)
+        _settingsNav = BuildSettingsNav();
+        _settingsPageSide = BuildSettingsPageSide();
+        SettingsHost.Children.Add(_settingsNav);
+        SettingsHost.Children.Add(_settingsPageSide);
+        _settingsWide = !AppPlatform.IsMobile;
+        SettingsHost.SizeChanged += (_, e) =>
         {
-            host.RowDefinitions = new RowDefinitions("Auto,*");
-            foreach (var c in host.Children) Grid.SetRow(c, 1);
-            _settingsHead.Margin = new(8, 0, 16, 10);
-            _settingsHead.MaxWidth = 1240;
-            Grid.SetRow(_settingsHead, 0);
-            host.Children.Add(_settingsHead);
-        }
-        else SettingsStack.Children.Insert(0, _settingsHead);
-        SettingsStack.Children.Insert(0, _settingsOverview);
-        // two tiles side by side on a phone, up to four on a wide screen
-        SettingsScroll.SizeChanged += (_, e) => { if (_settingsTilesGrid is { } g) g.Columns = Math.Clamp((int)(e.NewSize.Width / 230), 2, 4); };
-        ShowSettingsArea(null);
+            if (e.NewSize.Width <= 0 || e.NewSize.Width >= SettingsWide == _settingsWide) return;
+            _settingsWide = !_settingsWide;
+            FitSettings();
+        };
+        FitSettings();
     }
 
-    // (the colors of the areas run along the tiles as the colors of the books do in the book picker, gold to green: Elias found
-    // a color of its own for every area scattered)
+    /// <summary>The search and the list of the areas.</summary>
+    Grid BuildSettingsNav()
+    {
+        _settingsSearch = new TextBox { PlaceholderText = L("Einstellung suchen …"), Classes = { "setsearch" } };
+        AutomationProperties.SetName(_settingsSearch, L("Einstellung suchen …"));
+        _settingsSearch.TextChanged += (_, _) => SearchSettings();
+        _settingsSearch.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape && _settingsSearch.Text is { Length: > 0 }) { _settingsSearch.Text = ""; e.Handled = true; } };
+        _settingsNone = new TextBlock { Text = L("Keine Einstellung gefunden."), Classes = { "caption" }, IsVisible = false, Margin = new(12, 4) };
+        _settingsResults = new StackPanel { Spacing = 2, IsVisible = false };
+        _settingsAreaList = new StackPanel { Spacing = 14 };
+        var shown = Enumerable.Range(0, SettingsAreas.Length).Where(a => _settingsPages[a].Children.Count > 0).ToList();
+        foreach (var section in shown.GroupBy(a => SettingsAreas[a].Section))
+        {
+            var rows = new StackPanel();
+            foreach (var a in section)
+            {
+                if (rows.Children.Count > 0) { var line = new Border { Classes = { "ownline" }, Margin = new(62, 0, 0, 0) }; _settingsNavOnlyNarrow.Add(line); rows.Children.Add(line); }
+                rows.Children.Add(SettingsNavRow(a, (double)shown.IndexOf(a) / Math.Max(1, shown.Count - 1)));
+            }
+            var card = new Border { Classes = { "setnavcard" }, Child = rows };
+            _settingsNavCards.Add(card);
+            _settingsAreaList.Children.Add(new StackPanel { Spacing = 5, Children = { new TextBlock { Text = L(section.Key), Classes = { "setsection" } }, card } });
+        }
+        var list = new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            Content = new StackPanel { Classes = { "setnavlist" }, Children = { _settingsNone, _settingsResults, _settingsAreaList } },
+        };
+        Grid.SetRow(list, 1);
+        return new Grid { RowDefinitions = new("Auto,*"), RowSpacing = 12, Children = { _settingsSearch, list } };
+    }
+
+    /// <summary>An area in the list: its symbol, its name and (where the list has the page for itself) what is in it.</summary>
+    Button SettingsNavRow(int area, double place)
+    {
+        var a = SettingsAreas[area];
+        var hint = new TextBlock { Text = L(a.Hint), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
+        var chevron = new Icon { Data = Geometry.Parse(IcoChevron), IconSize = 15, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.5 };
+        _settingsNavOnlyNarrow.Add(hint); _settingsNavOnlyNarrow.Add(chevron);
+        var words = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = L(a.Name), Classes = { "setname" }, TextWrapping = TextWrapping.Wrap }, hint } };
+        Grid.SetColumn(words, 1); Grid.SetColumn(chevron, 2);
+        var row = new Button
+        {
+            Classes = { "setnav" },
+            // (the colors run along the list as the colors of the books do in the book picker, gold to green: a color of its own for every area looked scattered)
+            Content = new Grid { ColumnDefinitions = new("Auto,*,Auto"), ColumnSpacing = 12, Children = { TileIcon(a.Icon, BookGradient(place)), words, chevron } },
+        };
+        AutomationProperties.SetName(row, L(a.Name));
+        row.Click += (_, _) => ShowSettingsArea(area);
+        row.Tag = area;
+        _settingsNavRows.Add(row);
+        return row;
+    }
+
+    /// <summary>The page of an area: its name stays above while the settings scroll, with the way back where the list is not beside it.</summary>
+    Grid BuildSettingsPageSide()
+    {
+        _settingsBack = new Button { Content = L("← Alle Einstellungen"), Classes = { "tinted" }, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(12, 6), Margin = new(0, 0, 0, 6), CornerRadius = new(16) };
+        _settingsBack.Click += (_, _) => { if (_settingsSearch is { } s) s.Text = ""; ShowSettingsArea(null); };
+        _settingsHeadTitle = new TextBlock { FontSize = 24, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        _settingsHeadHint = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
+        var head = new StackPanel { Classes = { "sethead" }, Spacing = 2, Children = { _settingsBack, _settingsHeadTitle, _settingsHeadHint } };
+        (SettingsScroll.Parent as Panel)?.Children.Remove(SettingsScroll);
+        Grid.SetRow(SettingsScroll, 1);
+        return new Grid { RowDefinitions = new("Auto,*"), Children = { head, SettingsScroll } };
+    }
+
+    /// <summary>Both sides beside each other or one at a time.</summary>
+    void FitSettings()
+    {
+        if (_settingsNav is null || _settingsPageSide is null) return;
+        SettingsHost.Classes.Set("wide", _settingsWide);
+        SettingsHost.ColumnDefinitions = new(_settingsWide ? "278,*" : "*");
+        SettingsHost.ColumnSpacing = _settingsWide ? 26 : 0;
+        Grid.SetColumn(_settingsPageSide, _settingsWide ? 1 : 0);
+        foreach (var c in _settingsNavOnlyNarrow) c.IsVisible = !_settingsWide;
+        foreach (var c in _settingsNavCards) c.Classes.Set("card", !_settingsWide);
+        _settingsBack!.IsVisible = !_settingsWide;
+        ShowSettingsArea(_settingsArea);
+    }
+
     /// <summary>The symbol of an area: white on a rounded colored square with a soft sheen (as the icons of the iOS settings).</summary>
     static Control TileIcon(string data, Color color)
     {
-        var icon = new Icon { Data = Geometry.Parse(data), IconSize = 19, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var icon = new Icon { Data = Geometry.Parse(data), IconSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         Avalonia.Controls.Documents.TextElement.SetForeground(icon, Brushes.White);
         return new Border
         {
-            Width = 36, Height = 36, CornerRadius = new(10), HorizontalAlignment = HorizontalAlignment.Left, Child = icon,
+            Width = 28, Height = 28, CornerRadius = new(8), VerticalAlignment = VerticalAlignment.Center, Child = icon,
             Background = new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Lighter(color), 0), new GradientStop(color, 1) },
             },
-            BoxShadow = BoxShadows.Parse("0 1 2 0 #33000000"),
         };
         static Color Lighter(Color c) => Color.FromRgb((byte)(c.R + (255 - c.R) * 0.18), (byte)(c.G + (255 - c.G) * 0.18), (byte)(c.B + (255 - c.B) * 0.18));
     }
 
-    int? _settingsArea;
-
-    /// <summary>Null: the overview (or the found cards while something is typed in the search); a number: the cards of that area.</summary>
+    /// <summary>Opens an area; null: the list of the areas (where it is beside the area, the first area opens).</summary>
     void ShowSettingsArea(int? area)
     {
-        if (_settingsOverview is null || _settingsHead is null) return;
-        var query = area is null ? (_settingsSearch?.Text ?? "").Trim() : "";
-        var searching = query.Length > 0;
+        if (_settingsNav is null || _settingsPageSide is null) return;
+        if (area is { } wanted && _settingsPages[wanted].Children.Count == 0) area = null;   // an area this device does not have
+        var before = Enumerable.Range(0, _settingsPages.Count).FirstOrDefault(i => _settingsPages[i].IsVisible, -1);
         _settingsArea = area;
-        _settingsOverview.IsVisible = area is null;
-        _settingsTilesGrid!.IsVisible = !searching;
-        _settingsHead.IsVisible = area is not null;
-        if (area is { } a) _settingsHeadTitle!.Text = L(SettingsAreas[a].Name);
-        var words = query.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var shown = 0;
-        _settingsResults!.Children.Clear();
-        _resultSeen.Clear();
-        // the order of the area (the most used card first), the rest of the page after them stays hidden
-        var order = area is { } o ? SettingsAreas[o].Cards : [];
-        for (var i = 0; i < _settingCards.Count; i++)
+        var open = area ?? (_settingsWide ? 0 : -1);
+        _settingsNav.IsVisible = _settingsWide || open < 0;
+        _settingsPageSide.IsVisible = open >= 0;
+        for (var i = 0; i < _settingsPages.Count; i++) _settingsPages[i].IsVisible = i == open;
+        foreach (var row in _settingsNavRows) row.Classes.Set("active", _settingsWide && row.Tag is int a && a == open);
+        if (open >= 0)
         {
-            var card = _settingCards[i];
-            if (_platformHidden.Contains(card)) continue;
-            card.IsVisible = area is not null && order.Contains(i);
-            if (searching) shown += AddResults(card, i, words);
+            _settingsHeadTitle!.Text = L(SettingsAreas[open].Name);
+            _settingsHeadHint!.Text = L(SettingsAreas[open].Hint);
+            if (SettingsAreas[open].Name == VaultsArea) ShowVaultRows();   // the numbers of the vaults as they are now
         }
-        if (area is not null)
+        if (open != before)
         {
-            // the cards of the area in its order, right after the heading
-            var at = SettingsStack.Children.IndexOf(_settingsHead) + 1;
-            foreach (var i in order)
-                if (i < _settingCards.Count) { SettingsStack.Children.Remove(_settingCards[i]); SettingsStack.Children.Insert(at++, _settingCards[i]); }
+            SettingsScroll.Offset = default;
+            if (SettingsHost.IsEffectivelyVisible)
+            {
+                if (open >= 0) Motion.Stagger(_settingsPages[open].Children.Where(c => c.IsVisible), stepMs: 35, dy: 12, max: 6);
+                else Motion.Stagger(_settingsAreaList!.Children, stepMs: 35, dy: 12, max: 6);
+            }
         }
-        // the switch for simple mode sits above the tiles, outside the areas: while searching it shows only when its label fits
-        // (it stayed under "No setting found" for any word)
-        var easyHit = searching && EasyModeCheck.Content is string easyLabel && words.All(w => easyLabel.ToLowerInvariant().Contains(w, StringComparison.Ordinal));
-        EasyModeCard.IsVisible = !searching || easyHit;
-        if (easyHit) shown++;
-        _settingsNone!.IsVisible = searching && shown == 0;
-        // the overview: the tiles come in one after the other; an area: its cards rise into place
-        if (!searching && SettingsScroll.IsEffectivelyVisible)
-        {
-            if (area is null) Motion.Stagger(_settingTiles.Where(t => t.IsVisible), stepMs: 22, dy: 14, fromScale: 0.97);
-            else Motion.Stagger(SettingsAreas[area.Value].Cards.Where(i => i < _settingCards.Count).Select(i => (Control)_settingCards[i]).Prepend(_settingsHead), stepMs: 45, dy: 18);
-        }
-        _settingsResults!.IsVisible = searching;
-        SettingsScroll.Offset = default;
     }
 
-    readonly HashSet<string> _resultSeen = [];
+    /// <summary>On a phone: from an area back to the list. False when there is nothing to go back from.</summary>
+    bool SettingsBack()
+    {
+        if (_settingsWide || _settingsArea is null || !SettingsHost.IsEffectivelyVisible) return false;
+        ShowSettingsArea(null);
+        return true;
+    }
+
+    // ---- search --------------------------------------------------------------------------------------------------------
 
     /// <summary>Other words for the audio settings: whoever types "Klang" or "Sound" finds them too (here and in the command palette).</summary>
     static readonly string AudioWords = K("Audio Klang Klänge Ton Töne Geräusche Sound Sounds");
@@ -203,63 +212,65 @@ public partial class MainWindow
     /// <summary>The words of the program's language and the German and English ones, which people type in any language.</summary>
     static string AudioSearchWords => AudioWords + " " + L(AudioWords);
 
-    /// <summary>Words a setting is found by besides its label.</summary>
-    string AlsoCalled(Control c) => c == AudioHeading || c == SoundTonesCheck || c == AmbienceCheck || c == SoundVolumeLabel ? AudioSearchWords : "";
-
     /// <summary>
-    /// The settings of a card whose label has all the words: one row each (the label, under it the area), a tap opens the area there.
-    /// Labels are the texts of switches and buttons and the headings and captions before a choice.
+    /// The settings that have all the words: in the name (they come first), in what is written under it, or in the name of their area and group.
+    /// The list stands in the place of the areas; a tap opens the area there.
     /// </summary>
-    int AddResults(Border card, int index, string[] words)
+    void SearchSettings()
     {
-        var area = Array.FindIndex(SettingsAreas, a => a.Cards.Contains(index));
-        if (area < 0) return 0;
-        var count = 0;
-        foreach (var d in card.GetLogicalDescendants().OfType<Control>())
+        if (_settingsResults is not { } list || _settingsAreaList is null) return;
+        var words = (_settingsSearch?.Text ?? "").Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        list.Children.Clear();
+        _settingsAreaList.IsVisible = words.Length == 0;
+        list.IsVisible = words.Length > 0;
+        _settingsNone!.IsVisible = false;
+        if (words.Length == 0) return;
+        if (!_settingsWide && _settingsArea is not null) ShowSettingsArea(null);
+        bool Has(string text) => words.All(w => text.Contains(w, StringComparison.Ordinal));
+        var found = new List<(int Rank, string Title, string Where, Action Open)>();
+        for (var a = 0; a < SettingsAreas.Length; a++)
         {
-            if (_settingsResults!.Children.Count >= 40) break;
-            if (!d.IsVisible || d.GetLogicalAncestors().OfType<Control>().Any(x => !x.IsVisible && x != card)) continue;
-            var text = d switch
-            {
-                CheckBox { Content: string c } => c,
-                RadioButton { Content: string r } => r,
-                Button { Content: string b } => b,
-                TextBlock tb when tb.Parent is not ContentControl && !tb.Classes.Contains("eyebrow") && (tb.Text?.Length ?? 0) is > 1 and < 90 => tb.Text,
-                _ => null,
-            };
-            if (string.IsNullOrWhiteSpace(text)) continue;
-            var low = (text + " " + AlsoCalled(d)).ToLowerInvariant();
-            if (!words.All(w => low.Contains(w, StringComparison.Ordinal)) || !_resultSeen.Add(text)) continue;
-            var target = d;
+            var at = a;
+            if (_settingsPages[a].Children.Count > 0 && Has(L(SettingsAreas[a].Name).ToLowerInvariant())) found.Add((0, L(SettingsAreas[a].Name), L(SettingsAreas[a].Hint), () => ShowSettingsArea(at)));
+        }
+        foreach (var e in _setEntries)
+        {
+            if (!e.Shows() || e.Title() is not { Length: > 1 } title) continue;
+            var place = L(SettingsAreas[e.Area].Name);
+            if (e.Group.Title is { Length: > 0 } group && group != place && group != title) place += " › " + group;
+            var low = title.ToLowerInvariant();
+            var rank = Has(low) ? 1 : Has($"{low} {e.Hint} {e.Words}".ToLowerInvariant()) ? 2 : Has($"{low} {e.Hint} {e.Words} {place}".ToLowerInvariant()) ? 3 : -1;
+            if (rank >= 0) found.Add((rank, title, place, () => RevealSetting(e.Target)));
+        }
+        foreach (var (_, title, where, open) in found.OrderBy(f => f.Rank).DistinctBy(f => (f.Title, f.Where)).Take(40))
+        {
             var row = new Button
             {
-                Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new(10, 6),
-                Content = new StackPanel
-                {
-                    Children =
-                    {
-                        new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
-                        new TextBlock { Text = L(SettingsAreas[area].Name), Classes = { "caption" } },
-                    },
-                },
+                Classes = { "setnav", "found" },
+                Content = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = title, Classes = { "setname" }, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = where, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } },
             };
-            row.Click += (_, _) => RevealSetting(target);
-            _settingsResults.Children.Add(row);
-            count++;
+            row.Click += (_, _) => open();
+            list.Children.Add(row);
         }
-        return count;
+        _settingsNone.IsVisible = list.Children.Count == 0;
     }
 
-    /// <summary>Opens the area of the settings that holds this control (for the tour and for "take me to …"), then shows it.</summary>
+    /// <summary>Opens the area of the settings that holds this control (for the tour, the search and "take me to …"), shows it and lights its row up for a moment.</summary>
     void RevealSetting(Control target)
     {
-        var card = target.GetLogicalAncestors().OfType<Border>().FirstOrDefault(_settingCards.Contains) ?? (target as Border is { } b && _settingCards.Contains(b) ? b : null);
-        if (card is null) return;
-        var index = _settingCards.IndexOf(card);
-        var area = Array.FindIndex(SettingsAreas, a => a.Cards.Contains(index));
+        var chain = target.GetLogicalAncestors().OfType<Control>().Prepend(target).ToList();
+        var area = _settingsPages.FindIndex(chain.Contains);
         if (area < 0) return;
         if (_settingsArea != area) ShowSettingsArea(area);
+        foreach (var (body, open) in _setFolds) if (chain.Contains(body)) open();
+        var row = chain.OfType<Border>().FirstOrDefault(b => b.Classes.Contains("setrow"));
         // the setting near the top, with what follows it below (only showing it at the lower edge hid what it is about)
-        Dispatcher.UIThread.Post(() => target.BringIntoView(new Rect(0, 0, Math.Max(1, target.Bounds.Width), Math.Max(target.Bounds.Height, SettingsScroll.Bounds.Height * 0.75))), DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() =>
+        {
+            target.BringIntoView(new Rect(0, 0, Math.Max(1, target.Bounds.Width), Math.Max(target.Bounds.Height, SettingsScroll.Bounds.Height * 0.75)));
+            if (row is null) return;
+            row.Classes.Add("lit");
+            DispatcherTimer.RunOnce(() => row.Classes.Remove("lit"), TimeSpan.FromMilliseconds(1600));
+        }, DispatcherPriority.Background);
     }
 }

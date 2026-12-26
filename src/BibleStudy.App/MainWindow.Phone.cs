@@ -36,16 +36,6 @@ public partial class MainWindow
         StartMenuBtn.IsVisible = StartMenuInfo.IsVisible = BackupSyncBtn.IsVisible = SourcesCacheBtn.IsVisible = false;
         if (OperatingSystem.IsIOS()) RestartBtn.IsVisible = false;   // an iPhone app cannot start itself again
         if (BibleStudy.Core.AppPaths.IsPortable) RemoveAppBtn.IsVisible = false;   // the portable folder of a PC (only the PC trial of the phone layout has one)
-        // the list of sections beside the settings is longer than a low screen: it scrolls on its own
-        if (SettingsScroll.Parent is Grid sg && sg.Children.FirstOrDefault(c => Grid.GetColumn(c) == 1) is Control toc and not ScrollViewer)
-        {
-            sg.Children.Remove(toc);
-            var sv = new ScrollViewer { Content = toc, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-            Grid.SetColumn(sv, 1);
-            sg.Children.Add(sv);
-            // also in a narrow area of the split view the list would only take the room of the settings
-            sg.SizeChanged += (_, _) => sv.IsVisible = sg.Bounds.Width >= 520 && !_phone;
-        }
         SizeChanged += (_, _) => ApplyPhoneLayout();
         GuardHolding();
         InitTouch();
@@ -137,14 +127,8 @@ public partial class MainWindow
                 TabBar.Child = MakeTabScroller();
             }
             TabBar.Padding = phone ? new Thickness(6, 4, 6, 0) : new Thickness(16, 6, 16, 0);
-            // the settings: the list of sections on the right takes half of a phone; the sections are folded and found by scrolling
-            if (SettingsScroll.Parent is Grid settings)
-            {
-                foreach (var c in settings.Children.Where(c => Grid.GetColumn(c) == 1)) c.IsVisible = !phone;
-                settings.Margin = phone ? new Thickness(8, 10, 0, 8) : new Thickness(16, 14, 4, 12);
-            }
+            ((Grid)SettingsHost.Parent!).Margin = phone ? new Thickness(8, 10, 0, 8) : new Thickness(16, 14, 4, 12);
             ApplyPhoneShell();
-            if (phone && !_rowsWrapped) { _rowsWrapped = true; WrapRows(SettingsStack); }
         }
         if (phone)
         {
@@ -198,6 +182,7 @@ public partial class MainWindow
         if (_selPopup is not null || _sel is not null) { ClearTextSelection(paint: true); return true; }   // marked words and the color bar over them
         if (CloseFeatures()) return true;   // the collection of all features: back to the help page
         if (SideShown && _phone) { SetPanelOpen(false); return true; }
+        if (SettingsBack()) return true;   // an area of the settings: back to their list
         if (_activeWork is not null) { ShowReader(); return true; }
         if (!ReaderHost.IsVisible) { ShowReader(); return true; }
         if (StudyBtn.IsChecked == true) { StudyBtn.IsChecked = false; return true; }

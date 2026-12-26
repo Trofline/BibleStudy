@@ -31,7 +31,7 @@ public partial class MainWindow
     {
         _vault.HideXref(from, to);
         RefreshHiddenXrefs();
-        StatusText.Text = L("{0} → {1} ist ausgeblendet. Zurückholen: Einstellungen → Quellen und Daten.", Label(from), Label(to));
+        StatusText.Text = L("{0} → {1} ist ausgeblendet. Zurückholen: Einstellungen → Lesen und Markieren.", Label(from), Label(to));
         await RedrawChapterAsync();   // chips, graph threads and the lists draw again
         if (_selected is int v) _ = ShowXrefsAsync(new VerseRef(_curBook, _curChapter, v));
     }

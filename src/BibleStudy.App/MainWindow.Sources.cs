@@ -23,8 +23,9 @@ public partial class MainWindow
                 link.Click += (_, _) => OpenUrl(source.Url);
                 panel.Children.Add(link);
             }
-            SourcesList.Children.Add(panel);
+            SourcesList.Children.Add(new Border { Classes = { "setrow" }, Child = panel });
         }
+        MarkFirstRow(SourcesList);
         SourcesNote.Text = L("Alle Daten stammen von Dritten und wurden von Menschen oder Programmen erstellt. Strong, Easton und Abbott-Smith waren Gelehrte des 19. und frühen 20. Jahrhunderts aus protestantischen Kirchen und sind Kinder ihrer Zeit. Keine Quelle ist verbindlich: Prüfe alles an der Bibel selbst, egal, was es ist und von wem es kommt.");
         ShowStepCheck.IsChecked = _settings.ShowStepLexicon;
         ShowStepCheck.IsCheckedChanged += (_, _) => { _settings.ShowStepLexicon = ShowStepCheck.IsChecked == true; SaveSettings(); };
@@ -48,7 +49,7 @@ public partial class MainWindow
     /// <summary>The one-time note: who delivers the data, that it can be wrong, and that everything has to be checked against Scripture.</summary>
     async Task ShowSourcesNoticeAsync()
     {
-        var text = L("Querverweise, Personen, Orte, Zeitleiste, Wörterbücher und Grammatikdaten in BibleStudy stammen nicht von uns, sondern aus freien Quellen Dritter:\n\n• Querverweise: OpenBible.info (von Lesern bewertet)\n• Personen, Orte, Zeitleiste, Lexikon: Theographic Bible Metadata\n• Wörterbücher: Open Scriptures (Strong), STEPBible (Tyndale House)\n• Grammatik und Syntax: MACULA (Biblica, Clear Bible)\n• Wort für Wort: Berean Interlinear\n• Bibeltexte: Free Use Bible API\n\nDiese Daten wurden von Menschen und Programmen erstellt und können Fehler enthalten. Glaube nichts, nur weil es online oder in einem Programm steht – auch nicht hier. Prüfe alles an der Bibel selbst, egal, was es ist und von wem es kommt (vgl. Apg 17,11).\n\nEinen Querverweis, den du für falsch hältst, kannst du dauerhaft ausblenden (Rechtsklick darauf). Die vollständige Liste steht unter Einstellungen → Quellen und Daten.");
+        var text = L("Querverweise, Personen, Orte, Zeitleiste, Wörterbücher und Grammatikdaten in BibleStudy stammen nicht von uns, sondern aus freien Quellen Dritter:\n\n• Querverweise: OpenBible.info (von Lesern bewertet)\n• Personen, Orte, Zeitleiste, Lexikon: Theographic Bible Metadata\n• Wörterbücher: Open Scriptures (Strong), STEPBible (Tyndale House)\n• Grammatik und Syntax: MACULA (Biblica, Clear Bible)\n• Wort für Wort: Berean Interlinear\n• Bibeltexte: Free Use Bible API\n\nDiese Daten wurden von Menschen und Programmen erstellt und können Fehler enthalten. Glaube nichts, nur weil es online oder in einem Programm steht – auch nicht hier. Prüfe alles an der Bibel selbst, egal, was es ist und von wem es kommt (vgl. Apg 17,11).\n\nEinen Querverweis, den du für falsch hältst, kannst du dauerhaft ausblenden (Rechtsklick darauf). Die vollständige Liste steht unter Einstellungen → Quellen und Lizenzen.");
         await AskAsync(L("Woher die Daten kommen – bitte kurz lesen"), text, L("Verstanden"));
     }
 }
