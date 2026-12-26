@@ -9,7 +9,7 @@ Hast du eine Sicherheitslücke in BibleStudy gefunden? Bitte melde sie **nicht**
 
 Ich antworte so schnell ich kann und gebe Bescheid, sobald ein Update bereitsteht. Unterstützt wird immer die **neueste Version**; sie ist auf der Seite „Releases“ zu finden.
 
-Gut zu wissen: BibleStudy arbeitet offline, braucht kein Konto und wertet nichts aus. Ein eigener Server (bei Cloudflare, Quelltext im Ordner [`relay`](relay)) wird nur für drei Dinge benutzt: Er reicht beim gemeinsamen Studieren über das Internet Ende-zu-Ende-verschlüsselte Nachrichten weiter, er bewahrt für die Synchronisation Kopien auf, die schon auf dem Gerät verschlüsselt wurden, und er macht aus Feedback ein öffentliches Ticket auf GitHub. Im selben Netzwerk verbinden sich die Geräte direkt. Mehr in der [Datenschutzerklärung](https://trofline.github.io/BibleStudy/privacy.html#de).
+Gut zu wissen: BibleStudy arbeitet offline, braucht kein Konto und wertet nicht aus, was du tust. Ein eigener Server (bei Cloudflare, Quelltext im Ordner [`relay`](relay)) wird nur für vier Dinge benutzt: Er reicht beim gemeinsamen Studieren über das Internet Ende-zu-Ende-verschlüsselte Nachrichten weiter, er bewahrt für die Synchronisation Kopien auf, die schon auf dem Gerät verschlüsselt wurden, er macht aus Feedback ein öffentliches Ticket auf GitHub, und er sammelt Fehlerberichte ohne persönliche Daten, aber nur von denen, die das angekreuzt haben. Im selben Netzwerk verbinden sich die Geräte direkt. Mehr in der [Datenschutzerklärung](https://trofline.github.io/BibleStudy/privacy.html#de).
 
 ## English
 
@@ -20,4 +20,4 @@ Found a security problem in BibleStudy? Please do **not** open a public issue. R
 
 I will answer as soon as I can and tell you when an update is ready. Only the **latest release** is supported (see “Releases”).
 
-Good to know: BibleStudy works offline, needs no account and does no analytics. A server of its own (at Cloudflare, source code in the [`relay`](relay) folder) is used for three things only: it passes on end-to-end encrypted messages when people study together over the internet, it keeps copies for syncing that were already encrypted on the device, and it turns feedback into a public ticket on GitHub. In the same network the devices connect directly. More in the [privacy policy](https://trofline.github.io/BibleStudy/privacy.html).
+Good to know: BibleStudy works offline, needs no account and does not analyze what you do. A server of its own (at Cloudflare, source code in the [`relay`](relay) folder) is used for four things only: it passes on end-to-end encrypted messages when people study together over the internet, it keeps copies for syncing that were already encrypted on the device, it turns feedback into a public ticket on GitHub, and it collects error reports without personal data, but only from those who ticked that box. In the same network the devices connect directly. More in the [privacy policy](https://trofline.github.io/BibleStudy/privacy.html).

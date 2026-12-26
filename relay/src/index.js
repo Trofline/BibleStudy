@@ -49,6 +49,13 @@
 // an invisible <!-- biblestudy-reply: hash -->; links are shown as plain text (not clickable), pictures and HTML are left out, @names do not ping.
 // Answers {"ok":true,"id":…,"at":…}; 400 for a bad text ("links" with more than 3 links), 404 not the device's report, 409 locked issue,
 // 429 when too many came (10 an hour from one address, 20 a day from one device, 200 a day in all), 503 without a token.
+//
+// Errors the program sends by itself, only when the user ticked it (see errors.js, and ErrorReports.cs in the program):
+//   POST /errors  {"reports":[…]}   at most 10; nothing that is not a word of the program gets in, and nothing of it is public
+//   GET /errors                     the page where the developer reads them, with the key REPORTS_KEY (a Worker secret)
+
+import { errors, Reports } from "./errors.js";
+export { Reports };
 
 const MAX_PEOPLE = 5;
 const MAX_MESSAGE = 256 * 1024;
@@ -63,6 +70,7 @@ export default {
     if (url.pathname === "/feedback") return feedback(request, env);
     if (url.pathname === "/feedback/status") return feedbackStatus(request, env);
     if (url.pathname === "/feedback/reply") return feedbackReply(request, env);
+    if (url.pathname === "/errors" || url.pathname.startsWith("/errors/")) return errors(request, env, url.pathname, take, sha256);
     const s = url.pathname.match(/^\/s\/([0-9a-f]{64})(\/|$)/);
     if (s) return env.BOXES.get(env.BOXES.idFromName(s[1])).fetch(request);
     const k = url.pathname.match(/^\/k\/([0-9a-f]{64})$/);

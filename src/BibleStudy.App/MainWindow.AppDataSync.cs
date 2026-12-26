@@ -48,6 +48,7 @@ public partial class MainWindow
         nameof(AppSettings.CollabMicGain), nameof(AppSettings.CollabVolume), nameof(AppSettings.CollabPeopleVolume),
         // this device in "Study together", and the consents each device asks for itself
         nameof(AppSettings.CollabId), nameof(AppSettings.CollabFriends), nameof(AppSettings.CollabConsent), nameof(AppSettings.TermsAccepted),
+        nameof(AppSettings.ErrorReports), nameof(AppSettings.ErrorReportsAsked),
         // what this device showed already, and one-time upgrades of the settings file
         nameof(AppSettings.SetupDone), nameof(AppSettings.TourPending), nameof(AppSettings.DeepTourStep), nameof(AppSettings.DeepTourSeen), nameof(AppSettings.DeepTourOffered),
         nameof(AppSettings.DeepTourDone), nameof(AppSettings.TabToursSeen), nameof(AppSettings.TabToursAsked), nameof(AppSettings.ReadGesturesSeen), nameof(AppSettings.IntroSeen), nameof(AppSettings.HomeHintSeen), nameof(AppSettings.TipShown),

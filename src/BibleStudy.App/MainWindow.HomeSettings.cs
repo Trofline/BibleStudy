@@ -173,8 +173,8 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The note on the start page that it can be arranged: until it was answered once (and not at the same start as the question about the landscapes).</summary>
-    void PrepareHomeHint() => Home.Hint = _settings.HomeHintSeen || SceneQuestionThisStart ? null : adjust =>
+    /// <summary>The note on the start page that it can be arranged: until it was answered once (and not at the same start as the questions after an update).</summary>
+    void PrepareHomeHint() => Home.Hint = _settings.HomeHintSeen || SceneQuestionThisStart || ErrorQuestionThisStart ? null : adjust =>
     {
         _settings.HomeHintSeen = true; SaveSettings();
         if (adjust && _homeCard is { } card) ShowSetting(card);

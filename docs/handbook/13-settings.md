@@ -132,6 +132,8 @@ Open plugin folder, **Reload**, allow plugins, guide for authors (see [Chapter 1
 
 *Show last error* shows what the program logged most recently, with the last steps before it (which buttons and keys, never what you typed). The log stays on your computer and holds 1 MB at most.
 
+*Report errors automatically* sends errors of the program to the developer by itself, including those that happen unnoticed in the background. It is off until you tick it here, in the setup or in the question after an update. Only the kind of error, the place in the program, the buttons used last, version and system are sent, never anything you wrote or named (see [Chapter 15.4](15-backup-privacy.md)). The same error goes out once per version. *Show sent error reports …* shows every report exactly as it is sent.
+
 *Add to the Start menu (Windows search)* makes sure Windows can find BibleStudy through its search.
 
 ## 13.13 Backup and sharing

@@ -22,6 +22,11 @@ class_name = "Gate"
 name = "KEYS"
 class_name = "Key"
 
+# the errors the programs send by themselves (one for all). To read them, set a key:  npx wrangler secret put REPORTS_KEY
+[[durable_objects.bindings]]
+name = "REPORTS"
+class_name = "Reports"
+
 # Feedback without a GitHub account opens issues here. The token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
 [vars]
 GITHUB_REPO = "Trofline/BibleStudy"
@@ -42,3 +47,7 @@ new_sqlite_classes = ["Gate"]
 [[migrations]]
 tag = "v4"
 new_sqlite_classes = ["Key"]
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["Reports"]

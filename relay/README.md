@@ -16,6 +16,8 @@ as plain text, no pictures or HTML, at most 2000 letters and 3 links; 10 an hour
 Because the comment is posted with the owner's token, GitHub sends the owner no notice: the relay adds the label `reply from app`
 (create it once in the repository so it shows).
 
+It also collects **errors the program reports by itself**, only from people who ticked that box: `POST /errors`. See *Error reports: set up once*.
+
 ## Why it is safe
 
 - **It cannot read anything.** Every program seals its messages end to end (ECDH key agreement mixed with the room code, AES-GCM).
@@ -40,6 +42,7 @@ Because the comment is posted with the owner's token, GitHub sends the owner no 
   20 issue numbers and answers only for issues whose hash matches (others count as gone), with only the comments of the owner and
   maintainers (`OWNER`, `MEMBER`, `COLLABORATOR`), never those of strangers or bots. At most 30 questions an hour from one address,
   1500 an hour in all; the same token is enough (*Issues: Read and write* includes reading).
+- **Error reports hold nothing personal and are not public.** A report is made of single names of the program (kind of error, methods, source file, buttons), version and system; the relay checks each part against a strict form and refuses everything else (`src/errors.js`). It stores no address and no code of a device, only how often an error came, with which versions and systems. Only whoever has the key `REPORTS_KEY` (a Worker secret) can read them. An entry goes 90 days after it last came. At most 20 requests an hour from one address and 3000 reports a day in all.
 - **Limits against misuse:** at most five people per room, at most 256 KB per message, people who vanish are removed after about a minute.
 - **No bill by surprise:** on the free Workers plan, Cloudflare simply refuses requests for the rest of the day once the daily limit is
   reached. There is no credit card on the free plan.
@@ -79,6 +82,15 @@ Without a token the relay answers `503` and the program offers the prefilled Git
 
 Never put the token into a file, a commit, the app or a chat.
 
+## Error reports: set up once
+
+1. `npx wrangler deploy` (from then on the reports are collected).
+2. `npx wrangler secret put REPORTS_KEY`  and paste a long random key when asked, at least 20 letters, best made and kept by a password manager.
+3. Open `https://biblestudy-relay.<your-name>.workers.dev/errors` in a browser and enter the key: the newest errors first, each once with its count.
+   *Copy all* gives them as text, *Done* deletes a settled one (it comes back when it happens again).
+
+Without the key the reports are collected but nobody can read them. A new key replaces the old one at once.
+
 ## Test locally
 
 ```
@@ -87,11 +99,12 @@ node test/relay.test.mjs          # in a second window
 node test/box.test.mjs            # the sync boxes
 node test/recovery.test.mjs       # the recovery codes
 node test/feedback.test.mjs http://127.0.0.1:8787   # feedback (without a token it must answer 503)
+node test/errors.test.mjs http://127.0.0.1:8787 KEY   # error reports, with REPORTS_KEY=KEY (at least 20 letters) in relay/.dev.vars
 ```
 
 For a local test with a token, put `GITHUB_TOKEN=…` into `relay/.dev.vars` (ignored by git) and delete it afterwards.
 
-The program's own tests can use the local relay too: `BIBLESTUDY_TEST_RELAY=http://127.0.0.1:8787 dotnet test --filter RelayCloud`.
+The program's own tests can use the local relay too: `BIBLESTUDY_TEST_RELAY=http://127.0.0.1:8787 dotnet test --filter "RelayCloud|ErrorReport"`.
 
 ## Protocol
 

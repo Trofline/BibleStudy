@@ -54,6 +54,11 @@ public sealed partial class LogBook(string path, string version, Func<DateTime>?
         _lastStepTimes = 0;
     }
 
+    /// <summary>Where errors also go when the user agreed to send them (see <see cref="ErrorReport"/>); a missing internet connection never does.</summary>
+    public ErrorReportStore? Reports { get; set; }
+
+    List<string> StepList() { lock (_gate) return [.. _steps]; }
+
     // ---- entries ---------------------------------------------------------------------------------------------------------------
 
     /// <summary>The first line of a run: the system and the version. Says so when the run before did not end in order (closed by force, or a crash without a message).</summary>
@@ -79,6 +84,13 @@ public sealed partial class LogBook(string path, string version, Func<DateTime>?
     /// <summary>One line about something worth knowing that is no error (for example a window that did not answer for a while).</summary>
     public void Note(string text) => Append($"{Stamp()} [note] {text}{Steps()}\n");
 
+    /// <summary>The window does not answer: a note, and for a report the steps before it.</summary>
+    public void Freeze(string text)
+    {
+        Note(text);
+        Reports?.Add(() => ErrorReport.Freeze(version, StepList()));
+    }
+
     /// <summary>One short line that is on the disk at once: where the system ends the program from outside (a crash in the graphics part of a phone), nothing else is left to tell how far it came.</summary>
     public void Trace(string text) => Append($"{Stamp()} [step] {text}\n");
 
@@ -92,6 +104,7 @@ public sealed partial class LogBook(string path, string version, Func<DateTime>?
             if (Times("network|" + place) == 1) Append($"{Stamp()} [network] {ex.GetType().Name} in {place}: {OneLine(ex.GetBaseException().Message)}\n");
             return;
         }
+        Reports?.Add(() => ErrorReport.From(ex, crash, version, member, file, line, StepList()));
         var times = Times(Fingerprint(ex) + "|" + place);
         if (!crash && times > 1)
         {

@@ -613,6 +613,8 @@ public static partial class FeatureGuide
                 K("Schreib, was nicht klappt oder was dir fehlt. Du brauchst kein Konto. Die Meldung ist öffentlich, also nichts Persönliches hineinschreiben.")) { Go = "set:BugBtn", PhoneWhere = "Mehr › Fehler melden", Words = "Rückmeldung Problem Bug Wunsch" },
             new("my-feedback", K("Mein Feedback"), "Einstellungen › Feedback › Mein Feedback …",
                 K("Zeigt, was aus deinen Meldungen geworden ist, und die Antworten darauf.")) { Go = "cmd:myfeedback", PhoneWhere = "Mehr › Mein Feedback", Words = "Antwort Status" },
+            new("error-reports", K("Fehler automatisch melden"), "Einstellungen › Feedback › Fehler automatisch melden",
+                K("Schickt Fehler des Programms von selbst an den Entwickler, ohne persönliche Daten. Es ist aus, bis du es einschaltest. „Gesendete Fehlerberichte ansehen …“ zeigt jeden Bericht im Wortlaut.")) { Go = "set:ErrorReportsCheck", Words = "Absturz Datenschutz Bericht Zustimmung" },
             new("tour", K("Rundgang"), "Hilfe › Hilfe › Rundgang starten",
                 K("Zeigt in zwei Minuten die wichtigsten Knöpfe direkt im Programm.")) { Go = "cmd:tour", Words = "Einstieg Anleitung lernen" },
             new("deep-tour", K("Tiefen-Rundgang"), "Hilfe › Hilfe",

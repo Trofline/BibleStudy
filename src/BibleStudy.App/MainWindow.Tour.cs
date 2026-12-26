@@ -66,7 +66,7 @@ public partial class MainWindow
         if (_settings.TourPending) { _settings.LastSeenVersion = AppPaths.Version; _ = FirstStartToursAsync(); return; }   // a new installation has nothing "new" to read
         if (!_settings.BackupAsked && _settings.BackupSchedule == "off") { _ = AskForBackupAsync(); return; }
         if (!_settings.TabToursAsked) { _ = AskTabToursThenGoOnAsync(); return; }
-        _ = PatchNotesThenScenesAsync();
+        _ = PatchNotesThenQuestionsAsync();
         _ = OfferReimportAsync();
         DispatcherTimer.RunOnce(ShowNewKeysTip, TimeSpan.FromSeconds(4));
         PlanSuggestion();
