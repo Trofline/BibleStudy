@@ -696,8 +696,8 @@ RunTask("ImportBibleFromAsync", uf, "de"); Settle(900);
 Console.WriteLine("ImportBibleInfo: " + C<TextBlock>("ImportBibleInfo").Text);
 var cbtn = C<Button>("ImportCheckBtn");
 Check("check button visible after import", cbtn.IsVisible);
-Check("info mentions suspicious places", (C<TextBlock>("ImportBibleInfo").Text ?? "").Contains("auffällige") || (C<TextBlock>("ImportBibleInfo").Text ?? "").Contains("suspicious"), C<TextBlock>("ImportBibleInfo").Text ?? "");
-var expectFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BibleStudy", "Export", "bs_faulty-import-check.md");
+Check("info mentions suspicious places", (C<TextBlock>("ImportBibleInfo").Text ?? "").Contains("Die Prüfung fand: "), C<TextBlock>("ImportBibleInfo").Text ?? "");
+var expectFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BibleStudy", "Export", "bs faulty-import-check.md");
 cbtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(500);
 var reportFiles = Directory.GetFiles(Path.Combine(Path.GetTempPath(), "bs_test_export"), "*import-check.md");
 Check("report file saved by the button", reportFiles.Length > 0, string.Join(",", reportFiles));
@@ -753,7 +753,7 @@ Check("mark still shows in the translation it was made in", coloredA.Count > 0);
 {
     var d = Dlg(() => Call("ChooseVaultsAsync"), out var t);
     var boxes2 = d.GetLogicalDescendants().OfType<CheckBox>().ToList();
-    var bibleBox = boxes2.First(b => b.Content as string == "bs_faulty");
+    var bibleBox = boxes2.First(b => b.Content as string == "bs faulty");
     Check("bibles are not ticked at first", bibleBox.IsChecked == false);
     bibleBox.IsChecked = true; boxes2[0].IsChecked = false; Pump(4);
     Press2(Plain(d)[0]);
@@ -764,7 +764,7 @@ Check("mark still shows in the translation it was made in", coloredA.Count > 0);
     Call("WriteVaultsZip", withB, new List<(string, string)> { ("Zweit Test", "Zweit Test") }, false, cb);
     using (var z = System.IO.Compression.ZipFile.OpenRead(withB)) Check("the bible is in the file", z.GetEntry("bibles.db") is not null);
     var pv = ((string Text, bool IsGuestWork, bool SameName))Call("ImportPreview", withB)!;
-    Check("preview names the bible", pv.Text.Contains("bs_faulty"), pv.Text);
+    Check("preview names the bible", pv.Text.Contains("bs faulty"), pv.Text);
 }
 // the answer of an AI: shown first, one verse unticked keeps its old text
 {
@@ -777,15 +777,15 @@ Check("mark still shows in the translation it was made in", coloredA.Count > 0);
     Press2(Plain(d)[0]);
     Settle(900);
     var localS = F<BibleStudy.Core.Import.LocalBibleStore>("_local");
-    var fid = (await localS.GetTranslationsAsync()).First(x => x.Name == "bs_faulty").Id;
+    var fid = (await localS.GetTranslationsAsync()).First(x => x.Name == "bs faulty").Id;
     var after = (await localS.GetChapterAsync(fid, "GEN", 1)).Verses;
     Check("the ticked verse is corrected", after[0].Text.Contains("ward gingen"), after[0].Text);
     Check("the unticked verse keeps its text", after[1].Text.Contains("gin g en"), after[1].Text);
 }
 // replacing a Bible: the changes are shown first, and cancelling leaves it alone
 {
-    var faulty = (await F<BibleStudy.Core.Import.LocalBibleStore>("_local").GetTranslationsAsync()).First(t => t.Name == "bs_faulty");
-    var newer = new BibleStudy.Core.Import.ParsedBible("bs_faulty", "x", "de", [new BibleStudy.Core.Import.ParsedVerse("GEN", 1, 1, [new BibleStudy.Core.Models.Segment("Ganz neuer Text")])], []);
+    var faulty = (await F<BibleStudy.Core.Import.LocalBibleStore>("_local").GetTranslationsAsync()).First(t => t.Name == "bs faulty");
+    var newer = new BibleStudy.Core.Import.ParsedBible("bs faulty", "x", "de", [new BibleStudy.Core.Import.ParsedVerse("GEN", 1, 1, [new BibleStudy.Core.Models.Segment("Ganz neuer Text")])], []);
     var confirm = (Task<BibleStudy.Core.Import.ParsedBible?>)typeof(MainWindow).GetMethod("ConfirmReplaceAsync", All)!.Invoke(win, [faulty.Id, newer])!;
     Window? cw = null; var ct = DateTime.Now;
     while (cw is null && (DateTime.Now - ct).TotalSeconds < 10) { Pump(2); Thread.Sleep(80); cw = win.OwnedWindows.FirstOrDefault(w => w.IsVisible); }
@@ -1308,7 +1308,43 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("differences on: the changed word is tinted in the column", Tinted(1).Except(base1).SequenceEqual(["reichlich"]), string.Join("|", Tinted(1)));
     Check("differences on: and the word it replaced in the main text", Tinted(0).Except(base0).SequenceEqual(["genug"]), string.Join("|", Tinted(0)));
     settingsNow.ShowDifferences = false;
+
+    // the new parallel view: one row of heads, each over its column; the same verse level; narrow = below each other
+    Border CellBox(int verse, int col)
+    {
+        var cells = ((System.Collections.IEnumerable)typeof(MainWindow).GetField("_cells", All)!.GetValue(win)!).Cast<object>();
+        var cell = cells.First(c => { var d = c.GetType().GetProperty("Data")!.GetValue(c)!; return (int)d.GetType().GetProperty("Number")!.GetValue(d)! == verse && (int)d.GetType().GetProperty("Col")!.GetValue(d)! == col; });
+        return ((Control)cell.GetType().GetProperty("Tb")!.GetValue(cell)!).GetVisualAncestors().OfType<Border>().First();
+    }
+    Point In(Visual v) => v.TranslatePoint(default, win)!.Value;
+    var colHeads = F<Grid>("_headCells");
+    Check("parallel: one head for each column", C<Grid>("ParallelHeader").IsVisible && colHeads.Children.Count == 2, colHeads.Children.Count.ToString());
+    Check("parallel: the same verse stands level in both columns", Math.Abs(In(CellBox(9, 0)).Y - In(CellBox(9, 1)).Y) < 1, $"{In(CellBox(9, 0))} {In(CellBox(9, 1))}");
+    var textX = ((Control)CellBox(9, 1).Child!).TranslatePoint(default, win)!.Value.X; var headX = In(colHeads.Children[1]).X;
+    Check("parallel: the head stands over the text of its column", Math.Abs(textX - headX) < 2, $"head {headX}, text {textX}");
+    Button Head(string name) => C<Grid>("ParallelHeader").GetVisualDescendants().OfType<Button>().First(b => b.Name == name);
+    Click(Head("ParallelViewBtn")); Settle(400);
+    Check("parallel: the button at the end opens the view of the columns", openPopups.Any(p => p.IsOpen));
+    settingsNow.ParallelStacked = true; RunTask("RedrawChapterAsync"); Settle(500);
+    Check("parallel: the menu stays open while the columns are drawn anew", openPopups.Any(p => p.IsOpen));
+    foreach (var op in openPopups.ToList()) op.IsOpen = false;
+    Check("parallel: below each other, the second translation is under the first", In(CellBox(9, 1)).Y > In(CellBox(9, 0)).Y + 10 && Math.Abs(In(CellBox(9, 1)).X - In(CellBox(9, 0)).X) < 1, $"{In(CellBox(9, 0))} {In(CellBox(9, 1))}");
+    settingsNow.ParallelStacked = false; RunTask("RedrawChapterAsync"); Settle(500);
+    var (wide, least) = (win.Width, win.MinWidth); win.MinWidth = 0; win.Width = 460; Settle(1500);
+    Check("parallel: a narrow window puts them below each other by itself", (bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
+    win.Width = wide; win.MinWidth = least; Settle(1500);
+    Check("parallel: and a wide one side by side again", !(bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
+    settingsNow.ParallelSync = false; RunTask("RedrawChapterAsync"); Settle(500);
+    Check("parallel: each on its own, the heads stay", (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && colHeads.Children.Count == 2);
+    settingsNow.ParallelSync = true; RunTask("RedrawChapterAsync"); Settle(500);
+    RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
+    Check("parallel: a column moved to the very left becomes the main text", settingsNow.TranslationId == tid2 && ((ExtraColumn)extras2[0]!).Translation!.Id == tid, $"{settingsNow.TranslationId} {((ExtraColumn)extras2[0]!).Translation?.Id}");
+    RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
+    Check("parallel: and back", settingsNow.TranslationId == tid, settingsNow.TranslationId ?? "");
+    Click(Head("ColumnNameBtn")); Settle(400);
+    foreach (var op in openPopups.ToList()) op.IsOpen = false;
     extras2.Clear(); RunTask("RedrawChapterAsync"); Settle(400);
+    Check("parallel: without a second column the heads are gone", !C<Grid>("ParallelHeader").IsVisible);
 }
 
 // the shortcut that brings the program forward from anywhere: it is in the card of the shortcuts and registers with the system
@@ -2586,7 +2622,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("changed verse: the file has the original and the change", text.Contains($"GEN 1:2\t{before}\n#CHANGED\tGEN 1:2\t1\tMein eigener Wortlaut"));
     var path = Path.Combine(Path.GetTempPath(), "bs_changed.txt"); File.WriteAllText(path, text);
     Task<BibleStudy.Core.Import.ParsedBible?> Keep(string id, BibleStudy.Core.Import.ParsedBible b) => Task.FromResult<BibleStudy.Core.Import.ParsedBible?>(b);
-    var reading = (Task<string>)typeof(MainWindow).GetMethod("ImportBibleCoreAsync", All)!.Invoke(win, [path, "de", (Func<string, BibleStudy.Core.Import.ParsedBible, Task<BibleStudy.Core.Import.ParsedBible?>>)Keep])!;
+    var reading = (Task<string>)typeof(MainWindow).GetMethod("ImportBibleCoreAsync", All)!.Invoke(win, [new[] { path }, "de", (Func<string, BibleStudy.Core.Import.ParsedBible, Task<BibleStudy.Core.Import.ParsedBible?>>)Keep])!;
     Wait(() => typeof(MainWindow).GetField("_modal", All)!.GetValue(win) is Window { Title: "Diese Bibel enthält geänderte Verse" }); Settle(300);
     var review = F<Window>("_modal"); Shot(review, "verse-review");
     var said = string.Join(" ", review.GetVisualDescendants().OfType<SelectableTextBlock>().Select(b => string.Concat(b.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text))));

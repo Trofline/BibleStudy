@@ -109,7 +109,7 @@ public partial class MainWindow
                 var path = Path.Combine(folder, SafeName(name, "bibel") + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt");
                 await File.WriteAllTextAsync(path, content, new UTF8Encoding(false));
                 _lastSavedImportId = null;
-                info.Text = await ImportBibleCoreAsync(path, BibleStudy.Core.Loc.Code, ConfirmReplaceAsync);
+                info.Text = await ImportBibleCoreAsync([path], BibleStudy.Core.Loc.Code, ConfirmReplaceAsync);
                 if (_lastSavedImportId is not null) take.Content = L("Übernommen ✓");
                 else take.IsEnabled = true;   // not replaced, or it failed: it can be tried again
             }

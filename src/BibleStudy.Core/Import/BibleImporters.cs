@@ -1,8 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
-using System.Xml;
 using BibleStudy.Core.Models;
-using Microsoft.Data.Sqlite;
 
 namespace BibleStudy.Core.Import;
 
@@ -46,120 +44,17 @@ public static partial class BibleImporters
         catch (Exception ex) when (IsDamage(ex)) { throw Damaged(ex); }
     }
 
-    static ParsedBible ReadKind(string path, string languageCode, IProgress<string>? progress)
-    {
-        var ext = Path.GetExtension(path).ToLowerInvariant();
-        return ext switch
-        {
-            ".bblx" or ".mybible" => ReadEsword(path, languageCode),
-            ".xml" or ".osis" => XmlKind(path) switch { "osis" => ReadOsis(path, languageCode), "usx" => ReadUsx(path, languageCode), _ => ReadZefania(path, languageCode) },
-            ".usx" => ReadUsx(path, languageCode),
-            ".zip" when SwordModule.IsSwordZip(path) => ReadSword(path, languageCode),
-            ".conf" => ReadSword(path, languageCode),
-            ".usfm" or ".sfm" or ".zip" => ReadUsfm(path, languageCode),
-            ".md" or ".markdown" => ReadMarkdown(path, languageCode),
-            ".txt" or ".csv" or ".tsv" => ReadTextLines(path, languageCode),
-            ".json" => ReadJson(path, languageCode),
-            ".html" or ".htm" or ".xhtml" => ReadHtmlFile(path, languageCode, progress),
-            ".epub" => ReadEpub(path, languageCode),
-            ".docx" => ReadDocx(path, languageCode),
-            ".odt" => ReadOdt(path, languageCode),
-            ".rtf" => ReadRtf(path, languageCode),
-            ".fb2" => ReadFb2(path, languageCode),
-            ".pdf" => ReadPdf(path, languageCode),
-            ".lbxlls" or ".logos4" or ".lbslcr" or ".lbspbb" => throw LogosProtected(),
-            ".azw" or ".azw3" or ".mobi" or ".prc" or ".kfx" => throw ProtectedFormat(ext),
-            _ => throw new NotSupportedException(L("Dieses Dateiformat wird nicht unterstützt. Unterstützt sind: e-Sword und MySword, SWORD (Xiphos, BibleTime, AndBible), Zefania, OSIS, USX, USFM, EPUB, Word, OpenDocument, RTF, FictionBook, PDF, Markdown, Text, CSV, JSON und Webseiten (HTML).")),
-        };
-    }
+    /// <summary>e-Sword, MySword and other databases (see <see cref="ReadDatabase"/>).</summary>
+    public static ParsedBible ReadEsword(string path, string languageCode) => ReadDatabase(path, languageCode);
 
-    // ---- e-Sword ------------------------------------------------------------------------------------------------------
-
-    public static ParsedBible ReadEsword(string path, string languageCode)
-    {
-        // no pooling: otherwise the user's file stays locked (cannot be moved or deleted) until the program ends
-        using var con = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
-        con.Open();
-        string title = Path.GetFileNameWithoutExtension(path), abbreviation = title;
-        try
-        {
-            using var details = con.CreateCommand();
-            details.CommandText = "SELECT Title, Abbreviation FROM Details LIMIT 1";
-            using var r = details.ExecuteReader();
-            if (r.Read()) { title = r.IsDBNull(0) ? title : r.GetString(0); abbreviation = r.IsDBNull(1) ? abbreviation : r.GetString(1); }
-        }
-        catch (SqliteException) { /* module without a Details table */ }
-        var verses = new List<ParsedVerse>();
-        using var cmd = con.CreateCommand();
-        cmd.CommandText = "SELECT Book, Chapter, Verse, Scripture FROM Bible ORDER BY Book, Chapter, Verse";
-        using var reader = cmd.ExecuteReader();
-        while (reader.Read())
-        {
-            // one row with an empty or impossible number must not end the import of all the others
-            long Whole(int i) => reader.IsDBNull(i) ? -1 : reader.GetInt64(i);
-            long book = Whole(0), chapter = Whole(1), verse = Whole(2);
-            if (book is < 1 or > 66 || chapter is < 0 or > 999 || verse is < 0 or > 999 || reader.IsDBNull(3)) continue;
-            var jesus = false;
-            if (MarkedSegments(CleanPlain(EswordJesus(reader.GetString(3))), ref jesus) is { Count: > 0 } segments)
-                verses.Add(new ParsedVerse(BookData.UsfmIds[book - 1], (int)chapter, (int)verse, segments));
-        }
-        return new ParsedBible(title, abbreviation, languageCode, verses, []);
-    }
-
-    // ---- Zefania ------------------------------------------------------------------------------------------------------
-
+    /// <summary>Zefania XML and its relatives, also a file of a few verses.</summary>
     public static ParsedBible ReadZefania(string path, string languageCode)
     {
-        var verses = new List<ParsedVerse>();
-        string name = Path.GetFileNameWithoutExtension(path);
-        using var reader = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreWhitespace = false });
-        int book = 0, chapter = 0;
-        while (reader.Read())
-        {
-            if (reader.NodeType != XmlNodeType.Element) continue;
-            switch (reader.Name.ToUpperInvariant())
-            {
-                case "XMLBIBLE": name = reader.GetAttribute("biblename") ?? name; break;
-                case "BIBLEBOOK": book = int.TryParse(reader.GetAttribute("bnumber"), out var b) ? b : book + 1; break;
-                case "CHAPTER": chapter = int.TryParse(reader.GetAttribute("cnumber"), out var c) ? c : chapter + 1; break;
-                case "VERS":
-                    var number = int.TryParse(reader.GetAttribute("vnumber"), out var v) ? v : 0;
-                    var text = ReadVerseText(reader);
-                    var jesus = false;
-                    if (book is >= 1 and <= 66 && number > 0 && text.Length > 0 && MarkedSegments(text, ref jesus) is { Count: > 0 } segments) verses.Add(new ParsedVerse(BookData.UsfmIds[book - 1], chapter, number, segments));
-                    break;
-            }
-        }
-        return new ParsedBible(name, name.Length > 12 ? name[..12] : name, languageCode, verses, []);
-    }
-
-    /// <summary>Text of a VERS element without notes and cross references; red text (&lt;STYLE css="color:red"&gt;, words of Jesus) between Jesus markers.</summary>
-    static string ReadVerseText(XmlReader reader)
-    {
-        if (reader.IsEmptyElement) return "";
-        var sb = new System.Text.StringBuilder();
-        var depth = reader.Depth;
-        var styles = new Stack<bool>();   // open STYLE elements: is each one red?
-        reader.Read();
-        while (reader.Depth > depth)
-        {
-            var name = reader.Name.ToUpperInvariant();
-            if (reader.NodeType == XmlNodeType.Element && name is "NOTE" or "XREF") { reader.Skip(); continue; }
-            if (reader.NodeType == XmlNodeType.Element && name == "BR") sb.Append(' ');   // the next line of a poem
-            if (reader.NodeType == XmlNodeType.Element && name == "STYLE" && !reader.IsEmptyElement)
-            {
-                var red = IsRedColor(CssColor(reader.GetAttribute("css"))) || reader.GetAttribute("fs") is { } fs && JesusClass().IsMatch(fs);
-                if (red && !styles.Contains(true)) sb.Append(JesusOpen);
-                styles.Push(red);
-            }
-            else if (reader.NodeType == XmlNodeType.EndElement && name == "STYLE" && styles.Count > 0)
-            {
-                if (styles.Pop() && !styles.Contains(true)) sb.Append(JesusClose);
-            }
-            if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.SignificantWhitespace or XmlNodeType.Whitespace) sb.Append(reader.Value);
-            reader.Read();
-        }
-        return Whitespace().Replace(sb.ToString(), " ").Trim();
+        var decoded = TextDecoder.ReadFile(path);
+        var c = new Collector(); var head = new Header();
+        c.Log.Take(decoded);
+        ReadXml(decoded.Text, c, head, languageCode);
+        return Finish(c, head, path, languageCode, 1);
     }
 
     // ---- csv-bibel.de offline HTML ------------------------------------------------------------------------------------
@@ -167,7 +62,11 @@ public static partial class BibleImporters
     public static ParsedBible ReadCsvOfflineHtml(string path, IProgress<string>? progress = null)
     {
         progress?.Report(L("Datei wird gelesen …"));
-        var html = Materials.MaterialReader.TextOf(path);
+        return ReadCsvOffline(TextDecoder.ReadFile(path).Text, progress);
+    }
+
+    static ParsedBible ReadCsvOffline(string html, IProgress<string>? progress)
+    {
         var matches = VerseButton().Matches(html);
         if (matches.Count < 1000) throw new InvalidDataException(L("Das sieht nicht nach der Offline-Datei der CSV-Bibel aus (zu wenige Verse gefunden)."));
         var verses = new List<ParsedVerse>(matches.Count);
@@ -302,26 +201,6 @@ public static partial class BibleImporters
         return result;
     }
 
-    /// <summary>
-    /// Words of Jesus in a module as Jesus markers: MySword writes &lt;FR&gt;…&lt;Fr&gt;, e-Sword colors them with \cf15 in its RTF ("{\cf15 Ich bin}"),
-    /// web-like modules use a red &lt;font&gt; or &lt;span&gt;.
-    /// </summary>
-    static string EswordJesus(string raw)
-    {
-        if (raw.Contains("<FR>", StringComparison.Ordinal)) raw = raw.Replace("<FR>", JesusOpen.ToString()).Replace("<Fr>", JesusClose.ToString());
-        if (raw.Contains(@"\cf15", StringComparison.Ordinal)) raw = EswordRed().Replace(raw, m => JesusOpen + (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value) + JesusClose);
-        if (raw.Contains('<')) raw = MarkJesusInHtml(raw);
-        return raw;
-    }
-
-    static string CleanPlain(string raw)
-    {
-        var withoutNotes = EswordNotes().Replace(raw, "");
-        // e-Sword modules store the text as RTF ("{\cf6 Gott} sprach\par"): keep the words, drop the codes
-        if (withoutNotes.Contains('\\')) withoutNotes = RtfReader.Read(withoutNotes.Replace('\r', ' ').Replace('\n', ' '));
-        return Whitespace().Replace(WebUtility.HtmlDecode(Tags().Replace(withoutNotes, "")), " ").Trim();
-    }
-
     [GeneratedRegex("""data-reference="(?<ref>[^"]+)""")] private static partial Regex VerseButton();
     [GeneratedRegex(@"^(?<b>.+?)\s+(?:(?<c>\d+),)?(?<v>\d+)$")] private static partial Regex Reference();   // one-chapter books have no chapter: "Jud 3"
     [GeneratedRegex("""
@@ -333,7 +212,4 @@ public static partial class BibleImporters
     [GeneratedRegex(@"\s[~(]*[GHA]\d{1,4}(:\d+)?\)?(?=\s|$|[.,;:!?])")] private static partial Regex StrongSuffixInline();
     [GeneratedRegex("<[^>]+>")] private static partial Regex Tags();
     [GeneratedRegex(@"\s+")] private static partial Regex Whitespace();
-    // notes and titles go; <FI> … <Fi> are words the translators added: they are printed in italics, but they belong to the verse
-    [GeneratedRegex(@"<RF\b[^>]*>.*?<Rf>|<TS\d?>.*?<Ts\d?>", RegexOptions.Singleline)] private static partial Regex EswordNotes();
-    [GeneratedRegex(@"\{\\cf15\s?([^{}]*)\}|\\cf15\s?(.*?)(?:\\cf\d+\s?|$)", RegexOptions.Singleline)] private static partial Regex EswordRed();
 }

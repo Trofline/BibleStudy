@@ -30,7 +30,7 @@
 
 **It moves too much, or it stutters.** *Settings → Look → Reduced motion* makes all animations half as strong; animations, Glassy Look and living landscapes can also be switched off one by one.
 
-**My parallel columns have colors that are too similar.** Change them with the color button in the parallel bar ([Chapter 2.5](02-reading.md)).
+**My parallel columns have colors that are too similar.** Change them under *Colors …* in the *Column view* (button with the sliders) ([Chapter 2.5](02-reading.md)).
 
 **The bar is too crowded.** Switch on *simple mode* in the settings, or move rarely used views into their own windows.
 

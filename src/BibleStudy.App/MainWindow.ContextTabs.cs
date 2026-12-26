@@ -247,7 +247,7 @@ public partial class MainWindow
         var tb = new SelectableTextBlock
         {
             TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = size * _settings.LineSpacing, FontFamily = ScriptureFont,
-            LetterSpacing = _settings.ReadableText ? size * 0.05 : 0, TextAlignment = _settings.Justify ? TextAlignment.Justify : TextAlignment.Left,
+            LetterSpacing = _settings.ReadableText ? size * 0.05 : 0, TextAlignment = _settings.Justify ? TextAlignment.Justify : TextAlignment.Start,
             FlowDirection = t?.TextDirection == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
         };
         var number = new Run(_settings.VerseNumbers == "Hidden" ? "" : verse.Number + " ") { FontSize = _settings.VerseNumbers == "Normal" ? size * 0.8 : 14, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };

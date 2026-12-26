@@ -333,8 +333,6 @@ public partial class MainWindow
         _foldHandle.IsVisible = AppPlatform.IsMobile && !_settings.FocusMode && (_phone || _compact) && !_shellOn;
         if (!_foldHandle.IsVisible) _barsFolded = false;
         TabBar.IsVisible = !_barsFolded && !_settings.FocusMode;
-        ParallelBar.ClipToBounds = true;
-        ParallelBar.MaxHeight = _barsFolded ? 0 : double.PositiveInfinity;   // the row of the extra translations folds with the others
         _foldIcon.Data = Geometry.Parse(_barsFolded ? "M6 9l6 6 6-6" : "M18 15l-6-6-6 6");
         UpdateReadBar();
     }
@@ -404,12 +402,12 @@ public partial class MainWindow
         return new Grid { Children = { scroll, left, right } };
     }
 
-    /// <summary>Two areas side by side need a wide screen: on a phone the split view and the parallel translations turn it across (the phone may go back by itself when they end).</summary>
+    /// <summary>Two areas side by side need a wide screen: on a phone the split view turns it across; parallel translations stand below each other there (ParallelFit) (the phone may go back by itself when they end).</summary>
     void UpdateOrientationLock()
     {
 #if ANDROID
         var wide = Math.Min(Bounds.Width, Bounds.Height) >= 600;   // a tablet is wide enough in both positions
-        BibleStudy.Droid.MainActivity.Landscape(!wide && (_settings.SplitView || _extras.Any(e => e.Translation is not null)));
+        BibleStudy.Droid.MainActivity.Landscape(!wide && _settings.SplitView);
 #endif
     }
 }

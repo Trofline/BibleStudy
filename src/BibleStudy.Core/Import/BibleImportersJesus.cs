@@ -23,7 +23,12 @@ public static partial class BibleImporters
         var segments = new List<Segment>();
         var on = jesus;
         var text = new StringBuilder();
-        void Put() { if (text.Length > 0) segments.Add(new Segment(text.ToString(), on)); text.Clear(); }
+        var line = 0;
+        void Put(IReadOnlyList<string>? strongs = null)
+        {
+            if (text.Length > 0) { segments.Add(new Segment(text.ToString(), on, strongs, Line: line)); if (!string.IsNullOrWhiteSpace(text.ToString())) line = 0; }
+            text.Clear();
+        }
         for (var i = 0; i < raw.Length; i++)
         {
             var ch = raw[i];
@@ -39,6 +44,15 @@ public static partial class BibleImporters
                     continue;
                 }
             }
+            if (ch == LineMark && i + 1 < raw.Length) { Put(); line = Math.Max(1, raw[++i] - '0'); continue; }
+            if (ch == WordOpen) { Put(); continue; }
+            if (ch == WordMid)
+            {
+                var close = raw.IndexOf(WordClose, i);
+                if (close > i) { Put(raw[(i + 1)..close].Split(' ', StringSplitOptions.RemoveEmptyEntries)); i = close; }
+                continue;
+            }
+            if (ch is WordClose or Anchor) continue;
             text.Append(ch);
         }
         Put();

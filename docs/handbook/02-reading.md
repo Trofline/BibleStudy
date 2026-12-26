@@ -37,7 +37,7 @@ The available translations depend on the free sources; you can see which ones ar
 
 **Own names:** right-click a translation in the translation button → *Rename …*. You assign a **name** and a **short name** (the short name appears at the top of the bar), for example "Luther Bible (Study)" and "Luther-S". This helps most when you have several similar or imported translations. Empty fields keep the original name; *Restore the original name* undoes the change. The names apply throughout the whole interface, including the parallel view.
 
-**Import your own translation:** *Settings → Bibles and translations → Choose file …*. Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
+**Import your own translation:** *Settings → Bibles and translations → Choose file …*. Format, language and book names are recognised, and you see a **check report** before anything is saved ([Chapter 13.8](13-settings.md)). Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
 
 ## 2.4 Clicking verses
 
@@ -61,28 +61,37 @@ If the translation is not public domain, the address of its license text goes al
 
 ## 2.5 Parallel: several translations side by side
 
-The **Parallel** button adds another translation as a column, up to three additional ones. Each column has its **own color** (header, tint, bar and dot in the bar), so you can tell the translations apart.
+The **Parallel** button adds another translation as a column, up to three additional ones. The same verses stand level. Each column has its **own color** (dot and line in its head, verse numbers), so you can tell the translations apart.
 
-### The parallel bar
+### The head of each column
 
-A bar appears above the text:
+Every column has its head above it, which stays in place while you scroll:
 
-- **Scroll in sync:** On: all columns run side by side verse by verse and scroll together. Off: each column scrolls on its own.
-- **Selection icon (three lines):** chooses which columns scroll together (for example only the second and fourth); the others scroll on their own.
-- **Color button (palette):** changes the color of each column (see below).
-- **Presets ▾:** saves the arrangement of the columns and loads it again.
-- Per column: a **dot** (drag to move), **‹ ›** (column to the left/right), language, translation, a **passage button** and **✕** (remove column).
-- **Differences:** the box tints yellow the words that are different in the neighbouring column (the main text is compared with the first extra column, every extra column with the main text). Upper and lower case and punctuation do not count. This works only for translations in the **same language**; between two languages every word would differ.
-- **On a phone** the **✕** sits right behind the coloured dot, the choices wrap into a second line and the arrows ‹ › are left out (a column is moved by its dot). This leaves more room for reading.
-- **Using a column like the main text:** when a column has a passage of its own, click or tap a verse in it; right-click (long press on a phone) opens its menu: mark the verse or words, note, bookmark, voice note, copy, read aloud from here, projector, memorize, reading list, to-do, original text, cross references, commentary, open as main text. Marks, stars, notes and voice notes of that passage show in the column.
+- **Name:** a click changes the translation, with the *Language* button also to one in another language.
+- **Three dots:** *Change translation …*, *Another passage …*, *Column to the left* / *to the right*, colors, *Remove column*. A column moved all the way to the left becomes the main text.
+- **Dot:** drag it onto another column to move the column.
+- **✕:** removes the column.
+- On the far right: **＋** adds another column, the **button with the sliders** opens the *Column view*.
+
+### Column view
+
+- **Side by side / Below each other:** *Below each other* shows each verse in all translations directly below each other. When the window is too narrow for columns this happens by itself, also on a phone held upright.
+- **Scroll in sync:** On: the same verses stand level. Off: each column scrolls by itself; with three or more columns you can then choose which ones still scroll together.
+- **Differences:** tints yellow the words that are different in the neighbouring column (the main text is compared with the first extra column, every extra column with the main text). Upper and lower case and punctuation do not count. This works only for translations in the **same language**.
+- **Saved arrangements:** *Save these columns* remembers your choice, a click on its name loads it again.
+- **Colors …** changes the color of each column (see below), **Close all columns** shows only the main text again.
+
+**On a phone** a tap on the name of an added translation opens its menu with everything listed above.
+
+**Using a column like the main text:** when a column has a passage of its own, click or tap a verse in it; right-click (long press on a phone) opens its menu: mark the verse or words, note, bookmark, voice note, copy, read aloud from here, projector, memorize, reading list, to-do, original text, cross references, commentary, open as main text. Marks, stars, notes and voice notes of that passage show in the column.
 
 ### A separate passage per column
 
-A column's passage button initially says "Same as left". If you choose a different book and chapter there, the column reads a **separate passage**, for example Genesis next to Daniel. Such a column then runs on its own. It is meant for reading and word study; its verse numbers do not match those of the main text.
+With *Another passage …* in the menu of a column (three dots) it reads a **separate passage**, for example Genesis next to Daniel; *Same as the main text again* takes that back. Such a column then runs on its own. It is meant for reading and word study; its verse numbers do not match those of the main text.
 
 ### Changing column colors
 
-The color button in the parallel bar opens a list with one row per column:
+**Colors …** in the *Column view* opens a list with one row per column:
 
 - **Ten round colors** to click,
 - a field for your **own hex value** (`#RRGGBB`, for example `#3B82F6`),

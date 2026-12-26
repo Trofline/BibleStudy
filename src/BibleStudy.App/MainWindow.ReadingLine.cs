@@ -37,6 +37,8 @@ public partial class MainWindow
         var on = _settings.ReadingLine && !_independent && way > 40;
         if (line.IsVisible != on) line.IsVisible = on;
         if (!on) return;
+        // parallel translations: above their heads, not on the colored lines below them
+        Grid.SetRow(line, ParallelHeader.IsVisible ? 0 : 1);
         _readingLineScale.ScaleX = Math.Clamp(ReaderScroll.Offset.Y / way, 0, 1);
     }
 }

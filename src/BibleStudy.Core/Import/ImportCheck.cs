@@ -19,8 +19,6 @@ public static class ImportCheck
 
     static readonly Regex Marker = new(@"\b[GH]\d{3,4}\b|\{[^}\s]{1,12}\}|<[^>]{1,20}>|&[a-z]+;|\b(?:NA|TR)\b", RegexOptions.Compiled);
     static readonly Regex SpaceBeforePunct = new(@"\p{L} [,.;:!?](?!\p{L}|\d)", RegexOptions.Compiled);
-    /// <summary>French writes a blank before ; : ! and ? – only the comma and the full stop stand at the word there.</summary>
-    static readonly Regex SpaceBeforePunctFrench = new(@"\p{L} [,.](?!\p{L}|\d)", RegexOptions.Compiled);
     /// <summary>Verses that critical-text translations (Elberfelder, Schlachter ...) leave out or mark as "[–]": an empty verse there is the translation, not a fault.</summary>
     static readonly HashSet<string> KnownOmitted = ["MAT 17:21", "MAT 18:11", "MAT 23:14", "MRK 7:16", "MRK 9:44", "MRK 9:46", "MRK 11:26", "MRK 15:28", "LUK 17:36", "LUK 23:17", "JHN 5:4", "ACT 8:37", "ACT 15:34", "ACT 24:7", "ACT 28:29", "ROM 16:24", "1JN 5:7"];
     static readonly Regex WordRx = new(@"\p{L}+", RegexOptions.Compiled);
@@ -126,18 +124,20 @@ public static class ImportCheck
             return -1;
         }
 
-        var french = bible.LanguageCode.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
+        // French and some others write a space before ; : ! ? on purpose, and a single capital is a word in many languages
+        var german = LanguageGuess.Normalize(bible.LanguageCode) is null or "de" or "en";
+        var spaced = german ? [] : TextRepair.SpacedSigns(bible.Verses.Select(RawOf));
         foreach (var v in bible.Verses)
         {
             var text = string.Concat(v.Segments.Where(s => s.NoteId is null).Select(s => s.Text));
-            var omitted = KnownOmitted.Contains($"{v.Book} {v.Chapter}:{v.Verse}") && !text.Any(char.IsLetter);   // "[–]" or nothing at a place the text itself leaves out
+            var omitted = KnownOmitted.Contains($"{v.Book} {v.Chapter}:{v.Verse}") && !text.Any(TextRepair.IsLetter);   // "[–]" or nothing at a place the text itself leaves out
             if (omitted) continue;
             if (string.IsNullOrWhiteSpace(text)) { Add("empty-verse", v, text); continue; }
             if (Marker.Match(text) is { Success: true } m1) Add("leftover-marker", v, text, m1.Index);
             if (Odd.Match(text) is { Success: true } m2) Add("odd-characters", v, text, m2.Index);
-            if ((french ? SpaceBeforePunctFrench : SpaceBeforePunct).Match(text) is { Success: true } m3) Add("space-before-punctuation", v, text, m3.Index);
+            if (SpaceBeforePunct.Matches(text).FirstOrDefault(m => !spaced.Contains(m.Value[2])) is { } m3) Add("space-before-punctuation", v, text, m3.Index);
             if (SplitAt(text) is var split and >= 0) Add("split-word", v, text, split);
-            if (LoneCap.Match(text) is { Success: true } m5 && v.Verse > 0 && text.Length < 400) Add("lone-capital", v, text, m5.Index);
+            if (german && LoneCap.Match(text) is { Success: true } m5 && v.Verse > 0 && text.Length < 400) Add("lone-capital", v, text, m5.Index);
             if (text.Length < 4) Add("very-short-verse", v, text);
         }
 

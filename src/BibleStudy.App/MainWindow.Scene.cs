@@ -12,7 +12,7 @@ public partial class MainWindow
 {
     void ShowReaderScene(BookInfo book, int chapter)
     {
-        var on = _settings.BookScenes && _settings.ChapterHeading && !_independent;
+        var on = _settings.BookScenes && _settings.ChapterHeading && _singleColumn;
         ReaderScene.IsVisible = on;
         FitReaderScene();
         ReaderScene.Show(on ? SceneOf(_books, book, chapter, card: false) : null);

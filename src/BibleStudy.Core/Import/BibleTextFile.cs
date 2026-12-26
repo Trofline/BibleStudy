@@ -17,7 +17,11 @@ namespace BibleStudy.Core.Import;
 /// GEN 1:1	[Im Anfang|H7225] [schuf|H1254] Gott&lt;F0&gt; …
 /// #NOTE	GEN 1:1	0	Text der Fußnote
 /// #CHANGED	GEN 1:1	1	Am Anfang schuf Gott …	Warum der Vers geändert ist
+/// #SPAN	GEN 1:1	3
+/// #LINES	PSA 1:1	0:1 2:2
+/// #BOOK	GEN	Das erste Buch Mose
 /// </code>
+/// <c>#SPAN</c> says that the verse goes to verse 3, <c>#LINES</c> which of its pieces begin a line of poetry (piece:indent), <c>#BOOK</c> what the translation calls a book.
 /// A verse line always holds the original; <c>#CHANGED</c> behind it says how someone worded it differently (1 = that one was shown, 0 = the original).
 /// In a verse: <c>[Wort|H1 G2]</c> a word with its Strong's numbers, <c>&lt;J&gt;…&lt;/J&gt;</c> words of Jesus, <c>&lt;F3&gt;</c> where footnote 3 of the
 /// chapter stands, <c>|</c> the border between two pieces of plain text, <c>&lt;E&gt;</c> an empty piece, <c>\</c> takes the next sign as it is
@@ -53,6 +57,8 @@ public static class BibleTextFile
         sb.Append("#SHORT\t").Append(EscapeField(bible.ShortName)).Append('\n');
         sb.Append("#LANG\t").Append(EscapeField(bible.LanguageCode)).Append('\n');
 
+        foreach (var (id, title) in (bible.BookNames ?? new Dictionary<string, string>()).OrderBy(b => BookData.Position(b.Key))) sb.Append("#BOOK\t").Append(id).Append('\t').Append(EscapeField(title)).Append('\n');
+
         var changes = (bible.Changes ?? []).GroupBy(c => c.Ref).ToDictionary(g => g.Key, g => g.First());
         if (changes.Count > 0)
             sb.Append("# ").Append(changes.Count).Append(" changed verses: the verse line is the original, the #CHANGED line below it the new wording (place, shown, text, note)\n");
@@ -71,6 +77,9 @@ public static class BibleTextFile
                 for (var i = 0; i < mine.Count; i++)
                     if (!used[i] && mine[i].Verse <= v.Verse) { used[i] = true; Heading(mine[i]); }   // also one before a verse the file does not have
                 sb.Append(Ref(v.Book, v.Chapter, v.Verse)).Append('\t').Append(WriteVerse(v.Segments)).Append('\n');
+                if (v.EndVerse > v.Verse) sb.Append("#SPAN\t").Append(Ref(v.Book, v.Chapter, v.Verse)).Append('\t').Append(v.EndVerse).Append('\n');
+                if (v.Segments.Any(s => s.Line > 0))
+                    sb.Append("#LINES\t").Append(Ref(v.Book, v.Chapter, v.Verse)).Append('\t').AppendJoin(' ', v.Segments.Select((s, i) => (s.Line, i)).Where(s => s.Line > 0).Select(s => $"{s.i}:{s.Line}")).Append('\n');
                 if (changes.TryGetValue(new VerseRef(v.Book, v.Chapter, v.Verse), out var change))
                     sb.Append("#CHANGED\t").Append(Ref(v.Book, v.Chapter, v.Verse)).Append('\t').Append(change.Shown ? '1' : '0').Append('\t').Append(EscapeField(change.Text)).Append('\t').Append(EscapeField(change.Note)).Append('\n');
             }
@@ -159,6 +168,8 @@ public static class BibleTextFile
         var footnotes = new List<(string Book, int Chapter, Footnote Note)>();
         var headings = new List<(string Book, int Chapter, int Verse, string Text)>();
         var changes = new List<VerseChange>();
+        var books = new Dictionary<string, string>();
+        var at0 = new Dictionary<(string, int, int), int>();   // where a verse is in the list
         var number = 0;
         foreach (var raw in lines)
         {
@@ -189,6 +200,28 @@ public static class BibleTextFile
                         else throw Bad(number);
                         break;
                     }
+                    case "#BOOK":
+                    {
+                        var f = rest.Split('\t', 2);
+                        if (f.Length == 2 && BookData.IsBook(f[0].Trim())) books[f[0].Trim()] = UnescapeField(f[1]);
+                        break;
+                    }
+                    case "#SPAN":
+                    {
+                        var f = rest.Split('\t', 2);
+                        if (f.Length == 2 && ParseRef(f[0]) is { } r && int.TryParse(f[1].Trim(), out var end) && at0.TryGetValue(r, out var i)) verses[i] = verses[i] with { EndVerse = end };
+                        break;
+                    }
+                    case "#LINES":
+                    {
+                        var f = rest.Split('\t', 2);
+                        if (f.Length != 2 || ParseRef(f[0]) is not { } r || !at0.TryGetValue(r, out var i)) break;
+                        var pieces = verses[i].Segments.ToList();
+                        foreach (var one in f[1].Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                            if (one.Split(':') is [var a, var b] && int.TryParse(a, out var piece) && int.TryParse(b, out var level) && piece >= 0 && piece < pieces.Count) pieces[piece] = pieces[piece] with { Line = Math.Clamp(level, 0, 4) };
+                        verses[i] = verses[i] with { Segments = pieces };
+                        break;
+                    }
                     case "#CHANGED":
                     {
                         var f = rest.Split('\t');
@@ -202,12 +235,13 @@ public static class BibleTextFile
             }
             var sep = line.IndexOf('\t');
             if (sep < 0 || ParseRef(line[..sep]) is not { } at) throw Bad(number);
+            at0[at] = verses.Count;
             verses.Add(new ParsedVerse(at.Book, at.Chapter, at.Verse, ReadVerse(line[(sep + 1)..], number)));
         }
         if (verses.Count == 0) throw new InvalidDataException(L("Keine Verse gefunden."));
         name = string.IsNullOrWhiteSpace(name) ? fallbackName : name;
         shortName = string.IsNullOrWhiteSpace(shortName) ? (name.Length > 12 ? name[..12].Trim() : name) : shortName;
-        return new ParsedBible(name, shortName, string.IsNullOrWhiteSpace(language) ? languageCode : language, verses, footnotes, headings.Count > 0 ? headings : null) { Changes = WithOriginals() };
+        return new ParsedBible(name, shortName, string.IsNullOrWhiteSpace(language) ? languageCode : language, verses, footnotes, headings.Count > 0 ? headings : null) { Changes = WithOriginals(), BookNames = books.Count > 0 ? books : null };
 
         // the original is the verse line, wherever it stands in the file
         List<VerseChange>? WithOriginals()
@@ -230,7 +264,7 @@ public static class BibleTextFile
         var place = text[(space + 1)..].Split(':');
         if (place.Length != 2 || !int.TryParse(place[0], out var chapter) || !int.TryParse(place[1], out var verse) || chapter < 0 || verse < 0) return null;
         var book = text[..space].Trim();
-        return (BookData.UsfmIds.Contains(book) ? book : BibleImporters.BookFromName(book) ?? book, chapter, verse);
+        return (BookData.IsBook(book) ? book : BibleImporters.BookFromName(book) ?? book, chapter, verse);
     }
 
     /// <summary>The pieces of one verse from its markup.</summary>
@@ -340,7 +374,7 @@ public static class BibleTextFile
                 progress?.Report(L("Kapitel {0} von {1} …", ++done, total));
                 var chapter = await provider.GetChapterAsync(translation.Id, book.Id, c, ct);
                 foreach (var v in chapter.Verses)
-                    verses.Add(new ParsedVerse(book.Id, c, v.Number, v.Segments.Select(s => s.Estimated ? s with { Strongs = null, Estimated = false } : s).ToList()));
+                    verses.Add(new ParsedVerse(book.Id, c, v.Number, v.Segments.Select(s => s.Estimated ? s with { Strongs = null, Estimated = false } : s).ToList(), v.End));
                 foreach (var n in chapter.Footnotes ?? []) footnotes.Add((book.Id, c, n));
                 foreach (var h in chapter.Headings ?? []) headings.Add((book.Id, c, h.BeforeVerse, h.Text));
             }
