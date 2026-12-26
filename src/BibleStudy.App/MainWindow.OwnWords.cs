@@ -98,9 +98,7 @@ public partial class MainWindow
             if (scopeError is not null || question.Trim().Length == 0) { SearchInfo.Text = scopeError ?? L("Beschreibe in ein paar Worten, was du suchst."); SearchList.ItemsSource = null; _hits = []; return; }
             ShowSearchSkeleton(true);
             var corpus = await CorpusForAsync(t);
-            _meaning ??= await Task.Run(() => new MeaningSearch(MeaningPack.Load(MeaningPack.FilePath(_root))));
-            var meaning = _meaning;
-            if (_meaningRows is not { } known || known.Corpus != corpus) _meaningRows = known = (corpus, await Task.Run(() => meaning.Match(corpus.Select(c => c.Ref))));
+            var (meaning, known) = await MeaningForAsync(corpus);
 
             _currentBookForSearch = _curBook;
             var scope = SearchScopeBox.SelectedIndex is var si and > 0 && si < Scopes.Length ? Scopes[si].Match : null;
@@ -111,19 +109,15 @@ public partial class MainWindow
                 searched = await JesusCorpusAsync(t) ?? [];
                 if (searched.Count == 0) { SearchInfo.Text = L("Diese Übersetzung kennzeichnet die Worte Jesu nicht (Rotdruck). Wähle eine andere, z. B. eine englische oder die Schlachter."); SearchList.ItemsSource = null; _hits = []; return; }
             }
+            var finder = await FinderAsync(t, corpus, true);
             var found = await Task.Run(() =>
             {
                 var verses = new Dictionary<VerseRef, string>();
                 foreach (var c in searched) if ((books is null || books.Contains(c.Ref.Book)) && (ranges is null || ScopeFilter.Contains(ranges, c.Ref))) verses.TryAdd(c.Ref, c.Text);
-                return meaning.Find(question, known.Rows.Where(r => verses.ContainsKey(r.Key)).ToDictionary(), OwnWordsHits).Select(h => new SearchResult(h.Ref, verses[h.Ref], [])).ToList();
+                return finder.Find(question, OwnWordsHits, meaning, known.Rows, verses.ContainsKey).Verses.Select(h => new SearchResult(h.Ref, verses[h.Ref], [])).ToList();
             });
             RememberSearch(OwnWordsMark + " " + text);
-            _hits = found;
-            var refs = found.Select(h => h.Ref).ToHashSet();
-            // the other views show these very verses in other translations; there is no word to look for in them
-            NoteSearchRun(new("", new SearchOptions(Language: t.Language), null, false, refs.Contains));
-            _searchExtra = L("Dem Sinn nach gesucht, die passendsten Stellen zuerst.");
-            ShowHits(t);
+            ShowFound(t, found, L("Dem Sinn nach gesucht, die passendsten Stellen zuerst."));
         }
         catch (InvalidDataException ex)
         {
@@ -134,6 +128,15 @@ public partial class MainWindow
         }
         catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { SearchDone(); }
+    }
+
+    /// <summary>The language model, read from its file once, and which verse of this Bible is which row in it.</summary>
+    async Task<(MeaningSearch Meaning, (List<CorpusVerse> Corpus, Dictionary<VerseRef, int> Rows) Known)> MeaningForAsync(List<CorpusVerse> corpus)
+    {
+        _meaning ??= await Task.Run(() => new MeaningSearch(MeaningPack.Load(MeaningPack.FilePath(_root))));
+        var meaning = _meaning;
+        if (_meaningRows is not { } known || known.Corpus != corpus) _meaningRows = known = (corpus, await Task.Run(() => meaning.Match(corpus.Select(c => c.Ref))));
+        return (meaning, known);
     }
 
     Task? _meaningDownload;
@@ -165,7 +168,7 @@ public partial class MainWindow
         }
     }
 
-    void ForgetMeaning() { _meaning = null; _meaningRows = null; }
+    void ForgetMeaning() { _meaning = null; _meaningRows = null; _finder = null; }
 
     /// <summary>The card that says what is downloaded and loads it after a click, then searches at once.</summary>
     void OfferMeaningPack()

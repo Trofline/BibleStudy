@@ -68,6 +68,7 @@ public partial class MainWindow
         [nameof(AppSettings.AutoSaveDocs)] = () => DocAutoSaveBtn.IsChecked = _settings.AutoSaveDocs,
         [nameof(AppSettings.SearchOriginal)] = () => SearchOriginalCheck.IsChecked = _settings.SearchOriginal,
         [nameof(AppSettings.SearchCase)] = () => SearchCaseCheck.IsChecked = _settings.SearchCase,
+        [nameof(AppSettings.SearchSimilar)] = () => SearchSimilarCheck.IsChecked = _settings.SearchSimilar,
         [nameof(AppSettings.SearchIgnoreAccents)] = () => SearchAccentsCheck.IsChecked = _settings.SearchIgnoreAccents,
         [nameof(AppSettings.MarksByColor)] = () => MarksByColorBtn.IsChecked = _settings.MarksByColor,
         [nameof(AppSettings.MarksAllVaults)] = () => MarksTopBtn.IsChecked = _settings.MarksAllVaults,

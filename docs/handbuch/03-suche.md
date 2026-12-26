@@ -9,6 +9,20 @@ Der Bereich ist von oben nach unten geordnet:
 3. **Wo** gesucht wird, **wie** Wörter passen und der Knopf mit den Reglern für **Mehr Optionen**. Ein Punkt daran zeigt, dass eine Option an ist.
 4. Darunter die Startseite der Suche: die Werkzeuge **Suche bauen**, **Themensuche**, **Wort-Rechner** und **Suchhilfe**, deine gemerkten und deine letzten Suchen. Nach einer Suche stehen hier die Treffer; die Werkzeuge findest du dann unter **⋯**. Leerst du das Suchfeld, ist die Startseite wieder da.
 
+## 3.0 Schreib einfach, was du noch weißt
+
+Du musst den genauen Wortlaut nicht kennen. Schreib es ins normale Suchfeld:
+
+- **beschrieben:** `der Vers mit dem guten Hirten`, `David kämpft gegen den Riesen`
+- **halb erinnert** oder aus einer anderen Übersetzung: `also hat Gott die Welt so geliebt`
+- **falsch geschrieben:** `der her ist mein hirte`, `nebukadnezer`
+
+Enthält kein Vers genau diese Wörter, zeigt die Suche die Stellen, die am besten passen, das Passendste zuerst. War nur ein Wort falsch geschrieben, sucht sie nach der richtigen Schreibweise und sagt das dazu. Gibt es Verse mit genau deinen Wörtern, bleiben sie, wie sie sind, und die passendsten Stellen stehen unter einer eigenen Überschrift dabei: bei wenigen Treffern darunter, bei vielen die besten drei darüber.
+
+Das geht ohne Internet und mit jeder Übersetzung. Mit dem kleinen Sprachmodell aus 3.14 findet die Suche auch, was mit ganz anderen Wörtern gesagt ist. Sobald du die Zeichen von unten benutzt (`"…"`, `/`, `-`, `*` und so weiter), tut die Suche genau das und fügt nichts hinzu. Ganz abschalten kannst du es unter **Mehr Optionen → Auch ähnliche Stellen zeigen**.
+
+**Gut zu wissen:** Das ist geraten, nicht ausgelegt. Lies den Zusammenhang, und nimm diese zusätzlichen Stellen nicht zum Zählen von Wörtern; gezählt werden nur Verse mit genau deinen Wörtern.
+
 ## 3.1 Die Grundregeln
 
 | Du schreibst | Gefunden wird |
@@ -178,6 +192,6 @@ Du weißt, was eine Stelle sagt, aber kein einziges Wort daraus? Schalte unter d
 - **Kommt von selbst:** Das kleine Sprachmodell dafür (62 MB) lädt das Programm einmalig im Hintergrund, zusammen mit der Grundausstattung (am Android-Handy erst im WLAN). Suchst du schon vorher, lädst du es mit einem Klick. Danach geht die Suche ohne Internet. Was du eingibst, bleibt auf deinem Gerät. Im Download-Manager kannst du das Modell wieder entfernen.
 - **Jede Übersetzung:** Die Suche geht mit jeder Übersetzung, auch mit eigenen, und versteht Deutsch, Englisch, Spanisch, Französisch und Russisch.
 - **Bereich:** Die Auswahl des Bereichs (zum Beispiel Psalmen und Weisheit, nur Worte Jesu) und `in:"Mt 5-7"` gelten auch hier.
-- **Überall:** Findet die Wortsuche zu einem Satz nichts, bietet ein Knopf diese Suche an. In Strg+K steht sie unter den Ergebnissen. Im Verlauf und in gemerkten Suchen beginnt sie mit `≈`.
+- **Überall:** Auch die normale Suche nutzt das Modell, wenn die genauen Wörter nicht reichen (siehe 3.0). Schalte um, wenn du nur nach dem Sinn suchen willst, mit bis zu 100 Stellen. In Strg+K steht sie unter den Ergebnissen. Im Verlauf und in gemerkten Suchen beginnt sie mit `≈`.
 
 **Gut zu wissen:** Beschreibe lieber einen Gedanken als ein Stichwort; für einzelne Wörter ist die Wortsuche besser. Das Modell vergleicht Sinn, es legt nicht aus. Unter den Treffern sind auch solche, die nur ähnlich klingen: Lies immer den Zusammenhang.
