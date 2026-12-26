@@ -84,7 +84,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 |---|---|
 | 📖 **Read and compare** | Many free translations, parallel columns, differences highlighted, several reading tabs, an **audio Bible** that works offline |
 | 🌄 **Read beautifully** | Reading moods and book fonts, landscapes that suit the book and follow the time of day, poetry in lines, a quiet mode, a start page you arrange yourself |
-| 🔎 **Search** | Words, phrases, base forms, Strong's numbers, people and places, words of Jesus only, topic search, **search in your own words**, a search builder, results on a map or as a graph |
+| 🔎 **Search** | Words, phrases, base forms, Strong's numbers, people and places, words of Jesus only, topic search, **finds half-remembered and misspelt verses**, search in your own words, a search builder, results on a map or as a graph |
 | 🏛️ **Study the original** | Greek and Hebrew word by word, Strong's dictionary, grammar of every word, sentence structure, sentence diagrams, and **My translation**: write your own Bible verse by verse from the original |
 | 🖍️ **Your own notes** | Highlights, notes, documents, folders, categories, tags, wiki links and a knowledge graph, in vaults like Obsidian; handwriting and pictures, and a **canvas** to arrange verses, notes and pictures freely |
 | 👥 **Lead a Bible study** | Your Word/PDF/PowerPoint files inside the program with clickable Bible references, split view, handouts in eight looks, a presentation for projector and TV that follows your selection, with a presenter view, the study live on everyone's phone, a timer with a program for the evening |

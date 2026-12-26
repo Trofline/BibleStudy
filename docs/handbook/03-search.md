@@ -9,6 +9,20 @@ The panel is ordered from top to bottom:
 3. **Where** to search, **how** words match, and the button with the sliders for **More options**. A dot on it means that an option is on.
 4. Below that, the start page of the search: the tools **Build a search**, **Topic search**, **Word calculator** and **Search help**, your saved searches and your recent ones. After a search the hits are shown here; the tools are then under **⋯**. Clear the search field and the start page is back.
 
+## 3.0 Just Type What You Remember
+
+You don't have to know the exact words. Type them into the ordinary search field:
+
+- **described:** `the verse about the good shepherd`, `David fights the giant`
+- **half remembered**, or from another translation: `I know the plans I have for you`
+- **misspelt:** `the lord is my sheperd`, `nebuchadnezer`
+
+If no verse has exactly these words, the search shows the passages that fit best, the closest first. If a word was only misspelt, it searches for the right spelling and says so. If there are verses with exactly your words, they stay as they are, and the passages that fit best stand beside them under a heading of their own: below a few hits, the best three above many.
+
+It works offline and with every translation. With the small language model from 3.14 it also finds what is said in quite other words. As soon as you use the signs below (`"…"`, `/`, `-`, `*` and so on), the search does exactly what they say and adds nothing. You can turn it off for good under **More options → Also show similar passages**.
+
+**Good to know:** this is a guess, not an interpretation. Read the context, and don't use these extra passages for counting words; the counts only cover verses with exactly your words.
+
 ## 3.1 The Basic Rules
 
 | You type | What is found |
@@ -178,6 +192,6 @@ You know what a passage says, but not a single word of it? Below the search fiel
 - **Comes by itself:** the program downloads the small language model for it (62 MB) once in the background, together with the basic equipment (on an Android phone only on Wi-Fi). If you search before that, one click downloads it. After that the search works without internet. What you type stays on your device. You can remove the model again in the download manager.
 - **Every translation:** the search works with every translation, your own ones included, and understands English, German, Spanish, French and Russian.
 - **Range:** the choice of the range (for example poetry and wisdom, only the words of Jesus) and `in:"Mt 5-7"` apply here too.
-- **Everywhere:** when the word search finds nothing for a sentence, a button offers this search. In Ctrl+K it is listed below the results. In the history and in saved searches it begins with `≈`.
+- **Everywhere:** the ordinary search uses the model too when exact words are not enough (see 3.0). Switch over when you only want passages by their meaning, up to 100 of them. In Ctrl+K it is listed below the results. In the history and in saved searches it begins with `≈`.
 
 **Good to know:** describe a thought rather than a keyword; for single words the word search is better. The model compares meaning, it does not interpret. Some of the hits only sound similar: always read the context.

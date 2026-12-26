@@ -15,8 +15,10 @@ using BibleStudy.Core.Storage;
 namespace BibleStudy.App;
 
 /// <summary>List entry: first line of Display is the title, the rest (if any) the body.</summary>
-public sealed record Entry(VerseRef Ref, string Display, long? Id = null, string? Color = null)
+/// <param name="Head">A heading above this entry: here another kind of entries begins.</param>
+public sealed record Entry(VerseRef Ref, string Display, long? Id = null, string? Color = null, string? Head = null)
 {
+    public bool HasHead => Head is not null;
     public bool HasColor => Color is not null;
     public IBrush? ColorBrush => Color is not null && Avalonia.Media.Color.TryParse(Color, out var c) ? new SolidColorBrush(c) : null;
     public string Title => Display.Split('\n', 2)[0];
