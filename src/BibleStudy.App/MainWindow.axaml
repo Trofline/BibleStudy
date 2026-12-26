@@ -247,9 +247,6 @@
             </DockPanel>
         </Border>
 
-        <!-- Extra translation columns -->
-        <WrapPanel x:Name="ParallelBar" DockPanel.Dock="Top" IsVisible="False" Background="{DynamicResource BsSurface}" />
-
         <!-- Focus mode (F11): only chapter back / book and chapter / chapter forward -->
         <Border x:Name="FocusBar" DockPanel.Dock="Bottom" IsVisible="False" Padding="16,6" Background="{DynamicResource BsSurface}"
                 BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,1,0,0">
@@ -1296,8 +1293,8 @@
                             <TextBlock TextWrapping="Wrap" Text="Unten rechts steht die Uhrzeit. Ein Klick darauf stellt einen Timer (5 bis 90 Minuten oder eine eigene Zeit); die Restzeit steht daneben. Ist er abgelaufen, kommt das Fenster nach vorn. Oben schaltet der Marker-Knopf die Markierungen aller Vaults ein und aus." />
                             <TextBlock TextWrapping="Wrap" Text="Unter „Ablauf“ schreibst du die Teile einer Bibelstunde mit ihrer Zeit (Lied, Gebet, Bibelarbeit …). „Ablauf starten“ lässt sie nacheinander laufen: Neben der Uhr steht, welcher Teil dran ist und wie lange noch; ist ein Teil um, beginnt der nächste mit einem kurzen Ton. „Nächster Teil“ springt weiter." />
                             <TextBlock FontWeight="SemiBold" Text="Parallel" />
-                            <TextBlock TextWrapping="Wrap" Text="Zeigt bis zu drei weitere Übersetzungen versgenau nebeneinander, jede Spalte in eigener Farbe mit Kopfzeile. „Synchron scrollen“ lässt alle Spalten zusammen laufen; ausgeschaltet scrollt jede für sich." />
-                            <TextBlock TextWrapping="Wrap" Text="Mit dem Symbol neben „Synchron scrollen“ wählst du, welche Spalten zusammen laufen (z. B. nur die zweite und vierte); die übrigen scrollen für sich." />
+                            <TextBlock TextWrapping="Wrap" Text="Zeigt bis zu drei weitere Übersetzungen versgenau nebeneinander, jede mit eigenem Kopf. Dort wechselst du die Übersetzung oder schließt die Spalte; alles Weitere steht hinter dem Knopf mit den Reglern." />
+                            <TextBlock TextWrapping="Wrap" Text="Der Name im Kopf einer Spalte wechselt ihre Übersetzung. Der Knopf mit den Reglern ganz rechts stellt ein, wie die Spalten stehen, und speichert deine Auswahl." />
                             <TextBlock FontWeight="SemiBold" Text="Eigene Querverweise" />
                             <TextBlock TextWrapping="Wrap" Text="Rechtsklick auf einen Vers → „Eigenen Querverweis setzen …“: Stelle und eine kurze Notiz eingeben. Er erscheint als goldener Chip unter dem Vers (mit ★) und, als Rückweg, unter dem Vers, auf den er zeigt. Rechtsklick auf den Chip löscht ihn. Eigene Querverweise gehören zum Vault und sind in der Sicherung enthalten." />
                             <TextBlock FontWeight="SemiBold" Text="Suche" />
@@ -1452,7 +1449,8 @@
         <Grid x:Name="MainArea">
         <Grid x:Name="LeftArea">
             <Grid x:Name="ReaderHost" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*">
-                <Grid x:Name="ParallelHeader" IsVisible="False" Margin="42,10,42,2" />
+                <!-- the heads of the parallel columns, with everything that belongs to them (MainWindow.ParallelHeader.cs) -->
+                <Grid x:Name="ParallelHeader" IsVisible="False" ColumnDefinitions="*,Auto" />
                 <ScrollViewer x:Name="ReaderScroll" Grid.Row="1">
                     <Panel>
                         <!-- the landscape of the book behind the head of the chapter (MainWindow.Scene.cs) -->

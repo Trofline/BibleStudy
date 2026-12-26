@@ -108,7 +108,7 @@ public partial class MainWindow
                 () => ParallelBtn, K("Füge eine Spalte hinzu."),
                 () => _extras.Count > _deepBase.Extras, () => { AddColumn(); return Task.CompletedTask; }, EnsureDemoChapterAsync, desk),
             new("parallel-sync", read, K("Spalten synchron oder für sich"),
-                K("Über den Spalten steht „Synchron scrollen“: An, laufen alle Spalten zusammen; aus, scrollt jede für sich. Mit dem Symbol daneben wählst du, welche Spalten zusammen laufen. Der Knopf mit der Bibelstelle im Kopf einer Spalte lässt sie eine ganz andere Stelle zeigen, z. B. 1. Mose 1 neben Johannes 1. Mit ✕ entfernst du eine Spalte wieder."),
+                K("Gleiche Verse stehen auf gleicher Höhe. Im Kopf jeder Spalte wechselst du mit einem Klick auf den Namen die Übersetzung; das Menü mit den drei Punkten zeigt dort auch eine ganz andere Stelle, z. B. 1. Mose 1 neben Johannes 1, und ✕ entfernt die Spalte. Der Knopf mit den Reglern ganz rechts gilt für alle Spalten: „Synchron scrollen“, „Unterschiede“, Farben und gespeicherte Anordnungen."),
                 Prepare: EnsureDemoChapterAsync, Fits: desk),
 
             // ---- verses and marking ----

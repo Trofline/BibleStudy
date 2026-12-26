@@ -80,7 +80,7 @@ public partial class MainWindow
     const double ShelfSlot = 112;
 
     /// <summary>A favourite as a book on the shelf: tap opens it, the menu (right click or holding the finger) takes it off the shelf.</summary>
-    Control ShelfBook(TranslationInfo t, string? current, Action close, Action changed)
+    Control ShelfBook(TranslationInfo t, string? current, Action close, Action changed, Action<TranslationInfo>? open = null)
     {
         var selected = t.Id == current;
         var name = new TextBlock
@@ -98,7 +98,7 @@ public partial class MainWindow
         };
         b.Classes.Add("ghost");
         ToolTip.SetTip(b, $"{t.Name} ({t.ShortName}, {LangLabel(t.LanguageName)})");
-        b.Click += (_, _) => { close(); if (!selected) OpenTranslation(t); };
+        b.Click += (_, _) => { close(); if (!selected) (open ?? OpenTranslation)(t); };
         var menu = new MenuFlyout();
         var off = new MenuItem { Header = L("Aus den Lieblingsübersetzungen nehmen") };
         off.Click += (_, _) => { ToggleFavoriteTranslation(t.Id); changed(); };

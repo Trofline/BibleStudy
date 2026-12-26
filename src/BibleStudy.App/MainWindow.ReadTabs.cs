@@ -152,15 +152,12 @@ public partial class MainWindow
             _loading = true;
             try
             {
-                foreach (var c in _extras.ToList()) ParallelBar.Children.Remove(c.Root);
                 _extras.Clear();
                 foreach (var column in s.Columns.Take(MaxExtras))
                 {
                     if (_all.FirstOrDefault(x => x.Id == column.TranslationId) is not { } ct) continue;
-                    AddColumn(ct);
-                    if (column.Book is not null && _extras[^1] is { } added) { added.Own = (column.Book, Math.Max(1, column.Chapter)); UpdatePassageButton(added); }
+                    if (NewColumn(ct) && column.Book is not null) _extras[^1].Own = (column.Book, Math.Max(1, column.Chapter));
                 }
-                ParallelBar.IsVisible = _extras.Count > 0;
                 if (_books.FirstOrDefault(b => b.Id == s.Book) is { } book) { BookBox.SelectedItem = book; ChapterBox.Value = Math.Clamp(s.Chapter, 1, book.NumberOfChapters); }
             }
             finally { _loading = false; }
