@@ -75,6 +75,16 @@ jobs:
           dotnet workload install android
       - name: Build the app (unsigned)
         run: dotnet build src/BibleStudy.Android/BibleStudy.Android.csproj -c Release -p:RunAOTCompilation=false -p:AcceptAndroidSDKLicenses=true --nologo -v:m
+      - name: Check that the parts for the phone's own AI are in the app
+        run: |
+          APK=$(find src/BibleStudy.Android/bin/Release -name '*.apk' | head -1)
+          rm -rf /tmp/apk && mkdir /tmp/apk && unzip -q -o "$APK" 'classes*.dex' -d /tmp/apk
+          for c in de/trofline/biblestudy/DeviceAi com/google/mlkit/genai/prompt/java/GenerativeModelFutures \
+                   com/google/android/gms/tasks/Task com/google/android/datatransport/Transport com/google/firebase/components/Component \
+                   com/google/firebase/encoders/json com/google/common/util/concurrent/ListenableFuture kotlinx/coroutines/guava; do
+            if grep -aqF "$c" /tmp/apk/classes*.dex; then echo "found $c"; else echo "::error::missing in the app: $c"; BAD=1; fi
+          done
+          test -z "$BAD"
 
   # The Mac jobs use GitHub's Intel Macs: its arm64 Macs ran out, jobs waited for an hour and were then given up.
   iphone:
