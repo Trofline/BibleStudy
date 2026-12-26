@@ -17,11 +17,11 @@ The start page (Home) shows from top to bottom:
 - **Greeting** with **Continue reading** and your progress.
 - **Verse of the day.** A click opens it; in the text it lies on a **sand-colored strip** that does not look like a selection or a mark.
 - **Reading journey:** a map of the 66 books. Every chapter you read brings light to it.
-- **Discover:** Bible globe, From Adam to Jesus, My artwork and Places in 3D (see [Chapter 9](09-graphs-map.md)).
+- **Discover:** Bible globe, From Adam to Jesus, My artwork and Places in 3D (see [Chapter 9](09-graphs-map.md)). You can add more views yourself.
 - **Continue working:** today's reading, verses due for learning, your last documents and marks.
 - **All books** of the Old and New Testament. This part is always there.
 
-**Make it your own:** *Settings → Home* hides cards or parts of them and changes their order with arrows. *Restore defaults* brings everything back.
+**Make it your own:** *Settings → Home* hides cards or parts of them and changes their order with arrows. Under **Discover** you add more views as cards: Graph, Map, Timeline, Family tree, Canvas, My translation and Knowledge graph. *Restore defaults* brings everything back.
 
 **Marking chapters as read:**
 

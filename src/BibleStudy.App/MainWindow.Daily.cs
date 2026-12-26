@@ -39,7 +39,7 @@ public partial class MainWindow
     void PrepareDaily()
     {
         var r = VerseOfTheDay();
-        if (!HomeLayout.Shows(_settings.HomeHidden, HomeLayout.Daily) || _books.All(b => b.Id != r.Book)) { Home.Daily = null; return; }
+        if (!HomeLayout.Shows(HomeLeftOut, HomeLayout.Daily) || _books.All(b => b.Id != r.Book)) { Home.Daily = null; return; }
         Home.Daily = (Label(r), () => _ = GoToDailyVerseAsync(r));
         if (TranslationBox.SelectedItem is not TranslationInfo t) return;
         var key = $"{t.Id}|{r}";

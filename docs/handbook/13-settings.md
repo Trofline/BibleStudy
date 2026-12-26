@@ -178,7 +178,7 @@ More in [Chapter 11](11-ai.md).
 
 ## 13.17 Home
 
-Choose which cards the start page shows and in which order (arrows). Parts of a card can be hidden too. *Restore defaults* brings everything back. The list of the Bible books always stays (see [Chapter 2.2](02-reading.md)).
+Choose which cards the start page shows and in which order (arrows). Parts of a card can be hidden too. **Discover → Add more views** puts Graph, Map, Timeline, Family tree, Canvas, My translation and Knowledge graph on the start page as cards. *Restore defaults* brings everything back. The list of the Bible books always stays (see [Chapter 2.2](02-reading.md)).
 
 ## 13.18 Sync
 
