@@ -11,6 +11,7 @@ public sealed class SpeechSynthesizer : IDisposable
     readonly AVSpeechSynthesizer _tts = new();
     readonly Watcher _watcher;
     CultureInfo? _culture;
+    AVSpeechUtterance? _current;   // what is being read now
 
     public event EventHandler<SpeakCompletedEventArgs>? SpeakCompleted;
     public event EventHandler<SpeakProgressEventArgs>? SpeakProgress;
@@ -20,6 +21,8 @@ public sealed class SpeechSynthesizer : IDisposable
     /// <summary>iOS has paused the voice by itself (a phone call, the headphones pulled out).</summary>
     public bool Paused => _tts.Paused;
     public SynthesizerState State { get; private set; } = SynthesizerState.Ready;
+    /// <summary>Whether the phone itself says that its voice is at work, whatever this class believes.</summary>
+    public bool Sounding => _tts.Speaking;
 
     public SpeechSynthesizer()
     {
@@ -45,14 +48,29 @@ public sealed class SpeechSynthesizer : IDisposable
         };
         if (_culture is not null && AVSpeechSynthesisVoice.FromLanguage(_culture.Name) is { } voice) utterance.Voice = voice;
         else if (_culture is not null && AVSpeechSynthesisVoice.FromLanguage(_culture.TwoLetterISOLanguageName) is { } plain) utterance.Voice = plain;
+        _current = utterance;
         _tts.SpeakUtterance(utterance);
     }
 
     public void SpeakAsyncCancelAll()
     {
+        _current = null;
         _tts.StopSpeaking(AVSpeechBoundary.Immediate);
         Finished();
     }
+
+    /// <summary>
+    /// iOS reports the end of a reading that was stopped later, when the next one (after a change of the speed) is speaking already. Taken for the
+    /// end of the new one, it took the bar away while the voice went on, and nothing could stop it any more. So only the end of the current one counts.
+    /// </summary>
+    void Ended(AVSpeechUtterance utterance, string how)
+    {
+        if (!IsCurrent(utterance)) { Console.WriteLine($"[voice] a stopped reading was reported late as {how}"); return; }
+        _current = null;
+        Finished();
+    }
+
+    bool IsCurrent(AVSpeechUtterance utterance) => _current is { } c && c.Handle == utterance.Handle;
 
     void Finished()
     {
@@ -65,10 +83,12 @@ public sealed class SpeechSynthesizer : IDisposable
 
     sealed class Watcher(SpeechSynthesizer owner) : AVSpeechSynthesizerDelegate
     {
-        public override void WillSpeakRangeOfSpeechString(AVSpeechSynthesizer synthesizer, NSRange characterRange, AVSpeechUtterance utterance) =>
-            owner.SpeakProgress?.Invoke(owner, new SpeakProgressEventArgs((int)characterRange.Location));
-        public override void DidFinishSpeechUtterance(AVSpeechSynthesizer synthesizer, AVSpeechUtterance utterance) => owner.Finished();
-        public override void DidCancelSpeechUtterance(AVSpeechSynthesizer synthesizer, AVSpeechUtterance utterance) { }
+        public override void WillSpeakRangeOfSpeechString(AVSpeechSynthesizer synthesizer, NSRange characterRange, AVSpeechUtterance utterance)
+        {
+            if (owner.IsCurrent(utterance)) owner.SpeakProgress?.Invoke(owner, new SpeakProgressEventArgs((int)characterRange.Location));
+        }
+        public override void DidFinishSpeechUtterance(AVSpeechSynthesizer synthesizer, AVSpeechUtterance utterance) => owner.Ended(utterance, "finished");
+        public override void DidCancelSpeechUtterance(AVSpeechSynthesizer synthesizer, AVSpeechUtterance utterance) => owner.Ended(utterance, "cancelled");
     }
 }
 #endif

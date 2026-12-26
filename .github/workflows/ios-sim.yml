@@ -103,6 +103,12 @@ jobs:
           # the Live Activity: only while the app reads aloud (BIBLESTUDY_LIVETEST), never for reading alone. The app is left meanwhile: the Dynamic
           # Island and (when the simulator lets itself be locked) the lock screen. When the voice is done, nothing may stay behind.
           if grep -q "\[live\] show" shots/console-*.txt; then echo "::error::a Live Activity although nothing was read aloud"; touch shots/stuck; fi
+          # the bar of reading aloud with the real voice of iOS: it stays when the speed is changed, and stop brings silence (BIBLESTUDY_LIVETEST=bar)
+          xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
+          SIMCTL_CHILD_BIBLESTUDY_LIVETEST=bar SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_NOAUTOLOAD=1 xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-bar.txt 2>&1 &
+          T=0; until grep -qE "\[bartest\] (PASSED|FAILED)" shots/console-bar.txt || [ $T -ge 300 ]; do sleep 2; T=$((T+2)); done
+          grep -hE "\[(bartest|livetest|voice)\]" shots/console-bar.txt || echo "no [bartest] lines"
+          grep -q "\[bartest\] PASSED" shots/console-bar.txt || { echo "::error::the bar of reading aloud went away, or the voice could not be stopped"; touch shots/stuck; }
           xcrun simctl ui "$DEV" appearance dark
           xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
           SIMCTL_CHILD_BIBLESTUDY_LIVETEST=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_NOAUTOLOAD=1 xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > shots/console-live.txt 2>&1 &

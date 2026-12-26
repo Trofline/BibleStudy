@@ -403,6 +403,25 @@ foreach (var (w, h) in sizes)
             CloseAll();
         }
         {
+            // the bar while the voice reads aloud: the speed buttons and a tap beside them leave it standing, only × closes it
+            CloseAll(); Call("ShowReader"); Settle(400);
+            var bar = win.FindControl<Border>("AudioBar")!;
+            Point Mid(Control c) => c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), win)!.Value;
+            var settings = (BibleStudy.Core.Storage.AppSettings)Get("_settings")!;
+            var rate = settings.SpeakRate = 0;
+            Call("ShowBarMode", true); bar.IsVisible = true; Settle(500);
+            Shot($"{w}x{h}_vorlesen");
+            foreach (var (name, want) in new[] { ("AudioFasterBtn", 1), ("AudioFasterBtn", 2), ("AudioSlowerBtn", 1), ("AudioSpeedBtn", 0), ("AudioTitle", 0) })
+            {
+                Tap(Mid(win.FindControl<Control>(name)!)); Settle(700);
+                Check($"Vorlesen: Leiste bleibt nach Tipp auf {name}", bar.IsVisible && (bool)Get("_speechMode")! && settings.SpeakRate == want, $"sichtbar={bar.IsVisible}, Tempo {settings.SpeakRate}");
+            }
+            var close = win.FindControl<Button>("AudioCloseBtn")!;
+            Tap(Mid(close));
+            Check("Vorlesen: × beendet und schließt die Leiste", !bar.IsVisible && !(bool)Get("_speechMode")! && Mid(close).X < w, $"sichtbar={bar.IsVisible}, × bei x={Mid(close).X:0}");
+            settings.SpeakRate = rate;
+        }
+        {
             // the three dots on a tile of the canvas list open their menu and not the canvas behind them
             var vault = (BibleStudy.Core.Storage.VaultStore)Get("_vault")!;
             if (vault.GetCanvases().Count == 0) vault.AddCanvas("Aus Gnade");

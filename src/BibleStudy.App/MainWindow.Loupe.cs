@@ -53,7 +53,7 @@ public partial class MainWindow
         {
             var tb = head.Cell.Tb;
             var caret = tb.TextLayout.HitTestTextPosition(TbAt(info, head.Raw));
-            if (tb.TranslatePoint(new Point(caret.X, caret.Y + caret.Height / 2), ReaderScroll) is { } line && Math.Abs(line.Y - f.Y) < 60)
+            if (tb.TranslatePoint(new Point(caret.X, LettersMiddle(tb, caret)), ReaderScroll) is { } line && Math.Abs(line.Y - f.Y) < 60)
                 focus = new Point(f.X, line.Y);
         }
         else if (LineUnder(finger) is double y) focus = new Point(f.X, y);
@@ -68,9 +68,25 @@ public partial class MainWindow
             var tb = c.Tb;
             if (!tb.IsEffectivelyVisible || this.TranslatePoint(p, tb) is not { } local || !new Rect(tb.Bounds.Size).Contains(local)) continue;
             var caret = tb.TextLayout.HitTestTextPosition(tb.TextLayout.HitTestPoint(local).TextPosition);
-            return tb.TranslatePoint(new Point(caret.X, caret.Y + caret.Height / 2), ReaderScroll)?.Y;
+            return tb.TranslatePoint(new Point(caret.X, LettersMiddle(tb, caret)), ReaderScroll)?.Y;
         }
         return null;
+    }
+
+    /// <summary>
+    /// The middle of the letters of the line at <paramref name="caret"/>, in the space of the text: half a capital letter above the baseline.
+    /// The middle of the line itself is not it: the first verse of a chapter has the air between its lines below the letters, and every font
+    /// leaves another space above and below them.
+    /// </summary>
+    static double LettersMiddle(TextBlock tb, Rect caret)
+    {
+        double top = 0;
+        foreach (var line in tb.TextLayout.TextLines)
+        {
+            if (caret.Y + 0.5 < top + line.Height) return top + line.Baseline - tb.FontSize * 0.34;   // capitals are 0.65 to 0.73 of the font size high
+            top += line.Height;
+        }
+        return caret.Center.Y;
     }
 
     // ---- on a computer: a key turns the loupe on, then it follows the mouse over the text ---------------------------------------------
