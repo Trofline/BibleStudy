@@ -57,6 +57,21 @@
     <ProjectReference Include="..\BibleStudy.Core\BibleStudy.Core.csproj" />
   </ItemGroup>
 
+  <!-- the AI built into some phones (Gemini Nano): Google's ML Kit straight from Google's own repository, used by Java/DeviceAi.java
+       (the ready-made C# packages stop at a first trial version that does not know the newer phones) -->
+  <ItemGroup>
+    <AndroidJavaSource Update="Java/DeviceAi.java" Bind="false" />
+    <ProguardConfiguration Include="proguard.cfg" />
+    <AndroidMavenLibrary Include="com.google.mlkit:genai-prompt" Version="1.0.0" Repository="Google" Bind="false" />
+    <AndroidMavenLibrary Include="com.google.mlkit:genai-common" Version="1.0.0" Repository="Google" Bind="false" />
+    <AndroidMavenLibrary Include="com.google.mlkit:genai-schema" Version="1.0.0" Repository="Google" Bind="false" />
+    <AndroidMavenLibrary Include="com.google.mlkit:common" Version="18.11.1" Repository="Google" Bind="false" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Base" Version="118.11.1.1" />
+    <PackageReference Include="Xamarin.Google.Android.DataTransport.TransportBackendCct" Version="4.1.1.2" />
+    <PackageReference Include="Xamarin.Firebase.Components" Version="119.0.1.3" />
+    <PackageReference Include="Xamarin.KotlinX.Coroutines.Guava" Version="1.10.2.3" />
+  </ItemGroup>
+
   <!-- the program itself, shared with the desktop -->
   <ItemGroup>
     <Compile Include="..\BibleStudy.App\**\*.cs" Exclude="..\BibleStudy.App\bin\**;..\BibleStudy.App\obj\**;..\BibleStudy.App\Program.cs;..\BibleStudy.App\UninstallWindow.cs" LinkBase="App" />

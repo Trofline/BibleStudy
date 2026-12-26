@@ -6,7 +6,7 @@ using BibleStudy.Core.Ai;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The AI window with the user's own API key (Claude, Gemini or ChatGPT): on a phone the only way, on a computer a choice beside the AI
+/// The AI window with the user's own API key (Claude, Gemini or ChatGPT): on a phone beside the AI built into it (MainWindow.DeviceAi.cs), on a computer a choice beside the AI
 /// programs (Claude Code stays the default there). The Bible tools run inside the app, exactly the ones the MCP server offers.
 /// </summary>
 public partial class MainWindow
@@ -28,6 +28,7 @@ public partial class MainWindow
             _settings.AiApiModel = ""; AiApiModelBox.Text = "";
             SaveSettings();
             ShowApiKeyState();
+            if (AppPlatform.IsMobile) RefreshEmptyChats();   // a key for one provider and none for the other: another AI may answer now
         };
         AiApiModelBox.Text = _settings.AiApiModel;
         TreeSafe.OnLeave(AiApiModelBox, () => { _settings.AiApiModel = AiApiModelBox.Text?.Trim() ?? ""; SaveSettings(); });
@@ -36,6 +37,7 @@ public partial class MainWindow
         {
             ApiKeyStore.Remove(ApiProvider);
             ShowApiKeyState();
+            ShowDeviceAi();
             RefreshEmptyChats();
         };
         AiApiKeyPageBtn.Click += (_, _) => OpenUrl(AiApi.KeyPage(ApiProvider));
@@ -44,7 +46,7 @@ public partial class MainWindow
 
         if (AppPlatform.IsMobile)
         {
-            // a phone has no AI programs, no Ollama and no MCP server: the card shows the instruction for the AI and the own key
+            // a phone has no AI programs, no Ollama and no MCP server: the card shows the phone's own AI, the own key and the instruction for the AI
             if (AiApiPanel.Parent is StackPanel card)
             {
                 var from = card.Children.IndexOf(AiContextBox) - 1;
@@ -52,12 +54,16 @@ public partial class MainWindow
                 for (var i = 1; i < card.Children.Count; i++)
                     card.Children[i].IsVisible = card.Children[i] == AiApiPanel || (i >= from && i <= to);
                 if (card.Children[0] is TextBlock eyebrow) eyebrow.Text = L("KI").ToUpperInvariant();   // there is no MCP on a phone
-                // the key comes first: without it there is no AI on the phone
+                // who answers comes first
                 card.Children.Remove(AiApiPanel);
                 card.Children.Insert(1, AiApiPanel);
+                card.Children.Remove(AiDevicePanel);
+                card.Children.Insert(1, AiDevicePanel);
+                AiDevicePanel.IsVisible = true;
             }
         }
         ShowApiKeyState();
+        InitDeviceAi();
     }
 
     /// <summary>The line under the key field: whether a key is stored (only its last four characters), and which model answers.</summary>
@@ -90,6 +96,7 @@ public partial class MainWindow
             AiApiKeyBox.Text = "";   // the key does not stay in the field (nor in the clipboard history of the field)
             ShowApiKeyState();
             AiApiInfo.Text = L("Der Schlüssel funktioniert und ist sicher auf diesem Gerät gespeichert.") + " " + AiApiInfo.Text;
+            ShowDeviceAi();
             RefreshEmptyChats();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
@@ -123,11 +130,18 @@ public partial class MainWindow
 
     async Task AiSendApiAsync(AiChat chat, string text)
     {
+        if (AppPlatform.IsMobile)
+        {
+            if (!UsesDeviceAi()) await CheckDeviceAiAsync();   // it may have become ready meanwhile
+            if (chat.Busy) return;   // a second tap while the phone was asked
+            if (UsesDeviceAi()) { await AiSendDeviceAsync(chat, text); return; }
+        }
         var provider = ApiProvider;
         var key = ApiKeyStore.Get(provider);
         if (key is null)
         {
             SetChatStatus(chat, L("Für die KI brauchst du einen eigenen API-Schlüssel (Einstellungen → KI)."));
+            RefreshEmptyChats();
             ShowSetting(AiApiPanel);
             return;
         }

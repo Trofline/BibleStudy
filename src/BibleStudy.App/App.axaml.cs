@@ -276,7 +276,7 @@ public partial class App : Application
     public static void CameToFront()
     {
         Wake(true);
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => _main?.SyncSoon());
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { _main?.SyncSoon(); _ = _main?.CheckDeviceAiAsync(); });
 #if IOS
         Avalonia.Threading.Dispatcher.UIThread.Post(() => _main?.LiveReadingAway(false));
 #endif

@@ -29,6 +29,8 @@ public partial class MainWindow
         public readonly List<string> Sources = [];
         public readonly StackPanel Messages = new() { Spacing = 12, Margin = new(2, 2, 10, 8) };
         public readonly List<BibleStudy.Core.OllamaMessage> History = [];
+        /// <summary>What was asked and answered with the AI of the phone.</summary>
+        public readonly List<BibleStudy.Core.Ai.DeviceAiTurn> DeviceTurns = [];
         /// <summary>The conversation with the own API key, in the form of its provider.</summary>
         public BibleStudy.Core.Ai.AiApiConversation? Api;
     }
@@ -221,7 +223,7 @@ public partial class MainWindow
     static readonly Geometry AskIcon = Geometry.Parse("M7 17L17 7 M8 7h9v9");
 
     /// <summary>The name of the AI that answers now (the setting can change between two questions).</summary>
-    string AiEngineName() => UsesApi() ? BibleStudy.Core.Ai.AiApi.DisplayName(ApiProvider) : AgentCli.DisplayName(_settings.AiEngine is AgentCli.Gemini or AgentCli.Codex or AgentCli.Ollama ? _settings.AiEngine : AgentCli.Claude);
+    string AiEngineName() => UsesDeviceAi() ? DeviceAi.Current!.Name : UsesApi() ? BibleStudy.Core.Ai.AiApi.DisplayName(ApiProvider) : AgentCli.DisplayName(_settings.AiEngine is AgentCli.Gemini or AgentCli.Codex or AgentCli.Ollama ? _settings.AiEngine : AgentCli.Claude);
 
     /// <summary>
     /// An empty conversation: a short welcome (as the empty states of the design system) and the examples as cards that ask at once.
@@ -231,7 +233,8 @@ public partial class MainWindow
     {
         chat.HasHint = true;
         // the examples are one text ("Beispiele:" and one line per example); each example becomes a card that asks it at once
-        var lines = L("Beispiele:\n• Was sagt Johannes 1:1 im Grundtext, und wie wird λόγος sonst übersetzt?\n• Markiere in Johannes 3:16 das Wort „Liebe“ gelb und lege einen Ordner „Heil“ an.\n• Suche alle Verse zum Thema Sabbat und setze sie in die Warteschlange.")
+        var device = UsesDeviceAi();
+        var lines = (device ? L("Beispiele:\n• Erkläre mir den angetippten Vers.\n• Fasse dieses Kapitel kurz zusammen.\n• Was sagt die Bibel über Vergebung?") : L("Beispiele:\n• Was sagt Johannes 1:1 im Grundtext, und wie wird λόγος sonst übersetzt?\n• Markiere in Johannes 3:16 das Wort „Liebe“ gelb und lege einen Ordner „Heil“ an.\n• Suche alle Verse zum Thema Sabbat und setze sie in die Warteschlange."))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var examples = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
         examples.Children.Add(new TextBlock { Text = lines[0].TrimEnd(':').ToUpperInvariant(), Classes = { "eyebrow" }, Margin = new(4, 0, 0, 0) });
@@ -247,17 +250,16 @@ public partial class MainWindow
         }
         var api = UsesApi();
         var ollama = !api && _settings.AiEngine == AgentCli.Ollama;
-        var noKey = api && !ApiKeyStore.Has(ApiProvider);
-        if (noKey)
+        var none = NoAiYet();
+        if (none)
         {
-            // without a key there is nothing to ask yet: the way to one instead of the examples
+            // without an AI there is nothing to ask yet: the ways to one instead of the examples
             examples.Children.Clear();
-            var setup = new Button { Classes = { "aiexample" }, Content = new TextBlock { Text = L("API-Schlüssel eintragen"), FontSize = 13, TextWrapping = TextWrapping.Wrap } };
-            setup.Click += (_, _) => ShowSetting(AiApiPanel);
-            examples.Children.Add(setup);
+            AddWaysToAi(examples);
         }
-        var welcome = EmptyState.Make(SparklePath, noKey ? L("KI mit eigenem Schlüssel") : L("Frag {0} zur Bibel", AiEngineName()),
-            noKey ? L("Trage in den Einstellungen einen eigenen API-Schlüssel von Claude, Gemini oder ChatGPT ein. Abgerechnet wird beim Anbieter nach Nutzung; Gemini hat ein kostenloses Kontingent.")
+        var welcome = EmptyState.Make(SparklePath, none ? L("Noch keine KI eingerichtet") : L("Frag {0} zur Bibel", AiEngineName()),
+            none ? L("Such dir einen Weg aus. Es geht auch kostenlos.")
+            : device ? L("Diese KI läuft auf deinem Handy: kostenlos, ohne Schlüssel und ohne Internet. BibleStudy gibt ihr passende Verse mit. Sie ist kleiner als Claude, Gemini oder ChatGPT und irrt sich öfter. Prüfe die Antwort am Text.")
             : ollama ? L("Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.")
                    : L("Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr."),
             examples);
@@ -339,7 +341,7 @@ public partial class MainWindow
         var engine = _settings.AiEngine is AgentCli.Gemini or AgentCli.Codex ? _settings.AiEngine : AgentCli.Claude;
         var name = AgentCli.DisplayName(engine);
         var exe = AgentCli.FindExecutable(engine);
-        if (exe is null) { AiStatus.Text = L("{0} wurde nicht gefunden (siehe Einstellungen → KI). Dort kannst du auch einen eigenen API-Schlüssel eintragen.", name); return; }
+        if (exe is null) { AiStatus.Text = L("{0} wurde nicht gefunden (siehe Einstellungen → KI). Dort kannst du auch einen eigenen API-Schlüssel eintragen.", name); RefreshEmptyChats(); return; }
         if (!File.Exists(McpExe)) { AiStatus.Text = L("Der MCP-Server fehlt: ") + McpExe; return; }
         if (_control is null || _control.Port == 0) { AiStatus.Text = L("Die lokale Steuer-Schnittstelle läuft nicht."); return; }
 
