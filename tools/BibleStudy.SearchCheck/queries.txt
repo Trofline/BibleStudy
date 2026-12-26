@@ -1,0 +1,208 @@
+# What people type when they half remember a passage, and where it is. language | kind | what is typed | passages that count (several with ;)
+# kinds: ask = described, story = told by what happens, quote = the wording half remembered or from another translation, typo = misspelt, mood = a situation or feeling,
+#        rare = passages that Data/passages.txt does not name. These say how well the search does by itself: whoever wrote that list knew the other questions, so those flatter it.
+# Every second line of a kind (the 2nd, 4th …) is held back: look at its numbers only at the end, never tune by it.
+de|ask|der Vers mit dem guten Hirten|JHN 10:1-18; PSA 23
+de|ask|wo steht das mit dem Balken im Auge|MAT 7:3-5; LUK 6:41-42
+de|ask|die Stelle wo Jesus weint|JHN 11:33-36; LUK 19:41-44
+de|ask|der Vers über die Liebe die alles erträgt|1CO 13
+de|ask|wo steht dass der Glaube Berge versetzt|MAT 17:20; MAT 21:21; MRK 11:22-24; 1CO 13:2
+de|ask|Bibelvers über die Waffenrüstung Gottes|EPH 6:10-18
+de|ask|die Frucht des Geistes|GAL 5:22-23
+de|ask|wo steht was über Sorgen und die Vögel am Himmel|MAT 6:25-34; LUK 12:22-31
+de|ask|der Psalm mit dem finsteren Tal|PSA 23
+de|ask|das Kamel und das Nadelöhr|MAT 19:23-26; MRK 10:23-27; LUK 18:24-27
+de|ask|wo steht was vom Tausendjährigen Reich|REV 20:1-7
+de|ask|der Vers wo Gott alle Tränen abwischt|REV 21:3-4; REV 7:17; ISA 25:8
+de|ask|die Zehn Gebote|EXO 20:1-17; DEU 5:6-21
+de|ask|wo steht das mit alles hat seine Zeit|ECC 3:1-8
+de|ask|das größte Gebot|MAT 22:34-40; MRK 12:28-34; LUK 10:25-28; DEU 6:4-5
+de|ask|wie war das mit dem Lamm das zur Schlachtbank geführt wird|ISA 53:7; ACT 8:32; JER 11:19
+de|story|David kämpft gegen den Riesen|1SA 17
+de|story|der Mann der im Bauch vom Fisch war|JON 1:17; JON 2; MAT 12:40
+de|story|Jesus macht aus Wasser Wein|JHN 2:1-11; JHN 4:46
+de|story|der Sohn der sein Erbe verprasst und wieder nach Hause kommt|LUK 15:11-32
+de|story|Petrus verleugnet Jesus dreimal|MAT 26:69-75; MRK 14:66-72; LUK 22:54-62; JHN 18:15-27; MAT 26:34; MRK 14:30; LUK 22:34; JHN 13:38
+de|story|Daniel wird den Löwen vorgeworfen|DAN 6
+de|story|der Turm der bis zum Himmel reichen soll|GEN 11:1-9
+de|story|Mose teilt das Meer|EXO 14; EXO 15:8; PSA 78:13; HEB 11:29
+de|story|ein kleiner Mann klettert auf einen Baum um Jesus zu sehen|LUK 19:1-10
+de|story|die Mauern fallen nachdem sie sieben Tage herumgelaufen sind|JOS 6; HEB 11:30
+de|story|Jesus wird vom Teufel in der Wüste versucht|MAT 4:1-11; MRK 1:12-13; LUK 4:1-13
+de|story|Judas verrät Jesus für Geld|MAT 26:14-16; MRK 14:10-11; LUK 22:3-6; MAT 27:3-10
+de|story|der König der ein Kind in zwei Hälften schneiden will|1KI 3:16-28
+de|story|jemand hilft dem Überfallenen auf der Straße|LUK 10:25-37
+de|story|Elia wird im Feuerwagen in den Himmel geholt|2KI 2:1-12
+de|story|Josef wird von seinen Brüdern verkauft|GEN 37; GEN 45:4-5; ACT 7:9
+de|quote|also hat Gott die Welt so geliebt|JHN 3:16
+de|quote|fürchte dich nicht ich bin bei dir|ISA 41:10; ISA 43:5; ISA 43:1-2; JER 1:8; JER 30:10-11; JER 46:28; GEN 26:24; DEU 31:6-8
+de|quote|ich weiß was für Pläne ich für euch habe Hoffnung und Zukunft|JER 29:11
+de|quote|alles kann ich durch den der mich stark macht|PHP 4:13
+de|quote|dein Wort ist eine Lampe für meinen Fuß|PSA 119:105
+de|quote|wer ohne Schuld ist werfe den ersten Stein|JHN 8:3-11
+de|quote|denen die Gott lieben muss alles zum Guten dienen|ROM 8:28
+de|quote|Gott ist unsere Zuflucht und Stärke eine Hilfe in der Not|PSA 46
+de|quote|vater vergib ihnen denn sie wissen nicht was sie machen|LUK 23:34
+de|quote|die auf den Herrn hoffen kriegen neue Kraft und fliegen wie Adler|ISA 40:29-31
+de|quote|ich bin der Weg die Wahrheit und das Leben|JHN 14:6
+de|quote|seid nicht besorgt um den morgigen Tag|MAT 6:34; MAT 6:25-33
+de|quote|kommt zu mir alle die ihr müde und beladen seid|MAT 11:28-30
+de|quote|vertraue auf den Herrn mit ganzem Herzen und nicht auf deinen Verstand|PRO 3:5-6
+de|quote|wenn Gott für uns ist wer ist dann gegen uns|ROM 8:31
+de|quote|selig sind die Friedensstifter|MAT 5:9
+de|typo|gerechtigkeit erhöt ein Folk|PRO 14:34
+de|typo|der her ist mein hirte|PSA 23:1
+de|typo|babilon|*Babylon*;*Babel*
+de|typo|nebukadnezer|*Nebukadnezar*
+de|typo|barmherzichkeit|*Barmherzigkeit*
+de|typo|die berckpredigt|MAT 5; MAT 6; MAT 7
+de|typo|Am anfang schuff got himel und Erde|GEN 1:1
+de|typo|der barmhertzige samaritter|LUK 10:25-37
+de|typo|jesus gehd auf dem waser|MAT 14:22-33; MRK 6:45-52; JHN 6:16-21
+de|typo|auferstehnug|*Auferstehung*
+de|mood|Ich habe Angst|ISA 41:10; PSA 56; PSA 27; JOS 1:9; JHN 14:27; JHN 14:1; 2TI 1:7; PSA 34:4; PSA 118:6; 1JN 4:18; MAT 10:26-31; 1PE 5:7; ISA 43:1; PSA 91; PSA 23:4; ISA 12:2; JHN 16:33; LAM 3:57; DEU 31:6-8; MAT 14:27; MRK 6:50; JHN 6:20; PSA 55:4-5; PSA 46:1-2; PSA 46:3; PSA 3:5-7
+de|mood|Trost wenn jemand gestorben ist|1TH 4:13-18; JHN 11:25; PSA 34:18; REV 21:4; MAT 5:4; 2CO 1:3-7; PSA 23:4; JHN 14:1-3; ROM 14:8; 1CO 15; PSA 116:15; ISA 25:8; JHN 11; GEN 37:35
+de|mood|ich bin so müde und erschöpft|MAT 11:28-30; ISA 40:28-31; PSA 6:6; PSA 69:3; JER 45:3; JER 31:25; 1KI 19:4-8; PSA 73:26; PSA 119:28; PSA 6; PSA 38
+de|mood|wie kann ich jemandem vergeben|MAT 18:21-35; MAT 6:14-15; COL 3:13; EPH 4:32; MRK 11:25; LUK 17:3-4; LUK 6:37; MAT 5:23-24; LUK 11:4; MAT 6:12
+de|mood|ich fühle mich von Gott verlassen|PSA 22; MAT 27:46; MRK 15:34; PSA 13; ISA 49:14-16; PSA 42; PSA 88; PSA 43:2; PSA 10:1; LAM 5:20; PSA 44:24; PSA 77; ISA 54:7-8; PSA 71:11; PSA 38:21
+de|mood|Was sagt die Bibel über Geld und Reichtum|1TI 6:6-19; MAT 6:19-24; ECC 5:10-20; HEB 13:5; LUK 12:13-21; PRO 11:28; PRO 23:4-5; MRK 10:17-31; MAT 19:16-26; JAS 5:1-6; PRO 22:1-7; LUK 16; PRO 11:4; PRO 10:15; PRO 10:22; PRO 28; PRO 13; PRO 18:11; PRO 30:8; ECC 5:9-19; PRO 8:18; ECC 7:11-12; ECC 6:2; LUK 18:24; PSA 49; PSA 62:10; PRO 14:24; 1TI 6
+en|ask|the verse about the good shepherd|JHN 10:1-18; PSA 23
+en|ask|where does it say love is patient|1CO 13
+en|ask|that verse with the plank in your own eye|MAT 7:3-5; LUK 6:41-42
+en|ask|the verse where Jesus cries|JHN 11:33-36; LUK 19:41-44
+en|ask|armor of God|EPH 6:10-18
+en|ask|the fruits of the spirit list|GAL 5:22-23
+en|ask|where in the bible is the valley of dry bones|EZK 37:1-14
+en|ask|the passage about faith moving mountains|MAT 17:20; MAT 21:21; MRK 11:22-24; 1CO 13:2
+en|ask|camel through the eye of a needle|MAT 19:23-26; MRK 10:23-27; LUK 18:24-27
+en|ask|the psalm about lifting my eyes to the hills|PSA 121
+en|ask|verse about iron sharpening iron|PRO 27:17
+en|ask|the ten commandments|EXO 20:1-17; DEU 5:6-21
+en|ask|the wife of noble character|PRO 31:10-31
+en|ask|where does it talk about the mark of the beast|REV 13:16-18; REV 14:9-11; REV 16:2; REV 19:20; REV 20:4; REV 15:2
+en|ask|a time for everything|ECC 3:1-8
+en|ask|the lord's prayer|MAT 6:9-13; LUK 11:1-4
+en|story|the guy who got swallowed by a whale|JON 1:17; JON 2; MAT 12:40
+en|story|little shepherd boy kills a giant with a stone|1SA 17
+en|story|the son who wastes his inheritance and comes home|LUK 15:11-32
+en|story|Jesus turns water into wine|JHN 2:1-11; JHN 4:46
+en|story|a short man climbs a tree to see Jesus|LUK 19:1-10
+en|story|the walls came down after marching around the city|JOS 6; HEB 11:30
+en|story|three men thrown into the fire and not burned|DAN 3
+en|story|Abraham is about to kill his son|GEN 22:1-19; HEB 11:17-19; JAS 2:21
+en|story|the talking donkey|NUM 22:21-35; 2PE 2:16
+en|story|a man's strength is in his hair|JDG 16
+en|story|the couple who lied about money and dropped dead|ACT 5:1-11
+en|story|Paul is blinded on the road to Damascus|ACT 9:1-19; ACT 22:6-16; ACT 26:12-18
+en|story|Jesus feeds a huge crowd with bread and fish|MAT 14:13-21; MRK 6:30-44; LUK 9:10-17; JHN 6:1-15; MAT 15:32-39; MRK 8:1-10
+en|story|the friends lower a sick man through the roof|MRK 2:1-12; LUK 5:17-26
+en|story|writing appears on the wall at a party|DAN 5
+en|story|a queen risks her life to save the Jews|EST 4; EST 5; EST 7; EST 8:3-8
+en|quote|I know the plans I have for you|JER 29:11
+en|quote|God so loved the world he gave his only son|JHN 3:16
+en|quote|I can do everything through Christ who gives me strength|PHP 4:13
+en|quote|they will soar on wings like eagles|ISA 40:29-31
+en|quote|be still and know I am God|PSA 46:10
+en|quote|all things work together for good|ROM 8:28
+en|quote|no weapon formed against you will succeed|ISA 54:17
+en|quote|he who is without sin throw the first stone|JHN 8:3-11
+en|quote|the lord is close to the brokenhearted|PSA 34:18
+en|quote|do not be anxious about anything but pray about everything|PHP 4:6-7
+en|quote|as for me and my house we will serve god|JOS 24:15
+en|quote|if my people humble themselves and pray I will heal their land|2CH 7:14
+en|quote|trust in the lord with all your heart don't rely on your own understanding|PRO 3:5-6
+en|quote|new every morning great is your faithfulness|LAM 3:22-23
+en|quote|come to me all who are tired and I will give you rest|MAT 11:28-30
+en|quote|we walk by faith and not by what we see|2CO 5:7
+en|typo|rightousness|*righteousness*
+en|typo|the lord is my sheperd|PSA 23:1
+en|typo|nebuchadnezer|*Nebuchadnezzar*
+en|typo|in the begining god created heavan and earth|GEN 1:1
+en|typo|the prodigle son|LUK 15:11-32
+en|typo|pharasees|*Pharisees*
+en|typo|blesed are the peace makers|MAT 5:9
+en|typo|sermon on the mout|MAT 5; MAT 6; MAT 7
+en|typo|forgivness|*forgiveness*
+en|typo|jesus walks on watter|MAT 14:22-33; MRK 6:45-52; JHN 6:16-21
+en|mood|I am afraid|ISA 41:10; PSA 56; PSA 27; JOS 1:9; JHN 14:27; JHN 14:1; 2TI 1:7; PSA 34:4; PSA 118:6; 1JN 4:18; MAT 10:26-31; 1PE 5:7; ISA 43:1; PSA 91; PSA 23:4; ISA 12:2; DEU 31:6-8; MAT 14:27; MRK 6:50; JHN 6:20; PSA 55:4-5; PSA 46:1-2; ISA 43:5; PSA 3:5-7
+en|mood|comfort when someone dies|1TH 4:13-18; JHN 11:25; PSA 34:18; REV 21:4; MAT 5:4; 2CO 1:3-7; PSA 23:4; JHN 14:1-3; ROM 14:8; 1CO 15; PSA 116:15; ISA 25:8; JHN 11
+en|mood|how do I forgive someone who hurt me|MAT 18:21-35; MAT 6:14-15; COL 3:13; EPH 4:32; MRK 11:25; LUK 17:3-4; LUK 6:27-37; MAT 5:23-24; LUK 11:4; MAT 6:12; ROM 12:17-21; MAT 5:38-44
+en|mood|I feel lonely|PSA 25:16; ISA 41:10; DEU 31:6-8; PSA 68:6; PSA 102:6-7; PSA 27:10; MAT 28:20; HEB 13:5; PSA 38; PSA 88; JHN 16:32; PSA 142; GEN 2:18; PSA 22; LAM 1; JHN 14:18; 1KI 19:10-14
+en|mood|what does the bible say about marriage|EPH 5:22-33; GEN 2:18-24; MAT 19:3-12; HEB 13:4; 1CO 7; COL 3:18-19; MRK 10:2-12; 1PE 3:1-7; PRO 18:22; 1TI 4:3; ROM 7:2-3; MAL 2:14-16
+en|mood|help me when I am tempted|1CO 10:13; JAS 1:12-15; HEB 2:18; HEB 4:15-16; MAT 26:41; MRK 14:38; LUK 22:40-46; JAS 4:7; MAT 6:13; LUK 11:4; GAL 6:1; 2PE 2:9; MAT 4:1-11; PSA 119:9-11
+es|ask|el versículo del buen pastor|JHN 10:1-18; PSA 23
+es|story|David mata al gigante|1SA 17
+es|quote|porque de tal manera amó Dios al mundo|JHN 3:16
+es|quote|todo lo puedo en Cristo|PHP 4:13
+es|typo|el jehova es mi pastro nada me faltara|PSA 23:1
+es|ask|la armadura de Dios|EPH 6:10-18
+fr|ask|le verset du bon berger|JHN 10:1-18; PSA 23
+fr|story|Jésus marche sur l'eau|MAT 14:22-33; MRK 6:45-52; JHN 6:16-21
+fr|quote|car Dieu a tellement aimé le monde|JHN 3:16
+fr|quote|l'éternel est mon berger|PSA 23:1
+fr|typo|le fils prodige|LUK 15:11-32
+fr|ask|le fruit de l'esprit|GAL 5:22-23
+ru|ask|стих о добром пастыре|JHN 10:1-18; PSA 23; PSA 22
+ru|story|Давид убивает великана|1SA 17
+ru|quote|ибо так возлюбил Бог мир|JHN 3:16
+ru|quote|Господь мой пастырь|PSA 23:1; PSA 22:1
+ru|typo|блудный сыин|LUK 15:11-32
+ru|ask|всеоружие Божие|EPH 6:10-18
+de|rare|die Haare auf dem Kopf sind alle gezählt|MAT 10:30; LUK 12:7
+de|rare|wo steht dass Gott einen fröhlichen Menschen im Gesicht erkennt|PRO 15:13
+de|rare|Paulus wird von einer Schlange gebissen|ACT 28:3-6
+de|rare|der Sklave der weggelaufen ist und zurückgeschickt wird|PHM 1
+de|rare|ein Mann heiratet aus Versehen die falsche Schwester|GEN 29:15-30
+de|rare|besser ein Gericht Gemüse mit Liebe als ein gemästeter Ochse mit Hass|PRO 15:17
+de|rare|der linkshändige Mann tötet den dicken König|JDG 3:15-26
+de|rare|wo steht was über graue Haare als Krone|PRO 16:31; PRO 20:29
+de|rare|die Kleider wurden vierzig Jahre nicht alt|DEU 8:4; DEU 29:5; NEH 9:21
+de|rare|ein Prophet kauft einen Acker obwohl die Stadt belagert wird|JER 32
+de|rare|jemand stiehlt Beute und versteckt sie unter dem Zelt|JOS 7
+de|rare|die Frau die Purpur verkauft|ACT 16:14-15
+de|rare|der König wird verrückt und frisst Gras wie ein Ochse|DAN 4; DAN 5:21
+de|rare|wer eine Grube gräbt fällt selbst hinein|PRO 26:27; ECC 10:8; PSA 7:15-16; PSA 57:6; PSA 57:7; PSA 9:15-16
+de|rare|sprich nur ein Word so wird mein Knecht gesunt|MAT 8:5-13; LUK 7:1-10
+de|rare|ein tropfendes Dach ist wie eine zänkische Frau|PRO 19:13; PRO 27:15
+de|rare|der Schatten auf der Sonnenuhr geht zurück|2KI 20:8-11; ISA 38:7-8
+de|rare|wo steht dass man Fremde aufnehmen soll weil es Engel sein könnten|HEB 13:2
+de|rare|Hiskia wird krank und bekommt fünfzehn Jahre dazu|2KI 20:1-11; ISA 38
+de|rare|Unkraut unter dem Weizen|MAT 13:24-30; MAT 13:36-43
+de|rare|der Feigenbaum der verdorrt|MAT 21:18-22; MRK 11:12-14; MRK 11:20-21
+de|rare|eine Tochter wird geopfert wegen eines Gelübdes|JDG 11:29-40
+de|rare|Petrus wird von einem Engel aus dem Gefängnis befreit|ACT 12:1-19
+de|rare|Himmel und Erde werden vergehen aber meine Worte nicht|MAT 24:35; MRK 13:31; LUK 21:33
+de|rare|lass deine linke Hand nicht wissen was die rechte tut|MAT 6:3
+de|rare|das Gras verdorrt die Blume verwelkt|ISA 40:7-8; 1PE 1:24; JAS 1:11
+de|rare|schwehrter zu flugscharen|ISA 2:4; MIC 4:3; JOL 3:10
+de|rare|Perlen vor die Säue werfen|MAT 7:6
+de|rare|der Mann hilft seinem alten Freund mit einem Mantel und den Büchern|2TI 4:13
+en|rare|Paul gets bitten by a snake|ACT 28:3-6
+en|rare|the runaway slave who is sent back to his master|PHM 1
+en|rare|he married the wrong sister by mistake|GEN 29:15-30
+en|rare|left handed man kills a fat king|JDG 3:15-26
+en|rare|gray hair is a crown|PRO 16:31; PRO 20:29
+en|rare|their clothes did not wear out for forty years|DEU 8:4; DEU 29:5; NEH 9:21
+en|rare|a prophet buys a field while the city is under siege|JER 32
+en|rare|someone steals treasure and hides it under his tent|JOS 7
+en|rare|the king goes crazy and eats grass like a cow|DAN 4; DAN 5:21
+en|rare|whoever digs a pit will fall into it|PRO 26:27; ECC 10:8; PSA 7:15-16; PSA 57:6; PSA 9:15-16
+en|rare|a nagging wife is like a leaky roof|PRO 19:13; PRO 27:15
+en|rare|the shadow went backwards on the stairs|2KI 20:8-11; ISA 38:7-8
+en|rare|be nice to strangers they could be angels|HEB 13:2
+en|rare|a king gets fifteen more years to live|2KI 20:1-11; ISA 38
+en|rare|weeds growing among the wheat|MAT 13:24-30; MAT 13:36-43
+en|rare|a father sacrifices his daughter because of a vow|JDG 11:29-40
+en|rare|an angel helps Peter escape from jail|ACT 12:1-19
+en|rare|don't let your left hand know what your right hand is doing|MAT 6:3
+en|rare|swords into plowsheres|ISA 2:4; MIC 4:3; JOL 3:10
+en|rare|throwing pearls to pigs|MAT 7:6
+en|rare|the grass whithers and the flowers fall|ISA 40:7-8; 1PE 1:24; JAS 1:11
+en|rare|a soft answer turns away anger|PRO 15:1
+en|rare|a dog returns to its vomit|PRO 26:11; 2PE 2:22
+en|rare|drink a little wine for your stomach|1TI 5:23
+en|rare|God hates divorce|MAL 2:16
+en|rare|the love of many will grow cold|MAT 24:12
+en|rare|even the demons believe and tremble|JAS 2:19
+en|rare|bad company ruins good morals|1CO 15:33
+en|rare|the money in the fish's mouth|MAT 17:24-27

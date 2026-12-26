@@ -542,8 +542,8 @@ public partial class MainWindow
     /// <summary>The search on a phone: the same order as on the PC, with a shorter hint in the field.</summary>
     void CompactSearchForPhone()
     {
-        // the hint of the desktop ("Wort, „Wendung“, L=Grundform, G3056, Joh 3,16 …") was cut to "Wort …": that a passage can be typed here too was lost
-        SearchBox.PlaceholderText = L("Wort oder Stelle (Joh 3,16)");
+        // short enough to stay whole: the hint of the desktop was cut to "Wort …", and that half a verse will do was lost
+        SearchBox.PlaceholderText = L("Wort oder halber Vers");
         FullHints.AddOrUpdate(SearchBox, SearchBox.PlaceholderText);
         FitHint(SearchBox);
     }

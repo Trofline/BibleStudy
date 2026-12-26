@@ -540,7 +540,7 @@ public static class SearchEngine
     // ---- lemma (base form) search -------------------------------------------------------------------------------------
     // German has no free lemma data, so regular inflection is recognised by stem + ending, plus a table of common irregular verbs.
 
-    static readonly Dictionary<string, string[]> Irregular = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly Dictionary<string, string[]> Irregular = new(StringComparer.OrdinalIgnoreCase)
     {
         ["gehen"] = ["ging", "gingen", "gingst", "gegangen"], ["kommen"] = ["kam", "kamen", "kamst", "kamt", "gekommen"],
         ["sein"] = ["bin", "bist", "ist", "sind", "seid", "war", "warst", "waren", "wart", "gewesen", "sei", "seien", "wäre", "wären"],
@@ -590,7 +590,7 @@ public static class SearchEngine
     static readonly string[] EnglishEndings = ["", "s", "es", "ed", "ing", "est", "eth", "'s", "s'"];
     static readonly string[] EnglishAfterE = ["", "s", "d", "th", "st", "'s", "s'"];
     static readonly string[] EnglishVowelEndings = ["ed", "ing", "est", "eth", "es"];
-    static readonly Dictionary<string, string[]> EnglishIrregular = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string[]> EnglishIrregular = new(StringComparer.Ordinal)
     {
         ["be"] = ["am", "is", "are", "was", "were", "been", "being", "art", "wast", "wert"], ["have"] = ["has", "had", "having", "hath", "hast", "hadst"],
         ["do"] = ["does", "did", "done", "doing", "doth", "dost", "didst", "doeth"], ["say"] = ["says", "said", "saying", "saith", "sayest", "saidst"],

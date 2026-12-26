@@ -28,6 +28,9 @@ public sealed class MeaningTokenizer
         _unkScore = lowest - 10;
     }
 
+    /// <summary>True when the word is one single piece.</summary>
+    public bool IsWord(string word) => _ids.ContainsKey(Normalize(word));
+
     /// <summary>One space between words, ▁ (U+2581) in its place and at the front, compatibility forms made plain (ﬁ → fi).</summary>
     static string Normalize(string text)
     {
