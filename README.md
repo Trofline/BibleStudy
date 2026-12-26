@@ -95,7 +95,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 | 🗺️ **Explore** | Walk through the tabernacle, the temples and Noah's ark **in 3D** (beta), Bible globe with journeys, the line from Adam to Jesus, timeline with map, family tree, a work of art made of what you have read |
 | 🔄 **Sync and share** | Sync PC and phone, study together with others (encrypted, no account; talk, camera, screen sharing), pass on folders of notes, backups |
 | 🌱 **Easy to start** | **Simple mode** shows only the essentials; one click brings every feature. **Ctrl+K** finds every passage, command and note |
-| 🧩 **Extend** | Plugins, five languages (English, German, Spanish, French, Russian), optional AI (Claude Code, Gemini CLI, ChatGPT via Codex, or your own API key from Claude, Gemini or ChatGPT, also on the phone) and a local HTTP API |
+| 🧩 **Extend** | Plugins, five languages (English, German, Spanish, French, Russian), optional AI (Claude Code, Gemini CLI, ChatGPT via Codex, or your own API key from Claude, Gemini or ChatGPT; on the phone also Apple Intelligence or Gemini Nano) and a local HTTP API |
 
 <details>
 <summary><b>The full feature list</b></summary>
@@ -120,7 +120,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 - **Sync your devices:** PC, Android and iPhone keep each other up to date in the same Wi-Fi, on the go through an end-to-end encrypted mailbox on the BibleStudy server (only for syncing, deleted after 90 days without use), or through a cloud folder (OneDrive, Google Drive, Dropbox …); a recovery code brings everything back if a device is lost
 - **Backups:** manual or scheduled, to a folder of your choice
 - **Updates:** installed by themselves on the computer (can be switched off), beta versions for the curious, and a way back to any earlier version
-- **AI (optional):** an AI window that answers questions with the program's Bible tools, through Claude Code, Gemini CLI or Codex on the PC, or with your own API key from Claude, Gemini or ChatGPT (also on the phone; the key stays in your system's key store); plus an MCP server so these programs can operate BibleStudy
+- **AI (optional):** an AI window that answers questions with the program's Bible tools, through Claude Code, Gemini CLI or Codex on the PC, or with your own API key from Claude, Gemini or ChatGPT (also on the phone; the key stays in your system's key store), and for free with the AI built into new phones (Apple Intelligence, Gemini Nano); plus an MCP server so these programs can operate BibleStudy
 - **API:** local HTTP interface with an OpenAPI description, so your own programs can read and control BibleStudy
 - **Plugins:** extra translations, commands and program access (see [PLUGINS.md](PLUGINS.md)). Ready-made plugins are in the [`plugins`](plugins) folder and in each release, for example **Strong-Nummern ergänzen** (adds an *estimated* Strong's numbering to translations that have none; no guarantee, please check)
 
@@ -329,7 +329,7 @@ BibleStudy **tells you** when a new version is out (a small notice in the app). 
   4. Open **SideStore** → **My Apps** → **Refresh All**.
 - **Widgets:** BibleStudy comes with a lock-screen button (under the clock, starts the app) and a "Verse of the day" widget with today's reading from your plan (iOS 17 or later). They live in an extension that **counts as an app of its own** with a free Apple ID: SideStore + BibleStudy + widgets take all 3 slots. Which button to tap when SideStore asks about them during installation: see [step ⑤](#install-on-iphone). If you need the slot, choose **Remove App Extensions** there. The widget fills once you have opened BibleStudy.
 - **Limits:** a free Apple ID allows at most 3 self-signed apps at once (SideStore counts as one). After a long time switched off or a big iOS update a manual refresh may be needed once. Apple may restrict this method one day. SideStore changes now and then: if a step looks different, [docs.sidestore.io](https://docs.sidestore.io) is the reference.
-- **PC only:** Claude Code, Ollama and the MCP server (the AI works on the phone with your own API key). The live Bible study runs only while the app is open.
+- **PC only:** Claude Code, Ollama and the MCP server (the AI works on the phone with your own API key or the phone's built-in AI). The live Bible study runs only while the app is open.
 
 </details>
 

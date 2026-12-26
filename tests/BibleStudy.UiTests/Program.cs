@@ -296,6 +296,20 @@ Shot(win, "imported-headings");
     Check("loupe key again: it goes", loupe is { IsShown: false });
     Call("ClearTextSelection", true);
     Settle(200);
+    // the letters sit in the middle of the loupe, also in the first verse of a chapter (its large letter: the air between its lines lies below them)
+    var tb1 = TbOf(1);
+    tb1.MaxWidth = 320; Pump(6);   // more than one line
+    var lines = tb1.TextLayout.TextLines;
+    var baseline = lines[0].Height + lines[1].Baseline;
+    var second = tb1.TranslatePoint(new Point(100, baseline - 4), win)!.Value;
+    typeof(MainWindow).GetMethod("TryStartWordDrag", All)!.Invoke(win, [second, (IPointer)finger, 1, F<System.Collections.IDictionary>("_verseBoxes")[1]]);
+    var spring = typeof(Loupe).GetField("_fy", All)!.GetValue(loupe)!;
+    var shown = (double)spring.GetType().GetField("Target")!.GetValue(spring)!;
+    var above = tb1.TranslatePoint(new Point(0, baseline), C<Control>("ReaderScroll"))!.Value.Y - shown;
+    Check("the letters are in the middle of the loupe", Math.Abs(above / tb1.FontSize - 0.34) < 0.06, $"{above:0.0} px above the baseline at font size {tb1.FontSize}");
+    Call("EndDrag", false); Call("ClearTextSelection", true);
+    tb1.ClearValue(Avalonia.Layout.Layoutable.MaxWidthProperty);
+    Settle(300);
 }
 // heading modes: own heading before verse 6 collides with the translation's
 var v0 = F<BibleStudy.Core.Storage.VaultStore>("_vault");
