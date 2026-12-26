@@ -244,6 +244,8 @@ public static partial class FeatureGuide
         .. In(K("Suche"),
             new("search", K("Bibel durchsuchen"), "Suchen",
                 K("Gib ein oder mehrere Wörter ein. Gefunden werden Verse, in denen alle vorkommen. Ein Klick auf einen Treffer springt zur Stelle.")) { Go = "tab:search", Keys = "@search", Words = "finden Wort" },
+            new("search-similar", K("Halb erinnerte Stellen finden"), "Suchen",
+                K("Schreib einfach, was du noch weißt: „der Vers mit dem guten Hirten“ oder ein halber Satz. Auch Tippfehler sind kein Problem. Abschalten kannst du das unter „Mehr Optionen“.")) { Go = "tab:search", Words = "ungenau unscharf Tippfehler vergessen ähnlich beschreiben" },
             new("search-phrase", K("Genaue Wendung suchen"), "Suchen",
                 K("Setze die Wörter in Anführungszeichen, z. B. \"Ich bin\". Dann zählt genau diese Reihenfolge.")) { Go = "tab:search", Words = "Anführungszeichen Satz Zitat" },
             new("search-or-not", K("Eines von mehreren oder ohne ein Wort"), "Suchen",

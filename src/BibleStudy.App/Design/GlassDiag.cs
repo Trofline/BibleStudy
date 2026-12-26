@@ -14,7 +14,9 @@ public partial class MainWindow
     void StartGlassDiag()
     {
         // BIBLESTUDY_LIVETEST=1: some verses are read aloud by themselves, so the simulator run can show the Live Activity and see it go again
-        if (Environment.GetEnvironmentVariable("BIBLESTUDY_LIVETEST") == "1")
+        // BIBLESTUDY_LIVETEST=bar: the speed is changed while the voice reads, then it is stopped (the bar must stay, and stop must bring silence)
+        var liveTest = Environment.GetEnvironmentVariable("BIBLESTUDY_LIVETEST");
+        if (liveTest is "1" or "bar")
         {
             // as soon as the chapter is there: how long that takes depends on the Mac and on its internet
             var begin = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
@@ -27,6 +29,7 @@ public partial class MainWindow
                 ShowReader();
                 await ToggleSpeakAsync([1, 2, 3, 4, 5, 6]);
                 Console.WriteLine($"[livetest] voice {(_speechMode ? "began" : "did not begin")}: {StatusText.Text}");
+                if (liveTest == "bar") await TestSpeakBarAsync();
             };
             begin.Start();
         }
@@ -54,6 +57,34 @@ public partial class MainWindow
         };
         timer.Start();
     }
+
+    /// <summary>What a person does with the bar of reading aloud: faster, slower, normal again, stop. One line for each step.</summary>
+    async Task TestSpeakBarAsync()
+    {
+        static void Click(Button b) => b.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(4000);
+        var ok = _speechMode;
+        foreach (var (name, button) in new[] { ("faster", AudioFasterBtn), ("slower", AudioSlowerBtn), ("normal", AudioSpeedBtn) })
+        {
+            Click(button);
+            await Task.Delay(3000);   // (half a second until the voice begins again, and time for a late report of the old one)
+            Console.WriteLine($"[bartest] {name}: bar {AudioBar.IsVisible}, reading {_speechMode}, voice {VoiceSounds()}");
+            ok &= AudioBar.IsVisible && _speechMode && VoiceSounds();
+        }
+        Click(AudioCloseBtn);
+        await Task.Delay(1500);
+        Console.WriteLine($"[bartest] stop: bar {AudioBar.IsVisible}, reading {_speechMode}, voice {VoiceSounds()}");
+        ok &= !AudioBar.IsVisible && !_speechMode && !VoiceSounds();
+        Console.WriteLine($"[bartest] {(ok ? "PASSED" : "FAILED")}");
+    }
+
+    bool VoiceSounds() =>
+#if IOS
+        _speech?.Sounding == true;
+#else
+        _speech?.State == System.Speech.Synthesis.SynthesizerState.Speaking;
+#endif
+
     /// <summary>Each place as a person enters it (down from above, every station, once more from above), with a line for each step: the last line before a crash names the place.</summary>
     async Task WalkRoomsAsync()
     {

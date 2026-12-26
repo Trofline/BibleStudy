@@ -297,6 +297,20 @@ Shot(win, "imported-headings");
     Check("loupe key again: it goes", loupe is { IsShown: false });
     Call("ClearTextSelection", true);
     Settle(200);
+    // the letters sit in the middle of the loupe, also in the first verse of a chapter (its large letter: the air between its lines lies below them)
+    var tb1 = TbOf(1);
+    tb1.MaxWidth = 320; Pump(6);   // more than one line
+    var lines = tb1.TextLayout.TextLines;
+    var baseline = lines[0].Height + lines[1].Baseline;
+    var second = tb1.TranslatePoint(new Point(100, baseline - 4), win)!.Value;
+    typeof(MainWindow).GetMethod("TryStartWordDrag", All)!.Invoke(win, [second, (IPointer)finger, 1, F<System.Collections.IDictionary>("_verseBoxes")[1]]);
+    var spring = typeof(Loupe).GetField("_fy", All)!.GetValue(loupe)!;
+    var shown = (double)spring.GetType().GetField("Target")!.GetValue(spring)!;
+    var above = tb1.TranslatePoint(new Point(0, baseline), C<Control>("ReaderScroll"))!.Value.Y - shown;
+    Check("the letters are in the middle of the loupe", Math.Abs(above / tb1.FontSize - 0.34) < 0.06, $"{above:0.0} px above the baseline at font size {tb1.FontSize}");
+    Call("EndDrag", false); Call("ClearTextSelection", true);
+    tb1.ClearValue(Avalonia.Layout.Layoutable.MaxWidthProperty);
+    Settle(300);
 }
 // heading modes: own heading before verse 6 collides with the translation's
 var v0 = F<BibleStudy.Core.Storage.VaultStore>("_vault");
@@ -569,6 +583,14 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     Check("search: hits take the place of the tools, which move to ⋯", !startPage.IsVisible && C<Button>("SearchMoreBtn").IsVisible && C<Grid>("SearchInfoRow").IsVisible);
     Click(C<Button>("SearchClearBtn")); Settle(300);
     Check("search: the emptied field brings the start page back", searchBox.Text == "" && startPage.IsVisible && !C<Grid>("SearchInfoRow").IsVisible && C<ListBox>("SearchList").ItemsSource is null);
+    // a misspelt word is searched as it is meant, and the page says so (the test Bible has twelve verses with "Testbibel")
+    RunTask("ReloadTranslationsAsync", tid); Settle(400);
+    searchBox.Text = "Testbiebel"; RunTask("SearchTypedAsync"); Settle(300);
+    Check("search: a misspelt word finds the right one", C<ListBox>("SearchList").ItemCount == 12 && (C<TextBlock>("SearchInfo").Text ?? "").Contains("„Testbibel“"), $"{C<ListBox>("SearchList").ItemCount}: {C<TextBlock>("SearchInfo").Text}");
+    C<CheckBox>("SearchSimilarCheck").IsChecked = false; RunTask("SearchTypedAsync"); Settle(300);
+    Check("search: only the exact word when similar passages are switched off", C<ListBox>("SearchList").ItemCount == 0, $"{C<ListBox>("SearchList").ItemCount}");
+    C<CheckBox>("SearchSimilarCheck").IsChecked = true;
+    Click(C<Button>("SearchClearBtn")); Settle(300);
 }
 // typing in a text box must not jump
 var box = C<TextBox>("SearchBox"); box.Focus(); Settle(200); var offBefore = scroll.Offset.Y;
