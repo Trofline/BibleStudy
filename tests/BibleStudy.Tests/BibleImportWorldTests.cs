@@ -229,6 +229,24 @@ public class BibleImportWorldTests : IDisposable
         Assert.Equal([("BAR", 213), ("JDT", 340)], BibleImporters.Read(Write("b.xml", "<bible>" + Book("Judit", baruch) + Book("Baruch", judith) + "</bible>"), "de").Verses.GroupBy(v => v.Book).Select(g => (g.Key, g.Count())));
     }
 
+    [Fact]
+    public void Verses_in_one_paragraph_are_taken_apart_also_where_some_are_missing()
+    {
+        string Line(params int[] verses) => string.Join(" ", verses.Select(v => $"{v} Und es geschah (30:{v}) in 40 Tagen, sprach er.")) + "\n";
+        var text = "1. Mose\n\n1\n" + Line(1, 2, 3, 4) + Line(5, 6, 8, 10) + Line(11, 14, 17, 18) + Line(19, 20, 21, 22) + "\n2\n" + Line(1, 2, 3, 4) + Line(5, 6, 7, 8);
+        var verses = BibleImporters.Read(Write("b.txt", text), "de").Verses;
+        Assert.Equal([1, 2, 3, 4, 5, 6, 8, 10, 11, 14, 17, 18, 19, 20, 21, 22, 1, 2, 3, 4, 5, 6, 7, 8], verses.Select(v => v.Verse));
+        Assert.All(verses, v => Assert.Equal($"Und es geschah (30:{v.Verse}) in 40 Tagen, sprach er.", Plain(v)));
+    }
+
+    [Fact]
+    public void Single_chapters_and_verses_of_a_book_keep_their_numbers()
+    {
+        string Verses(int from, int n) => string.Concat(Enumerable.Range(from, n).Select(v => $"{v} Ein Vers.\n"));
+        var verses = BibleImporters.Read(Write("b.txt", "Matth\u00E4us\n\nMatth\u00E4us 13\n" + Verses(24, 7) + "\nMatth\u00E4us 26\n" + Verses(14, 9) + "\nMarkus\n\nMarkus 4\n" + Verses(1, 5)), "de").Verses;
+        Assert.Equal(["MAT 13", "MAT 26", "MRK 4"], verses.Select(v => $"{v.Book} {v.Chapter}").Distinct());
+    }
+
     /// <summary>The rest of the chapter: a file with only a few verses is no Bible.</summary>
     static string More(string file, int from) => string.Concat(Enumerable.Range(from, 14).Select(n => file switch { "b.usfm" => $"\\v {n} Ein Vers.\n", "b.md" => $"**{n}** Ein Vers.\n", "b.xml" => $"<v n=\"{n}\">Ein Vers.</v>", _ => $"{n} Ein Vers.\n" })) + (file == "b.xml" ? "</c></b></bible>" : "");
 
