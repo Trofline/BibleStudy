@@ -34,6 +34,43 @@ public static class MarkLogic
         return best < 0 ? null : (best, best + markedText.Length);
     }
 
+    /// <summary>
+    /// The mark with its ends at its words again, when the text of its translation got spaces that were missing (see PartGap): the stored offsets then stand a
+    /// few letters too early. Only the blanks may differ; anything else leaves the mark as it is. Nothing is saved, the mark is only shown at the right place.
+    /// </summary>
+    public static Mark Settle(Mark m, Func<int, string?> rawOf)
+    {
+        if (m.WholeVerse || string.IsNullOrWhiteSpace(m.Text) || rawOf(m.Ref.Verse) is not { Length: > 0 } first || rawOf(m.LastVerse) is not { Length: > 0 } last) return m;
+        var words = Dense(m.Text).Text;
+        if (!m.MultiVerse)
+        {
+            if (m.Start < m.End && m.End <= first.Length && first[m.Start..m.End].Trim() == m.Text.Trim()) return m;
+            var (dense, at) = Dense(first);
+            var best = -1;
+            for (var i = dense.IndexOf(words, StringComparison.Ordinal); i >= 0; i = dense.IndexOf(words, i + 1, StringComparison.Ordinal))
+                if (best < 0 || Math.Abs(at[i] - m.Start) < Math.Abs(at[best] - m.Start)) best = i;
+            return best < 0 ? m : m with { Start = at[best], End = at[best + words.Length - 1] + 1 };
+        }
+        // over several verses: the words begin with the rest of the first verse and end with the beginning of the last
+        var start = Near(first, m.Start, s => s < first.Length && !char.IsWhiteSpace(first[s]) && words.StartsWith(Dense(first[s..]).Text, StringComparison.Ordinal));
+        var end = Near(last, m.End, e => e > 0 && !char.IsWhiteSpace(last[e - 1]) && words.EndsWith(Dense(last[..e]).Text, StringComparison.Ordinal));
+        return m with { Start = start ?? m.Start, End = end ?? m.End };
+
+        static int? Near(string raw, int from, Func<int, bool> fits)
+        {
+            for (var by = 0; by <= 40; by++)
+                if (from + by <= raw.Length && fits(from + by)) return from + by;   // (spaces were only added: the place is never further left)
+            return null;
+        }
+    }
+
+    /// <summary>A text without its blanks, and where each of its letters stood.</summary>
+    static (string Text, List<int> At) Dense(string text)
+    {
+        var at = Enumerable.Range(0, text.Length).Where(i => !char.IsWhiteSpace(text[i])).ToList();
+        return (string.Concat(at.Select(i => text[i])), at);
+    }
+
     /// <summary>The name of a vault written in the file of an export: the file "name.txt", else the quoted name in "info.txt" of older exports.</summary>
     public static string? VaultNameFromExport(string? nameFile, string? infoFile)
     {

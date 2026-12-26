@@ -283,6 +283,7 @@ public partial class MainWindow
             _otherChapterMarks.Add(m);
             if (m.WholeVerse) for (var v = m.Ref.Verse; v <= m.LastVerse; v++) _otherWhole.TryAdd(v, m.Color);
         }
+        SettleChapterMarks();
     }
 
     List<Mark> _otherChapterMarks = [];
