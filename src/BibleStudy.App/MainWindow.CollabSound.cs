@@ -17,6 +17,7 @@ namespace BibleStudy.App;
 public partial class MainWindow
 {
     VoiceRecording? _voiceRecording;
+    bool _voiceStarting;
     DateTime _recStart;
     DispatcherTimer? _recTimer;
     readonly List<(Button Button, bool Small)> _voiceButtons = [];
@@ -192,6 +193,8 @@ public partial class MainWindow
             await SendVoiceMessageAsync(pcm);
             return;
         }
+        if (_voiceStarting) return;   // a second tap while the microphone opens: two recordings would run, one of them for ever
+        _voiceStarting = true;
         try
         {
             var mic = AppPlatform.IsMobile ? null : await PickAsync(false);
@@ -207,6 +210,7 @@ public partial class MainWindow
             _recTimer.Start();
         }
         catch (Exception ex) { _voiceRecording = null; _mediaInfo.Text = ex.Message; AddCollabLog(ex.Message, system: true); }
+        finally { _voiceStarting = false; }
         RefreshVoiceButtons();
         UpdateSpeaking();
     }

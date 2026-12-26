@@ -307,7 +307,7 @@ public sealed class GraphView : UserControl
 
     internal void SetView(int mode)
     {
-        _mode = mode;
+        _mode = mode; _netRun++;
         var toggles = new[] { _netBtn, _arcBtn, _otntBtn, _chordBtn, _authorBtn, _wordBtn, _personBtn, _topicBtn };
         for (var i = 0; i < toggles.Length; i++) toggles[i].IsChecked = i == mode;
         _picking = true; _viewPicker.SelectedIndex = mode; _picking = false;
@@ -403,16 +403,19 @@ public sealed class GraphView : UserControl
     {
         if (NetProvider is null || _mode < 5 || string.IsNullOrWhiteSpace(key)) return;
         var kind = _mode switch { 5 => "word", 6 => "person", _ => "topic" };
+        var run = ++_netRun;   // another kind of graph, or the next search, was chosen meanwhile: this answer is not shown there any more
         _hint.Text = L("Wird geladen …");
         try
         {
-            var data = await NetProvider(kind, key.Trim(), expand, status => _hint.Text = status);
+            var data = await NetProvider(kind, key.Trim(), expand, status => { if (run == _netRun) _hint.Text = status; });
+            if (run != _netRun) return;
             if (data is null || data.Nodes.Count == 0) { _hint.Text = L("Nichts gefunden."); return; }
             if (expand) _force.Merge(data); else _force.SetData(data, data.Nodes[0].Key);
             _hint.Text = L("{0} Knoten · Knoten anklicken: Details · Doppelklick: mehr davon · Mausrad: zoomen", data.Nodes.Count);
         }
-        catch (Exception ex) { _hint.Text = L("Fehler: ") + NetError.Describe(ex); }
+        catch (Exception ex) { if (run == _netRun) _hint.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
+    int _netRun;
 
     void ShowNetDetail(NetNode? node)
     {
@@ -817,6 +820,8 @@ sealed class NetworkCanvas : Control
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) => _dragFrom = null;
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { base.OnPointerCaptureLost(e); _dragFrom = null; }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {

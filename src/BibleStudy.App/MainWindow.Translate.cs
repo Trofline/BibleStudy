@@ -278,7 +278,7 @@ public partial class MainWindow
 
     void ForgetOwnIndex()
     {
-        _store.ForgetTranslation(OwnTranslationStore.Id); _corpora.Remove(OwnTranslationStore.Id); _strongIndexes.Remove(OwnTranslationStore.Id);
+        _store.ForgetTranslation(OwnTranslationStore.Id); ForgetTexts(OwnTranslationStore.Id);
         _own.SetStale(false);
     }
 

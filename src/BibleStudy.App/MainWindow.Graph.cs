@@ -289,7 +289,7 @@ public partial class MainWindow
             AttachHideXrefMenu(chip, new VerseRef(_curBook, _curChapter, verse), r.Target, r.EndVerse);
             wrap.Children.Add(chip);
         }
-        if (refs.Count > 6) wrap.Children.Add(Chip($"+{refs.Count - 6}", () => SideTabs.SelectedIndex = 4, translationId, null));
+        if (refs.Count > 6) wrap.Children.Add(Chip($"+{refs.Count - 6}", () => { RevealSideTab(4); _ = ShowXrefsAsync(new VerseRef(_curBook, _curChapter, verse)); }, translationId, null));
         return wrap;
     }
 

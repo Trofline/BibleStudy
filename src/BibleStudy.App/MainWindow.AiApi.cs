@@ -136,7 +136,7 @@ public partial class MainWindow
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
         AddUserMessage(chat, text);
-        AddAnswerHead(chat, AiApi.DisplayName(provider));
+        AddAnswerHead(chat, AiApi.DisplayName(provider), _settings.AiApiModel);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
         SetChatStatus(chat, "");
@@ -161,7 +161,7 @@ public partial class MainWindow
         }
         catch (OperationCanceledException) { SetChatStatus(chat, L("Abgebrochen.")); }
         catch (AiApiException ex) { SetChatStatus(chat, ex.Message); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException) { SetChatStatus(chat, L("Fehler: ") + NetError.Describe(ex)); }
+        catch (Exception ex) { SetChatStatus(chat, L("Fehler: ") + NetError.Describe(ex)); }
         finally
         {
             chat.Busy = false; StopTyping(chat); FinishAnswer(chat);

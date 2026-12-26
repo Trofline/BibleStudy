@@ -17,6 +17,13 @@ public partial class MainWindow
 
     readonly Dictionary<string, List<CorpusVerse>> _corpora = [];
     readonly Dictionary<string, StrongIndex> _strongIndexes = [];
+
+    /// <summary>The text of a translation changed: everything worked out from the old one goes (the words of Jesus, the word counts and spellings stayed as they were until the next start).</summary>
+    void ForgetTexts(string id, bool numbers = true)
+    {
+        _corpora.Remove(id); _jesusCorpora.Remove(id); _docFreqs.Remove(id); _freqs.Remove(id); _forms.Remove(id);
+        if (numbers) _strongIndexes.Remove(id);
+    }
     List<SearchResult> _hits = [];
     string? _hitBook;
     List<VerseRef> _queueRefs = [];
@@ -284,7 +291,8 @@ public partial class MainWindow
     async Task SearchAsync()
     {
         var text = SearchBox.Text?.Trim() ?? "";
-        if (text.Length == 0 || _searching || TranslationBox.SelectedItem is not TranslationInfo t) return;
+        if (text.Length == 0 || TranslationBox.SelectedItem is not TranslationInfo t) return;
+        if (_searching) { _searchNext = SearchAsync; return; }   // asked for while another one runs (it may load a whole Bible first): it comes right after it
         if (text.StartsWith(OwnWordsMark))   // from the history or a saved search
         {
             SearchBox.Text = text = text[OwnWordsMark.Length..].Trim();
@@ -405,7 +413,7 @@ public partial class MainWindow
                     SearchInfo.Text = L("{0} hat keine Strong-Nummern. „Im Grundtext suchen“, O=… und G…=Wort brauchen eine Übersetzung mit Strong-Nummern (z. B. KJV); eine Strong-Nummer allein (G3056) geht auch hier.", t.ShortName);
                     SearchList.ItemsSource = null; _hits = []; return;
                 }
-                strongs = await OriginalStrongsAsync(Regex.IsMatch(query, @"(?<![\p{L}\p{N}])[Gg][0-9]"), Regex.IsMatch(query, @"(?<![\p{L}\p{N}])[Hh][0-9]"));
+                strongs = await OriginalStrongsAsync(QueryHasGreekNumber(query), QueryHasHebrewNumber(query));
                 if (strongs is null) return;
                 _searchExtra += (_searchExtra.Length > 0 ? "\n" : "") + L("{0} hat keine Strong-Nummern: Die Verse sind über den hebräischen und griechischen Grundtext gefunden, das Wort ist darin nicht markiert.", t.ShortName);
                 again = true;
@@ -423,7 +431,19 @@ public partial class MainWindow
             SuggestOwnWords(text);
         }
         catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
-        finally { _searching = false; ShowSearchSkeleton(false); }
+        finally { SearchDone(); }
+    }
+
+    /// <summary>What was asked for while a search was still running (only the last of it): before, it was dropped without a word.</summary>
+    Func<Task>? _searchNext;
+
+    void SearchDone()
+    {
+        _searching = false;
+        ShowSearchSkeleton(false);
+        if (_searchNext is not { } next) return;
+        _searchNext = null;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = next());
     }
 
     Control? _searchSkeleton;
@@ -448,6 +468,9 @@ public partial class MainWindow
         OrNode o => o.Items.Any(NeedsTranslatedWords),
         _ => false,
     };
+
+    static bool QueryHasGreekNumber(string query) => Regex.IsMatch(query, @"(?<![\p{L}\p{N}])[Gg][0-9]");
+    static bool QueryHasHebrewNumber(string query) => Regex.IsMatch(query, @"(?<![\p{L}\p{N}])[Hh][0-9]");
 
     readonly Dictionary<(bool, bool), StrongIndex> _originalIndexes = [];
 

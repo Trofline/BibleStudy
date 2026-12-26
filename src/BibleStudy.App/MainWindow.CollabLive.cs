@@ -312,7 +312,7 @@ public partial class MainWindow
     /// <summary>A chat line while this page is not open: a small notice, so it is not missed.</summary>
     void NotifyChat(string text)
     {
-        if (SideTabs.SelectedIndex == CollabTab && SidePanel.IsVisible) return;
+        if (SideTabs.SelectedIndex == CollabTab && SideShown) return;
         Notify(PeerWho, Shorten(text, 140), true, L("Antworten"), () => { SetPanelOpen(true); SideTabs.SelectedIndex = CollabTab; }, TimeSpan.FromSeconds(8));
     }
 

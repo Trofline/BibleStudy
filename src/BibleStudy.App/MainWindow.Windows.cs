@@ -280,6 +280,9 @@ public partial class MainWindow
 
     string? _lastWorkTab;
 
+    /// <summary>The tab one is on, null = the Bible text; in the split view the area used last (there no tab lies over the text, see <see cref="_activeWork"/>).</summary>
+    string? TabInFront => !_settings.SplitView ? _activeWork : _focusPane is { } f && f != ReaderPane && Panes.Contains(f) ? f : null;
+
     /// <summary>
     /// The tabs with a dot (at most two). The one dot of older versions (PinnedTab) is taken over; a dot on a tab that cannot come back any more
     /// (a closed context tab) counts no longer.
@@ -308,14 +311,15 @@ public partial class MainWindow
     /// </summary>
     void SwitchReadTab()
     {
+        var front = TabInFront;
         _tabSwitches++;
         var pins = PinnedTabs();
         if (pins.Count == 2)
         {
-            var to = _activeWork == pins[0] ? pins[1] : _activeWork == pins[1] ? pins[0] : pins.Contains(_lastWorkTab ?? "") ? _lastWorkTab! : pins[0];
+            var to = front == pins[0] ? pins[1] : front == pins[1] ? pins[0] : pins.Contains(_lastWorkTab ?? "") ? _lastWorkTab! : pins[0];
             if (GoToTab(to)) return;
         }
-        if (_activeWork is not null) { ShowReader(); return; }
+        if (front is not null) { ShowReader(); return; }
         var target = pins.Count == 1 ? pins[0] : _lastWorkTab;
         if (target is null || !GoToTab(target))
             StatusText.Text = L("Noch kein anderer Reiter offen. Öffne einen Reiter oder setze den Punkt an einem Reiter, dann wechselt Tab dorthin.");
@@ -328,7 +332,7 @@ public partial class MainWindow
         var keys = Enumerable.Range(0, Math.Max(1, _readTabs.Count)).Select(i => (string?)("read:" + i)).ToList();
         keys.AddRange(_windows.Values.Where(w => !w.Side && w.Win is null).OrderBy(w => _settings.TabOrder.IndexOf(w.Key) is var i and >= 0 ? i : int.MaxValue).Select(w => (string?)w.Key));
         if (keys.Count < 2) return;
-        var at = Math.Max(0, keys.IndexOf(_activeWork ?? "read:" + _readTab));
+        var at = Math.Max(0, keys.IndexOf(TabInFront ?? "read:" + _readTab));
         var next = keys[(at + (back ? keys.Count - 1 : 1)) % keys.Count]!;
         if (next.StartsWith("read:")) _ = GoToReadTabAsync(int.Parse(next[5..]));
         else ShowWork(next);
@@ -351,8 +355,8 @@ public partial class MainWindow
     /// <summary>Ctrl+W: closes the tab you are on (the reader itself stays).</summary>
     void CloseActiveTab()
     {
-        if (_activeWork is { } key && _windows.TryGetValue(key, out var d) && d.Win is null) Restore(d);
-        else if (_activeWork is null && SeveralReadTabs) _ = CloseReadTabAsync(_readTab);
+        if (TabInFront is { } key && _windows.TryGetValue(key, out var d) && d.Win is null) Restore(d);
+        else if (TabInFront is null && SeveralReadTabs) _ = CloseReadTabAsync(_readTab);
     }
 
     void UpdateReadBar() => ReadBar.IsVisible = !_barsFolded && ReaderHost.IsVisible && (_settings.SplitView ? Panes.Contains(ReaderPane) : !WorkHost.IsVisible) && !_settings.FocusMode;
@@ -471,6 +475,7 @@ public partial class MainWindow
             _settings.TabOrder = TabStrip.Children.OfType<Button>().Select(x => x.Tag as string).OfType<string>().ToList();
             SaveSettings();
         }, RoutingStrategies.Bubble, true);
+        b.PointerCaptureLost += (_, _) => { if (sideDrag) { sideDrag = false; ShowSplitDropZone(null); } };   // broken off (another program came to the front): the area does not stay tinted
         b.PointerMoved += (_, e) =>
         {
             if (sideDrag)

@@ -121,7 +121,7 @@ public partial class MainWindow
             var id = await Task.Run(() => _local.Save(bible, path));
             _lastSavedImportId = id;
             if (existed) await RealignMarksAsync(id);   // the text may have moved by a letter: marks keep their words
-            _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id);   // text changed: rebuild search index and concordance on demand
+            _store.ForgetTranslation(id); ForgetTexts(id);   // text changed: rebuild search index and concordance on demand
             await RefreshLocalBibleBoxAsync();
             if (bible.Changes is { Count: > 0 }) await TakeChangesAsync(id, bible, ask: confirm is not null);
             await ReloadTranslationsAsync(id);
@@ -176,7 +176,7 @@ public partial class MainWindow
         if (await ConfirmReplaceAsync(id, corrected) is not { } wanted) { ImportBibleInfo.Text = L("Nicht ersetzt: „{0}“ bleibt, wie sie war.", bible.Name); return; }
         await Task.Run(() => _local.Save(wanted));
         await RealignMarksAsync(id);
-        _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id);
+        _store.ForgetTranslation(id); ForgetTexts(id);
         _lastImportBible = wanted;
         ImportAiBtn.IsVisible = !AppPlatform.IsMobile && ImportCheck.CorrectionPrompt(wanted).Length > 0;
         await ReloadTranslationsAsync(id);
@@ -187,7 +187,7 @@ public partial class MainWindow
     {
         if (LocalBibleBox.SelectedItem is not TranslationInfo t) return;
         _local.Remove(t.Id);
-        _store.ForgetTranslation(t.Id); _corpora.Remove(t.Id); _strongIndexes.Remove(t.Id);   // its search index goes with it
+        _store.ForgetTranslation(t.Id); ForgetTexts(t.Id);   // its search index goes with it
         await RefreshLocalBibleBoxAsync();
         ImportBibleInfo.Text = L("„{0}“ wurde aus der Anwendung entfernt (deine Originaldatei bleibt unberührt).", t.Name);
         await ReloadTranslationsAsync(null);

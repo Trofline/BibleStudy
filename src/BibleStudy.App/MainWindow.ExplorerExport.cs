@@ -67,6 +67,7 @@ public partial class MainWindow
     async Task ExportFolderAsync(long? folder, bool markdown)
     {
         _exInfo.Text = L("Export wird vorbereitet …");
+        SaveOpenEdits();
         var sections = await CollectFolderAsync(folder);
         var title = sections[0].Title;
         var total = sections.Sum(s => s.Entries.Count);
@@ -90,7 +91,8 @@ public partial class MainWindow
                 }
             }
             var path = Path.Combine(ExportFolder, SafeName(title, L("Markierungen")) + ".md");
-            File.WriteAllText(path, md.ToString(), new UTF8Encoding(false));
+            try { File.WriteAllText(path, md.ToString(), new UTF8Encoding(false)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ExNote(L("Speichern nicht möglich: ") + NetError.Describe(ex), false); FillExplorerList(); return; }
             StatusText.Text = L("Gespeichert: {0}", path);
             ExNote(L("„{0}“ als Markdown gespeichert ({1} Einträge).", title, total), false);
             try

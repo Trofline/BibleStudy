@@ -52,7 +52,7 @@ public partial class MainWindow
             {
                 try { c = (stamp, await Task.Run(() => MaterialReader.Read(f))); }
                 catch { c = (stamp, new MaterialDoc(f, [])); }
-                _matTextCache[f] = c;
+                if (!c.Doc.Unread) _matTextCache[f] = c;   // a file that was locked is tried again the next time
             }
             result.Add((f, c.Doc));
             if (progress is not null && !progress(i + 1, files.Count)) return null;
@@ -166,7 +166,7 @@ public partial class MainWindow
         _matSpotReady = null;
         if (_settings.MaterialsSpots.TryGetValue(path, out var spot))
         {
-            if (spot.Page > 1 && IsPdfPages(path)) _ = JumpToAsync(new Block(BlockKind.Page, [], Page: spot.Page), path, version).ContinueWith(_ => Dispatcher.UIThread.Post(() => _matSpotReady = path));
+            if (spot.Page > 1 && IsPdfPages(path)) _ = JumpToAsync(new Block(BlockKind.Page, [], Page: spot.Page), path, version).ContinueWith(_ => Dispatcher.UIThread.Post(() => { if (version == _matShowVersion) _matSpotReady = path; }));
             else { RestoreOffset(spot.Offset, path, version, 12); return; }
             return;
         }
@@ -297,7 +297,7 @@ public partial class MainWindow
         {
             _matPdfText = true;
             _matPending = null;
-            _ = ShowMaterialAsync(path).ContinueWith(_ => Dispatcher.UIThread.Post(() => OpenFindBar(word, focus)));
+            _ = ShowMaterialAsync(path).ContinueWith(_ => Dispatcher.UIThread.Post(() => { if (string.Equals(_matCurrent, path, StringComparison.OrdinalIgnoreCase)) OpenFindBar(word, focus); }));
             return;
         }
         _matFindBar.IsVisible = true;

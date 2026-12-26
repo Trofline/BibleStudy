@@ -13,10 +13,10 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    [GeneratedRegex(@"(?<k>Person|Personen|Place|Ort|Orte)\s*[:=]\s*(?:[""„“](?<q>[^""„“”]+)[""“”]|(?<w>[^\s""„“]+))", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<![\p{L}\p{N}])(?<k>Person|Personen|Place|Ort|Orte)\s*[:=]\s*(?:[""„“](?<q>[^""„“”]+)[""“”]|(?<w>[^\s""„“]+))", RegexOptions.IgnoreCase)]
     private static partial Regex EntityRx();
 
-    [GeneratedRegex(@"(?<k>Bezug|Bezüge|Ref|Zitat)\s*[:=]\s*(?:[""„“](?<q>[^""„“”]+)[""“”]|(?<w>[^\s""„“]+))", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<![\p{L}\p{N}])(?<k>Bezug|Bezüge|Ref|Zitat)\s*[:=]\s*(?:[""„“](?<q>[^""„“”]+)[""“”]|(?<w>[^\s""„“]+))", RegexOptions.IgnoreCase)]
     private static partial Regex BezugRx();
 
     /// <summary>Verse filter and notes ("→ Ps 40,7") that belong to the entity part of a query.</summary>
@@ -62,8 +62,12 @@ public partial class MainWindow
         {
             var passage = (m.Groups["q"].Success ? m.Groups["q"].Value : m.Groups["w"].Value).Trim();
             if (PassageParser.Parse(passage, out _) is not { Count: > 0 } parsed) { SearchInfo.Text = L("„{0}“ ist keine Bibelstelle.", passage); return new(new(), notes, "", "") { HasMessage = true }; }
-            var pairs = await ResolveBezugAsync(parsed[0]);
-            if (pairs is null) return new(new(), notes, "", "") { HasMessage = true };
+            var pairs = new List<(VerseRef Shown, VerseRef Other, int Score)>();
+            foreach (var one in parsed)   // "Jer 31; Jes 53": all of them, not only the first
+            {
+                if (await ResolveBezugAsync(one) is not { } some) return new(new(), notes, "", "") { HasMessage = true };
+                pairs.AddRange(some);
+            }
             var set = new HashSet<VerseRef>();
             foreach (var group in pairs.GroupBy(p => p.Shown))
             {
@@ -72,10 +76,13 @@ public partial class MainWindow
                 best[group.Key] = group.Max(p => p.Score);
             }
             Narrow(set);
-            titles.Add(PassageLabel(parsed[0]));
+            titles.Add(string.Join("; ", parsed.Select(PassageLabel)));
         }
-        var rest = BezugRx().Replace(EntityRx().Replace(text, " "), " ");
-        rest = Regex.Replace(rest, @"\s+(AND|UND)\s+", " ", RegexOptions.IgnoreCase).Trim();
+        // an "und" that joined such a part to the rest goes with it; one between the other words stays ("Sarah und Isaak" is a phrase)
+        const string Cut = "\u0001";
+        var rest = BezugRx().Replace(EntityRx().Replace(text, Cut), Cut);
+        rest = Regex.Replace(rest, $@"{Cut}\s+(AND|UND)(?=\s)|(?<!\S)(AND|UND)\s+(?={Cut})", " ", RegexOptions.IgnoreCase);
+        rest = rest.Replace(Cut, " ").Trim();
         return new(verses ?? [], notes, rest, string.Join(" · ", titles)) { Best = best };
     }
 
@@ -116,7 +123,7 @@ public partial class MainWindow
         if (_ntCrossRefs is not null) return _ntCrossRefs;
         var chapters = _books.Where(b => BookCategories.IsNewTestament(BookCategories.Of(b.Id))).SelectMany(b => Enumerable.Range(1, b.NumberOfChapters).Select(c => (b.Id, c))).ToList();
         var result = new List<(VerseRef, CrossRef)>();
-        var gate = new SemaphoreSlim(6); var done = 0; var finished = false;
+        var gate = new SemaphoreSlim(6); var done = 0; var failed = 0; var finished = false;
         await Task.WhenAll(chapters.Select(async ch =>
         {
             await gate.WaitAsync();
@@ -125,12 +132,15 @@ public partial class MainWindow
                 var refs = await _hello.GetChapterCrossRefsAsync(ch.Id, ch.c);
                 lock (result) foreach (var (verse, list) in refs) foreach (var x in list) result.Add((new VerseRef(ch.Id, ch.c, verse), x));
             }
-            catch { /* a chapter that cannot be loaded is skipped */ }
+            catch { Interlocked.Increment(ref failed); }   // skipped, but counted: the hits are incomplete then
             finally { gate.Release(); Interlocked.Increment(ref done); }
             if (done % 10 == 0) Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (!finished) SearchInfo.Text = L("Einmalig: Verweise des Neuen Testaments werden geladen … {0}/{1}", done, chapters.Count); });
         }));
         finished = true;
-        return _ntCrossRefs = result;
+        if (failed == 0) return _ntCrossRefs = result;
+        // not kept: without a connection the empty list stayed until the program was started again
+        _searchExtra += (_searchExtra.Length > 0 ? "\n" : "") + L("{0} von {1} Kapiteln ließen sich nicht laden (keine Verbindung?): Die Treffer sind unvollständig.", failed, chapters.Count);
+        return result;
     }
 
     const int MinCrossScore = 20;   // the votes behind a reference (OpenBible); a real quotation has far more than a loose parallel

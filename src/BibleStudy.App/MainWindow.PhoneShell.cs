@@ -319,7 +319,7 @@ public partial class MainWindow
         ShowSheet(null);
         var btn = Rail.Children.OfType<Button>().FirstOrDefault(b => b.Tag is NavGroup g && g.Name == K(groupName));
         if (btn is null) return;
-        if (SidePanel.IsVisible && btn.Classes.Contains("active")) { SetPanelOpen(false); return; }
+        if (SideShown && btn.Classes.Contains("active")) { SetPanelOpen(false); return; }
         btn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         // on the phone the notes open on "Alles": remembered verses, notes, marks and documents in one list, the newest on top
         if (groupName == "Notizen" && SideTabs.SelectedIndex != BookmarksTab) SideTabs.SelectedIndex = BookmarksTab;

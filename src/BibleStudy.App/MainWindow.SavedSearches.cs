@@ -110,6 +110,7 @@ public partial class MainWindow
 
     async Task RunSavedSearchAsync(SavedSearch s)
     {
+        SearchBox.Text = "";   // every option set below searches again for what stands in the field: that would still be the old text
         SearchScopeBox.SelectedIndex = Math.Clamp(s.Scope, 0, Scopes.Length - 1);
         SearchMatchBox.SelectedIndex = Math.Clamp(s.Match, 0, MatchModes.Length - 1);
         SearchRangeBox.SelectedIndex = Math.Clamp(s.Range, 0, Ranges.Length - 1);
@@ -153,7 +154,8 @@ public partial class MainWindow
             sb.Append(Q(Label(h.Ref))).Append(';').Append(Q(BookName(h.Ref.Book))).Append(';').Append(h.Ref.Chapter).Append(';').Append(h.Ref.Verse).Append(';')
               .Append(Q(h.Text.Trim())).Append(';').Append(Q(_hitNotes.GetValueOrDefault(h.Ref, ""))).Append('\n');
         var path = Path.Combine(ExportFolder, SafeName(L("Suche") + "-" + (SearchBox.Text ?? ""), "suche") + "-" + t.ShortName + ".csv");
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));   // with byte order mark: Excel then reads the umlauts correctly
+        try { File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true)); }   // with byte order mark: Excel then reads the umlauts correctly
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Speichern nicht möglich: ") + NetError.Describe(ex); return; }   // the table of the last time is still open in Excel
         StatusText.Text = L("Gespeichert: {0}", path);
         if (OperatingSystem.IsWindows()) try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); } catch { /* optional */ }
         else if (AppPlatform.IsMobile) Shell.Open(path);   // to look at it or send it on

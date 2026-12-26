@@ -164,7 +164,7 @@ public partial class MainWindow
                 _lan.Contacted += name => Dispatcher.UIThread.Post(() => Greet(name));
                 // the imported translations and the read-in commentaries (in the network at home and through the mailbox on the internet)
                 _lan.Bibles = new SyncLibrary(
-                    new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id); })),
+                    new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); ForgetTexts(id); })),
                     new LocalCommentaries(_ownCommentaries, id => Dispatcher.UIThread.Post(() => _commentaryIndex.Remove(id))));
                 _lan.BiblesReceived += names => Dispatcher.UIThread.Post(() => OnBiblesReceived(names));
                 AttachNet();

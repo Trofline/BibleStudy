@@ -98,8 +98,10 @@ public partial class MainWindow
             list.SelectedItem = null;
         };
 
+        var run = 0;   // a newer choice wins: an older one that takes longer no longer fills the list of the other
         async Task ShowAsync(int mode)
         {
+            var mine = ++run;
             for (var i = 0; i < buttons.Count; i++) buttons[i].Background = i == mode ? Res("BsAccentSoft") : null;
             distance.IsVisible = mode == 0;
             currentMode = mode;
@@ -107,6 +109,7 @@ public partial class MainWindow
             info.Text = L("Berechne …");
             Fill([], "");
             var corpus = await StatsCorpusAsync(t);
+            if (mine != run) return;
             if (corpus is null) { info.Text = L("Diese Übersetzung ist noch nicht für die Suche geladen. Such einmal etwas, dann geht es."); return; }
             if (!_freqs.TryGetValue(t.Id, out var freq)) _freqs[t.Id] = freq = await Task.Run(() => TextStats.Frequencies(corpus));
             // function words ("und", "ist", "in") stand next to everything; very short or very frequent words are left out on request
@@ -120,6 +123,7 @@ public partial class MainWindow
                 var window = new[] { 3, 5, 10 }[Math.Clamp(distance.SelectedIndex, 0, 2)];
                 if (hits.Count == 0) { info.Text = L("Such zuerst etwas: Dann zeigt dieser Reiter, welche Wörter auffällig oft neben den Treffern stehen."); return; }
                 var scores = await Task.Run(() => TextStats.Collocates(corpus, hits, window, 200, freq)).ContinueWith(x => x.Result.Where(w => Keep(w.Word)).Take(60).ToList());
+                if (mine != run) return;
                 info.Text = L("Wörter, die auffällig oft höchstens {0} Wörter von den Treffern entfernt stehen. Ein Klick sucht beide zusammen.", window);
                 Fill(scores.Select(s => new StatRow(forms.GetValueOrDefault(s.Word, s.Word), s.Score, L("{0}× in der Nähe · {1}× insgesamt", s.Count, s.Total), async () =>
                 {
@@ -131,6 +135,7 @@ public partial class MainWindow
             else if (mode == 1)
             {
                 var scores = await Task.Run(() => TextStats.KeyWords(corpus, [book], 200, freq)).ContinueWith(x => x.Result.Where(w => Keep(w.Word)).Take(60).ToList());
+                if (mine != run) return;
                 info.Text = L("Typisch für {0}: Wörter, die hier viel häufiger vorkommen als im Rest der Bibel. Ein Klick sucht das Wort.", BookName(book));
                 Fill(scores.Select(s => new StatRow(forms.GetValueOrDefault(s.Word, s.Word), s.Score, L("{0}× hier · {1}× insgesamt", s.Count, s.Total), async () =>
                 {
@@ -142,6 +147,7 @@ public partial class MainWindow
             else
             {
                 var rare = await Task.Run(() => TextStats.Rare(corpus, [book], 300, freq));
+                if (mine != run) return;
                 info.Text = L("Wörter in {0}, die sonst nirgends in dieser Übersetzung stehen. Ein Klick springt zur Stelle.", BookName(book));
                 Fill(rare.Select(r => new StatRow(r.Word, 1, Label(r.Ref), async () => { win.Close(); await GoToAsync(r.Ref.Book, r.Ref.Chapter, r.Ref.Verse); })).ToList(), L("Nichts Auffälliges gefunden."));
             }

@@ -122,11 +122,12 @@ public sealed class MapView : UserControl
                 _hint.Text = L("Karte wird geladen (einmalig, danach offline) …");
                 _map = await MapProvider!();
                 _canvas.SetMap(_map);
+                if (generation != _generation) return;
             }
             var byChapter = hits.GroupBy(h => (h.Book, h.Chapter)).ToList();
             var found = new Dictionary<string, (MapPlace Place, List<VerseRef> Verses)>();
             using var gate = new SemaphoreSlim(8);
-            var done = 0;
+            var done = 0; var shown = false;   // a late count must not stand over the result
             await Task.WhenAll(byChapter.Select(async group =>
             {
                 await gate.WaitAsync();
@@ -148,21 +149,22 @@ public sealed class MapView : UserControl
                 {
                     gate.Release();
                     var n = Interlocked.Increment(ref done);
-                    if (n % 10 == 0 && generation == _generation) Avalonia.Threading.Dispatcher.UIThread.Post(() => _hint.Text = L("Orte der Treffer werden gesucht … {0}/{1} Kapitel", n, byChapter.Count));
+                    if (n % 10 == 0) Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (generation == _generation && !shown) _hint.Text = L("Orte der Treffer werden gesucht … {0}/{1} Kapitel", n, byChapter.Count); });
                 }
             }));
             if (generation != _generation) return;
+            shown = true;
             var ordered = route
                 ? found.Values.OrderBy(e => e.Verses.Min(v => (BookOrder?.Invoke(v.Book) ?? 0) * 1_000_000 + v.Chapter * 1000 + v.Verse)).ToList()
-                : found.Values.OrderByDescending(e => e.Verses.Count).ToList();
+                : found.Values.OrderByDescending(e => e.Verses.Distinct().Count()).ToList();
             _hitMentions.Clear();
-            foreach (var e in ordered) _hitMentions[e.Place.Id] = e.Verses.OrderBy(v => v.Book).ThenBy(v => v.Chapter).ThenBy(v => v.Verse).ToList();
-            _canvas.SetPlaces(ordered.Select(e => e.Place).ToList(), route ? null : ordered.Select(e => e.Verses.Count).ToList());
+            foreach (var e in ordered) _hitMentions[e.Place.Id] = e.Verses.Distinct().OrderBy(v => BookOrder?.Invoke(v.Book) ?? 0).ThenBy(v => v.Chapter).ThenBy(v => v.Verse).ToList();
+            _canvas.SetPlaces(ordered.Select(e => e.Place).ToList(), route ? null : ordered.Select(e => e.Verses.Distinct().Count()).ToList());
             UpdatePlayButton();
             _hint.Text = ordered.Count == 0 ? L("In den Treffern kommen keine Orte mit Koordinaten vor.")
                 : L("{0} Orte in {1} Treffern · Punktgröße = Zahl der Verse · Ort anklicken: Stellen", ordered.Count, hits.Count);
         }
-        catch (Exception ex) { _hint.Text = L("Karte nicht verfügbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { if (generation == _generation) _hint.Text = L("Karte nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     async Task LoadAsync()
@@ -177,9 +179,9 @@ public sealed class MapView : UserControl
                 _hint.Text = L("Karte wird geladen (einmalig, danach offline) …");
                 _map = await MapProvider!();
                 _canvas.SetMap(_map);
+                if (generation != _generation) return;
             }
             _hint.Text = wholeBook ? L("Orte des Buches werden geladen …") : "";
-            _mentions.Clear();
             var places = new List<MapPlace>();
             var seen = new HashSet<string>();
             var chapters = wholeBook ? Enumerable.Range(1, _chapters).ToList() : [_chapter];
@@ -192,6 +194,7 @@ public sealed class MapView : UserControl
                 finally { gate.Release(); }
             }));
             if (generation != _generation) return; // the user switched scope meanwhile
+            _mentions.Clear();   // only now: until here the places before stand on the map and can be tapped
             foreach (var (chapter, list) in results.OrderBy(r => r.Chapter))
                 foreach (var place in list)
                 {
@@ -203,7 +206,7 @@ public sealed class MapView : UserControl
             UpdatePlayButton();
             _hint.Text = places.Count == 0 ? L("Keine Orte mit Koordinaten in diesem Abschnitt.") : L("{0} Orte · Mausrad: zoomen · ziehen: verschieben · Ort anklicken: Stellen", places.Count);
         }
-        catch (Exception ex) { _hint.Text = L("Karte nicht verfügbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { if (generation == _generation) _hint.Text = L("Karte nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     void UpdatePlayButton()
@@ -262,7 +265,30 @@ sealed class MapCanvas : Control
     static readonly IBrush Land = new SolidColorBrush(Color.Parse("#24303d"));
     static readonly Pen Coast = new(new SolidColorBrush(Color.Parse("#3a4a5c")), 0.6);
 
-    public MapCanvas() => ClipToBounds = true; // the map is larger than the window
+    public MapCanvas()
+    {
+        ClipToBounds = true; // the map is larger than the window
+        // two fingers zoom (a phone has no mouse wheel)
+        GestureRecognizers.Add(new PinchGestureRecognizer());
+        AddHandler(PinchEvent, (_, e) =>
+        {
+            if (_pinchBase < 0) { _pinchBase = _scale; _dragFrom = null; }
+            ZoomAt(e.ScaleOrigin, _pinchBase * e.Scale);
+            e.Handled = true;
+        });
+        AddHandler(PinchEndedEvent, (_, _) => _pinchBase = -1);
+    }
+
+    double _pinchBase = -1;
+
+    /// <summary>Another scale; the place at <paramref name="p"/> stays where it is.</summary>
+    void ZoomAt(Point p, double scale)
+    {
+        var before = (X: _cx + (p.X - Bounds.Width / 2) / _scale, Y: _cy - (p.Y - Bounds.Height / 2) / _scale);
+        _scale = Math.Clamp(scale, 2, 3000);
+        _cx = before.X - (p.X - Bounds.Width / 2) / _scale; _cy = before.Y + (p.Y - Bounds.Height / 2) / _scale;
+        InvalidateVisual();
+    }
 
     StreamGeometry? _land, _lakes, _rivers;
     IReadOnlyList<MapPlace> _places = [];
@@ -515,13 +541,12 @@ sealed class MapCanvas : Control
         _dragFrom = null;
     }
 
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { base.OnPointerCaptureLost(e); _dragFrom = null; }
+
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
-        var p = e.GetPosition(this);
-        var before = (X: _cx + (p.X - Bounds.Width / 2) / _scale, Y: _cy - (p.Y - Bounds.Height / 2) / _scale);
-        _scale = Math.Clamp(_scale * (e.Delta.Y > 0 ? 1.25 : 1 / 1.25), 2, 3000);
-        _cx = before.X - (p.X - Bounds.Width / 2) / _scale; _cy = before.Y + (p.Y - Bounds.Height / 2) / _scale; // keep the point under the cursor
-        InvalidateVisual();
+        if (e.Delta.Y == 0) return;   // a wheel pushed sideways zoomed out
+        ZoomAt(e.GetPosition(this), _scale * (e.Delta.Y > 0 ? 1.25 : 1 / 1.25));
         e.Handled = true;
     }
 }

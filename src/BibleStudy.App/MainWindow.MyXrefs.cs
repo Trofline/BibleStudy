@@ -60,7 +60,7 @@ public partial class MainWindow
             var first = p[0];
             var to = new VerseRef(first.Book, first.Chapter, first.FromVerse ?? 1);
             if (to == from) { info.Text = L("Ein Vers kann nicht auf sich selbst verweisen."); return; }
-            _vault.AddMyXref(from, to, first.ToChapter is null ? first.ToVerse ?? to.Verse : to.Verse, note.Text?.Trim() ?? "");
+            _vault.AddMyXref(from, to, first.ToChapter is null ? Math.Max(to.Verse, first.ToVerse ?? to.Verse) : to.Verse, note.Text?.Trim() ?? "");
             _myXrefKey = null;
             fly.Hide();
             StatusText.Text = L("Querverweis {0} → {1} gespeichert.", Label(from), Label(to));

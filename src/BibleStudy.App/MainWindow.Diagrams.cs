@@ -405,7 +405,7 @@ public partial class MainWindow
         canvas.Background = Res("BsBackground");
         dock.Children.Add(new Viewbox { Child = canvas, Stretch = Stretch.Uniform });
         var win = new Window { Title = L("Querverweis-Stern") + " · " + Label(r), Width = 720, Height = 800, MinWidth = 380, MinHeight = 420, Background = Res("BsBackground"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = dock };
-        win.Closed += (_, _) => _starWindow = null;
+        win.Closed += (_, _) => { if (_starWindow == win) _starWindow = null; };
         _starWindow = win;
         win.Show(this);
     }

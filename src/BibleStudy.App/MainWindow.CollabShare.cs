@@ -19,7 +19,7 @@ public partial class MainWindow
     const int PieceBytes = 48 * 1024;
     const long MaxBlob = 300L * 1024 * 1024;
     const int MaxBulkMarks = 20_000;
-    readonly Dictionary<string, (string Kind, string Name, long Size, int Parts, MemoryStream Data, int Next, TextBlock Progress)> _incoming = [];
+    readonly Dictionary<string, (string Kind, string Name, long Size, int Parts, MemoryStream Data, int Next, TextBlock Progress, string From)> _incoming = [];
 
     // ---- sending ----------------------------------------------------------------------------------------------------------
 
@@ -107,6 +107,7 @@ public partial class MainWindow
 
     void ShowShareNotesMenu(Control anchor)
     {
+        SaveOpenEdits();   // what is being written goes along
         var menu = new MenuFlyout();
         void Add(string header, Func<Note, bool> pick, string what)
         {
@@ -150,6 +151,7 @@ public partial class MainWindow
         try
         {
             AddCollabLog(L("Vault „{0}“ wird vorbereitet …", name), mine: true, system: true);
+            SaveOpenEdits();
             await Task.Run(() =>
             {
                 StoreOf(name).BackupTo(snapshot);
@@ -192,13 +194,13 @@ public partial class MainWindow
                 if (_incoming.Count >= 3) return true;
                 var progress = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("{0} sendet etwas …", PeerWho) };
                 if (kind != "image") AddCollabItem(progress);   // the pictures of a document come quietly
-                _incoming[id] = (kind, Str("name", 100).Trim(), size, parts, new MemoryStream(), 0, progress);
+                _incoming[id] = (kind, Str("name", 100).Trim(), size, parts, new MemoryStream(), 0, progress, _from?.Id ?? "");
                 return true;
             }
             case "part":
             {
                 var id = Str("id", 16);
-                if (!_incoming.TryGetValue(id, out var b)) return true;
+                if (!_incoming.TryGetValue(id, out var b) || b.From != (_from?.Id ?? "")) return true;
                 if (Long("n") != b.Next) { Drop(id, L("Die Übertragung ist durcheinandergekommen. Bitte noch einmal senden.")); return true; }
                 byte[] piece;
                 try { piece = Convert.FromBase64String(Str("data", PieceBytes * 2)); } catch (FormatException) { Drop(id, L("Die Übertragung war fehlerhaft.")); return true; }
@@ -234,6 +236,12 @@ public partial class MainWindow
     void Drop(string id, string why)
     {
         if (_incoming.Remove(id, out var b)) b.Progress.Text = why;
+    }
+
+    /// <summary>A person left in the middle of sending: what is half here goes (only three can come at the same time, so it would block the others).</summary>
+    void DropIncomingFrom(string person)
+    {
+        foreach (var id in _incoming.Where(x => x.Value.From == person).Select(x => x.Key).ToList()) Drop(id, L("Senden abgebrochen: die Verbindung ist getrennt."));
     }
 
     void ShowReceivedVault(string name, byte[] zip)
@@ -354,6 +362,7 @@ public partial class MainWindow
         ToolTip.SetTip(take, L("Wo du schon eine Notiz hast, wird die andere darunter angehängt; nichts wird überschrieben."));
         take.Click += (_, _) =>
         {
+            SaveOpenEdits();   // a note being written here counts as the own one, and is not saved over the joined one later
             foreach (var (r, text) in list)
             {
                 var mine = _vault.GetNote(r)?.Text ?? "";
