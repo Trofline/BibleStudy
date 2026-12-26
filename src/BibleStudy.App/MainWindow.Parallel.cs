@@ -11,8 +11,10 @@ using BibleStudy.Core.Storage;
 namespace BibleStudy.App;
 
 /// <summary>
-/// Parallel columns: every column has its own color (header, tint, dot in the bar) so the translations are easy to tell apart.
-/// Scrolling is either synchronous (verse by verse in one list, headers stay on top) or independent (one scroller per column).
+/// Parallel translations on the page. Everything that belongs to a column stands in its head above the text (MainWindow.ParallelHeader.cs).
+/// The text is laid out in one of three ways: level (verse by verse in one list, the same verse at the same height), below each other (verse by
+/// verse too, for a narrow window and the phone) or independent (one scroller per column, for a passage of its own). A column is known by its
+/// color: the line under its head and its verse numbers; the text itself lies on the plain page.
 /// </summary>
 public partial class MainWindow
 {
@@ -26,8 +28,50 @@ public partial class MainWindow
     List<string?> _colPassage = [];
     readonly List<bool> _colForeign = [];
     bool IsForeign(int col) => col > 0 && col < _colForeign.Count && _colForeign[col];
-    Border? _syncPill;
-    bool _settingSyncCheck;
+
+    /// <summary>The translations stand below each other instead of side by side.</summary>
+    bool _stacked;
+    /// <summary>One text over the whole width: a single translation, or several below each other.</summary>
+    bool OnePane => _singleColumn || _stacked && !_independent;
+    (bool Stacked, int Size) _parallelFit;
+    bool _parallelFitQueued;
+
+    /// <summary>
+    /// How this many columns fit into the reader: side by side as long as a line holds a few words, else below each other; a little smaller
+    /// when the columns are narrow.
+    /// </summary>
+    (bool Stacked, int Size) ParallelFit(int count)
+    {
+        if (count < 2) return (false, _fontSize);
+        var width = ReaderScroll.Bounds.Width;
+        if (width <= 0) return (_settings.ParallelStacked, _fontSize);   // not laid out yet: looked at again then
+        var each = (width - 56) / count;
+        if (_settings.ParallelStacked || each < MinColumn) return (true, _fontSize);
+        return (false, Math.Max(Math.Min(_fontSize, 13), each < MinColumn * 1.25 ? _fontSize - 3 : each < MinColumn * 1.6 ? _fontSize - 1 : _fontSize));
+    }
+
+    double MinColumn => Math.Max(200, _fontSize * 11);
+
+    /// <summary>After the window, a panel or the split view changed the width: drawn anew only when the columns fit differently now. The verse at the top stays.</summary>
+    async void QueueParallelFit()
+    {
+        if (_parallelFitQueued || _singleColumn || ParallelFit(_colCount) == _parallelFit) return;
+        _parallelFitQueued = true;
+        await Task.Delay(160);   // a window that is being dragged wider is not drawn anew for every step
+        _parallelFitQueued = false;
+        if (_singleColumn || ParallelFit(_colCount) == _parallelFit) return;
+        var top = _independent || ReaderScroll.Offset.Y < 1 ? null : FirstVisibleVerse();
+        await RedrawChapterAsync();
+        if (top is int v) ScrollToVerse(v);
+    }
+
+    /// <summary>The color of a column as a letter color: darker on the light page, where the colors of the columns are too pale to read.</summary>
+    Color ColumnInk(int i)
+    {
+        var c = ColumnColor(i);
+        if (ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark) return c;
+        return Color.FromRgb((byte)(c.R * 0.62), (byte)(c.G * 0.62), (byte)(c.B * 0.62));
+    }
 
     Color ColumnColor(int i)
     {
@@ -71,7 +115,7 @@ public partial class MainWindow
                 TreeSafe.OnLeave(entry, async () =>
                 {
                     var t = (entry.Text ?? "").Trim();
-                    if (t.Length == 0) SetColumnColor(col, null);
+                    if (t.Length == 0) { if (col >= _settings.ParallelColors.Count || _settings.ParallelColors[col] == "") return; SetColumnColor(col, null); }
                     else if (Color.TryParse(t.StartsWith('#') ? t : "#" + t, out var c)) SetColumnColor(col, $"#{c.R:X2}{c.G:X2}{c.B:X2}");   // (a color's own text can be a name: "#FF0000" came out as "Red")
                     else return;
                     await ApplyColumnColorsAsync();
@@ -88,40 +132,40 @@ public partial class MainWindow
         fly.ShowAt(anchor);
     }
 
-    async Task ApplyColumnColorsAsync() { RecolorPills(); await RedrawChapterAsync(); }
+    Task ApplyColumnColorsAsync() => RedrawChapterAsync();
 
-    Border ColumnHeader(TranslationInfo t, Chapter? c, int i)
+    /// <summary>The line between two columns, with the text to the right of it.</summary>
+    Border Divided(Control child, int i, double air)
     {
-        var color = ColumnColor(i);
-        var name = new TextBlock { Text = t.ShortName + (i < _colPassage.Count && _colPassage[i] is { } passage ? " · " + passage : "") + (c is null ? L(" (Kapitel nicht verfügbar)") : ""), FontWeight = FontWeight.Bold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis };
-        var sub = new TextBlock { Text = LangLabel(t.LanguageName), FontSize = 11.5, Opacity = 0.7, TextTrimming = TextTrimming.CharacterEllipsis };
-        return new Border
-        {
-            Background = new SolidColorBrush(color, 0.16), BorderBrush = new SolidColorBrush(color), BorderThickness = new(0, 0, 0, 3),
-            CornerRadius = new(8, 8, 0, 0), Padding = new(10, 5), Margin = new(0, 0, 6, 0),
-            Child = new StackPanel { Children = { name, sub } },
-        };
+        var b = new Border { Child = child, Padding = new(i == 0 ? 0 : 14, air, 0, air), BorderThickness = new(i == 0 ? 0 : 1, 0, 0, 0) };
+        b.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+        return b;
     }
 
-    /// <summary>One verse cell of a column inside the synchronous list: colored bar and light tint.</summary>
-    Control ColumnCell(Control cell, int i, int count)
-    {
-        if (count < 2) return cell;
-        var color = ColumnColor(i);
-        return new Border { Child = cell, Background = new SolidColorBrush(color, 0.06), BorderBrush = new SolidColorBrush(color, 0.7), BorderThickness = new(3, 0, 0, 0), Padding = new(10, 2, 0, 2), Margin = new(0, 0, 6, 0) };
-    }
+    /// <summary>One verse of a column, level with the same verse of the others.</summary>
+    Border ColumnCell(Control cell, int i) => Divided(cell, i, 5);
 
-    void BuildStickyHeader(List<(TranslationInfo T, Chapter? C)> cols)
+    /// <summary>One verse of a translation that stands below the others: its name above it, its color at the side.</summary>
+    Border StackedCell(Control cell, TranslationInfo t, int i) => new()
     {
-        ParallelHeader.ColumnDefinitions.Clear(); ParallelHeader.Children.Clear();
+        Child = new StackPanel { Children = { new TextBlock { Text = t.ShortName, FontSize = 11.5, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(ColumnInk(i)), TextTrimming = TextTrimming.CharacterEllipsis }, cell } },
+        BorderBrush = new SolidColorBrush(ColumnColor(i)), BorderThickness = new(2, 0, 0, 0), Padding = new(10, 0, 0, 0), 
+    };
+
+    /// <summary>The headings of every translation above its own verse, all in one row: what follows stays level.</summary>
+    void AddColumnHeadings(List<(TranslationInfo T, Chapter? C)> cols, int verse)
+    {
+        var row = NewRow(cols.Count);
+        row.Margin = new(13, 0, 10, 0);   // as the verses stand in their boxes
+        var any = false;
         for (var i = 0; i < cols.Count; i++)
         {
-            ParallelHeader.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
-            var h = ColumnHeader(cols[i].T, cols[i].C, i);
-            Grid.SetColumn(h, i);
-            ParallelHeader.Children.Add(h);
+            var stack = new StackPanel { Margin = new(-10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom };
+            AddTranslationHeadings(stack, cols[i].C, verse);
+            any |= stack.Children.Count > 0;
+            AddCell(row, i, Divided(stack, i, 0));
         }
-        ParallelHeader.IsVisible = true;
+        if (any) ReaderPanel.Children.Add(row);
     }
 
     /// <summary>How far a verse reaches into the left margin on a phone, to be taken by its number (device-independent pixels).</summary>
@@ -132,9 +176,11 @@ public partial class MainWindow
         // the whole verse can be clicked and touched, also between its lines (text alone only counts where its letters are; a finger often lands between them)
         if (content is Panel inner && inner.Background is null) inner.Background = Brushes.Transparent;
         var box = new Border { Child = content, Padding = new(10, 3), CornerRadius = new(8), BorderThickness = new(3, 0, 0, 0), BorderBrush = Brushes.Transparent, Classes = { "verse" } };
+        if (!OnePane && !_independent) box.Padding = new(10, 0);   // (the line between the columns runs through: the air is inside the cells)
         // On a phone the verse number is small for a finger. The verse reaches further to the left, into the margin of the page, and that strip
         // counts as the number (see OnVersePressed and TryStartVerseDrag): the text stays where it is and no word gets covered.
-        if (_phone && _singleColumn && !foreign) { box.Margin = new(-VerseGrip, 0, 0, 0); box.Padding = new(10 + VerseGrip, 3, 10, 3); }
+        if (_phone && OnePane && !foreign) { box.Margin = new(-VerseGrip, 0, 0, 0); box.Padding = new(10 + VerseGrip, 3, 10, 3); }
+        if (_stacked && !_independent) box.Padding = new(box.Padding.Left, 11, 10, 11);   // more air between the verses than between their translations
         box.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) => OnVersePressed(n, e, foreign), RoutingStrategies.Tunnel, handledEventsToo: true);
         if (!foreign) box.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) => StartLongPress(n, box, e), RoutingStrategies.Tunnel, handledEventsToo: true);
         else
@@ -145,17 +191,16 @@ public partial class MainWindow
         return box;
     }
 
-    /// <summary>Each column in its own scroller, verses of the same number are not forced onto one line.</summary>
+    /// <summary>Each column in its own scroller, side by side or (narrow) one above the other.</summary>
     void BuildIndependent(List<(TranslationInfo T, Chapter? C)> cols, int size, HashSet<int> noted, List<Dictionary<int, (string Letter, string Text)>?> notes, TranslationInfo primary)
     {
-        var grid = new Grid { Margin = new(8, 4, 8, 0) };
+        var grid = new Grid();
         for (var i = 0; i < cols.Count; i++)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
-            var panel = new StackPanel { Spacing = 2, Margin = new(4, 6, 8, 60) };
+            if (_stacked) grid.RowDefinitions.Add(new RowDefinition(1, GridUnitType.Star)); else grid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
+            var panel = new StackPanel { Spacing = 2, Margin = new(0, 8, 8, 60) };
             var boxes = i == 0 ? _verseBoxes : new Dictionary<int, Border>();
             if (i > 0) _colBoxes.Add(boxes);
-            var color = ColumnColor(i);
             var foreign = i > 0 && i < _colPassage.Count && _colPassage[i] is not null;   // another book or chapter than the main text: chosen, marked and read on its own (MainWindow.ForeignColumn)
             _colForeign.Add(foreign); _colData.Add(cols[i]);
             foreach (var v in cols[i].C?.Verses ?? [])
@@ -175,21 +220,36 @@ public partial class MainWindow
             _colIds.Add(cols[i].T.Id);
             var col = i;
             scroll.ScrollChanged += (_, _) => { MirrorScroll(col); if (col == 0 && PathMargin.HasContent) PathMargin.InvalidateVisual(); };   // the circles of the reading paths go with the main text
-            var column = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
-            var header = ColumnHeader(cols[i].T, cols[i].C, i);
-            header.Margin = new(0);
-            column.Children.Add(header);
-            Grid.SetRow(scroll, 1); column.Children.Add(scroll);
-            var frame = new Border
+            // side by side a line between them; one above the other each part begins with its name (the heads are chips above all of them then)
+            var frame = new Border { Child = scroll, BorderThickness = _stacked ? new(0, i == 0 ? 0 : 1, 0, 0) : new(i == 0 ? 0 : 1, 0, 0, 0) };
+            frame.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+            if (_stacked)
             {
-                Child = column, Margin = new(i == 0 ? 0 : 8, 0, 0, 0), CornerRadius = new(8), ClipToBounds = true,
-                Background = new SolidColorBrush(color, 0.05), BorderBrush = new SolidColorBrush(color, 0.45), BorderThickness = new(1),
-            };
-            Grid.SetColumn(frame, i); grid.Children.Add(frame);
+                panel.Children.Insert(0, new TextBlock { Text = cols[i].T.ShortName + " · " + (_colPassage[i] ?? MainPassageLabel()), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(ColumnInk(i)), Margin = new(13, 2, 0, 4) });
+                Grid.SetRow(frame, i);
+            }
+            else Grid.SetColumn(frame, i);
+            grid.Children.Add(frame);
         }
         _indepGrid = grid;
         ReaderPanel.Children.Add(grid);
         FitReader();
+    }
+
+    string MainPassageLabel() => $"{BookName(_curBook)} {_curChapter}";
+
+    /// <summary>Columns that scroll on their own take the height that is left below what stands above them (the card of an own translation).</summary>
+    void FitIndependent()
+    {
+        if (_indepGrid is not { } grid) return;
+        var above = 0.0;
+        foreach (var c in ReaderPanel.Children)
+        {
+            if (c == grid) break;
+            c.Measure(new Size(Math.Max(200, ReaderScroll.Bounds.Width - ReaderPanel.Margin.Left - ReaderPanel.Margin.Right), double.PositiveInfinity));
+            above += c.DesiredSize.Height;
+        }
+        grid.Height = Math.Max(160, ReaderPanel.Height - above);
     }
 
     /// <summary>Under a verse of a column with a passage of its own: the reading paths that have a step there (as under the main text).</summary>
@@ -209,9 +269,12 @@ public partial class MainWindow
 
     Dictionary<int, Border> BoxesOf(int col) => col == 0 ? _verseBoxes : col - 1 < _colBoxes.Count ? _colBoxes[col - 1] : [];
 
+    /// <summary>The column scrolls with the others: all that show the same passage, or only the chosen ones.</summary>
+    bool ScrollsAlong(int col) => !IsForeign(col) && (_settings.ParallelSync || _settings.ParallelSyncIds.Contains(_colIds[col]));
+
     void MirrorScroll(int src)
     {
-        if (!_independent || src >= _colIds.Count || IsForeign(src) || !_settings.ParallelSyncIds.Contains(_colIds[src])) return;
+        if (!_independent || src >= _colIds.Count || !ScrollsAlong(src)) return;
         var scroll = _colScrolls[src];
         if (_mirrorExpect.TryGetValue(src, out var expected) && Math.Abs(scroll.Offset.Y - expected) < 2) { _mirrorExpect.Remove(src); return; }
         if (scroll.Content is not Control content) return;
@@ -223,7 +286,7 @@ public partial class MainWindow
         var delta = scroll.Offset.Y - top;
         for (var j = 0; j < _colScrolls.Count; j++)
         {
-            if (j == src || IsForeign(j) || !_settings.ParallelSyncIds.Contains(_colIds[j]) || _colScrolls[j].Content is not Control other) continue;
+            if (j == src || !ScrollsAlong(j) || _colScrolls[j].Content is not Control other) continue;
             var boxes = BoxesOf(j);
             var target = boxes.Where(b => b.Key >= v).OrderBy(b => b.Key).Select(b => b.Value).FirstOrDefault();
             if (target?.TranslatePoint(new Point(0, 0), other) is not { } q) continue;
@@ -232,81 +295,6 @@ public partial class MainWindow
             _mirrorExpect[j] = y;
             _colScrolls[j].Offset = new Vector(0, y);
         }
-    }
-
-    /// <summary>The bar above the text: sync switch (all columns together), a choice of which columns scroll together, one colored dot per column.</summary>
-    void EnsureSyncPill()
-    {
-        if (_syncPill is not null) return;
-        var check = new CheckBox { Content = L("Synchron scrollen"), IsChecked = _settings.ParallelSync, VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(check, L("An: alle Spalten laufen Vers für Vers nebeneinander und scrollen gemeinsam. Aus: jede Spalte scrollt für sich."));
-        check.IsCheckedChanged += async (_, _) =>
-        {
-            if (_settingSyncCheck) return;
-            _settings.ParallelSync = check.IsChecked == true;
-            if (_settings.ParallelSync) _settings.ParallelSyncIds.Clear();
-            SaveSettings();   // (it was forgotten at the next start)
-            await RedrawChapterAsync();
-        };
-        var diff = new CheckBox { Content = L("Unterschiede"), IsChecked = _settings.ShowDifferences, VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(diff, L("Wörter, die sich von der Nachbarspalte unterscheiden, werden getönt (nur bei Übersetzungen derselben Sprache)."));
-        diff.IsCheckedChanged += async (_, _) => { _settings.ShowDifferences = diff.IsChecked == true; await RedrawChapterAsync(); };
-        var pick = new Button { Classes = { "tool" }, Width = 28, Height = 28, Content = new Icon { Data = Geometry.Parse("M4 6h16 M7 12h10 M10 18h4"), IconSize = 14 }, VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(pick, L("Auswählen, welche Spalten zusammen scrollen"));
-        pick.Click += (_, _) => ShowSyncChoice(pick, check);
-        var colors = new Button { Classes = { "tool" }, Width = 28, Height = 28, Content = new Icon { Data = Geometry.Parse("M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3a3.7 3.7 0 0 0 3.7-3.7C21 6.8 17 3 12 3z"), IconSize = 14 }, VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(colors, L("Farben der Spalten ändern"));
-        colors.Click += (_, _) => ShowColumnColors(colors);
-        _syncPill = new Border { Classes = { "pill" }, Margin = PillMargin, Padding = new(12, 0, 4, 0), Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { check, diff, pick, colors } } };
-    }
-
-    void ShowSyncChoice(Control anchor, CheckBox all)
-    {
-        var cols = new List<TranslationInfo>();
-        if (TranslationBox.SelectedItem is TranslationInfo primary) cols.Add(primary);
-        cols.AddRange(_extras.Select(e => e.Translation).OfType<TranslationInfo>());
-        var chosen = _settings.ParallelSync ? cols.Select(c => c.Id).ToHashSet() : _settings.ParallelSyncIds.ToHashSet();
-        var panel = new StackPanel { Spacing = 4, Width = 260 };
-        panel.Children.Add(new TextBlock { Text = L("Diese Spalten scrollen zusammen, die anderen für sich:"), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
-        for (var i = 0; i < cols.Count; i++)
-        {
-            var id = cols[i].Id;
-            var box = new CheckBox { Content = cols[i].ShortName, IsChecked = chosen.Contains(id), Foreground = new SolidColorBrush(ColumnColor(i)) };
-            box.IsCheckedChanged += (_, _) => { if (box.IsChecked == true) chosen.Add(id); else chosen.Remove(id); };
-            panel.Children.Add(box);
-        }
-        var apply = new Button { Content = L("Übernehmen"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 6, 0, 0) };
-        var fly = new Flyout { Content = panel };
-        apply.Click += async (_, _) =>
-        {
-            fly.Hide();
-            var allOn = chosen.Count == cols.Count;
-            _settings.ParallelSync = allOn;
-            _settings.ParallelSyncIds = allOn ? [] : chosen.Where(c => cols.Any(x => x.Id == c)).ToList();
-            _settingSyncCheck = true;   // the switch only shows the new state; drawing happens once, below
-            all.IsChecked = allOn;
-            _settingSyncCheck = false;
-            SaveSettings();
-            await RedrawChapterAsync();
-        };
-        panel.Children.Add(apply);
-        fly.ShowAt(anchor);
-    }
-
-    // ---- a column with a passage of its own ----------------------------------------------------------------------------
-
-    void UpdatePassageButton(ExtraColumn col) =>
-        col.PassageBtn.Content = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, Text = col.Own is { } o ? $"{BookName(o.Book)} {o.Chapter}" : L("Wie links"), FontWeight = col.Own is null ? FontWeight.Normal : FontWeight.SemiBold, Opacity = col.Own is null ? 0.7 : 1 };
-
-    /// <summary>Book, then chapter, for one column; the main text keeps its place.</summary>
-    void ChooseColumnPassage(ExtraColumn col)
-    {
-        async Task Apply((string Book, int Chapter)? own) { col.Own = own; UpdatePassageButton(col); await RedrawChapterAsync(); }
-        ShowBookPicker(col.PassageBtn, col.Own?.Book ?? (BookBox.SelectedItem as BookInfo)?.Id, book =>
-        {
-            if (book.NumberOfChapters > 1) ShowChapterPicker(col.PassageBtn, book, col.Own is { } o && o.Book == book.Id ? o.Chapter : 1, c => _ = Apply((book.Id, c)));
-            else _ = Apply((book.Id, 1));
-        }, (L("Wie die Hauptspalte (folgt dem Text links)"), () => _ = Apply(null)));
     }
 
     List<(TranslationInfo T, Chapter? C)> _diffCols = [];
@@ -325,27 +313,4 @@ public partial class MainWindow
 
     /// <summary>The tint of a differing word: warm, mixed with the page colour once (see HighlightBrush), clear against the text but not a mark colour.</summary>
     IBrush DifferenceBrush() => HighlightBrush("#E0A526", false);
-
-    /// <summary>Space around the pills of the bar of extra columns: on a phone every pixel of height is taken from the reading.</summary>
-    static Thickness PillMargin => AppPlatform.IsMobile ? new(8, 3, 0, 3) : new(16, 8, 0, 8);
-
-    /// <summary>
-    /// The controls of one extra column. On a computer: in a row, remove at the end. On a phone the row would be wider than the screen (the x ran off it):
-    /// remove sits right behind the colour dot, the controls wrap into a second line when they must, and the move arrows (the column is moved by dragging its
-    /// dot) are left out.
-    /// </summary>
-    static Panel ColumnPillContent(Border dot, Button moveLeft, Button moveRight, ComboBox lang, ComboBox trans, Button passage, Button remove)
-    {
-        if (!AppPlatform.IsMobile) return new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { dot, moveLeft, moveRight, lang, trans, passage, remove } };
-        lang.Width = 104; trans.Width = 150; passage.MaxWidth = 110;
-        remove.Margin = new(0, 0, 4, 0);
-        return new WrapPanel { Children = { dot, remove, lang, trans, passage } };
-    }
-
-    void RecolorPills()
-    {
-        for (var i = 0; i < _extras.Count; i++)
-            if (_extras[i].Root is Border { Child: Panel { Children: [Border dot, ..] } })
-                dot.Background = new SolidColorBrush(ColumnColor(i + 1));
-    }
 }

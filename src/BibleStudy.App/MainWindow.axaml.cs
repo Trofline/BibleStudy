@@ -27,9 +27,9 @@ public sealed record Entry(VerseRef Ref, string Display, long? Id = null, string
 }
 
 /// <summary>An additional translation shown next to the main one.</summary>
-public sealed record ExtraColumn(ComboBox Lang, ComboBox Trans, Control Root, Button PassageBtn)
+public sealed class ExtraColumn
 {
-    public TranslationInfo? Translation => Trans.SelectedItem as TranslationInfo;
+    public TranslationInfo? Translation { get; set; }
 
     /// <summary>A passage of its own (for example Genesis next to Daniel); null = the column shows the same passage as the main text.</summary>
     public (string Book, int Chapter)? Own { get; set; }
@@ -156,7 +156,7 @@ public partial class MainWindow : AppWindow
 
         ActualThemeVariantChanged += async (_, _) => await RedrawChapterAsync(); // highlight opacity depends on the theme
         ReaderScroll.AddHandler(PointerPressedEvent, OnReaderBackgroundPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        ReaderScroll.SizeChanged += (_, _) => FitReader();
+        ReaderScroll.SizeChanged += (_, _) => { FitReader(); QueueParallelFit(); };
         StudyBtn.IsCheckedChanged += async (_, _) => await OnStudyToggledAsync();
 
         LanguageBox.SelectionChanged += (_, _) => { if (!_quietPickers) FillTranslations(); };
@@ -515,6 +515,8 @@ public partial class MainWindow : AppWindow
         try
         {
             var number = (int)(ChapterBox.Value ?? 1);
+            // (a renamed or newly read-in translation: the list holds a new entry for it)
+            foreach (var e in _extras) if (e.Translation is { } old && _all.FirstOrDefault(x => x.Id == old.Id) is { } now) e.Translation = now;
             var extraCols = _extras.Where(e => e.Translation is not null).ToList();
             var extraTs = extraCols.Select(e => e.Translation!).ToList();
             var primaryTask = _provider.GetChapterAsync(t.Id, b.Id, number);
@@ -546,7 +548,6 @@ public partial class MainWindow : AppWindow
             await LoadMarkSourcesAsync(cols.Select(c => (c.T.Id, c.C)));
             if (generation != _showGeneration) return;
             var noted = _vault.GetNotes().Where(n => n.Ref.Book == _curBook && n.Ref.Chapter == _curChapter).Select(n => n.Ref.Verse).ToHashSet();
-            var size = cols.Count > 2 ? _fontSize - 3 : _fontSize;
 
             ReaderPanel.Children.Clear(); _verseBoxes.Clear(); _wordCells.Clear(); _cells.Clear(); _headingControls.Clear(); _hoverSpan = null;
             if (_animKey != $"{_curBook}{_curChapter}" || _pageAway) { _animKey = $"{_curBook}{_curChapter}"; if (_resume is null || _pageAway) PlaceChapterAside(); else _chapterStep = 0; }
@@ -555,21 +556,27 @@ public partial class MainWindow : AppWindow
             _colPassage = [null, .. extraCols.Select(e => e.Own is { } o ? $"{BookName(o.Book)} {o.Chapter}" : null)];
             _colOwn = [null, .. extraCols.Select(e => e.Own)];
             _independent = cols.Count > 1 && (!_settings.ParallelSync || extraCols.Any(e => e.Own is not null));
+            (_stacked, var size) = _parallelFit = ParallelFit(cols.Count);
             _colBoxes.Clear(); _colScrolls.Clear(); _jumpCol = 0; _colIds.Clear(); Avalonia.Threading.Dispatcher.UIThread.Post(UpdateOrientationLock, Avalonia.Threading.DispatcherPriority.Background); _colForeign.Clear(); _colData.Clear(); _colMarkCache.Clear(); _mirrorExpect.Clear(); _indepGrid = null;
-            ParallelHeader.IsVisible = false;
+            ShowParallelHeader(cols);
             FitReader();
+            var bigHead = _settings.ChapterHeading && _singleColumn;   // side by side the text comes first: a small head, no landscape
             var kicker = new TextBlock { Text = b.CommonName.ToUpperInvariant(), FontSize = 13, FontWeight = FontWeight.SemiBold, LetterSpacing = MayBeSpaced(b.CommonName) ? 3 : 0, Margin = new(8, 0, 0, 0) };
             kicker.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
-            var numeral = new TextBlock { Text = _settings.ChapterHeading && !_independent ? ch.Number.ToString() : $"{b.CommonName} {ch.Number}", FontSize = _settings.ChapterHeading && !_independent ? 84 : 26, FontFamily = UiSerif, FontWeight = FontWeight.SemiBold, Margin = new(8, 0, 0, 14) };
-            if (_settings.ChapterHeading && !_independent) { numeral.LineHeight = 84; numeral.Margin = new(6, 0, 0, 12); }   // (the font leaves much air under its figures)
+            var numeral = new TextBlock { Text = bigHead ? ch.Number.ToString() : $"{b.CommonName} {ch.Number}", FontSize = bigHead ? 84 : 26, FontFamily = UiSerif, FontWeight = FontWeight.SemiBold, Margin = new(8, 0, 0, 14) };
+            if (bigHead) { numeral.LineHeight = 84; numeral.Margin = new(6, 0, 0, 12); }   // (the font leaves much air under its figures)
             numeral.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
-            if (_settings.ChapterHeading && !_independent) ReaderPanel.Children.Add(kicker);
-            ReaderPanel.Children.Add(numeral);
-            if (!_independent) ReaderPanel.Children.Add(ChapterMeta(ch));
+            if (bigHead) ReaderPanel.Children.Add(kicker);
+            if (!_independent) ReaderPanel.Children.Add(numeral);   // columns that scroll on their own have their passage in their heads
+            if (!_independent)
+            {
+                var meta = ChapterMeta(ch);
+                if (!_singleColumn) numeral.Margin = meta.Margin = new(13, 0, 0, 10);   // in line with the text of the first column
+                ReaderPanel.Children.Add(meta);
+            }
             if (OwnTranslationCard(t, ch) is { } ownCard) ReaderPanel.Children.Add(ownCard);
             ShowReaderScene(b, ch.Number);
             if (StudiedHint(_curBook, _curChapter) is { } studied) ReaderPanel.Children.Add(studied);
-            if (cols.Count > 1 && !_independent) BuildStickyHeader(cols);
             var notes = cols.Select(c => c.C?.Footnotes?.OrderBy(f => f.NoteId).DistinctBy(f => f.NoteId).Select((f, i) => (f.NoteId, Letter: NoteLetter(i), f.Text))   // an imported file can use a number twice
                 .ToDictionary(x => x.NoteId, x => (x.Letter, x.Text))).ToList();
             await LoadChapterRefsAsync(b.Id, number);
@@ -584,11 +591,16 @@ public partial class MainWindow : AppWindow
             if (_independent) BuildIndependent(cols, size, noted, notes!, t);
             else foreach (var num in verseNumbers)
             {
-                AddTranslationHeadings(ReaderPanel, cols[0].C, num);
+                if (OnePane) AddTranslationHeadings(ReaderPanel, cols[0].C, num); else AddColumnHeadings(cols, num);
                 AddHeadings(ReaderPanel, num);
-                var row = NewRow(cols.Count);
+                Panel row = _stacked ? new StackPanel { Spacing = 6 } : NewRow(cols.Count);
                 for (var i = 0; i < cols.Count; i++)
-                    AddCell(row, i, ColumnCell(VerseCell(cols[i].C?.Verses.FirstOrDefault(v => v.Number == num), num, cols[i].T, size, i == 0 && noted.Contains(num), notes[i], i), i, cols.Count));
+                {
+                    var verse = cols[i].C?.Verses.FirstOrDefault(v => v.Number == num);
+                    if (verse is null && _stacked) continue;   // nothing to compare: no empty line
+                    var cell = VerseCell(verse, num, cols[i].T, size, i == 0 && noted.Contains(num), notes[i], i);
+                    AddCell(row, i, _singleColumn ? cell : _stacked ? StackedCell(cell, cols[i].T, i) : ColumnCell(cell, i));
+                }
                 var box = MakeVerseBox(XrefChips(num, t.Id) is { } chips ? new StackPanel { Children = { row, chips } } : row, num);
                 _verseBoxes[num] = box;
                 CacheVerse(box.Child!);   // the text only: the fill and bar of the box (hover, selection, marks) stay outside the picture
@@ -683,7 +695,7 @@ public partial class MainWindow : AppWindow
         return g;
     }
 
-    static void AddCell(Grid row, int column, Control cell)
+    static void AddCell(Panel row, int column, Control cell)
     {
         Grid.SetColumn(cell, column);
         row.Children.Add(cell);
@@ -810,7 +822,8 @@ public partial class MainWindow : AppWindow
         var voice = (d.Foreign ? ColState(d.Col)?.Voice.Contains(number) == true : d.Col == 0 && _chapterVoice.Contains(number)) ? "♪" : "";   // a spoken note
         var hasNote = d.HasNote || (d.Foreign && ColState(d.Col)?.Notes.Contains(number) == true);
         var num = new Run(_settings.VerseNumbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : v.Label + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
-        num.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsVerseNumber"));
+        if (d.Col > 0) num.Foreground = new SolidColorBrush(ColumnInk(d.Col));   // each column has the numbers in its color
+        else num.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsVerseNumber"));
         Add(num);
         if (v.Change is { } change)
         {
@@ -1117,51 +1130,29 @@ public partial class MainWindow : AppWindow
 
     void AddColumn(TranslationInfo? preset = null)
     {
-        if (_extras.Count >= MaxExtras || _langs.Count == 0) return;
-        var lang = new ComboBox { Width = 128, ItemsSource = _langs };
-        var trans = new ComboBox { Width = 210 };
-        var remove = new Button { Width = 32, Height = 32, Classes = { "tool" }, Content = new Icon { Data = Geometry.Parse("M18 6L6 18 M6 6l12 12"), IconSize = 16 } };
-        ToolTip.SetTip(remove, L("Spalte entfernen"));
-        var passage = new Button { Classes = { "tool" }, Width = double.NaN, MinWidth = 70, MaxWidth = 150, Height = 32, Padding = new(10, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new(6, 0, 2, 0) };
-        ToolTip.SetTip(passage, L("Andere Bibelstelle in dieser Spalte lesen, z. B. 1. Mose neben Daniel. Die Spalte läuft dann für sich."));
-        var dot = new Border { Width = 12, Height = 12, CornerRadius = new(6), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new(10, 0, 4, 0) };
-        var moveLeft = new Button { Width = 24, Height = 32, Classes = { "tool" }, Content = "‹" };
-        var moveRight = new Button { Width = 24, Height = 32, Classes = { "tool" }, Content = "›" };
-        ToolTip.SetTip(moveLeft, L("Spalte nach links")); ToolTip.SetTip(moveRight, L("Spalte nach rechts"));
-        var root = new Border
-        {
-            Classes = { "pill" }, Margin = PillMargin,
-            Child = ColumnPillContent(dot, moveLeft, moveRight, lang, trans, passage, remove),
-        };
-        var col = new ExtraColumn(lang, trans, root, passage);
-        UpdatePassageButton(col); AttachColumnMove(col, dot, moveLeft, moveRight);
-        passage.Click += (_, _) => ChooseColumnPassage(col);
+        if (NewColumn(preset)) _ = RedrawChapterAsync();
+    }
 
-        lang.SelectionChanged += (_, _) =>
-        {
-            var list = _all.Where(x => x.LanguageName == (string?)lang.SelectedItem).OrderBy(x => x.Name).ToList();
-            var main = (TranslationBox.SelectedItem as TranslationInfo)?.Id;
-            trans.ItemsSource = list;
-            // a translation one works with (starred), else a well-known one; before, simply the first by name (in English "AAB")
-            trans.SelectedItem = list.FirstOrDefault(x => preset is not null && x.Id == preset.Id)
-                ?? list.FirstOrDefault(x => x.Id != main && _settings.FavoriteTranslations.Contains(x.Id))
-                ?? list.FirstOrDefault(x => x.Id != main && (x.Id.StartsWith("local:") || OwnTranslationStore.Owns(x.Id) || x.Id.StartsWith("plugin:")))   // one the user brought in (also offline)
-                ?? WellKnownSecond.Select(id => list.FirstOrDefault(x => x.Id != main && x.Id == id)).FirstOrDefault(x => x is not null)
-                ?? list.FirstOrDefault(x => x.Id != main) ?? list.FirstOrDefault();
-        };
-        trans.SelectionChanged += async (_, _) => await RedrawChapterAsync();
-        remove.Click += async (_, _) =>
-        {
-            _extras.Remove(col); ParallelBar.Children.Remove(root); RecolorPills();
-            ParallelBar.IsVisible = _extras.Count > 0;
-            await RedrawChapterAsync();
-        };
-        EnsureSyncPill();
-        if (!ParallelBar.Children.Contains(_syncPill!)) ParallelBar.Children.Insert(0, _syncPill!);
-        EnsurePresetPill(); if (!ParallelBar.Children.Contains(_presetPill!)) ParallelBar.Children.Insert(1, _presetPill!);
-        _extras.Add(col); ParallelBar.Children.Add(root); RecolorPills();
-        ParallelBar.IsVisible = true;
-        lang.SelectedItem = preset?.LanguageName ?? LanguageBox.SelectedItem;
+    /// <summary>One more column (without drawing the chapter); false when there are as many as fit. Without a translation given: a good one to compare with.</summary>
+    bool NewColumn(TranslationInfo? translation = null)
+    {
+        if (_extras.Count >= MaxExtras || _all.Count == 0) return false;
+        translation ??= SecondTranslation(LanguageBox.SelectedItem as string);
+        if (translation is null) return false;
+        _extras.Add(new ExtraColumn { Translation = translation });
+        return true;
+    }
+
+    /// <summary>A translation of the language that is not open yet: one the user works with (starred), one they brought in, a well-known one, else the first by name.</summary>
+    TranslationInfo? SecondTranslation(string? language)
+    {
+        var list = _all.Where(x => x.LanguageName == language).OrderBy(x => x.Name).ToList();
+        var open = _extras.Select(e => e.Translation?.Id).Append((TranslationBox.SelectedItem as TranslationInfo)?.Id).ToHashSet();
+        var free = list.Where(x => !open.Contains(x.Id)).ToList();
+        return free.FirstOrDefault(x => _settings.FavoriteTranslations.Contains(x.Id))
+            ?? free.FirstOrDefault(x => x.Id.StartsWith("local:") || OwnTranslationStore.Owns(x.Id) || x.Id.StartsWith("plugin:"))   // (also offline)
+            ?? WellKnownSecond.Select(id => free.FirstOrDefault(x => x.Id == id)).FirstOrDefault(x => x is not null)
+            ?? free.FirstOrDefault() ?? list.FirstOrDefault();
     }
 
     /// <summary>Selected verse: soft accent fill; bookmarked verse: accent bar on the left. Otherwise the hover style applies.</summary>
@@ -1212,19 +1203,22 @@ public partial class MainWindow : AppWindow
 
     void FitReader()
     {
-        ReaderPanel.HorizontalAlignment = _singleColumn ? Avalonia.Layout.HorizontalAlignment.Center : Avalonia.Layout.HorizontalAlignment.Stretch;
+        ReaderPanel.HorizontalAlignment = OnePane ? Avalonia.Layout.HorizontalAlignment.Center : Avalonia.Layout.HorizontalAlignment.Stretch;
         ReaderScroll.VerticalScrollBarVisibility = _independent ? Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
         var reserve = _pathGutterWidth;   // the margin for the arrows of the reading paths
-        ReaderPanel.Margin = _singleColumn && _phone ? new(reserve, 12, 0, 24) : _singleColumn ? new(reserve, 36, 0, 80) : _independent ? new(Math.Max(24, reserve), 12, 24, 16) : new(32 + reserve, 28, 32, 80);
+        ReaderPanel.Margin = OnePane && _phone ? new(reserve, 12, 0, 24) : OnePane ? new(reserve, _singleColumn ? 36 : 16, 0, 80)
+            : _independent ? new(Math.Max(_stacked ? 4 : 19, reserve), 0, _stacked ? 4 : 14, 0) : new(19 + reserve, 16, 14, 80);
+        ReaderPanel.Spacing = OnePane ? 2 : 0;   // side by side the line between the columns runs through
         // the Glassy Look lets the text run under the floating glass bars: the first and last lines start clear of them
         if (_glassTop > 0 || _glassBottom > 0) ReaderPanel.Margin = ReaderPanel.Margin + new Thickness(0, _glassTop, 0, _glassBottom);
-        ReaderPanel.Height = _independent ? Math.Max(240, ReaderScroll.Bounds.Height - 28) : double.NaN;
-        if (_indepGrid is not null) _indepGrid.Height = Math.Max(160, ReaderPanel.Height - 70);
-        var width = _singleColumn ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : Math.Max(320, _settings.ReaderWidth))) : double.NaN;
+        ReaderPanel.Height = _independent ? Math.Max(240, ReaderScroll.Bounds.Height - ReaderPanel.Margin.Top - ReaderPanel.Margin.Bottom) : double.NaN;
+        FitIndependent();
+        var width = OnePane ? (_phone ? Math.Max(200, ReaderScroll.Bounds.Width - 28 - reserve) : Math.Clamp(ReaderScroll.Bounds.Width - 64 - reserve, 320, _settings.ReaderWidth >= AppSettings.ReaderWidthFull ? double.PositiveInfinity : Math.Max(320, _settings.ReaderWidth))) : double.NaN;
         // on whole pixels of the screen, as the arrange rounds it anyway (up): a width between two pixels (a phone at a scaling of 2.625) was
         // measured a fraction narrower than it was arranged, and every verse then broke its text into lines twice (see ReaderTextBlock)
         if (double.IsFinite(width) && ReaderPanel.UseLayoutRounding) width = Avalonia.Layout.LayoutHelper.RoundLayoutSizeUp(new Size(width, 0), Avalonia.Layout.LayoutHelper.GetLayoutScale(ReaderPanel)).Width;
         ReaderPanel.Width = width;
+        FitParallelHeader(width);
         FitReaderScene();
     }
 

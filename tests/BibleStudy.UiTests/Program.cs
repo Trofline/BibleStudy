@@ -1308,7 +1308,43 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("differences on: the changed word is tinted in the column", Tinted(1).Except(base1).SequenceEqual(["reichlich"]), string.Join("|", Tinted(1)));
     Check("differences on: and the word it replaced in the main text", Tinted(0).Except(base0).SequenceEqual(["genug"]), string.Join("|", Tinted(0)));
     settingsNow.ShowDifferences = false;
+
+    // the new parallel view: one row of heads, each over its column; the same verse level; narrow = below each other
+    Border CellBox(int verse, int col)
+    {
+        var cells = ((System.Collections.IEnumerable)typeof(MainWindow).GetField("_cells", All)!.GetValue(win)!).Cast<object>();
+        var cell = cells.First(c => { var d = c.GetType().GetProperty("Data")!.GetValue(c)!; return (int)d.GetType().GetProperty("Number")!.GetValue(d)! == verse && (int)d.GetType().GetProperty("Col")!.GetValue(d)! == col; });
+        return ((Control)cell.GetType().GetProperty("Tb")!.GetValue(cell)!).GetVisualAncestors().OfType<Border>().First();
+    }
+    Point In(Visual v) => v.TranslatePoint(default, win)!.Value;
+    var colHeads = F<Grid>("_headCells");
+    Check("parallel: one head for each column", C<Grid>("ParallelHeader").IsVisible && colHeads.Children.Count == 2, colHeads.Children.Count.ToString());
+    Check("parallel: the same verse stands level in both columns", Math.Abs(In(CellBox(9, 0)).Y - In(CellBox(9, 1)).Y) < 1, $"{In(CellBox(9, 0))} {In(CellBox(9, 1))}");
+    var textX = ((Control)CellBox(9, 1).Child!).TranslatePoint(default, win)!.Value.X; var headX = In(colHeads.Children[1]).X;
+    Check("parallel: the head stands over the text of its column", Math.Abs(textX - headX) < 2, $"head {headX}, text {textX}");
+    Button Head(string name) => C<Grid>("ParallelHeader").GetVisualDescendants().OfType<Button>().First(b => b.Name == name);
+    Click(Head("ParallelViewBtn")); Settle(400);
+    Check("parallel: the button at the end opens the view of the columns", openPopups.Any(p => p.IsOpen));
+    settingsNow.ParallelStacked = true; RunTask("RedrawChapterAsync"); Settle(500);
+    Check("parallel: the menu stays open while the columns are drawn anew", openPopups.Any(p => p.IsOpen));
+    foreach (var op in openPopups.ToList()) op.IsOpen = false;
+    Check("parallel: below each other, the second translation is under the first", In(CellBox(9, 1)).Y > In(CellBox(9, 0)).Y + 10 && Math.Abs(In(CellBox(9, 1)).X - In(CellBox(9, 0)).X) < 1, $"{In(CellBox(9, 0))} {In(CellBox(9, 1))}");
+    settingsNow.ParallelStacked = false; RunTask("RedrawChapterAsync"); Settle(500);
+    var (wide, least) = (win.Width, win.MinWidth); win.MinWidth = 0; win.Width = 460; Settle(1500);
+    Check("parallel: a narrow window puts them below each other by itself", (bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
+    win.Width = wide; win.MinWidth = least; Settle(1500);
+    Check("parallel: and a wide one side by side again", !(bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
+    settingsNow.ParallelSync = false; RunTask("RedrawChapterAsync"); Settle(500);
+    Check("parallel: each on its own, the heads stay", (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && colHeads.Children.Count == 2);
+    settingsNow.ParallelSync = true; RunTask("RedrawChapterAsync"); Settle(500);
+    RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
+    Check("parallel: a column moved to the very left becomes the main text", settingsNow.TranslationId == tid2 && ((ExtraColumn)extras2[0]!).Translation!.Id == tid, $"{settingsNow.TranslationId} {((ExtraColumn)extras2[0]!).Translation?.Id}");
+    RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
+    Check("parallel: and back", settingsNow.TranslationId == tid, settingsNow.TranslationId ?? "");
+    Click(Head("ColumnNameBtn")); Settle(400);
+    foreach (var op in openPopups.ToList()) op.IsOpen = false;
     extras2.Clear(); RunTask("RedrawChapterAsync"); Settle(400);
+    Check("parallel: without a second column the heads are gone", !C<Grid>("ParallelHeader").IsVisible);
 }
 
 // the shortcut that brings the program forward from anywhere: it is in the card of the shortcuts and registers with the system
