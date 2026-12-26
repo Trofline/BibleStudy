@@ -37,7 +37,7 @@ Die verfügbaren Übersetzungen hängen von den freien Quellen ab; welche gerade
 
 **Eigene Namen:** Rechtsklick auf eine Übersetzung im Übersetzungs-Knopf → *Umbenennen …*. Du vergibst einen **Namen** und einen **Kurznamen** (der steht oben in der Leiste), zum Beispiel „Lutherbibel (Studium)“ und „Luther-S“. Das hilft vor allem bei mehreren ähnlichen oder importierten Übersetzungen. Leere Felder behalten den ursprünglichen Namen; *Ursprünglichen Namen wiederherstellen* nimmt die Änderung zurück. Die Namen gelten in der ganzen Oberfläche, auch in der Parallelansicht.
 
-**Eigene Übersetzung importieren:** *Einstellungen → Übersetzungen und Quellen → Datei wählen …*. Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
+**Eigene Übersetzung importieren:** *Einstellungen → Übersetzungen und Quellen → Datei wählen …*. Format, Sprache und Buchnamen werden erkannt, und du siehst einen **Prüfbericht**, bevor etwas gespeichert wird ([Kapitel 13.7](13-einstellungen.md)). Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
 
 ## 2.4 Verse anklicken
 

@@ -561,7 +561,7 @@ public partial class MainWindow : AppWindow
             ShowParallelHeader(cols);
             FitReader();
             var bigHead = _settings.ChapterHeading && _singleColumn;   // side by side the text comes first: a small head, no landscape
-            var kicker = new TextBlock { Text = b.CommonName.ToUpperInvariant(), FontSize = 13, FontWeight = FontWeight.SemiBold, LetterSpacing = 3, Margin = new(8, 0, 0, 0) };
+            var kicker = new TextBlock { Text = b.CommonName.ToUpperInvariant(), FontSize = 13, FontWeight = FontWeight.SemiBold, LetterSpacing = MayBeSpaced(b.CommonName) ? 3 : 0, Margin = new(8, 0, 0, 0) };
             kicker.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
             var numeral = new TextBlock { Text = bigHead ? ch.Number.ToString() : $"{b.CommonName} {ch.Number}", FontSize = bigHead ? 84 : 26, FontFamily = UiSerif, FontWeight = FontWeight.SemiBold, Margin = new(8, 0, 0, 14) };
             if (bigHead) { numeral.LineHeight = 84; numeral.Margin = new(6, 0, 0, 12); }   // (the font leaves much air under its figures)
@@ -637,8 +637,8 @@ public partial class MainWindow : AppWindow
             LibraryFollowReader();
             if (_startupHome) { _startupHome = false; ShowHome(); }
 
-            StatusText.Text = string.Join("  |  ", cols.Select(c => OwnTranslationStore.Owns(c.T.Id) ? $"{c.T.Name}: {c.T.LicenseUrl}" :
-                L("{0}: {1}, Namensnennung: {2}", c.T.Name, (c.T.License.PublicDomain ? L("gemeinfrei") : L("Lizenz ") + c.T.LicenseUrl), AttributionText(c.T.License.Attribution)))) + (cols.All(c => OwnTranslationStore.Owns(c.T.Id)) ? "" : L(" · Quelle: {0}", _provider.Name));
+            StatusText.Text = string.Join("  |  ", cols.Select(c => OwnTranslationStore.Owns(c.T.Id) || LocalBibleStore.Owns(c.T.Id) ? $"{c.T.Name}: {c.T.LicenseUrl}" :
+                L("{0}: {1}, Namensnennung: {2}", c.T.Name, (c.T.License.PublicDomain ? L("gemeinfrei") : L("Lizenz ") + c.T.LicenseUrl), AttributionText(c.T.License.Attribution)))) + (cols.All(c => OwnTranslationStore.Owns(c.T.Id) || LocalBibleStore.Owns(c.T.Id)) ? "" : L(" · Quelle: {0}", _provider.Name));
         }
         catch (Exception ex) when (generation == _showGeneration) { _jump = null; _chapterStep = 0; SlideChapterIn(); ChapterFailed(ex, focusVerse); }
         catch (Exception) { }
@@ -727,12 +727,15 @@ public partial class MainWindow : AppWindow
 
     readonly List<CellRef> _cells = [];
 
+    /// <summary>False for scripts whose letters hang together (Arabic, Syriac, those of India, Tibetan, Mongolian): space between them would tear the words apart.</summary>
+    static bool MayBeSpaced(string text) => !text.Any(c => c is >= '\u0600' and <= '\u0DFF' or >= '\u0F00' and <= '\u109F' or >= '\u1780' and <= '\u18AF' or >= '\uFB50' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFC');
+
     SelectableTextBlock VerseCell(Verse? v, int number, TranslationInfo t, int size, bool hasNote, IReadOnlyDictionary<int, (string Letter, string Text)>? notes, int col = 0, bool foreign = false)
     {
         var tb = new ReaderTextBlock
         {
-            TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = size * _settings.LineSpacing, Margin = new(0, 0, 12, 0), LetterSpacing = _settings.ReadableText ? size * 0.05 : 0,
-            TextAlignment = _settings.Justify ? TextAlignment.Justify : TextAlignment.Left,
+            TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = size * _settings.LineSpacing, Margin = new(0, 0, 12, 0), LetterSpacing = _settings.ReadableText && (v is null || MayBeSpaced(v.Text)) ? size * 0.05 : 0,
+            TextAlignment = _settings.Justify ? TextAlignment.Justify : TextAlignment.Start,   // (Start: at the right for Arabic and Hebrew)
             FontFamily = ScriptureFont,
             FlowDirection = t.TextDirection == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
         };
@@ -818,7 +821,7 @@ public partial class MainWindow : AppWindow
         var star = (d.Foreign ? ColState(d.Col)?.Bookmarks.Contains(number) == true : _chapterBookmarks.Contains(number)) ? "★" : "";   // on the Lesezeichen
         var voice = (d.Foreign ? ColState(d.Col)?.Voice.Contains(number) == true : d.Col == 0 && _chapterVoice.Contains(number)) ? "♪" : "";   // a spoken note
         var hasNote = d.HasNote || (d.Foreign && ColState(d.Col)?.Notes.Contains(number) == true);
-        var num = new Run(_settings.VerseNumbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : number + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
+        var num = new Run(_settings.VerseNumbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : v.Label + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
         if (d.Col > 0) num.Foreground = new SolidColorBrush(ColumnInk(d.Col));   // each column has the numbers in its color
         else num.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsVerseNumber"));
         Add(num);
@@ -838,7 +841,7 @@ public partial class MainWindow : AppWindow
         }
         (Run Run, object? Mark, bool Selected, bool Jesus)? mergeable = null;
         var lines = PoetryOf(d, rawText);
-        if (_settings.Justify) tb.TextAlignment = lines.Count > 0 ? TextAlignment.Left : TextAlignment.Justify;
+        if (_settings.Justify) tb.TextAlignment = lines.Count > 0 ? TextAlignment.Start : TextAlignment.Justify;
         var initial = InitialOf(d, rawText);   // the large first letter of the chapter: where it stands in the text, -1 = none
         if (initial >= 0)
         {
@@ -921,7 +924,7 @@ public partial class MainWindow : AppWindow
             }
             raw += s.Text.Length;
         }
-        Add(new Run(" "));
+        Add(new Run(tb.FlowDirection == FlowDirection.RightToLeft ? "\u200F" : " "));   // (a space at the end would stand before the full stop of an Arabic verse)
         tb.Tag = new CellInfo(spans, runs, number, t.Id, rawText);
     }
 

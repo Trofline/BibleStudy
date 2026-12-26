@@ -108,19 +108,21 @@ public class ImportTests : IDisposable
         {
             con.Open();
             using var cmd = con.CreateCommand();
-            cmd.CommandText = "CREATE TABLE Details(Title TEXT, Abbreviation TEXT); INSERT INTO Details VALUES('Meine Bibel','MB'); CREATE TABLE Bible(Book INT, Chapter INT, Verse INT, Scripture TEXT); INSERT INTO Bible VALUES(43,3,16,'Denn so <RF>Hinweis<Rf>hat Gott &amp; die Welt geliebt');";
+            cmd.CommandText = "CREATE TABLE Details(Title TEXT, Abbreviation TEXT); INSERT INTO Details VALUES('Meine Bibel','MB'); CREATE TABLE Bible(Book INT, Chapter INT, Verse INT, Scripture TEXT); INSERT INTO Bible VALUES(43,3,16,'Denn so <RF>Hinweis<Rf>hat Gott &amp; die Welt <FI>innig <Fi>geliebt');";
             cmd.ExecuteNonQuery();
         }
         SqliteConnection.ClearAllPools();
         var e = BibleImporters.ReadEsword(bblx, "de");
         Assert.Equal(("JHN", 3, 16), (e.Verses[0].Book, e.Verses[0].Chapter, e.Verses[0].Verse));
-        Assert.Equal("Denn so hat Gott & die Welt geliebt", e.Verses[0].Segments[0].Text);
+        Assert.Equal("Denn so hat Gott & die Welt innig geliebt", string.Concat(e.Verses[0].Segments.Select(s => s.Text)));
+        Assert.Equal("Hinweis", Assert.Single(e.Footnotes).Note.Text);
 
         var xml = Path.Combine(_dir, "z.xml");
         File.WriteAllText(xml, "<XMLBIBLE biblename=\"Zef Bibel\"><BIBLEBOOK bnumber=\"1\"><CHAPTER cnumber=\"1\"><VERS vnumber=\"1\">Im Anfang <NOTE>x</NOTE>schuf Gott</VERS></CHAPTER></BIBLEBOOK></XMLBIBLE>");
         var z = BibleImporters.ReadZefania(xml, "de");
         Assert.Equal("Zef Bibel", z.Name);
-        Assert.Equal("Im Anfang schuf Gott", z.Verses[0].Segments[0].Text);
+        Assert.Equal("Im Anfang schuf Gott", string.Concat(z.Verses[0].Segments.Select(s => s.Text)));
+        Assert.Equal("x", Assert.Single(z.Footnotes).Note.Text);
     }
 
     public void Dispose() { SqliteConnection.ClearAllPools(); try { Directory.Delete(_dir, true); } catch { } }

@@ -322,8 +322,8 @@ public partial class App : Application
             var x = Math.Clamp(w.Position.X, area.X, Math.Max(area.X, area.Right - size.Width));
             var y = Math.Clamp(w.Position.Y, area.Y, Math.Max(area.Y, area.Bottom - size.Height));
             if (x != w.Position.X || y != w.Position.Y) w.Position = new PixelPoint(x, y);
-            // a form taller than the space it got (a small screen) scrolls instead of cutting off its buttons; one with its own scrolling parts reports a small height and stays as it is
-            if (w.Content is Control body and not ScrollViewer && w.Bounds.Width > 0)
+            // a form taller than the space it got (a small screen) scrolls instead of cutting off its buttons; one whose middle scrolls by itself (its buttons stay at the bottom) is left as it is
+            if (w.Content is Control body and not ScrollViewer and not DockPanel { Children: [.., ScrollViewer] } && w.Bounds.Width > 0)
             {
                 body.Measure(new Size(w.Bounds.Width, double.PositiveInfinity));
                 if (body.DesiredSize.Height > w.Bounds.Height + 1)

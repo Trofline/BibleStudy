@@ -696,8 +696,8 @@ RunTask("ImportBibleFromAsync", uf, "de"); Settle(900);
 Console.WriteLine("ImportBibleInfo: " + C<TextBlock>("ImportBibleInfo").Text);
 var cbtn = C<Button>("ImportCheckBtn");
 Check("check button visible after import", cbtn.IsVisible);
-Check("info mentions suspicious places", (C<TextBlock>("ImportBibleInfo").Text ?? "").Contains("auffällige") || (C<TextBlock>("ImportBibleInfo").Text ?? "").Contains("suspicious"), C<TextBlock>("ImportBibleInfo").Text ?? "");
-var expectFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BibleStudy", "Export", "bs_faulty-import-check.md");
+Check("info mentions suspicious places", (C<TextBlock>("ImportBibleInfo").Text ?? "").Contains("Die Prüfung fand: "), C<TextBlock>("ImportBibleInfo").Text ?? "");
+var expectFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BibleStudy", "Export", "bs faulty-import-check.md");
 cbtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(500);
 var reportFiles = Directory.GetFiles(Path.Combine(Path.GetTempPath(), "bs_test_export"), "*import-check.md");
 Check("report file saved by the button", reportFiles.Length > 0, string.Join(",", reportFiles));
@@ -753,7 +753,7 @@ Check("mark still shows in the translation it was made in", coloredA.Count > 0);
 {
     var d = Dlg(() => Call("ChooseVaultsAsync"), out var t);
     var boxes2 = d.GetLogicalDescendants().OfType<CheckBox>().ToList();
-    var bibleBox = boxes2.First(b => b.Content as string == "bs_faulty");
+    var bibleBox = boxes2.First(b => b.Content as string == "bs faulty");
     Check("bibles are not ticked at first", bibleBox.IsChecked == false);
     bibleBox.IsChecked = true; boxes2[0].IsChecked = false; Pump(4);
     Press2(Plain(d)[0]);
@@ -764,7 +764,7 @@ Check("mark still shows in the translation it was made in", coloredA.Count > 0);
     Call("WriteVaultsZip", withB, new List<(string, string)> { ("Zweit Test", "Zweit Test") }, false, cb);
     using (var z = System.IO.Compression.ZipFile.OpenRead(withB)) Check("the bible is in the file", z.GetEntry("bibles.db") is not null);
     var pv = ((string Text, bool IsGuestWork, bool SameName))Call("ImportPreview", withB)!;
-    Check("preview names the bible", pv.Text.Contains("bs_faulty"), pv.Text);
+    Check("preview names the bible", pv.Text.Contains("bs faulty"), pv.Text);
 }
 // the answer of an AI: shown first, one verse unticked keeps its old text
 {
@@ -777,15 +777,15 @@ Check("mark still shows in the translation it was made in", coloredA.Count > 0);
     Press2(Plain(d)[0]);
     Settle(900);
     var localS = F<BibleStudy.Core.Import.LocalBibleStore>("_local");
-    var fid = (await localS.GetTranslationsAsync()).First(x => x.Name == "bs_faulty").Id;
+    var fid = (await localS.GetTranslationsAsync()).First(x => x.Name == "bs faulty").Id;
     var after = (await localS.GetChapterAsync(fid, "GEN", 1)).Verses;
     Check("the ticked verse is corrected", after[0].Text.Contains("ward gingen"), after[0].Text);
     Check("the unticked verse keeps its text", after[1].Text.Contains("gin g en"), after[1].Text);
 }
 // replacing a Bible: the changes are shown first, and cancelling leaves it alone
 {
-    var faulty = (await F<BibleStudy.Core.Import.LocalBibleStore>("_local").GetTranslationsAsync()).First(t => t.Name == "bs_faulty");
-    var newer = new BibleStudy.Core.Import.ParsedBible("bs_faulty", "x", "de", [new BibleStudy.Core.Import.ParsedVerse("GEN", 1, 1, [new BibleStudy.Core.Models.Segment("Ganz neuer Text")])], []);
+    var faulty = (await F<BibleStudy.Core.Import.LocalBibleStore>("_local").GetTranslationsAsync()).First(t => t.Name == "bs faulty");
+    var newer = new BibleStudy.Core.Import.ParsedBible("bs faulty", "x", "de", [new BibleStudy.Core.Import.ParsedVerse("GEN", 1, 1, [new BibleStudy.Core.Models.Segment("Ganz neuer Text")])], []);
     var confirm = (Task<BibleStudy.Core.Import.ParsedBible?>)typeof(MainWindow).GetMethod("ConfirmReplaceAsync", All)!.Invoke(win, [faulty.Id, newer])!;
     Window? cw = null; var ct = DateTime.Now;
     while (cw is null && (DateTime.Now - ct).TotalSeconds < 10) { Pump(2); Thread.Sleep(80); cw = win.OwnedWindows.FirstOrDefault(w => w.IsVisible); }
@@ -2604,7 +2604,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("changed verse: the file has the original and the change", text.Contains($"GEN 1:2\t{before}\n#CHANGED\tGEN 1:2\t1\tMein eigener Wortlaut"));
     var path = Path.Combine(Path.GetTempPath(), "bs_changed.txt"); File.WriteAllText(path, text);
     Task<BibleStudy.Core.Import.ParsedBible?> Keep(string id, BibleStudy.Core.Import.ParsedBible b) => Task.FromResult<BibleStudy.Core.Import.ParsedBible?>(b);
-    var reading = (Task<string>)typeof(MainWindow).GetMethod("ImportBibleCoreAsync", All)!.Invoke(win, [path, "de", (Func<string, BibleStudy.Core.Import.ParsedBible, Task<BibleStudy.Core.Import.ParsedBible?>>)Keep])!;
+    var reading = (Task<string>)typeof(MainWindow).GetMethod("ImportBibleCoreAsync", All)!.Invoke(win, [new[] { path }, "de", (Func<string, BibleStudy.Core.Import.ParsedBible, Task<BibleStudy.Core.Import.ParsedBible?>>)Keep])!;
     Wait(() => typeof(MainWindow).GetField("_modal", All)!.GetValue(win) is Window { Title: "Diese Bibel enthält geänderte Verse" }); Settle(300);
     var review = F<Window>("_modal"); Shot(review, "verse-review");
     var said = string.Join(" ", review.GetVisualDescendants().OfType<SelectableTextBlock>().Select(b => string.Concat(b.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text))));
