@@ -1,0 +1,24 @@
+name: tmp probe
+on:
+  push:
+    branches: [claude/project-thread-jvmazt]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir p && cd p
+          cat > pom.xml <<'P'
+          <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>a</groupId><artifactId>b</artifactId><version>1</version>
+          <repositories><repository><id>g</id><url>https://maven.google.com</url></repository></repositories>
+          <dependencies><dependency><groupId>com.google.mlkit</groupId><artifactId>genai-prompt</artifactId><version>1.0.0</version><type>aar</type></dependency></dependencies></project>
+          P
+          mvn -q dependency:tree -DoutputFile=tree.txt || true
+          cat tree.txt
+          mvn -q dependency:copy-dependencies -DoutputDirectory=out || true
+          ls -la out
+          for a in out/genai-*.aar; do n=$(basename $a .aar); mkdir -p x/$n; unzip -qo $a -d x/$n; echo "=== $n"; cat x/$n/AndroidManifest.xml; unzip -l x/$n/classes.jar | grep -v '\$' | awk '{print $4}' | grep genai/ | head -80; done
+          J=$(ls x/*/classes.jar | tr '\n' ':')
+          for c in prompt.java.GenerativeModelFutures prompt.Generation prompt.GenerateContentRequest\$Builder prompt.GenerateContentResponse prompt.Candidate prompt.TextPart common.FeatureStatus common.DownloadCallback common.StreamingCallback common.GenAiException common.GenAiException\$ErrorCode prompt.SystemInstruction prompt.CountTokensResponse; do javap -constants -cp "$J" "com.google.mlkit.genai.$c" || true; done
