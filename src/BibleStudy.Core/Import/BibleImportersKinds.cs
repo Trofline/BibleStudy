@@ -246,7 +246,7 @@ public static partial class BibleImporters
         // web pages and texts of single chapters say only together what they are
         var decoded = new (string Name, TextDecoder.Result Text, byte[] Bytes, TextKind Kind)?[files.Count];
         var bytes = files.Select(f => f.Bytes()).ToList();
-        var known = TextDecoder.Common(bytes); var sure = known is not null;
+        var (known, sure) = TextDecoder.Common(bytes);
         for (var i = 0; i < files.Count; i++)
         {
             var b = bytes[i];
@@ -383,7 +383,9 @@ public static partial class BibleImporters
                     var (from, to) = VerseNumbers(m.Groups[1].Value);
                     if (from == 0) continue;
                     c.Begin(id, ch, from, to, row: from != last); last = from;
-                    var rest = part[m.Length..];
+                    var lead = LeadingNumber().Match(part, m.Groups[1].Index);
+                    // "4 – 3 000 talents" is no span
+                    var rest = part[(to == 0 && lead.Success && m.Groups[1].Length > lead.Length && lead.Groups[1].Value != m.Groups[1].Value ? lead.Index + lead.Length : m.Length)..];
                     if (strong) rest = QuoteStrong().Replace(rest, x => $"<S>{x.Groups[1].Value}</S>");
                     Inline(c, rest, id, ch, from);
                 }

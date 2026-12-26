@@ -192,11 +192,86 @@ public class BibleImportWorldTests : IDisposable
         Assert.Equal([("PHP", 104), ("COL", 95)], BibleImporters.Read(Write("b.html", html), "de").Verses.GroupBy(v => v.Book).Select(g => (g.Key, g.Count())));
     }
 
+    [Theory]
+    [InlineData("<div class='mt'>5. Mose</div><div class='chapterlabel'>13</div><p><sup>12</sup>Aa bb. <sup>13</sup>Cc dd.</p><div class='chapterlabel'>18</div><p><sup>14</sup>Ee ff. <sup>15</sup>Gg hh. <sup>16</sup>Ii jj.</p>")]
+    [InlineData("<p>5. Mose</p><p>5. Mose 13</p><p><sup>12</sup>Aa bb. <sup>13</sup>Cc dd.</p><p>5. Mose 18</p><p><sup>14</sup>Ee ff. <sup>15</sup>Gg hh. <sup>16</sup>Ii jj.</p>")]
+    public void Parts_of_a_book_keep_their_chapters_also_when_the_verses_happen_to_count_on(string body) =>
+        Assert.Equal(["DEU 13:12", "DEU 13:13", "DEU 18:14", "DEU 18:15", "DEU 18:16"], BibleImporters.Read(Write("b.html", "<html><body>" + body + "<h1>5. Mose</h1><h2>30</h2><p>" + string.Concat(Enumerable.Range(1, 9).Select(n => $"<sup>{n}</sup>Ii jj. ")) + "</p></body></html>"), "de").Verses.Take(5).Select(v => $"{v.Book} {v.Chapter}:{v.Verse}"));
+
+    [Fact]
+    public void The_letters_over_Psalm_119_and_names_in_headings_are_no_books()
+    {
+        string Verses(int from, int to) => "<p>" + string.Concat(Enumerable.Range(from, to - from + 1).Select(n => $"<sup>{n}</sup>Ein Vers. ")) + "</p>";
+        var html = "<html><body><h1>Psalmen</h1><h2>119</h2>" + Verses(1, 32) + "<h3>HE</h3><h3>-5-</h3>" + Verses(33, 40) + "<h3>Lob des Herrn (12)</h3>" + Verses(41, 48) + "</body></html>";
+        Assert.All(BibleImporters.Read(Write("b.html", html), "de").Verses, v => Assert.Equal(("PSA", 119), (v.Book, v.Chapter)));
+    }
+
+    [Fact]
+    public void Verses_in_another_order_stay_in_their_chapter()
+    {
+        var text = "Johannes\n\nJohannes 14\n" + string.Concat(new[] { 3, 4, 5, 6, 1, 2, 7, 8, 9, 10, 11 }.Select(n => $"{n} Ein Vers des Kapitels.\n")) + "\nJohannes 15\n1 Der Weinstock.\n2 Die Reben.\n";
+        Assert.Equal([(14, 11), (15, 2)], BibleImporters.Read(Write("b.txt", text), "de").Verses.GroupBy(v => v.Chapter).Select(g => (g.Key, g.Count())));
+    }
+
+    [Fact]
+    public void Codes_of_USFM_in_a_file_of_another_format_become_what_they_mean()
+    {
+        // as they stand in Zefania files of the New Testament in Nukna, Zia and Swahili
+        var xml = """<bible><b n="Markus"><c n="6"><v n="1">Eins \q und \bd zwei\bd*.</v><v n="2">Zwei ic\is Die Synagoge (Markus 6:2)\ie</v><v n="3">Drei. \v 4 Vier.</v><v n="5">Schluss.”\id LUK NT0018. LUKAS\h LUKAS\mt Das Evangelium</v>""";
+        Assert.Equal(["Eins und zwei.", "Zwei", "Drei.", "Vier.", "Schluss.”"], BibleImporters.Read(Write("b.xml", xml + More("b.xml", 6)), "de").Verses.Take(5).Select(Plain));
+    }
+
+    [Fact]
+    public void Late_books_under_the_names_of_others_find_their_place()
+    {
+        // an Italian and a Croatian Zefania file: Baruch is called "Judit" there, Judith is called "Baruch"
+        int[] baruch = [22, 35, 38, 37, 9, 72], judith = [16, 28, 10, 15, 24, 21, 32, 36, 14, 23, 23, 20, 20, 19, 14, 25];
+        Assert.Equal([("BAR", 213), ("JDT", 340)], BibleImporters.Read(Write("b.xml", "<bible>" + Book("Judit", baruch) + Book("Baruch", judith) + "</bible>"), "de").Verses.GroupBy(v => v.Book).Select(g => (g.Key, g.Count())));
+    }
+
+    /// <summary>The rest of the chapter: a file with only a few verses is no Bible.</summary>
+    static string More(string file, int from) => string.Concat(Enumerable.Range(from, 14).Select(n => file switch { "b.usfm" => $"\\v {n} Ein Vers.\n", "b.md" => $"**{n}** Ein Vers.\n", "b.xml" => $"<v n=\"{n}\">Ein Vers.</v>", _ => $"{n} Ein Vers.\n" })) + (file == "b.xml" ? "</c></b></bible>" : "");
+
+    [Theory]
+    [InlineData("b.usfm", "\\id 1CH\n\\c 29\n\\v 3 Das Haus.\n\\v 4 \u2013 3 000 Talente Gold.\n\\v 5-6 Und dann.\n")]
+    [InlineData("b.txt", "1. Chronik\n\n1. Chronik 29\n3 Das Haus.\n4 \u2013 3 000 Talente Gold.\n5-6 Und dann.\n")]
+    public void A_number_behind_a_dash_is_a_span_of_verses_only_when_it_goes_up(string file, string text)
+    {
+        var verses = BibleImporters.Read(Write(file, text + More(file, 7)), "de").Verses;
+        Assert.Equal("\u2013 3 000 Talente Gold.", Plain(verses.Single(v => v.Verse == 4)));
+        Assert.Equal(6, verses.Single(v => v.Verse == 5).EndVerse);
+    }
+
+    [Theory]
+    [InlineData("b.md", "# Matth\u00E4us\n\n## 5\n\n**1** Sagt <<E>> und <<Dai>>.\n**2** Noch ein Vers.\n")]
+    [InlineData("b.xml", "<bible><b n=\"Matth\u00E4us\"><c n=\"5\"><v n=\"1\">Sagt &lt;&lt;E&gt;&gt; und &lt;&lt;Dai&gt;&gt;.</v><v n=\"2\">Noch ein Vers.</v>")]
+    public void A_letter_in_double_angle_brackets_is_a_quotation(string file, string text) =>
+        Assert.Equal("Sagt <<E>> und <<Dai>>.", Plain(BibleImporters.Read(Write(file, text + More(file, 3)), "de").Verses[0]));
+
+    [Fact]
+    public void The_second_and_third_letter_of_John_with_one_name_keep_their_order()
+    {
+        // the Bible in Zapotec of Tabaa calls both "2 Juan"
+        string One(int n) => "2 Juan\n\n2 Juan 1\n" + string.Concat(Enumerable.Range(1, n).Select(v => $"{v} Neda' benne' gula wen zrin.\n")) + "\n";
+        Assert.Equal([("2JN", 13), ("3JN", 15)], BibleImporters.Read(Write("b.txt", One(13) + One(15)), "zat").Verses.GroupBy(v => v.Book).Select(g => (g.Key, g.Count())));
+    }
+
+    [Fact]
+    public void Scripts_whose_letters_take_two_characters_are_read()
+    {
+        // Hanifi Rohingya: "Matthew", "2 Corinthians" and a few words
+        string[] books = ["\U00010D14\U00010D21\U00010D03\U00010D1E", "\U00010D13\U00010D1F\U00010D11\U00010D1D\U00010D25\U00010D0F\U00010D22"]; const string word = "\U00010D00\U00010D1E\U00010D0F\U00010D1D\U00010D24";
+        var text = string.Concat(books.Select(b => b + "\n\n" + b + " 1\n" + string.Concat(Enumerable.Range(1, 12).Select(n => $"{n} {word} {word}.\n")) + "\n"));
+        var bible = BibleImporters.Read(Write("b.txt", text), "");
+        Assert.Equal([("MAT", 12), ("LUK", 12)], bible.Verses.GroupBy(v => v.Book).Select(g => (g.Key, g.Count())));
+        Assert.All(bible.Verses, v => Assert.Equal($"{word} {word}.", Plain(v)));
+    }
+
     [Fact]
     public void Lone_vowel_signs_do_not_stop_the_reading()
     {
         var text = System.Text.RegularExpressions.Regex.Replace(Lines("ar"), "(?<=:[0-9]+ .+) ", " \u064E ");
-        Assert.Equal(Texts["ar"].Verses.Length, BibleImporters.Read(Write("b.txt", text), "").Verses.Count);
+        Assert.Equal(Bible("ar").Length, BibleImporters.Read(Write("b.txt", text), "").Verses.Count);
     }
 
     // ---- the check before a Bible is taken over -------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ public static partial class BibleImporters
 {
     /// <summary>Marks inside the raw text of a verse while it is read (private-use characters, taken out of the source before): a word with its Strong's numbers,
     /// a new line of poetry (a digit follows: how far it is set in), and the place where something was left out.</summary>
-    const char WordOpen = '\uE004', WordMid = '\uE005', WordClose = '\uE006', LineMark = '\uE007', Anchor = '\uE008';
+    const char WordOpen = '\uE004', WordMid = '\uE005', WordClose = '\uE006', LineMark = '\uE007', Anchor = '\uE008', ChapterMark = '\uE009';
 
     /// <summary>A short name of whole words: "Luther kaputt" is "Luther".</summary>
     static string ShortOf(string name)
@@ -49,7 +49,7 @@ public static partial class BibleImporters
         public void Title(string book, string? name)
         {
             name = Whitespace().Replace(TextRepair.Clean(name ?? ""), " ").Trim();
-            if (name.Length is 0 or > 60 || !name.Any(char.IsLetter) || name == book || name.Contains('?')) return;
+            if (name.Length is 0 or > 60 || !name.Any(TextRepair.IsLetter) || name == book || name.Contains('?')) return;
             _titles.TryAdd(book, name);
         }
 
@@ -75,7 +75,7 @@ public static partial class BibleImporters
             else
             {
                 _again = null;
-                if ((chapter, verse) == (1, 1) && _now is { } n && _by.ContainsKey(new Key(book, 1, 1)) && (n.Book != book || n.Chapter > 1 && _by.ContainsKey(new Key(book, 2, 1))))
+                if ((chapter, verse) == (1, 1) && _now is { } n && _by.ContainsKey(new Key(book, 1, 1)) && (n.Book != book || n.Chapter > 1 && _by.ContainsKey(new Key(book, 2, 1)) || n.Verse > 9 && Array.IndexOf(OneChapter, book) >= 0))
                 {
                     var other = Unknown(book + "\u0001" + ++_twice); _again = (book, other); book = other;
                 }
@@ -214,6 +214,9 @@ public static partial class BibleImporters
             // a book under a wrong number: it has nothing of the book it says it is, and everything of another one
             bool Strange(string book, List<int> shape, double least) => book[0] != '?' && BookShape.Fit(book, shape) < least && BookShape.FitOfPart(book, shape) < 0.5;
             var wrong = books.Where(b => b.Shape.Count >= 4 && Strange(b.Book, b.Shape, 0.35) && BookShape.Find(b.Shape, _ => true, 0.9) is { } other && other != b.Book).Select(b => b.Book).ToHashSet();
+            // a book without a place has the shape of one that is there and has another shape: that one took its place
+            foreach (var u in books.Where(b => b.Book[0] == '?'))
+                if (BookShape.Find(u.Shape, _ => true, 0.9) is { } owner && books.FirstOrDefault(b => b.Book == owner) is { Book: not null } taker && Strange(owner, taker.Shape, 0.6)) wrong.Add(owner);
             // when the books are mixed up, short ones are too
             if (wrong.Count > 0) wrong.UnionWith(books.Where(b => Strange(b.Book, b.Shape, b.Shape.Count == 1 ? 0.6 : 0.35)).Select(b => b.Book));
             var strange = books.Where(b => b.Book[0] == '?' || wrong.Contains(b.Book)).ToList();
@@ -223,7 +226,7 @@ public static partial class BibleImporters
             foreach (var g in strange.OrderByDescending(g => g.Verses))
             {
                 var named = wrong.Contains(g.Book);
-                var id = Sibling(g.Book, g.Shape, there) ?? BookShape.Find(g.Shape, b => !there.Contains(b) && (!named || BookData.UsfmIds.Contains(b)), shortToo: named);
+                var id = Sibling(g.Book, g.Shape, there) ?? BookShape.Find(g.Shape, b => !there.Contains(b) && (!named || BookData.UsfmIds.Contains(b) || !BookData.UsfmIds.Contains(g.Book)), shortToo: named);
                 if (id is null && named && there.Add(g.Book)) continue;   // it stays what it says
                 // the same book once more after all
                 if (id is null && g.Book[0] == '?' && g.Book.IndexOf('\u0001') is > 0 and var bar && BookData.IsBook(g.Book[1..bar])) { names[g.Book] = g.Book[1..bar]; continue; }
@@ -276,12 +279,42 @@ public static partial class BibleImporters
             if (text.Length > 0 && chapter >= 1 && verse >= 1) _notes.Add((book, chapter, verse, letter, text));
         }
 
+        /// <summary>
+        /// Codes of USFM left over in a file of another format, because the program that wrote it did not know them: the beginning of the next book ("\id MRK …") and
+        /// headings go, a verse that became text ("\v 19 …") is one again.
+        /// </summary>
+        void WithoutUsfm(Dictionary<Key, string> raw)
+        {
+            foreach (var k in _order.ToList())
+            {
+                var text = raw[k];
+                if (!text.Contains('\\') || !UsfmLeftover().IsMatch(text)) continue;
+                if (UsfmId().Match(text) is { Success: true } id) text = text[..id.Index];
+                text = UsfmHeading().Replace(text, " ");
+                var at = k; var pieces = new List<(Key Key, string Text)>(); var from = 0;
+                foreach (Match v in UsfmLeftVerse().Matches(text))
+                {
+                    var n = k with { Verse = Num(v.Groups[1].Value) };
+                    if (n.Verse <= at.Verse || n.Verse > at.Verse + 3 || raw.TryGetValue(n, out var there) && there.Trim().Length > 0) continue;
+                    pieces.Add((at, text[from..v.Index])); at = n; from = v.Index + v.Length;
+                }
+                pieces.Add((at, text[from..]));
+                foreach (var (key, piece) in pieces)
+                {
+                    raw[key] = UsfmLeftover().Replace(piece, m => m.Value[^1] == '*' ? "" : " ");
+                    if (key != k && !_order.Contains(key)) _order.Insert(_order.IndexOf(k) + key.Verse - k.Verse, key);
+                }
+                Log.Add(ImportLog.Kind.CodesRemoved, "", k.Book, k.Chapter, k.Verse);
+            }
+        }
+
         public ParsedBible Done(string name, string languageCode, string? shortName = null, string? declared = null, int least = 10)
         {
             NameUnknownBooks();
             if (_order.Count < least) throw new InvalidDataException(L("In der Datei wurden kaum Verse gefunden. Ist es wirklich eine Bibelübersetzung in diesem Format?"));
             var raw = new Dictionary<Key, string>(_order.Count);
             foreach (var k in _order) raw[k] = Joined(k);
+            WithoutUsfm(raw);
             RestoreWords(raw);
             WithoutOwnNumbers(raw);
             var spaced = TextRepair.SpacedSigns(raw.Values);
@@ -451,6 +484,11 @@ public static partial class BibleImporters
         }
 
         [GeneratedRegex(@"^\s*(?:[\[(]?(\d{1,3})[\]).:]*(?=\s|\p{L}|$)\s*|([א-ת]{1,4})[.:]?\s+)")] private static partial Regex OwnNumber();
+        [GeneratedRegex(@"\\(?:id|ide|h|toc\d|mt\d?|ms\d?|s\d?|is\d?|ie|ip|r|d|sp|p|m|pi\d?|mi|nb|pc|pr|pmo|pm|q\d?|qs|qr|qc|qa|b|li\d?|cls|tr|t[ch]r?\d|v|c|rq|x|f|ft|fr|xo|xt|it|bd|bdit|em|sc|no|add|nd|qt|wj|tl|sls|k|w|pn)(?![a-zA-Z0-9])\*?[ \t]?")] private static partial Regex UsfmLeftover();
+        [GeneratedRegex(@"\\id\s+[0-9A-Z]{3}\b")] private static partial Regex UsfmId();
+        // up to the next code; "ic\is … \ie" is how one program wrote a heading
+        [GeneratedRegex(@"(?:\bic)?\\(?:mt|ms|s|is|h|toc)\d?\s[^\\]*(?:\\ie(?![a-zA-Z]))?")] private static partial Regex UsfmHeading();
+        [GeneratedRegex(@"\\v\s+(\d{1,3})\s+")] private static partial Regex UsfmLeftVerse();
         [GeneratedRegex(@"[\uE000-\uE00F]")] private static partial Regex MarkChars();
         [GeneratedRegex(@"\uE000[^\uE001]*\uE001|\uE005[^\uE006]*\uE006|\uE007.|[\uE000-\uE00F]")] private static partial Regex NoteOrMark();
         [GeneratedRegex(@"\s*((?:\uE000[^\uE001]*\uE001|\uE008)+)\s*([,.;:!?)\u201D\u00BB])(?!\2)")] private static partial Regex SpaceAtNote();

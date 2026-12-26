@@ -11,7 +11,7 @@ public static partial class BibleImporters
 
     static readonly Dictionary<string, string> BookLookup = BuildBookLookup();
 
-    static string Key(string s) => new string(s.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+    static string Key(string s) => new string(s.Where(c => char.IsLetterOrDigit(c) || char.IsSurrogate(c)).ToArray()).ToLowerInvariant();
 
     static Dictionary<string, string> BuildBookLookup()
     {
@@ -43,9 +43,9 @@ public static partial class BibleImporters
     // ---- marks of running text (see ReadLines) ------------------------------------------------------------------------------------
 
     [GeneratedRegex(@"<sup>\s*(\d+(?:\s*[-–]\s*\d+)?)\s*</sup>|\^(\d+)\^|\*\*\s*(\d+)\s*\*\*|<b>\s*(\d+)\s*</b>")] private static partial Regex MdVerseMark();
-    [GeneratedRegex(@"\[\^[^\]]*\]|\[([^\]]*)\]\([^)]*\)|</?(?:a|b|i|u|s|em|strong|span|div|p|br|hr|sup|sub|small|big|font|center|li|ul|ol|h[1-6]|q|cite|code|pre|mark|del|ins|table|thead|tbody|tr|td|th|img|blockquote|details|summary)(?:\s[^<>=]*=[^<>]*)?\s*/?>|(?<!\w)`([^`]+)`(?!\w)|~~+|(?<!\w)_+|_+(?!\w)")] private static partial Regex MdInline();
+    [GeneratedRegex(@"\[\^[^\]]*\]|\[([^\]]*)\]\([^)]*\)|(?<!<)</?(?:a|b|i|u|s|em|strong|span|div|p|br|hr|sup|sub|small|big|font|center|li|ul|ol|h[1-6]|q|cite|code|pre|mark|del|ins|table|thead|tbody|tr|td|th|img|blockquote|details|summary)(?:\s[^<>=]*=[^<>]*)?\s*/?>|(?<![\w`])`([^`]+)`(?![\w`])|~~+|(?<!\w)_+|_+(?!\w)")] private static partial Regex MdInline();
     [GeneratedRegex(@"^(?<b>.+?)\s+(?<c>\d+)$")] private static partial Regex MdBookChapter();
     [GeneratedRegex(@"^(?:Kapitel|Chapter|Capítulo|Chapitre|Глава|Kap\.?|Ch\.?)?\s*(?<c>\d+)\.?$", RegexOptions.IgnoreCase)] private static partial Regex MdChapter();
-    [GeneratedRegex(@"^\W*(?<v>\d{1,3})(?:\s?[-–]\s?(?<e>\d{1,3}))?(?:[.:)\]]*\s+(?:[:.]+\s+|(?<d>[-–—]+\s+))?(?<t>\S.*)|[.:)\]-]+(?<t>[^\d\s].*)|(?<t>[^\d\s,%.:\-–].*))$")] private static partial Regex MdVerseLine();
+    [GeneratedRegex(@"^[\W-[\p{Cs}]]*(?<v>\d{1,3})(?:\s?[-–]\s?(?<e>\d{1,3}))?(?:[.:)\]]*\s+(?:[:.]\s+|(?<d>[-–—]+\s+))?(?<t>\S.*)|[.:)\]-]+(?<t>[^\d\s].*)|(?<t>[^\d\s,%.:\-–].*))$")] private static partial Regex MdVerseLine();
     [GeneratedRegex(@"^(?<c>\d{1,3})[:,](?<v>\d{1,3})\s+(?<t>\D.*)$")] private static partial Regex MdChapterVerseLine();
 }

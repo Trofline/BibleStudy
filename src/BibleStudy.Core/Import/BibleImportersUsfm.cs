@@ -128,7 +128,7 @@ public static partial class BibleImporters
                 case Mode.Name: _heading.Append(text); break;
                 case Mode.Text:
                     if (c.IsOpen) { if (strongs is { Count: > 0 }) c.Word(text, strongs); else c.Text(text); }
-                    else if (_book is not null && _chapter > 0 && text.Any(char.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, text.Trim(), _book, _chapter, _verse);
+                    else if (_book is not null && _chapter > 0 && text.Any(TextRepair.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, text.Trim(), _book, _chapter, _verse);
                     break;
             }
         }
@@ -231,6 +231,8 @@ public static partial class BibleImporters
                 case "v":
                 {
                     var n = VerseMark().Match(text, i);
+                    // "\v 4 – 3 000 talents": what does not go up is no span of verses but the text
+                    if (n.Success && VerseNumbers(n.Groups[1].Value).To == 0 && LeadingNumber().Match(text, i) is { Success: true } first) { i = first.Index + first.Length; if (i < text.Length && char.IsAsciiLetterLower(text[i]) && n.Index + n.Length > i) i++; if (i < text.Length && text[i] is ' ' or '\t') i++; s.Verse(first.Groups[1].Value); break; }
                     if (n.Success) i = n.Index + n.Length;
                     s.Verse(n.Success ? n.Groups[1].Value : text.Substring(i, Math.Min(8, text.Length - i)));
                     break;
@@ -264,7 +266,7 @@ public static partial class BibleImporters
     // the marker with the one space or line end behind it; "+" of a nested one, "-s"/"-e" of a milestone
     [GeneratedRegex(@"\G\\(?<n>\+)?(?<m>[A-Za-z]+\d*)(?:(?<ms>-[se])|(?<end>\*)|(?:[ \t]|\r?\n)?)")] private static partial Regex UsfmMarker();
     [GeneratedRegex(@"\G\s*(\d{1,3})")] private static partial Regex LeadingNumber();
-    [GeneratedRegex(@"\G\s*((?:\d{1,3})\p{L}?(?![\p{L}\p{M}])(?:[\u200E\u200F]?\s?[-–—,][\u200E\u200F]?\s?\d{1,3}[a-z]?(?!\p{L}))*)[\u200E\u200F]?[ \t]?")] private static partial Regex VerseMark();
+    [GeneratedRegex(@"\G\s*((?:\d{1,3})\p{L}?(?![\p{L}\p{M}])(?:[\u200E\u200F]?\s?[-–—,][\u200E\u200F]?\s?\d{1,3}(?!\d)(?:[a-z](?!\p{L})|(?![A-Za-z])))*)[\u200E\u200F]?[ \t]?")] private static partial Regex VerseMark();
     [GeneratedRegex(@"\G\s*(?:[+\-*†‡§]|[\p{L}\d]{1,3})(?=\s|\\)\s?")] private static partial Regex NoteCaller();
     [GeneratedRegex(@"\G?^\\\+?[A-Za-z]+\d*\*")] private static partial Regex ClosesNext();
     [GeneratedRegex(@"strong\s*=\s*""([^""]*)""", RegexOptions.IgnoreCase)] private static partial Regex StrongAttribute();

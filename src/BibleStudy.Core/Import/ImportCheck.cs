@@ -130,7 +130,7 @@ public static class ImportCheck
         foreach (var v in bible.Verses)
         {
             var text = string.Concat(v.Segments.Where(s => s.NoteId is null).Select(s => s.Text));
-            var omitted = KnownOmitted.Contains($"{v.Book} {v.Chapter}:{v.Verse}") && !text.Any(char.IsLetter);   // "[–]" or nothing at a place the text itself leaves out
+            var omitted = KnownOmitted.Contains($"{v.Book} {v.Chapter}:{v.Verse}") && !text.Any(TextRepair.IsLetter);   // "[–]" or nothing at a place the text itself leaves out
             if (omitted) continue;
             if (string.IsNullOrWhiteSpace(text)) { Add("empty-verse", v, text); continue; }
             if (Marker.Match(text) is { Success: true } m1) Add("leftover-marker", v, text, m1.Index);

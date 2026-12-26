@@ -34,7 +34,7 @@ sealed class BookResolver
     string? Look(string name)
     {
         name = name.Trim().TrimEnd('.', ':', ',');
-        if (name.Length is 0 or > 80) return null;
+        if (name.Length is 0 or > 110) return null;
         if (BookData.IsBook(name)) return name;
         // "01O", "40N", "67A": the numbers of the Unbound Bible
         if (name.Length == 3 && name[2] is 'O' or 'N' or 'A' && int.TryParse(name[..2], out var number)) return number <= 66 ? BookData.UsfmIds[Math.Max(1, number) - 1] : number - 67 < Unbound.Length ? Unbound[number - 67] : null;
@@ -49,14 +49,14 @@ sealed class BookResolver
         if (BibleImporters.BookFromName(name) is { } usual) return usual;
         if (BookNames.Find(name, _language) is { } any) return any;
         // "Postanje (1. Mojsijeva)"
-        return name.IndexOf('(') is > 1 and var open && name.IndexOf(')', open) is var close && close > open + 1 ? Look(name[..open]) ?? Look(name[(open + 1)..close]) : null;
+        return name.IndexOf('(') is > 1 and var open && name.IndexOf(')', open) is var close && close > open + 1 ? Look(name[..open]) ?? (name.AsSpan(open, close - open).ToString().Any(TextRepair.IsLetter) ? Look(name[(open + 1)..close]) : null) : null;
     }
 
     /// <summary>For lines of free text: only names of the file's own language, German and English, so that an ordinary word is not taken for a book.</summary>
     public string? FindTitle(string name)
     {
         name = name.Trim().TrimEnd('.', ':', ',');
-        if (name.Length is 0 or > 80 || !name.Any(char.IsLetter)) return null;
+        if (name.Length is 0 or > 110 || !name.Any(TextRepair.IsLetter)) return null;
         if (FourKings && Find(name) is "1SA" or "2SA" or "1KI" or "2KI") return Find(name);
         var found = (_language is not (null or "de" or "en") ? BookNames.FindIn(name, _language) : null) ?? BibleImporters.BookFromName(name) ?? (_language is null ? BookNames.Find(name) : _language is "de" or "en" ? BookNames.FindIn(name, _language) : null);
         return found ?? (name.IndexOf('(') is > 3 and var open && name.EndsWith(')') ? FindTitle(name[..open]) : null);

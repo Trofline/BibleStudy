@@ -71,6 +71,9 @@ public static partial class TextRepair
         try { return s.Normalize(NormalizationForm.FormC); } catch (ArgumentException) { return s; }
     }
 
+    /// <summary>A letter, also half of one from the scripts that need two characters for each (Hanifi Rohingya, Adlam, Chakma).</summary>
+    internal static bool IsLetter(char c) => char.IsLetter(c) || char.IsSurrogate(c);
+
     /// <summary>The usual form with letters and accents as one character; half a character (a text cut in the middle of one) becomes a space.</summary>
     internal static string Composed(string s)
     {

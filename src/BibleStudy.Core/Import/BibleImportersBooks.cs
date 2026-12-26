@@ -47,10 +47,10 @@ public static partial class BibleImporters
         {
             if (line.StartsWith('#') || line.Length > 40 || line.Length == 0) { yield return line; continue; }
             var plain = line.Trim().TrimEnd(':');
-            var isBook = BookFromName(plain) is not null && !char.IsDigit(plain[^1]) || BookFromName(plain) is not null && plain.Any(char.IsLetter);
+            var isBook = BookFromName(plain) is not null && !char.IsDigit(plain[^1]) || BookFromName(plain) is not null && plain.Any(TextRepair.IsLetter);
             var bookChapter = MdBookChapter().Match(plain);
-            var isBookChapter = bookChapter.Success && BookFromName(bookChapter.Groups["b"].Value) is not null && bookChapter.Groups["b"].Value.Any(char.IsLetter);
-            var isChapter = MdChapter().Match(plain) is { Success: true } && plain.Any(char.IsLetter);   // "Kapitel 3", not a bare number (that is a verse)
+            var isBookChapter = bookChapter.Success && BookFromName(bookChapter.Groups["b"].Value) is not null && bookChapter.Groups["b"].Value.Any(TextRepair.IsLetter);
+            var isChapter = MdChapter().Match(plain) is { Success: true } && plain.Any(TextRepair.IsLetter);   // "Kapitel 3", not a bare number (that is a verse)
             yield return isBook || isBookChapter || isChapter ? "# " + plain : line;
         }
     }
@@ -243,7 +243,7 @@ public static partial class BibleImporters
                 else if (node is XElement x)
                 {
                     if (x.Name.LocalName == "sup") sb.Append("<sup>").Append(x.Value.Trim()).Append("</sup> ");
-                    else if (x.Name.LocalName == "note" || x.Name.LocalName == "a" && (x.Attribute("type")?.Value == "note" || x.Value.Trim().Length < 6 && !x.Value.Any(char.IsLetter)))
+                    else if (x.Name.LocalName == "note" || x.Name.LocalName == "a" && (x.Attribute("type")?.Value == "note" || x.Value.Trim().Length < 6 && !x.Value.Any(TextRepair.IsLetter)))
                         sb.Append(PdfBibleLayout.NoteOpen).Append(notes.GetValueOrDefault(x.Attributes().FirstOrDefault(a => a.Name.LocalName == "href")?.Value.TrimStart('#') ?? "") ?? "").Append(PdfBibleLayout.NoteClose);
                     else { Text(x, sb); if (x.Name.LocalName is "p" or "v") sb.Append(' '); }
                 }

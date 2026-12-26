@@ -31,8 +31,17 @@ public static class BookNames
         var sb = new StringBuilder(s.Length);
         string n;
         try { n = s.Normalize(NormalizationForm.FormKC).ToLowerInvariant().Normalize(NormalizationForm.FormC); } catch (ArgumentException) { n = s.ToLowerInvariant(); }   // half a surrogate pair
-        foreach (var c in n)
+        for (var i = 0; i < n.Length; i++)
         {
+            var c = n[i];
+            // the scripts whose letters take two characters each (Hanifi Rohingya, Adlam, Chakma)
+            if (char.IsHighSurrogate(c) && i + 1 < n.Length && char.IsLowSurrogate(n[i + 1]))
+            {
+                if (CharUnicodeInfo.GetDecimalDigitValue(n, i) is >= 0 and var far) sb.Append((char)('0' + far));
+                else if (char.IsLetter(n, i) || CharUnicodeInfo.GetUnicodeCategory(n, i) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark) sb.Append(c).Append(n[i + 1]);
+                i++;
+                continue;
+            }
             var d = CharUnicodeInfo.GetDecimalDigitValue(c);
             if (d >= 0) sb.Append((char)('0' + d));
             else if (c == 'ς') sb.Append('σ');
@@ -90,10 +99,14 @@ public static class BookNames
         if (key.Length == 0) return null;
         var (_, many, _) = Data.Value;
         foreach (var k in Numbered(key) is { } n ? new[] { key, n } : [key])
-            if (many.TryGetValue(k, out var list) && list.FirstOrDefault(x => x.Langs.Contains(language)) is { Id: { } id }) return id;
+            if (many.TryGetValue(k, out var list) && list.FirstOrDefault(x => x.Langs.Contains(language)) is { Id: { } id }) return FirstOf(language, k) ?? id;
         // a name only one language has: is it this one's?
         return Find(name) is { } any && In(language, any) is { } own && Key(own) == key ? any : null;
     }
+
+    /// <summary>Some Bibles call two books the same ("2 Juan" for the second and the third letter): the first one is meant, the next comes after it.</summary>
+    static string? FirstOf(string language, string key) =>
+        Data.Value.Lists.TryGetValue(language, out var list) ? list.Split('|').Select(x => x.Split(':', 2)).Where(x => x.Length == 2 && Key(x[1]) == key).Select(x => x[0]).FirstOrDefault() : null;
 
     static string? Numbered(string key)
     {

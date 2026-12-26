@@ -62,7 +62,7 @@ public static partial class BibleImporters
                 {
                     if (inHeader || intro > 0) continue;
                     if (c.IsOpen) c.Text(open.Any(o => o.Name == "w" && o.Do.EndsWith('/')) ? r.Value.Replace("/", "") : r.Value);
-                    else if (_book is not null && _chapter > 0 && _verse > 0 && r.Value.Any(char.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, r.Value.Trim(), _book, _chapter, _verse);
+                    else if (_book is not null && _chapter > 0 && _verse > 0 && r.Value.Any(TextRepair.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, r.Value.Trim(), _book, _chapter, _verse);
                     continue;
                 }
                 var name = r.Name;
@@ -252,7 +252,7 @@ public static partial class BibleImporters
             if (r.Type == MarkupReader.Node.Text)
             {
                 if (c.IsOpen) Inline(c, r.Value, book!, chapter, verse, plainOnly: true);
-                else if (book is not null && chapter > 0 && verse > 0 && r.Value.Any(char.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, r.Value.Trim(), book, chapter, verse);
+                else if (book is not null && chapter > 0 && verse > 0 && r.Value.Any(TextRepair.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, r.Value.Trim(), book, chapter, verse);
                 continue;
             }
             if (r.Type == MarkupReader.Node.End)
@@ -268,17 +268,17 @@ public static partial class BibleImporters
                 bookIndex++; chapter = verse = 0; pending.Clear(); styles.Clear();
                 var number = Num(r.Get("bnumber", "number", "num", "nr", "bookid", "n") ?? "");
                 var named = new[] { r.Get("osisID"), r.Get("code"), r.Get("bname"), r.Get("name"), r.Get("title"), r.Get("n"), r.Get("id"), r.Get("bsname"), r.Get("abbr", "abbreviation", "shortname", "short") }
-                    .Where(x => !string.IsNullOrWhiteSpace(x) && x.Any(char.IsLetter)).Select(x => x!).ToList();
+                    .Where(x => !string.IsNullOrWhiteSpace(x) && x.Any(TextRepair.IsLetter) && x.Trim().ToLowerInvariant() is not ("n.a" or "n.a." or "n/a" or "unknown" or "none" or "null")).Select(x => x!).ToList();
                 bookName = named.FirstOrDefault() ?? number.ToString();
                 book = number is >= 1 and <= 66 ? BookData.UsfmIds[number - 1] : null;
                 // a number outside the 66 says little: the name counts, then the list Zefania uses; without a number the name
                 foreach (var x in named) book ??= resolver.Find(x);
                 book ??= LateBook(number);
-                if (book is null && number == 0 && named.Count == 0) book = bookIndex <= 66 ? BookData.UsfmIds[bookIndex - 1] : null;
+                if (book is null && named.Count == 0 && r.Get("bnumber", "number", "num", "nr", "bookid", "bname", "name") is null) book = bookIndex <= 66 ? BookData.UsfmIds[bookIndex - 1] : null;
                 // a number that was there before: the file counts wrongly, its name or its shape tells the book
                 if (book is not null && !seen.Add(book)) book = named.Select(resolver.Find).FirstOrDefault(x => x is not null && seen.Add(x));
                 book ??= Collector.Unknown(bookName + "\u0001" + bookIndex);
-                if (book[0] != '?' && (r.Get("bname") ?? r.Get("name") ?? (r.Get("n") is { } n0 && n0.Any(char.IsLetter) ? n0 : null)) is { } title) c.Title(book, title);
+                if (book[0] != '?' && (r.Get("bname") ?? r.Get("name") ?? (r.Get("n") is { } n0 && n0.Any(TextRepair.IsLetter) ? n0 : null)) is { } title) c.Title(book, title);
                 continue;
             }
             if (!c.IsOpen && XmlChapters.Contains(name)) { chapter = PlaceNumber(r.Get("cnumber", "number", "num", "nr", "n", "id", "name", "osisID")) is var n and > 0 ? n : chapter + 1; verse = 0; continue; }
@@ -373,5 +373,5 @@ public static partial class BibleImporters
     [GeneratedRegex(@"<v(?:ers|erse|er)?\s[^<>]*>", RegexOptions.IgnoreCase)] private static partial Regex VerseTag();
     [GeneratedRegex(@"(\d{1,3})\D*$")] private static partial Regex LastNumber();
     [GeneratedRegex(@"^\s*(?:b\.)?(?<b>.{2,40}?)[\s._]+(?<c>\d{1,3})[:.,_\s](?<v>\d{1,3})")] private static partial Regex PlaceOf();
-    [GeneratedRegex(@"\s(?:bname|name|n)\s*=\s*[""']([^""'\d]{0,3}\d?[^""'<>]*\p{L}[^""'<>]*)[""']", RegexOptions.IgnoreCase)] private static partial Regex XmlBookName();
+    [GeneratedRegex(@"\s(?:bname|name|n)\s*=\s*[""']([^""'\d]{0,3}\d?[^""'<>]*[\p{L}\p{Cs}][^""'<>]*)[""']", RegexOptions.IgnoreCase)] private static partial Regex XmlBookName();
 }

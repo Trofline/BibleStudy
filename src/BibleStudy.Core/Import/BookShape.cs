@@ -73,6 +73,10 @@ public static class BookShape
         return best;
     }
 
+    /// <summary>The highest number of a verse this chapter has in any way of counting; 0 for a chapter no Bible has.</summary>
+    public static int MostVerses(string book, int chapter) =>
+        Shapes.Value.TryGetValue(book, out var shapes) ? shapes.Max(s => chapter >= 1 && chapter <= s.Length ? s[chapter - 1] : 0) : 0;
+
     /// <summary>True when some way of counting has no more verses in this chapter.</summary>
     public static bool EndsWith(string book, int chapter, int verse) =>
         Shapes.Value.TryGetValue(book, out var shapes) && shapes.Any(s => chapter <= s.Length && s[chapter - 1] == verse);

@@ -34,7 +34,7 @@ public static partial class BibleImporters
             var t = held.ToString(); var kind = collect; collect = null;
             if (kind == "heading") c.Heading(book, chapter, verse, t);
             else if (kind == "number") { var numbers = Strongs(t, letter); if (numbers.Count > 0) { c.CloseWord(numbers); if (t.EndsWith(' ')) c.Gap(); } else c.LeftOut(); }
-            else if (kind == "note") { if (t.Any(char.IsLetterOrDigit)) c.Note(t); else c.LeftOut(); }
+            else if (kind == "note") { if (t.Any(ch => TextRepair.IsLetter(ch) || char.IsDigit(ch))) c.Note(t); else c.LeftOut(); }
             else if (kind == "sup") { if (t.Trim().Length > 3 || t.Any(char.IsWhiteSpace) && t.Trim().Length > 2) c.Text(t); else if (Strongs(t) is { Count: > 0 } numbers) c.CloseWord(numbers); else c.LeftOut(); }
             else c.LeftOut();
         }
@@ -111,7 +111,7 @@ public static partial class BibleImporters
     [GeneratedRegex(@"^W([HG]\d{1,5})[a-z]?(?:\([a-z0-9]+\))?$")] private static partial Regex GbfWord();
     [GeneratedRegex(@"^(?:F[BIOUSVNLPCTKDE]|F[biousvnlpctkde]|P[IF]\d?|P[if]|Rf|Ts|H[IBR]|D[DTNSO]|D[dtnso]|J[LRCF]|C[A]|Z[ABGHJOPR]\w?)$")] private static partial Regex GbfPair();
     [GeneratedRegex(@"\b(?:big|small) ([\u05D0-\u05EA][\u0591-\u05C7]*) /(?:big|small)\s*")] private static partial Regex HebrewSize();
-    [GeneratedRegex(@"&lt;(/?[a-zA-Z][a-zA-Z0-9]{0,8}(?:\s[^&<>]{0,200})?/?)&gt;")] private static partial Regex EscapedTag();
+    [GeneratedRegex(@"(?<!&lt;)&lt;(/?[a-zA-Z][a-zA-Z0-9]{0,8}(?:\s[^&<>]{0,200})?/?)&gt;")] private static partial Regex EscapedTag();
     [GeneratedRegex(@"\{\s*(?:[Nn]ote|[Ff]n|[Ff]ootnote)\s*:\s*(?<n>[^{}]*)\}|\{[\u05E4\u05E1]\}")] private static partial Regex BraceNote();
     [GeneratedRegex(@"(?:^|[\s_-])(?:foot)?note(?:s|mark|text|ref)?(?:$|[\s_-])|^fn\d*$|^popup$", RegexOptions.IgnoreCase)] private static partial Regex NoteClass();
     [GeneratedRegex(@"\\(?:cf\d|par\b|'[0-9a-fA-F]{2}|u-?\d{2,5}|i\b|b\b|super|plain|pard|f\d|fs\d|ul\b|rtf|line\b|tab\b|nosupersub|viewkind|lang\d|ltrch|rtlch|qc|ql|uc\d)")] private static partial Regex RtfHint();

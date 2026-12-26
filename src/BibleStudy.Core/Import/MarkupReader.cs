@@ -31,7 +31,8 @@ public sealed class MarkupReader(string text)
     {
         while (_pos < text.Length)
         {
-            if (text[_pos] == '<' && _pos + 1 < text.Length)
+            // "<<E>>": quotation marks around a word of one letter, not a tag
+            if (text[_pos] == '<' && _pos + 1 < text.Length && !(_pos > 0 && text[_pos - 1] == '<'))
             {
                 var next = text[_pos + 1];
                 if (next == '!')

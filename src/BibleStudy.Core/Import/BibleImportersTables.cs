@@ -190,7 +190,7 @@ public static partial class BibleImporters
         if (rows.Count == 0) return false;
         // the first row is a heading when it has no number where all the others have one
         var sample = rows.Skip(1).Take(400).ToList();
-        if (names is null && sample.Count > 0 && Enumerable.Range(0, rows[0].Length).Any(i => rows[0][i].Any(char.IsLetter) && !rows[0][i].Any(char.IsDigit) && sample.Count(r => i < r.Length && VerseNumbers(r[i]).From > 0 && r[i].Length < 9) > sample.Count * 0.8))
+        if (names is null && sample.Count > 0 && Enumerable.Range(0, rows[0].Length).Any(i => rows[0][i].Any(TextRepair.IsLetter) && !rows[0][i].Any(char.IsDigit) && sample.Count(r => i < r.Length && VerseNumbers(r[i]).From > 0 && r[i].Length < 9) > sample.Count * 0.8))
         { names = rows[0]; rows.RemoveAt(0); }
         else if (names is null && sample.Count > 0 && rows[0].Any(f => ReferenceNamesOfColumn.Contains(ColumnKey(f))) && rows[0].Any(f => TextNamesOfColumn.Contains(ColumnKey(f)))) { names = rows[0]; rows.RemoveAt(0); }
         if (names is not null && names.Any(n => n.StartsWith("orig_", StringComparison.Ordinal))) names = [.. names.Select(n => n switch { "orig_book_index" => "book", "orig_chapter" => "chapter", "orig_verse" => "verse", _ => n })];
@@ -286,10 +286,13 @@ public static partial class BibleImporters
         var myBible = columns.ContainsKey("info") && all.Take(3000).Any(r => mainAt.Book >= 0 && int.TryParse(r[mainAt.Book], out var n) && n > 100) || named.Count > 0 && named.Keys.All(k => k % 10 == 0 || k > 100) && named.Count > 20;
         var language = head.Language ?? GuessOf(all.Select(r => r[mainAt.Text]), languageCode);
         var books = new BookResolver(language, named.Values.Select(n => n.Name));
+        // a number stands for a book of the 66 only when the names in the file say so too (a New Testament may count from 1)
+        var told = named.Select(x => (x.Key, Id: x.Value.Id ?? books.Find(x.Value.Name))).Where(x => x.Id is not null).ToList();
+        var usual = told.Count < 3 || told.Count(x => NumberedBook(x.Key) == x.Id) * 2 > told.Count;
         string? ByNumber(int n)
         {
             if (myBible) return MyBible.GetValueOrDefault(n) ?? (named.TryGetValue(n, out var y) ? books.Find(y.Name) ?? (y.Short is { } ys ? books.Find(ys) : null) : null);
-            if (named.TryGetValue(n, out var x)) return x.Id ?? books.Find(x.Name) ?? (x.Short is { } s ? books.Find(s) : null) ?? NumberedBook(n);
+            if (named.TryGetValue(n, out var x)) return x.Id ?? books.Find(x.Name) ?? (x.Short is { } s ? books.Find(s) : null) ?? (usual ? NumberedBook(n) : null) ?? Collector.Unknown(x.Name.Length > 0 ? x.Name : n.ToString(CultureInfo.InvariantCulture));
             return NumberedBook(n);
         }
         _rtfCodePage = RtfCodePage(all.Select(r => r[mainAt.Text]), language);
@@ -398,7 +401,7 @@ public static partial class BibleImporters
             if (Codes) foreach (var name in new[] { "id", "usfm", "code", "abbrev", "abbreviation", "shortname", "short_name", "book", "b" }) if (Get(o, name) is { ValueKind: JsonValueKind.String } v && v.GetString()!.ToUpperInvariant() is { Length: 3 } code && BookData.IsBook(code)) return code;
             string? said = null;
             foreach (var name in new[] { "id", "usfm", "osis", "code", "abbrev", "abbreviation", "shortname", "short_name", "name", "commonname", "bookname", "book_name", "book", "title", "b", "book_usfm", "englishname", "longname" })
-                if (Get(o, name) is { ValueKind: JsonValueKind.String } v && v.GetString() is { Length: > 0 } s) { if (books.Find(s) is { } id && !(s.All(char.IsDigit))) return id; if (s.Any(char.IsLetter) && name != "id") said ??= s; }
+                if (Get(o, name) is { ValueKind: JsonValueKind.String } v && v.GetString() is { Length: > 0 } s) { if (books.Find(s) is { } id && !(s.All(char.IsDigit))) return id; if (s.Any(TextRepair.IsLetter) && name != "id") said ??= s; }
             foreach (var name in new[] { "nr", "number", "book_nr", "booknumber", "book_id", "bookid", "book", "id", "b", "order" })
                 if (Get(o, name) is { } v && int.TryParse(Str(v), out var n) && NumberedBook(n) is { } id && said is null) return id;
             if (said is not null) _lostName = said;

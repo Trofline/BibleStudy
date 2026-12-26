@@ -60,7 +60,8 @@ public static partial class TextDecoder
     }
 
     /// <summary>The set of files that belong together, told from a piece of each; null when they are Unicode.</summary>
-    public static string? Common(IReadOnlyList<byte[]> files)
+    /// <returns>The set, and whether it is certain: then every file is read in it, otherwise it only counts for it.</returns>
+    public static (string? Set, bool Sure) Common(IReadOnlyList<byte[]> files)
     {
         using var ms = new MemoryStream();
         foreach (var b in files)
@@ -69,7 +70,7 @@ public static partial class TextDecoder
             var from = Math.Max(0, b.AsSpan().IndexOfAnyExceptInRange((byte)0, (byte)127) - 40);
             ms.Write(b, from, Math.Min(b.Length - from, 12_000)); ms.WriteByte(0x0A);
         }
-        return ms.Length > 2_000 && Decode(ms.ToArray()) is { Unsure: false, Charset: not "utf-8" } r ? r.Charset : null;
+        return ms.Length > 2_000 && Decode(ms.ToArray()) is { Charset: not "utf-8" } r ? (r.Charset, !r.Unsure) : (null, false);
     }
 
     static bool Starts(byte[] b, params byte[] head) => b.Length >= head.Length && b.AsSpan(0, head.Length).SequenceEqual(head);
@@ -222,11 +223,11 @@ public static partial class TextDecoder
             var prev = i > 0 ? text[i - 1] : ' '; var next = i + 1 < text.Length ? text[i + 1] : ' ';
             var cat = char.GetUnicodeCategory(c);
             // a lone letter that is no word of any language ("\u00C2 " for a sign of the print)
-            if (c is '‰' or '†' or '‡' or '„' or '‚' && char.IsLetter(prev) || c == '•' && char.IsLetter(prev) != char.IsLetter(next)) wrong++;
+            if (c is '‰' or '†' or '‡' or '„' or '‚' && char.IsLetter(prev) || c == '•' && char.IsLetter(prev) != char.IsLetter(next) || c == '–' && char.IsLower(prev) && char.IsLower(next)) wrong++;
             if (mostlyLatin && char.IsLetter(c) && !char.IsLetter(prev) && !char.IsLetter(next) && prev != '\'' && next != '\'' && !(prev is ' ' or '\u201C' or '(' or '"' or '\n' && "àáâéèêìíòóôùúåæøőÀÁÉÈÊÍÌÓÒÔÚÙÅÆØŐãñõĩũýỳ".Contains(c))) wrong++;
             if (cat == UnicodeCategory.NonSpacingMark && !char.IsLetter(prev) && char.GetUnicodeCategory(prev) != UnicodeCategory.NonSpacingMark) wrong++;
             // quotation marks where they belong
-            if (c is '“' or '‘' or '«' or '„' && !char.IsLetterOrDigit(prev) && char.IsLetter(next) || c is '”' or '’' or '»' && !char.IsWhiteSpace(prev) && !char.IsLetter(next) || c == '’' && char.IsLetter(prev) && char.IsLetter(next) || c is '—' or '–' or '…') right++;
+            if (c is '“' or '‘' or '«' or '„' && !char.IsLetterOrDigit(prev) && char.IsLetter(next) || c is '”' or '’' or '»' && !char.IsWhiteSpace(prev) && !char.IsLetter(next) || c == '’' && char.IsLetter(prev) && char.IsLetter(next) || c is '—' or '…' || c == '–' && !(char.IsLetter(prev) && char.IsLetter(next))) right++;
             if (english && char.IsLetter(c)) wrong++;
             // "ìLet": a small letter in front of a capital
             if (mostlyLatin && char.IsLower(c) && char.IsAsciiLetterUpper(next) && !char.IsLetter(prev)) wrong++;

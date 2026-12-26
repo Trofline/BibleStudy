@@ -16,7 +16,7 @@ public static partial class BibleImporters
             if (pages.Count > 1 && IsContents(html)) continue;
             // "GEN01.htm": the pages eBible.org gives out name the chapter
             if (PageName().Match(AnyPath.FileName(name)) is { Success: true } file && BookData.IsBook(file.Groups[1].Value.ToUpperInvariant()) && Num(file.Groups[2].Value) is > 0 and < 152 and var chapter)
-                yield return $"# {file.Groups[1].Value.ToUpperInvariant()} {chapter}";
+                yield return $"# {ChapterMark}{file.Groups[1].Value.ToUpperInvariant()} {chapter}";
             foreach (var line in HtmlPageLines(name, html, notes, callers)) yield return line;
         }
     }
@@ -38,14 +38,14 @@ public static partial class BibleImporters
     static IEnumerable<string> HtmlPageLines(string page, string html, Dictionary<string, string> notes, HashSet<string> callers)
     {
         var r = new MarkupReader(html);
-        var line = new StringBuilder(); var lines = new List<string>(); var heading = false;
+        var line = new StringBuilder(); var lines = new List<string>(); var heading = false; var chapterHead = false;
         var open = new Stack<(string Name, bool Red)>();
         void Flush()
         {
             var t = Whitespace().Replace(line.ToString(), " ").Trim(); line.Clear();
             var bare = t.AsSpan().IndexOfAnyInRange('\uE000', '\uE00F') < 0 ? t : NotesAndMarks().Replace(t, "").Trim();
             if (bare.Length == 0) { if (t.Length > 0) line.Append(t); return; }   // a mark of the words of Jesus goes on into the next line
-            lines.Add(heading ? "# " + bare.Replace("<sup>", "").Replace("</sup>", "") : t);
+            lines.Add(heading ? (chapterHead ? "# " + ChapterMark : "# ") + bare.Replace("<sup>", "").Replace("</sup>", "") : t);
         }
         while (r.Read())
         {
@@ -53,7 +53,7 @@ public static partial class BibleImporters
             var name = r.Name;
             if (r.Type == MarkupReader.Node.End)
             {
-                if (HtmlBlocks.Contains(name)) { Flush(); heading = false; }
+                if (HtmlBlocks.Contains(name)) { Flush(); heading = chapterHead = false; }
                 if (open.Any(o => o.Name == name)) while (open.Count > 0) { var o = open.Pop(); if (o.Red) line.Append(JesusClose); if (o.Name == name) break; }
                 continue;
             }
@@ -65,7 +65,7 @@ public static partial class BibleImporters
             {
                 Flush();
                 if (FootnoteClass().IsMatch(cls)) { r.Skip(); continue; }
-                heading = name.Length == 2 && name[0] == 'h' && char.IsDigit(name[1]) || HeadingClass().IsMatch(cls);
+                heading = name.Length == 2 && name[0] == 'h' && char.IsDigit(name[1]) || HeadingClass().IsMatch(cls); chapterHead = heading && ExplicitChapter().IsMatch(cls);
                 if (!r.IsEmpty) open.Push((name, false));
                 continue;
             }
@@ -94,7 +94,7 @@ public static partial class BibleImporters
                 {
                     var both = ChapterVerse().Match(inner + " ");
                     if (both.Success) { Flush(); line.Append(both.Groups[1].Value).Append(':').Append(both.Groups[2].Value).Append(' '); }
-                    else if (chapterClass) { Flush(); lines.Add("# " + inner); }
+                    else if (chapterClass) { Flush(); lines.Add("# " + (ExplicitChapter().IsMatch(cls) ? ChapterMark : "") + inner); }
                     else line.Append("<sup>").Append(inner).Append("</sup>");
                     r.Skip();
                     continue;
@@ -190,6 +190,7 @@ public static partial class BibleImporters
     [GeneratedRegex(@"(?:^|[\s_-])(?:v|vn|vs|vers|verse|versenum|versenumber|verse-?n(?:um(?:ber)?|r|o)?|v-?num|vnumber|verset)\d*(?:$|[\s_])", RegexOptions.IgnoreCase)] private static partial Regex VerseClass();
     [GeneratedRegex(@"(?:^|[\s_-])(?:c|cn|cnum|chapter|chapternum|chapter-?num(?:ber)?|chapterlabel|psalmlabel|c-num|dropcap)(?:$|[\s_])", RegexOptions.IgnoreCase)] private static partial Regex ChapterClass();
     [GeneratedRegex(@"(?:^|\s)(?:tnav|bnav|nav\w*|toc|menu|breadcrumbs?|navigation|pagination|copyright)(?:$|\s)", RegexOptions.IgnoreCase)] private static partial Regex NavigationClass();
+    [GeneratedRegex(@"(?:^|[\s_-])(?:chapterlabel|psalmlabel|chapter-?num(?:ber)?)(?:$|[\s_])", RegexOptions.IgnoreCase)] private static partial Regex ExplicitChapter();
     [GeneratedRegex(@"(?:^|\s)(?:s|s1|s2|s3|ms|ms1|mt|mt1|mt2|d|sp|heading\w*|section-?(?:head|title)\w*|subtitle|title|chapterlabel|psalmlabel|pericope)(?:$|\s)", RegexOptions.IgnoreCase)] private static partial Regex HeadingClass();
     [GeneratedRegex(@"(?:^|[\s_-])(?:foot|end)notes?(?:$|[\s_-])|^f$", RegexOptions.IgnoreCase)] private static partial Regex FootnoteClass();
     [GeneratedRegex(@"(?:^|[\s_-])(?:cross-?ref\w*|xref\w*|x|parallel|strong\w*|morph)(?:$|[\s_-])", RegexOptions.IgnoreCase)] private static partial Regex CrossClass();

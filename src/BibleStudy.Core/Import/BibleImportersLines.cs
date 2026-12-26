@@ -30,7 +30,7 @@ public static partial class BibleImporters
     {
         var lines = source.Select(l => l.Trim().TrimStart('\uFEFF')).ToList();
         var places = new Match?[lines.Count];
-        for (var i = 0; i < lines.Count; i++) if (lines[i].Length > 4 && FullPlace().Match(lines[i]) is { Success: true } m && Num(m.Groups["v"].Value) <= 176 && m.Groups["b"].Value.Any(char.IsLetter)) places[i] = m;
+        for (var i = 0; i < lines.Count; i++) if (lines[i].Length > 4 && FullPlace().Match(lines[i]) is { Success: true } m && Num(m.Groups["v"].Value) is > 0 and <= 176 && Num(m.Groups["c"].Value) is > 0 and <= 151 && (m.Groups["b"].Value.Any(TextRepair.IsLetter) || m.Groups["b"].Value.StartsWith("??", StringComparison.Ordinal))) places[i] = m;
         var books = new BookResolver(language, lines.Where(l => l.Length is > 2 and < 60).Take(60_000).Select(l => l.TrimStart('#', ' ')).Concat(places.Where(p => p is not null).Take(60_000).Select(p => p!.Groups["b"].Value)));
         var known = places.Count(p => p is not null && books.Find(p.Groups["b"].Value) is not null);
         var filled = lines.Count(l => l.Length > 0);
@@ -49,7 +49,7 @@ public static partial class BibleImporters
 
         string? book = null; var seen = new HashSet<string>(); var had = new HashSet<int>(); (string?, int) hadIn = default; int chapter = 0, last = 0; var blank = true;
         var pending = new List<string>();
-        var bare = false;
+        var bare = false; var byName = false; (string?, int) headed = default;   // the chapters have headings like "Genesis 3"
         for (var i = 0; i < lines.Count; i++)
         {
             var line = lines[i];
@@ -59,6 +59,7 @@ public static partial class BibleImporters
             if (line[0] == '#' && line.TrimStart('#') is { Length: > 0 } title) { if (!Heading(Clean(title), true, i) && book is not null && chapter > 0) pending.Add(Clean(title)); continue; }
             if (style == LineStyle.Markdown) line = line.TrimStart('>', ' ');
             // "[Numeri 3:50]" stands on a line of its own: the next one is its text, whatever stands in it
+            if (chapter > 0 && last == 0) headed = (book, chapter);
             if (bare && places[i] is { } odd && books.Find(odd.Groups["b"].Value) is { } oddBook && (oddBook != book || Num(odd.Groups["v"].Value) != last + 1) && odd.Groups["t"].Value is not ("]" or ")")) places[i] = null;
             bare = false;
             if (places[i] is { } place && (byPlace || books.FindTitle(place.Groups["b"].Value) is not null))
@@ -69,7 +70,7 @@ public static partial class BibleImporters
                 {
                     book = named; chapter = Num(place.Groups["c"].Value); last = Num(place.Groups["v"].Value);
                     bare = place.Groups["t"].Value is "]" or ")";
-                    Put(place.Groups["t"].Value is "]" or ")" ? "" : dashed ? Dash().Replace(place.Groups["t"].Value, "") : place.Groups["t"].Value, place.Groups["e"].Success ? Num(place.Groups["e"].Value) : 0, byPlace);
+                    Put(place.Groups["t"].Value is "]" or ")" ? "" : dashed ? Dash().Replace(TextOf(line, place), "") : TextOf(line, place), EndOf(place), byPlace);
                     continue;
                 }
             }
@@ -102,7 +103,7 @@ public static partial class BibleImporters
                         text.Append(line, from, m.Index - from); from = m.Index + m.Length;
                         // a raised number that goes back in the count belongs to a note, not to a verse
                         // (a few Bibles print verses in another order: a number that was not there yet is one)
-                        if (n == 0 || last > 0 && n <= last && n != 1 && Seen(n, true) || n == 1 && last == 1 || n > last + 3 && last > 0 && marks.Any(x => x.Index > m.Index && VerseNumbers(Said(x)).From == last + 1)) { if (text.Length > 0) text.Append(Anchor); c.Log.Add(ImportLog.Kind.CodesRemoved); continue; }
+                        if (n == 0 || last > 0 && n <= last && n != 1 && Seen(n, true) || n == 1 && last == 1 || n > last + 3 && last > 0 && marks.Any(x => x.Index > m.Index && VerseNumbers(Said(x)).From == last + 1) && !Moved(n, i, m.Index)) { if (text.Length > 0) text.Append(Anchor); c.Log.Add(ImportLog.Kind.CodesRemoved); continue; }
                         if (Clean(text.ToString()) is { Length: > 0 } before && last > 0) Put(before, end);
                         text.Clear();
                         Next(n); end = to;
@@ -120,21 +121,35 @@ public static partial class BibleImporters
             if (vm.Success && book is not null && !byPlace && Num(vm.Groups["v"].Value) is var number && number > 0 && (chapter > 0 || number == 1) && (last == 0 || number == 1 && last > 1 || number > last && (perLine && number <= 176 || number <= last + 3 || number <= last + 20 && StartOfNext(i) == number + 1) || number < last && !Seen(number, true) && (StartOfNext(i) == number + 1 || number == last - 1)))
             {
                 if (chapter == 0) chapter = 1;
-                var t = vm.Groups["d"].Success && !dashedVerse ? vm.Groups["d"].Value + vm.Groups["t"].Value : vm.Groups["t"].Value; Next(number);
-                var end = vm.Groups["e"].Success ? Num(vm.Groups["e"].Value) : 0;
+                var t = vm.Groups["d"].Success && !dashedVerse ? vm.Groups["d"].Value + vm.Groups["t"].Value : TextOf(line, vm); Next(number);
+                var end = EndOf(vm);
                 while (split && NextNumber(t, last, StartOfNext(i)) is { } at) { Put(t[..at.Start], end); end = 0; Next(at.Number); t = t[at.End..]; }
                 Put(t, end);
             }
             else if (book is not null && chapter > 0 && last > 0)
             {
                 // a verse that continues in the next line; after an empty line it is something between the verses
-                if (byPlace && wasBlank) { if (line.Any(char.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, line, book, chapter, last); continue; }
+                if (byPlace && wasBlank) { if (line.Any(TextRepair.IsLetter)) c.Log.Add(ImportLog.Kind.TextOutside, line, book, chapter, last); continue; }
                 while (split && NextNumber(line, last, StartOfNext(i)) is { } at) { Put(line[..at.Start]); Next(at.Number); line = line[at.End..]; }
                 Put(line);
             }
         }
 
+        // Isaiah 38 with its verses 21 and 22 behind verse 6: the chapter has that many verses, and the number does not come again where it belongs
+        bool Moved(int n, int at, int behind)
+        {
+            if (n > BookShape.MostVerses(book!, chapter)) return false;
+            for (var k = at; k < Math.Min(lines.Count, at + 400); k++)
+            {
+                if (k > at && lines[k].StartsWith('#') && (ChapterOf(lines[k].TrimStart('#', ' ', ChapterMark)) > 0 || MdBookChapter().IsMatch(lines[k]))) break;
+                foreach (Match x in MdVerseMark().Matches(lines[k])) if ((k > at || x.Index > behind) && VerseNumbers(x.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value).From == n) return false;
+            }
+            return true;
+        }
+
         int NextAt(int i) { for (var k = i + 1; k < Math.Min(lines.Count, i + 4); k++) if (lines[k].Length > 0) return k; return 0; }
+
+        string? LineBefore(int i) { for (var k = i - 1; k >= Math.Max(0, i - 3); k--) if (lines[k].Length > 0) return lines[k].Trim('#', ' ', '*'); return null; }
 
         string? NextLine(int i) { for (var k = i + 1; k < Math.Min(lines.Count, i + 4); k++) if (lines[k].Length > 0) return lines[k]; return null; }
 
@@ -145,7 +160,8 @@ public static partial class BibleImporters
         }
 
         // verse 1 after higher verses without a heading in between: the next chapter has begun
-        void Next(int n) { if (n == 1 && last > 1) chapter++; last = n; Seen(n); }
+        // (a few Bibles put verses in another order, "3 4 1 2": verse 1 of a chapter that has a heading and no verse 1 yet is its own)
+        void Next(int n) { if (n == 1 && last > 1 && (headed != (book, chapter) || Seen(1, true))) chapter++; last = n; Seen(n); }
 
         bool Seen(int n, bool only = false) { if (hadIn != (book, chapter)) { hadIn = (book, chapter); had.Clear(); } return only ? had.Contains(n) : !had.Add(n); }
 
@@ -157,7 +173,7 @@ public static partial class BibleImporters
             if (text.Contains(PdfBibleLayout.NoteOpen))
                 text = InlineNote().Replace(text, m =>
                 {
-                    if (!m.Groups[1].Value.Any(char.IsLetterOrDigit)) return Anchor.ToString();
+                    if (!m.Groups[1].Value.Any(ch => TextRepair.IsLetter(ch) || char.IsDigit(ch))) return Anchor.ToString();
                     var letter = c.NextLetter(); c.Note(book, chapter, last, letter, m.Groups[1].Value);
                     return PdfBibleLayout.NoteOpen + letter + PdfBibleLayout.NoteClose;
                 });
@@ -184,15 +200,25 @@ public static partial class BibleImporters
         {
             text = text.Trim().Trim('*', '_', '=', '-', '~', ' ').TrimEnd(':').Trim();
             if (text.Length is 0 or > 120 || !sure && text.Any(ch => ch is >= '\uE000' and <= '\uE00F')) return false;
+            // the file itself says that this is the number of a chapter: nothing has to be guessed, also where only parts of a book are there
+            if (text[0] == ChapterMark)
+            {
+                text = text.TrimStart(ChapterMark, ' ');
+                if (text.Length == 0) return true;
+                if (text.Length is > 4 and < 8 && text[3] == ' ' && BookData.IsBook(text[..3]) && Num(text[4..]) is > 0 and var page) { book = text[..3]; seen.Add(book); chapter = page; last = 0; byName = false; pending.Clear(); return true; }
+                if (book is not null && ChapterOf(text) is var told && told > chapter && chapter > 0) { chapter = told; last = 0; byName = false; pending.Clear(); return true; }
+            }
             // (a heading between the number of the chapter and its first verse is one of the text: "A Prayer of Moses", "A Song of loves")
             // "## 1" is a chapter, not the first book (book numbers are only for other formats)
-            if (ChapterOf(text) is var n and > 0 && (sure ? chapter == 0 || !(last == 0 && n != 1 && n != chapter && n != chapter + 1) && (last < 2 || FirstNumber(at) is not { } on || on <= last) && (text.Any(char.IsLetter) || n == chapter + 1) || last > 0 && (FirstNumber(at) is not { } f || f == 1 || f <= last) : text.Any(char.IsLetter) || BareChapter(n, at)))
+            if (ChapterOf(text) is var n and > 0 && (sure ? chapter == 0 || !(last == 0 && n != 1 && n != chapter && n != chapter + 1) && (last < 2 || FirstNumber(at) is not { } on || on <= last) && (text.Any(TextRepair.IsLetter) || n == chapter + 1) || last > 0 && (FirstNumber(at) is not { } f || f == 1 || f <= last)
+                // "Day 2" inside the first chapter of Genesis: the verses count on
+                : text.Any(TextRepair.IsLetter) ? MdChapter().IsMatch(text) || StartsBook(at) : BareChapter(n, at)))
             {
-                if (book is null && !text.Any(char.IsLetter)) return true;
+                if (book is null && !text.Any(TextRepair.IsLetter)) return true;
                 chapter = n; last = 0; pending.Clear();
                 return true;
             }
-            if (!text.Any(char.IsLetter)) return sure;
+            if (!text.Any(TextRepair.IsLetter)) return sure;
             // the next verse, though the name of a book may be in it ("18 … and he begat Enoch")
             var isVerse = !sure && chapter > 0 && MdVerseLine().Match(text) is { Success: true } next && Num(next.Groups["v"].Value) == last + 1;
             // "John 2" after "John 1" is a chapter of John, not another name of his second letter
@@ -202,17 +228,17 @@ public static partial class BibleImporters
             var goesOn = withChapter is not null && withChapter == book && Num(bc.Groups["c"].Value) > chapter || book is not null && last == 0 && (chapter > 1 || chapter == 1 && Array.IndexOf(OneChapter, book) < 0);
             // the page of chapter 1 has the name of the book on it once more
             if (!isVerse && book is not null && withChapter != book && chapter == 1 && last == 0 && pending.Count == 0 && (books.FindTitle(text) ?? books.Find(text)) == book) { c.Title(book!, text); return true; }
-            var before = !sure && !goesOn && text.Length <= 60 && NextLine(at) is { } following && following.Length <= text.Length + 4 && following.StartsWith(text, StringComparison.Ordinal) && MdBookChapter().Match(following) is { Success: true } first && first.Groups["b"].Value == text && Num(first.Groups["c"].Value) == 1;
-            if (before) { book = books.FindTitle(text) ?? books.Find(text) ?? Collector.Unknown(text); seen.Add(book); c.Title(book, text); chapter = last = 0; pending.Clear(); return true; }
+            var before = !goesOn && text.Length <= 110 && NextLine(at)?.TrimStart('#', ' ') is { } following && following.Length <= text.Length + 4 && following.StartsWith(text, StringComparison.Ordinal) && MdBookChapter().Match(following) is { Success: true } first && first.Groups["b"].Value == text && Num(first.Groups["c"].Value) == 1;
+            if (before) { book = books.FindTitle(text) ?? ((books.Find(text) ?? LongTitle(text, books)) is { } near && !seen.Contains(near) ? near : null) ?? Collector.Unknown(text); seen.Add(book); c.Title(book, text); chapter = last = 0; pending.Clear(); return true; }
             // whatever the line says: behind it stand chapter 1 and verse 1, so a book begins ("Levitska", "1", "1 …")
-            if (!sure && !isVerse && text.Length <= 80 && (book is null || last > 0) && char.IsLetterOrDigit(text[^1]) | text[^1] is ')' && NextAt(at) is var one and > 0 && lines[one].Trim('*', ' ', '.') is { Length: < 24 } start && (start == "1" || ChapterOf(start) == 1) && FirstNumber(one) == 1)
+            if (!sure && !isVerse && text.Length <= 80 && (book is null || last > 0) && (TextRepair.IsLetter(text[^1]) || char.IsDigit(text[^1])) | text[^1] is ')' && NextAt(at) is var one and > 0 && lines[one].Trim('*', ' ', '.') is { Length: < 24 } start && (start == "1" || ChapterOf(start) == 1) && FirstNumber(one) == 1)
             {
                 book = books.FindTitle(text) ?? books.Find(text) ?? LongTitle(text, books) ?? Collector.Unknown(text); seen.Add(book);
                 c.Title(book, text); chapter = last = 0; pending.Clear();
                 return true;
             }
             if (bc.Success && withChapter is null && book is { Length: > 1 } && book[0] == '?' && book[1..] == bc.Groups["b"].Value) withChapter = book;
-            var found = goesOn ? null : sure ? books.FindTitle(text) ?? (withChapter is null && !(book is not null && chapter > 0 && last == 0) && StartsBook(at) && (books.Find(text) ?? LongTitle(text, books)) is { } any && !seen.Contains(any) ? any : null) : text.Length <= 60 ? books.FindTitle(text) ?? (!isVerse && text.Length >= 4 && char.IsLetterOrDigit(text[^1]) && FirstNumber(at) == 1 && StartsBook(at) && books.Find(text) is { } other && !seen.Contains(other) ? other : null) : null;
+            var found = goesOn ? null : sure ? books.FindTitle(text) ?? (withChapter is null && !(book is not null && chapter > 0 && last == 0) && StartsBook(at) && (books.Find(text) ?? LongTitle(text, books)) is { } any && !seen.Contains(any) ? any : null) : text.Length <= 60 ? books.FindTitle(text) ?? (!isVerse && text.Length >= 4 && (TextRepair.IsLetter(text[^1]) || char.IsDigit(text[^1])) && FirstNumber(at) == 1 && StartsBook(at) && books.Find(text) is { } other && !seen.Contains(other) ? other : null) : null;
             if (!sure && !goesOn && !isVerse && found is null && text.Length > 12 && !char.IsPunctuation(text[^1])) found = LongTitle(text, books);
             if (found is not null)
             {
@@ -227,9 +253,11 @@ public static partial class BibleImporters
             if (bc.Success && (withChapter ?? (sure ? books.Find(bc.Groups["b"].Value) : null)) is { } b2)
             {
                 var ch = Num(bc.Groups["c"].Value);
-                if (!sure && !(b2 == book && ch == chapter + 1 || ch == 1 || StartsBook(at))) return false;
+                if (!sure && !(b2 == book && (ch == chapter + 1 || byName && ch > chapter) || ch == 1 || StartsBook(at) || LineBefore(at) == bc.Groups["b"].Value)) return false;
+                // "HE 5" over verse 33 of Psalm 119 is the fifth letter, not Hebrews
+                if (sure && b2 != book && ch != 1 && last > 1 && bc.Groups["b"].Value.Length <= 4 && !StartsBook(at) && LineBefore(at) != bc.Groups["b"].Value) return false;
                 if (b2 != book) c.Title(b2, bc.Groups["b"].Value);
-                book = b2; seen.Add(b2); chapter = ch; last = 0; pending.Clear();
+                book = b2; seen.Add(b2); chapter = ch; last = 0; byName = true; pending.Clear();
                 return true;
             }
             return false;
@@ -250,24 +278,36 @@ public static partial class BibleImporters
         }
 
         // an ordinary line that is a name of a book: only when the count of the verses begins anew after it
-        bool StartsBook(int at) => FirstNumber(at) is not { } n || n != last + 1 || n == 1;
+        bool StartsBook(int at) => last == 0 || FirstNumber(at) is not { } n || n == 1 || n <= last || n > last + 4;
 
         int? FirstNumber(int at)
         {
+            var title = lines[at].Trim('#', ' ', '*'); int? other = null;
             for (var k = at + 1; k < Math.Min(lines.Count, at + 14); k++)
             {
                 var l = lines[k];
                 if (l.Length == 0) continue;
-                if (l[0] == '#') { if (l.Any(char.IsDigit) || ChapterOf(l.TrimStart('#', ' ')) > 0) return 1; continue; }   // a heading of a section says nothing
-                if (MdVerseMark().Match(l) is { Success: true } m && (style == LineStyle.Markdown || m.Value[0] == '<')) return VerseNumbers(m.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value).From;
-                if (MdVerseLine().Match(l) is { Success: true } v) return Num(v.Groups["v"].Value);
+                if (l[0] == '#')
+                {
+                    // a heading of a section says nothing; the one of a chapter does, but "-5-" under "HE" is a letter of Psalm 119
+                    if (l.Contains(ChapterMark) || l.TrimStart('#', ' ') is var head && (head.StartsWith(title, StringComparison.Ordinal) || ChapterOf(head) == 1)) return 1;
+                    if (l.Any(char.IsDigit) || ChapterOf(head) > 0) other = 1;
+                    continue;
+                }
+                if (MdVerseMark().Match(l) is { Success: true } m && (style == LineStyle.Markdown || m.Value[0] == '<')) return VerseNumbers(m.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value).From is var marked && other is not null && marked != last + 1 ? other : marked;
+                if (MdVerseLine().Match(l) is { Success: true } v) return Num(v.Groups["v"].Value) is var plain && other is not null && plain != last + 1 ? other : plain;
                 if (l.Length < 30 && ChapterOf(l) > 0) return 1;
             }
-            return null;
+            return other;
         }
 
         string Clean(string s) => style == LineStyle.Markdown ? MdPlain(s) : style == LineStyle.Rich ? s.Replace("<sup>", "").Replace("</sup>", "").Trim() : s.Trim();
     }
+
+    /// <summary>The last verse of a span ("4-6"); 0 when there is none, also for "4 – 3 000 talents", where the text begins with a dash and a number.</summary>
+    static int EndOf(Match m) => m.Groups["e"].Success && Num(m.Groups["e"].Value) is var e && e > Num(m.Groups["v"].Value) ? e : 0;
+
+    static string TextOf(string line, Match m) => m.Groups["e"].Success && EndOf(m) == 0 && Num(m.Groups["e"].Value) != Num(m.Groups["v"].Value) ? line[(m.Groups["v"].Index + m.Groups["v"].Length)..].Trim() : m.Groups["t"].Value;
 
     /// <summary>A line of Markdown without its signs; what only looks like one stays (some languages write tones and clicks with * _ or `).</summary>
     static string MdPlain(string s)
@@ -284,11 +324,13 @@ public static partial class BibleImporters
     /// <summary>The words this text writes beside the number of a chapter ("Kapitel 3", "Capitolul 3", "3. fejezet"), found because they come again and again with other numbers.</summary>
     static HashSet<string> ChapterWords(List<string> lines, BookResolver books)
     {
+        // the file marks its chapters itself: "Day 1", "Day 2" are headings of the text
+        if (lines.Count(l => l.Contains(ChapterMark)) > 2) return [];
         var count = new Dictionary<string, HashSet<int>>();
         foreach (var l in lines)
         {
             if (l.Length > 40) continue;
-            if (WordNumber().Match(l.TrimStart('#', ' ')) is not { Success: true } m) continue;
+            if (WordNumber().Match(l.TrimStart('#', ' ', ChapterMark)) is not { Success: true } m) continue;
             var w = (m.Groups[1].Success ? m.Groups[1] : m.Groups[4]).Value.ToLowerInvariant();
             if (!count.TryGetValue(w, out var set)) count[w] = set = [];
             set.Add(Num((m.Groups[2].Success ? m.Groups[2] : m.Groups[3]).Value));
@@ -379,7 +421,7 @@ public static partial class BibleImporters
     [GeneratedRegex(@"^[-–—]\s+")] private static partial Regex Dash();
     [GeneratedRegex(@"\uE000([^\uE000\uE001]*)\uE001")] private static partial Regex InlineNote();
     [GeneratedRegex(@"^\s*(\d{7,8})[\s,;|:]+(\S.*)$")] private static partial Regex NumberedPlace();
-    [GeneratedRegex(@"^[\[(""']?(?<b>(?=.{0,30}[^\W\d_]).{1,60}?)[\s._]*(?<!\d)(?<c>\d{1,3})\s?[:.,：．፥]\s?(?<v>\d{1,3})(?:\s?[-–]\s?(?<e>\d{1,3}))?(?!\d)(?:[a-z](?!\p{L}))?(?:\s*\[\d{1,3}\])?[\])""']?[\s;|:]*(?<t>\S.*)$")] private static partial Regex FullPlace();
+    [GeneratedRegex(@"^[\[(""']?(?<b>(?=.{0,30}[^\W\d_]|.{0,30}\p{Cs}|\?\?).{1,110}?)[\s._]*(?<!\d)(?<c>\d{1,3})\s?[:.,：．፥]\s?(?<v>\d{1,3})(?:\s?[-–]\s?(?<e>\d{1,3}))?(?!\d|:\d)(?:[a-z](?!\p{L}))?(?:\s*\[\d{1,3}\])?[\])""']?[\s;|:]*(?<t>\S.*)$")] private static partial Regex FullPlace();
     [GeneratedRegex(@"(?<!\S)(\d{1,3})[:,](\d{1,3})(?!\d)[.:]?\s+")] private static partial Regex ChapterVerse();
     [GeneratedRegex(@"(?<=[\s\p{P}])(\d{1,3})(?:[.)]\s|\s+|(?=[^\d\s.,:;)%\-–]))")] private static partial Regex RunningNumber();
     [GeneratedRegex(@"^(?:([^\W\d_][\p{L}\p{M}]{0,19})\.?\s*(\d{1,3})\.?|(\d{1,3})\s*[.\-]?\s*([^\W\d_][\p{L}\p{M}]{0,19}))$")] private static partial Regex WordNumber();
