@@ -103,7 +103,32 @@ A **vault** is like a separate folder for a study project: highlights, notes, do
 
 In *Translations and sources* the star marks your **favourite translations**: they are at the top when you change the translation, also those in other languages.
 
-*Choose file …* imports a Bible from a file. These formats are read: e-Sword and MySword (`.bblx`, `.mybible`), SWORD modules (`.zip`, `.conf`), exports from Logos (Word, RTF, PDF), Zefania, OSIS, USX, USFM, EPUB, Word, OpenDocument, RTF, FictionBook, PDF, web pages (HTML), Markdown, text, CSV and JSON. In books and documents, recognizing books, chapters and verses is an estimate, so check the result; **Correct with AI** and **Save check report for an AI** help with that. Copy-protected files (for example Kindle) are not read. Imported translations stay on your computer, for your private use only, and can be **removed** again under "Imported translations". **Export current translation as TXT …** writes the open translation as a text file.
+*Choose file …* imports a Bible from a file. **BibleStudy recognises format, language, character set and book names by itself**, the book names in almost 1,200 languages. The field *Language* can stay empty.
+
+**These are read:**
+
+- **Bible programs:** e-Sword (`.bblx`, `.bbli`), MySword and MyBible (`.mybible`, `.sqlite3`), theWord (`.ont`, `.ot`, `.nt`), SWORD modules (`.zip`, `.conf`), BibleQuote (`.zip`), OpenLP, OpenSong, exports from Logos (Word, RTF, PDF)
+- **Exchange formats:** USFM, USX, USFX, OSIS, Zefania, VPL
+- **Books and documents:** EPUB, Word, OpenDocument, RTF, FictionBook, PDF, web pages (HTML), Markdown, text
+- **Tables and data:** CSV, TSV, JSON, SQLite
+
+If the Bible comes in **several files** (one book or chapter per file), choose them all together or take the ZIP.
+
+**You see the result before anything is saved.** The window *Check the import* shows:
+
+- a verdict: **Everything read cleanly**, **Read, a few places to look at** or **The text is not right like this**. Checked are every verse number in every chapter, all characters, leftovers of formatting codes, and verses that are stuck together, doubled or empty.
+- the single findings with verse and text. A click on one of the coloured buttons below the verdict jumps there.
+- what BibleStudy **put right by itself**
+- a **sample**, just as the text will look in the Read tab
+- all **books** at a glance: a yellow outline means that verses or chapters are missing there.
+
+You change name, abbreviation and language right there. If letters are wrong (it happens with very old files), choose another **character set** below the sample, and the file is read again. **Add this Bible** saves it, **Cancel** leaves everything as it was.
+
+If your Bible counts verses differently from others (for example in the Psalms or in Joel and Malachi), it keeps its own numbering. Combined verses ("3–4") stand at the first verse. Late books (Apocrypha) are read too and have their own group on the start page.
+
+**Limits:** in PDFs and designed books, recognizing chapters and verses is an estimate, so look at the report more closely there. **Correct with AI** and **Save check report for an AI** help with the rest. If a verse is already missing in the file, nobody can add it, but BibleStudy tells you. Scanned PDFs without text and copy-protected files (for example Kindle) are not read.
+
+Imported translations stay on your computer, for your private use only, and can be **removed** again under "Imported translations". **Export current translation as TXT …** writes the open translation as a text file.
 
 ## 13.8 Offline
 

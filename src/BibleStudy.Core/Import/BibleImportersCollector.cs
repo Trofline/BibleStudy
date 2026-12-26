@@ -11,6 +11,14 @@ public static partial class BibleImporters
     /// a new line of poetry (a digit follows: how far it is set in), and the place where something was left out.</summary>
     const char WordOpen = '\uE004', WordMid = '\uE005', WordClose = '\uE006', LineMark = '\uE007', Anchor = '\uE008';
 
+    /// <summary>A short name of whole words: "Luther kaputt" is "Luther".</summary>
+    static string ShortOf(string name)
+    {
+        if (name.Length <= 12) return name;
+        var at = name.LastIndexOf(' ', 12) is >= 4 and var word ? word : char.IsHighSurrogate(name[11]) ? 11 : 12;
+        return name[..at].TrimEnd(' ', ',', '-', '–', '(');
+    }
+
     /// <summary>
     /// Collects verse text in the order it appears; text of one verse may arrive in pieces. Two ways to use it: <see cref="Add"/> for a piece of a verse whose place is
     /// known (pieces are joined with a space), or <see cref="Begin"/> and then the text as it comes, for formats that mark where a verse starts.
@@ -58,7 +66,12 @@ public static partial class BibleImporters
         {
             End();
             // the file gives two books the same name ("1 Thessalonians" twice), or a name was taken for the wrong book: the count begins anew
-            if (_again is { } again && again.Of == book) book = again.As;
+            if (_again is { } again && again.Of == book)
+            {
+                // … and once more (all three letters of John are called "John")
+                if ((chapter, verse) == (1, 1) && _now is { } l && l.Book == again.As && (l.Chapter > 1 || l.Verse > 5)) _again = again = (book, Unknown(book + "\u0001" + ++_twice));
+                book = again.As;
+            }
             else
             {
                 _again = null;
@@ -157,6 +170,38 @@ public static partial class BibleImporters
         /// </summary>
         public static string Unknown(string said) => "?" + (said.Trim().Length == 0 ? "?" : said.Trim());
 
+        /// <summary>"John" for the third and fourth time: the letters of John, "Samuel" twice: the second book of Samuel.</summary>
+        static string? Sibling(string stand, IReadOnlyList<int> shape, HashSet<string> there)
+        {
+            if (stand[0] != '?' || stand.IndexOf('\u0001') is not (> 0 and var bar)) return null;
+            var said = stand[1..bar]; if (!BookData.IsBook(said)) said = BookFromName(said) ?? BookNames.Find(said) ?? said;
+            var family = said == "JHN" ? "JN" : said.Length == 3 && char.IsAsciiDigit(said[0]) ? said[1..] : null;
+            return family is null ? null : Enumerable.Range(1, 4).Select(n => n + family).Where(b => BookData.IsBook(b) && !there.Contains(b)).Select(b => (Book: b, Fit: BookShape.Fit(b, shape))).Where(b => b.Fit > 0.35).OrderByDescending(b => b.Fit).Select(b => b.Book).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// A book whose name was not seen follows another one, and its chapters were counted on (Philippians 5 … 8 are Colossians): they become a book of their own when
+        /// no Bible has that many chapters in the first and they have the shape of one that is missing.
+        /// </summary>
+        void PartRunTogether()
+        {
+            var there = _order.Select(k => k.Book).ToHashSet();
+            foreach (var g in _order.GroupBy(k => k.Book).ToList())
+            {
+                var most = BookShape.Chapters(g.Key).Most;
+                if (most == 0 || g.Max(k => k.Chapter) <= most) continue;
+                var rest = g.Where(k => k.Chapter > most).ToList();
+                var last = rest.GroupBy(k => k.Chapter - most).ToDictionary(c => c.Key, c => c.Max(k => k.Verse));
+                if (last.Keys.Max() > 200 || BookShape.Find([.. Enumerable.Range(1, last.Keys.Max()).Select(c => last.GetValueOrDefault(c))], b => !there.Contains(b)) is not { } id) continue;
+                there.Add(id); Log.Add(ImportLog.Kind.BookFound, $"{g.Key} {most + 1}", id, count: 1);
+                Key Moved(Key k) => k.Book == g.Key && k.Chapter > most ? new Key(id, k.Chapter - most, k.Verse) : k;
+                foreach (var k in rest) { _by[Moved(k)] = _by[k]; _by.Remove(k); if (_ends.Remove(k, out var end)) _ends[Moved(k)] = end; }
+                for (var i = 0; i < _order.Count; i++) _order[i] = Moved(_order[i]);
+                for (var i = 0; i < _headings.Count; i++) if (_headings[i] is var h && h.Book == g.Key && h.Chapter > most) _headings[i] = h with { Book = id, Chapter = h.Chapter - most };
+                for (var i = 0; i < _notes.Count; i++) if (_notes[i] is var n && n.Book == g.Key && n.Chapter > most) _notes[i] = n with { Book = id, Chapter = n.Chapter - most };
+            }
+        }
+
         void NameUnknownBooks()
         {
             static List<int> Shape(IEnumerable<Key> keys)
@@ -164,6 +209,7 @@ public static partial class BibleImporters
                 var last = keys.GroupBy(k => k.Chapter).ToDictionary(c => c.Key, c => c.Max(k => k.Verse));
                 return [.. Enumerable.Range(1, Math.Min(200, last.Keys.Max())).Select(c => last.GetValueOrDefault(c))];
             }
+            PartRunTogether();
             var books = _order.GroupBy(k => k.Book).Select(g => (Book: g.Key, Verses: g.Count(), Shape: Shape(g))).ToList();
             // a book under a wrong number: it has nothing of the book it says it is, and everything of another one
             bool Strange(string book, List<int> shape, double least) => book[0] != '?' && BookShape.Fit(book, shape) < least && BookShape.FitOfPart(book, shape) < 0.5;
@@ -177,7 +223,7 @@ public static partial class BibleImporters
             foreach (var g in strange.OrderByDescending(g => g.Verses))
             {
                 var named = wrong.Contains(g.Book);
-                var id = BookShape.Find(g.Shape, b => !there.Contains(b) && (!named || BookData.UsfmIds.Contains(b)), shortToo: named);
+                var id = Sibling(g.Book, g.Shape, there) ?? BookShape.Find(g.Shape, b => !there.Contains(b) && (!named || BookData.UsfmIds.Contains(b)), shortToo: named);
                 if (id is null && named && there.Add(g.Book)) continue;   // it stays what it says
                 // the same book once more after all
                 if (id is null && g.Book[0] == '?' && g.Book.IndexOf('\u0001') is > 0 and var bar && BookData.IsBook(g.Book[1..bar])) { names[g.Book] = g.Book[1..bar]; continue; }
@@ -287,7 +333,7 @@ public static partial class BibleImporters
             ForeignTitles(language);
             shortName = Whitespace().Replace(TextRepair.Clean(shortName ?? ""), " ").Trim();
             if (name.Length == 0) name = L("Bibel");
-            if (shortName.Length is 0 or > 16) shortName = name.Length > 12 ? name[..(char.IsHighSurrogate(name[11]) ? 11 : 12)].Trim() : name;
+            if (shortName.Length is 0 or > 16) shortName = ShortOf(name);
             return new ParsedBible(name, shortName, languageCode, verses, footnotes, _headings.Count > 0 ? _headings : null)
             {
                 Log = Log, DetectedLanguage = language, BookNames = _titles.Count > 0 ? new Dictionary<string, string>(_titles) : null,

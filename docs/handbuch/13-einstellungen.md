@@ -103,7 +103,32 @@ Ein **Vault** ist wie eine eigene Mappe für ein Studienprojekt: Markierungen, N
 
 Unter *Übersetzungen und Quellen* markiert der Stern deine **Lieblingsübersetzungen**: Sie stehen beim Wechseln der Übersetzung ganz oben, auch solche aus anderen Sprachen.
 
-*Datei wählen …* importiert eine Bibel aus einer Datei. Gelesen werden: e-Sword und MySword (`.bblx`, `.mybible`), SWORD-Module (`.zip`, `.conf`), Exporte aus Logos (Word, RTF, PDF), Zefania, OSIS, USX, USFM, EPUB, Word, OpenDocument, RTF, FictionBook, PDF, Webseiten (HTML), Markdown, Text, CSV und JSON. Bei Büchern und Dokumenten ist die Erkennung von Büchern, Kapiteln und Versen eine Schätzung, prüfe also das Ergebnis; dabei helfen **Mit KI korrigieren** und **Prüfbericht für KI speichern**. Kopiergeschützte Dateien (zum Beispiel Kindle) werden nicht gelesen. Importierte Übersetzungen bleiben auf deinem Computer, nur für deinen privaten Gebrauch, und lassen sich unter „Importierte Übersetzungen“ wieder **entfernen**. **Aktuelle Übersetzung als TXT exportieren …** schreibt die offene Übersetzung als Textdatei.
+*Datei wählen …* importiert eine Bibel aus einer Datei. **Format, Sprache, Zeichensatz und Buchnamen erkennt BibleStudy selbst**, die Buchnamen in fast 1.200 Sprachen. Das Feld *Sprache* kann leer bleiben.
+
+**Gelesen werden:**
+
+- **Bibelprogramme:** e-Sword (`.bblx`, `.bbli`), MySword und MyBible (`.mybible`, `.sqlite3`), theWord (`.ont`, `.ot`, `.nt`), SWORD-Module (`.zip`, `.conf`), BibleQuote (`.zip`), OpenLP, OpenSong, Exporte aus Logos (Word, RTF, PDF)
+- **Austauschformate:** USFM, USX, USFX, OSIS, Zefania, VPL
+- **Bücher und Dokumente:** EPUB, Word, OpenDocument, RTF, FictionBook, PDF, Webseiten (HTML), Markdown, Text
+- **Tabellen und Daten:** CSV, TSV, JSON, SQLite
+
+Liegt die Bibel in **mehreren Dateien** (ein Buch oder Kapitel pro Datei), wähle alle zusammen aus oder nimm die ZIP.
+
+**Das Ergebnis siehst du, bevor etwas gespeichert wird.** Das Fenster *Import prüfen* zeigt:
+
+- ein Urteil: **Alles sauber eingelesen**, **Eingelesen, ein paar Stellen anschauen** oder **So stimmt der Text noch nicht**. Geprüft werden jede Versnummer in jedem Kapitel, alle Schriftzeichen, Reste von Formatcodes und verklebte, doppelte oder leere Verse.
+- die einzelnen Fundstellen mit Vers und Text. Dein Klick auf einen der farbigen Knöpfe unter dem Urteil springt dorthin.
+- was BibleStudy **von selbst in Ordnung gebracht** hat
+- eine **Kostprobe**, so wie der Text danach im Lese-Reiter aussieht
+- alle **Bücher** auf einen Blick: Gelb umrandet heißt, dass dort Verse oder Kapitel fehlen.
+
+Name, Kürzel und Sprache änderst du gleich dort. Sind Buchstaben falsch (bei sehr alten Dateien kommt das vor), wähle unter der Kostprobe einen anderen **Zeichensatz**, und die Datei wird neu gelesen. **Bibel übernehmen** speichert, **Abbrechen** lässt alles, wie es war.
+
+Zählt deine Bibel Verse anders als andere (zum Beispiel die Psalmen oder Joel und Maleachi), bleibt ihre eigene Zählung. Zusammengefasste Verse („3–4“) stehen beim ersten Vers. Spätschriften (Apokryphen) werden mit eingelesen und stehen auf der Startseite in einer eigenen Gruppe.
+
+**Grenzen:** Bei PDF und gestalteten Büchern ist die Erkennung von Kapiteln und Versen eine Schätzung, schau dir den Bericht dort genauer an. **Mit KI korrigieren** und **Prüfbericht für KI speichern** helfen beim Rest. Fehlt ein Vers schon in der Datei, kann ihn niemand ergänzen, BibleStudy sagt es dir aber. Eingescannte PDF ohne Text und kopiergeschützte Dateien (zum Beispiel Kindle) werden nicht gelesen.
+
+Importierte Übersetzungen bleiben auf deinem Computer, nur für deinen privaten Gebrauch, und lassen sich unter „Importierte Übersetzungen“ wieder **entfernen**. **Aktuelle Übersetzung als TXT exportieren …** schreibt die offene Übersetzung als Textdatei.
 
 ## 13.8 Offline
 

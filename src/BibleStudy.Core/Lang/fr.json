@@ -5122,7 +5122,6 @@
   "Vers in vielen Übersetzungen vergleichen": "Comparer un verset dans plusieurs traductions",
   "Klicke einen Vers an und öffne die „Übersicht“. Dort steht er in anderen Übersetzungen untereinander.": "Cliquez sur un verset et ouvrez « Aperçu ». Il y figure dans d’autres traductions, l’une sous l’autre.",
   "Eigene Bibel importieren": "Importer votre propre Bible",
-  "Liest eine Bibel aus einer Datei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB, Word oder PDF. Sie bleibt auf deinem Gerät. Prüfe danach, ob die Verse stimmen.": "Lit une Bible dans un fichier que vous possédez, p. ex. de e-Sword, SWORD, EPUB, Word ou PDF. Elle reste sur votre appareil. Vérifiez ensuite que les versets sont justes.",
   "Importierte Bibel mit KI korrigieren": "Corriger une Bible importée avec l’IA",
   "Sind beim Einlesen Verse verrutscht, sucht die KI die Fehler. Ohne KI-Programm speicherst du einen Prüfbericht und gibst ihn selbst einer KI.": "Si des versets se sont décalés à l’importation, l’IA cherche les erreurs. Sans programme d’IA, vous enregistrez un rapport et le donnez vous-même à une IA.",
   "Übersetzung als Datei speichern": "Enregistrer une traduction en fichier",
@@ -5682,5 +5681,6 @@
   "Zeichensatz unsicher": "Jeu de caractères incertain",
   "Zu diesen Namen kennt BibleStudy kein Buch der Bibel ({0} Verse).": "BibleStudy ne connaît aucun livre de la Bible portant ces noms ({0} versets).",
   "Zum Beispiel ein kyrillischer Buchstabe in einem lateinischen Wort: meist ein Fehler der Datei.": "Par exemple une lettre cyrillique dans un mot latin : le plus souvent une erreur du fichier.",
-  "Zwei Verse nacheinander haben genau denselben Text.": "Deux versets de suite ont exactement le même texte."
+  "Zwei Verse nacheinander haben genau denselben Text.": "Deux versets de suite ont exactement le même texte.",
+  "Wähle eine Bibeldatei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB oder Word. Sprache, Schrift und Buchnamen erkennt BibleStudy selbst. Bevor etwas gespeichert wird, siehst du, ob jeder Vers stimmt.": "Choisissez un fichier de Bible que vous possédez, p. ex. de e-Sword, SWORD, EPUB ou Word. BibleStudy reconnaît seul la langue, l’écriture et les noms des livres. Avant tout enregistrement, vous voyez si chaque verset est juste."
 }

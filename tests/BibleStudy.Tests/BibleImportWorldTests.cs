@@ -174,6 +174,31 @@ public class BibleImportWorldTests : IDisposable
         Assert.Equal(1, bible.Log!.Count(ImportLog.Kind.BookFound));
     }
 
+    static string Book(string name, params int[] chapters) => $"<b n=\"{name}\">" + string.Concat(chapters.Select((n, c) => $"<c n=\"{c + 1}\">" + string.Concat(Enumerable.Range(1, n).Select(v => $"<v n=\"{v}\">Vers {v} von {n}.</v>")) + "</c>")) + "</b>";
+
+    [Fact]
+    public void Books_with_the_same_name_are_told_apart()
+    {
+        // some Bibles call the gospel and all three letters just "John"
+        var bible = BibleImporters.Read(Write("b.xml", "<bible>" + Book("Johannes", 51, 25, 36, 54, 47) + Book("Johannes", 10, 29, 24, 21, 21) + Book("Johannes", 13) + Book("Johannes", 15) + "</bible>"), "de");
+        Assert.Equal([("JHN", 213), ("1JN", 105), ("2JN", 13), ("3JN", 15)], bible.Verses.GroupBy(v => v.Book).Select(g => (g.Key, g.Count())));
+    }
+
+    [Fact]
+    public void A_book_whose_title_no_one_knows_does_not_become_chapters_of_the_one_before()
+    {
+        int[] sizes = [30, 30, 21, 23, 29, 23, 25, 18];
+        var html = "<html><body><h1>Philipper</h1>" + string.Concat(sizes.Select((n, c) => (c == 4 ? "<h1>Xyzzy plugh und noch viele andere Worte</h1>" : "") + $"<h2>{(c < 4 ? c + 1 : c - 3)}</h2><p>" + string.Concat(Enumerable.Range(1, n).Select(v => $"<sup>{v}</sup>Ein Satz des Briefes. ")) + "</p>")) + "</body></html>";
+        Assert.Equal([("PHP", 104), ("COL", 95)], BibleImporters.Read(Write("b.html", html), "de").Verses.GroupBy(v => v.Book).Select(g => (g.Key, g.Count())));
+    }
+
+    [Fact]
+    public void Lone_vowel_signs_do_not_stop_the_reading()
+    {
+        var text = System.Text.RegularExpressions.Regex.Replace(Lines("ar"), "(?<=:[0-9]+ .+) ", " \u064E ");
+        Assert.Equal(Texts["ar"].Verses.Length, BibleImporters.Read(Write("b.txt", text), "").Verses.Count);
+    }
+
     // ---- the check before a Bible is taken over -------------------------------------------------------------------------------------
 
     static ParsedBible Ruth(Func<int, int, string?>? change = null)

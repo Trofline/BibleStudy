@@ -2520,7 +2520,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("changed verse: the file has the original and the change", text.Contains($"GEN 1:2\t{before}\n#CHANGED\tGEN 1:2\t1\tMein eigener Wortlaut"));
     var path = Path.Combine(Path.GetTempPath(), "bs_changed.txt"); File.WriteAllText(path, text);
     Task<BibleStudy.Core.Import.ParsedBible?> Keep(string id, BibleStudy.Core.Import.ParsedBible b) => Task.FromResult<BibleStudy.Core.Import.ParsedBible?>(b);
-    var reading = (Task<string>)typeof(MainWindow).GetMethod("ImportBibleCoreAsync", All)!.Invoke(win, [path, "de", (Func<string, BibleStudy.Core.Import.ParsedBible, Task<BibleStudy.Core.Import.ParsedBible?>>)Keep])!;
+    var reading = (Task<string>)typeof(MainWindow).GetMethod("ImportBibleCoreAsync", All)!.Invoke(win, [new[] { path }, "de", (Func<string, BibleStudy.Core.Import.ParsedBible, Task<BibleStudy.Core.Import.ParsedBible?>>)Keep])!;
     Wait(() => typeof(MainWindow).GetField("_modal", All)!.GetValue(win) is Window { Title: "Diese Bibel enthält geänderte Verse" }); Settle(300);
     var review = F<Window>("_modal"); Shot(review, "verse-review");
     var said = string.Join(" ", review.GetVisualDescendants().OfType<SelectableTextBlock>().Select(b => string.Concat(b.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text))));

@@ -74,7 +74,7 @@ public static partial class FeatureGuide
             new("compare", K("Vers in vielen Übersetzungen vergleichen"), "Vers › Übersicht",
                 K("Klicke einen Vers an und öffne die „Übersicht“. Dort steht er in anderen Übersetzungen untereinander.")) { Go = "tab:verse", Words = "Übersetzungsvergleich" },
             new("import-bible", K("Eigene Bibel importieren"), "Einstellungen › Übersetzungen und Quellen › Datei wählen …",
-                K("Liest eine Bibel aus einer Datei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB, Word oder PDF. Sie bleibt auf deinem Gerät. Prüfe danach, ob die Verse stimmen.")) { Go = "set:ImportBibleBtn", Words = "Übersetzung einlesen Datei e-Sword MySword OSIS Zefania EPUB PDF" },
+                K("Wähle eine Bibeldatei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB oder Word. Sprache, Schrift und Buchnamen erkennt BibleStudy selbst. Bevor etwas gespeichert wird, siehst du, ob jeder Vers stimmt.")) { Go = "set:ImportBibleBtn", Words = "Übersetzung einlesen Datei e-Sword MySword OSIS Zefania USFM EPUB PDF Zeichensatz prüfen Apokryphen" },
             new("import-fix", K("Importierte Bibel mit KI korrigieren"), "Einstellungen › Übersetzungen und Quellen › Mit KI korrigieren",
                 K("Sind beim Einlesen Verse verrutscht, sucht die KI die Fehler. Ohne KI-Programm speicherst du einen Prüfbericht und gibst ihn selbst einer KI.")) { On = FeatureOn.Computer, Go = "set:ImportAiBtn" },
             new("export-bible", K("Übersetzung als Datei speichern"), "Einstellungen › Übersetzungen und Quellen › Aktuelle Übersetzung als TXT exportieren …",

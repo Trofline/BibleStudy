@@ -111,8 +111,9 @@ public static class LanguageGuess
         var (all, by) = Data.Value;
         var hits = new int[all.Count];
         int words = 0, cjk = 0, pairs = 0;
-        foreach (var t in Tokens(text.Normalize(NormalizationForm.FormC)))
+        foreach (var t in Tokens(TextRepair.Composed(text)))
         {
+            if (t.Length == 0) continue;
             if (IsUnspaced(t[0])) { if (IsCjk(t[0])) cjk++; else if (t.Length == 2) pairs++; } else words++;
             if (by.TryGetValue(t, out var list)) foreach (var i in list) hits[i]++;
         }
@@ -136,7 +137,7 @@ public static class LanguageGuess
             if (t.All(c => c < 128)) continue;
             n++;
             if (!lone && t.Length == 1 && t[0] < '\u0250') continue;
-            if (by.TryGetValue(t.Normalize(NormalizationForm.FormC), out var list)) foreach (var i in list) hits[i] = hits.GetValueOrDefault(i) + 1;
+            if (by.TryGetValue(TextRepair.Composed(t), out var list)) foreach (var i in list) hits[i] = hits.GetValueOrDefault(i) + 1;
         }
         return n == 0 ? (0, 0) : (hits.Count == 0 ? 0 : (double)hits.Values.Max() / n, n);
     }

@@ -5122,7 +5122,6 @@
   "Vers in vielen Übersetzungen vergleichen": "Comparar un versículo en muchas traducciones",
   "Klicke einen Vers an und öffne die „Übersicht“. Dort steht er in anderen Übersetzungen untereinander.": "Pulsa un versículo y abre «Resumen». Allí aparece en otras traducciones, una debajo de otra.",
   "Eigene Bibel importieren": "Importar tu propia Biblia",
-  "Liest eine Bibel aus einer Datei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB, Word oder PDF. Sie bleibt auf deinem Gerät. Prüfe danach, ob die Verse stimmen.": "Lee una Biblia de un archivo que tienes, p. ej. de e-Sword, SWORD, EPUB, Word o PDF. Se queda en tu dispositivo. Comprueba después que los versículos sean correctos.",
   "Importierte Bibel mit KI korrigieren": "Corregir una Biblia importada con IA",
   "Sind beim Einlesen Verse verrutscht, sucht die KI die Fehler. Ohne KI-Programm speicherst du einen Prüfbericht und gibst ihn selbst einer KI.": "Si al importar se han movido versículos, la IA busca los errores. Sin programa de IA guardas un informe y se lo das tú a una IA.",
   "Übersetzung als Datei speichern": "Guardar una traducción como archivo",
@@ -5682,5 +5681,6 @@
   "Zeichensatz unsicher": "Juego de caracteres dudoso",
   "Zu diesen Namen kennt BibleStudy kein Buch der Bibel ({0} Verse).": "BibleStudy no conoce ningún libro de la Biblia con estos nombres ({0} versículos).",
   "Zum Beispiel ein kyrillischer Buchstabe in einem lateinischen Wort: meist ein Fehler der Datei.": "Por ejemplo, una letra cirílica en una palabra latina: casi siempre un error del archivo.",
-  "Zwei Verse nacheinander haben genau denselben Text.": "Dos versículos seguidos tienen exactamente el mismo texto."
+  "Zwei Verse nacheinander haben genau denselben Text.": "Dos versículos seguidos tienen exactamente el mismo texto.",
+  "Wähle eine Bibeldatei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB oder Word. Sprache, Schrift und Buchnamen erkennt BibleStudy selbst. Bevor etwas gespeichert wird, siehst du, ob jeder Vers stimmt.": "Elige un archivo de Biblia que tengas, p. ej. de e-Sword, SWORD, EPUB o Word. BibleStudy reconoce solo el idioma, la escritura y los nombres de los libros. Antes de guardar nada, ves si cada versículo es correcto."
 }

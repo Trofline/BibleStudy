@@ -5122,7 +5122,6 @@
   "Vers in vielen Übersetzungen vergleichen": "Compare a verse in many translations",
   "Klicke einen Vers an und öffne die „Übersicht“. Dort steht er in anderen Übersetzungen untereinander.": "Click a verse and open the “Overview”. There it stands in other translations, one below the other.",
   "Eigene Bibel importieren": "Import your own Bible",
-  "Liest eine Bibel aus einer Datei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB, Word oder PDF. Sie bleibt auf deinem Gerät. Prüfe danach, ob die Verse stimmen.": "Reads a Bible from a file you own, e.g. from e-Sword, SWORD, EPUB, Word or PDF. It stays on your device. Check afterwards that the verses are right.",
   "Importierte Bibel mit KI korrigieren": "Correct an imported Bible with AI",
   "Sind beim Einlesen Verse verrutscht, sucht die KI die Fehler. Ohne KI-Programm speicherst du einen Prüfbericht und gibst ihn selbst einer KI.": "If verses slipped while reading the file, the AI looks for the mistakes. Without an AI program you save a check report and give it to an AI yourself.",
   "Übersetzung als Datei speichern": "Save a translation as a file",
@@ -5682,5 +5681,6 @@
   "Zeichensatz unsicher": "Character set uncertain",
   "Zu diesen Namen kennt BibleStudy kein Buch der Bibel ({0} Verse).": "BibleStudy knows no book of the Bible with these names ({0} verses).",
   "Zum Beispiel ein kyrillischer Buchstabe in einem lateinischen Wort: meist ein Fehler der Datei.": "For example a Cyrillic letter in a Latin word: mostly a mistake of the file.",
-  "Zwei Verse nacheinander haben genau denselben Text.": "Two verses in a row have exactly the same text."
+  "Zwei Verse nacheinander haben genau denselben Text.": "Two verses in a row have exactly the same text.",
+  "Wähle eine Bibeldatei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB oder Word. Sprache, Schrift und Buchnamen erkennt BibleStudy selbst. Bevor etwas gespeichert wird, siehst du, ob jeder Vers stimmt.": "Choose a Bible file you own, e.g. from e-Sword, SWORD, EPUB or Word. BibleStudy recognises language, script and book names by itself. Before anything is saved you see whether every verse is right."
 }

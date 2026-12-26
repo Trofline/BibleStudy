@@ -230,6 +230,8 @@ public static partial class TextDecoder
             if (english && char.IsLetter(c)) wrong++;
             // "ìLet": a small letter in front of a capital
             if (mostlyLatin && char.IsLower(c) && char.IsAsciiLetterUpper(next) && !char.IsLetter(prev)) wrong++;
+            // "ÔÔWade": two accented capitals, or one in front of a capitalised word, are quotation marks of another set
+            if (mostlyLatin && char.IsUpper(c) && (next == c || prev == c || !char.IsLetter(prev) && char.IsAsciiLetterUpper(next) && i + 2 < text.Length && char.IsAsciiLetterLower(text[i + 2]))) wrong++;
             // a big letter inside a word of small ones, a sign between two letters, two scripts in one word
             if (cat == UnicodeCategory.UppercaseLetter && char.IsLower(prev)) wrong++;
             else if (cat is UnicodeCategory.OtherSymbol or UnicodeCategory.CurrencySymbol or UnicodeCategory.MathSymbol or UnicodeCategory.ModifierSymbol or UnicodeCategory.OtherNumber or UnicodeCategory.Control) wrong++;

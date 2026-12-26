@@ -37,7 +37,7 @@ The available translations depend on the free sources; you can see which ones ar
 
 **Own names:** right-click a translation in the translation button → *Rename …*. You assign a **name** and a **short name** (the short name appears at the top of the bar), for example "Luther Bible (Study)" and "Luther-S". This helps most when you have several similar or imported translations. Empty fields keep the original name; *Restore the original name* undoes the change. The names apply throughout the whole interface, including the parallel view.
 
-**Import your own translation:** *Settings → Translations and sources → Choose file …*. Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
+**Import your own translation:** *Settings → Translations and sources → Choose file …*. Format, language and book names are recognised, and you see a **check report** before anything is saved ([Chapter 13.7](13-settings.md)). Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
 
 ## 2.4 Clicking verses
 

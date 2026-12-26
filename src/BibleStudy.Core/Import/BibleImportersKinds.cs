@@ -220,10 +220,8 @@ public static partial class BibleImporters
     static ParsedBible Renamed(ParsedBible b, string temp, string real)
     {
         var made = NameOfFile(temp);
-        if (b.Name != made && !b.Name.StartsWith("bs-import-", StringComparison.Ordinal)) return b.ShortName.StartsWith("bs-import-", StringComparison.Ordinal) ? b with { ShortName = Short(NameOfFile(real)) } : b;
-        return b with { Name = NameOfFile(real), ShortName = Short(NameOfFile(real)) };
-        // whole words only: "Luther kaputt" is "Luther"
-        static string Short(string s) => s.Length <= 12 ? s : s[..(s.LastIndexOf(' ', 12) is >= 4 and var word ? word : 12)].TrimEnd(' ', ',', '-', '–', '(');
+        if (b.Name != made && !b.Name.StartsWith("bs-import-", StringComparison.Ordinal)) return b.ShortName.StartsWith("bs-import-", StringComparison.Ordinal) ? b with { ShortName = ShortOf(NameOfFile(real)) } : b;
+        return b with { Name = NameOfFile(real), ShortName = ShortOf(NameOfFile(real)) };
     }
 
     static bool IsTextName(string name) => !OtherFile().IsMatch(name);

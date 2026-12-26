@@ -71,6 +71,18 @@ public static partial class TextRepair
         try { return s.Normalize(NormalizationForm.FormC); } catch (ArgumentException) { return s; }
     }
 
+    /// <summary>The usual form with letters and accents as one character; half a character (a text cut in the middle of one) becomes a space.</summary>
+    internal static string Composed(string s)
+    {
+        try { return s.Normalize(NormalizationForm.FormC); }
+        catch (ArgumentException)
+        {
+            var sb = new StringBuilder(s.Length);
+            foreach (var rune in s.EnumerateRunes()) if (rune.Value == 0xFFFD) sb.Append(' '); else sb.Append(rune);
+            try { return sb.ToString().Normalize(NormalizationForm.FormC); } catch (ArgumentException) { return sb.ToString(); }
+        }
+    }
+
     static bool Near(string s, int i)
     {
         for (var k = i - 1; k >= Math.Max(0, i - 3); k--) if (LanguageGuess.IsUnspaced(s[k])) return true;
