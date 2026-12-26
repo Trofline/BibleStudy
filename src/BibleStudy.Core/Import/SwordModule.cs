@@ -8,7 +8,11 @@ namespace BibleStudy.Core.Import;
 public sealed record SwordEntry(string Book, int Chapter, int Verse, string Markup);
 
 /// <summary>A SWORD module as read from its files: the name from its .conf, whether it is a Bible or a commentary, and its texts with their markup.</summary>
-public sealed record SwordModuleData(string Name, string Description, bool IsBible, string Language, string SourceType, IReadOnlyList<SwordEntry> Entries);
+public sealed record SwordModuleData(string Name, string Description, bool IsBible, string Language, string SourceType, IReadOnlyList<SwordEntry> Entries)
+{
+    /// <summary>Books of the module that are no books of a Bible here, with the number of their verses.</summary>
+    public IReadOnlyDictionary<string, int>? Unknown { get; init; }
+}
 
 /// <summary>
 /// Modules of the SWORD project (CrossWire; used by Xiphos, BibleTime, AndBible, …): Bibles (RawText, zText) and commentaries (RawCom, zCom),
@@ -40,7 +44,7 @@ public static partial class SwordModule
     {
         if (path.EndsWith(".conf", StringComparison.OrdinalIgnoreCase))
         {
-            var conf = ParseConf(File.ReadAllText(path, Encoding.Latin1));
+            var conf = ParseConf(ConfText(File.ReadAllBytes(path)));
             // the .conf lies in <root>/mods.d; DataPath is relative to <root>
             var root = Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(path)))!) + Path.DirectorySeparatorChar;
             return ReadModule(conf, rel =>
@@ -58,8 +62,8 @@ public static partial class SwordModule
         {
             var full = confEntry.FullName.Replace('\\', '/');
             var p = full[..full.IndexOf("mods.d/", StringComparison.OrdinalIgnoreCase)];
-            using var reader = new StreamReader(confEntry.Open(), Encoding.Latin1);
-            var conf = ParseConf(reader.ReadToEnd());
+            using var stream = confEntry.Open(); using var copy = new MemoryStream(); stream.CopyTo(copy);
+            var conf = ParseConf(ConfText(copy.ToArray()));
             var module = ReadModule(conf, rel =>
             {
                 if (!entries.TryGetValue(Normalize(p + rel), out var e)) return null;
@@ -69,6 +73,9 @@ public static partial class SwordModule
         }
         throw new InvalidDataException(KindMissing(wantBible));
     }
+
+    /// <summary>A .conf is in the character set it names for the module: UTF-8 or Latin-1.</summary>
+    static string ConfText(byte[] b) { try { return new UTF8Encoding(false, true).GetString(b); } catch (ArgumentException) { return Encoding.Latin1.GetString(b); } }
 
     static string KindMissing(bool wantBible) => wantBible
         ? L("In diesem SWORD-Paket ist keine Bibel. Kommentare liest du unter „Eigenen Kommentar einlesen“ ein; Wörterbücher und Bücher liest BibleStudy nicht.")
@@ -132,7 +139,7 @@ public static partial class SwordModule
         var versification = conf.GetValueOrDefault("Versification", "KJV").Trim();
         var canon = Canon(versification) ?? throw new NotSupportedException(L("Die Verszählung „{0}“ dieses SWORD-Moduls kennt BibleStudy nicht.", versification));
         var four = driver.EndsWith('4');
-        var entries = new List<SwordEntry>();
+        var entries = new List<SwordEntry>(); var unknown = new Dictionary<string, int>();
         var found = false;
         foreach (var testament in new[] { "ot", "nt" })
         {
@@ -160,7 +167,7 @@ public static partial class SwordModule
             var idx = 2;   // 0: the module, 1: the testament
             foreach (var (osis, counts) in books)
             {
-                var book = BibleImporters.BookFromName(osis);
+                var book = BibleImporters.BookFromName(osis) ?? BookNames.Find(osis);
                 if (book is not null) Add(book, 0, 0, idx);
                 idx++;
                 for (var c = 1; c <= counts.Length; c++)
@@ -169,7 +176,7 @@ public static partial class SwordModule
                     idx++;
                     for (var v = 1; v <= counts[c - 1]; v++)
                     {
-                        if (book is not null) Add(book, c, v, idx);
+                        if (book is not null) Add(book, c, v, idx); else if (textAt(idx) is { Length: > 0 }) unknown[osis] = unknown.GetValueOrDefault(osis) + 1;
                         idx++;
                     }
                 }
@@ -179,13 +186,13 @@ public static partial class SwordModule
             {
                 var bytes = textAt(at);
                 if (bytes is null || bytes.Length == 0) return;
-                var text = (latin ? Encoding.Latin1 : Encoding.UTF8).GetString(bytes).Trim();
+                var text = (latin ? CodePagesEncodingProvider.Instance.GetEncoding(1252)! : Encoding.UTF8).GetString(bytes).Trim();
                 // a commentary that links a verse to the note of another ("@LINK") keeps the note once
                 if (text.Length > 0) entries.Add(new SwordEntry(book, chapter, verse, text));
             }
         }
         if (!found) throw new InvalidDataException(L("Die Dateien des SWORD-Moduls „{0}“ fehlen im Paket.", name));
-        return new SwordModuleData(name, description, isBible, conf.GetValueOrDefault("Lang", "").Trim(), conf.GetValueOrDefault("SourceType", "Plaintext").Trim(), entries);
+        return new SwordModuleData(name, description, isBible, conf.GetValueOrDefault("Lang", "").Trim(), conf.GetValueOrDefault("SourceType", "Plaintext").Trim(), entries) { Unknown = unknown };
     }
 
     /// <summary>RawText/RawCom: per verse the start in the text file (4 bytes) and the length (2 bytes; 4 for the "4" drivers).</summary>

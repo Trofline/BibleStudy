@@ -768,7 +768,7 @@ public partial class MainWindow : AppWindow
         var star = (d.Foreign ? ColState(d.Col)?.Bookmarks.Contains(number) == true : _chapterBookmarks.Contains(number)) ? "★" : "";   // on the Lesezeichen
         var voice = (d.Foreign ? ColState(d.Col)?.Voice.Contains(number) == true : d.Col == 0 && _chapterVoice.Contains(number)) ? "♪" : "";   // a spoken note
         var hasNote = d.HasNote || (d.Foreign && ColState(d.Col)?.Notes.Contains(number) == true);
-        var num = new Run(_settings.VerseNumbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : number + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
+        var num = new Run(_settings.VerseNumbers == "Hidden" ? (hasNote ? "✎ " : "") + (voice.Length > 0 ? voice + " " : "") + (star.Length > 0 ? star + " " : "") : v.Label + (hasNote ? "✎" : "") + voice + star + " ") { FontSize = numSize, FontWeight = FontWeight.Bold, BaselineAlignment = _settings.VerseNumbers == "Normal" ? BaselineAlignment.Baseline : BaselineAlignment.Top };
         num.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsVerseNumber"));
         Add(num);
         if (v.Change is { } change)

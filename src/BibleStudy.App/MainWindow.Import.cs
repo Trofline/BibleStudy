@@ -20,7 +20,6 @@ public partial class MainWindow
 
     void InitImport()
     {
-        ImportLangBox.Text = BibleStudy.Core.Loc.Code;   // the language of the program, not always German
         ImportBibleBtn.Click += async (_, _) => await ImportBibleAsync();
         RemoveBibleBtn.Click += async (_, _) => await RemoveImportedAsync();
         ExportBibleTxtBtn.Click += async (_, _) => await ExportTranslationTxtAsync();
@@ -49,15 +48,16 @@ public partial class MainWindow
         if (_importing) return;
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = L("Bibeldatei wählen"), AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType(L("Bibeldateien")) { Patterns = ["*.bblx", "*.mybible", "*.xml", "*.osis", "*.usx", "*.usfm", "*.sfm", "*.zip", "*.conf", "*.md", "*.markdown", "*.txt", "*.csv", "*.tsv", "*.json", "*.html", "*.htm", "*.xhtml", "*.epub", "*.docx", "*.odt", "*.rtf", "*.fb2", "*.pdf"] }],
+            Title = L("Bibeldatei wählen"), AllowMultiple = true,   // a Bible may come as one file for each book
+            FileTypeFilter = [new FilePickerFileType(L("Bibeldateien")) { Patterns = ["*.bblx", "*.bbli", "*.mybible", "*.sqlite3", "*.sqlite", "*.db", "*.ont", "*.ot", "*.nt", "*.ini", "*.usfx", "*.jsonl", "*.gz", "*.xml", "*.osis", "*.usx", "*.usfm", "*.sfm", "*.zip", "*.conf", "*.md", "*.markdown", "*.txt", "*.csv", "*.tsv", "*.json", "*.html", "*.htm", "*.xhtml", "*.epub", "*.docx", "*.odt", "*.rtf", "*.fb2", "*.pdf"] }, new FilePickerFileType(L("Alle Dateien")) { Patterns = ["*"] }],
         });
-        if (files.Count == 0 || await files[0].LocalPathAsync() is not { } path) return;
-        await ImportBibleCoreAsync(path, string.IsNullOrWhiteSpace(ImportLangBox.Text) ? BibleStudy.Core.Loc.Code : ImportLangBox.Text.Trim(), ConfirmReplaceAsync);
+        var paths = new List<string>();
+        foreach (var f in files) if (await f.LocalPathAsync() is { } path) paths.Add(path);
+        if (paths.Count > 0) await ImportBibleCoreAsync(paths, ImportLangBox.Text?.Trim() ?? "", ConfirmReplaceAsync);
     }
 
     /// <summary>Imports a Bible file without asking (the once-only reading again of all imports).</summary>
-    internal Task<string> ImportBibleFromAsync(string path, string language) => ImportBibleCoreAsync(path, language, null);
+    internal Task<string> ImportBibleFromAsync(string path, string language) => ImportBibleCoreAsync([path], language, null);
 
     /// <summary>Before a Bible that is already here is replaced: what would change. Gives the Bible to save (verses that were unticked keep their old text), null = keep the old one.</summary>
     internal async Task<ParsedBible?> ConfirmReplaceAsync(string id, ParsedBible bible)
@@ -100,7 +100,9 @@ public partial class MainWindow
     }
 
     /// <summary>Imports a Bible file; an already imported translation with the same id is replaced and its search index rebuilt on demand.</summary>
-    async Task<string> ImportBibleCoreAsync(string path, string language, Func<string, ParsedBible, Task<ParsedBible?>>? confirm)
+    /// <param name="language">The language the person named; empty = told from the text.</param>
+    /// <param name="confirm">Asks before a Bible of this name is replaced; null = no one is there to ask, then the check decides alone.</param>
+    async Task<string> ImportBibleCoreAsync(IReadOnlyList<string> paths, string language, Func<string, ParsedBible, Task<ParsedBible?>>? confirm)
     {
         if (_importing) return L("Ein Import läuft bereits.");
         _importing = true; ImportBibleBtn.IsEnabled = false;
@@ -108,17 +110,36 @@ public partial class MainWindow
         try
         {
             ImportBibleInfo.Text = L("Datei wird gelesen …");
-            var bible = await Task.Run(() => BibleImporters.Read(path, language, progress));
-            if (bible.Verses.Count == 0) throw new InvalidDataException(L("Keine Verse gefunden."));
-            ImportBibleInfo.Text = L("{0} Verse gelesen, werden gespeichert …", bible.Verses.Count);
+            string? charset = null; ParsedBible bible; ImportReview review;
+            while (true)
+            {
+                var set = charset;
+                bible = await Task.Run(() => BibleImporters.Read(paths, language.Length > 0 ? language : BibleStudy.Core.Loc.Code, progress, set));
+                if (bible.Verses.Count == 0) throw new InvalidDataException(L("Keine Verse gefunden."));
+                if (language.Length == 0 && bible.DetectedLanguage is { } spoken) bible = bible with { LanguageCode = spoken };
+                ImportBibleInfo.Text = L("{0} Verse gelesen, werden geprüft …", bible.Verses.Count);
+                var read = bible;
+                review = await Task.Run(() => ImportReview.Of(read));
+                // the program's own files hold a Bible that was looked at before; everything else is shown first
+                if (confirm is null || IsOwnFile(paths[0])) break;
+                var answer = await ReviewImportAsync(bible, review, charset);
+                if (answer.Bible is { } wished) { bible = wished; break; }
+                if (answer.Charset is null && !answer.Again) return ImportBibleInfo.Text = L("Nicht übernommen. Es wurde nichts gespeichert.");
+                charset = answer.Charset;
+                ImportBibleInfo.Text = L("Datei wird gelesen …");
+            }
             var earlier = (await _local.GetTranslationsAsync()).FirstOrDefault(t => t.Name == bible.Name);
             var existed = earlier is not null;
+            // no one looks at it now: a text that is worse than the one that is there does not take its place
+            if (confirm is null && earlier is not null && review.Result == ImportReview.Verdict.Bad)
+                return ImportBibleInfo.Text = L("Nicht ersetzt: „{0}“ bleibt, wie sie war.", bible.Name) + " " + L("Beim neuen Einlesen fiel auf: {0}.", string.Join(", ", review.Points.Where(p => p.Weight == ImportReview.Verdict.Bad).Select(p => p.Title)));
+            ImportBibleInfo.Text = L("{0} Verse gelesen, werden gespeichert …", bible.Verses.Count);
             if (earlier is not null && confirm is not null)
             {
                 if (await confirm(earlier.Id, bible) is not { } wanted) return ImportBibleInfo.Text = L("Nicht ersetzt: „{0}“ bleibt, wie sie war.", bible.Name);
                 bible = wanted;
             }
-            var id = await Task.Run(() => _local.Save(bible, path));
+            var id = await Task.Run(() => _local.Save(bible, paths[0]));
             _lastSavedImportId = id;
             if (existed) await RealignMarksAsync(id);   // the text may have moved by a letter: marks keep their words
             _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id);   // text changed: rebuild search index and concordance on demand
@@ -134,13 +155,18 @@ public partial class MainWindow
                 ImportCheckBtn.IsVisible = true;
                 _lastImportBible = bible; _lastImportId = id;
                 ImportAiBtn.IsVisible = !AppPlatform.IsMobile && ImportCheck.CorrectionPrompt(bible).Length > 0;
-                ImportBibleInfo.Text += " " + (check.Clean ? L("Die Prüfung fand nichts Auffälliges.") : L("Die Prüfung fand {0} auffällige Stellen: Der Bericht für eine KI lässt sich speichern.", check.Counts.Values.Sum()));
+                ImportBibleInfo.Text += " " + (review.Result == ImportReview.Verdict.Good ? L("Die Prüfung fand nichts Auffälliges.") : L("Die Prüfung fand: {0}. Der Bericht für eine KI lässt sich speichern.", string.Join(", ", review.Points.Select(p => p.Title))));
             }
             catch { ImportCheckBtn.IsVisible = false; ImportAiBtn.IsVisible = false; /* the check is a help, never a reason to fail an import */ }
             return ImportBibleInfo.Text;
         }
         catch (Exception ex) { ImportBibleInfo.Text = L("Import fehlgeschlagen: ") + NetError.Describe(ex); return ImportBibleInfo.Text; }
         finally { _importing = false; ImportBibleBtn.IsEnabled = true; }
+    }
+
+    static bool IsOwnFile(string path)
+    {
+        try { return BibleTextFile.IsOwnFormat(File.ReadLines(path).Take(5)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>Hands the verses with reading errors to Claude; the answer goes through the same window as any other replacement.</summary>

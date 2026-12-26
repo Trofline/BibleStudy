@@ -7,6 +7,32 @@ public static class BookData
         ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL " +
          "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV").Split(' ');
 
+    /// <summary>The late books of the Old Testament (Septuagint, Vulgate, Orthodox and many Catholic Bibles), which not every Bible has, by their USFM ids.</summary>
+    public static readonly string[] ExtraIds = "TOB JDT ESG WIS SIR BAR LJE S3Y SUS BEL DAG 1MA 2MA 3MA 4MA 1ES 2ES MAN PS2 ODA PSS EZA JUB ENO LAO".Split(' ');
+
+    static readonly string[] ExtraGerman =
+        ["Tobit", "Judit", "Ester (griechisch)", "Weisheit", "Jesus Sirach", "Baruch", "Brief des Jeremia", "Gebet Asarjas und Lobgesang der drei Männer", "Susanna", "Bel und der Drache", "Daniel (griechisch)",
+         "1. Makkabäer", "2. Makkabäer", "3. Makkabäer", "4. Makkabäer", "3. Esra", "4. Esra", "Gebet Manasses", "Psalm 151", "Oden", "Psalmen Salomos", "Apokalypse Esras", "Jubiläen", "Henoch", "Laodizener"];
+
+    static readonly string[] ExtraEnglish =
+        ["Tobit", "Judith", "Esther (Greek)", "Wisdom", "Sirach", "Baruch", "Letter of Jeremiah", "Prayer of Azariah and Song of the Three", "Susanna", "Bel and the Dragon", "Daniel (Greek)",
+         "1 Maccabees", "2 Maccabees", "3 Maccabees", "4 Maccabees", "1 Esdras", "2 Esdras", "Prayer of Manasseh", "Psalm 151", "Odes", "Psalms of Solomon", "Apocalypse of Ezra", "Jubilees", "Enoch", "Laodiceans"];
+
+    /// <summary>True for the 66 books and the late books: every other id is no book of a Bible.</summary>
+    public static bool IsBook(string? id) => id is not null && (Array.IndexOf(UsfmIds, id) >= 0 || Array.IndexOf(ExtraIds, id) >= 0);
+
+    /// <summary>True for a book of the Old Testament, the late ones included.</summary>
+    public static bool IsOld(string id) => Array.IndexOf(UsfmIds, id) is var i && (i >= 0 ? i < 39 : id is not ("LAO"));
+
+    /// <summary>The place of a book for sorting: the late books stand between Malachi and Matthew, an unknown one at the end.</summary>
+    public static int Position(string id)
+    {
+        var i = Array.IndexOf(UsfmIds, id);
+        if (i >= 0) return i < 39 ? i : i + ExtraIds.Length;
+        i = Array.IndexOf(ExtraIds, id);
+        return i >= 0 ? 39 + i : 1000;
+    }
+
     public static readonly string[] GermanNames =
     [
         "1. Mose", "2. Mose", "3. Mose", "4. Mose", "5. Mose", "Josua", "Richter", "Rut", "1. Samuel", "2. Samuel", "1. Könige", "2. Könige", "1. Chronika", "2. Chronika",
@@ -84,6 +110,7 @@ public static class BookData
     public static string NameOf(string usfm, string languageCode)
     {
         var i = Array.IndexOf(UsfmIds, usfm);
+        if (i < 0 && Array.IndexOf(ExtraIds, usfm) is var x and >= 0) return languageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? ExtraGerman[x] : ExtraEnglish[x];
         if (i < 0) return usfm;
         return languageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? GermanNames[i] : EnglishNames[i];
     }

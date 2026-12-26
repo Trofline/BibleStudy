@@ -34,6 +34,8 @@
     <EmbeddedResource Include="Data\roompictures.txt" LogicalName="data/roompictures.txt" />
     <!-- every Hebrew word form of the Old Testament with its analysis (STEPBible TAHOT, CC BY 4.0): word for word for the Hebrew New Testament -->
     <EmbeddedResource Include="Data\hebrew_forms.tsv.gz" LogicalName="data/hebrew_forms.tsv.gz" />
+    <EmbeddedResource Include="Data\bible_names.tsv.gz" LogicalName="data/bible_names.tsv.gz" />
+    <EmbeddedResource Include="Data\bible_words.tsv.gz" LogicalName="data/bible_words.tsv.gz" />
   </ItemGroup>
 
 </Project>

@@ -124,6 +124,9 @@ public static class ImportCheck
             return -1;
         }
 
+        // French and some others write a space before ; : ! ? on purpose, and a single capital is a word in many languages
+        var spaced = TextRepair.SpacedSigns(bible.Verses.Select(RawOf));
+        var german = LanguageGuess.Normalize(bible.LanguageCode) is null or "de" or "en";
         foreach (var v in bible.Verses)
         {
             var text = string.Concat(v.Segments.Where(s => s.NoteId is null).Select(s => s.Text));
@@ -132,9 +135,9 @@ public static class ImportCheck
             if (string.IsNullOrWhiteSpace(text)) { Add("empty-verse", v, text); continue; }
             if (Marker.Match(text) is { Success: true } m1) Add("leftover-marker", v, text, m1.Index);
             if (Odd.Match(text) is { Success: true } m2) Add("odd-characters", v, text, m2.Index);
-            if (SpaceBeforePunct.Match(text) is { Success: true } m3) Add("space-before-punctuation", v, text, m3.Index);
+            if (SpaceBeforePunct.Matches(text).FirstOrDefault(m => !spaced.Contains(m.Value[2])) is { } m3) Add("space-before-punctuation", v, text, m3.Index);
             if (SplitAt(text) is var split and >= 0) Add("split-word", v, text, split);
-            if (LoneCap.Match(text) is { Success: true } m5 && v.Verse > 0 && text.Length < 400) Add("lone-capital", v, text, m5.Index);
+            if (german && LoneCap.Match(text) is { Success: true } m5 && v.Verse > 0 && text.Length < 400) Add("lone-capital", v, text, m5.Index);
             if (text.Length < 4) Add("very-short-verse", v, text);
         }
 

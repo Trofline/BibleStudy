@@ -8,12 +8,22 @@ using Microsoft.Data.Sqlite;
 namespace BibleStudy.Core.Import;
 
 /// <summary>A Bible read from a file the user owns, before it is stored.</summary>
-public sealed record ParsedVerse(string Book, int Chapter, int Verse, IReadOnlyList<Segment> Segments);
+/// <param name="EndVerse">The last verse when the translation puts several together ("1-3"); 0 = a single one.</param>
+public sealed record ParsedVerse(string Book, int Chapter, int Verse, IReadOnlyList<Segment> Segments, int EndVerse = 0);
 public sealed record ParsedBible(string Name, string ShortName, string LanguageCode, IReadOnlyList<ParsedVerse> Verses, IReadOnlyList<(string Book, int Chapter, Footnote Note)> Footnotes,
     IReadOnlyList<(string Book, int Chapter, int Verse, string Text)>? Headings = null)
 {
     /// <summary>Verses someone worded differently; <see cref="Verses"/> always hold the original.</summary>
     public IReadOnlyList<VerseChange>? Changes { get; init; }
+
+    /// <summary>What the reader repaired, left out or could not place.</summary>
+    public ImportLog? Log { get; init; }
+
+    /// <summary>The language of the text as the file or its words say; null when neither is clear.</summary>
+    public string? DetectedLanguage { get; init; }
+
+    /// <summary>The names of the books as the file writes them, by id.</summary>
+    public IReadOnlyDictionary<string, string>? BookNames { get; init; }
 }
 
 /// <summary>
@@ -25,7 +35,8 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
     public const string Prefix = "local:";
     public string Name => L("Lokal importiert");
 
-    sealed record SegmentDto(string? T, string[]? S, int? N, bool? J);
+    // L: a line of poetry begins here (null = none)
+    sealed record SegmentDto(string? T, string[]? S, int? N, bool? J, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] int? L = null);
 
     public LocalBibleStore(string dbPath) : base(dbPath)
     {
@@ -38,33 +49,41 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
             CREATE INDEX IF NOT EXISTS headings_pos ON headings(translation, book, chapter);
             """);
         // which import made a translation and which file it came from (an older database has neither)
-        foreach (var column in new[] { "source TEXT", "importer INT" })
-            try { Exec("ALTER TABLE translations ADD COLUMN " + column); } catch (SqliteException) { /* already there */ }
+        // the direction of its script and the names of the books as the file writes them; the last verse where several stand together ("1–3")
+        foreach (var (table, column) in new[] { ("translations", "source TEXT"), ("translations", "importer INT"), ("translations", "rtl INT"), ("translations", "book_names TEXT"), ("verses", "end_verse INT") })
+            try { Exec($"ALTER TABLE {table} ADD COLUMN {column}"); } catch (SqliteException) { /* already there */ }
     }
 
     /// <summary>
     /// The version of the import code that made a stored translation. 2 = since 1.6.12 (better PDF layout, no markers from HTML, headings). Older copies
     /// (nothing stored) can be read again from their file for a better result. 3 = since 1.9.21: a PDF keeps the dash of a left-out part ("Schlacht- und Speisopfer");
     /// footnotes, whole psalm titles and no split words from a PDF, every paragraph of a verse from csv-bibel.de: only PDF and HTML copies of version 2 are read again.
+    /// 4 = the reader written anew (character sets, names of books in almost 1,200 languages, late books, verses put together, poetry in lines): every copy from a file is read again.
     /// </summary>
-    public const int CurrentImporter = 3;
+    public const int CurrentImporter = 4;
 
     /// <summary>A stored translation that was made by an older import.</summary>
     public sealed record Outdated(string Id, string Name, string Language, string? Source);
 
-    public List<Outdated> GetOutdated() => Query("SELECT id,name,language,source FROM translations WHERE COALESCE(importer,0) < 2 OR (COALESCE(importer,0) < $v AND (lower(COALESCE(source,'')) LIKE '%.pdf' OR lower(COALESCE(source,'')) LIKE '%.htm%')) ORDER BY name", c => c.Parameters.AddWithValue("$v", CurrentImporter),
+    public List<Outdated> GetOutdated() => Query("SELECT id,name,language,source FROM translations WHERE COALESCE(importer,0) < $v ORDER BY name", c => c.Parameters.AddWithValue("$v", CurrentImporter),
         r => new Outdated(r.GetString(0), r.GetString(1), r.GetString(2), r.IsDBNull(3) ? null : r.GetString(3)));
 
     public static bool Owns(string translationId) => translationId.StartsWith(Prefix, StringComparison.Ordinal);
 
     public Task<IReadOnlyList<TranslationInfo>> GetTranslationsAsync(CancellationToken ct = default)
     {
-        IReadOnlyList<TranslationInfo> list = Query("SELECT id,name,short_name,language FROM translations ORDER BY name", _ => { }, r =>
+        // stored before the direction was kept: told from a few of its verses, once
+        foreach (var id in Query("SELECT id FROM translations WHERE rtl IS NULL", _ => { }, r => r.GetString(0)).ToList())
+        {
+            var some = string.Concat(Query("SELECT segs FROM verses WHERE translation=$i LIMIT 40", c => c.Parameters.AddWithValue("$i", id), r => new Verse(1, FromJson(r.GetString(0))).Text));
+            Exec("UPDATE translations SET rtl=$r WHERE id=$i", c => { c.Parameters.AddWithValue("$r", LanguageGuess.IsRightToLeft(some) ? 1 : 0); c.Parameters.AddWithValue("$i", id); });
+        }
+        IReadOnlyList<TranslationInfo> list = Query("SELECT id,name,short_name,language,rtl FROM translations ORDER BY name", _ => { }, r =>
         {
             var lang = r.GetString(3);
             var culture = SafeCulture(lang);
             var license = new LicenseInfo("-", "-", "-", false, false);
-            return new TranslationInfo(r.GetString(0), r.GetString(1), r.GetString(1), r.GetString(2), lang, culture?.EnglishName ?? lang, "ltr",
+            return new TranslationInfo(r.GetString(0), r.GetString(1), r.GetString(1), r.GetString(2), lang, culture?.EnglishName ?? lang, !r.IsDBNull(4) && r.GetInt32(4) == 1 ? "rtl" : "ltr",
                 L("lokaler Import, nur private Nutzung"), null, license, 66);
         });
         return Task.FromResult(list);
@@ -77,21 +96,33 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
 
     public async Task<IReadOnlyList<BookInfo>> GetBooksAsync(string translationId, CancellationToken ct = default)
     {
-        var lang = Query("SELECT language FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", translationId), r => r.GetString(0)).FirstOrDefault() ?? "en";
+        var (lang, said) = Query("SELECT language,book_names FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", translationId), r => (r.GetString(0), NamesFromJson(r.IsDBNull(1) ? null : r.GetString(1)))).FirstOrDefault();
+        lang ??= "en";
         var books = Query("SELECT book,MAX(chapter) FROM verses WHERE translation=$i GROUP BY book", c => c.Parameters.AddWithValue("$i", translationId), r => (Id: r.GetString(0), Chapters: r.GetInt32(1)));
-        return await Task.FromResult<IReadOnlyList<BookInfo>>(books.OrderBy(b => Array.IndexOf(BookData.UsfmIds, b.Id)).Select(b =>
+        return await Task.FromResult<IReadOnlyList<BookInfo>>(books.OrderBy(b => BookData.Position(b.Id)).ThenBy(b => b.Id, StringComparer.Ordinal).Select(b =>
         {
-            var name = BookData.NameOf(b.Id, lang);
-            return new BookInfo(b.Id, name, name, Array.IndexOf(BookData.UsfmIds, b.Id) + 1, b.Chapters);
+            var name = NameOf(b.Id, lang, said);
+            return new BookInfo(b.Id, name, name, Array.IndexOf(BookData.UsfmIds, b.Id) is var i and >= 0 ? i + 1 : BookData.Position(b.Id) + 100, b.Chapters);
         }).ToList());
     }
 
+    /// <summary>German and English books have the names of the program; in the other languages the file knows best, then the names of its language.</summary>
+    static string NameOf(string book, string language, Dictionary<string, string>? said)
+    {
+        if (BookData.IsBook(book) && (language.Split('-')[0] is "de" or "en")) return BookData.NameOf(book, language);
+        var own = said?.GetValueOrDefault(book);
+        if (own is { Length: > 0 and <= 24 }) return own;
+        return BookNames.In(language, book) ?? (own is { Length: > 0 and <= 60 } ? own : BookData.NameOf(book, language));
+    }
+
+    static Dictionary<string, string>? NamesFromJson(string? json) { try { return json is null ? null : JsonSerializer.Deserialize<Dictionary<string, string>>(json); } catch (JsonException) { return null; } }
+
     public Task<Chapter> GetChapterAsync(string translationId, string bookId, int chapter, CancellationToken ct = default)
     {
-        var verses = Query("SELECT verse,segs FROM verses WHERE translation=$t AND book=$b AND chapter=$c ORDER BY verse", c =>
+        var verses = Query("SELECT verse,segs,end_verse FROM verses WHERE translation=$t AND book=$b AND chapter=$c ORDER BY verse", c =>
         {
             c.Parameters.AddWithValue("$t", translationId); c.Parameters.AddWithValue("$b", bookId); c.Parameters.AddWithValue("$c", chapter);
-        }, r => new Verse(r.GetInt32(0), FromJson(r.GetString(1))));
+        }, r => new Verse(r.GetInt32(0), FromJson(r.GetString(1)), r.IsDBNull(2) ? 0 : r.GetInt32(2)));
         var notes = Query("SELECT note_id,verse,text FROM notes WHERE translation=$t AND book=$b AND chapter=$c ORDER BY note_id", c =>
         {
             c.Parameters.AddWithValue("$t", translationId); c.Parameters.AddWithValue("$b", bookId); c.Parameters.AddWithValue("$c", chapter);
@@ -148,8 +179,7 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
             r => new VerseText(r.GetString(0), r.GetInt32(1), r.GetInt32(2), new Verse(r.GetInt32(2), FromJson(r.GetString(3))).Text))
             .Select(v => LeadingReferences(v.Text) is { } split ? v with { Text = split.Text } : v).ToList();   // parallel passages before a verse are no words of it (see GetChapterAsync)
         // Bible order, whatever order the imported file had (search hits and the concordance are listed in this order)
-        var order = BookData.UsfmIds.Select((b, i) => (b, i)).ToDictionary(x => x.b, x => x.i);
-        return await Task.FromResult<IReadOnlyList<VerseText>>(rows.OrderBy(v => order.GetValueOrDefault(v.BookId, 99)).ThenBy(v => v.Chapter).ThenBy(v => v.Number).ToList());
+        return await Task.FromResult<IReadOnlyList<VerseText>>(rows.OrderBy(v => BookData.Position(v.BookId)).ThenBy(v => v.Chapter).ThenBy(v => v.Number).ToList());
     }
 
     /// <summary>
@@ -158,14 +188,13 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
     /// </summary>
     public ParsedBible? Load(string translationId)
     {
-        var head = Query("SELECT name,short_name,language FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", translationId),
-            r => (Name: r.GetString(0), Short: r.IsDBNull(1) ? "" : r.GetString(1), Lang: r.IsDBNull(2) ? "" : r.GetString(2))).FirstOrDefault();
+        var head = Query("SELECT name,short_name,language,book_names FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", translationId),
+            r => (Name: r.GetString(0), Short: r.IsDBNull(1) ? "" : r.GetString(1), Lang: r.IsDBNull(2) ? "" : r.GetString(2), Books: NamesFromJson(r.IsDBNull(3) ? null : r.GetString(3)))).FirstOrDefault();
         if (head.Name is null) return null;
-        var order = BookData.UsfmIds.Select((b, i) => (b, i)).ToDictionary(x => x.b, x => x.i);
-        int Pos(string book) => order.GetValueOrDefault(book, 99);
+        static int Pos(string book) => BookData.Position(book);
         void Id(SqliteCommand c) => c.Parameters.AddWithValue("$i", translationId);
-        var verses = Query("SELECT book,chapter,verse,segs FROM verses WHERE translation=$i", Id,
-                r => new ParsedVerse(r.GetString(0), r.GetInt32(1), r.GetInt32(2), FromJson(r.GetString(3))))
+        var verses = Query("SELECT book,chapter,verse,segs,end_verse FROM verses WHERE translation=$i", Id,
+                r => new ParsedVerse(r.GetString(0), r.GetInt32(1), r.GetInt32(2), FromJson(r.GetString(3)), r.IsDBNull(4) ? 0 : r.GetInt32(4)))
             .OrderBy(v => Pos(v.Book)).ThenBy(v => v.Book, StringComparer.Ordinal).ThenBy(v => v.Chapter).ThenBy(v => v.Verse).ToList();
         var notes = Query("SELECT book,chapter,note_id,verse,text FROM notes WHERE translation=$i", Id,
                 r => (Book: r.GetString(0), Chapter: r.GetInt32(1), Note: new Footnote(r.GetInt32(2), r.GetInt32(3), r.IsDBNull(4) ? "" : r.GetString(4))))
@@ -174,14 +203,14 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
                 r => (Book: r.GetString(0), Chapter: r.GetInt32(1), Verse: r.GetInt32(2), Ord: r.GetInt32(3), Text: r.GetString(4)))
             .OrderBy(h => Pos(h.Book)).ThenBy(h => h.Book, StringComparer.Ordinal).ThenBy(h => h.Chapter).ThenBy(h => h.Verse).ThenBy(h => h.Ord)
             .Select(h => (h.Book, h.Chapter, h.Verse, h.Text)).ToList();
-        return new ParsedBible(head.Name, head.Short, head.Lang, verses, notes, headings.Count > 0 ? headings : null);
+        return new ParsedBible(head.Name, head.Short, head.Lang, verses, notes, headings.Count > 0 ? headings : null) { BookNames = head.Books };
     }
 
     static string ToJson(IReadOnlyList<Segment> segments) =>
-        JsonSerializer.Serialize(segments.Select(s => new SegmentDto(s.NoteId is null ? s.Text : null, s.Strongs?.ToArray(), s.NoteId, s.WordsOfJesus ? true : null)));
+        JsonSerializer.Serialize(segments.Select(s => new SegmentDto(s.NoteId is null ? s.Text : null, s.Strongs?.ToArray(), s.NoteId, s.WordsOfJesus ? true : null, s.Line > 0 ? s.Line : null)));
 
     static List<Segment> FromJson(string json) =>
-        JsonSerializer.Deserialize<List<SegmentDto>>(json)!.Select(d => new Segment(d.T ?? "", d.J == true, d.S, d.N)).ToList();
+        JsonSerializer.Deserialize<List<SegmentDto>>(json)!.Select(d => new Segment(d.T ?? "", d.J == true, d.S, d.N, Line: d.L ?? 0)).ToList();
 
     /// <summary>Stores a parsed Bible (replacing one with the same id) and returns its translation id.</summary>
     public string Save(ParsedBible bible, string? sourcePath = null)
@@ -196,15 +225,16 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
             cmd.ExecuteNonQuery();
         }
         Run("DELETE FROM verses WHERE translation=$i", ("$i", id)); Run("DELETE FROM notes WHERE translation=$i", ("$i", id)); Run("DELETE FROM headings WHERE translation=$i", ("$i", id));
-        Run("INSERT OR REPLACE INTO translations(id,name,short_name,language,imported,source,importer) VALUES($i,$n,$s,$l,$d,COALESCE($f,(SELECT source FROM translations WHERE id=$i)),$v)",
-            ("$i", id), ("$n", bible.Name), ("$s", bible.ShortName), ("$l", bible.LanguageCode), ("$d", DateTime.UtcNow.ToString("o")), ("$f", (object?)sourcePath ?? DBNull.Value), ("$v", CurrentImporter));
+        Run("INSERT OR REPLACE INTO translations(id,name,short_name,language,imported,source,importer,rtl,book_names) VALUES($i,$n,$s,$l,$d,COALESCE($f,(SELECT source FROM translations WHERE id=$i)),$v,$r,$b)",
+            ("$i", id), ("$n", bible.Name), ("$s", bible.ShortName), ("$l", bible.LanguageCode), ("$d", DateTime.UtcNow.ToString("o")), ("$f", (object?)sourcePath ?? DBNull.Value), ("$v", CurrentImporter),
+            ("$r", LanguageGuess.IsRightToLeft(string.Concat(bible.Verses.Take(40).SelectMany(v => v.Segments).Select(s => s.Text))) ? 1 : 0), ("$b", bible.BookNames is { Count: > 0 } names ? JsonSerializer.Serialize(names) : DBNull.Value));
         using (var ins = con.CreateCommand())
         {
-            ins.CommandText = "INSERT OR REPLACE INTO verses VALUES($t,$b,$c,$v,$s)";
+            ins.CommandText = "INSERT OR REPLACE INTO verses(translation,book,chapter,verse,segs,end_verse) VALUES($t,$b,$c,$v,$s,$e)";
             ins.Parameters.AddWithValue("$t", id);
             var pb = ins.Parameters.Add("$b", SqliteType.Text); var pc = ins.Parameters.Add("$c", SqliteType.Integer);
-            var pv = ins.Parameters.Add("$v", SqliteType.Integer); var ps = ins.Parameters.Add("$s", SqliteType.Text);
-            foreach (var v in bible.Verses) { pb.Value = v.Book; pc.Value = v.Chapter; pv.Value = v.Verse; ps.Value = ToJson(v.Segments); ins.ExecuteNonQuery(); }
+            var pv = ins.Parameters.Add("$v", SqliteType.Integer); var ps = ins.Parameters.Add("$s", SqliteType.Text); var pe = ins.Parameters.Add("$e", SqliteType.Integer);
+            foreach (var v in bible.Verses) { pb.Value = v.Book; pc.Value = v.Chapter; pv.Value = v.Verse; ps.Value = ToJson(v.Segments); pe.Value = v.EndVerse > v.Verse ? v.EndVerse : DBNull.Value; ins.ExecuteNonQuery(); }
         }
         using (var ins = con.CreateCommand())
         {
@@ -249,6 +279,15 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
 
     static readonly (string Table, string Column)[] OwnTables = [("translations", "id"), ("verses", "translation"), ("notes", "translation"), ("headings", "translation")];
 
+    // (by name: a database that grew over the versions has its columns in another order)
+    static string Columns(string table) => table switch
+    {
+        "translations" => "id,name,short_name,language,imported,source,importer,rtl,book_names",
+        "verses" => "translation,book,chapter,verse,segs,end_verse",
+        "notes" => "translation,book,chapter,note_id,verse,text",
+        _ => "translation,book,chapter,verse,ord,text,level",
+    };
+
     /// <summary>Writes these translations into a small file of their own, to be taken along. The path of the source file stays here.</summary>
     public void CopyTo(IEnumerable<string> ids, string path)
     {
@@ -259,7 +298,7 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
         using (var tx = con.BeginTransaction())
         {
             foreach (var id in ids)
-                foreach (var (table, column) in OwnTables) Do($"INSERT INTO t.{table} SELECT * FROM main.{table} WHERE {column}=$i", id);
+                foreach (var (table, column) in OwnTables) Do($"INSERT INTO t.{table}({Columns(table)}) SELECT {Columns(table)} FROM main.{table} WHERE {column}=$i", id);
             Do("UPDATE t.translations SET source=NULL");
             tx.Commit();
         }
@@ -278,7 +317,7 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
         using (var tx = con.BeginTransaction())
         {
             foreach (var id in added)
-                foreach (var (table, column) in OwnTables) Do($"INSERT INTO main.{table} SELECT * FROM t.{table} WHERE {column}=$i", id);
+                foreach (var (table, column) in OwnTables) Do($"INSERT INTO main.{table}({Columns(table)}) SELECT {Columns(table)} FROM t.{table} WHERE {column}=$i", id);
             tx.Commit();
         }
         Do("DETACH DATABASE t");

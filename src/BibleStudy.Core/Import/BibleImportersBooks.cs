@@ -40,13 +40,6 @@ public static partial class BibleImporters
         return s.Split('\n').Select(l => Whitespace().Replace(l, " ").Trim()).Where(l => l.Length > 0);
     }
 
-    static ParsedBible ReadHtmlFile(string path, string languageCode, IProgress<string>? progress)
-    {
-        var html = File.ReadAllText(path);
-        if (VerseButton().Matches(html).Count >= 1000) return ReadCsvOfflineHtml(path, progress);   // the offline page of the CSV Bible keeps its own, richer reader
-        return ReadMarkdownLines(PromoteHeadings(HtmlToLines(html)), Path.GetFileNameWithoutExtension(path), languageCode);
-    }
-
     /// <summary>Plain lines that stand alone and name a book or a chapter ("Genesis", "Kapitel 3", "Psalm 23") become headings, so documents without heading styles can be read.</summary>
     public static IEnumerable<string> PromoteHeadings(IEnumerable<string> lines)
     {
@@ -64,13 +57,21 @@ public static partial class BibleImporters
 
     public static ParsedBible ReadEpub(string path, string languageCode)
     {
-        var (_, pages) = EpubHtml(path);
-        var lines = pages.SelectMany(HtmlToLines);
-        return ReadMarkdownLines(PromoteHeadings(lines), Path.GetFileNameWithoutExtension(path), languageCode);
+        var (title, language, pages) = EpubBook(path);
+        var c = new Collector();
+        var lines = HtmlBibleLines(pages).ToList();
+        ReadLines(c, lines, GuessOf(lines, languageCode), LineStyle.Rich);
+        return Finish(c, new Header { Name = title, Language = LanguageOf(language) }, path, languageCode);
     }
 
     /// <summary>The title and the text pages (HTML) of an EPUB in reading order. Copy-protected books are refused.</summary>
     public static (string? Title, List<string> Pages) EpubHtml(string path)
+    {
+        var (title, _, pages) = EpubBook(path);
+        return (title, [.. pages.Select(p => p.Html)]);
+    }
+
+    static (string? Title, string? Language, List<(string Name, string Html)> Pages) EpubBook(string path)
     {
         using var zip = ZipFile.OpenRead(path);
         if (zip.GetEntry("META-INF/rights.xml") is not null) throw Protected();
@@ -83,18 +84,18 @@ public static partial class BibleImporters
         }
         var pages = EpubPages(zip);
         if (pages.Count == 0) throw new InvalidDataException(L("In der EPUB-Datei wurden keine Textseiten gefunden."));
-        return (EpubTitle(zip), pages.Select(ReadEntry).ToList());
+        return (EpubAbout(zip, "title"), EpubAbout(zip, "language"), [.. pages.Select(p => (p.FullName, ReadEntry(p)))]);
     }
 
-    /// <summary>dc:title of the package file, if there is one.</summary>
-    static string? EpubTitle(ZipArchive zip)
+    /// <summary>dc:title or dc:language of the package file, if there is one.</summary>
+    static string? EpubAbout(ZipArchive zip, string what)
     {
         try
         {
             var container = zip.GetEntry("META-INF/container.xml");
             var opfPath = container is null ? null : (string?)XDocument.Parse(ReadEntry(container)).Descendants().FirstOrDefault(e => e.Name.LocalName == "rootfile")?.Attribute("full-path");
             if (opfPath is null || zip.GetEntry(opfPath) is not { } opf) return null;
-            return XDocument.Parse(ReadEntry(opf)).Descendants().FirstOrDefault(e => e.Name.LocalName == "title")?.Value.Trim() is { Length: > 0 } t ? t : null;
+            return XDocument.Parse(ReadEntry(opf)).Descendants().FirstOrDefault(e => e.Name.LocalName == what)?.Value.Trim() is { Length: > 0 } t ? t : null;
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { return null; }
     }
@@ -135,8 +136,8 @@ public static partial class BibleImporters
 
     static string ReadEntry(ZipArchiveEntry e)
     {
-        using var s = new StreamReader(e.Open(), Encoding.UTF8, true);
-        return s.ReadToEnd();
+        using var s = e.Open();
+        return TextDecoder.Decode(ReadAll(s)).Text;
     }
 
     // ---- Word (.docx) and OpenDocument (.odt) ---------------------------------------------------------------------------
@@ -148,6 +149,12 @@ public static partial class BibleImporters
         var doc = XDocument.Parse(ReadEntry(entry));
         XNamespace w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
         var lines = new List<string>();
+        // footnotes and endnotes keep their text in files of their own
+        var notes = new Dictionary<string, string>();
+        foreach (var kind in new[] { "footnote", "endnote" })
+            if (zip.GetEntry($"word/{kind}s.xml") is { } file)
+                foreach (var n in XDocument.Parse(ReadEntry(file)).Descendants(w + kind))
+                    notes[kind + (string?)n.Attribute(w + "id")] = Whitespace().Replace(string.Join(" ", n.Descendants(w + "p").Select(p => string.Concat(p.Descendants(w + "t").Select(t => t.Value)))), " ").Trim();
         foreach (var p in doc.Descendants(w + "p"))
         {
             var style = (string?)p.Element(w + "pPr")?.Element(w + "pStyle")?.Attribute(w + "val") ?? "";
@@ -156,17 +163,28 @@ public static partial class BibleImporters
             foreach (var r in p.Descendants(w + "r"))
             {
                 var sup = (string?)r.Element(w + "rPr")?.Element(w + "vertAlign")?.Attribute(w + "val") == "superscript";
-                var text = string.Concat(r.Elements().Select(e => e.Name == w + "t" ? e.Value : e.Name == w + "tab" ? " " : e.Name == w + "br" ? " " : ""));
+                foreach (var kind in new[] { "footnote", "endnote" })
+                    if (r.Element(w + (kind + "Reference")) is { } to) sb.Append(PdfBibleLayout.NoteOpen).Append(MarkedSign().Replace(notes.GetValueOrDefault(kind + (string?)to.Attribute(w + "id"), ""), "")).Append(PdfBibleLayout.NoteClose);
+                var text = MarkedSign().Replace(string.Concat(r.Elements().Select(e => e.Name == w + "t" ? e.Value : e.Name == w + "tab" ? " " : e.Name == w + "br" ? "\n" : "")), "");
                 if (text.Length == 0) continue;
-                if (sup && text.Trim().All(char.IsDigit)) { sb.Append($"<sup>{text.Trim()}</sup> "); continue; }
+                if (sup && HtmlNumber().IsMatch(text.Trim())) { sb.Append($"<sup>{text.Trim()}</sup> "); continue; }
                 // red text (a red-letter edition): words of Jesus
                 var red = IsRedColor((string?)r.Element(w + "rPr")?.Element(w + "color")?.Attribute(w + "val"));
                 sb.Append(red ? JesusOpen + text + JesusClose : text);
             }
-            var line = Whitespace().Replace(sb.ToString(), " ").Trim();
-            if (line.Length > 0) lines.Add(heading ? "# " + line : line);
+            // (a line break inside a paragraph: a new line of a text that was typed so)
+            foreach (var part in sb.ToString().Split('\n'))
+                if (Whitespace().Replace(part, " ").Trim() is { Length: > 0 } line) lines.Add(heading ? "# " + line : line);
         }
-        return ReadMarkdownLines(PromoteHeadings(lines), Path.GetFileNameWithoutExtension(path), languageCode);
+        return FromLines(lines, path, languageCode);
+    }
+
+    /// <summary>The Bible in the lines of a document.</summary>
+    static ParsedBible FromLines(List<string> lines, string path, string languageCode)
+    {
+        var c = new Collector();
+        ReadLines(c, lines, GuessOf(lines, languageCode), LineStyle.Rich);
+        return Finish(c, new Header(), path, languageCode);
     }
 
     public static ParsedBible ReadOdt(string path, string languageCode)
@@ -175,7 +193,7 @@ public static partial class BibleImporters
         if (zip.GetEntry("META-INF/manifest.xml") is { } mf && ReadEntry(mf).Contains("encryption-data", StringComparison.OrdinalIgnoreCase)) throw Protected();
         var entry = zip.GetEntry("content.xml") ?? throw new InvalidDataException(L("Das ist keine gültige OpenDocument-Datei (.odt)."));
         var doc = XDocument.Parse(ReadEntry(entry));
-        XNamespace text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0", style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0", fo = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
+        XNamespace text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0", style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
         var superscript = doc.Descendants(style + "style")
             .Where(s => ((string?)s.Element(style + "text-properties")?.Attribute(style + "text-position") ?? "").StartsWith("super"))
             .Select(s => (string?)s.Attribute(style + "name") ?? "").ToHashSet();
@@ -193,7 +211,8 @@ public static partial class BibleImporters
                         var inner = Inline(x);
                         sb.Append(superscript.Contains((string?)x.Attribute(text + "style-name") ?? "") && inner.Trim().All(char.IsDigit) && inner.Trim().Length > 0 ? $"<sup>{inner.Trim()}</sup> " : inner);
                     }
-                    else if (x.Name != text + "note") sb.Append(Inline(x));   // footnotes are left out
+                    else if (x.Name == text + "note") sb.Append(PdfBibleLayout.NoteOpen).Append(MarkedSign().Replace(string.Join(" ", x.Descendants(text + "note-body").Descendants(text + "p").Select(p => p.Value)), "")).Append(PdfBibleLayout.NoteClose);
+                    else sb.Append(Inline(x));
                 }
             return sb.ToString();
         }
@@ -203,101 +222,126 @@ public static partial class BibleImporters
             var line = Whitespace().Replace(Inline(e), " ").Trim();
             if (line.Length > 0) lines.Add(e.Name == text + "h" ? "# " + line : line);
         }
-        _ = fo;
-        return ReadMarkdownLines(PromoteHeadings(lines), Path.GetFileNameWithoutExtension(path), languageCode);
+        return FromLines(lines, path, languageCode);
     }
 
     // ---- FictionBook (.fb2) -------------------------------------------------------------------------------------------
 
-    public static ParsedBible ReadFb2(string path, string languageCode) =>
-        ReadMarkdownLines(PromoteHeadings(Fb2ToLines(XDocument.Load(path))), Path.GetFileNameWithoutExtension(path), languageCode);
-
+    /// <summary>The lines of a FictionBook in the order of the book: titles as headings, notes (a body of their own) at the place that leads to them.</summary>
     public static List<string> Fb2ToLines(XDocument doc)
     {
         var lines = new List<string>();
-        string Text(XElement e) => string.Concat(e.DescendantNodes().OfType<XText>().Where(t => t.Parent is { } p && p.Name.LocalName is not ("note" or "a")).Select(t => t.Parent!.Name.LocalName == "sup" ? $"<sup>{t.Value}</sup> " : t.Value));
-        foreach (var e in doc.Descendants().Where(e => e.Name.LocalName is "p" or "v" or "subtitle" && e.Parent?.Name.LocalName != "title"))
+        static string Id(XElement e) => e.Attribute("id")?.Value ?? "";
+        static bool OfNotes(XElement body) => body.Attribute("name")?.Value is "notes" or "footnotes" or "comments";
+        var notes = doc.Descendants().Where(e => e.Name.LocalName == "body" && OfNotes(e)).Descendants().Where(e => e.Name.LocalName == "section" && Id(e).Length > 0).GroupBy(Id)
+            .ToDictionary(g => g.Key, g => Whitespace().Replace(string.Join(" ", g.First().Elements().Where(x => x.Name.LocalName != "title").Select(x => x.Value)), " ").Trim());
+        void Text(XElement e, StringBuilder sb)
         {
-            var line = Whitespace().Replace(Text(e), " ").Trim();
-            if (line.Length > 0) lines.Add(e.Name.LocalName == "subtitle" ? "# " + line : line);
+            foreach (var node in e.Nodes())
+            {
+                if (node is XText t) sb.Append(MarkedSign().Replace(t.Value, ""));
+                else if (node is XElement x)
+                {
+                    if (x.Name.LocalName == "sup") sb.Append("<sup>").Append(x.Value.Trim()).Append("</sup> ");
+                    else if (x.Name.LocalName == "note" || x.Name.LocalName == "a" && (x.Attribute("type")?.Value == "note" || x.Value.Trim().Length < 6 && !x.Value.Any(char.IsLetter)))
+                        sb.Append(PdfBibleLayout.NoteOpen).Append(notes.GetValueOrDefault(x.Attributes().FirstOrDefault(a => a.Name.LocalName == "href")?.Value.TrimStart('#') ?? "") ?? "").Append(PdfBibleLayout.NoteClose);
+                    else { Text(x, sb); if (x.Name.LocalName is "p" or "v") sb.Append(' '); }
+                }
+            }
         }
-        foreach (var title in doc.Descendants().Where(e => e.Name.LocalName == "title" && e.Parent?.Name.LocalName == "section"))
+        void Walk(XElement e)
         {
-            var head = Whitespace().Replace(string.Concat(title.DescendantNodes().OfType<XText>().Select(t => t.Value + " ")), " ").Trim();
-            if (head.Length == 0) continue;
-            // titles belong in front of their section: put them back at the right place (before the first paragraph of the section)
-            var first = title.Parent!.Elements().SkipWhile(x => x.Name.LocalName == "title").FirstOrDefault(x => x.Name.LocalName == "p");
-            var firstLine = first is null ? null : Whitespace().Replace(Text(first), " ").Trim();
-            var at = firstLine is null ? -1 : lines.IndexOf(firstLine);
-            if (at >= 0) lines.Insert(at, "# " + head); else lines.Add("# " + head);
+            foreach (var x in e.Elements())
+            {
+                var name = x.Name.LocalName;
+                if (name == "body" && OfNotes(x) || name is "description" or "binary" or "stylesheet") continue;
+                if (name is not ("p" or "v" or "subtitle" or "title" or "td" or "th" or "text-author")) { Walk(x); continue; }
+                var sb = new StringBuilder(); Text(x, sb);
+                var line = Whitespace().Replace(sb.ToString(), " ").Trim();
+                if (line.Length > 0) lines.Add(name is "subtitle" or "title" ? "# " + line : line);
+            }
         }
+        if (doc.Root is not null) Walk(doc.Root);
         return lines;
     }
 
     // ---- RTF ---------------------------------------------------------------------------------------------------------------
 
-    public static ParsedBible ReadRtf(string path, string languageCode) =>
-        ReadMarkdownLines(PromoteHeadings(RtfToLines(File.ReadAllText(path, Encoding.Latin1))), Path.GetFileNameWithoutExtension(path), languageCode);
+    static readonly HashSet<string> RtfSkip = ["fonttbl", "colortbl", "stylesheet", "info", "pict", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr", "footerf", "object", "listtable", "listoverridetable", "generator", "xmlnstbl", "themedata", "datastore", "latentstyles", "rsidtbl", "bkmkstart", "bkmkend", "fldinst", "pgdsctbl"];
 
-    static readonly HashSet<string> RtfSkip = ["fonttbl", "colortbl", "stylesheet", "info", "pict", "header", "footer", "footnote", "object", "listtable", "listoverridetable", "generator", "xmlnstbl"];
-
-    /// <summary>Text of an RTF file: paragraphs as lines, superscript digits as &lt;sup&gt;; special characters (\'e4, \u228) are decoded.</summary>
-    public static IEnumerable<string> RtfToLines(string rtf)
+    /// <summary>Text of an RTF file: paragraphs as lines, superscript digits as &lt;sup&gt;; special characters (\'e4, \u228) are decoded in the character set of their font.
+    /// <paramref name="notes"/>: footnotes stay at their place, between the marks of a note.</summary>
+    public static IEnumerable<string> RtfToLines(string rtf, bool notes = false)
     {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);   // Windows code pages (RTF stores \x27e4 etc. in cp1252)
+        var page = RtfAnsiPage().Match(rtf) is { Success: true } a ? Num(a.Groups[1].Value) : 1252;
+        // the fonts and their character sets ("{\f1\fcharset204 …}")
+        var fonts = new Dictionary<string, int>();
+        foreach (Match f in RtfFont().Matches(rtf.Length > 400_000 ? rtf[..400_000] : rtf)) fonts.TryAdd(f.Groups[1].Value, RtfCharset(Num(f.Groups[2].Value), page));
         var lines = new List<string>(); var sb = new StringBuilder();
-        var skipDepth = new Stack<bool>(); var superDepth = new Stack<bool>();
-        bool skipping = false, super = false; var depth = 0; var skipAt = int.MaxValue;
-        var pendingSuper = new StringBuilder();
-        void Flush() { var l = Whitespace().Replace(sb.ToString(), " ").Trim(); if (l.Length > 0) lines.Add(l); sb.Clear(); }
-        void Emit(string t)
-        {
-            if (skipping) return;
-            if (super && t.All(char.IsDigit)) { pendingSuper.Append(t); return; }
-            if (pendingSuper.Length > 0) { sb.Append("<sup>").Append(pendingSuper).Append("</sup> "); pendingSuper.Clear(); }
-            sb.Append(t);
-        }
+        var now = (Skip: false, Super: false, Page: page, Uc: 1); var stack = new Stack<(bool Skip, bool Super, int Page, int Uc)>();
+        var bytes = new List<byte>(); var raised = new StringBuilder(); var depthOfNote = -1; var jump = 0;
+        void Raised() { if (raised.Length == 0) return; var t = raised.ToString(); raised.Clear(); if (depthOfNote < 0 && HtmlNumber().IsMatch(t.Trim())) sb.Append("<sup>").Append(t.Trim()).Append("</sup> "); else if (t.Trim().Length > 3 || depthOfNote >= 0) sb.Append(t); }
+        void Put(string t) { if (now.Skip) return; if (now.Super) { raised.Append(t); return; } Raised(); sb.Append(t); }
+        void Bytes() { if (bytes.Count == 0) return; var t = CodePage(now.Page).GetString([.. bytes]); bytes.Clear(); Put(t); }
+        void Flush() { Raised(); var l = Whitespace().Replace(sb.ToString(), " ").Trim(); if (l.Length > 0) lines.Add(l); sb.Clear(); }
         for (var i = 0; i < rtf.Length; i++)
         {
             var ch = rtf[i];
-            if (ch == '{') { depth++; superDepth.Push(super); skipDepth.Push(skipping); if (i + 2 < rtf.Length && rtf[i + 1] == '\\' && rtf[i + 2] == '*') { skipping = true; skipAt = depth; } }
-            else if (ch == '}') { if (depth == skipAt) skipAt = int.MaxValue; depth--; if (skipDepth.Count > 0) skipping = skipDepth.Pop(); if (superDepth.Count > 0) super = superDepth.Pop(); }
-            else if (ch == '\\' && i + 1 < rtf.Length)
+            if (ch == '\\' && i + 3 < rtf.Length && rtf[i + 1] == '\'' && Uri.IsHexDigit(rtf[i + 2]) && Uri.IsHexDigit(rtf[i + 3]))
+            { if (jump > 0) jump--; else bytes.Add(Convert.ToByte(rtf.Substring(i + 2, 2), 16)); i += 3; continue; }
+            if (ch is '\r' or '\n') continue;
+            // the second byte of an East Asian character may be written as a plain letter
+            if (bytes.Count % 2 == 1 && now.Page is 932 or 936 or 949 or 950 && ch is not ('\\' or '{' or '}') && ch >= '@') { bytes.Add((byte)ch); continue; }
+            Bytes();
+            if (ch == '{') { stack.Push(now); continue; }
+            if (ch == '}')
             {
-                var n = rtf[i + 1];
-                if (n is '\\' or '{' or '}') { Emit(n.ToString()); i++; }
-                else if (n == '\'' && i + 3 < rtf.Length && int.TryParse(rtf.AsSpan(i + 2, 2), System.Globalization.NumberStyles.HexNumber, null, out var hex)) { Emit(Encoding.GetEncoding(1252).GetString([(byte)hex])); i += 3; }
-                else if (char.IsLetter(n))
-                {
-                    var j = i + 1; while (j < rtf.Length && char.IsLetter(rtf[j])) j++;
-                    var word = rtf[(i + 1)..j];
-                    var k = j; if (k < rtf.Length && rtf[k] == '-') k++;
-                    while (k < rtf.Length && char.IsDigit(rtf[k])) k++;
-                    var arg = rtf[j..k];
-                    if (k < rtf.Length && rtf[k] == ' ') k++;
-                    if (RtfSkip.Contains(word)) skipping = true;
-                    else if (word is "par" or "line" or "sect" or "page") { if (!skipping) { if (pendingSuper.Length > 0) { sb.Append("<sup>").Append(pendingSuper).Append("</sup> "); pendingSuper.Clear(); } Flush(); } }
-                    else if (word == "tab") Emit(" ");
-                    else if (word == "super") super = true;
-                    else if (word is "nosupersub") super = false;
-                    else if (word == "u" && int.TryParse(arg, out var code))
-                    {
-                        // characters outside the basic plane come as two \u codes (a surrogate pair); each half is passed on as it is
-                        var unit = code < 0 ? code + 65536 : code;
-                        if (unit is >= 0 and <= 0xFFFF) Emit(((char)unit).ToString());
-                        if (k < rtf.Length && rtf[k] == '?') k++;
-                    }
-                    i = k - 1;
-                }
-                else i++;
+                if (stack.Count == depthOfNote) { Raised(); sb.Append(PdfBibleLayout.NoteClose); depthOfNote = -1; }
+                if (stack.Count > 0) now = stack.Pop();
+                jump = 0;
+                continue;
             }
-            else if (ch is '\r' or '\n') { }
-            else Emit(ch.ToString());
+            if (ch != '\\' || i + 1 >= rtf.Length) { if (jump > 0) jump--; else Put(ch.ToString()); continue; }
+            var n = rtf[i + 1];
+            if (!char.IsAsciiLetter(n))
+            {
+                i++;
+                if (n is '\\' or '{' or '}') Put(n.ToString()); else if (n == '~') Put(" "); else if (n == '_') Put("-"); else if (n is '\r' or '\n' && !now.Skip) Flush();
+                else if (n == '*' && !(notes && string.CompareOrdinal(rtf, i + 1, "\\footnote", 0, 9) == 0)) now.Skip = true;
+                continue;
+            }
+            var m = RtfWord().Match(rtf, i); i += m.Length - 1;
+            var word = m.Groups[1].Value; var arg = m.Groups[2].Value;
+            if (word == "footnote" && !now.Skip) { if (notes) { Raised(); sb.Append(PdfBibleLayout.NoteOpen); depthOfNote = stack.Count; now.Super = false; } else now.Skip = true; }
+            else if (RtfSkip.Contains(word)) now.Skip = true;
+            else switch (word)
+            {
+                case "par" or "line" or "sect" or "page" or "row": if (!now.Skip) { if (depthOfNote >= 0) sb.Append(' '); else Flush(); } break;
+                case "tab" or "cell": Put(" "); break;
+                case "super": now.Super = arg != "0"; break;
+                case "nosupersub" or "plain": now.Super = false; break;
+                case "f": now.Page = fonts.GetValueOrDefault(arg, page); break;
+                case "uc": now.Uc = Num(arg); break;
+                case "u":
+                {
+                    // characters outside the basic plane come as two \u codes (a surrogate pair); each half is passed on as it is
+                    var code = int.TryParse(arg, out var x) ? x < 0 ? x + 65536 : x : 0;
+                    if (code is > 0 and <= 0xFFFF) Put(((char)code).ToString());
+                    jump = now.Uc;
+                    if (i + 1 < rtf.Length && (rtf[i + 1] is '{' or '}' || rtf[i + 1] == '\\' && !(i + 2 < rtf.Length && rtf[i + 2] == '\''))) jump = 0;
+                    break;
+                }
+                case "lquote": Put("‘"); break; case "rquote": Put("’"); break; case "ldblquote": Put("“"); break; case "rdblquote": Put("”"); break;
+                case "emdash": Put("—"); break; case "endash": Put("–"); break; case "bullet": Put("•"); break; case "zwj": Put("\u200D"); break; case "zwnj": Put("\u200C"); break;
+            }
         }
-        if (pendingSuper.Length > 0) sb.Append("<sup>").Append(pendingSuper).Append("</sup>");
-        Flush();
+        Bytes(); Flush();
         return lines;
     }
+
+    static int RtfCharset(int charset, int page) => charset switch { 128 => 932, 129 => 949, 134 => 936, 136 => 950, 161 => 1253, 162 => 1254, 163 => 1258, 177 => 1255, 178 => 1256, 186 => 1257, 204 => 1251, 222 => 874, 238 => 1250, 0 => 1252, _ => page };
+    [GeneratedRegex(@"\\ansicpg(\d+)")] private static partial Regex RtfAnsiPage();
+    [GeneratedRegex(@"\{\\f(\d+)(?:\\(?!fcharset)[a-z*]+-?\d* ?|\{[^{}]*\})*\\fcharset(\d+)")] private static partial Regex RtfFont();
 
     // ---- PDF ---------------------------------------------------------------------------------------------------------------
 
@@ -324,7 +368,7 @@ public static partial class BibleImporters
                 foreach (var (b, ch, v, t) in layout.Verses) c.Add(b, ch, v, t);
                 foreach (var (b, ch, v, t) in layout.Headings) c.Heading(b, ch, v, t);
                 foreach (var (b, ch, v, letter, t) in layout.Notes) c.Note(b, ch, v, letter, t);
-                return c.Done(Path.GetFileNameWithoutExtension(path), languageCode);
+                return Finish(c, new Header(), path, languageCode);
             }
             foreach (var page in pdf.GetPages())
                 // the words of a page as lines: same baseline = same line, top to bottom, left to right
@@ -335,6 +379,6 @@ public static partial class BibleImporters
                 }
         }
         catch (Exception ex) when (ex.GetType().Name.Contains("Encrypt", StringComparison.OrdinalIgnoreCase)) { throw Protected(); }
-        return ReadMarkdownLines(PromoteHeadings(lines), Path.GetFileNameWithoutExtension(path), languageCode);
+        return FromLines(lines, path, languageCode);
     }
 }
