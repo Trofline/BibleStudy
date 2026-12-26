@@ -274,7 +274,9 @@ public partial class MainWindow
         _speakRestart = false; _speakRestartCts?.Cancel();
         var c = _voiceCts; _voiceCts = null; c?.Cancel();
         _voice.Stop();
-        if (_speech is { State: SynthesizerState.Speaking }) { _speakStopped++; _speech.SpeakAsyncCancelAll(); }
+        // always, also when the voice says that it is not speaking: whoever presses stop must have silence
+        if (_speech is { State: SynthesizerState.Speaking }) _speakStopped++;
+        _speech?.SpeakAsyncCancelAll();
         SpeakBtn.IsChecked = false; AudioBar.IsVisible = false; _speechMode = false; _speakNatural = false;
         LiveReadingSoon();
     }
