@@ -134,7 +134,7 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 
 **Jedes Problem zählt, auch wenn es nur dich betrifft.** Dein gekauftes Buch lässt sich nicht gut importieren, auf deinem Gerät sieht etwas falsch aus, du hast eine Idee oder kommst einfach nicht weiter: Ich kümmere mich selbst um jede Person und helfe dir persönlich, bis alles klappt. Keine Frage ist zu klein, und niemand bekommt „das betrifft ja nur dich“ zu hören.
 
-**So erreichst du mich:** im Programm unter **Einstellungen → Feedback** („Fehler melden“, „Idee vorschlagen“, „Feedback geben“; ohne Konto) oder direkt als [Issue auf GitHub](https://github.com/Trofline/BibleStudy/issues). Schreiben kannst du auf Deutsch oder Englisch.
+**So erreichst du mich:** im Programm unter **Einstellungen → Hilfe und Feedback** („Fehler melden“, „Idee vorschlagen“, „Feedback geben“; ohne Konto) oder direkt als [Issue auf GitHub](https://github.com/Trofline/BibleStudy/issues). Schreiben kannst du auf Deutsch oder Englisch.
 
 ---
 
@@ -362,7 +362,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\release.ps1 -Version 1.0.0   # 
 
 Der Programmcode steht unter der [MIT-Lizenz](LICENSE). **Das Programm enthält keine Bibeltexte.** Übersetzungen und Daten
 werden auf deinen Wunsch von ihren Originalquellen geladen; die Lizenz steht jeweils in der Fußzeile und im Programm unter
-*Einstellungen → Übersetzungen und Quellen*. Alle Quellen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+*Einstellungen → Quellen und Lizenzen*. Alle Quellen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 Kommentare bringt es nicht mit und lädt auch keine. Eigene Dateien, die du importierst (z. B. eine Elberfelder-CSV oder ein Kommentar), bleiben auf deinem Rechner und sind nur für deinen privaten Gebrauch.
 
 **Keine Gewähr, keine Haftung.** BibleStudy ist freie Software und wird „wie besehen“ ohne jede Gewähr bereitgestellt (siehe Lizenz). Soweit gesetzlich zulässig, haften die Entwickler nicht für Schäden aus der Nutzung; die Haftung für Vorsatz, grobe Fahrlässigkeit, Schäden an Leben, Körper und Gesundheit sowie jede gesetzlich nicht ausschließbare Haftung bleibt unberührt. Inhalte Dritter (Übersetzungen, Kommentare, Daten), eigene Importe und alles, was du teilst, liegen in deiner Verantwortung. Beim ersten Start fragt das Programm die Zustimmung zu kurzen Nutzungsbedingungen ab.

@@ -18,7 +18,7 @@ BibleStudy is a free, open-source Bible study program for Windows, Linux, macOS,
 
 The guiding principle is **Scripture alone**: the Bible text comes first. BibleStudy brings **no commentaries**; if you like, you read in your own (see [Chapter 4.17](04-original-text-word-study.md)).
 
-**The program contains no Bible texts.** Translations, dictionaries, and data are downloaded once from their original source after the setup (with a progress page) and are then kept in the cache on your computer. You can see the license and origin in the footer and under *Settings → Translations and sources*.
+**The program contains no Bible texts.** Translations, dictionaries, and data are downloaded once from their original source after the setup (with a progress page) and are then kept in the cache on your computer. You can see the license and origin in the footer and under *Settings → Sources and licenses*.
 
 ## 1.2 Installation
 
@@ -48,7 +48,7 @@ At [trofline.github.io/BibleStudy/app](https://trofline.github.io/BibleStudy/app
 - **It can:** read in all free translations, show two side by side, search a whole translation (it is loaded once for that), show the original words with dictionary, cross-references, people and places, and keep highlights, bookmarks and notes. Chapters you have opened also come up without internet.
 - **Only the app can:** everything else, for example vaults with documents, word study across the whole Bible, graphs, map, sermons, plans, studying together, syncing, AI, plugins and your own imported Bibles.
 - **Your entries** stay in that browser and are not synced. Clearing the browser data deletes them, and Safari may delete them after a week without a visit, so save a backup under *My notes* now and then.
-- **Taking your notes into the app:** *My notes → Notes for the app* saves a ZIP. Unpack it and choose *Settings → Backup → Read a Markdown folder …* in the program. Every note lands at its verse. Highlights and bookmarks do not come along.
+- **Taking your notes into the app:** *My notes → Notes for the app* saves a ZIP. Unpack it and choose *Settings → Vaults → Read in a Markdown folder* in the program. Every note lands at its verse. Highlights and bookmarks do not come along.
 
 ## 1.3 Where Your Data Lives
 

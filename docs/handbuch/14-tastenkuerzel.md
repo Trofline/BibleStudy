@@ -1,6 +1,6 @@
 # 14. Tastenkürzel
 
-Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Fenster und Tastenkürzel* oder der Knopf *Tastenkürzel* oben). Die Tabelle zeigt die **Standardbelegung**. Auf dem Mac gilt für „Strg“ in der Regel die Befehlstaste, je nach Einstellung deines Systems.
+Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Tastenkürzel* oder der Knopf *Tastenkürzel* oben). Die Tabelle zeigt die **Standardbelegung**. Auf dem Mac gilt für „Strg“ in der Regel die Befehlstaste, je nach Einstellung deines Systems.
 
 ## 14.1 Änderbare Kürzel
 
@@ -129,7 +129,7 @@ Während du im Programm arbeitest, gehen auch dort **Bild auf/ab**, **B** oder *
 
 ## 14.7 BibleStudy von überall nach vorn holen (Windows)
 
-Ein Kürzel, das **in ganz Windows** gilt: Es holt BibleStudy nach vorn, auch wenn ein anderes Programm im Vordergrund ist, das Fenster minimiert ist oder BibleStudy im Infobereich liegt. Es steht ganz unten in der **Liste der Tastenkürzel** (*Einstellungen → Fenster und Tastenkürzel* oder der Knopf *Tastenkürzel* oben) als **BibleStudy von überall nach vorn holen**, ab Werk **Strg+Alt+B**.
+Ein Kürzel, das **in ganz Windows** gilt: Es holt BibleStudy nach vorn, auch wenn ein anderes Programm im Vordergrund ist, das Fenster minimiert ist oder BibleStudy im Infobereich liegt. Es steht ganz unten in der **Liste der Tastenkürzel** (*Einstellungen → Tastenkürzel* oder der Knopf *Tastenkürzel* oben) als **BibleStudy von überall nach vorn holen**, ab Werk **Strg+Alt+B**.
 
 - **Ändern:** Klick auf die Kombination, dann die neue Tastenkombination drücken, wie bei den anderen Kürzeln. Sie braucht **Strg oder Alt** und eine Buchstaben-, Zahlen-, F- oder Pfeiltaste.
 - **An und aus:** Unter der Liste schaltet das Kästchen *Tastenkürzel für ganz Windows einschalten* es an oder aus. Ab Werk ist es **an**.

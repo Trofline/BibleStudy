@@ -19,7 +19,7 @@ public partial class MainWindow
 
     SetGroup[] VaultsPage() =>
     [
-        Group(L("Deine Vaults"), L("Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente, Listen und dein Lesefortschritt gehören immer zu genau einem. Tippe auf einen, um ihn zu öffnen."),
+        Group(L("Deine Vaults"), L("Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen."),
             Whole(VaultList, true, Entry(VaultList, L("Vault wechseln, umbenennen oder löschen"), null)),
             Field(NewVaultBox, L("Neuer Vault"), null, NewVaultBtn),
             Info(VaultInfo)),

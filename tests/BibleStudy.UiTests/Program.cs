@@ -1922,7 +1922,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     {
         search.Text = word; Pump(6);
         var labels = Found();
-        Check($"settings search: \"{word}\" finds the audio settings", labels.Contains(C<TextBlock>("AudioHeading").Text) && labels.Contains(C<TextBlock>("SoundVolumeLabel").Text), string.Join(" | ", labels));
+        Check($"settings search: \"{word}\" finds the audio settings", labels.Contains(BibleStudy.Core.Loc.L("Leise Töne")) && labels.Contains(BibleStudy.Core.Loc.L("Audio im Hintergrund")) && labels.Contains(C<TextBlock>("SoundVolumeLabel").Text), string.Join(" | ", labels));
         Call("OpenPalette"); Pump(4);
         var palette = F<CommandPalette>("_palette"); palette.Box.Text = word;
         for (var i = 0; i < 40 && palette.MadeFor != word; i++) { Thread.Sleep(25); Pump(2); }
@@ -1938,6 +1938,13 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("vaults: the open one is the first row", rows >= 1 && C<StackPanel>("VaultList").Children[0].GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == names), $"{rows} rows");
     Check("vaults: import and export stand on the page of the vaults", C<Button>("ImportBtn").IsEffectivelyVisible && C<Button>("ExportAllBtn").IsEffectivelyVisible);
     Shot(win, "settings-vaults");
+    // a backup made on Windows had "\\" in the names of its files: it is read like any other
+    using var packed = new MemoryStream();
+    using (var made = new System.IO.Compression.ZipArchive(packed, System.IO.Compression.ZipArchiveMode.Create, true))
+        foreach (var entry in new[] { "vaults\\Predigt\\vault.db", "vaults/Privat/vault.db", "vaults\\..\\vault.db" }) made.CreateEntry(entry);
+    using var read = new System.IO.Compression.ZipArchive(packed);
+    var inside = ((IEnumerable<(System.IO.Compression.ZipArchiveEntry Entry, string Name)>)typeof(MainWindow).GetMethod("BundleVaults", All)!.Invoke(null, [read])!).Select(x => x.Name).ToList();
+    Check("vaults: a backup from Windows can be read", inside.SequenceEqual(["Predigt", "Privat"]), string.Join(" | ", inside));
 }
 
 // friends only by request: two real windows connected in the network; nothing is kept until the other one accepts

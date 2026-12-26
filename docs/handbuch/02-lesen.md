@@ -37,7 +37,7 @@ Die verfügbaren Übersetzungen hängen von den freien Quellen ab; welche gerade
 
 **Eigene Namen:** Rechtsklick auf eine Übersetzung im Übersetzungs-Knopf → *Umbenennen …*. Du vergibst einen **Namen** und einen **Kurznamen** (der steht oben in der Leiste), zum Beispiel „Lutherbibel (Studium)“ und „Luther-S“. Das hilft vor allem bei mehreren ähnlichen oder importierten Übersetzungen. Leere Felder behalten den ursprünglichen Namen; *Ursprünglichen Namen wiederherstellen* nimmt die Änderung zurück. Die Namen gelten in der ganzen Oberfläche, auch in der Parallelansicht.
 
-**Eigene Übersetzung importieren:** *Einstellungen → Übersetzungen und Quellen → Datei wählen …*. Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
+**Eigene Übersetzung importieren:** *Einstellungen → Bibeln und Übersetzungen → Datei wählen …*. Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
 
 ## 2.4 Verse anklicken
 
@@ -100,7 +100,7 @@ Wörter mit Fußnote sind im Text klickbar; die Fußnote erscheint in einem klei
 
 ## 2.8 Lesehilfen und das Aussehen des Textes
 
-Unter *Einstellungen → Aussehen* und *Einstellungen → Lesen* findest du:
+Unter *Einstellungen → Text und Schrift*, *Aussehen* und *Lesen und Markieren* findest du:
 
 - **Lese-Stimmung:** Papier, Pergament, Sepia, Nachtblau oder Nachtschwarz für den Lesebereich.
 - **Schrift:** Crimson Text (Standard), Literata, Source Serif 4, EB Garamond, Lora oder Inter, jeweils mit Vorschau,
@@ -118,7 +118,7 @@ Unter *Einstellungen → Aussehen* und *Einstellungen → Lesen* findest du:
 
 Eine dünne Linie oben zeigt, wie weit du im Kapitel bist. Beim Blättern gleitet das Kapitel zur Seite; am Handy folgt es deinem Finger.
 
-**Landschaften:** Hinter dem Kapitelkopf und auf der Startseite liegt eine Landschaft, die zum Buch passt, zum Beispiel die Wüste bei den Büchern Mose. Sie folgt der Uhrzeit, der Jahreszeit und ab und zu dem Wetter der Bibelstelle. Magst du es schlicht, schalte sie unter *Einstellungen → Aussehen* ab.
+**Landschaften:** Hinter dem Kapitelkopf und auf der Startseite liegt eine Landschaft, die zum Buch passt, zum Beispiel die Wüste bei den Büchern Mose. Sie folgt der Uhrzeit, der Jahreszeit und ab und zu dem Wetter der Bibelstelle. Magst du es schlicht, schalte sie unter *Einstellungen → Landschaften* ab.
 
 **Lupe:** **Strg+Leertaste** schaltet eine Lupe ein, die der Maus über den Text folgt. Am Handy erscheint sie über deinem Finger, während du Text auswählst.
 

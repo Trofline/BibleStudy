@@ -33,7 +33,7 @@
 
 ## 18.2 Quellen
 
-Das Programm enthält keine Bibeltexte. Alles wird bei Bedarf von der Originalquelle geladen und ist unter *Einstellungen → Übersetzungen und Quellen* mit Herkunft und Lizenz aufgeführt. Die vollständige Liste steht in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Beispiele für Quellen, die im Handbuch erwähnt werden:
+Das Programm enthält keine Bibeltexte. Alles wird bei Bedarf von der Originalquelle geladen und ist unter *Einstellungen → Quellen und Lizenzen* mit Herkunft und Lizenz aufgeführt. Die vollständige Liste steht in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Beispiele für Quellen, die im Handbuch erwähnt werden:
 
 - **Brown-Driver-Briggs** (1906, gemeinfrei), digitalisiert vom Open Scriptures Hebrew Lexicon Project, CC BY 4.0
 - **Liddell-Scott-Jones**, bearbeitet von Tyndale House Cambridge (STEPBible), CC BY 4.0

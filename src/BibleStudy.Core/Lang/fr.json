@@ -5554,7 +5554,6 @@
   "Eigenen Kommentar einlesen": "Importer ton propre commentaire",
   "Ein Klick auf einen Querverweis zeigt ihn im Zusammenhang": "Un clic sur une référence croisée la montre en contexte",
   "Ein Klick darauf stellt einen Timer": "Un clic règle un minuteur",
-  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente, Listen und dein Lesefortschritt gehören immer zu genau einem. Tippe auf einen, um ihn zu öffnen.": "Un vault est comme un classeur : surlignages, notes, documents, listes et ta progression de lecture appartiennent toujours à un seul. Touche-en un pour l’ouvrir.",
   "Eine Anfrage an GitHub, es werden keine Daten gesendet": "Une requête vers GitHub, aucune donnée n’est envoyée",
   "Eine ZIP zum Mitnehmen oder Aufheben: Du wählst, welche Vaults hinein sollen. Bibeltexte kommen nur auf Wunsch mit.": "Un ZIP à emporter ou à garder : tu choisis quels vaults y mettre. Les textes bibliques ne sont ajoutés que si tu le souhaites.",
   "Einmal am Tag, solange du heute noch kein Kapitel gelesen hast": "Une fois par jour, tant que tu n’as lu aucun chapitre aujourd’hui",
@@ -5714,5 +5713,6 @@
   "Wortbedeutungen übersetzen": "Traduire le sens des mots",
   "Worte Jesu": "Paroles de Jésus",
   "Zeigt die ZIP eines anderen Computers nur für diese Sitzung. Beim Schließen ist alles wieder weg, deine eigenen Vaults bleiben unberührt.": "Affiche le ZIP d’un autre ordinateur pour cette session seulement. À la fermeture, tout disparaît ; tes propres vaults ne sont pas touchés.",
-  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Pour vérifier que tout est fluide. Consomme plus de batterie et est de nouveau désactivé au prochain démarrage."
+  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Pour vérifier que tout est fluide. Consomme plus de batterie et est de nouveau désactivé au prochain démarrage.",
+  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "Un vault est comme un classeur : surlignages, notes, documents et listes appartiennent toujours à un seul. Ce que tu as lu compte pour tous. Touche-en un pour l’ouvrir."
 }

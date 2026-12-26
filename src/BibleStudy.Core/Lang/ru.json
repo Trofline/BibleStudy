@@ -5554,7 +5554,6 @@
   "Eigenen Kommentar einlesen": "Загрузить свой комментарий",
   "Ein Klick auf einen Querverweis zeigt ihn im Zusammenhang": "Щелчок по перекрёстной ссылке показывает её в контексте",
   "Ein Klick darauf stellt einen Timer": "Щелчок ставит таймер",
-  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente, Listen und dein Lesefortschritt gehören immer zu genau einem. Tippe auf einen, um ihn zu öffnen.": "Хранилище — как папка: пометки, заметки, документы, списки и прогресс чтения всегда относятся ровно к одному. Нажми на хранилище, чтобы открыть его.",
   "Eine Anfrage an GitHub, es werden keine Daten gesendet": "Один запрос к GitHub, данные не отправляются",
   "Eine ZIP zum Mitnehmen oder Aufheben: Du wählst, welche Vaults hinein sollen. Bibeltexte kommen nur auf Wunsch mit.": "ZIP, чтобы взять с собой или сохранить: ты выбираешь, какие хранилища в него войдут. Тексты Библии добавляются только по желанию.",
   "Einmal am Tag, solange du heute noch kein Kapitel gelesen hast": "Раз в день, пока сегодня не прочитано ни одной главы",
@@ -5714,5 +5713,6 @@
   "Wortbedeutungen übersetzen": "Переводить значения слов",
   "Worte Jesu": "Слова Иисуса",
   "Zeigt die ZIP eines anderen Computers nur für diese Sitzung. Beim Schließen ist alles wieder weg, deine eigenen Vaults bleiben unberührt.": "Показывает ZIP другого компьютера только в этом сеансе. При закрытии всё исчезает; твои хранилища не затрагиваются.",
-  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Чтобы проверить плавность. Расходует больше заряда и при следующем запуске снова выключено."
+  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Чтобы проверить плавность. Расходует больше заряда и при следующем запуске снова выключено.",
+  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "Хранилище — как папка: пометки, заметки, документы и списки всегда относятся ровно к одному. Прочитанное считается для всех. Нажми на хранилище, чтобы открыть его."
 }

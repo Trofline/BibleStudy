@@ -8,7 +8,7 @@
 
 **Linux won't start.** Read `README-Linux.txt` in the package. Please report problems as a ticket (Feedback button).
 
-**The program shows only a white window or crashes.** *Settings → Feedback → Show last error* tells you what was logged. Attach that to a ticket.
+**The program shows only a white window or crashes.** *Settings → Help and feedback → Last error* tells you what was logged. Attach that to a ticket.
 
 **A new version causes trouble.** *Settings → Updates → Install another version …* goes back to an older one; your data is backed up first. If a new version does not start at all, the old one comes back by itself.
 
@@ -58,7 +58,7 @@ See [Chapter 10.4](10-studying-together.md).
 
 **Who is behind it?** A single developer; contributions are welcome (pull request, agreeing to the MIT license). Please only add data with a clear, free license.
 
-**Why are modern German translations like Luther 2017, Elberfelder or Schlachter missing?** They are protected by copyright. The program only loads texts that their source offers for free use. If you own a file, you can import it yourself for private use (see [Chapter 13.7](13-settings.md)).
+**Why are modern German translations like Luther 2017, Elberfelder or Schlachter missing?** They are protected by copyright. The program only loads texts that their source offers for free use. If you own a file, you can import it yourself for private use (see [Chapter 13.8](13-settings.md)).
 
 **Can I use several windows side by side?** Yes: drag views out of the bar, also onto a second monitor. Save it as a layout.
 

@@ -20,7 +20,7 @@ Du kannst mehrere Vaults führen, zum Beispiel „Predigt“ und „Privat“, u
 
 *Einstellungen → Sicherung*: **Täglich, Wöchentlich oder Monatlich**; Ziel ist ein Ordner deiner Wahl. Vor jedem Update und vor dem Löschen eines Vaults legt das Programm zusätzlich selbst eine Sicherung an.
 
-**Aufräumen:** Von den Sicherungen vor Updates bleiben nur die 3 neuesten. Andere können viel Speicher belegen: *Einstellungen → Sicherung → Sicherungen aufräumen …* listet alle Sicherungen mit Datum, Art (zum Beispiel „Vor dem Update auf 1.5.2“) und Größe. Hake an, was weg kann, oder wähle „Alle bis auf die 3 neuesten“; gelöscht wird erst nach einer Rückfrage und endgültig.
+**Aufräumen:** Von den Sicherungen vor Updates bleiben nur die 3 neuesten. Andere können viel Speicher belegen: *Einstellungen → Sicherung → Sicherungen aufräumen* listet alle Sicherungen mit Datum, Art (zum Beispiel „Vor dem Update auf 1.5.2“) und Größe. Hake an, was weg kann, oder wähle „Alle bis auf die 3 neuesten“; gelöscht wird erst nach einer Rückfrage und endgültig.
 
 ### Manuell
 
@@ -50,7 +50,7 @@ Die vollständige Datenschutzerklärung steht unter [trofline.github.io/BibleStu
 - Deine Notizen, Dokumente und Markierungen bleiben auf deinen Geräten, außer du sendest sie selbst (Synchronisieren, Zusammen studieren, Export).
 - **Synchronisieren über das Internet** (standardmäßig an, *Einstellungen → Synchronisieren*): Jedes Gerät legt eine Kopie seiner Vaults und Einstellungen (und deiner importierten Übersetzungen und Kommentare) auf dem BibleStudy-Server bei Cloudflare ab, **schon auf dem Gerät verschlüsselt** mit deinem Kopplungscode. Der Server kann sie nicht lesen; sie dient **nur der Synchronisation**. Höchstens 50 MB; gelöscht 90 Tage nach der letzten Nutzung oder sofort mit *Meine Daten vom Server löschen*. Ein **Wiederherstellungscode** holt deine Daten auf ein neues Gerät, wenn alle verloren sind; wer ihn (oder den Kopplungscode) hat, kann deine synchronisierten Daten lesen, gib ihn also nicht weiter.
 - **KI:** Mit Claude Code, Gemini CLI oder Codex geht deine Frage über deine eigene Anmeldung an diesen Anbieter; mit **eigenem API-Schlüssel** direkt von deinem Gerät an Anthropic, Google oder OpenAI. Mit **Ollama** bleibt alles lokal.
-- **Feedback:** Eine Meldung aus dem Formular wird ein **öffentliches** Ticket auf GitHub, mit Programmversion und System (den letzten Fehler nur, wenn du ihn ankreuzt). Name oder E-Mail werden nicht mitgeschickt. Unter **Mein Feedback** (Käfer-Symbol oben oder Einstellungen → Feedback, am Handy unter „Mehr“) siehst du, wie es um deine Meldungen steht (gesendet, offen, erledigt), und meine Antworten; kommt eine neue, zeigt die App beim Start einen Hinweis. Dafür steht im Ticket nur ein Einweg-Hash eines Zufallscodes, den dein Gerät behält.
+- **Feedback:** Eine Meldung aus dem Formular wird ein **öffentliches** Ticket auf GitHub, mit Programmversion und System (den letzten Fehler nur, wenn du ihn ankreuzt). Name oder E-Mail werden nicht mitgeschickt. Unter **Mein Feedback** (Käfer-Symbol oben oder Einstellungen → Hilfe und Feedback, am Handy unter „Mehr“) siehst du, wie es um deine Meldungen steht (gesendet, offen, erledigt), und meine Antworten; kommt eine neue, zeigt die App beim Start einen Hinweis. Dafür steht im Ticket nur ein Einweg-Hash eines Zufallscodes, den dein Gerät behält.
 - **Zusammen studieren:** Im selben Netzwerk sieht die andere Person deine Internetadresse. Mit Raum-Code reicht der Relay nur Ende-zu-Ende-verschlüsselte Nachrichten weiter und speichert nichts.
 
 ## 15.5 Deinstallieren

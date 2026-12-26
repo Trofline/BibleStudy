@@ -37,7 +37,7 @@ The available translations depend on the free sources; you can see which ones ar
 
 **Own names:** right-click a translation in the translation button → *Rename …*. You assign a **name** and a **short name** (the short name appears at the top of the bar), for example "Luther Bible (Study)" and "Luther-S". This helps most when you have several similar or imported translations. Empty fields keep the original name; *Restore the original name* undoes the change. The names apply throughout the whole interface, including the parallel view.
 
-**Import your own translation:** *Settings → Translations and sources → Choose file …*. Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
+**Import your own translation:** *Settings → Bibles and translations → Choose file …*. Imported texts stay on your computer and are intended for your private use only. Under "Imported translations" you can remove them again.
 
 ## 2.4 Clicking verses
 
@@ -100,7 +100,7 @@ Words with a footnote are clickable in the text; the footnote appears in a small
 
 ## 2.8 Reading aids and the look of the text
 
-Under *Settings → Look* and *Settings → Reading* you will find:
+Under *Settings → Text and font*, *Look* and *Reading and marking* you will find:
 
 - **Reading mood:** Paper, Parchment, Sepia, Night blue or Night black for the reading area.
 - **Font:** Crimson Text (default), Literata, Source Serif 4, EB Garamond, Lora or Inter, each with a preview,
@@ -118,7 +118,7 @@ Under *Settings → Look* and *Settings → Reading* you will find:
 
 A thin line at the top shows how far you are in the chapter. When you turn a page, the chapter glides sideways; on a phone it follows your finger.
 
-**Landscapes:** behind the chapter heading and on the start page lies a landscape that suits the book, for example the desert for the books of Moses. It follows the time of day, the season and now and then the weather of the passage. If you prefer it plain, switch it off in *Settings → Look*.
+**Landscapes:** behind the chapter heading and on the start page lies a landscape that suits the book, for example the desert for the books of Moses. It follows the time of day, the season and now and then the weather of the passage. If you prefer it plain, switch it off in *Settings → Landscapes*.
 
 **Loupe:** **Ctrl+Space** switches on a magnifier that follows the mouse over the text. On a phone it appears above your finger while you select text.
 

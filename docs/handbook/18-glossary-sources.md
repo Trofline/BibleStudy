@@ -33,7 +33,7 @@
 
 ## 18.2 Sources
 
-The program contains no Bible texts. Everything is loaded from the original source when needed and is listed with its origin and license under *Settings → Translations and sources*. The complete list is in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Examples of sources mentioned in the manual:
+The program contains no Bible texts. Everything is loaded from the original source when needed and is listed with its origin and license under *Settings → Sources and licenses*. The complete list is in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md). Examples of sources mentioned in the manual:
 
 - **Brown-Driver-Briggs** (1906, public domain), digitized by the Open Scriptures Hebrew Lexicon Project, CC BY 4.0
 - **Liddell-Scott-Jones**, edited by Tyndale House Cambridge (STEPBible), CC BY 4.0

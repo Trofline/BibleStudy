@@ -5554,7 +5554,6 @@
   "Eigenen Kommentar einlesen": "Importar un comentario propio",
   "Ein Klick auf einen Querverweis zeigt ihn im Zusammenhang": "Un clic en una referencia cruzada la muestra en contexto",
   "Ein Klick darauf stellt einen Timer": "Un clic pone un temporizador",
-  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente, Listen und dein Lesefortschritt gehören immer zu genau einem. Tippe auf einen, um ihn zu öffnen.": "Un vault es como una carpeta: marcas, notas, documentos, listas y tu progreso de lectura pertenecen siempre a uno solo. Toca uno para abrirlo.",
   "Eine Anfrage an GitHub, es werden keine Daten gesendet": "Una petición a GitHub, no se envían datos",
   "Eine ZIP zum Mitnehmen oder Aufheben: Du wählst, welche Vaults hinein sollen. Bibeltexte kommen nur auf Wunsch mit.": "Un ZIP para llevar o guardar: eliges qué vaults incluir. Los textos bíblicos solo se añaden si quieres.",
   "Einmal am Tag, solange du heute noch kein Kapitel gelesen hast": "Una vez al día, mientras hoy no hayas leído ningún capítulo",
@@ -5714,5 +5713,6 @@
   "Wortbedeutungen übersetzen": "Traducir los significados de las palabras",
   "Worte Jesu": "Palabras de Jesús",
   "Zeigt die ZIP eines anderen Computers nur für diese Sitzung. Beim Schließen ist alles wieder weg, deine eigenen Vaults bleiben unberührt.": "Muestra el ZIP de otro ordenador solo durante esta sesión. Al cerrar desaparece todo; tus propios vaults no se tocan.",
-  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Para comprobar que todo va fluido. Gasta más batería y en el próximo inicio vuelve a estar desactivado."
+  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Para comprobar que todo va fluido. Gasta más batería y en el próximo inicio vuelve a estar desactivado.",
+  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "Un vault es como una carpeta: marcas, notas, documentos y listas pertenecen siempre a uno solo. Lo que has leído vale para todos. Toca uno para abrirlo."
 }

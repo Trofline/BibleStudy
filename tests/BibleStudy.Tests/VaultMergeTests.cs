@@ -9,6 +9,24 @@ public class VaultMergeTests
     static string TempDir() { var d = Path.Combine(Path.GetTempPath(), "bs_merge_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
     static VerseRef R(int v) => new("GEN", 1, v);
 
+    /// <summary>The settings show how much is in every vault, also in those that are not open.</summary>
+    [Fact]
+    public void The_numbers_of_a_vault_are_read_without_opening_or_making_it()
+    {
+        var dir = TempDir(); var path = Path.Combine(dir, "a.db");
+        var vault = new VaultStore(path, "a");
+        vault.AddMark("t", R(1), 0, 5, "Im An", "#111111", "", null, []);
+        vault.SetNote(R(3), "Notiz");
+        vault.AddDocument("Eins", "Text", null, false, []); vault.AddDocument("Zwei", "Text", null, false, []);
+        Assert.Equal(new VaultCounts(1, 1, 2), VaultStore.Count(path));
+
+        var none = Path.Combine(dir, "none.db");
+        Assert.Null(VaultStore.Count(none));
+        Assert.False(File.Exists(none));
+        File.WriteAllText(none, "not a database, only a text that is long enough to be looked at");
+        Assert.Null(VaultStore.Count(none));
+    }
+
     [Fact]
     public void Merging_adds_what_is_new_and_loses_nothing()
     {

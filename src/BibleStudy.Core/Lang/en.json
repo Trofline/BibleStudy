@@ -5554,7 +5554,6 @@
   "Eigenen Kommentar einlesen": "Read in your own commentary",
   "Ein Klick auf einen Querverweis zeigt ihn im Zusammenhang": "A click on a cross reference shows it in context",
   "Ein Klick darauf stellt einen Timer": "A click on it sets a timer",
-  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente, Listen und dein Lesefortschritt gehören immer zu genau einem. Tippe auf einen, um ihn zu öffnen.": "A vault is like a folder: highlights, notes, documents, lists and your reading progress always belong to exactly one. Tap one to open it.",
   "Eine Anfrage an GitHub, es werden keine Daten gesendet": "One request to GitHub, no data is sent",
   "Eine ZIP zum Mitnehmen oder Aufheben: Du wählst, welche Vaults hinein sollen. Bibeltexte kommen nur auf Wunsch mit.": "A ZIP to take along or to keep: you choose which vaults go in. Bible texts come along only if you wish.",
   "Einmal am Tag, solange du heute noch kein Kapitel gelesen hast": "Once a day, as long as you have not read a chapter today",
@@ -5714,5 +5713,6 @@
   "Wortbedeutungen übersetzen": "Translate word meanings",
   "Worte Jesu": "Words of Jesus",
   "Zeigt die ZIP eines anderen Computers nur für diese Sitzung. Beim Schließen ist alles wieder weg, deine eigenen Vaults bleiben unberührt.": "Shows the ZIP of another computer for this session only. When you close, everything is gone again; your own vaults are not touched.",
-  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "To check that everything runs smoothly. Uses more battery and is off again at the next start."
+  "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "To check that everything runs smoothly. Uses more battery and is off again at the next start.",
+  "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "A vault is like a folder: highlights, notes, documents and lists always belong to exactly one. What you have read counts for all of them. Tap one to open it."
 }
