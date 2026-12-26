@@ -117,8 +117,9 @@ public sealed class AiApiClient(HttpClient http)
     /// arguments and returns the tool's JSON answer.
     /// </summary>
     public async Task AskAsync(AiApiConversation conversation, string key, string? model, string systemPrompt, string question,
-        Func<string, JsonElement, Task<string>> runTool, Action<AiApiEvent> onEvent, CancellationToken ct)
+        Func<string, JsonElement, Task<string>> runTool, Action<AiApiEvent> onEvent, CancellationToken ct, IReadOnlyList<AiImage>? images = null)
     {
+        images ??= [];
         var m = string.IsNullOrWhiteSpace(model) ? AiApi.DefaultModel(conversation.Provider) : model.Trim();
         var before = conversation.History.Count;
         var said = new StringBuilder();
@@ -132,9 +133,9 @@ public sealed class AiApiClient(HttpClient http)
         {
             await (conversation.Provider switch
             {
-                AiApi.Gemini => AskGeminiAsync(conversation, key, m, systemPrompt, question, runTool, Heard, ct),
-                AiApi.OpenAi => AskOpenAiAsync(conversation, key, m, systemPrompt, question, runTool, Heard, ct),
-                _ => AskClaudeAsync(conversation, key, m, systemPrompt, question, runTool, Heard, ct),
+                AiApi.Gemini => AskGeminiAsync(conversation, key, m, systemPrompt, question, images, runTool, Heard, ct),
+                AiApi.OpenAi => AskOpenAiAsync(conversation, key, m, systemPrompt, question, images, runTool, Heard, ct),
+                _ => AskClaudeAsync(conversation, key, m, systemPrompt, question, images, runTool, Heard, ct),
             });
         }
         catch
@@ -158,14 +159,14 @@ public sealed class AiApiClient(HttpClient http)
     static bool HasServerFallback(string model) =>
         model.StartsWith("claude-opus-5", StringComparison.Ordinal) || model.StartsWith("claude-sonnet-5-5", StringComparison.Ordinal) || model.StartsWith("claude-fable-5", StringComparison.Ordinal);
 
-    async Task AskClaudeAsync(AiApiConversation c, string key, string model, string system, string question,
+    async Task AskClaudeAsync(AiApiConversation c, string key, string model, string system, string question, IReadOnlyList<AiImage> images,
         Func<string, JsonElement, Task<string>> runTool, Action<AiApiEvent> onEvent, CancellationToken ct)
     {
         var tools = new JsonArray(Tools.Select(t => (JsonNode)new JsonObject
         {
             ["name"] = t.Name, ["description"] = t.Description, ["input_schema"] = ApiTools.InputSchema(t), ["eager_input_streaming"] = true,
         }).ToArray());
-        c.History.Add(new JsonObject { ["role"] = "user", ["content"] = question });
+        c.History.Add(new JsonObject { ["role"] = "user", ["content"] = images.Count == 0 ? question : ClaudeContent(question, images) });
         for (var round = 0; round < MaxRounds; round++)
         {
             var body = new JsonObject
@@ -257,14 +258,14 @@ public sealed class AiApiClient(HttpClient http)
 
     // ---- Gemini (Google AI Studio) ------------------------------------------------------------------------------------------
 
-    async Task AskGeminiAsync(AiApiConversation c, string key, string model, string system, string question,
+    async Task AskGeminiAsync(AiApiConversation c, string key, string model, string system, string question, IReadOnlyList<AiImage> images,
         Func<string, JsonElement, Task<string>> runTool, Action<AiApiEvent> onEvent, CancellationToken ct)
     {
         var declarations = new JsonArray(Tools.Select(t => (JsonNode)new JsonObject
         {
             ["name"] = t.Name, ["description"] = t.Description, ["parametersJsonSchema"] = ApiTools.InputSchema(t),
         }).ToArray());
-        c.History.Add(new JsonObject { ["role"] = "user", ["parts"] = new JsonArray(new JsonObject { ["text"] = question }) });
+        c.History.Add(new JsonObject { ["role"] = "user", ["parts"] = Parts(images.Select(i => new JsonObject { ["inlineData"] = new JsonObject { ["mimeType"] = i.Mime, ["data"] = i.Base64 } }), new JsonObject { ["text"] = question }) });
         for (var round = 0; round < MaxRounds; round++)
         {
             var body = new JsonObject
@@ -322,7 +323,7 @@ public sealed class AiApiClient(HttpClient http)
 
     // ---- ChatGPT (OpenAI Chat Completions) ----------------------------------------------------------------------------------
 
-    async Task AskOpenAiAsync(AiApiConversation c, string key, string model, string system, string question,
+    async Task AskOpenAiAsync(AiApiConversation c, string key, string model, string system, string question, IReadOnlyList<AiImage> images,
         Func<string, JsonElement, Task<string>> runTool, Action<AiApiEvent> onEvent, CancellationToken ct)
     {
         var tools = new JsonArray(Tools.Select(t => (JsonNode)new JsonObject
@@ -330,7 +331,12 @@ public sealed class AiApiClient(HttpClient http)
             ["type"] = "function",
             ["function"] = new JsonObject { ["name"] = t.Name, ["description"] = t.Description, ["parameters"] = ApiTools.InputSchema(t) },
         }).ToArray());
-        c.History.Add(new JsonObject { ["role"] = "user", ["content"] = question });
+        c.History.Add(new JsonObject
+        {
+            ["role"] = "user",
+            ["content"] = images.Count == 0 ? question : Parts(images.Select(i => new JsonObject { ["type"] = "image_url", ["image_url"] = new JsonObject { ["url"] = $"data:{i.Mime};base64,{i.Base64}" } }),
+                new JsonObject { ["type"] = "text", ["text"] = question }),
+        });
         for (var round = 0; round < MaxRounds; round++)
         {
             var messages = new JsonArray(new JsonObject { ["role"] = "developer", ["content"] = system });
@@ -387,6 +393,14 @@ public sealed class AiApiClient(HttpClient http)
     }
 
     // ---- shared -------------------------------------------------------------------------------------------------------------
+
+    /// <summary>The pictures first, then the words about them (the providers advise this order).</summary>
+    static JsonArray Parts(IEnumerable<JsonNode> pictures, JsonNode text) => new([.. pictures, text]);
+
+    /// <summary>A question with pictures as Claude takes it, in the API and in Claude Code alike.</summary>
+    public static JsonArray ClaudeContent(string question, IEnumerable<AiImage> images) =>
+        Parts(images.Select(i => new JsonObject { ["type"] = "image", ["source"] = new JsonObject { ["type"] = "base64", ["media_type"] = i.Mime, ["data"] = i.Base64 } }),
+            new JsonObject { ["type"] = "text", ["text"] = question });
 
     static StringContent Json(JsonNode body) => new(body.ToJsonString(Compact), Encoding.UTF8, "application/json");
 

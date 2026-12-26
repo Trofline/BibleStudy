@@ -193,6 +193,7 @@ Klicke auf eine Kombination und drücke die neue Taste. **Entf** löscht eine Be
 ## 13.16 KI
 
 - **KI-Motor:** Claude Code, Gemini CLI, ChatGPT über Codex, ein **eigener API-Schlüssel** (Claude, Gemini oder ChatGPT, auch am Handy) oder **Ollama** (lokale KI, alles bleibt auf deinem Computer).
+- **KI dieses Handys** (nur am Handy): Apple Intelligence oder Gemini Nano, wenn dein Handy sie hat, und ob sie oder dein eigener Schlüssel zuerst antwortet (siehe [Kapitel 11](11-ki.md)).
 - Die **Anweisung für die KI** wird jedem Gespräch vorangestellt und lässt sich frei ändern. Der Standardtext hat einen klaren Standpunkt (die Bibel allein ist Maßstab); **Neutral (ohne Standpunkt)** bietet einen ohne.
 - **Ollama:** Modell wählen, bei Bedarf selbst starten lassen, Wortbedeutungen damit übersetzen.
 - **MCP-Server** und **Programmierschnittstelle (API)** für andere Programme.

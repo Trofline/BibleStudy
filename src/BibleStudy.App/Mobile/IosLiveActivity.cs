@@ -12,7 +12,7 @@ namespace BibleStudy.App;
 /// </summary>
 static class IosLiveActivity
 {
-    const string Lib = "BibleStudyLive";
+    internal const string Lib = "BibleStudyLive";
 
     [DllImport(Lib)] static extern int bs_live_available();
     [DllImport(Lib)] static extern int bs_live_show([MarshalAs(UnmanagedType.LPUTF8Str)] string json);
@@ -27,9 +27,7 @@ static class IosLiveActivity
         try
         {
             var app = NSBundle.MainBundle.BundlePath;
-            var lib = Path.Combine(app, "Frameworks", Lib + ".framework", Lib);
-            if (!UIKit.UIDevice.CurrentDevice.CheckSystemVersion(17, 0) || !File.Exists(lib) || !Directory.Exists(Path.Combine(app, "PlugIns", "BibleStudyWidget.appex"))) return false;
-            NativeLibrary.SetDllImportResolver(typeof(IosLiveActivity).Assembly, (name, _, _) => name == Lib ? NativeLibrary.Load(lib) : IntPtr.Zero);
+            if (!UIKit.UIDevice.CurrentDevice.CheckSystemVersion(17, 0) || !IosFrameworks.Has(Lib) || !Directory.Exists(Path.Combine(app, "PlugIns", "BibleStudyWidget.appex"))) return false;
             Console.WriteLine($"[live] library there, allowed: {bs_live_available()}");
             return true;
         }

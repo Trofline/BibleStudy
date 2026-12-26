@@ -6,7 +6,7 @@ using BibleStudy.Core.Ai;
 namespace BibleStudy.App;
 
 /// <summary>
-/// The AI window with the user's own API key (Claude, Gemini or ChatGPT): on a phone the only way, on a computer a choice beside the AI
+/// The AI window with the user's own API key (Claude, Gemini or ChatGPT): on a phone beside the AI built into it (MainWindow.DeviceAi.cs), on a computer a choice beside the AI
 /// programs (Claude Code stays the default there). The Bible tools run inside the app, exactly the ones the MCP server offers.
 /// </summary>
 public partial class MainWindow
@@ -28,6 +28,7 @@ public partial class MainWindow
             _settings.AiApiModel = ""; AiApiModelBox.Text = "";
             SaveSettings();
             ShowApiKeyState();
+            if (AppPlatform.IsMobile) RefreshEmptyChats();   // a key for one provider and none for the other: another AI may answer now
         };
         AiApiModelBox.Text = _settings.AiApiModel;
         TreeSafe.OnLeave(AiApiModelBox, () => { _settings.AiApiModel = AiApiModelBox.Text?.Trim() ?? ""; SaveSettings(); });
@@ -36,6 +37,7 @@ public partial class MainWindow
         {
             ApiKeyStore.Remove(ApiProvider);
             ShowApiKeyState();
+            ShowDeviceAi();
             RefreshEmptyChats();
         };
         AiApiKeyPageBtn.Click += (_, _) => OpenUrl(AiApi.KeyPage(ApiProvider));
@@ -43,6 +45,7 @@ public partial class MainWindow
         AiEngineBox.SelectionChanged += (_, _) => Dispatcher.UIThread.Post(() => { ShowApiKeyState(); RefreshEmptyChats(); });
 
         ShowApiKeyState();
+        InitDeviceAi();
     }
 
     /// <summary>The line under the key field: whether a key is stored (only its last four characters), and which model answers.</summary>
@@ -75,6 +78,7 @@ public partial class MainWindow
             AiApiKeyBox.Text = "";   // the key does not stay in the field (nor in the clipboard history of the field)
             ShowApiKeyState();
             AiApiInfo.Text = L("Der Schlüssel funktioniert und ist sicher auf diesem Gerät gespeichert.") + " " + AiApiInfo.Text;
+            ShowDeviceAi();
             RefreshEmptyChats();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
@@ -108,11 +112,18 @@ public partial class MainWindow
 
     async Task AiSendApiAsync(AiChat chat, string text)
     {
+        if (AppPlatform.IsMobile)
+        {
+            if (!UsesDeviceAi()) await CheckDeviceAiAsync();   // it may have become ready meanwhile
+            if (chat.Busy) return;   // a second tap while the phone was asked
+            if (UsesDeviceAi()) { await AiSendDeviceAsync(chat, text); return; }
+        }
         var provider = ApiProvider;
         var key = ApiKeyStore.Get(provider);
         if (key is null)
         {
             SetChatStatus(chat, L("Für die KI brauchst du einen eigenen API-Schlüssel (Einstellungen → KI)."));
+            RefreshEmptyChats();
             ShowSetting(AiApiPanel);
             return;
         }
@@ -120,7 +131,7 @@ public partial class MainWindow
         if (chat.HasHint) { chat.Messages.Children.Clear(); chat.HasHint = false; }
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
-        AddUserMessage(chat, text);
+        var ask = AddQuestion(chat, text);
         AddAnswerHead(chat, AiApi.DisplayName(provider), _settings.AiApiModel);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
@@ -141,7 +152,7 @@ public partial class MainWindow
                     case AiApiBlockEnd: OnClaudeEvent(chat, new ClaudeBlockEnd()); break;
                 }
             });
-            await _aiApi.AskAsync(chat.Api, key, _settings.AiApiModel, AiSystemPrompt(), text, RunAiToolAsync, OnEvent, chat.Cts.Token);
+            await _aiApi.AskAsync(chat.Api, key, _settings.AiApiModel, AiSystemPrompt(), ask.Prompt, RunAiToolAsync, OnEvent, chat.Cts.Token, ask.Images);
             SetChatStatus(chat, "");
         }
         catch (OperationCanceledException) { SetChatStatus(chat, L("Abgebrochen.")); }

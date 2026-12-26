@@ -90,7 +90,7 @@ static class Shell
     }
 
 #if IOS
-    static UIKit.UIViewController? TopViewController()
+    internal static UIKit.UIViewController? TopViewController()
     {
         var top = UIKit.UIApplication.SharedApplication.ConnectedScenes.OfType<UIKit.UIWindowScene>().SelectMany(s => s.Windows).FirstOrDefault(w => w.IsKeyWindow)?.RootViewController;
         while (top?.PresentedViewController is { } next) top = next;

@@ -274,10 +274,16 @@ public partial class MainWindow
             Whole(AiContextBox, false, Entry(AiContextBox, L("Anweisung für die KI"), null)),
             Joined(Buttons(AiContextResetBtn, AiContextNeutralBtn)));
         var key = Group(L("Eigener API-Schlüssel"), null, Whole(AiApiPanel, false, Entry(AiApiKeyBox, L("Eigener API-Schlüssel"), null)));
-        // a phone has no AI programs, no Ollama and no MCP server: the key comes first, without it there is no AI there
-        if (AppPlatform.IsMobile) return [key, instruction];
+        // the AI built into a phone; on a computer its lines stay hidden
+        var phone = Group(L("KI dieses Handys"), null,
+            Info(AiDeviceInfo),
+            Buttons(AiDeviceLoadBtn),
+            Pick(AiDeviceFirstBox, L("Wer zuerst antwortet"), under: true));
+        // a phone has no AI programs, no Ollama and no MCP server: who answers comes first, then the instruction
+        if (AppPlatform.IsMobile) return [phone, key, instruction];
         return
         [
+            phone,
             Group(L("Wer antwortet"), null,
                 Pick(AiEngineBox, L("KI-Motor"), under: true),
                 Info(AiCliInfo),
