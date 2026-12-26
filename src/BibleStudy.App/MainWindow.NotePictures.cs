@@ -37,7 +37,7 @@ public partial class MainWindow
     }
 
     /// <summary>Shows a note in the editor; it counts as saved until something is changed.</summary>
-    void LoadNote(string text) { NoteText = text; _noteLoaded = NoteText; }
+    void LoadNote(string text) { NoteText = text; _noteLoaded = NoteText; _noteStored = text; }
 
     void InitNotePictures()
     {

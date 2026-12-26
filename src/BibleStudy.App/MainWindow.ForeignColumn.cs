@@ -294,6 +294,7 @@ public partial class MainWindow
     {
         var target = MarkTargetFolder();
         var before = target is null ? null : MarkIdsHere();
+        PushUndo(r.Book, r.Chapter, jump: false);
         if (words is { } w) _vault.AddMark(t.Id, r, w.Start, w.End, w.Text, hex, "", target, AutoTags(r), r.Verse);
         else
         {
@@ -309,6 +310,7 @@ public partial class MainWindow
 
     void UnmarkForeign(List<Mark> marks, VerseRef r)
     {
+        PushUndo(r.Book, r.Chapter, jump: false);
         foreach (var m in marks) _vault.TrashMark(m.Id);
         RefreshCollection();
         AfterForeignChange();
@@ -325,13 +327,16 @@ public partial class MainWindow
     /// <summary>A small editor for the note of a verse of such a column (the notes tab keeps the verse of the main text).</summary>
     void ShowForeignNote(VerseRef r, Control anchor)
     {
-        var (words, pictures) = NotePictures.Split(_vault.GetNote(r)?.Text ?? "");
+        if (_noteRef == r) SaveNoteDraft();
+        var opened = _vault.GetNote(r)?.Text ?? "";
+        var (words, pictures) = NotePictures.Split(opened);
         var box = new TextBox { Text = words, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, MaxHeight = 320, Width = 340, PlaceholderText = L("Deine Notiz …") };
         var save = new Button { Content = L("Speichern"), Classes = { "primary" } };
         var fly = new Flyout { Placement = PlacementMode.Bottom };
         save.Click += (_, _) =>
         {
-            _vault.SetNote(r, NotePictures.Join(box.Text ?? "", pictures));
+            _vault.SetNote(r, WithWhatCameIn(NotePictures.Join(box.Text ?? "", pictures), opened, _vault.GetNote(r)?.Text ?? "", _vault.GetDocuments()));
+            if (_noteRef == r) LoadNote(_vault.GetNote(r)?.Text ?? "");   // the same note may stand in the notes tab
             fly.Hide();
             RefreshLists(); AfterForeignChange();
             StatusText.Text = L("Notiz zu {0} gespeichert.", Label(r));

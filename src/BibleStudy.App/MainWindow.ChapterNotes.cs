@@ -25,8 +25,7 @@ public partial class MainWindow
             if (_noteRef is { IsChapter: false }) return;
             if (_selected is int v) { SelectVerse(v); return; }
             SaveNoteDraft();
-            _noteRef = null; _noteLoaded = "";
-            NoteText = "";
+            _noteRef = null; LoadNote("");
             NoteTarget.Text = L("Vers anklicken, um eine Notiz zu schreiben");
             ShowNoteScope();
             RefreshNotesTreeIfShown();
@@ -39,7 +38,7 @@ public partial class MainWindow
     {
         if (_curBook == "" || _curChapter <= 0) { StatusText.Text = L("Erst ein Kapitel öffnen."); return; }
         var r = VerseRef.WholeChapter(_curBook, _curChapter);
-        if (_noteRef != r) SaveNoteDraft();
+        SaveNoteDraft();
         NoteTarget.Text = L("Notiz zum ganzen Kapitel {0}", Label(r));
         LoadNote(_vault.GetNote(r)?.Text ?? "");
         _noteRef = r;

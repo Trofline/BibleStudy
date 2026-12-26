@@ -678,6 +678,7 @@ public partial class MainWindow
         VaultStore target;
         try { target = StoreOf(vault); }
         catch (Exception ex) when (ex is IOException or Microsoft.Data.Sqlite.SqliteException) { SeSay(L("Der Vault „{0}“ ließ sich nicht öffnen: {1}", vault, NetError.Describe(ex))); return; }
+        SaveOpenEdits();   // a note or document that is being written goes along as it is now
         var undo = new List<Action>();
         int moved = 0, refused = 0;
         var touchesOpen = false;
@@ -880,7 +881,7 @@ public partial class MainWindow
         SeRepaint();
         if (!openVault) return;
         if (_exBuilt) AfterExplorerChange();
-        else { UpdateVaultTopText(); RefreshCollection(); RefreshNotesTree(); }
+        else { UpdateVaultTopText(); RefreshCollection(); RefreshNotesTree(); RefreshDocs(); RefreshOpenEdits(); }
         LoadChapterMarks();
         await RedrawChapterAsync();
         RefreshCells();

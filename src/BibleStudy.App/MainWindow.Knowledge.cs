@@ -47,6 +47,8 @@ public partial class MainWindow
         if (_vault is null) return;
         OwnListChanged();
         var query = DocSearchBox.Text?.Trim();
+        // the last document with that tag is gone (or another vault is open): its chip is gone too, and the list would stay empty with nothing to turn off
+        if (_docTag is { } chosen && !_vault.GetDocuments().Any(d => d.Tags.Contains(chosen, StringComparer.OrdinalIgnoreCase))) _docTag = null;
         var docs = _vault.GetDocuments(string.IsNullOrEmpty(query) ? null : query, tag: _docTag, templates: DocFilterBox.SelectedIndex == 1 ? true : null);
         DocWelcome.IsVisible = _vault.GetDocuments().Count == 0;
         UpdateDocTrashBtn();
@@ -92,7 +94,7 @@ public partial class MainWindow
         if (!sameDocument && _doc is not null && DocEditorPanel.IsVisible) AutoSaveDocument();   // following a link must not lose what was just typed
         // what the caller holds can be old (a button made before another document was renamed, which changed the links in this one)
         if (d.Id > 0 && _vault.GetDocuments().FirstOrDefault(x => x.Id == d.Id) is { } fresh) d = fresh;
-        _doc = d;
+        _doc = d; _docStored = d.Id > 0 ? d : null;
         DocTitleBox.Text = d.Title; DocBodyBox.Text = d.Body;
         if (!sameDocument) _docSel = (0, 0); DocTagsBox.Text = string.Join(", ", d.Tags.Where(t => !IsCategoryTag(t)));
         FillCategoryBox(d);
@@ -134,17 +136,8 @@ public partial class MainWindow
         if (_doc is null) return;
         var title = DocTitleBox.Text?.Trim() ?? "";
         if (title.Length == 0) { DocInfo.Text = ""; DocPathText.Text = L("Bitte einen Titel eingeben."); return; }
-        var tags = (DocTagsBox.Text ?? "").Split(',', ';').Where(t => !IsCategoryTag(t.Trim())).Concat(SelectedCategoryTag()).ToArray();
-        var body = DocBodyBox.Text ?? "";
-        var template = DocTemplateCheck.IsChecked == true;
-        var folderId = DocFolderBox.SelectedItem is Folder fo ? fo.Id : (long?)null;
-        if (_doc.Id == 0) { var id = _vault.AddDocument(title, body, _doc.Path, template, tags, folderId); _doc = _vault.GetDocuments().First(d => d.Id == id); }
-        else
-        {
-            _vault.UpdateDocument(_doc.Id, title, body, _doc.Path, template, tags, folderId);
-            _doc = _vault.GetDocuments().First(d => d.Id == _doc.Id);
-        }
-        OpenDocument(_doc);
+        StoreOpenDocument(title);
+        OpenDocument(_docStored ?? _doc);
         RefreshCollection();
         DocPathText.Text = (_doc.Path is null ? "" : L("Verknüpfte Datei: ") + _doc.Path + "\n") + L("Gespeichert.");
     }
@@ -194,17 +187,20 @@ public partial class MainWindow
     async Task LinkFileAsync()
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = L("Datei verknüpfen"), AllowMultiple = true });
+        var linked = 0;
         foreach (var file in files)
         {
             if (await file.LocalPathAsync() is not { } path) continue;
             var body = "";
             var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
-            if (ext is ".txt" or ".md" or ".markdown" && new FileInfo(path).Length < 2_000_000) body = await File.ReadAllTextAsync(path); // text files become searchable
+            try { if (ext is ".txt" or ".md" or ".markdown" && new FileInfo(path).Length < 2_000_000) body = await File.ReadAllTextAsync(path); }   // text files become searchable
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* open in another program: linked without its text */ }
             var id = _vault.AddDocument(System.IO.Path.GetFileName(path), body, path, false, []);
+            linked++;
             if (files.Count == 1) OpenDocument(_vault.GetDocuments().First(d => d.Id == id));
         }
         RefreshDocs();
-        DocInfo.Text = L("{0} Datei(en) verknüpft. Die Dateien bleiben, wo sie sind; nur der Verweis wird gespeichert.", files.Count);
+        DocInfo.Text = L("{0} Datei(en) verknüpft. Die Dateien bleiben, wo sie sind; nur der Verweis wird gespeichert.", linked);
     }
 
     /// <summary>A program, a script or a file elsewhere: see <see cref="BibleStudy.Core.LinkedFiles.NeedsConfirmation"/>.</summary>

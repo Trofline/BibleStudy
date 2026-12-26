@@ -231,10 +231,10 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException) { return false; }
     }
 
-    /// <summary>A note or document that is still being written is saved first: it counts as something new for the other devices.</summary>
+    /// <summary>A note, a document or a sermon that is still being written is saved: when the program is left, and before a synchronisation (it counts as something new for the other devices).</summary>
     void SaveOpenEdits()
     {
-        try { AutoSaveDocument(); SaveNoteDraft(); } catch (Exception ex) { ErrorLog.Write(ex); }
+        try { AutoSaveDocument(); SaveNoteDraft(); SaveSermonBeforeVaultChange(); } catch (Exception ex) { ErrorLog.Write(ex); }
     }
 
     bool _phoneWaiting, _phoneWaitStop;
@@ -474,6 +474,7 @@ public partial class MainWindow
             if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
             if (PlanPanel.IsEffectivelyVisible) BuildPlanUi();   // the plan shows what was read
             if (!names.Contains(_vault.Name, StringComparer.OrdinalIgnoreCase)) return;
+            RefreshOpenEdits(); RefreshOpenSermon();
             RefreshLists(); RefreshDocs(); RefreshQueue(); RefreshTodos(); RefreshBookmarks();
             _ = RedrawChapterAsync();   // the marks of the chapter that is open, at once
         }

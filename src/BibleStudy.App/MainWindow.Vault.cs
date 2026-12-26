@@ -120,6 +120,8 @@ public partial class MainWindow
         if (!IsGuestVault(name)) { _settings.Vault = name; SaveSettings(); }   // a guest vault is never the one that opens next time
         _read = _vault.GetReadChapters();
         _exFolder = null; _exBack.Clear();   // the explorer starts at the top of the vault just opened
+        // what was cut, chosen or can be taken back there belongs to the vault left now: here the same numbers are other marks and folders
+        _exUndo.Clear(); _exCut = null; _exSel.Clear(); _exAnchor = null; _trSel.Clear(); _exInTrash = false;
         _myXrefKey = null;
         _sermonVault = null; if (TabActive(PrayerTab)) BuildPrayerUi(); RefreshLists(); RefreshDocs(); RefreshQueue(); RefreshTodos(); RefreshBookmarks(); RefreshVaultUi();
         if (_windows.TryGetValue("group:Dokumente", out var docs)) docs.SelectAction?.Invoke(docs.Current);
@@ -517,7 +519,7 @@ public partial class MainWindow
         if (_editMark is not { } m) return;
         var folders = FolderTree(_vault.GetFolders());
         long? folder = MarkFolderBox.SelectedIndex > 0 && MarkFolderBox.SelectedIndex <= folders.Count ? folders[MarkFolderBox.SelectedIndex - 1].Id : null;
-        if (m.Ref.Book == _curBook && m.Ref.Chapter == _curChapter) PushUndo();
+        PushUndo(m.Ref.Book, m.Ref.Chapter, jump: m.Ref.Book == _curBook && m.Ref.Chapter == _curChapter);
         _vault.UpdateMark(m.Id, _editColor, MarkNoteBox.Text ?? "", folder, (MarkTagsBox.Text ?? "").Split(',', ';'));
         RefreshCollection();
         LoadEditor(m.Id);

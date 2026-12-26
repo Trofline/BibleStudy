@@ -147,7 +147,7 @@ public partial class MainWindow
     /// <summary>Shows a note in the editor without choosing its verse in the text.</summary>
     void ShowNoteOf(VerseRef r)
     {
-        if (_noteRef != r) SaveNoteDraft();
+        SaveNoteDraft();
         NoteTarget.Text = r.IsChapter ? L("Notiz zum ganzen Kapitel {0}", Label(r)) : L("Notiz zu ") + Label(r);
         LoadNote(_vault.GetNote(r)?.Text ?? "");
         _noteRef = r;
@@ -162,6 +162,7 @@ public partial class MainWindow
     void VersesIntoNote(List<int> verses, VerseRef r)
     {
         var shown = _noteRef == r;
+        if (shown) SaveNoteDraft();   // with what came in from another device meanwhile
         var old = shown ? NoteText : _vault.GetNote(r)?.Text ?? "";   // with its pictures
         void Write(string text)
         {

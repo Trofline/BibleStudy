@@ -61,6 +61,16 @@ public sealed partial class VaultStore
         foreach (var (title, b) in Docs(bas))
         {
             mineDocs.TryGetValue(title, out var m); theirDocs.TryGetValue(title, out var t);
+            if (m is not null && t is not null)
+            {
+                // tags and "template" beside the text: each one that was added or taken away on one side only is so on both, whatever happened to the text
+                var tags = m.Tags.Union(t.Tags, StringComparer.OrdinalIgnoreCase)
+                    .Where(x => !b.Tags.Contains(x, StringComparer.OrdinalIgnoreCase) || (m.Tags.Contains(x, StringComparer.OrdinalIgnoreCase) && t.Tags.Contains(x, StringComparer.OrdinalIgnoreCase))).ToList();
+                var template = m.IsTemplate != b.IsTemplate ? m.IsTemplate : t.IsTemplate;
+                if (template != m.IsTemplate || !tags.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(m.Tags)) { SetDocumentTags(m.Id, tags, template); taken++; }
+                if (template != t.IsTemplate || !tags.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(t.Tags)) other.SetDocumentTags(t.Id, tags, template);
+                m = m with { Tags = tags, IsTemplate = template }; t = t with { Tags = tags, IsTemplate = template };
+            }
             var was = Unnumbered(b.Body).Trim();
             var mineSame = m is not null && Unnumbered(m.Body).Trim() == was; var theirSame = t is not null && Unnumbered(t.Body).Trim() == was;
             if (mineSame && t is null) { var id = m!.Id; (movedThere.Contains(MovedDocKey(m.Title)) ? intended : deletions).Add(() => TrashDocument(id)); }

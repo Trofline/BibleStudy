@@ -111,6 +111,7 @@ public partial class MainWindow
         {
             _readTabs.RemoveAt(i);
             _readTab = Math.Min(i, _readTabs.Count - 1);
+            RebuildTabStrip();   // at once: the next one takes its place, and a double click on the x would close that one too
             await ApplyReadTabAsync(_readTabs[_readTab]);
         }
         if (_readTabs.Count == 1) { _readTabs.Clear(); _readTab = 0; }

@@ -252,7 +252,7 @@ public partial class MainWindow : AppWindow
             _all = Named(await _provider.GetTranslationsAsync());
             _langs = _all.Select(t => t.LanguageName).Where(l => l != "").Distinct().Order().ToList();
             LanguageBox.ItemsSource = _langs;
-            var wanted = _all.FirstOrDefault(t => t.Id == (_settings.TranslationId ?? FirstBible())) ?? _all.FirstOrDefault(t => t.Id == "eng_kjv");
+            var wanted = _all.FirstOrDefault(t => t.Id == (_settings.TranslationId ?? FirstBible())) ?? _all.FirstOrDefault(t => t.Id == FirstBible()) ?? _all.FirstOrDefault(t => t.Id == "eng_kjv");   // the last one can be gone: then one in the language of the program
             _pendingTranslation = wanted?.Id;
             SplashWindow.Report(0.75, L("Lade Bücher …"));
             LanguageBox.SelectedItem = wanted?.LanguageName ?? _langs.FirstOrDefault();
@@ -334,7 +334,12 @@ public partial class MainWindow : AppWindow
         ChapterBox.Value = chapter;
         _loading = false;
         ShowReader();
-        if (verse == 0) { await ShowChapterAsync(); EditChapterNote(); return; }   // verse 0 is the note on the whole chapter
+        if (verse == 0)   // verse 0 is the note on the whole chapter
+        {
+            await ShowChapterAsync();
+            if (_curBook == bookId && _curChapter == chapter) EditChapterNote();   // (not when the chapter could not be loaded: it would be the note of another one)
+            return;
+        }
         await ShowChapterAsync(verse);
     }
 
@@ -364,9 +369,9 @@ public partial class MainWindow : AppWindow
     {
         if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
         RememberPlace();
-        if (_history.Count < 2) return;
-        _forward.Add(_history[^1]);
-        _history.RemoveAt(_history.Count - 1);
+        // a place in a book that this translation does not have (a New Testament alone) is passed over
+        if (_history.FindLastIndex(Math.Max(0, _history.Count - 2), p => _books.Any(b => b.Id == p.Book)) is not (>= 0 and var at) || _history.Count < 2) return;
+        while (_history.Count > at + 1) { _forward.Add(_history[^1]); _history.RemoveAt(_history.Count - 1); }
         var target = _history[^1];
         _history.RemoveAt(_history.Count - 1); // GoToAsync records it again
         await ShowPlaceAsync(target);
@@ -376,7 +381,8 @@ public partial class MainWindow : AppWindow
     async Task GoForwardAsync()
     {
         if (WonderPane.IsVisible || Home.IsVisible || GraphPane.IsVisible || FamilyPane.IsVisible || TimelinePane.IsVisible || MapPane.IsVisible || KnowledgePane.IsVisible) { ShowReader(); return; }
-        if (_forward.Count == 0) return;
+        if (_forward.FindLastIndex(p => _books.Any(b => b.Id == p.Book)) is not (>= 0 and var at)) return;
+        _forward.RemoveRange(at + 1, _forward.Count - at - 1);
         RememberPlace();
         var target = _forward[^1];
         _forward.RemoveAt(_forward.Count - 1);
@@ -497,6 +503,9 @@ public partial class MainWindow : AppWindow
     async Task ShowChapterAsync(int? focusVerse = null, bool keepScroll = false)
     {
         if (_loading || TranslationBox.SelectedItem is not TranslationInfo t || BookBox.SelectedItem is not BookInfo b) return;
+        // drawn again (a synchronisation, a setting) while a jump to another place is still loading: it stays that jump, with its verse
+        if (keepScroll && _jump is { } jump) (focusVerse, keepScroll) = (jump.Verse, false);
+        else if (!keepScroll) _jump = (focusVerse, true);
         SplashWindow.Report(0.88, L("Öffne Kapitel …"));
         // fast paging starts several loads; only the newest may draw (a slow older answer must not replace the chapter shown)
         var generation = ++_showGeneration;
@@ -510,15 +519,17 @@ public partial class MainWindow : AppWindow
             var ch = await primaryTask;
             var cols = new List<(TranslationInfo T, Chapter? C)> { (t, ch) };
             cols.AddRange(extraTs.Zip(await Task.WhenAll(extraTasks), (c, x) => (c, x)));
-            _diffCols = cols;
+            if (generation != _showGeneration) return;
             await SlideChapterOutAsync();   // (only now: a chapter that loads slowly, or not at all, leaves the old page where it is)
             if (generation != _showGeneration) return;
+            _diffCols = cols;
 
             var sameChapter = keepScroll && _curBook == b.Id && _curChapter == ch.Number;
             var keepOffset = ReaderScroll.Offset; var keepCols = _colScrolls.Select(s => s.Offset).ToList();
             // a text selection belongs to the chapter it was made in (kept, its offsets would mark the same verse number of the next chapter)
             if (!sameChapter) { RememberPlace(); _chapterShows++; }
             if (_curBook != b.Id || _curChapter != ch.Number) ClearTextSelection(false);
+            var keepVerses = sameChapter && focusVerse == _selected && _selVerses.Count > 1 ? (_selVerses.ToList(), _anchorVerse) : default;   // several verses chosen stay chosen
             _curBook = b.Id; _curChapter = ch.Number; _selected = null; _selVerses.Clear(); _anchorVerse = null;
             if (!sameChapter) ReadTabPassageChanged();
             if (ReaderHost.IsVisible && !_switchingVault) { try { _vault.SetLastPosition(_curBook, _curChapter); } catch (Exception) { /* a convenience; never block reading */ } }
@@ -593,10 +604,12 @@ public partial class MainWindow : AppWindow
                 ReaderScroll.Offset = keepOffset;
                 for (var k = 0; k < Math.Min(keepCols.Count, _colScrolls.Count); k++) _colScrolls[k].Offset = keepCols[k];
             }, Avalonia.Threading.DispatcherPriority.Background);
-            if (focusVerse is int fv && _verseBoxes.ContainsKey(fv)) { SelectVerse(fv); if (sameChapter) KeepPlace(); else ScrollToVerse(fv); }
+            if (focusVerse is int fv && _verseBoxes.ContainsKey(fv)) { SelectVerse(fv, again: sameChapter); if (keepVerses.Item1 is { } chosen) KeepVersesChosen(chosen, keepVerses._anchorVerse); if (sameChapter) KeepPlace(); else ScrollToVerse(fv); }
             else if (sameChapter) KeepPlace();
             else ReaderScroll.Offset = default;
 
+            _jump = null;
+            KeepTextSelected();
             ApplyResume();
             MaybeShowReadGestures();
             ReadBtn.IsChecked = _read.Contains((b.Id, number));
@@ -612,12 +625,34 @@ public partial class MainWindow : AppWindow
             StatusText.Text = string.Join("  |  ", cols.Select(c => OwnTranslationStore.Owns(c.T.Id) ? $"{c.T.Name}: {c.T.LicenseUrl}" :
                 L("{0}: {1}, Namensnennung: {2}", c.T.Name, (c.T.License.PublicDomain ? L("gemeinfrei") : L("Lizenz ") + c.T.LicenseUrl), AttributionText(c.T.License.Attribution)))) + (cols.All(c => OwnTranslationStore.Owns(c.T.Id)) ? "" : L(" · Quelle: {0}", _provider.Name));
         }
-        catch (Exception ex) when (generation == _showGeneration) { _chapterStep = 0; SlideChapterIn(); ChapterFailed(ex, focusVerse); }
+        catch (Exception ex) when (generation == _showGeneration) { _jump = null; _chapterStep = 0; SlideChapterIn(); ChapterFailed(ex, focusVerse); }
         catch (Exception) { }
         finally { SplashWindow.Done(); }
     }
 
     int _showGeneration;
+    (int? Verse, bool On)? _jump;   // a jump to another place that is still loading, and the verse it goes to
+
+    /// <summary>The page was drawn again: several chosen verses are chosen as before.</summary>
+    void KeepVersesChosen(List<int> verses, int? anchor)
+    {
+        _selVerses.Clear();
+        foreach (var n in verses.Where(_verseBoxes.ContainsKey)) _selVerses.Add(n);
+        _anchorVerse = anchor;
+        Paint();
+    }
+
+    /// <summary>
+    /// The page was drawn again with new cells: words that were selected are selected there too. In another translation (its words are others) the
+    /// selection goes; before, it was no longer seen but still there, and Ctrl+C or a color took it.
+    /// </summary>
+    void KeepTextSelected()
+    {
+        if (_sel is not { } sel) return;
+        var fits = sel.Parts.All(p => _cells.Any(c => !c.Data.Foreign && c.Data.Number == p.Verse && c.Data.T.Id == sel.TranslationId && c.Data.Col == sel.Col && c.Tb.Tag is CellInfo info && p.End <= info.RawText.Length));
+        _sel = null;
+        if (fits) PaintSelection(sel); else ClearTextSelection(false);
+    }
 
     /// <summary>The server says "required" or "not-required"; the status line says it in the language of the program.</summary>
     static string AttributionText(string a) => a switch { "required" => L("erforderlich"), "not-required" => L("nicht nötig"), "-" or "" => "–", _ => a };
@@ -1019,7 +1054,9 @@ public partial class MainWindow : AppWindow
                 var e = await _strongs.LookupAsync(id);
                 if (!StillShows(StudyPanel, head)) return;   // another word was clicked meanwhile: its cards must not mix with these
                 StudyPanel.Children.Add(e is null ? new TextBlock { Text = id + L(": kein Eintrag") } : StudyCard(e));
-                if (e is not null && await StepCardAsync(id) is { } step && StillShows(StudyPanel, head)) StudyPanel.Children.Add(step);
+                var step = e is null ? null : await StepCardAsync(id);
+                if (!StillShows(StudyPanel, head)) return;
+                if (step is not null) StudyPanel.Children.Add(step);
                 var all = new Button { Content = L("Alle Vorkommen") };
                 var conc = $"{id}  {e?.Lemma}  „{span.Word.Trim()}“";
                 all.Click += async (_, _) => await ShowConcordanceAsync(id, conc);
@@ -1207,18 +1244,22 @@ public partial class MainWindow : AppWindow
         new TextDecoration { Location = TextDecorationLocation.Underline, Stroke = new SolidColorBrush(Color.Parse("#E0A526")), StrokeThickness = 1.5, StrokeDashArray = [2, 2] },
     ];
 
-    void SelectVerse(int n)
+    /// <param name="again">The page was drawn again and the verse was chosen before: the note that is open in the editor (also the one of the chapter) stays as it is, with its cursor.</param>
+    void SelectVerse(int n, bool again = false)
     {
         _selectCount++;
         _selected = n; _selVerses.Clear(); _selVerses.Add(n); _anchorVerse = n; _recolorGroup = false; Paint();
         ThreadPane.SelectedVerse = n;
         var r = new VerseRef(_curBook, _curChapter, n);
-        if (_noteRef != r) SaveNoteDraft();
-        NoteTarget.Text = L("Notiz zu ") + Label(r);
-        LoadNote(_vault.GetNote(r)?.Text ?? "");
-        _noteRef = r;
-        LoadNoteFolderBox(r);
-        ShowNoteScope();
+        if (!again || _noteRef is not { } open || (open.Book, open.Chapter) != (r.Book, r.Chapter))
+        {
+            SaveNoteDraft();   // also of this very verse: clicked again while its note was being written, the draft was gone
+            NoteTarget.Text = L("Notiz zu ") + Label(r);
+            LoadNote(_vault.GetNote(r)?.Text ?? "");
+            _noteRef = r;
+            LoadNoteFolderBox(r);
+            ShowNoteScope();
+        }
         RefreshNotesTreeIfShown();   // the row of this note is shown as the current one (only when the list is seen: it was rebuilt on every click)
         _ = ShowXrefsAsync(r);
         if (TabActive(GrundtextTab)) _ = ShowGrundtextAsync(r);
@@ -1255,7 +1296,7 @@ public partial class MainWindow : AppWindow
             XrefList.ItemsSource = refs.Zip(texts, (x, text) =>
                 new Entry(x.Target, $"{Label(x.Target)}{(x.EndVerse > x.Target.Verse ? "–" + x.EndVerse : "")}\n{text}")).ToList();
         }
-        catch (Exception ex) { XrefTitle.Text = L("Querverweise nicht verfügbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { if (_selected == r.Verse && _curBook == r.Book && _curChapter == r.Chapter) XrefTitle.Text = L("Querverweise nicht verfügbar: ") + NetError.Describe(ex); }
     }
 
     /// <summary>Verses that point to <paramref name="r"/>, best voted first; null while the link data is not loaded.</summary>
@@ -1307,8 +1348,10 @@ public partial class MainWindow : AppWindow
     {
         var text = NoteText;
         if (_noteRef is not { } r || text == _noteLoaded || string.IsNullOrWhiteSpace(text)) return;
-        _vault.SetNote(r, text); if (SelectedNoteFolder() is long f1) _vault.SetNoteFolder(r, f1);
-        _noteLoaded = text;
+        var all = NoteToSave(r, text);
+        _vault.SetNote(r, all); if (SelectedNoteFolder() is long f1) _vault.SetNoteFolder(r, f1);
+        if (all != text) NoteText = all;
+        _noteLoaded = NoteText; _noteStored = _vault.GetNote(r)?.Text ?? "";
         StatusText.Text = L("Notiz zu {0} gespeichert.", Label(r));
         RefreshLists();
     }
@@ -1318,8 +1361,10 @@ public partial class MainWindow : AppWindow
         // the verse the editor shows (its name stands above it), even when the click went into the empty space beside the text since
         var r = _noteRef ?? (_selected is int v ? new VerseRef(_curBook, _curChapter, v) : null);
         if (r is not { } at) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
-        _vault.SetNote(at, text); if (!string.IsNullOrWhiteSpace(text) && SelectedNoteFolder() is long f2) _vault.SetNoteFolder(at, f2);
-        _noteLoaded = text;
+        var all = NoteToSave(at, text);
+        _vault.SetNote(at, all); if (!string.IsNullOrWhiteSpace(all) && SelectedNoteFolder() is long f2) _vault.SetNoteFolder(at, f2);
+        if (all != text) NoteText = all;
+        _noteLoaded = all == text ? text : NoteText; _noteStored = _vault.GetNote(at)?.Text ?? "";
         RefreshLists();
         RefreshCells();
         await Task.CompletedTask;

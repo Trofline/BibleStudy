@@ -337,6 +337,7 @@ public sealed class LanSync : IDisposable
                 using var ch = await Channel.Open(stream, _cfg.KeyBytes!, false, limit.Token);
                 var asker = ""; var askerName = "";
                 int got = 0, gave = 0, bibles = 0;
+                var given = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // the state in which each vault went to the asking device
                 var gotBibles = new List<string>();
                 while (await ch.Receive(limit.Token) is { } msg)
                 {
@@ -370,6 +371,7 @@ public sealed class LanSync : IDisposable
                         {
                             var name = Encoding.UTF8.GetString(msg.Data);
                             if (!MarkLogic.IsValidVaultName(name) || !_vaults.Names().Contains(name, StringComparer.OrdinalIgnoreCase)) { await ch.Send(MsgNone, [], limit.Token); break; }
+                            given[name] = await Task.Run(() => _vaults.Fingerprint(name), limit.Token);
                             await ch.Send(MsgData, await Snapshot(name), limit.Token);
                             gave++;
                             break;
@@ -404,9 +406,22 @@ public sealed class LanSync : IDisposable
                             try
                             {
                                 await File.WriteAllBytesAsync(file, msg.Data.AsMemory(4 + len).ToArray(), limit.Token);
-                                if (await MergeInto(name, file, asker)) got++;
-                                var fpNow = await Task.Run(() => _vaults.Fingerprint(name), limit.Token);
-                                if (asker.Length > 0) await Task.Run(() => SaveBase(asker, name, fpNow), limit.Token);
+                                // what was written here since our copy went over is not over there yet: then their copy is the base, else the next round
+                                // took it for deleted there and deleted it here
+                                string? theirs = null;
+                                if (given.TryGetValue(name, out var gaveFp) && await Task.Run(() => _vaults.Fingerprint(name), limit.Token) != gaveFp) { theirs = TempFile(); File.Copy(file, theirs); }
+                                string fpNow;
+                                try
+                                {
+                                    if (await MergeInto(name, file, asker)) got++;
+                                    fpNow = await Task.Run(() => _vaults.Fingerprint(name), limit.Token);
+                                    if (asker.Length > 0)
+                                    {
+                                        if (theirs is not null) KeepBase(asker, name, theirs, "");
+                                        else await Task.Run(() => SaveBase(asker, name, fpNow), limit.Token);
+                                    }
+                                }
+                                finally { if (theirs is not null) TryDelete(theirs); }
                                 await ch.Send(MsgOk, Encoding.UTF8.GetBytes(fpNow), limit.Token);
                             }
                             finally { TryDelete(file); }
@@ -505,11 +520,13 @@ public sealed class LanSync : IDisposable
                 }
                 var nowMine = have ?? (theirName is null ? null : _vaults.Names().FirstOrDefault(n => string.Equals(n, theirName, StringComparison.OrdinalIgnoreCase)));
                 var theirNow = theirFp;
+                string? sentFp = null;   // the state of our vault that went over
                 if (have is not null)   // what we had goes over too (not when the vault was just made from theirs)
                 {
                     var file = TempFile();
                     try
                     {
+                        sentFp = await Task.Run(() => _vaults.Fingerprint(have), ct);   // before the copy: what is written meanwhile makes it differ, and goes over next time
                         await Task.Run(() => _vaults.Snapshot(have, file), ct);
                         var nameBytes = Encoding.UTF8.GetBytes(theirName ?? have);
                         var payload = new byte[4 + nameBytes.Length + new FileInfo(file).Length];
@@ -519,10 +536,14 @@ public sealed class LanSync : IDisposable
                         await ch.Send(MsgPut, payload, ct);
                         var ok = await ch.Receive(ct) ?? throw new InvalidDataException("no answer");
                         if (ok.Type == MsgOk) { theirNow = Encoding.UTF8.GetString(ok.Data); sent++; }
+                        // the base is exactly what went over, not the vault as it is by now: a note written meanwhile is not over there yet, and with it in the
+                        // base the next round took it for deleted there and deleted it here
+                        if (peer.Id.Length > 0) KeepBase(peer.Id, have, file, sentFp);
                     }
                     finally { TryDelete(file); }
                 }
-                if (nowMine is not null)
+                if (sentFp is not null) Remember(key, sentFp, theirNow);
+                else if (nowMine is not null)
                 {
                     var fpNow = await Task.Run(() => _vaults.Fingerprint(nowMine), ct);
                     Remember(key, fpNow, theirNow);
@@ -609,6 +630,17 @@ public sealed class LanSync : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var fresh = path + "." + Guid.NewGuid().ToString("N") + ".new";   // two comparisons at once must not write the same file
         _vaults.Snapshot(vault, fresh);
+        File.Move(fresh, path, true);
+        lock (_cfg.Done) _cfg.Done[BaseKey(peerId, vault)] = fingerprint;
+    }
+
+    /// <summary>Takes a copy that is known to be on the other device as the base (<paramref name="fingerprint"/>: of what it holds, "" when not known).</summary>
+    void KeepBase(string peerId, string vault, string copy, string fingerprint)
+    {
+        var path = BasePath(peerId, vault);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var fresh = path + "." + Guid.NewGuid().ToString("N") + ".new";
+        File.Copy(copy, fresh, true);
         File.Move(fresh, path, true);
         lock (_cfg.Done) _cfg.Done[BaseKey(peerId, vault)] = fingerprint;
     }

@@ -72,7 +72,7 @@ public partial class MainWindow
                 {
                     var t = (entry.Text ?? "").Trim();
                     if (t.Length == 0) SetColumnColor(col, null);
-                    else if (Color.TryParse(t.StartsWith('#') ? t : "#" + t, out var c)) SetColumnColor(col, "#" + c.ToString().Substring(3));
+                    else if (Color.TryParse(t.StartsWith('#') ? t : "#" + t, out var c)) SetColumnColor(col, $"#{c.R:X2}{c.G:X2}{c.B:X2}");   // (a color's own text can be a name: "#FF0000" came out as "Red")
                     else return;
                     await ApplyColumnColorsAsync();
                 });

@@ -35,6 +35,8 @@ public partial class MainWindow
     long? _sermonDocId;
     string? _sermonVault;
     bool _sermonLoading;
+    string _sermonWas = SermonState(NewSermon());   // the sermon as it was opened or saved last
+    Document? _sermonStored;   // its document as it lay in the vault then
 
     static SermonData NewSermon() => new()
     {
@@ -47,6 +49,10 @@ public partial class MainWindow
 
     static readonly JsonSerializerOptions SermonJson = new() { WriteIndented = false };
 
+    static string SermonState(SermonData s) => JsonSerializer.Serialize(s, SermonJson);
+
+    void StartNewSermon() { _sermon = NewSermon(); _sermonDocId = null; _sermonStored = null; _sermonWas = SermonState(_sermon); }
+
     string VerseLabel(string key)
     {
         var p = key.Split('|');
@@ -55,7 +61,7 @@ public partial class MainWindow
 
     void BuildSermonUi()
     {
-        if (_sermonVault != _vault.Name) { _sermonVault = _vault.Name; _sermon = NewSermon(); _sermonDocId = null; }
+        if (_sermonVault != _vault.Name) { _sermonVault = _vault.Name; StartNewSermon(); }
         SermonPanel.Children.Clear();
 
         // choose / create
@@ -69,7 +75,7 @@ public partial class MainWindow
             LoadSermon(chosen);
         };
         var neu = new Button { Content = L("Neue Predigt") };
-        neu.Click += async (_, _) => { if (!await SermonMayBeLeftAsync()) return; _sermon = NewSermon(); _sermonDocId = null; BuildSermonUi(); };
+        neu.Click += async (_, _) => { if (!await SermonMayBeLeftAsync()) return; StartNewSermon(); BuildSermonUi(); };
         SermonPanel.Children.Add(new TextBlock { Text = L("PREDIGT-EDITOR"), Classes = { "eyebrow" } });
         SermonPanel.Children.Add(new WrapPanel { Children = { new Border { Classes = { "pill" }, Child = pick, Margin = new(0, 0, 8, 4) }, neu } });
 
@@ -185,7 +191,7 @@ public partial class MainWindow
             var json = d.Body[(i + SermonMark.Length)..];
             json = json[..json.IndexOf("-->", StringComparison.Ordinal)];
             _sermon = JsonSerializer.Deserialize<SermonData>(json, SermonJson) ?? NewSermon();
-            _sermonDocId = d.Id;
+            _sermonDocId = d.Id; _sermonStored = d; _sermonWas = SermonState(_sermon);
             _sermonLoading = true; BuildSermonUi(); _sermonLoading = false;
             StatusText.Text = L("Predigt „{0}“ geöffnet.", _sermon.Title);
         }
@@ -211,22 +217,39 @@ public partial class MainWindow
 
     void SaveSermon()
     {
-        var title = L("Predigt: ") + (_sermon.Title.Length > 0 ? _sermon.Title : L("ohne Titel"));
-        var body = SermonMarkdown();
-        var tags = new[] { "Predigt" };
-        if (_sermonDocId is long id && _vault.GetDocuments().Any(d => d.Id == id)) _vault.UpdateDocument(id, title, body, null, false, tags);
-        else _sermonDocId = _vault.AddDocument(title, body, null, false, tags);
-        RefreshDocs();
-        StatusText.Text = L("Gespeichert: {0}", title);
+        StatusText.Text = L("Gespeichert: {0}", StoreSermon());
         BuildSermonUi();
     }
 
-    /// <summary>True when the sermon on screen differs from what is saved (or, for a new one, from an empty sermon).</summary>
-    bool SermonChanged()
+    /// <summary>Writes the sermon into the vault, without touching the editor; returns the title of its document.</summary>
+    string StoreSermon()
     {
-        if (_sermonDocId is long id) return _vault.GetDocuments().FirstOrDefault(d => d.Id == id)?.Body != SermonMarkdown();
-        return JsonSerializer.Serialize(_sermon, SermonJson) != JsonSerializer.Serialize(NewSermon(), SermonJson);
+        var title = L("Predigt: ") + (_sermon.Title.Length > 0 ? _sermon.Title : L("ohne Titel"));
+        var body = SermonMarkdown();
+        if (_sermonDocId is long id && _vault.GetDocuments().FirstOrDefault(d => d.Id == id) is { } now)
+        {
+            // changed on another device (or in the document editor) while it was open here: that state stays beside this one as a copy
+            if (_sermonStored is { } was && now.Body != was.Body && now.Body != body) _vault.AddDocument(now.Title + L(" (Kopie)"), now.Body, null, now.IsTemplate, now.Tags, now.FolderId);
+            // the folder and further tags it was given stay
+            string[] tags = now.Tags.Contains("Predigt", StringComparer.OrdinalIgnoreCase) ? [.. now.Tags] : [.. now.Tags, "Predigt"];
+            _vault.UpdateDocument(id, title, body, now.Path, now.IsTemplate, tags, now.FolderId);
+        }
+        else _sermonDocId = _vault.AddDocument(title, body, null, false, ["Predigt"]);
+        _sermonStored = _vault.GetDocuments().FirstOrDefault(d => d.Id == _sermonDocId);
+        _sermonWas = SermonState(_sermon);
+        RefreshDocs();
+        return title;
     }
+
+    /// <summary>The vault changed from outside: an open sermon without unsaved changes shows its new state.</summary>
+    void RefreshOpenSermon()
+    {
+        if (_sermonVault != _vault.Name || _sermonDocId is not long id || SermonChanged() || SermonPanel.IsKeyboardFocusWithin) return;
+        if (_vault.GetDocuments().FirstOrDefault(d => d.Id == id) is { } now && now.Body != _sermonStored?.Body) LoadSermon(now);
+    }
+
+    /// <summary>True when the sermon on screen differs from what is saved (or, for a new one, from an empty sermon).</summary>
+    bool SermonChanged() => SermonState(_sermon) != _sermonWas;
 
     /// <summary>Before another sermon is opened: unsaved work is saved or thrown away only when the user says so.</summary>
     async Task<bool> SermonMayBeLeftAsync()
@@ -238,10 +261,10 @@ public partial class MainWindow
         return answer is 0 or 1;
     }
 
-    /// <summary>The vault is about to change: a changed sermon is saved into the vault it belongs to (like an open document).</summary>
+    /// <summary>The vault is about to change or the program is left: a changed sermon is saved into the vault it belongs to (like an open document).</summary>
     void SaveSermonBeforeVaultChange()
     {
-        if (_sermonVault == _vault.Name && SermonChanged()) SaveSermon();
+        if (_sermonVault == _vault.Name && SermonChanged()) StoreSermon();
     }
 
     void ExportSermon()

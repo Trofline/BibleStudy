@@ -25,6 +25,7 @@ public partial class MainWindow
     async void CopyToVault(List<ExItem> items, string name, bool move)
     {
         var target = StoreOf(name);
+        SaveNoteDraft();   // a note that is being written goes over as it is now
         List<long> marks; List<VerseRef> notes;
         try
         {

@@ -61,6 +61,7 @@ public partial class MainWindow
     /// <summary>A note goes into the trash (it used to be gone at once); the bar under the text can take it back.</summary>
     void TrashNoteWithUndo(VerseRef r)
     {
+        if (_noteRef == r) SaveNoteDraft();   // what was just typed goes along into the trash
         var t = _vault.TrashNote(r);
         if (_noteRef == r) LoadNote("");
         RefreshLists(); RefreshCells();

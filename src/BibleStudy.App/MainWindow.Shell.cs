@@ -163,8 +163,7 @@ public partial class MainWindow
             _settings.WindowBounds = new WindowBounds(Position.X, Position.Y, (int)Width, (int)Height, false);
         else if (_settings.WindowBounds is { } old) _settings.WindowBounds = old with { Maximized = maximized };
         if (maximized && _settings.WindowBounds is { } wb) _settings.WindowBounds = wb with { Maximized = true };
-        // what was typed in the last seconds (the autosave runs every few seconds) is kept
-        try { AutoSaveDocument(); SaveNoteDraft(); } catch (Exception ex) { ErrorLog.Write(ex); }
+        SaveOpenEdits();   // what was typed in the last seconds (the autosave runs every few seconds) is kept
         _settings.LastLayout = CaptureLayout();
         if (_settings.FocusMode && _preFocus is { } pre) _settings.LastLayout.SideOpen = pre.SideOpen;
         CloseAllDetached();
@@ -180,7 +179,7 @@ public partial class MainWindow
     /// <summary>Saves everything; the task ends when what was just written has gone to the devices in reach (the system lets the app run a little longer for it).</summary>
     public Task SaveForBackground()
     {
-        try { AutoSaveDocument(); SaveNoteDraft(); } catch (Exception ex) { ErrorLog.Write(ex); }
+        SaveOpenEdits();
         try { _settings.LastLayout = CaptureLayout(); SaveSettings(); } catch (Exception ex) { ErrorLog.Write(ex); }
         _ = RefreshWidgetsAsync();   // a plan chosen or a chapter read meanwhile: the widget shows it when the person is back on the home screen
         if (_lan is not { } lan || _syncCfg.Key is null) return Task.CompletedTask;
