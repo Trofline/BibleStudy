@@ -82,6 +82,7 @@ public partial class MainWindow
             var answer = await _ollama.ChatAsync(TranslateModel, [new OllamaMessage("system", system), new OllamaMessage("user", text)], _ => { }, timeout.Token);
             return (answer, 0, "ollama");   // local: nothing to count
         }
+        if (UsesDeviceAi()) return (await TranslateOnDeviceAsync(system, text), 0, "device");   // on the phone itself: nothing to count
         // the AI: on a phone (and when chosen or without Claude Code) the user's API key, otherwise Claude Code with the small model
         if (UsesApi() || ClaudeCli.FindExecutable() is null)
         {

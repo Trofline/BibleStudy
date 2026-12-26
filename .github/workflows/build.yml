@@ -58,6 +58,34 @@ jobs:
       - name: Test
         run: dotnet test tests/BibleStudy.Tests/BibleStudy.Tests.csproj -c Release --nologo
 
+  android:
+    # The Android app is otherwise built only on the owner's PC, with the key that signs it. Here it is only built, unsigned and thrown away,
+    # so that errors in what only Android sees (#if ANDROID, Java, the libraries from Google) show up in the pull request.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Use the .NET 10 SDK and its Android workload
+        run: |
+          SDK=$(dotnet --list-sdks | grep '^10\.' | sort -V | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$SDK" --roll-forward latestFeature --force
+          dotnet workload install android
+      - name: Build the app (unsigned)
+        run: dotnet build src/BibleStudy.Android/BibleStudy.Android.csproj -c Release -p:RunAOTCompilation=false -p:AcceptAndroidSDKLicenses=true --nologo -v:m
+      - name: Check that the parts for the phone's own AI are in the app
+        run: |
+          APK=$(find src/BibleStudy.Android/bin/Release -name '*.apk' | head -1)
+          rm -rf /tmp/apk && mkdir /tmp/apk && unzip -q -o "$APK" 'classes*.dex' -d /tmp/apk
+          for c in de/trofline/biblestudy/DeviceAi com/google/mlkit/genai/prompt/java/GenerativeModelFutures \
+                   com/google/android/gms/tasks/Task com/google/android/datatransport/Transport com/google/firebase/components/Component \
+                   com/google/firebase/encoders/json com/google/common/util/concurrent/ListenableFuture kotlinx/coroutines/guava; do
+            if grep -aqF "$c" /tmp/apk/classes*.dex; then echo "found $c"; else echo "::error::missing in the app: $c"; BAD=1; fi
+          done
+          test -z "$BAD"
+
   # The Mac jobs use GitHub's Intel Macs: its arm64 Macs ran out, jobs waited for an hour and were then given up.
   iphone:
     # Code that only the phone builds see (#if MOBILE, iOS APIs, XAML linked from BibleStudy.App) used to break only later, in the

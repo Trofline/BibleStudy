@@ -150,6 +150,7 @@ More in [Chapter 15](15-backup-privacy.md).
 ## 13.14 AI
 
 - **AI engine:** Claude Code, Gemini CLI, ChatGPT via Codex, your **own API key** (Claude, Gemini or ChatGPT, also on the phone) or **Ollama** (local AI, everything stays on your computer).
+- **This phone's AI** (phone only): Apple Intelligence or Gemini Nano if your phone has it, and whether it or your own key answers first (see [Chapter 11](11-ai.md)).
 - The **instruction for the AI** is put before every conversation and can be changed freely. The default text takes a clear stance (the Bible alone is the standard); **Neutral (no stance)** offers one without.
 - **Ollama:** choose a model, start it by itself when needed, translate word meanings with it.
 - **MCP server** and **programming interface (API)** for other programs.

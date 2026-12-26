@@ -54,7 +54,8 @@ jobs:
 
       - name: Build the widget extension
         # WidgetKit widgets need an extension written in Swift: it is built here with Xcode and put into the app (PlugIns/BibleStudyWidget.appex),
-        # with the small library that starts the Live Activity (Frameworks/BibleStudyLive.framework).
+        # with the small library that starts the Live Activity (Frameworks/BibleStudyLive.framework)
+        # and the one that asks the AI of the iPhone (Frameworks/BibleStudyAi.framework).
         # Both get an ad-hoc signature carrying their entitlements (the shared app group): SideStore reads the entitlements from there when it
         # signs the app with the Apple ID, and registers the group for it.
         if: inputs.widget != 'false'
@@ -65,9 +66,11 @@ jobs:
           "$SRC/build.sh" "$APP" iphoneos
           # sign from the inside out: everything ad hoc, then the extension and the app again with their entitlements
           codesign --force --deep --sign - "$APP"
-          # (--deep left the library out: unsigned, iOS would not load it)
+          # (--deep left the libraries out: unsigned, iOS would not load them)
           codesign --force --sign - "$APP/Frameworks/BibleStudyLive.framework"
           codesign -dv "$APP/Frameworks/BibleStudyLive.framework"
+          codesign --force --sign - "$APP/Frameworks/BibleStudyAi.framework"
+          codesign -dv "$APP/Frameworks/BibleStudyAi.framework"
           codesign --force --sign - --entitlements "$SRC/Widget.entitlements" --generate-entitlement-der "$EXT"
           codesign --force --sign - --entitlements "$SRC/App.entitlements" --generate-entitlement-der "$APP"
           codesign -d --entitlements - "$EXT"
