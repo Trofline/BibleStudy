@@ -63,7 +63,7 @@ public partial class MainWindow
     async Task<List<GrammarWord>> GrammarWordsAsync(TextBlock status)
     {
         var progress = new Progress<(int Done, int Total)>(p => status.Text = L("Lade Grammatikdaten … {0}/{1}", p.Done, p.Total));
-        if (Hebrew) return _hebrewWords ??= await _syntax.LoadHebrewWordsAsync(progress);
+        if (Hebrew) return await HebrewWordsHereAsync(progress);
         return _greekWords ??= await _syntax.LoadGreekWordsAsync(progress);
     }
 

@@ -268,7 +268,7 @@ public partial class MainWindow
     async Task ShowXrefStarAsync(VerseRef r)
     {
         IReadOnlyList<CrossRef> refs;
-        try { refs = (await _hello.GetCrossReferencesAsync(r.Book, r.Chapter, r.Verse)).Take(14).ToList(); }
+        try { refs = (await XrefsOfAsync(r)).Take(14).ToList(); }
         catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); return; }
         if (refs.Count == 0) { StatusText.Text = L("Keine Querverweise gefunden."); return; }
 
@@ -367,7 +367,7 @@ public partial class MainWindow
             ringInfo.Text = L("Lade …");
             var found = await Task.WhenAll(refs.Select(async x =>
             {
-                try { return await _hello.GetCrossReferencesAsync(x.Target.Book, x.Target.Chapter, x.Target.Verse); }
+                try { return await XrefsOfAsync(x.Target); }
                 catch { return (IReadOnlyList<CrossRef>?)null; }
             }));
             between = StarLinks.Between(refs, i => found[i]);

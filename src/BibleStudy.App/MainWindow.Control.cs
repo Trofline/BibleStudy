@@ -302,7 +302,7 @@ public partial class MainWindow
         var (t, book, err) = await ResolveAsync(a);
         if (err is not null || t is null || book is null) return err ?? Err("book is required");
         var verse = ArgInt(a, "verse") ?? 1;
-        var refs = (await _hello.GetCrossReferencesAsync(book.Id, ArgInt(a, "chapter") ?? 1, verse)).Take(Math.Clamp(ArgInt(a, "limit") ?? 15, 1, 50)).ToList();
+        var refs = (await XrefsOfAsync(new VerseRef(book.Id, ArgInt(a, "chapter") ?? 1, verse))).Take(Math.Clamp(ArgInt(a, "limit") ?? 15, 1, 50)).ToList();
         var texts = await Task.WhenAll(refs.Select(x => VerseTextAsync(t.Id, x)));
         return new
         {

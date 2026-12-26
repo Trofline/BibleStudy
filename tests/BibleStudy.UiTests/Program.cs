@@ -64,7 +64,12 @@ for (var i = 0; i < 30; i++) { Pump(2); Thread.Sleep(100); }
 
 const BindingFlags All = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
 T F<T>(string name) where T : class => (T)(typeof(MainWindow).GetField(name, All)?.GetValue(win) ?? typeof(MainWindow).GetProperty(name, All)!.GetValue(win))!;
-object? Call(string name, params object?[] a) => typeof(MainWindow).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!.Invoke(win, a);
+object? Call(string name, params object?[] a)
+{
+    var method = typeof(MainWindow).GetMethod(name, All)!;
+    // what is left out gets its default, as in a normal call
+    return method.Invoke(win, [.. a, .. method.GetParameters().Skip(a.Length).Select(p => p.DefaultValue)]);
+}
 T C<T>(string name) where T : Control => win.FindControl<T>(name)!;
 void Shot(TopLevel t, string name) { Pump(); using var f = t.CaptureRenderedFrame(); f?.Save(Path.Combine(shots, name + ".png")); }
 Point Center(Control c, TopLevel t) => c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), t)!.Value;

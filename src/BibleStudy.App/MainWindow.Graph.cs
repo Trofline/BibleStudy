@@ -225,7 +225,7 @@ public partial class MainWindow
         if (_settings.XrefSource == "own") { _chapterRefs = []; return; }
         try
         {
-            var all = await _hello.GetChapterCrossRefsAsync(book, chapter);
+            var all = await ChapterXrefsAsync(book, chapter);
             // the ones you hid are left out (a copy: the cached data stays as it came)
             // the best voted come first, and only the ones with enough votes stay (setting "important only")
             _chapterRefs = all.ToDictionary(p => p.Key, p => VisibleXrefs(new VerseRef(book, chapter, p.Key), p.Value)

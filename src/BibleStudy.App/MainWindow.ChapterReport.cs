@@ -150,7 +150,7 @@ public partial class MainWindow
             if (lastVerse == 0) lastVerse = 60;
             var all = await Task.WhenAll(Enumerable.Range(1, Math.Min(lastVerse, 120)).Select(async v =>
             {
-                try { return VisibleXrefs(new VerseRef(book, chapter, v), await _hello.GetCrossReferencesAsync(book, chapter, v)); }
+                try { return VisibleXrefs(new VerseRef(book, chapter, v), await XrefsOfAsync(new VerseRef(book, chapter, v))); }
                 catch { return new List<CrossRef>(); }
             }));
             var targets = all.SelectMany(x => x).Where(x => !(x.Target.Book == book && x.Target.Chapter == chapter))

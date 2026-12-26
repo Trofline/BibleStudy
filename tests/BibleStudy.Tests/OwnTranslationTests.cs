@@ -143,6 +143,34 @@ public sealed class OwnTranslationTests : IDisposable
     public void A_verse_finds_its_place_in_the_Hebrew_Bible(string book, int chapter, int verse, int verses, string language, int c, int v) =>
         Assert.Equal((c, v), VerseNumbering.ToHebrew(book, chapter, verse, verses, language));
 
+    [Theory]
+    [InlineData("deu", 21, 24, "PSA", 51, 1, 51, 3)]   // Elberfelder
+    [InlineData("deu", 19, 18, "PSA", 51, 1, 51, 1)]   // Luther 1912
+    [InlineData("rus", 11, 18, "PSA", 23, 1, 22, 1)]   // Synodal
+    [InlineData("rus", 11, 18, "PSA", 10, 1, 9, 22)]
+    [InlineData("rus", 11, 18, "HOS", 13, 16, 14, 1)]
+    [InlineData("rus", 11, 18, "ISA", 40, 1, 40, 1)]
+    [InlineData("deu", 21, 24, "ISA", 9, 6, 9, 5)]
+    [InlineData("deu", 19, 18, "ISA", 9, 6, 9, 6)]
+    [InlineData("fra", 21, 18, "ISA", 9, 6, 9, 5)]   // Louis Segond
+    [InlineData("fra", 21, 18, "MAL", 4, 1, 4, 1)]
+    [InlineData("deu", 21, 24, "JHN", 3, 16, 3, 16)]
+    public void A_cross_reference_gets_the_numbers_of_the_open_Bible(string language, int psalm51, int malachi3, string book, int chapter, int verse, int c, int v) =>
+        Assert.Equal((c, v), VerseNumbering.Counting.Of(psalm51, malachi3, language)!.FromEnglish(book, chapter, verse));
+
+    [Theory]
+    [InlineData("deu", 21, 24, "PSA", 51, 3, 51, 3)]
+    [InlineData("deu", 19, 18, "PSA", 51, 3, 51, 1)]
+    [InlineData("deu", 19, 18, "JOL", 3, 1, 2, 28)]
+    [InlineData("rus", 11, 18, "PSA", 116, 10, 115, 1)]
+    [InlineData("fra", 21, 18, "HOS", 2, 1, 2, 1)]
+    public void A_word_of_the_grammar_data_gets_the_numbers_of_the_open_Bible(string language, int psalm51, int malachi3, string book, int chapter, int verse, int c, int v) =>
+        Assert.Equal((c, v), VerseNumbering.Counting.Of(psalm51, malachi3, language)!.FromHebrew(book, chapter, verse));
+
+    [Fact]
+    public void The_Russian_Isaiah_joins_two_verses_in_chapter_3_and_counts_on_as_the_English_one() =>
+        Assert.Equal((40, 1), VerseNumbering.ToOriginal("ISA", 40, 1, 31, "rus"));
+
     /// <summary>A Bible that counts as the Hebrew one: every verse of it comes back to its own place.</summary>
     [Fact]
     public void Every_verse_of_the_Hebrew_Bible_finds_its_place()

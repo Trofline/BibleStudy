@@ -1277,10 +1277,12 @@ public partial class MainWindow : AppWindow
             XrefTitle.Text = L("Querverweise zu ") + Label(r) + " …";
             var refs = new List<CrossRef>();
             string? note = null;
-            if (dir is "Out" or "Both") refs.AddRange((await _hello.GetCrossReferencesAsync(r.Book, r.Chapter, r.Verse)).Take(dir == "Both" ? 15 : 20));
+            if (dir is "Out" or "Both") refs.AddRange((await XrefsOfAsync(r)).Take(dir == "Both" ? 15 : 20));
             if (dir is "In" or "Both")
             {
-                var incoming = IncomingRefs(r);
+                var place = await InterlinearPlaceAsync(r);
+                var counting = await OpenCountingAsync();
+                var incoming = IncomingRefs(new VerseRef(r.Book, place.Chapter, place.Verse))?.Select(x => Here(counting, x)).ToList();
                 if (incoming is null) note = L("Eingehende Verweise brauchen den Verweis-Datensatz (344 000 Verse). Er wird einmal geladen und lokal gespeichert: Knopf „Graph“ oben.");
                 else refs.AddRange(incoming.Take(dir == "Both" ? 15 : 20));
             }

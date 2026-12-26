@@ -66,8 +66,10 @@ foreach (var (w, h) in sizes)
     object? Get(string name) => typeof(MainWindow).GetField(name, All)?.GetValue(win) ?? typeof(MainWindow).GetProperty(name, All)?.GetValue(win);
     object? Invoke(object target, string name, params object?[] a)
     {
-        var m = target.GetType().GetMethods(All).First(m => m.Name == name && m.GetParameters().Length == a.Length);
-        var r = m.Invoke(target, a);
+        // what is left out gets its default, as in a normal call
+        var m = target.GetType().GetMethods(All).Where(m => m.Name == name && m.GetParameters() is var p && p.Length >= a.Length && p.Skip(a.Length).All(x => x.IsOptional))
+            .OrderBy(m => m.GetParameters().Length).First();
+        var r = m.Invoke(target, [.. a, .. m.GetParameters().Skip(a.Length).Select(p => p.DefaultValue)]);
         if (r is Task t) { var until = DateTime.Now.AddSeconds(25); while (!t.IsCompleted && DateTime.Now < until) Settle(50); }
         return r;
     }
