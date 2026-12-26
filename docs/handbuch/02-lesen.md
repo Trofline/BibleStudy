@@ -17,11 +17,11 @@ Die Startseite zeigt von oben nach unten:
 - **Begrüßung** mit **Weiterlesen** und deinem Fortschritt.
 - **Vers des Tages.** Ein Klick öffnet ihn; im Text liegt er auf einem **sandfarbenen Streifen**, der nicht wie eine Auswahl oder eine Markierung aussieht.
 - **Lesereise:** eine Karte der 66 Bücher. Jedes gelesene Kapitel bringt Licht auf die Karte.
-- **Entdecken:** Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D (siehe [Kapitel 9](09-graphen-karte.md)).
+- **Entdecken:** Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D (siehe [Kapitel 9](09-graphen-karte.md)). Weitere Ansichten fügst du selbst hinzu.
 - **Weiterarbeiten:** das heutige Lesepensum, fällige Verse zum Auswendiglernen, deine letzten Dokumente und Markierungen.
 - **Alle Bücher** des Alten und Neuen Testaments. Dieser Teil ist immer da.
 
-**Selbst einrichten:** Unter *Einstellungen → Startseite* blendest du Karten oder Teile davon aus und änderst mit Pfeilen ihre Reihenfolge. *Standard wiederherstellen* holt alles zurück.
+**Selbst einrichten:** Unter *Einstellungen → Startseite* blendest du Karten oder Teile davon aus und änderst mit Pfeilen ihre Reihenfolge. Unter **Entdecken** fügst du weitere Ansichten als Kacheln hinzu: Graph, Karte, Zeitleiste, Stammbaum, Canvas, Meine Übersetzung und Wissensgraph. *Standard wiederherstellen* holt alles zurück.
 
 **Kapitel als gelesen markieren:**
 

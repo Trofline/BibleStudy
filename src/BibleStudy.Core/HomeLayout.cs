@@ -9,6 +9,8 @@ public static class HomeLayout
     public const string Hero = "hero", Greeting = "hero.greeting", Continue = "hero.continue", Progress = "hero.progress";
     public const string Daily = "daily", Journey = "journey";
     public const string Discover = "discover", Globe = "discover.globe", Lineage = "discover.lineage", Art = "discover.art", Rooms = "discover.rooms";
+    /// <summary>The views a person can add to "Entdecken". What follows the dot is also the name of the command that opens the view.</summary>
+    public const string Graph = "discover.graph", Map = "discover.map", Timeline = "discover.timeline", Family = "discover.family", Canvas = "discover.canvas", Translate = "discover.translate", Knowledge = "discover.knowledge";
     public const string Recent = "recent", Due = "recent.due", Documents = "recent.documents", Marks = "recent.marks";
 
     /// <summary>The blocks in their usual order, each with the parts that can be left out of it.</summary>
@@ -17,9 +19,15 @@ public static class HomeLayout
         (Hero, [Greeting, Continue, Progress]),
         (Daily, []),
         (Journey, []),
-        (Discover, [Globe, Lineage, Art, Rooms]),
+        (Discover, [Globe, Lineage, Art, Rooms, Graph, Map, Timeline, Family, Canvas, Translate, Knowledge]),
         (Recent, [Due, Documents, Marks]),
     ];
+
+    /// <summary>Parts that are not shown until they are added: the start page stays short for whoever does not want more.</summary>
+    public static readonly IReadOnlyList<string> Extras = [Graph, Map, Timeline, Family, Canvas, Translate, Knowledge];
+
+    /// <summary>Everything the start page leaves out: what was hidden, and the extras that were not added.</summary>
+    public static List<string> LeftOut(IEnumerable<string> hidden, IReadOnlyCollection<string> added) => [.. hidden.Except(Extras), .. Extras.Where(e => !added.Contains(e))];
 
     /// <summary>
     /// All blocks in the saved order. Names this version does not know are left out; a block the saved order does not know yet (it came with an
@@ -45,7 +53,7 @@ public static class HomeLayout
         return order;
     }
 
-    /// <summary>A block or part is shown: not hidden itself, its block not hidden, and a block with parts has at least one left.</summary>
+    /// <summary>A block or part is shown: not left out itself (see <see cref="LeftOut"/>), nor its block, and a block with parts has at least one left.</summary>
     public static bool Shows(IReadOnlyCollection<string> hidden, string id)
     {
         if (hidden.Contains(id)) return false;

@@ -24,7 +24,7 @@ public partial class MainWindow
             pane.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && pane.IsVisible) WonderPane.IsVisible = false; };
         WorkHost.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && WorkHost.IsVisible) WonderPane.Rest(); };
         WonderPane.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && !WonderPane.IsVisible) WonderPane.Rest(); };
-        Home.Discover = w => _ = ShowWonderAsync(w);
+        Home.Discover = id => FeatureAction("cmd:" + id[(id.IndexOf('.') + 1)..])?.Invoke();   // the same way as from the list of all features
         Home.ArtOf = ArtData;
         InitCanvas();
     }

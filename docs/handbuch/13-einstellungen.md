@@ -203,7 +203,7 @@ Mehr in [Kapitel 11](11-ki.md).
 
 ## 13.17 Startseite
 
-Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). Auch Teile einer Karte lassen sich ausblenden. *Standard wiederherstellen* holt alles zurück. Die Liste der Bibelbücher bleibt immer (siehe [Kapitel 2.2](02-lesen.md)).
+Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). Auch Teile einer Karte lassen sich ausblenden. Unter **Entdecken → Weitere Ansichten hinzufügen** holst du Graph, Karte, Zeitleiste, Stammbaum, Canvas, Meine Übersetzung und Wissensgraph als Kacheln auf die Startseite. *Standard wiederherstellen* holt alles zurück. Die Liste der Bibelbücher bleibt immer (siehe [Kapitel 2.2](02-lesen.md)).
 
 ## 13.18 Synchronisieren
 

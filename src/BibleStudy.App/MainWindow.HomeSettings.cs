@@ -26,11 +26,21 @@ public partial class MainWindow
         [HomeLayout.Lineage] = (K("Von Adam bis Jesus"), ""),
         [HomeLayout.Art] = (K("Mein Kunstwerk"), ""),
         [HomeLayout.Rooms] = (K("Orte in 3D (Beta)"), ""),
+        [HomeLayout.Graph] = (K("Graph"), K("Querverweise als Netz, Bogen und Kreis")),
+        [HomeLayout.Map] = (K("Karte"), K("Die Orte des Kapitels oder Buches")),
+        [HomeLayout.Timeline] = (K("Zeitleiste"), K("Die Geschichte der Bibel mit Karte")),
+        [HomeLayout.Family] = (K("Stammbaum"), K("Die Familie einer Person")),
+        [HomeLayout.Canvas] = (K("Canvas"), K("Verse, Notizen und Bilder auf einer freien Fläche verbinden")),
+        [HomeLayout.Translate] = (K("Meine Übersetzung"), K("Die Bibel selbst aus dem Grundtext übersetzen")),
+        [HomeLayout.Knowledge] = (K("Wissensgraph"), K("Deine Dokumente und ihre Verse als Netz")),
         [HomeLayout.Recent] = (K("Weiterarbeiten"), K("Woran du zuletzt gearbeitet hast")),
         [HomeLayout.Due] = (K("Leseplan und fällige Verse"), ""),
         [HomeLayout.Documents] = (K("Dokumente"), ""),
         [HomeLayout.Marks] = (K("Markierungen"), ""),
     };
+
+    /// <summary>What the start page leaves out now.</summary>
+    List<string> HomeLeftOut => HomeLayout.LeftOut(_settings.HomeHidden, _settings.HomeAdded);
 
     readonly Dictionary<string, CheckBox> _homeChecks = [];
     readonly Dictionary<string, (Control Row, Button Up, Button Down)> _homeRows = [];
@@ -47,7 +57,7 @@ public partial class MainWindow
         var look = new Button { Content = L("Startseite ansehen"), Classes = { "primary" } };
         look.Click += (_, _) => ShowHome();
         var reset = new Button { Content = L("Standard wiederherstellen") };
-        reset.Click += (_, _) => { _settings.HomeOrder = []; _settings.HomeHidden = []; HomeLayoutChanged(); };
+        reset.Click += (_, _) => { _settings.HomeOrder = []; _settings.HomeHidden = []; _settings.HomeAdded = []; HomeLayoutChanged(); };
 
         // the switch for the start of the program belongs to the start page too: it moves here from "Reading and behavior"
         (StartHomeCheck.Parent as Panel)?.Children.Remove(StartHomeCheck);
@@ -59,7 +69,7 @@ public partial class MainWindow
                 Children =
                 {
                     new TextBlock { Classes = { "eyebrow" }, Text = L("STARTSEITE") },
-                    new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Schalte aus, was du nicht brauchst, und ordne den Rest mit den Pfeilen.") },
+                    new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Schalte aus, was du nicht brauchst, und ordne den Rest mit den Pfeilen. Unter „Entdecken“ kannst du weitere Ansichten hinzufügen.") },
                     StartHomeCheck,
                     _homeRowList,
                     new ButtonRow { Children = { look, reset } },
@@ -83,7 +93,10 @@ public partial class MainWindow
         var inside = new StackPanel { Spacing = 2, Children = { new Grid { ColumnDefinitions = new("*,Auto,Auto"), Children = { check, up, down } } } };
         foreach (var p in parts)
         {
-            var part = HomeCheck(p, new TextBlock { Text = L(HomeNames[p].Name), TextWrapping = TextWrapping.Wrap });
+            if (p == HomeLayout.Extras[0]) inside.Children.Add(new TextBlock { Text = L("Weitere Ansichten hinzufügen"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new(28, 8, 0, 2) });
+            var label = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = L(HomeNames[p].Name), TextWrapping = TextWrapping.Wrap } } };
+            if (HomeNames[p].Hint is { Length: > 0 } about) label.Children.Add(new TextBlock { Text = L(about), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+            var part = HomeCheck(p, label);
             part.Margin = new(28, 0, 0, 0);
             inside.Children.Add(part);
         }
@@ -99,8 +112,10 @@ public partial class MainWindow
         check.IsCheckedChanged += (_, _) =>
         {
             if (_homeSettingsQuiet) return;
-            _settings.HomeHidden.Remove(id);
-            if (check.IsChecked != true) _settings.HomeHidden.Add(id);
+            // an extra is remembered when it is on, everything else when it is off
+            var (list, on) = HomeLayout.Extras.Contains(id) ? (_settings.HomeAdded, true) : (_settings.HomeHidden, false);
+            list.Remove(id);
+            if ((check.IsChecked == true) == on) list.Add(id);
             HomeLayoutChanged();
         };
         return _homeChecks[id] = check;
@@ -138,11 +153,12 @@ public partial class MainWindow
     {
         if (_homeRowList is not { } list) return;
         _homeSettingsQuiet = true;
+        var leftOut = HomeLeftOut;
         try
         {
             foreach (var (id, check) in _homeChecks)
             {
-                check.IsChecked = !_settings.HomeHidden.Contains(id);
+                check.IsChecked = !leftOut.Contains(id);
                 if (id.IndexOf('.') is > 0 and var dot) check.IsEnabled = !_settings.HomeHidden.Contains(id[..dot]);
             }
         }

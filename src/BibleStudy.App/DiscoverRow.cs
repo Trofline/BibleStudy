@@ -5,35 +5,45 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using BibleStudy.Core;
 
 namespace BibleStudy.App;
 
-/// <summary>"Entdecken" on the start page: up to four cards, each with a little picture of what it opens.</summary>
+/// <summary>"Entdecken" on the start page: a card for each view that is shown there, with a little picture of what it opens.</summary>
 public sealed class DiscoverRow : Grid
 {
-    readonly Action<Wonder> _open;
-    readonly (Wonder What, string Title, string Text, Control Picture)[] _cards;
+    readonly Action<string> _open;
+    readonly (string What, string Title, string Text, Control Picture)[] _cards;
     bool? _narrow; int _columns;
 
-    public DiscoverRow(Action<Wonder> open, Func<BibleArt.Data>? art, Func<Wonder, bool> shows)
+    public DiscoverRow(Action<string> open, Func<BibleArt.Data>? art, Func<string, bool> shows)
     {
         _open = open;
         _cards =
         [
-            (Wonder.Globe, L("Bibel-Globus"), L("Die Reisen von Abraham, Mose und Paulus"), new Image { Source = GlobePicture(), Stretch = Stretch.Uniform }),
-            (Wonder.Lineage, L("Von Adam bis Jesus"), L("Der Stammbaum zum Antippen"), new LineagePicture()),
-            (Wonder.Art, L("Mein Kunstwerk"), L("Ein Bild aus allem, was du gelesen und markiert hast"), new ArtPicture(art)),
-            (Wonder.Rooms, L("Orte in 3D (Beta)"), L("Durch Stiftshütte, Tempel und Arche gehen"), new Border { CornerRadius = new(16), ClipToBounds = true, Child = new Image { Source = RoomsView.Picture("tabernacle"), Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center } }),
+            (HomeLayout.Globe, L("Bibel-Globus"), L("Die Reisen von Abraham, Mose und Paulus"), new Image { Source = GlobePicture(), Stretch = Stretch.Uniform }),
+            (HomeLayout.Lineage, L("Von Adam bis Jesus"), L("Der Stammbaum zum Antippen"), new LineagePicture()),
+            (HomeLayout.Art, L("Mein Kunstwerk"), L("Ein Bild aus allem, was du gelesen und markiert hast"), new ArtPicture(art)),
+            (HomeLayout.Rooms, L("Orte in 3D (Beta)"), L("Durch Stiftshütte, Tempel und Arche gehen"), new Border { CornerRadius = new(16), ClipToBounds = true, Child = new Image { Source = RoomsView.Picture("tabernacle"), Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center } }),
+            Extra(HomeLayout.Graph, L("Graph"), L("Querverweise als Netz, Bogen und Kreis")),
+            Extra(HomeLayout.Map, L("Karte"), L("Die Orte des Kapitels oder Buches")),
+            Extra(HomeLayout.Timeline, L("Zeitleiste"), L("Die Geschichte der Bibel mit Karte")),
+            Extra(HomeLayout.Family, L("Stammbaum"), L("Die Familie einer Person")),
+            Extra(HomeLayout.Canvas, L("Canvas"), L("Verse, Notizen und Bilder auf einer freien Fläche verbinden")),
+            Extra(HomeLayout.Translate, L("Meine Übersetzung"), L("Die Bibel selbst aus dem Grundtext übersetzen")),
+            Extra(HomeLayout.Knowledge, L("Wissensgraph"), L("Deine Dokumente und ihre Verse als Netz")),
         ];
         _cards = [.. _cards.Where(c => shows(c.What))];
         Lay(AppPlatform.IsMobile ? 360 : 900);
         SizeChanged += (_, e) => { if (e.NewSize.Width > 1) Lay(e.NewSize.Width); };
     }
 
-    /// <summary>Narrow (a phone, or a small window): the name under the picture; else the picture on the left and the words beside it. Four cards stand in two rows until there is room for all.</summary>
+    static (string, string, string, Control) Extra(string view, string title, string text) => (view, title, text, new ViewPicture(view));
+
+    /// <summary>Narrow (a phone, or a small window): the name under the picture; else the picture on the left and the words beside it. Up to three cards stand in one row, four in two; from five on there are three beside each other where there is room, else two.</summary>
     void Lay(double width)
     {
-        var narrow = width < 620; var columns = _cards.Length > 3 && width < 1100 ? 2 : Math.Max(1, _cards.Length);
+        var narrow = width < 620; var columns = _cards.Length switch { <= 3 => Math.Max(1, _cards.Length), 4 => width < 1100 ? 2 : 4, _ => width < 840 ? 2 : 3 };
         if (_narrow == narrow && _columns == columns) return;
         _narrow = narrow; _columns = columns;
         ColumnDefinitions = new ColumnDefinitions(string.Join(',', Enumerable.Repeat("*", columns))); RowDefinitions = new RowDefinitions(string.Join(',', Enumerable.Repeat("Auto", (_cards.Length + columns - 1) / columns)));

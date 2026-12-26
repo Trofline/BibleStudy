@@ -74,6 +74,8 @@ public sealed class AppSettings
     /// <summary>The start page above the books: the order of its blocks (empty: the usual one) and what is left out (see <see cref="HomeLayout"/>).</summary>
     public List<string> HomeOrder { get; set; } = [];
     public List<string> HomeHidden { get; set; } = [];
+    /// <summary>The views that were added to "Entdecken" on the start page (<see cref="HomeLayout.Extras"/>).</summary>
+    public List<string> HomeAdded { get; set; } = [];
     /// <summary>The note on the start page that it can be arranged was answered.</summary>
     public bool HomeHintSeen { get; set; }
     public bool AutoMarkRead { get; set; }
