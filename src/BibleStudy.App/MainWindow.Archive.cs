@@ -46,6 +46,9 @@ public partial class MainWindow
         return b;
     }
 
+    /// <summary>What stands in the form of the archive but is not saved yet, by vault and study (0 = a new one): whoever looks up a passage in between finds it again.</summary>
+    readonly Dictionary<(string Vault, long Study), (DateTime? Day, string Title, string Passages, string Notes, string Questions)> _archiveDrafts = [];
+
     void BuildArchiveUi()
     {
         ArchivePanel.Children.Clear();
@@ -86,6 +89,13 @@ public partial class MainWindow
         var passages = new TextBox { PlaceholderText = L("Bibelstellen, z. B. Joh 10,1-18; Ps 23"), Text = editing is not null ? PassagesLabel(editing.Passages) : here is not null ? PassageLabel(here) : "" };
         var notes = new TextBox { PlaceholderText = L("Notizen: Wie war es, was kam heraus, was nehmen wir mit?"), Text = editing?.Notes ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 60 };
         var questions = new TextBox { PlaceholderText = L("Fragen, die aufkamen (eine pro Zeile)"), Text = editing?.Questions ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 48 };
+        var key = (_vault.Name, editing?.Id ?? 0L);
+        (DateTime? Day, string Title, string Passages, string Notes, string Questions) Now() => (day.SelectedDate, title.Text ?? "", passages.Text ?? "", notes.Text ?? "", questions.Text ?? "");
+        var asBuilt = Now();
+        if (_archiveDrafts.TryGetValue(key, out var draft)) (day.SelectedDate, title.Text, passages.Text, notes.Text, questions.Text) = draft;
+        void Keep() { if (Now() == asBuilt) _archiveDrafts.Remove(key); else _archiveDrafts[key] = Now(); }
+        day.SelectedDateChanged += (_, _) => Keep();
+        foreach (var box in new[] { title, passages, notes, questions }) box.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) Keep(); };
         var info = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
         var save = new Button { Content = editing is null ? L("Bibelstunde festhalten") : L("Änderungen speichern"), Classes = { "primary" } };
         save.Click += (_, _) =>
@@ -98,6 +108,7 @@ public partial class MainWindow
             if (editing is null) _vault.AddStudy(d, t, ps, notes.Text ?? "", questions.Text ?? "");
             else _vault.UpdateStudy(editing with { Day = d, Title = t, Passages = ps, Notes = notes.Text ?? "", Questions = questions.Text ?? "" });
             _archiveEditing = 0;
+            _archiveDrafts.Remove(key);
             BuildArchiveUi();
             if (_curBook.Length > 0) _ = ShowChapterAsync(null, true);
         };
@@ -105,7 +116,7 @@ public partial class MainWindow
         if (editing is not null)
         {
             var cancel = new Button { Content = L("Abbrechen") };
-            cancel.Click += (_, _) => { _archiveEditing = 0; BuildArchiveUi(); };
+            cancel.Click += (_, _) => { _archiveEditing = 0; _archiveDrafts.Remove(key); BuildArchiveUi(); };
             buttons.Children.Add(cancel);
         }
         return new Border
@@ -145,7 +156,7 @@ public partial class MainWindow
         {
             var yes = new Button { Content = L("Wirklich löschen"), Classes = { "primary" } };
             var fly = new Flyout { Content = new StackPanel { Spacing = 6, Children = { new TextBlock { Text = L("Diese Bibelstunde aus dem Archiv löschen?") }, yes } } };
-            yes.Click += (_, _) => { _vault.DeleteStudy(s.Id); fly.Hide(); BuildArchiveUi(); };
+            yes.Click += (_, _) => { _vault.DeleteStudy(s.Id); _archiveDrafts.Remove((_vault.Name, s.Id)); if (_archiveEditing == s.Id) _archiveEditing = 0; fly.Hide(); BuildArchiveUi(); };
             fly.ShowAt(del);
         };
         panel.Children.Add(new WrapPanel { ItemSpacing = 6, Margin = new(0, 4, 0, 0), Children = { edit, del } });

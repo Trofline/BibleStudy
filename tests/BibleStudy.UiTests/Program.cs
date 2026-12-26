@@ -2808,6 +2808,18 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, new List<BibleStudy.Core.Broadcast>());
 }
 
+// a Bible study being written down is still there after a look at something else
+{
+    Call("BuildArchiveUi"); Settle(100);
+    TextBox Topic() => C<StackPanel>("ArchivePanel").GetLogicalDescendants().OfType<TextBox>().First(b => (b.PlaceholderText ?? "").StartsWith("Thema"));
+    Topic().Text = "Der gute Hirte"; Settle(100);
+    Call("BuildArchiveUi"); Settle(100);
+    Check("archive: what is typed stays when the page is built again", Topic().Text == "Der gute Hirte");
+    Topic().Text = ""; Settle(100);
+    Call("BuildArchiveUi"); Settle(100);
+    Check("archive: emptied again, nothing is left over", Topic().Text == "");
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);
