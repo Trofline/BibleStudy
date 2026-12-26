@@ -29,6 +29,10 @@ public partial class MainWindow
         public readonly List<string> Sources = [];
         public readonly StackPanel Messages = new() { Spacing = 12, Margin = new(2, 2, 10, 8) };
         public readonly List<BibleStudy.Core.OllamaMessage> History = [];
+        /// <summary>What was asked and answered with the AI of the phone.</summary>
+        public readonly List<BibleStudy.Core.Ai.DeviceAiTurn> DeviceTurns = [];
+        /// <summary>The files that go along with the next question.</summary>
+        public readonly List<BibleStudy.Core.Ai.AiAttachment> Files = [];
         /// <summary>The conversation with the own API key, in the form of its provider.</summary>
         public BibleStudy.Core.Ai.AiApiConversation? Api;
     }
@@ -60,6 +64,7 @@ public partial class MainWindow
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AiNewBtn.Click += (_, _) => NewChat();
         InitAiSave();
+        InitAiAttach();
         AiInput.TextChanged += (_, _) => UpdateSendButton();
         AiStatus.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) AiStatus.IsVisible = !string.IsNullOrEmpty(AiStatus.Text); };
         AiStatus.IsVisible = false;
@@ -111,6 +116,7 @@ public partial class MainWindow
         _chat = chat;
         AiScroll.Content = chat.Messages;
         AiInput.Text = chat.Draft;
+        ShowAiFiles();
         AiStatus.Text = chat.Status;
         UpdateSendButton();
         RebuildChatBar();
@@ -127,7 +133,7 @@ public partial class MainWindow
         var busy = _chat.Busy;
         AiSendIcon.Data = busy ? StopIcon : SendIcon;
         AiSendBtn.Classes.Set("busy", busy);
-        AiSendBtn.Classes.Set("idle", !busy && string.IsNullOrWhiteSpace(AiInput.Text));
+        AiSendBtn.Classes.Set("idle", !busy && string.IsNullOrWhiteSpace(AiInput.Text) && _chat.Files.Count == 0);
         ToolTip.SetTip(AiSendBtn, busy ? L("Stopp") : L("Senden"));
     }
 
@@ -221,7 +227,7 @@ public partial class MainWindow
     static readonly Geometry AskIcon = Geometry.Parse("M7 17L17 7 M8 7h9v9");
 
     /// <summary>The name of the AI that answers now (the setting can change between two questions).</summary>
-    string AiEngineName() => UsesApi() ? BibleStudy.Core.Ai.AiApi.DisplayName(ApiProvider) : AgentCli.DisplayName(_settings.AiEngine is AgentCli.Gemini or AgentCli.Codex or AgentCli.Ollama ? _settings.AiEngine : AgentCli.Claude);
+    string AiEngineName() => UsesDeviceAi() ? DeviceAi.Current!.Name : UsesApi() ? BibleStudy.Core.Ai.AiApi.DisplayName(ApiProvider) : AgentCli.DisplayName(_settings.AiEngine is AgentCli.Gemini or AgentCli.Codex or AgentCli.Ollama ? _settings.AiEngine : AgentCli.Claude);
 
     /// <summary>
     /// An empty conversation: a short welcome (as the empty states of the design system) and the examples as cards that ask at once.
@@ -231,7 +237,8 @@ public partial class MainWindow
     {
         chat.HasHint = true;
         // the examples are one text ("Beispiele:" and one line per example); each example becomes a card that asks it at once
-        var lines = L("Beispiele:\n• Was sagt Johannes 1:1 im Grundtext, und wie wird λόγος sonst übersetzt?\n• Markiere in Johannes 3:16 das Wort „Liebe“ gelb und lege einen Ordner „Heil“ an.\n• Suche alle Verse zum Thema Sabbat und setze sie in die Warteschlange.")
+        var device = UsesDeviceAi();
+        var lines = (device ? L("Beispiele:\n• Erkläre mir den angetippten Vers.\n• Fasse dieses Kapitel kurz zusammen.\n• Was sagt die Bibel über Vergebung?") : L("Beispiele:\n• Was sagt Johannes 1:1 im Grundtext, und wie wird λόγος sonst übersetzt?\n• Markiere in Johannes 3:16 das Wort „Liebe“ gelb und lege einen Ordner „Heil“ an.\n• Suche alle Verse zum Thema Sabbat und setze sie in die Warteschlange."))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var examples = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
         examples.Children.Add(new TextBlock { Text = lines[0].TrimEnd(':').ToUpperInvariant(), Classes = { "eyebrow" }, Margin = new(4, 0, 0, 0) });
@@ -247,17 +254,16 @@ public partial class MainWindow
         }
         var api = UsesApi();
         var ollama = !api && _settings.AiEngine == AgentCli.Ollama;
-        var noKey = api && !ApiKeyStore.Has(ApiProvider);
-        if (noKey)
+        var none = NoAiYet();
+        if (none)
         {
-            // without a key there is nothing to ask yet: the way to one instead of the examples
+            // without an AI there is nothing to ask yet: the ways to one instead of the examples
             examples.Children.Clear();
-            var setup = new Button { Classes = { "aiexample" }, Content = new TextBlock { Text = L("API-Schlüssel eintragen"), FontSize = 13, TextWrapping = TextWrapping.Wrap } };
-            setup.Click += (_, _) => ShowSetting(AiApiPanel);
-            examples.Children.Add(setup);
+            AddWaysToAi(examples);
         }
-        var welcome = EmptyState.Make(SparklePath, noKey ? L("KI mit eigenem Schlüssel") : L("Frag {0} zur Bibel", AiEngineName()),
-            noKey ? L("Trage in den Einstellungen einen eigenen API-Schlüssel von Claude, Gemini oder ChatGPT ein. Abgerechnet wird beim Anbieter nach Nutzung; Gemini hat ein kostenloses Kontingent.")
+        var welcome = EmptyState.Make(SparklePath, none ? L("Noch keine KI eingerichtet") : L("Frag {0} zur Bibel", AiEngineName()),
+            none ? L("Such dir einen Weg aus. Es geht auch kostenlos.")
+            : device ? L("Diese KI läuft auf deinem Handy: kostenlos, ohne Schlüssel und ohne Internet. BibleStudy gibt ihr passende Verse mit. Sie ist kleiner als Claude, Gemini oder ChatGPT und irrt sich öfter. Prüfe die Antwort am Text.")
             : ollama ? L("Das lokale Modell antwortet ohne Werkzeuge. Den angeklickten Vers bekommt es mit.")
                    : L("Die KI schlägt in den Bibeln, Grundtexten und Querverweisen dieses Programms nach und kann für dich markieren, Notizen anlegen und mehr."),
             examples);
@@ -284,7 +290,7 @@ public partial class MainWindow
         return tb;
     }
 
-    void AddUserMessage(AiChat chat, string text)
+    Border AddUserMessage(AiChat chat, string text)
     {
         var userText = new SelectableTextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
         userText.ContextMenu = ChatMenu(chat, userText);
@@ -292,6 +298,7 @@ public partial class MainWindow
         var bubble = new Border { Classes = { "aiquestion" }, Child = userText };
         chat.Messages.Children.Add(bubble);
         Motion.Enter(bubble, 12, 6, 0, 0.94);
+        return bubble;
     }
 
     /// <summary>Who answers below: a small round symbol and the name, above the dots and the answer (they come in together, as one).</summary>
@@ -333,20 +340,26 @@ public partial class MainWindow
         var chat = _chat;
         if (chat.Busy) { chat.Cts?.Cancel(); return; }
         var text = AiInput.Text?.Trim();
-        if (UsesApi()) { if (!string.IsNullOrEmpty(text)) await AiSendApiAsync(chat, text); return; }
-        if (_settings.AiEngine == AgentCli.Ollama && !string.IsNullOrEmpty(text)) { await AiSendOllamaAsync(chat, text); return; }
-        if (string.IsNullOrEmpty(text)) return;
+        if (string.IsNullOrEmpty(text))
+        {
+            if (chat.Files.Count == 0) return;
+            text = L("Erkläre mir, was darin steht.");   // only a file: that is what is meant
+        }
+        if (chat.Files.Any(f => f.Images.Count > 0) && await NoPicturesAsync() is { } why) { SetChatStatus(chat, why); return; }
+        if (chat.Busy) return;   // a second tap while the AI was asked about pictures
+        if (UsesApi()) { await AiSendApiAsync(chat, text); return; }
+        if (_settings.AiEngine == AgentCli.Ollama) { await AiSendOllamaAsync(chat, text); return; }
         var engine = _settings.AiEngine is AgentCli.Gemini or AgentCli.Codex ? _settings.AiEngine : AgentCli.Claude;
         var name = AgentCli.DisplayName(engine);
         var exe = AgentCli.FindExecutable(engine);
-        if (exe is null) { AiStatus.Text = L("{0} wurde nicht gefunden (siehe Einstellungen → KI). Dort kannst du auch einen eigenen API-Schlüssel eintragen.", name); return; }
+        if (exe is null) { AiStatus.Text = L("{0} wurde nicht gefunden (siehe Einstellungen → KI). Dort kannst du auch einen eigenen API-Schlüssel eintragen.", name); RefreshEmptyChats(); return; }
         if (!File.Exists(McpExe)) { AiStatus.Text = L("Der MCP-Server fehlt: ") + McpExe; return; }
         if (_control is null || _control.Port == 0) { AiStatus.Text = L("Die lokale Steuer-Schnittstelle läuft nicht."); return; }
 
         if (chat.HasHint) { chat.Messages.Children.Clear(); chat.HasHint = false; }   // remove the hint
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
-        AddUserMessage(chat, text);
+        var ask = AddQuestion(chat, text);
         AddAnswerHead(chat, name, engine == AgentCli.Claude ? _settings.AiModel : null);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
@@ -364,9 +377,9 @@ public partial class MainWindow
             void OnEvent(ClaudeEvent ev) => Dispatcher.UIThread.Post(() => OnClaudeEvent(chat, ev));
             switch (engine)
             {
-                case AgentCli.Gemini: await AgentCli.RunGeminiAsync(exe, workDir, text, chat.Session, AiSystemPrompt(), McpExe, model, OnEvent, chat.Cts.Token); break;
-                case AgentCli.Codex: await AgentCli.RunCodexAsync(exe, workDir, text, chat.Session, AiSystemPrompt(), McpExe, model, OnEvent, chat.Cts.Token); break;
-                default: await ClaudeCli.RunAsync(exe, workDir, text, chat.Session, AiSystemPrompt(), ClaudeCli.WriteMcpConfig(workDir, McpExe), model, OnEvent, chat.Cts.Token); break;
+                case AgentCli.Gemini: await AgentCli.RunGeminiAsync(exe, workDir, ask.Prompt, chat.Session, AiSystemPrompt(), McpExe, model, OnEvent, chat.Cts.Token); break;
+                case AgentCli.Codex: await AgentCli.RunCodexAsync(exe, workDir, ask.Prompt, chat.Session, AiSystemPrompt(), McpExe, model, OnEvent, chat.Cts.Token, ask.Images); break;
+                default: await ClaudeCli.RunAsync(exe, workDir, ask.Prompt, chat.Session, AiSystemPrompt(), ClaudeCli.WriteMcpConfig(workDir, McpExe), model, OnEvent, chat.Cts.Token, ask.Images); break;
             }
         }
         catch (OperationCanceledException) { SetChatStatus(chat, L("Abgebrochen.")); }

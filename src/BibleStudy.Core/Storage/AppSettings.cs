@@ -210,6 +210,8 @@ public sealed class AppSettings
     public string AiApiProvider { get; set; } = "anthropic";
     /// <summary>The model for the API (empty = the current default of the provider). The key itself is never stored here (see ApiKeyStore).</summary>
     public string AiApiModel { get; set; } = "";
+    /// <summary>On a phone with an AI of its own (Apple Intelligence, Gemini Nano): it answers even when a key is stored. Off: the key first, the phone's AI without one.</summary>
+    public bool AiDeviceFirst { get; set; }
     public string OllamaModel { get; set; } = "";
     /// <summary>Start Ollama in the background when it is needed (and end it with the program).</summary>
     public bool OllamaAutoStart { get; set; } = true;

@@ -38,8 +38,8 @@ public partial class MainWindow
         // updates and what is installed here
         nameof(AppSettings.AutoUpdate), nameof(AppSettings.AutoInstallUpdates), nameof(AppSettings.AutoInstallChosen), nameof(AppSettings.AutoInstallTried), nameof(AppSettings.BetaUpdates), nameof(AppSettings.AutoBasics), nameof(AppSettings.PreparedFor), nameof(AppSettings.LastUpdateCheck), nameof(AppSettings.SkippedVersion),
         nameof(AppSettings.PendingUpdateFile), nameof(AppSettings.PendingUpdateVersion), nameof(AppSettings.LastSeenVersion), nameof(AppSettings.AllowedPlugins),
-        // the AI programs of the PC (a phone always asks over the internet with its own key; the keys themselves stay in each device's key store)
-        nameof(AppSettings.AiEngine), nameof(AppSettings.AiModel), nameof(AppSettings.OllamaModel), nameof(AppSettings.OllamaAutoStart),
+        // the AI programs of the PC and the AI built into a phone (the keys themselves stay in each device's key store)
+        nameof(AppSettings.AiDeviceFirst), nameof(AppSettings.AiEngine), nameof(AppSettings.AiModel), nameof(AppSettings.OllamaModel), nameof(AppSettings.OllamaAutoStart),
         nameof(AppSettings.OllamaTranslate), nameof(AppSettings.OllamaTranslateSize), nameof(AppSettings.CommentaryTranslate),
         // how loud this device is, voices downloaded on it, microphone and camera
         nameof(AppSettings.SoundVolume),

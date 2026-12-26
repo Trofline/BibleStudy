@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace BibleStudy.Core;
 
-public sealed record OllamaMessage(string Role, string Content);
+public sealed record OllamaMessage(string Role, string Content, IReadOnlyList<BibleStudy.Core.Ai.AiImage>? Images = null);
 
 /// <summary>
 /// A local AI through Ollama (https://ollama.com): everything stays on the user's computer, the program only talks to Ollama on the
@@ -93,6 +93,20 @@ public sealed class OllamaClient(HttpClient http, string address = "http://127.0
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException) { return []; }
     }
 
+    /// <summary>Whether a model understands pictures (many small ones read only text); false also when Ollama does not tell.</summary>
+    public async Task<bool> SeesPicturesAsync(string model, CancellationToken ct = default)
+    {
+        try
+        {
+            await EnsureRunningAsync(ct);
+            using var answer = await http.PostAsJsonAsync(Address + "/api/show", new { model }, ct);
+            if (!answer.IsSuccessStatusCode) return false;
+            using var doc = JsonDocument.Parse(await answer.Content.ReadAsStringAsync(ct));
+            return doc.RootElement.TryGetProperty("capabilities", out var can) && can.ValueKind == JsonValueKind.Array && can.EnumerateArray().Any(c => c.GetString() == "vision");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { return false; }
+    }
+
     /// <summary>Downloads a model into Ollama (the same as "ollama pull"); <paramref name="progress"/> gets a short text such as "pulling 40 %".</summary>
     public async Task PullAsync(string model, IProgress<string>? progress, CancellationToken ct)
     {
@@ -138,7 +152,7 @@ public sealed class OllamaClient(HttpClient http, string address = "http://127.0
     public async Task<string> ChatAsync(string model, IEnumerable<OllamaMessage> messages, Action<string> onText, CancellationToken ct)
     {
         await EnsureRunningAsync(ct);
-        var body = new { model, stream = true, messages = messages.Select(m => new { role = m.Role, content = m.Content }) };
+        var body = new { model, stream = true, messages = messages.Select(m => new { role = m.Role, content = m.Content, images = m.Images?.Select(i => i.Base64).ToArray() ?? [] }) };
         using var req = new HttpRequestMessage(HttpMethod.Post, Address + "/api/chat") { Content = JsonContent.Create(body) };
         using var resp = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
         if (!resp.IsSuccessStatusCode) throw new HttpRequestException(await resp.Content.ReadAsStringAsync(ct));

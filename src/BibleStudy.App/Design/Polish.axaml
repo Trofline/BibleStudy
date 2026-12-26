@@ -563,6 +563,15 @@
         <Setter Property="TextElement.Foreground" Value="{DynamicResource BsMuted}" />
     </Style>
 
+    <!-- a file that goes along with a question, above the field and above the question -->
+    <Style Selector="Border.aifile">
+        <Setter Property="Background" Value="{DynamicResource BsFill}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
+        <Setter Property="Padding" Value="9,4,9,4" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+
     <!-- examples of an empty conversation: a click asks them -->
     <Style Selector="Button.aiexample">
         <Setter Property="Padding" Value="14,11,12,11" />

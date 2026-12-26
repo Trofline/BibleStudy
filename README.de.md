@@ -96,7 +96,7 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 | 🗺️ **Entdecken** | Durch Stiftshütte, Tempel und Arche Noah gehen, **in 3D** (Beta), Bibel-Globus mit Reisen, die Linie von Adam bis Jesus, Zeitleiste mit Karte, Stammbaum, ein Kunstwerk aus deinen gelesenen Kapiteln |
 | 🔄 **Synchronisieren und teilen** | PC und Handy synchronisieren, mit anderen zusammen studieren (verschlüsselt, ohne Konto; sprechen, Kamera, Bildschirm teilen), Ordner mit Notizen weitergeben, Sicherungen |
 | 🌱 **Leicht anfangen** | Der **Einfach-Modus** zeigt nur das Wichtigste, ein Klick holt alle Funktionen. **Strg+K** findet jede Stelle, jeden Befehl und jede Notiz |
-| 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI (Claude Code, Gemini CLI, ChatGPT über Codex oder ein eigener API-Schlüssel von Claude, Gemini oder ChatGPT, auch am Handy) und eine lokale HTTP-API |
+| 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI (Claude Code, Gemini CLI, ChatGPT über Codex oder ein eigener API-Schlüssel von Claude, Gemini oder ChatGPT; am Handy auch Apple Intelligence oder Gemini Nano) und eine lokale HTTP-API |
 
 <details>
 <summary><b>Alle Funktionen im Detail</b></summary>
@@ -121,7 +121,7 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 - **Geräte synchronisieren:** PC, Android und iPhone halten sich gegenseitig auf dem Stand, im selben WLAN, unterwegs über einen Ende-zu-Ende-verschlüsselten Briefkasten auf dem BibleStudy-Server (nur für die Synchronisation, gelöscht nach 90 Tagen ohne Nutzung) oder über einen Cloud-Ordner (OneDrive, Google Drive, Dropbox …); ein Wiederherstellungscode holt alles zurück, wenn ein Gerät verloren geht
 - **Sicherungen:** von Hand oder geplant, in einen Ordner deiner Wahl
 - **Updates:** installieren sich am Computer von selbst (abschaltbar), Beta-Versionen für Neugierige und ein Weg zurück zu jeder früheren Version
-- **KI (optional):** ein KI-Fenster, das Fragen mit den Bibel-Werkzeugen des Programms beantwortet, am PC über Claude Code, Gemini CLI oder Codex oder mit einem eigenen API-Schlüssel von Claude, Gemini oder ChatGPT (auch am Handy; der Schlüssel bleibt im Schlüsselspeicher des Systems); dazu ein MCP-Server, damit diese Programme BibleStudy bedienen können
+- **KI (optional):** ein KI-Fenster, das Fragen mit den Bibel-Werkzeugen des Programms beantwortet, am PC über Claude Code, Gemini CLI oder Codex oder mit einem eigenen API-Schlüssel von Claude, Gemini oder ChatGPT (auch am Handy; der Schlüssel bleibt im Schlüsselspeicher des Systems), auf neuen Handys kostenlos mit deren eingebauter KI (Apple Intelligence, Gemini Nano); dazu ein MCP-Server, damit diese Programme BibleStudy bedienen können
 - **API:** lokale HTTP-Schnittstelle mit OpenAPI-Beschreibung, damit eigene Programme BibleStudy lesen und steuern können
 - **Plugins:** zusätzliche Übersetzungen, Befehle und Zugriff auf das Programm (siehe [PLUGINS.md](PLUGINS.md)). Fertige Plugins liegen im Ordner [`plugins`](plugins) und in jedem Release, zum Beispiel **Strong-Nummern ergänzen** (fügt Übersetzungen ohne Strong-Nummern eine *geschätzte* Nummerierung hinzu; keine Garantie, bitte prüfen)
 
@@ -332,7 +332,7 @@ BibleStudy **sagt dir Bescheid**, wenn eine neue Version da ist (eine kleine Mel
   4. **SideStore** öffnen → **My Apps** → **Refresh All**.
 - **Widgets:** BibleStudy bringt einen Knopf für den Sperrbildschirm (unter der Uhr, startet die App) und ein Widget „Vers des Tages“ mit der heutigen Lesung aus dem Leseplan mit (iOS 17 oder neuer). Sie stecken in einer Erweiterung, die bei einer kostenlosen Apple-ID **als eigene App mitzählt**: SideStore + BibleStudy + Widgets sind dann alle 3 Plätze. Welchen Knopf du tippst, wenn SideStore beim Installieren danach fragt, steht in [Schritt ⑤](#installation-auf-dem-iphone). Brauchst du den Platz, wähle dort **Remove App Extensions**. Das Widget füllt sich, sobald du BibleStudy einmal geöffnet hast.
 - **Grenzen:** Eine kostenlose Apple-ID erlaubt höchstens 3 selbst signierte Apps gleichzeitig (SideStore zählt mit). Nach langem Ausschalten oder einem großen iOS-Update kann einmal manuelles Erneuern nötig sein. Apple könnte die Methode irgendwann einschränken. SideStore ändert sich ab und zu: Sieht ein Schritt anders aus, gilt [docs.sidestore.io](https://docs.sidestore.io).
-- **Nur am PC:** Claude Code, Ollama und der MCP-Server (die KI läuft am Handy mit eigenem API-Schlüssel). Die Live-Bibelstunde läuft nur bei geöffneter App.
+- **Nur am PC:** Claude Code, Ollama und der MCP-Server (die KI läuft am Handy mit eigenem API-Schlüssel oder der eingebauten KI des Handys). Die Live-Bibelstunde läuft nur bei geöffneter App.
 
 </details>
 

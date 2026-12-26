@@ -735,9 +735,13 @@
                         <StackPanel Grid.Row="2" Spacing="6" Margin="0,10,0,0">
                             <TextBlock x:Name="AiStatus" Classes="caption" TextWrapping="Wrap" Margin="6,0" />
                             <Border Classes="aicomposer">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBox x:Name="AiInput" Classes="aiinput" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Frage oder Auftrag …" />
-                                    <Button x:Name="AiSendBtn" Grid.Column="1" Classes="aisend idle" ToolTip.Tip="Senden">
+                                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                                    <WrapPanel x:Name="AiFiles" Grid.ColumnSpan="3" Margin="4,4,4,0" IsVisible="False" />
+                                    <Button x:Name="AiAttachBtn" Grid.Row="1" Classes="tool" VerticalAlignment="Bottom" ToolTip.Tip="Datei oder Bild anhängen">
+                                        <local:Icon Data="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 1 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8-7.9" />
+                                    </Button>
+                                    <TextBox x:Name="AiInput" Grid.Row="1" Grid.Column="1" Classes="aiinput" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Frage oder Auftrag …" />
+                                    <Button x:Name="AiSendBtn" Grid.Row="1" Grid.Column="2" Classes="aisend idle" ToolTip.Tip="Senden">
                                         <local:Icon x:Name="AiSendIcon" IconSize="16" Data="M12 19V5 M5 12l7-7 7 7" />
                                     </Button>
                                 </Grid>
@@ -1185,6 +1189,15 @@
                                     <ComboBoxItem Content="ChatGPT über Codex (mit Bibel-Werkzeugen, ChatGPT-Konto)" />
                                     <ComboBoxItem Content="Eigener API-Schlüssel (Claude, Gemini oder ChatGPT, mit Bibel-Werkzeugen)" />
                                 </ComboBox></Border>
+                                <StackPanel x:Name="AiDevicePanel" Spacing="8" IsVisible="False">
+                                    <TextBlock Classes="subhead" Text="KI dieses Handys" Margin="0,6,0,0" />
+                                    <TextBlock x:Name="AiDeviceInfo" Classes="caption" TextWrapping="Wrap" />
+                                    <Button x:Name="AiDeviceLoadBtn" Content="KI jetzt laden" HorizontalAlignment="Left" IsVisible="False" />
+                                    <Border x:Name="AiDeviceFirstFrame" Classes="pill"><ComboBox x:Name="AiDeviceFirstBox" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Eigener Schlüssel zuerst" />
+                                        <ComboBoxItem Content="Immer die KI dieses Handys" />
+                                    </ComboBox></Border>
+                                </StackPanel>
                                 <StackPanel x:Name="AiApiPanel" Spacing="8">
                                     <TextBlock Classes="subhead" Text="Eigener API-Schlüssel" Margin="0,6,0,0" />
                                     <TextBlock x:Name="AiApiIntro" Classes="caption" TextWrapping="Wrap" Text="Mit einem eigenen API-Schlüssel läuft die KI auch auf dem Handy, mit denselben Bibel-Werkzeugen. Abgerechnet wird beim Anbieter nach Nutzung, meist wenige Cent pro Frage; Gemini hat ein kostenloses Kontingent. Der Schlüssel bleibt verschlüsselt auf diesem Gerät (Schlüsselbund des Systems) und geht nur an den Anbieter, nie in Sicherungen, Synchronisation oder Fehlerberichte." />

@@ -43,7 +43,7 @@ public static class ClaudeCli
     }
 
     public static async Task RunAsync(string exe, string workDir, string prompt, string? sessionId, string systemPrompt, string mcpConfig,
-        string? model, Action<ClaudeEvent> onEvent, CancellationToken ct)
+        string? model, Action<ClaudeEvent> onEvent, CancellationToken ct, IReadOnlyList<BibleStudy.Core.Ai.AiImage>? images = null)
     {
         Directory.CreateDirectory(workDir);
         var psi = new ProcessStartInfo(exe)
@@ -59,13 +59,20 @@ public static class ClaudeCli
             "--disable-slash-commands",   // the user's skills are not needed here and would cost tokens on every question
             "--append-system-prompt", systemPrompt,
         }) psi.ArgumentList.Add(arg);
+        // pictures only fit into the question as JSON, not as plain text
+        var pictures = images is { Count: > 0 };
+        if (pictures) { psi.ArgumentList.Add("--input-format"); psi.ArgumentList.Add("stream-json"); }
         if (!string.IsNullOrWhiteSpace(sessionId)) { psi.ArgumentList.Add("--resume"); psi.ArgumentList.Add(sessionId); }
         if (!string.IsNullOrWhiteSpace(model)) { psi.ArgumentList.Add("--model"); psi.ArgumentList.Add(model); }
 
         using var process = Process.Start(psi) ?? throw new InvalidOperationException(L("Claude konnte nicht gestartet werden."));
         using var kill = ct.Register(() => { try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } });
         var stderr = process.StandardError.ReadToEndAsync();
-        await process.StandardInput.WriteAsync(prompt);
+        await process.StandardInput.WriteAsync(!pictures ? prompt : new System.Text.Json.Nodes.JsonObject
+        {
+            ["type"] = "user",
+            ["message"] = new System.Text.Json.Nodes.JsonObject { ["role"] = "user", ["content"] = BibleStudy.Core.Ai.AiApiClient.ClaudeContent(prompt, images!) },
+        }.ToJsonString() + "\n");
         process.StandardInput.Close();
 
         var sawResult = false;
