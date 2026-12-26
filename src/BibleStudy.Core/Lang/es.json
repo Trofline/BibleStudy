@@ -5665,8 +5665,5 @@
   "Gemini CLI nimmt hier keine Bilder an, nur Dokumente mit Text. Mit einem Gemini-Schlüssel aus Google AI Studio geht es (Einstellungen → KI).": "Gemini CLI no acepta aquí imágenes, solo documentos con texto. Funciona con una clave de Gemini de Google AI Studio (Ajustes → IA).",
   "In dieser Datei steht kein Text.": "Este archivo no contiene texto.",
   "Mehr als {0} Dateien oder Bilder gehen nicht mit einer Frage.": "Con una pregunta no caben más de {0} archivos o imágenes.",
-  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Toca el clip en la ventana de la IA y elige un documento, una foto o una captura de pantalla. En el ordenador también puedes pegarlo o arrastrarlo. Después pregunta algo sobre ello.",
-  "Ich bin 18 Jahre oder älter": "Tengo 18 años o más",
-  "Google erlaubt sie nur Erwachsenen. Bestätige das einmal:": "Google solo la permite a adultos. Confírmalo una vez:",
-  "Kostenlos und ohne Internet. Bestätige nur einmal, dass du 18 oder älter bist.": "Gratis y sin internet. Solo confirma una vez que tienes 18 años o más."
+  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Toca el clip en la ventana de la IA y elige un documento, una foto o una captura de pantalla. En el ordenador también puedes pegarlo o arrastrarlo. Después pregunta algo sobre ello."
 }

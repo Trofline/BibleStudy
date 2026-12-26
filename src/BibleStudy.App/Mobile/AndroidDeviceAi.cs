@@ -28,7 +28,6 @@ sealed class AndroidDeviceAi : IDeviceAi
     static void End(int id, bool stop) => JNIEnv.CallStaticVoidMethod(Class.Value, Method("end", "(IZ)V"), new JValue(id), new JValue(stop));
 
     public string Name => "Gemini Nano";
-    public bool AdultsOnly => true;
 
     public Task<DeviceAiState> StateAsync() => Task.Run(() =>
     {

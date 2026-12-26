@@ -212,8 +212,6 @@ public sealed class AppSettings
     public string AiApiModel { get; set; } = "";
     /// <summary>On a phone with an AI of its own (Apple Intelligence, Gemini Nano): it answers even when a key is stored. Off: the key first, the phone's AI without one.</summary>
     public bool AiDeviceFirst { get; set; }
-    /// <summary>The user is an adult (asked once where the maker of the phone's AI allows only adults); like the choice above only for this phone.</summary>
-    public bool AiDeviceAdult { get; set; }
     public string OllamaModel { get; set; } = "";
     /// <summary>Start Ollama in the background when it is needed (and end it with the program).</summary>
     public bool OllamaAutoStart { get; set; } = true;

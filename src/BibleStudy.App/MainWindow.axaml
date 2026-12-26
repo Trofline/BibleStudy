@@ -1188,7 +1188,6 @@
                                     <TextBlock Classes="subhead" Text="KI dieses Handys" Margin="0,6,0,0" />
                                     <TextBlock x:Name="AiDeviceInfo" Classes="caption" TextWrapping="Wrap" />
                                     <Button x:Name="AiDeviceLoadBtn" Content="KI jetzt laden" HorizontalAlignment="Left" IsVisible="False" />
-                                    <CheckBox x:Name="AiDeviceAdultCheck" Content="Ich bin 18 Jahre oder älter" IsVisible="False" />
                                     <Border x:Name="AiDeviceFirstFrame" Classes="pill"><ComboBox x:Name="AiDeviceFirstBox" HorizontalAlignment="Stretch">
                                         <ComboBoxItem Content="Eigener Schlüssel zuerst" />
                                         <ComboBoxItem Content="Immer die KI dieses Handys" />

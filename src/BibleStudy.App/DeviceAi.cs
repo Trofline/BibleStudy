@@ -29,8 +29,6 @@ public interface IDeviceAi
 {
     /// <summary>"Apple Intelligence" or "Gemini Nano".</summary>
     string Name { get; }
-    /// <summary>The maker lets only adults use it in apps (Google's terms for Gemini Nano): the user confirms that once.</summary>
-    bool AdultsOnly => false;
     Task<DeviceAiState> StateAsync();
     /// <summary>Loads the model (only where the state is Downloadable); tells the bytes loaded so far.</summary>
     Task DownloadAsync(Action<long> loaded, CancellationToken ct);
