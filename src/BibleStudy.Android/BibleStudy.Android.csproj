@@ -72,17 +72,17 @@
     <PackageReference Include="Xamarin.Firebase.Components" Version="119.0.1" />
     <PackageReference Include="Xamarin.KotlinX.Coroutines.Guava" Version="1.10.2.1" />
     <!-- these come along with the packages above, in the same or a newer version; the build only counts packages named here directly -->
-    <AndroidIgnoredJavaDependency Include="androidx.appcompat:appcompat" Version="1.6.1" />
-    <AndroidIgnoredJavaDependency Include="androidx.core:core" Version="1.0.0" />
-    <AndroidIgnoredJavaDependency Include="com.google.android.datatransport:transport-api" Version="2.2.1" />
-    <AndroidIgnoredJavaDependency Include="com.google.android.datatransport:transport-runtime" Version="2.2.6" />
-    <AndroidIgnoredJavaDependency Include="com.google.android.gms:play-services-basement" Version="18.9.0" />
-    <AndroidIgnoredJavaDependency Include="com.google.android.gms:play-services-tasks" Version="18.2.0" />
-    <AndroidIgnoredJavaDependency Include="com.google.firebase:firebase-encoders-json" Version="17.1.0" />
-    <AndroidIgnoredJavaDependency Include="com.google.firebase:firebase-encoders" Version="16.1.0" />
-    <AndroidIgnoredJavaDependency Include="com.google.guava:listenablefuture" Version="1.0" />
-    <AndroidIgnoredJavaDependency Include="org.jetbrains.kotlin:kotlin-stdlib" Version="2.0.21" />
-    <AndroidIgnoredJavaDependency Include="org.jetbrains.kotlinx:kotlinx-coroutines-core" Version="1.7.3" />
+    <AndroidIgnoredJavaDependency Include="androidx.appcompat:appcompat:1.6.1" />
+    <AndroidIgnoredJavaDependency Include="androidx.core:core:1.0.0" />
+    <AndroidIgnoredJavaDependency Include="com.google.android.datatransport:transport-api:2.2.1" />
+    <AndroidIgnoredJavaDependency Include="com.google.android.datatransport:transport-runtime:2.2.6" />
+    <AndroidIgnoredJavaDependency Include="com.google.android.gms:play-services-basement:18.9.0" />
+    <AndroidIgnoredJavaDependency Include="com.google.android.gms:play-services-tasks:18.2.0" />
+    <AndroidIgnoredJavaDependency Include="com.google.firebase:firebase-encoders-json:17.1.0" />
+    <AndroidIgnoredJavaDependency Include="com.google.firebase:firebase-encoders:16.1.0" />
+    <AndroidIgnoredJavaDependency Include="com.google.guava:listenablefuture:1.0" />
+    <AndroidIgnoredJavaDependency Include="org.jetbrains.kotlin:kotlin-stdlib:2.0.21" />
+    <AndroidIgnoredJavaDependency Include="org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3" />
   </ItemGroup>
 
   <!-- the program itself, shared with the desktop -->
