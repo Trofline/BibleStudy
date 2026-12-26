@@ -44,8 +44,10 @@ public partial class MainWindow
         {
             SearchRangeBox.SelectedIndex = 0;
             foreach (var c in new[] { SearchOriginalCheck, SearchCaseCheck, SearchAccentsCheck, SearchInHitsCheck }) c.IsChecked = false;
+            SearchSimilarCheck.IsChecked = true;
         };
         foreach (var c in new[] { SearchOriginalCheck, SearchCaseCheck, SearchAccentsCheck, SearchInHitsCheck }) c.IsCheckedChanged += (_, _) => MarkSearchOptions();
+        SearchSimilarCheck.IsCheckedChanged += (_, _) => MarkSearchOptions();
         SearchRangeBox.SelectionChanged += (_, _) => MarkSearchOptions();
         MarkSearchOptions();
         SearchBox.TextChanged += (_, _) =>
@@ -109,7 +111,7 @@ public partial class MainWindow
 
     /// <summary>A dot on the button of the options while one of them is on: a search that finds less than expected is explained at a glance.</summary>
     void MarkSearchOptions() =>
-        SearchOptionsDot.IsVisible = SearchOptionsResetBtn.IsVisible = SearchRangeBox.SelectedIndex > 0 || new[] { SearchOriginalCheck, SearchCaseCheck, SearchAccentsCheck, SearchInHitsCheck }.Any(c => c.IsChecked == true);
+        SearchOptionsDot.IsVisible = SearchOptionsResetBtn.IsVisible = SearchRangeBox.SelectedIndex > 0 || SearchSimilarCheck.IsChecked == false || new[] { SearchOriginalCheck, SearchCaseCheck, SearchAccentsCheck, SearchInHitsCheck }.Any(c => c.IsChecked == true);
 
     /// <summary>Opens one of the cards under the filters (options, builder, help) and closes the others; null closes all.</summary>
     void ShowSearchCard(Border? card)

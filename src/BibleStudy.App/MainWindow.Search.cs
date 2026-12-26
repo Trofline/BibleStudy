@@ -81,6 +81,7 @@ public partial class MainWindow
         (L("Wörter und Wendungen"),
         [
             (L("Mose Elia"), L("Mehrere Wörter: alle kommen im Vers vor")),
+            (L("der Vers mit dem guten Hirten"), L("Halb erinnert, nur beschrieben oder falsch geschrieben: die passendsten Stellen")),
             (L("\"Engel des HERRN\""), L("Wendung: Wörter direkt hintereinander")),
             (L("Gnade / Wahrheit"), L("ODER: eines der Wörter oder beide")),
             (L("Gnade -Wahrheit"), L("Minus schließt ein Wort aus")),
@@ -152,12 +153,14 @@ public partial class MainWindow
         SearchCaseCheck.IsCheckedChanged += (_, _) => { _settings.SearchCase = SearchCaseCheck.IsChecked == true; SaveSettings(); };
         SearchAccentsCheck.IsChecked = _settings.SearchIgnoreAccents;
         SearchAccentsCheck.IsCheckedChanged += (_, _) => { _settings.SearchIgnoreAccents = SearchAccentsCheck.IsChecked == true; SaveSettings(); };
+        SearchSimilarCheck.IsChecked = _settings.SearchSimilar;
+        SearchSimilarCheck.IsCheckedChanged += (_, _) => { _settings.SearchSimilar = SearchSimilarCheck.IsChecked == true; SaveSettings(); };
         SearchBuilderAddBtn.Click += (_, _) => AddBuilderRow(0);
         SearchBuilderRunBtn.Click += async (_, _) => await RunBuilderAsync();
         // a changed option searches again at once, so the effect is visible
         foreach (var box in new[] { SearchMatchBox, SearchRangeBox })
             box.SelectionChanged += async (_, _) => { if (!string.IsNullOrWhiteSpace(SearchBox.Text) && _hits.Count > 0 && IsLoaded) await SearchAsync(); };
-        foreach (var check in new[] { SearchOriginalCheck, SearchCaseCheck, SearchAccentsCheck })
+        foreach (var check in new[] { SearchSimilarCheck, SearchOriginalCheck, SearchCaseCheck, SearchAccentsCheck })
             check.IsCheckedChanged += async (_, _) => { if (!string.IsNullOrWhiteSpace(SearchBox.Text) && _hits.Count > 0 && IsLoaded) await SearchAsync(); };
         SearchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await SearchTypedAsync(); };
         SearchGoBtn.Click += async (_, _) => await SearchTypedAsync();
@@ -248,6 +251,7 @@ public partial class MainWindow
     void ShowFoundForms(TranslationInfo t)
     {
         SearchFormsPanel.Children.Clear();
+        if (_foundByMeaning) return;
         var inBook = _hitBook is null ? _hits : _hits.Where(h => h.Ref.Book == _hitBook).ToList();
         var forms = HitViews.WordForms(inBook);
         if (forms.Count < 2 && _hitForm is null) return;
@@ -285,6 +289,7 @@ public partial class MainWindow
         SearchBooksPanel.Children.Clear(); SearchStrongsPanel.Children.Clear(); SearchFormsPanel.Children.Clear();
         _hitBook = null; _hitForm = null; _formsAll = false; _queueRefs = [];
         _hitNotes.Clear(); _searchExtra = "";
+        _similar = []; _similarFirst = _foundByMeaning = false;
         foreach (var fold in _foldSearchRows) fold();
     }
 
@@ -421,6 +426,24 @@ public partial class MainWindow
             if (again) outcome = await Task.Run(() => SearchEngine.Run(searched, query, strongs, options, books));
             if (outcome.Error is not null) { SearchInfo.Text = outcome.Error; SearchList.ItemsSource = null; _hits = []; return; }
 
+            // 4. what only nearly fits: misspelt, half remembered, described
+            if (_settings.SearchSimilar && !options.Original && PassageFinder.IsPlain(text))
+            {
+                var fit = await FindSimilarAsync(t, text, searched, books);
+                if (outcome.Results.Count == 0 && fit.Corrected is { } corrected && await Task.Run(() => SearchEngine.Run(searched, corrected, strongs, options, books)) is { Results.Count: > 0 } right)
+                {
+                    outcome = right; query = corrected;
+                    _searchExtra = L("Kein Vers mit „{0}“. Gesucht wurde „{1}“.", text, corrected);
+                }
+                if (outcome.Results.Count == 0 && fit.Verses.Count > 0)
+                {
+                    RememberSearch(text);
+                    ShowFound(t, fit.Verses, L("Kein Vers enthält genau diese Wörter. Das passt am besten, das Passendste zuerst."));
+                    return;
+                }
+                PlaceSimilar(text, fit, outcome.Results);
+            }
+
             RememberSearch(text);
             _hits = outcome.Results.ToList();
             var (runFilter, runEntity, runRanges) = (narrowTo, entityFilter, ranges);
@@ -498,10 +521,11 @@ public partial class MainWindow
     {
         var list = CurrentHits().ToList();
         _fillingHits = true;
-        SearchList.ItemsSource = list.Take(ShownHits).Select(h => new Entry(h.Ref, $"{Label(h.Ref)}\n{h.Marked()}" + (_hitNotes.TryGetValue(h.Ref, out var note) ? "\n" + note : ""))).ToList();
+        var entries = list.Take(ShownHits).Select(h => new Entry(h.Ref, $"{Label(h.Ref)}\n{h.Marked()}" + (_hitNotes.TryGetValue(h.Ref, out var note) ? "\n" + note : ""))).ToList();
+        SearchList.ItemsSource = _hitBook is null && _hitForm is null ? WithSimilar(entries) : entries;   // one book or one form was asked for: only that
         _fillingHits = false;
         ShowSearchView();
-        var words = list.Sum(h => h.Spans.Count);
+        var words = _foundByMeaning ? 0 : list.Sum(h => h.Spans.Count);
         SearchInfo.Text = _hits.Count == 0 ? L("Keine Treffer in {0}.", t.ShortName)
             : words == 0 ? L("{0} Verse in {1}{2}", list.Count.ToString("N0"), t.ShortName, (list.Count > ShownHits ? L(" (erste {0} angezeigt)", ShownHits) : ""))
             : L("{0} Verse · {1} Fundstellen in {2}{3}", list.Count.ToString("N0"), words.ToString("N0"), t.ShortName, (list.Count > ShownHits ? L(" (erste {0} angezeigt)", ShownHits) : ""));
