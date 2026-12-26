@@ -65,7 +65,7 @@ public sealed class GraphStudyPanel : UserControl
     List<StudyPair> _pairs = [], _shown = [];
     string? _partner, _book;
     Func<string, string> _bookName = s => s;
-    int _drawn, _version;
+    int _drawn, _version, _textsRun;
     bool _filling;
 
     /// <summary>The pairs that are in the list now, with the search and the chosen book.</summary>
@@ -153,7 +153,7 @@ public sealed class GraphStudyPanel : UserControl
     }, DispatcherPriority.Loaded);
 
     /// <summary>The translation was changed: the words are read again.</summary>
-    public async Task TextsChangedAsync() { _texts.Clear(); if (IsVisible && _pairs.Count > 0) await FilterAsync(); }
+    public async Task TextsChangedAsync() { _textsRun++; _texts.Clear(); if (IsVisible && _pairs.Count > 0) await FilterAsync(); }
 
     void Chip(string? id, string text)
     {
@@ -247,8 +247,9 @@ public sealed class GraphStudyPanel : UserControl
     async Task LoadAsync(string book, int chapter)
     {
         if (Host is null || _texts.ContainsKey((book, chapter))) return;
+        var run = _textsRun;
         var texts = await Host.Texts(book, chapter);
-        _texts[(book, chapter)] = texts;
+        if (run == _textsRun) _texts[(book, chapter)] = texts;   // else the translation was changed meanwhile: these are the words of the old one
     }
 
     async Task<Func<VerseSpan, string>> TextsForAsync(IReadOnlyList<StudyPair> pairs)

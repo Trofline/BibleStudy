@@ -18,6 +18,7 @@ public partial class MainWindow
     CancellationTokenSource? _voiceCts;
     CancellationTokenSource? _speakRestartCts;
     bool _speechMode, _speakNatural, _speakRestart;
+    int _speakStopped;   // stopped readings whose "finished" is still on its way
     string _speakFull = "";
     List<(int Verse, int Length)> _speakVerses = [];
     DateTime _speakStartedAt;
@@ -171,6 +172,8 @@ public partial class MainWindow
 
     void OnSpeakCompleted(object? sender, SpeakCompletedEventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
     {
+        // the end of a reading that was stopped comes in when the next one may be speaking already: it must not take the bar (and the way to stop it) away
+        if (_speakStopped > 0) { _speakStopped--; return; }
         if (_speakRestart)
         {
             // the speed changed: go on at the word where it was
@@ -251,7 +254,7 @@ public partial class MainWindow
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidOperationException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidOperationException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             StatusText.Text = L("Vorlesen nicht möglich: ") + NetError.Describe(ex);
         }
@@ -271,7 +274,7 @@ public partial class MainWindow
         _speakRestart = false; _speakRestartCts?.Cancel();
         var c = _voiceCts; _voiceCts = null; c?.Cancel();
         _voice.Stop();
-        if (_speech is { State: SynthesizerState.Speaking }) _speech.SpeakAsyncCancelAll();
+        if (_speech is { State: SynthesizerState.Speaking }) { _speakStopped++; _speech.SpeakAsyncCancelAll(); }
         SpeakBtn.IsChecked = false; AudioBar.IsVisible = false; _speechMode = false; _speakNatural = false;
         LiveReadingSoon();
     }

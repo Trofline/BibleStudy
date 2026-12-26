@@ -653,7 +653,7 @@ public sealed partial class VaultStore : SqliteDb
     /// </summary>
     public void Wipe()
     {
-        InTransaction(0, [.. new[] { "notes", "read_chapters", "folders", "marks", "mark_tags", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "prayers", "bookmarks", "last_position", "headings", "mark_places", "studies", "reading_paths", "trash", "material_marks", "material_gone", "images", "voice_notes", "canvases", "canvas_cards", "canvas_arrows" }
+        InTransaction(0, [.. new[] { "notes", "read_chapters", "folders", "marks", "mark_tags", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "prayers", "bookmarks", "last_position", "headings", "mark_places", "studies", "reading_paths", "trash", "material_marks", "material_gone", "images", "voice_notes", "canvases", "canvas_cards", "canvas_arrows", "versions", "moved_out" }
             .Select(table => $"DELETE FROM {table}")]);
         SharedRead?.Clear();
     }
@@ -803,13 +803,21 @@ public sealed partial class VaultStore : SqliteDb
 
     // ---- documents (knowledge base) -----------------------------------------------------------------------------------
 
-    public long AddDocument(string title, string body, string? path, bool template, IEnumerable<string> tags, long? folderId = null)
+    public long AddDocument(string title, string body, string? path, bool template, IEnumerable<string> tags, long? folderId = null) =>
+        InsertDocument(null, title, body, path, template, tags, folderId);
+
+    /// <summary>
+    /// A new document. <paramref name="wanted"/> is the number it had before (it comes back from the trash): it gets it at once, unless it is taken. Given another one
+    /// first, the links in the texts took that number, and the next new document got it, so they led there.
+    /// </summary>
+    long InsertDocument(long? wanted, string title, string body, string? path, bool template, IEnumerable<string> tags, long? folderId)
     {
         using var con = Open();
         using var tx = con.BeginTransaction();
         using var cmd = con.CreateCommand();
         // a number is never given twice, also not when the last document was deleted: a link to that one must not lead to a new one
-        cmd.CommandText = "INSERT INTO documents(id,title,body,path,template,created,updated,folder_id) VALUES((SELECT MAX(COALESCE((SELECT MAX(high) FROM doc_seq),0),COALESCE((SELECT MAX(id) FROM documents),0))+1),$t,$b,$p,$m,$n,$n,$f); SELECT last_insert_rowid()";
+        cmd.CommandText = "INSERT INTO documents(id,title,body,path,template,created,updated,folder_id) VALUES((SELECT CASE WHEN $w IS NOT NULL AND NOT EXISTS(SELECT 1 FROM documents WHERE id=$w) THEN $w ELSE MAX(COALESCE((SELECT MAX(high) FROM doc_seq),0),COALESCE((SELECT MAX(id) FROM documents),0))+1 END),$t,$b,$p,$m,$n,$n,$f); SELECT last_insert_rowid()";
+        cmd.Parameters.AddWithValue("$w", (object?)wanted ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$f", (object?)folderId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$t", title.Trim()); cmd.Parameters.AddWithValue("$b", body);
         cmd.Parameters.AddWithValue("$p", (object?)path ?? DBNull.Value); cmd.Parameters.AddWithValue("$m", template ? 1 : 0);
@@ -919,6 +927,21 @@ public sealed partial class VaultStore : SqliteDb
 
     public Document? FindDocument(string title) =>
         GetDocuments().FirstOrDefault(d => string.Equals(d.Title, title.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Sets the tags of a document and whether it is a template; its text and the time of its last change stay.</summary>
+    public void SetDocumentTags(long id, IEnumerable<string> tags, bool template)
+    {
+        using var con = Open();
+        using var tx = con.BeginTransaction();
+        SetDocTags(con, id, tags);
+        using (var cmd = con.CreateCommand())
+        {
+            cmd.CommandText = "UPDATE documents SET template=$m WHERE id=$i";
+            cmd.Parameters.AddWithValue("$m", template ? 1 : 0); cmd.Parameters.AddWithValue("$i", id);
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
+    }
 
     static void SetDocTags(SqliteConnection con, long id, IEnumerable<string> tags)
     {

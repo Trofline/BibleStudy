@@ -247,7 +247,12 @@ public partial class MainWindow
         var run = ++_showRun;
         try
         {
-            if (await SlideOfAsync(s, lit) is not { } made || run != _showRun) return false;
+            if (await SlideOfAsync(s, lit) is not { } made)
+            {
+                if (run == _showRun && !quiet) StatusText.Text = L("Diesen Vers gibt es in der gewählten Übersetzung nicht.");
+                return false;
+            }
+            if (run != _showRun) return false;
             var p = Projector();
             _shownVerses = _stripVerses = made.Verses;
             if (!stepped) _stepSpan = made.Verses.Verses.Count;

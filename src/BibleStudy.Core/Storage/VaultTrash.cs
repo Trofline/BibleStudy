@@ -128,9 +128,7 @@ public sealed partial class VaultStore
             case "doc":
             {
                 var d = JsonSerializer.Deserialize<DocSnapshot>(row.Json)!;
-                var made = AddDocument(d.Title, d.Body, d.Path, d.IsTemplate, d.Tags, FolderExists(d.FolderId) ? d.FolderId : null);
-                if (Query("SELECT 1 FROM documents WHERE id=$i", c => c.Parameters.AddWithValue("$i", d.Id), _ => 1).Count == 0)
-                    Exec("UPDATE documents SET id=$o WHERE id=$n; UPDATE doc_tags SET doc_id=$o WHERE doc_id=$n", c => { c.Parameters.AddWithValue("$o", d.Id); c.Parameters.AddWithValue("$n", made); });
+                InsertDocument(d.Id, d.Title, d.Body, d.Path, d.IsTemplate, d.Tags, FolderExists(d.FolderId) ? d.FolderId : null);
                 break;
             }
             default: return false;

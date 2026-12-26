@@ -17,8 +17,10 @@ public partial class MainWindow
 
     async Task ShowConcordanceAsync(string strongId, string title)
     {
-        if (TranslationBox.SelectedItem is not TranslationInfo t || _building) return;
+        if (TranslationBox.SelectedItem is not TranslationInfo t) return;
         RevealSideTab(5);
+        if (_building) { ConcInfo.Text = L("Die Konkordanz wird gerade aufgebaut – bitte kurz warten."); return; }
+        var built = false;
         ConcTitle.Text = title;
         ConcList.ItemsSource = null; ConcForms.Children.Clear(); ConcBooks.Children.Clear();
         _concForm = _concBook = null; _concVerses = null;
@@ -26,7 +28,7 @@ public partial class MainWindow
         {
             if (!_store.IsStrongsIndexed(t.Id))
             {
-                _building = true;
+                _building = built = true;
                 var progress = new Progress<(int Done, int Total)>(p => ConcInfo.Text = L("Einmalig: Konkordanz für {0} wird aufgebaut … {1}/{2} Kapitel", t.ShortName, p.Done, p.Total));
                 await ConcordanceBuilder.BuildAsync(_provider, _store, t.Id, progress);
             }
@@ -41,7 +43,7 @@ public partial class MainWindow
             ShowConcordance(t);
         }
         catch (Exception ex) { ConcInfo.Text = L("Konkordanz nicht verfügbar: ") + NetError.Describe(ex); }
-        finally { _building = false; }
+        finally { if (built) _building = false; }   // only its own: the search may be building another one
     }
 
     void ShowConcordance(TranslationInfo t)

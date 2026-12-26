@@ -123,7 +123,7 @@ public partial class MainWindow
             if (url.Length == 0) { info.Text = L("Bitte eine Adresse eingeben, z. B. https://example.org"); return; }
             if (!Regex.IsMatch(url, @"^[a-zA-Z][\w+.-]*:")) url = url.Contains('@') && !url.Contains('/') ? "mailto:" + url : "https://" + url;
             url = url.Replace(" ", "%20").Replace(")", "%29");
-            var shown = (text.Text ?? "").ReplaceLineEndings(" ").Trim().Replace("]", "\\]");
+            var shown = (text.Text ?? "").ReplaceLineEndings(" ").Trim().Replace('[', '(').Replace(']', ')');   // a "]" in the words would end the link
             fly.Hide();
             if (DocReadBtn.IsChecked == true) DocReadBtn.IsChecked = false;
             DocBodyBox.Focus();
@@ -143,7 +143,7 @@ public partial class MainWindow
     (int First, int Last, string[] Lines)? TableAtCaret()
     {
         var t = DocBodyBox.Text ?? "";
-        var lines = t.Split('\n').Select(l => l.TrimEnd('\r')).ToArray();
+        var lines = t.Split('\n');   // a "\r" at the end of a line stays: the places in the text are counted from these lines
         var (from, _) = DocSelection();
         var row = t[..from].Count(c => c == '\n');
         if (row >= lines.Length || !lines[row].Contains('|')) return null;
@@ -188,7 +188,7 @@ public partial class MainWindow
         var (from, _) = DocSelection();
         var row = t[..from].Count(c => c == '\n');
         var inLine = from - LineStart(lines, row);
-        var col = Math.Max(0, lines[row][..Math.Min(inLine, lines[row].Length)].Count(c => c == '|') - (lines[row].TrimStart().StartsWith('|') ? 1 : 0));
+        var col = Math.Max(0, lines[row][..Math.Min(inLine, lines[row].Length)].Where((c, i) => c == '|' && (i == 0 || lines[row][i - 1] != '\\')).Count() - (lines[row].TrimStart().StartsWith('|') ? 1 : 0));
         var rows = Enumerable.Range(first, last - first + 1).Select(i => TableCells(lines[i]).ToList()).ToList();
         var cols = rows.Max(r => r.Count);
         foreach (var r in rows) while (r.Count < cols) r.Add("");
@@ -219,7 +219,7 @@ public partial class MainWindow
         }
         var newLines = rows.Select((r, i) => i == 1 ? "|" + string.Concat(r.Select(c => " " + (TableRule().IsMatch(c) ? c : "---") + " |")) : TableRow(r)).ToList();
         var start = LineStart(lines, first);
-        var end = LineStart(lines, last) + lines[last].Length;
+        var end = LineStart(lines, last) + lines[last].TrimEnd('\r').Length;
         var text = string.Join("\n", newLines);
         // the caret into the cell that is new or next to the one taken out
         var lineStart = newLines.Take(caretRow).Sum(l => l.Length + 1);

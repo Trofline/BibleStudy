@@ -25,6 +25,7 @@ public partial class MainWindow
         readonly TextBlock _text = new() { TextWrapping = TextWrapping.Wrap, Margin = new(0, 2, 0, 4) };
         List<DSentence> _list = [];
         int _index;
+        string _book = "";
         bool _meaning;
         Canvas? _canvas;
         DScene? _scene;
@@ -42,9 +43,10 @@ public partial class MainWindow
         public int Index => _index;
         public DSentence? Current => _index >= 0 && _index < _list.Count ? _list[_index] : null;
 
-        public void SetSentences(List<DSentence> list, int index)
+        /// <summary>The sentences of a chapter; <paramref name="book"/> stays with them: the reader may show another book while this window is open.</summary>
+        public void SetSentences(List<DSentence> list, int index, string book = "")
         {
-            _list = list; _index = Math.Clamp(index, 0, Math.Max(0, list.Count - 1)); _userZoomed = false;
+            _list = list; _book = book; _index = Math.Clamp(index, 0, Math.Max(0, list.Count - 1)); _userZoomed = false;
             Render();
         }
 
@@ -122,7 +124,7 @@ public partial class MainWindow
             return $"{s.Index} · {verseWord} {verses} · {start} …";
         }
 
-        string Title(DSentence s) => $"{_w.BookName(_w._curBook)} {s.Chapter},{s.FirstVerse}" + (s.LastVerse != s.FirstVerse ? "-" + s.LastVerse : "");
+        string Title(DSentence s) => $"{_w.BookName(_book)} {s.Chapter},{s.FirstVerse}" + (s.LastVerse != s.FirstVerse ? "-" + s.LastVerse : "");
 
         // ---- drawing -------------------------------------------------------------------------------------------------------
 

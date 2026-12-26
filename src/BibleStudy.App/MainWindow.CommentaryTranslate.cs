@@ -61,7 +61,7 @@ public partial class MainWindow
                 ShowCommentaryTranslateStats();
                 return translation;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex)   // also the end of the waiting time: the caption would say "wird übersetzt …" for ever
             {
                 _ctFailed.Add(key);
                 StatusText.Text = L("Kommentar nicht übersetzt: ") + (ex is AiApiException ? ex.Message : NetError.Describe(ex));
@@ -100,12 +100,14 @@ public partial class MainWindow
         var psi = new ProcessStartInfo(exe)
         {
             WorkingDirectory = Path.GetTempPath(), RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
-            UseShellExecute = false, CreateNoWindow = true, StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8,
+            UseShellExecute = false, CreateNoWindow = true, StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
         };
         foreach (var a in new[] { "-p", "--output-format", "json", "--tools", "", "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}",
                                   "--system-prompt", system, "--setting-sources", "", "--no-session-persistence", "--model", "haiku" }) psi.ArgumentList.Add(a);
         using var process = Process.Start(psi) ?? throw new IOException("Claude Code did not start.");
-        using var kill = ct.Register(() => { try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } });
+        using var kill = ct.Register(() => { try { process.Kill(entireProcessTree: true); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { } });
+        process.ErrorDataReceived += (_, _) => { };
+        process.BeginErrorReadLine();   // read and dropped: a full pipe would stop the program
         await process.StandardInput.WriteAsync(text);
         process.StandardInput.Close();
         var output = await process.StandardOutput.ReadToEndAsync(ct);

@@ -108,7 +108,7 @@ public class ImportTests : IDisposable
         {
             con.Open();
             using var cmd = con.CreateCommand();
-            cmd.CommandText = "CREATE TABLE Details(Title TEXT, Abbreviation TEXT); INSERT INTO Details VALUES('Meine Bibel','MB'); CREATE TABLE Bible(Book INT, Chapter INT, Verse INT, Scripture TEXT); INSERT INTO Bible VALUES(43,3,16,'Denn so <FI>Hinweis<Fi>hat Gott &amp; die Welt geliebt');";
+            cmd.CommandText = "CREATE TABLE Details(Title TEXT, Abbreviation TEXT); INSERT INTO Details VALUES('Meine Bibel','MB'); CREATE TABLE Bible(Book INT, Chapter INT, Verse INT, Scripture TEXT); INSERT INTO Bible VALUES(43,3,16,'Denn so <RF>Hinweis<Rf>hat Gott &amp; die Welt geliebt');";
             cmd.ExecuteNonQuery();
         }
         SqliteConnection.ClearAllPools();

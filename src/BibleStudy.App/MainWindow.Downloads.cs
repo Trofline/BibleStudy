@@ -183,7 +183,7 @@ public partial class MainWindow
         if (!_store.IsIndexed(t.Id))
         {
             await Task.Run(async () => _store.Index(t.Id, await _provider.GetAllVersesAsync(t.Id, ct)), ct);
-            _corpora.Remove(t.Id);
+            ForgetTexts(t.Id, numbers: false);
         }
         if (!HasWordTags(t) || _store.IsStrongsIndexed(t.Id)) return;
         if (_building) throw new InvalidOperationException(L("Die Konkordanz wird gerade aufgebaut – bitte kurz warten."));

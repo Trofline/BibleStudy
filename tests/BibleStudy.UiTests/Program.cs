@@ -64,7 +64,12 @@ for (var i = 0; i < 30; i++) { Pump(2); Thread.Sleep(100); }
 
 const BindingFlags All = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
 T F<T>(string name) where T : class => (T)(typeof(MainWindow).GetField(name, All)?.GetValue(win) ?? typeof(MainWindow).GetProperty(name, All)!.GetValue(win))!;
-object? Call(string name, params object?[] a) => typeof(MainWindow).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!.Invoke(win, a);
+object? Call(string name, params object?[] a)
+{
+    var method = typeof(MainWindow).GetMethod(name, All)!;
+    // what is left out gets its default, as in a normal call
+    return method.Invoke(win, [.. a, .. method.GetParameters().Skip(a.Length).Select(p => p.DefaultValue)]);
+}
 T C<T>(string name) where T : Control => win.FindControl<T>(name)!;
 void Shot(TopLevel t, string name) { Pump(); using var f = t.CaptureRenderedFrame(); f?.Save(Path.Combine(shots, name + ".png")); }
 Point Center(Control c, TopLevel t) => c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), t)!.Value;
@@ -2385,6 +2390,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Point S(Point p) => surf.TranslatePoint(p, win)!.Value;
     void Drag(Point a, Point b, RawInputModifiers m = default) { win.MouseMove(a, m); win.MouseDown(a, MouseButton.Left, m); for (var i = 1; i <= 8; i++) { win.MouseMove(a + (b - a) * (i / 8.0), m); Pump(1); } win.MouseUp(b, MouseButton.Left, m); Settle(200); }
     void Key2(Key k, RawInputModifiers m = default) { win.KeyPress(k, m, PhysicalKey.None, null); win.KeyRelease(k, m, PhysicalKey.None, null); Settle(120); }
+    // several verses are still chosen in the text behind it: Esc belongs to the card all the same
+    var chosenVerses = F<HashSet<int>>("_selVerses"); chosenVerses.UnionWith([1, 2, 3]);
     var spot = S(new Point(400, 250));
     for (var i = 0; i < 2; i++) { win.MouseMove(spot); win.MouseDown(spot, MouseButton.Left); win.MouseUp(spot, MouseButton.Left); }
     Settle(300); win.KeyTextInput("# Gnade"); Key2(Key.Escape);
@@ -2801,6 +2808,18 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     ((Window)Open()!).Close(); Settle(200);
     Call("ShowReader"); Settle(300);
     typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, new List<BibleStudy.Core.Broadcast>());
+}
+
+// a Bible study being written down is still there after a look at something else
+{
+    Call("BuildArchiveUi"); Settle(100);
+    TextBox Topic() => C<StackPanel>("ArchivePanel").GetLogicalDescendants().OfType<TextBox>().First(b => (b.PlaceholderText ?? "").StartsWith("Thema"));
+    Topic().Text = "Der gute Hirte"; Settle(100);
+    Call("BuildArchiveUi"); Settle(100);
+    Check("archive: what is typed stays when the page is built again", Topic().Text == "Der gute Hirte");
+    Topic().Text = ""; Settle(100);
+    Call("BuildArchiveUi"); Settle(100);
+    Check("archive: emptied again, nothing is left over", Topic().Text == "");
 }
 
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");

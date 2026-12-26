@@ -28,7 +28,8 @@ public sealed record Block(BlockKind Kind, IReadOnlyList<Span> Spans, string? Im
 }
 
 /// <summary>A file of the materials folder as the program shows it: its blocks, or why it cannot be shown here.</summary>
-public sealed record MaterialDoc(string Path, IReadOnlyList<Block> Blocks, string? Problem = null);
+/// <param name="Unread">The file could not be opened (locked, no rights): worth another try, unlike one that holds no text.</param>
+public sealed record MaterialDoc(string Path, IReadOnlyList<Block> Blocks, string? Problem = null, bool Unread = false);
 
 /// <summary>
 /// Reads the documents of a Bible study (Word, OpenDocument, RTF, PDF, PowerPoint, web pages, Markdown, text and pictures) into simple blocks,
@@ -71,12 +72,12 @@ public static partial class MaterialReader
                 ".docx" => ReadDocx(path, mediaDir),
                 ".doc" => WordBinary.Read(path),
                 ".odt" => ReadOdt(path, mediaDir),
-                ".rtf" => BibleImporters.RtfToLines(File.ReadAllText(path, Encoding.Latin1)).Select(l => Block.Of(BlockKind.Paragraph, Clean(l))).ToList(),
+                ".rtf" => BibleImporters.RtfToLines(Encoding.Latin1.GetString(Bytes(path))).Select(l => Block.Of(BlockKind.Paragraph, Clean(l))).ToList(),
                 ".pdf" => ReadPdf(path),
                 ".pptx" => ReadPptx(path, mediaDir),
-                ".md" or ".markdown" => ReadMarkdown(File.ReadAllText(path)),
-                ".html" or ".htm" => ReadHtml(File.ReadAllText(path)),
-                ".txt" or ".csv" => ReadText(File.ReadAllText(path)),
+                ".md" or ".markdown" => ReadMarkdown(TextOf(path)),
+                ".html" or ".htm" => ReadHtml(TextOf(path)),
+                ".txt" or ".csv" => ReadText(TextOf(path)),
                 _ => null,
             };
             if (blocks is null) return new(path, [], L("Diese Datei kann nur mit ihrem eigenen Programm geöffnet werden."));
@@ -85,7 +86,7 @@ public static partial class MaterialReader
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Xml.XmlException or NotSupportedException)
         {
-            return new(path, [], L("Die Datei lässt sich nicht lesen: {0}", ex.Message));
+            return new(path, [], L("Die Datei lässt sich nicht lesen: {0}", ex.Message), Unread: ex is IOException or UnauthorizedAccessException);
         }
         catch (Exception ex) when (BibleImporters.IsDamage(ex))
         {
@@ -94,6 +95,45 @@ public static partial class MaterialReader
     }
 
     [GeneratedRegex(@"\s+")] private static partial Regex Spaces();
+
+    /// <summary>Opens a file for reading also while Word or another program has it open for writing.</summary>
+    static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    static byte[] Bytes(string path)
+    {
+        using var file = Open(path);
+        using var all = new MemoryStream();
+        file.CopyTo(all);
+        return all.ToArray();
+    }
+
+    /// <summary>The text of a plain file: by its byte order mark, else UTF-8; a file that is not UTF-8 comes from an old Windows program and is read as Windows-1252 (its umlauts became "�").</summary>
+    public static string TextOf(string path) => TextOf(Bytes(path));
+
+    /// <summary>UTF-8 or UTF-16 with its mark; else the encoding a web page names, else the one of Western Windows.</summary>
+    public static string TextOf(byte[] bytes)
+    {
+        using var reader = new StreamReader(new MemoryStream(bytes), new UTF8Encoding(false, throwOnInvalidBytes: true), detectEncodingFromByteOrderMarks: true);
+        try { return reader.ReadToEnd(); }
+        catch (DecoderFallbackException)
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            var named = Regex.Match(Encoding.Latin1.GetString(bytes, 0, Math.Min(bytes.Length, 2048)), @"(?:charset|encoding)\s*=\s*[""']?\s*(?<n>[\w-]+)", RegexOptions.IgnoreCase);
+            if (named.Success && !named.Groups["n"].Value.StartsWith("utf", StringComparison.OrdinalIgnoreCase))
+                try { return Encoding.GetEncoding(named.Groups["n"].Value).GetString(bytes); } catch (ArgumentException) { /* no such encoding */ }
+            return Encoding.GetEncoding(1252).GetString(bytes);
+        }
+    }
+
+    static readonly XNamespace Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+
+    /// <summary>Office writes a text box or drawing twice, the second time for old programs: that one goes, or its words and pictures would stand here twice.</summary>
+    internal static XDocument WithoutFallbacks(XDocument doc)
+    {
+        foreach (var second in doc.Descendants(Mc + "Fallback").ToList())
+            if (second.Parent?.Elements(Mc + "Choice").Any(c => c.Descendants().Any(x => x.Name.LocalName is "txbxContent" or "blip" or "t")) == true) second.Remove();
+        return doc;
+    }
 
     /// <summary>Verse numbers that the Bible reader marks as &lt;sup&gt; are plain numbers here.</summary>
     static string Clean(string s) => Spaces().Replace(s.Replace("<sup>", "").Replace("</sup>", ""), " ").Trim();
@@ -164,10 +204,10 @@ public static partial class MaterialReader
 
     public static List<Block> ReadDocx(string path, string? mediaDir = null)
     {
-        using var zip = ZipFile.OpenRead(path);
+        using var zip = new ZipArchive(Open(path), ZipArchiveMode.Read);
         var entry = zip.GetEntry("word/document.xml") ?? throw new InvalidDataException(L("Das ist keine gültige Word-Datei (.docx)."));
         XDocument doc;
-        using (var s = entry.Open()) doc = XDocument.Load(s);
+        using (var s = entry.Open()) doc = WithoutFallbacks(XDocument.Load(s));
         var rels = Relations(zip, "word/document.xml");
         var body = doc.Root?.Element(W + "body");
         var blocks = new List<Block>();
@@ -368,17 +408,27 @@ public static partial class MaterialReader
 
     public static List<Block> ReadOdt(string path, string? mediaDir = null)
     {
-        using var zip = ZipFile.OpenRead(path);
+        using var zip = new ZipArchive(Open(path), ZipArchiveMode.Read);
         var entry = zip.GetEntry("content.xml") ?? throw new InvalidDataException(L("Das ist keine gültige OpenDocument-Datei (.odt)."));
         XDocument doc;
         using (var s = entry.Open()) doc = XDocument.Load(s);
         XNamespace text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0", draw = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0", xlink = "http://www.w3.org/1999/xlink";
+        XNamespace office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
+        // what is not part of the text: deleted passages that are still kept (tracked changes) and comments
+        doc.Descendants().Where(e => e.Name == text + "tracked-changes" || e.Name == office + "annotation").ToList().ForEach(e => { if (e.Parent is not null) e.Remove(); });
+        // the words of a paragraph: tabs, line breaks and further spaces are elements of their own (without them two words ran together); a footnote stands in brackets
+        string Words(XElement p) => Spaces().Replace(string.Concat(p.DescendantNodes().Where(n => !n.Ancestors(draw + "frame").Any() && !n.Ancestors(text + "note-citation").Any()).Select(n => n switch
+        {
+            XText t => t.Value,
+            XElement x when x.Name == text + "tab" || x.Name == text + "s" || x.Name == text + "line-break" => " ",
+            XElement x when x.Name == text + "note-body" => " (" + Spaces().Replace(x.Value, " ").Trim() + ") ",
+            _ => "",
+        })), " ").Trim();
         var blocks = new List<Block>();
         var page = 1;
         var seen = false;   // a paragraph came before (no page begins before the first one)
         void OdtTable(XElement e)
         {
-            static string Line(XElement p, XNamespace draw) => Spaces().Replace(string.Concat(p.DescendantNodes().OfType<XText>().Where(t => !t.Ancestors(draw + "frame").Any()).Select(t => t.Value)), " ").Trim();
             int Across(XElement c, string name) => int.TryParse((string?)c.Attribute(e.Name.Namespace + name), out var n) ? Math.Clamp(n, 1, 100) : 1;
             var ns = e.Name.Namespace;
             var rows = e.Descendants(ns + "table-row").Where(r => r.Ancestors(ns + "table").First() == e).Select(r =>
@@ -393,7 +443,7 @@ public static partial class MaterialReader
                         for (var i = 0; i < times; i++) if (covered > 0) covered--; else cells.Add(new RawCell([], Continued: true));
                         continue;
                     }
-                    var words = string.Join("\n", c.Descendants().Where(p => p.Name == text + "p" || p.Name == text + "h").Select(p => (p.Ancestors(text + "list-item").Any() ? "• " : "") + Line(p, draw)).Where(l => l is not ("" or "• ")));
+                    var words = string.Join("\n", c.Descendants().Where(p => p.Name == text + "p" || p.Name == text + "h").Select(p => (p.Ancestors(text + "list-item").Any() ? "• " : "") + Words(p)).Where(l => l is not ("" or "• ")));
                     var across = Across(c, "number-columns-spanned");
                     for (var i = 0; i < times; i++) cells.Add(new RawCell(words.Length > 0 ? [new Span(words)] : [], across));
                     covered = across - 1;
@@ -423,7 +473,7 @@ public static partial class MaterialReader
             if (seen) for (var i = 0; i < breaks; i++) blocks.Add(Block.Of(BlockKind.Page, L("Seite {0}", ++page)));
             seen = true;
             if (e.Name == table + "table") { OdtTable(e); continue; }
-            var line = Spaces().Replace(string.Concat(e.DescendantNodes().OfType<XText>().Where(t => !t.Ancestors(draw + "frame").Any()).Select(t => t.Value)), " ").Trim();
+            var line = Words(e);
             if (line.Length > 0)
             {
                 var level = int.TryParse((string?)e.Attribute(text + "outline-level"), out var outline) ? outline : 1;
@@ -442,16 +492,25 @@ public static partial class MaterialReader
 
     public static List<Block> ReadPptx(string path, string? mediaDir = null)
     {
-        using var zip = ZipFile.OpenRead(path);
+        using var zip = new ZipArchive(Open(path), ZipArchiveMode.Read);
         var slides = zip.Entries.Where(e => Regex.IsMatch(e.FullName, @"^ppt/slides/slide[0-9]{1,6}\.xml$"))
             .OrderBy(e => int.Parse(Regex.Match(e.FullName, @"[0-9]+").Value)).ToList();
+        // the order of the talk: a slide that was moved keeps its file name, so the names alone tell nothing
+        if (zip.GetEntry("ppt/presentation.xml") is { } show)
+        {
+            XDocument order;
+            using (var s = show.Open()) order = XDocument.Load(s);
+            var targets = Relations(zip, "ppt/presentation.xml");
+            var places = order.Descendants().Where(e => e.Name.LocalName == "sldId").Select(e => (string?)e.Attribute(R + "id")).Select(id => id is not null && targets.TryGetValue(id, out var t) ? t : "").ToList();
+            slides = slides.OrderBy(e => places.IndexOf(e.FullName) is >= 0 and var at ? at : int.MaxValue).ToList();
+        }
         var blocks = new List<Block>();
         var n = 0;
         foreach (var slide in slides)
         {
             n++;
             XDocument doc;
-            using (var s = slide.Open()) doc = XDocument.Load(s);
+            using (var s = slide.Open()) doc = WithoutFallbacks(XDocument.Load(s));
             blocks.Add(Block.Of(BlockKind.Page, L("Folie {0}", n)));
             var first = true;
             foreach (var p in doc.Descendants(A + "p"))
@@ -570,7 +629,7 @@ public static partial class MaterialReader
     {
         var spans = new List<Span>();
         var pos = 0;
-        foreach (Match m in Regex.Matches(s, @"(\*\*|__)(.+?)\1|(\*|_)(.+?)\3"))
+        foreach (Match m in Regex.Matches(s, @"(\*\*|__)(.+?)\1|(\*(?=\S)|(?<!\w)_(?=\S))(.+?)(?<=\S)\3(?!\w)"))
         {
             if (m.Index > pos) spans.Add(new Span(s[pos..m.Index]));
             spans.Add(m.Groups[2].Success ? new Span(m.Groups[2].Value, Bold: true) : new Span(m.Groups[4].Value, Italic: true));
@@ -580,24 +639,44 @@ public static partial class MaterialReader
         return spans;
     }
 
+    [GeneratedRegex(@"<!--.*?-->|<(?<end>/?)(?<name>[a-zA-Z][a-zA-Z0-9]*)(?:""[^""]*""|'[^']*'|[^'"">])*>", RegexOptions.Singleline)] private static partial Regex HtmlTag();
+
+    static readonly HashSet<string> HtmlBlocks = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "td", "th", "tr", "div", "blockquote", "pre", "ul", "ol", "table", "section", "article", "header", "footer", "main", "nav", "aside",
+        "dl", "dt", "dd", "figure", "figcaption", "hr", "body", "html", "address", "caption", "fieldset", "form", "details", "summary",
+    };
+
+    /// <summary>A web page: every tag that begins or ends a block ends the text before it, so nothing between nested containers is lost.</summary>
     public static List<Block> ReadHtml(string html)
     {
-        html = Regex.Replace(html, @"<(script|style|head)[^>]*>.*?</\1>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        html = Regex.Replace(html, @"<(script|style|head)\b[^>]*>.*?</\1\s*>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase);
         var blocks = new List<Block>();
-        foreach (Match m in Regex.Matches(html, @"<(h[1-6]|p|li|td|th|div|blockquote|pre)[^>]*>(.*?)</\1>", RegexOptions.Singleline | RegexOptions.IgnoreCase))
+        var words = new StringBuilder();
+        var heading = 0; var item = false;
+        void Flush()
         {
-            var inner = m.Groups[2].Value;
-            if (Regex.IsMatch(inner, @"<(p|div|li|h[1-6])[\s>]", RegexOptions.IgnoreCase)) continue;   // a container: its parts come on their own
-            var text = Spaces().Replace(WebUtility.HtmlDecode(Regex.Replace(Regex.Replace(inner, @"<br\s*/?>", " ", RegexOptions.IgnoreCase), "<[^>]+>", "")), " ").Trim();
-            if (text.Length == 0) continue;
-            var tag = m.Groups[1].Value.ToLowerInvariant();
-            blocks.Add(Block.Of(tag switch { "h1" => BlockKind.Heading1, "h2" => BlockKind.Heading2, "h3" or "h4" or "h5" or "h6" => BlockKind.Heading3, "li" => BlockKind.ListItem, _ => BlockKind.Paragraph }, text));
+            var text = Spaces().Replace(WebUtility.HtmlDecode(words.ToString()), " ").Trim();
+            words.Clear();
+            if (text.Length == 0) return;
+            blocks.Add(Block.Of(heading switch { 1 => BlockKind.Heading1, 2 => BlockKind.Heading2, > 2 => BlockKind.Heading3, _ => item ? BlockKind.ListItem : BlockKind.Paragraph }, text));
+            item = false;
         }
-        if (blocks.Count == 0)
+        var at = 0;
+        foreach (Match m in HtmlTag().Matches(html))
         {
-            var plain = Spaces().Replace(WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]+>", " ")), " ").Trim();
-            if (plain.Length > 0) blocks.Add(Block.Of(BlockKind.Paragraph, plain));
+            words.Append(html, at, m.Index - at);
+            at = m.Index + m.Length;
+            var name = m.Groups["name"].Value.ToLowerInvariant();
+            if (name == "br") { words.Append(' '); continue; }
+            if (!HtmlBlocks.Contains(name)) continue;
+            Flush();
+            var opens = m.Groups["end"].Length == 0;
+            if (name.Length == 2 && name[0] == 'h' && char.IsAsciiDigit(name[1])) heading = opens ? name[1] - '0' : 0;
+            else if (name == "li") item = opens;
         }
+        words.Append(html, at, html.Length - at);
+        Flush();
         return blocks;
     }
 

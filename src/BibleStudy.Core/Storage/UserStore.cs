@@ -155,7 +155,7 @@ public sealed partial class UserStore : SqliteDb
     }
 
     [GeneratedRegex("""
-        "(?<phrase>[^"]*)"|-(?<neg>[\p{L}\p{N}]+)|(?<or>\bOR\b|\bODER\b)|(?<word>[\p{L}\p{N}]+)
+        "(?<phrase>[^"]*)"|(?<![\p{L}\p{N}])-(?<neg>[\p{L}\p{N}]+)|(?<or>\bOR\b|\bODER\b)|(?<word>[\p{L}\p{N}]+)
         """)] private static partial Regex Tokens();
 
     [GeneratedRegex(@"[\p{L}\p{N}]+")] private static partial Regex Words();

@@ -284,7 +284,7 @@ public partial class MainWindow
     void RemovePerson(CollabPerson p)
     {
         _people.Remove(p.Id);
-        ForgetFriendRequests(p.Id);
+        ForgetFriendRequests(p.Id); DropIncomingFrom(p.Id);
         if (p.Pointer is not null) _peerLayer?.Children.Remove(p.Pointer);
         RemoveTile(p.Id); RemoveTile(ScreenTile(p.Id)); _mixer.Clear(p.Id);
         if (_leaderId == p.Id) _leaderId = null;
@@ -634,6 +634,7 @@ public partial class MainWindow
 
     void ShowShareDocMenu(Control anchor)
     {
+        SaveOpenEdits();   // the document as it is on the screen, not as it was saved last
         var menu = new MenuFlyout();
         foreach (var d in _vault.GetDocuments().Where(x => x.Path is null).Take(40))
         {

@@ -25,7 +25,33 @@ sealed class ArcCanvas : Control
     static readonly string[] GenreNames =
         [L("Gesetz"), L("Geschichtsbücher"), L("Poesie und Weisheit"), L("Große Propheten"), L("Kleine Propheten"), L("Evangelien"), L("Apostelgeschichte"), L("Paulusbriefe"), L("Katholische Briefe"), L("Offenbarung")];
 
-    public ArcCanvas() => ClipToBounds = true;
+    public ArcCanvas()
+    {
+        ClipToBounds = true;
+        // two fingers zoom (a phone has no mouse wheel)
+        GestureRecognizers.Add(new PinchGestureRecognizer());
+        AddHandler(PinchEvent, (_, e) =>
+        {
+            if (_links is null) return;
+            if (_pinchSpan < 0) { _pinchSpan = _ve - _vs; _dragFrom = null; }
+            ZoomAt(e.ScaleOrigin.X, _pinchSpan / Math.Max(0.01, e.Scale));
+            e.Handled = true;
+        });
+        AddHandler(PinchEndedEvent, (_, _) => _pinchSpan = -1);
+    }
+
+    double _pinchSpan = -1;
+
+    /// <summary>Shows so many verses; the verse at <paramref name="x"/> stays where it is.</summary>
+    void ZoomAt(double x, double span)
+    {
+        var cursor = VerseAt(x);
+        span = Math.Clamp(span, Math.Min(200, _links!.VerseCount), _links.VerseCount);
+        var ratio = (cursor - _vs) / (_ve - _vs);
+        _vs = Math.Clamp(cursor - ratio * span, 0, _links.VerseCount - span); _ve = _vs + span;
+        _overlayNode = -2;
+        Request(); InvalidateVisual();
+    }
 
     CrossRefGraph? _g;
     VerseLinkSet? _links;
@@ -89,7 +115,7 @@ sealed class ArcCanvas : Control
         var scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var layout = new ArcRenderer.Layout(Math.Max(64, (int)(Bounds.Width * scale)), Math.Max(64, (int)(Bounds.Height * scale)), scale);
         var links = _links; var ids = _ids; double vs = _vs, ve = _ve;
-        var key = $"fit|{_count}|{_filter}|{vs:F1}|{ve:F1}|{layout.Width}x{layout.Height}|{links.VerseCount}|{ids.Length}";
+        var key = $"fit|{_count}|{_filter}|{vs:F1}|{ve:F1}|{layout.Width}x{layout.Height}|{links.VerseCount}|{links.ByVotes.Length}|{ids.Length}";
         var full = vs <= 0 && ve >= links.VerseCount;
         // Same view seen before: no recomputation (memory first, the whole-Bible view also from disk).
         if (_cache.TryGetValue(key, out var hit)) { Apply(hit, layout, vs, ve); return; }
@@ -325,15 +351,12 @@ sealed class ArcCanvas : Control
         _dragFrom = null;
     }
 
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { base.OnPointerCaptureLost(e); _dragFrom = null; }
+
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
-        if (_links is null) return;
-        var cursor = VerseAt(e.GetPosition(this).X);
-        var span = Math.Clamp((_ve - _vs) * (e.Delta.Y > 0 ? 1 / 1.25 : 1.25), 200, _links.VerseCount);
-        var ratio = (cursor - _vs) / (_ve - _vs);
-        _vs = Math.Clamp(cursor - ratio * span, 0, _links.VerseCount - span); _ve = _vs + span;
-        _overlayNode = -2;
-        Request(); InvalidateVisual();
+        if (_links is null || e.Delta.Y == 0) return;
+        ZoomAt(e.GetPosition(this).X, (_ve - _vs) * (e.Delta.Y > 0 ? 1 / 1.25 : 1.25));
         e.Handled = true;
     }
 }

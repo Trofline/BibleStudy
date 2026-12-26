@@ -406,7 +406,7 @@ public partial class MainWindow
     {
         try
         {
-            var refs = VisibleXrefs(r, await _hello.GetCrossReferencesAsync(r.Book, r.Chapter, r.Verse)).Take(8).ToList();
+            var refs = VisibleXrefs(r, await XrefsOfAsync(r)).Take(8).ToList();
             var texts = await Task.WhenAll(refs.Select(x => VerseTextAsync(translationId, x)));
             return refs.Zip(texts).ToList();
         }

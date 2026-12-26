@@ -37,6 +37,7 @@ public partial class MainWindow
         var root = Path.Combine(parent, SafeFileName($"BibleStudy – {_vault.Name}"));
         if (Directory.Exists(root)) root += " " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture);
         StatusText.Text = L("Export wird vorbereitet …");
+        SaveOpenEdits();   // what was typed a moment ago belongs into the files too
         if (_exBuilt) ExNote(L("Export wird vorbereitet …"), false);
         try
         {
@@ -173,23 +174,24 @@ public partial class MainWindow
 
         // what has no folder of its own: own headings, reading list, bookmarks, to-dos
         var headings = _vault.GetHeadings();
+        string headingsFile = "", queueFile = Unique(root, L("Leseliste")), bookmarksFile = Unique(root, L("Lesezeichen")), todosFile = Unique(root, L("To-dos"));
         if (headings.Count > 0)
         {
             var hs = new StringBuilder("# " + L("Überschrift") + "\n\n");
             foreach (var h in headings.OrderBy(h => BookOrder(h.Ref.Book)).ThenBy(h => h.Ref.Chapter).ThenBy(h => h.Ref.Verse))
                 hs.Append("- ").Append(Label(h.Ref)).Append(": ").Append(h.Text).Append('\n');
-            Write(Path.Combine(root, Unique(root, L("Überschrift")) + ".md"), hs.ToString());
+            Write(Path.Combine(root, (headingsFile = Unique(root, L("Überschrift"))) + ".md"), hs.ToString());
         }
         var queue = new StringBuilder("# " + L("Leseliste") + "\n\n");
         foreach (var q in _vault.GetQueue()) queue.Append("- [ ] ").Append(q.Label).Append('\n');
-        Write(Path.Combine(root, Unique(root, L("Leseliste")) + ".md"), queue.ToString());
+        Write(Path.Combine(root, queueFile + ".md"), queue.ToString());
         var bookmarks = new StringBuilder("# " + L("Lesezeichen") + "\n\n");
         foreach (var b in _vault.GetBookmarks().OrderBy(b => BookOrder(b.Ref.Book)).ThenBy(b => b.Ref.Chapter).ThenBy(b => b.Ref.Verse))
             bookmarks.Append("- ").Append(noteFiles.TryGetValue(b.Ref, out var nf) ? $"[[{nf}|{BookmarkLabel(b.Ref, b.Last)}]]" : BookmarkLabel(b.Ref, b.Last)).Append('\n');
-        Write(Path.Combine(root, Unique(root, L("Lesezeichen")) + ".md"), bookmarks.ToString());
+        Write(Path.Combine(root, bookmarksFile + ".md"), bookmarks.ToString());
         var todos = new StringBuilder("# " + L("To-dos") + "\n\n");
         foreach (var td in _vault.GetTodos()) todos.Append($"- [{(td.Done ? "x" : " ")}] {td.Text}{(td.Ref is { } r ? $" ({Label(r)})" : "")}\n");
-        Write(Path.Combine(root, Unique(root, L("To-dos")) + ".md"), todos.ToString());
+        Write(Path.Combine(root, todosFile + ".md"), todos.ToString());
 
         // the start page: what is where
         string Rel(string dir, string file) => Path.GetRelativePath(root, Path.Combine(dir, file)).Replace('\\', '/');
@@ -213,8 +215,8 @@ public partial class MainWindow
         }
         start.Append("## ").Append(L("Weitere")).Append('\n');
         foreach (var (dir, file) in markFiles.OrderBy(x => x.Dir)) start.Append("- [[").Append(Rel(dir, file)).Append("]]\n");
-        start.Append($"- [[{L("Leseliste")}]]\n- [[{L("Lesezeichen")}]]\n- [[{L("To-dos")}]]\n");
-        if (headings.Count > 0) start.Append($"- [[{L("Überschrift")}]]\n");
+        start.Append($"- [[{queueFile}]]\n- [[{bookmarksFile}]]\n- [[{todosFile}]]\n");
+        if (headings.Count > 0) start.Append($"- [[{headingsFile}]]\n");
         Write(Path.Combine(root, Unique(root, "Start") + ".md"), start.ToString());
         return files;
     }

@@ -42,7 +42,7 @@ public static partial class BibleImporters
 
     static ParsedBible ReadHtmlFile(string path, string languageCode, IProgress<string>? progress)
     {
-        var html = File.ReadAllText(path);
+        var html = Materials.MaterialReader.TextOf(path);
         if (VerseButton().Matches(html).Count >= 1000) return ReadCsvOfflineHtml(path, progress);   // the offline page of the CSV Bible keeps its own, richer reader
         return ReadMarkdownLines(PromoteHeadings(HtmlToLines(html)), Path.GetFileNameWithoutExtension(path), languageCode);
     }
@@ -145,7 +145,7 @@ public static partial class BibleImporters
     {
         using var zip = ZipFile.OpenRead(path);
         var entry = zip.GetEntry("word/document.xml") ?? throw new InvalidDataException(L("Das ist keine gültige Word-Datei (.docx)."));
-        var doc = XDocument.Parse(ReadEntry(entry));
+        var doc = Materials.MaterialReader.WithoutFallbacks(XDocument.Parse(ReadEntry(entry)));
         XNamespace w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
         var lines = new List<string>();
         foreach (var p in doc.Descendants(w + "p"))
@@ -153,7 +153,8 @@ public static partial class BibleImporters
             var style = (string?)p.Element(w + "pPr")?.Element(w + "pStyle")?.Attribute(w + "val") ?? "";
             var heading = style.Contains("eading", StringComparison.OrdinalIgnoreCase) || style.Contains("berschrift", StringComparison.OrdinalIgnoreCase) || style.Equals("Title", StringComparison.OrdinalIgnoreCase);
             var sb = new StringBuilder();
-            foreach (var r in p.Descendants(w + "r"))
+            // (the paragraphs of a text box stand inside the paragraph that holds it: they come on their own)
+            foreach (var r in p.Descendants(w + "r").Where(r => r.Ancestors(w + "p").First() == p))
             {
                 var sup = (string?)r.Element(w + "rPr")?.Element(w + "vertAlign")?.Attribute(w + "val") == "superscript";
                 var text = string.Concat(r.Elements().Select(e => e.Name == w + "t" ? e.Value : e.Name == w + "tab" ? " " : e.Name == w + "br" ? " " : ""));
@@ -175,7 +176,9 @@ public static partial class BibleImporters
         if (zip.GetEntry("META-INF/manifest.xml") is { } mf && ReadEntry(mf).Contains("encryption-data", StringComparison.OrdinalIgnoreCase)) throw Protected();
         var entry = zip.GetEntry("content.xml") ?? throw new InvalidDataException(L("Das ist keine gültige OpenDocument-Datei (.odt)."));
         var doc = XDocument.Parse(ReadEntry(entry));
-        XNamespace text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0", style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0", fo = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
+        XNamespace office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0", text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0", style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0", fo = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
+        // comments and what was deleted while changes were recorded are no text
+        doc.Descendants().Where(e => e.Name == text + "tracked-changes" || e.Name == office + "annotation").ToList().ForEach(e => { if (e.Parent is not null) e.Remove(); });
         var superscript = doc.Descendants(style + "style")
             .Where(s => ((string?)s.Element(style + "text-properties")?.Attribute(style + "text-position") ?? "").StartsWith("super"))
             .Select(s => (string?)s.Attribute(style + "name") ?? "").ToHashSet();
@@ -239,65 +242,9 @@ public static partial class BibleImporters
     public static ParsedBible ReadRtf(string path, string languageCode) =>
         ReadMarkdownLines(PromoteHeadings(RtfToLines(File.ReadAllText(path, Encoding.Latin1))), Path.GetFileNameWithoutExtension(path), languageCode);
 
-    static readonly HashSet<string> RtfSkip = ["fonttbl", "colortbl", "stylesheet", "info", "pict", "header", "footer", "footnote", "object", "listtable", "listoverridetable", "generator", "xmlnstbl"];
-
-    /// <summary>Text of an RTF file: paragraphs as lines, superscript digits as &lt;sup&gt;; special characters (\'e4, \u228) are decoded.</summary>
-    public static IEnumerable<string> RtfToLines(string rtf)
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);   // Windows code pages (RTF stores \x27e4 etc. in cp1252)
-        var lines = new List<string>(); var sb = new StringBuilder();
-        var skipDepth = new Stack<bool>(); var superDepth = new Stack<bool>();
-        bool skipping = false, super = false; var depth = 0; var skipAt = int.MaxValue;
-        var pendingSuper = new StringBuilder();
-        void Flush() { var l = Whitespace().Replace(sb.ToString(), " ").Trim(); if (l.Length > 0) lines.Add(l); sb.Clear(); }
-        void Emit(string t)
-        {
-            if (skipping) return;
-            if (super && t.All(char.IsDigit)) { pendingSuper.Append(t); return; }
-            if (pendingSuper.Length > 0) { sb.Append("<sup>").Append(pendingSuper).Append("</sup> "); pendingSuper.Clear(); }
-            sb.Append(t);
-        }
-        for (var i = 0; i < rtf.Length; i++)
-        {
-            var ch = rtf[i];
-            if (ch == '{') { depth++; superDepth.Push(super); skipDepth.Push(skipping); if (i + 2 < rtf.Length && rtf[i + 1] == '\\' && rtf[i + 2] == '*') { skipping = true; skipAt = depth; } }
-            else if (ch == '}') { if (depth == skipAt) skipAt = int.MaxValue; depth--; if (skipDepth.Count > 0) skipping = skipDepth.Pop(); if (superDepth.Count > 0) super = superDepth.Pop(); }
-            else if (ch == '\\' && i + 1 < rtf.Length)
-            {
-                var n = rtf[i + 1];
-                if (n is '\\' or '{' or '}') { Emit(n.ToString()); i++; }
-                else if (n == '\'' && i + 3 < rtf.Length && int.TryParse(rtf.AsSpan(i + 2, 2), System.Globalization.NumberStyles.HexNumber, null, out var hex)) { Emit(Encoding.GetEncoding(1252).GetString([(byte)hex])); i += 3; }
-                else if (char.IsLetter(n))
-                {
-                    var j = i + 1; while (j < rtf.Length && char.IsLetter(rtf[j])) j++;
-                    var word = rtf[(i + 1)..j];
-                    var k = j; if (k < rtf.Length && rtf[k] == '-') k++;
-                    while (k < rtf.Length && char.IsDigit(rtf[k])) k++;
-                    var arg = rtf[j..k];
-                    if (k < rtf.Length && rtf[k] == ' ') k++;
-                    if (RtfSkip.Contains(word)) skipping = true;
-                    else if (word is "par" or "line" or "sect" or "page") { if (!skipping) { if (pendingSuper.Length > 0) { sb.Append("<sup>").Append(pendingSuper).Append("</sup> "); pendingSuper.Clear(); } Flush(); } }
-                    else if (word == "tab") Emit(" ");
-                    else if (word == "super") super = true;
-                    else if (word is "nosupersub") super = false;
-                    else if (word == "u" && int.TryParse(arg, out var code))
-                    {
-                        // characters outside the basic plane come as two \u codes (a surrogate pair); each half is passed on as it is
-                        var unit = code < 0 ? code + 65536 : code;
-                        if (unit is >= 0 and <= 0xFFFF) Emit(((char)unit).ToString());
-                        if (k < rtf.Length && rtf[k] == '?') k++;
-                    }
-                    i = k - 1;
-                }
-                else i++;
-            }
-            else if (ch is '\r' or '\n') { }
-            else Emit(ch.ToString());
-        }
-        if (pendingSuper.Length > 0) sb.Append("<sup>").Append(pendingSuper).Append("</sup>");
-        Flush();
-        return lines;
-    }
+    /// <summary>Text of an RTF file (its bytes read as Latin-1): paragraphs as lines, superscript digits as &lt;sup&gt;.</summary>
+    public static IEnumerable<string> RtfToLines(string rtf) =>
+        RtfReader.Read(rtf, superscript: true, bytes: true).Split('\n').Select(l => Whitespace().Replace(l, " ").Trim()).Where(l => l.Length > 0).ToList();
 
     // ---- PDF ---------------------------------------------------------------------------------------------------------------
 

@@ -251,6 +251,8 @@ public partial class MainWindow
             if (MediaIO.SoundNeedsFfmpeg && Ffmpeg.Find() is null) { _mediaInfo.Text = FfmpegHint(); return; }
             try { var device = await PickAsync(false); _mic ??= MediaIO.StartMicrophone(device, OnMicPiece, AudioFormat.CallRate); _mediaInfo.Text = ""; }
             catch (Exception ex) { _mediaInfo.Text = L("Das Mikrofon ließ sich nicht öffnen: {0}", NetError.Describe(ex)); }
+            // let go of the button (or left) while the device was looked for: the microphone does not stay open
+            if (_mic is not null && !(CollabOpen && (_pttHeld || _callMic))) { _mic.Dispose(); _mic = null; _myLevel = 0; }
 #endif
         }
         else if (!need && _mic is not null) { _mic.Dispose(); _mic = null; _myLevel = 0; }

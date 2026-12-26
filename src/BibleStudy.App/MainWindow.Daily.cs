@@ -64,7 +64,8 @@ public partial class MainWindow
 
     string? _docSnapshot;
 
-    string DocState() => string.Join("\u0001", DocTitleBox.Text, DocBodyBox.Text, DocTagsBox.Text, (DocCategoryBox.SelectedItem as DocCategory)?.Name);
+    string DocState() => string.Join("\u0001", DocTitleBox.Text, DocBodyBox.Text, DocTagsBox.Text, (DocCategoryBox.SelectedItem as DocCategory)?.Name,
+        (DocFolderBox.SelectedItem as Folder)?.Id, DocTemplateCheck.IsChecked == true);   // the folder and "template" too: chosen and left without "Speichern", they were lost
 
     void InitAutosave()
     {
@@ -86,29 +87,18 @@ public partial class MainWindow
     void AutoSaveDocument(bool leaving = true)
     {
         if (_doc is null || !DocEditorPanel.IsVisible) return;
-        var state = DocState();
-        if (state == _docSnapshot) return;
+        if (DocState() == _docSnapshot) return;
         var title = DocTitleBox.Text?.Trim() ?? "";
         if (title.Length == 0)
         {
             if (!leaving || string.IsNullOrWhiteSpace(DocBodyBox.Text)) return;
             title = UntitledName(DocBodyBox.Text!);
             DocTitleBox.Text = title;
-            state = DocState();
         }
         try
         {
-            var tags = (DocTagsBox.Text ?? "").Split(',', ';').Where(t => !IsCategoryTag(t.Trim())).Concat(SelectedCategoryTag()).ToArray();
-            var body = DocBodyBox.Text ?? "";
-            var template = DocTemplateCheck.IsChecked == true;
-            var folderId = DocFolderBox.SelectedItem is Folder fo ? fo.Id : (long?)null;
-            if (_doc.Id == 0) { var id = _vault.AddDocument(title, body, _doc.Path, template, tags, folderId); _doc = _vault.GetDocuments().First(d => d.Id == id); }
-            else
-            {
-                _vault.UpdateDocument(_doc.Id, title, body, _doc.Path, template, tags, folderId);
-                if (_doc.Title != title) _doc = _doc with { Title = title };
-            }
-            _docSnapshot = state;
+            StoreOpenDocument(title);
+            _docSnapshot = DocState();
             DocPathText.Text = L("Automatisch gespeichert um {0:HH:mm:ss}", DateTime.Now);
         }
         catch (Exception ex) { DocPathText.Text = L("Automatisches Speichern fehlgeschlagen: ") + NetError.Describe(ex); }

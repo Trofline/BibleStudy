@@ -42,10 +42,10 @@ public partial class MainWindow
     {
         var parts = Transcript(chat, fromIndex);
         if (excerpt is null && parts.Count == 0) { StatusText.Text = L("Es gibt noch nichts zu speichern."); return; }
-        var model = string.IsNullOrWhiteSpace(_settings.AiModel) ? L("Standardmodell") : _settings.AiModel;
+        var source = chat.Sources.Count > 0 ? string.Join(", ", chat.Sources) : L("KI");
         var place = _selected is int v ? Label(new BibleStudy.Core.Models.VerseRef(_curBook, _curChapter, v)) : _curBook == "" ? "" : $"{BookName(_curBook)} {_curChapter}";
         var body = new StringBuilder();
-        body.AppendLine(L("> **Beleg: von einer KI.** Gespeichert am {0} · Quelle: Claude (KI), {1}{2}", DateTime.Now.ToString("g"), model, place.Length > 0 ? " · " + L("Stelle im Reader: {0}", place) : ""));
+        body.AppendLine(L("> **Beleg: von einer KI.** Gespeichert am {0} · Quelle: {1}{2}", DateTime.Now.ToString("g"), source, place.Length > 0 ? " · " + L("Stelle im Reader: {0}", place) : ""));
         body.AppendLine("> " + L("⚠ Eine KI kann Fehler machen. Prüfe Aussagen am Bibeltext."));
         body.AppendLine();
         if (excerpt is not null)
@@ -91,6 +91,7 @@ public partial class MainWindow
             var end = at + 1;
             while (end < children.Count && !IsQuestion(children[end])) end++;
             var slice = new AiChat();
+            slice.Sources.AddRange(chat.Sources);
             for (var i = start; i < end && i < children.Count; i++) slice.Messages.Children.Add(CloneForTranscript(children[i]));
             SaveChatNote(slice, 0, null, L("KI-Antwort: {0}", Shorten(Transcript(slice, 0).FirstOrDefault(p => p.User).Text ?? TextOf(block), 40).ReplaceLineEndings(" ")));
         };

@@ -194,7 +194,13 @@ public sealed partial class VaultStore
             var body = Unnumbered(o.Body);
             bool Same(Document d) => Unnumbered(d.Body).Trim() == body.Trim();
             var hit = mineDocs.FirstOrDefault(d => string.Equals(d.Title, o.Title, StringComparison.OrdinalIgnoreCase));
-            if (hit is not null && Same(hit)) continue;
+            if (hit is not null && Same(hit))
+            {
+                // the same text: its tags are joined like those of a mark
+                var allTags = hit.Tags.Union(o.Tags, StringComparer.OrdinalIgnoreCase).ToList();
+                if (allTags.Count != hit.Tags.Count) { SetDocumentTags(hit.Id, allTags, hit.IsTemplate); documents++; }
+                continue;
+            }
             // a copy made by an earlier round (or a copy of a copy) that is here already: nothing new; this made copies pile up before
             var stem = Stem(o.Title);
             if (mineDocs.Any(d => string.Equals(Stem(d.Title), stem, StringComparison.OrdinalIgnoreCase) && Same(d))) continue;

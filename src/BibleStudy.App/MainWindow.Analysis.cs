@@ -58,7 +58,7 @@ public partial class MainWindow
         {
             var go = new Button { Content = _store.IsStrongsIndexed(AnalysisTranslation) ? L("Analyse starten") : L("Analysedaten laden (einmalig)"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Left };
             var info = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
-            go.Click += async (_, _) => { go.IsEnabled = false; await LoadAnalyzerAsync(t => info.Text = t); BuildAnalysisUi(); };
+            go.Click += async (_, _) => { go.IsEnabled = false; await LoadAnalyzerAsync(t => info.Text = t); if (_analyzer is null) go.IsEnabled = true; else BuildAnalysisUi(); };   // not loaded: what went wrong stays to be read
             AnalysisPanel.Children.Add(go); AnalysisPanel.Children.Add(info);
             return;
         }
@@ -146,7 +146,7 @@ public partial class MainWindow
         var verses = _analyzer.Occurrences(id);
         var order = _books.Select((b, i) => (b.Id, i)).ToDictionary(x => x.Id, x => x.i);
         int Pos(VerseRef r) => order.GetValueOrDefault(r.Book, 999);
-        var ot = verses.Count(r => Pos(r) < 39);
+        var ot = verses.Count(r => BookCategories.IsOldTestament(BookCategories.Of(r.Book)));   // not by the place in the list: a New Testament on its own begins with Matthew
         var line = verses.Count == 0 ? L("In der KJV nicht gefunden.") : L("Kommt {0}× vor · Altes Testament {1}× · Neues Testament {2}×", verses.Count, ot, verses.Count - ot);
         _analysisResult.Children.Add(new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap });
 
@@ -193,7 +193,7 @@ public partial class MainWindow
     Control SpreadBars(IReadOnlyList<VerseRef> verses)
     {
         var perBook = verses.GroupBy(r => r.Book).ToDictionary(g => g.Key, g => g.Count());
-        var max = Math.Max(1, perBook.Values.Max());
+        var max = perBook.Values.Append(1).Max();
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 1, Height = 64, Margin = new(0, 6, 0, 0) };
         foreach (var b in _books)
         {

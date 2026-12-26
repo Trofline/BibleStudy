@@ -23,15 +23,15 @@ public partial class MainWindow
     PlanDef[] Plans =>
     [
         new("year", L("Bibel in einem Jahr"), L("Alle 1189 Kapitel, etwa 3 am Tag"), 365, _ => true),
-        new("nt90", L("Neues Testament in 90 Tagen"), L("Alle 260 Kapitel, etwa 3 am Tag"), 90, b => BookIndex(b) >= 39),
+        new("nt90", L("Neues Testament in 90 Tagen"), L("Alle 260 Kapitel, etwa 3 am Tag"), 90, b => BookCategories.IsNewTestament(BookCategories.Of(b.Id))),   // not by the place in the list: a New Testament on its own begins with Matthew
         new("gospels30", L("Die vier Evangelien in 30 Tagen"), L("89 Kapitel, etwa 3 am Tag"), 30, b => Gospels.Contains(b.Id)),
         new("psalms30", L("Psalmen in 30 Tagen"), L("150 Psalmen, 5 am Tag"), 30, b => b.Id == "PSA"),
         new("proverbs31", L("Sprüche in 31 Tagen"), L("Ein Kapitel pro Tag"), 31, b => b.Id == "PRO"),
-        new("ot365", L("Altes Testament in einem Jahr"), L("929 Kapitel, etwa 2 bis 3 am Tag"), 365, b => BookIndex(b) < 39),
+        new("ot365", L("Altes Testament in einem Jahr"), L("929 Kapitel, etwa 2 bis 3 am Tag"), 365, b => BookCategories.IsOldTestament(BookCategories.Of(b.Id))),
         new("bible730", L("Bibel in zwei Jahren"), L("Alle 1189 Kapitel, etwa 1 bis 2 am Tag – gemütlich"), 730, _ => true),
         new("paul30", L("Die Briefe des Paulus in 30 Tagen"), L("87 Kapitel von Römer bis Philemon, etwa 3 am Tag"), 30, b => PaulBooks.Contains(b.Id)),
         new("wisdom60", L("Weisheit und Dichtung in 60 Tagen"), L("Hiob, Psalmen, Sprüche, Prediger, Hoheslied: 243 Kapitel"), 60, b => WisdomBooks.Contains(b.Id)),
-        new("prophets90", L("Die Propheten in 90 Tagen"), L("Jesaja bis Maleachi: 261 Kapitel, etwa 3 am Tag"), 90, b => BookIndex(b) is >= 22 and < 39),
+        new("prophets90", L("Die Propheten in 90 Tagen"), L("Jesaja bis Maleachi: 261 Kapitel, etwa 3 am Tag"), 90, b => ProphetBooks.Contains(b.Id)),
         ..CustomPlans(),
     ];
 
@@ -48,6 +48,7 @@ public partial class MainWindow
 
 
     static readonly string[] PaulBooks = ["ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM"];
+    static readonly string[] ProphetBooks = ["ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL"];
     static readonly string[] WisdomBooks = ["JOB", "PSA", "PRO", "ECC", "SNG"];
 
     int BookIndex(BookInfo b) => _books.ToList().IndexOf(b);
@@ -60,6 +61,7 @@ public partial class MainWindow
     }
 
     int _planDayShown;
+    DateTime _planShownOn;
 
     void BuildPlanUi()
     {
@@ -82,12 +84,13 @@ public partial class MainWindow
         }
 
         var today = Math.Max(1, (DateTime.Today - start.Date).Days + 1);
-        if (_planDayShown == 0) _planDayShown = Math.Min(today, plan.Days);
+        if (_planDayShown == 0 || _planShownOn != DateTime.Today) _planDayShown = Math.Min(today, plan.Days);   // a new day began while the program was open: that one
+        _planShownOn = DateTime.Today;
         var day = Math.Clamp(_planDayShown, 1, plan.Days);
         var all = Enumerable.Range(1, plan.Days).SelectMany(d => PlanDay(plan, d)).ToList();
         var readCount = all.Count(c => _read.Contains(c));
-        var shouldBe = Enumerable.Range(1, Math.Min(today, plan.Days)).SelectMany(d => PlanDay(plan, d)).Count();
-        var behind = Math.Max(0, shouldBe - readCount);
+        // what is due and not read; chapters read ahead do not make up for it ("im Plan" stood there while today's were still open)
+        var behind = Enumerable.Range(1, Math.Min(today, plan.Days)).SelectMany(d => PlanDay(plan, d)).Count(c => !_read.Contains(c));
 
         PlanPanel.Children.Add(new TextBlock { Text = plan.Name, FontSize = 18, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         PlanPanel.Children.Add(new ProgressBar { Minimum = 0, Maximum = Math.Max(1, all.Count), Value = readCount, Height = 8 });

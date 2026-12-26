@@ -140,7 +140,7 @@ public partial class MainWindow
         DocExportBtn.Flyout = export;
         _miOpenFile.Header = L("Datei öffnen"); _miOpenFile.Click += (_, _) => OpenLinkedFile();
         _miFromTemplate.Header = L("Neu aus dieser Vorlage");
-        _miFromTemplate.Click += (_, _) => { if (_doc is { } d) OpenDocument(new Document(0, L("Neu: ") + d.Title, d.Body, null, false, DateTime.Now, d.Tags)); };
+        _miFromTemplate.Click += (_, _) => { AutoSaveDocument(leaving: false); if (_doc is { } d) OpenDocument(new Document(0, L("Neu: ") + d.Title, d.Body, null, false, DateTime.Now, d.Tags)); };
         _miDelete.Header = L("Löschen");
         _miDelete.Click += (_, _) =>
         {
@@ -150,6 +150,7 @@ public partial class MainWindow
         _miCopy.Header = L("Duplizieren");
         _miCopy.Click += (_, _) =>
         {
+            AutoSaveDocument(leaving: false);   // the copy has the text as it stands in the editor
             if (_doc is not { Id: > 0 } d) return;
             _vault.AddDocument(d.Title + L(" (Kopie)"), d.Body, null, d.IsTemplate, d.Tags.ToArray(), d.FolderId);
             RefreshDocs(); RefreshCollection();
@@ -237,5 +238,7 @@ public partial class MainWindow
         DocCategoryBox.SelectedIndex = current is null ? 0 : Math.Max(0, Categories.IndexOf(current) + 1);
     }
 
-    IEnumerable<string> SelectedCategoryTag() => DocCategoryBox.SelectedItem is DocCategory c ? [CategoryPrefix + c.Name] : [];
+    /// <summary>The category chosen in the editor. One this device does not know (made on another one, or deleted from the list) stays on the document unless another is chosen.</summary>
+    IEnumerable<string> SelectedCategoryTag() => DocCategoryBox.SelectedItem is DocCategory c ? [CategoryPrefix + c.Name]
+        : _docStored?.Tags.FirstOrDefault(IsCategoryTag) is { } tag && !Categories.Any(c => string.Equals(CategoryPrefix + c.Name, tag, StringComparison.OrdinalIgnoreCase)) ? [tag] : [];
 }

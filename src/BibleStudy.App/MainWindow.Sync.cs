@@ -164,7 +164,7 @@ public partial class MainWindow
                 _lan.Contacted += name => Dispatcher.UIThread.Post(() => Greet(name));
                 // the imported translations and the read-in commentaries (in the network at home and through the mailbox on the internet)
                 _lan.Bibles = new SyncLibrary(
-                    new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); _corpora.Remove(id); _strongIndexes.Remove(id); })),
+                    new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); ForgetTexts(id); })),
                     new LocalCommentaries(_ownCommentaries, id => Dispatcher.UIThread.Post(() => _commentaryIndex.Remove(id))));
                 _lan.BiblesReceived += names => Dispatcher.UIThread.Post(() => OnBiblesReceived(names));
                 AttachNet();
@@ -231,10 +231,10 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException) { return false; }
     }
 
-    /// <summary>A note or document that is still being written is saved first: it counts as something new for the other devices.</summary>
+    /// <summary>A note, a document or a sermon that is still being written is saved: when the program is left, and before a synchronisation (it counts as something new for the other devices).</summary>
     void SaveOpenEdits()
     {
-        try { AutoSaveDocument(); SaveNoteDraft(); } catch (Exception ex) { ErrorLog.Write(ex); }
+        try { AutoSaveDocument(); SaveNoteDraft(); SaveSermonBeforeVaultChange(); } catch (Exception ex) { ErrorLog.Write(ex); }
     }
 
     bool _phoneWaiting, _phoneWaitStop;
@@ -474,6 +474,7 @@ public partial class MainWindow
             if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
             if (PlanPanel.IsEffectivelyVisible) BuildPlanUi();   // the plan shows what was read
             if (!names.Contains(_vault.Name, StringComparer.OrdinalIgnoreCase)) return;
+            RefreshOpenEdits(); RefreshOpenSermon();
             RefreshLists(); RefreshDocs(); RefreshQueue(); RefreshTodos(); RefreshBookmarks();
             _ = RedrawChapterAsync();   // the marks of the chapter that is open, at once
         }

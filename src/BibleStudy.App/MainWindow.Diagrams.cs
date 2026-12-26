@@ -268,7 +268,7 @@ public partial class MainWindow
     async Task ShowXrefStarAsync(VerseRef r)
     {
         IReadOnlyList<CrossRef> refs;
-        try { refs = (await _hello.GetCrossReferencesAsync(r.Book, r.Chapter, r.Verse)).Take(14).ToList(); }
+        try { refs = (await XrefsOfAsync(r)).Take(14).ToList(); }
         catch (Exception ex) { StatusText.Text = L("Fehler: ") + NetError.Describe(ex); return; }
         if (refs.Count == 0) { StatusText.Text = L("Keine Querverweise gefunden."); return; }
 
@@ -367,7 +367,7 @@ public partial class MainWindow
             ringInfo.Text = L("Lade …");
             var found = await Task.WhenAll(refs.Select(async x =>
             {
-                try { return await _hello.GetCrossReferencesAsync(x.Target.Book, x.Target.Chapter, x.Target.Verse); }
+                try { return await XrefsOfAsync(x.Target); }
                 catch { return (IReadOnlyList<CrossRef>?)null; }
             }));
             between = StarLinks.Between(refs, i => found[i]);
@@ -405,7 +405,7 @@ public partial class MainWindow
         canvas.Background = Res("BsBackground");
         dock.Children.Add(new Viewbox { Child = canvas, Stretch = Stretch.Uniform });
         var win = new Window { Title = L("Querverweis-Stern") + " · " + Label(r), Width = 720, Height = 800, MinWidth = 380, MinHeight = 420, Background = Res("BsBackground"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = dock };
-        win.Closed += (_, _) => _starWindow = null;
+        win.Closed += (_, _) => { if (_starWindow == win) _starWindow = null; };
         _starWindow = win;
         win.Show(this);
     }

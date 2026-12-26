@@ -195,8 +195,13 @@ public sealed class NetCollab : IDisposable
                 reach.CancelAfter(TimeSpan.FromSeconds(8));
                 await client.ConnectAsync(address, port, reach.Token);
             }
-            var link = await NetLink.Open(client.GetStream(), client, true, ct);
-            await link.SendRaw(JsonSerializer.Serialize(new { t = "ask", id = Id, name = Name, token }), ct);
+            NetLink link;
+            using (var hello = CancellationTokenSource.CreateLinkedTokenSource(ct))
+            {
+                hello.CancelAfter(TimeSpan.FromSeconds(10));   // something else may listen on this port and never answer
+                link = await NetLink.Open(client.GetStream(), client, true, hello.Token);
+                await link.SendRaw(JsonSerializer.Serialize(new { t = "ask", id = Id, name = Name, token }), hello.Token);
+            }
             link.RemoteAddress = address;
             using var answer = CancellationTokenSource.CreateLinkedTokenSource(ct);
             answer.CancelAfter(wait);

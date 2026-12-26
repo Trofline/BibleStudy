@@ -304,6 +304,8 @@ public partial class MainWindow
     string PassageLabel(PassageRef p)
     {
         var s = $"{BookName(p.Book)} {p.Chapter}";
+        if (p.ToChapter is int last && last != p.Chapter)   // over the end of a chapter: "Joh 3,16–4,3", "1Mo 1–2"
+            return p.FromVerse is null && p.ToVerse is null ? $"{s}–{last}" : $"{s},{p.FromVerse ?? 1}–{last}" + (p.ToVerse is int to ? "," + to : "");
         if (p.FromVerse is int f) s += "," + f + (p.ToVerse is int t && t != f ? "–" + t : "");
         return s;
     }
@@ -368,7 +370,7 @@ public partial class MainWindow
     static (string Kind, string Text) SplitBlock(string line)
     {
         var m = BlockStart().Match(line);
-        if (!m.Success) return ("", line);
+        if (!m.Success || m.Groups["n"].Success && DocumentLinks.StartsWithNumberedBook(line)) return ("", line);   // "2. Mose 3,14" is a book, its number stays
         var kind = m.Groups["h"].Success ? m.Groups["h"].Value : m.Groups["q"].Success ? ">" : m.Groups["t"].Success ? TaskKind : m.Groups["b"].Success ? "-" : "1.";
         return (kind, line[m.Length..]);
     }
@@ -442,7 +444,7 @@ public partial class MainWindow
         var t = DocBodyBox.Text ?? "";
         var line = t[s..e];
         var m = BlockStart().Match(line);
-        if (!m.Success || m.Groups["h"].Success || caret < s + m.Length) return false;   // headings do not continue; inside the marker Enter works as usual
+        if (!m.Success || m.Groups["h"].Success || caret < s + m.Length || m.Groups["n"].Success && DocumentLinks.StartsWithNumberedBook(line)) return false;   // headings do not continue; inside the marker Enter works as usual
         if (line[m.Length..].Trim().Length == 0) { Splice(s, e, "", s, s); return true; }
         var next = m.Groups["n"].Success ? $"{(long.TryParse(m.Groups["n"].Value, out var number) ? number + 1 : 1)}. " : m.Groups["q"].Success ? "> "
             : m.Groups["t"].Success ? m.Groups["t"].Value + " [ ] " : m.Groups["b"].Value + " ";

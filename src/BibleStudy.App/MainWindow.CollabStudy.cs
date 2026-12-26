@@ -57,7 +57,7 @@ public partial class MainWindow
     {
         var cells = _cells.Where(c => !c.Data.Foreign && c.Data.Col == col && c.Data.T.Id == translationId && c.Tb.Tag is CellInfo).OrderBy(c => c.Data.Number).ToList();
         if (cells.Count == 0) return "";
-        var key = $"{translationId}|{col}|{_curBook}|{_curChapter}|{cells.Count}";
+        var key = $"{translationId}|{col}|{_curBook}|{_curChapter}|{cells.Count}|{cells[0].Tb.GetHashCode()}";   // drawn again (a verse was corrected, say): another text
         if (_printCache.TryGetValue(key, out var known)) return known;
         var sb = new StringBuilder().Append(_curBook).Append(' ').Append(_curChapter);
         foreach (var c in cells) sb.Append('\n').Append(c.Data.Number).Append(':').Append(((CellInfo)c.Tb.Tag!).RawText);
@@ -384,6 +384,7 @@ public partial class MainWindow
         }
         else if (root.TryGetProperty("steps", out var steps) && steps.ValueKind == JsonValueKind.Array)
         {
+            if (_tour is { By: "" } && _iLead) return;   // the own path goes on while this person leads
             var list = new List<StudyPassage>();
             foreach (var e in steps.EnumerateArray().Take(300))
             {
