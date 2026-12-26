@@ -17,11 +17,12 @@ public static class BookNames
         foreach (var line in LanguageGuess.Lines("data/bible_names.tsv.gz"))
         {
             var p = line[1..].Split('\t');
-            if (line[0] == '=') foreach (var k in p[1].Split('|')) one[k] = p[0];
-            else if (line[0] == '?') many[p[0]] = [.. p.Skip(1).Select(x => { var c = x.IndexOf(':'); return (x[..c], x[(c + 1)..].Split(',')); })];
+            if (line[0] == '=') foreach (var k in p[1].Split('|')) one[Dotted(k)] = p[0];
+            else if (line[0] == '?') many[Dotted(p[0])] = [.. p.Skip(1).Select(x => { var c = x.IndexOf(':'); return (x[..c], x[(c + 1)..].Split(',')); })];
             else if (line[0] == '@') lists[p[0]] = p[1];
         }
         return (one, many, lists);
+        static string Dotted(string k) => k.Replace("i\u0307", "i", StringComparison.Ordinal);
     });
 
     /// <summary>The name as it is compared: letters, their marks and digits only, small, in the plain form of each letter; digits of any script as 0–9.</summary>
@@ -35,6 +36,8 @@ public static class BookNames
             var d = CharUnicodeInfo.GetDecimalDigitValue(c);
             if (d >= 0) sb.Append((char)('0' + d));
             else if (c == 'ς') sb.Append('σ');
+            else if (c == 'İ') sb.Append('i');
+            else if (c == '\u0307' && sb.Length > 0 && sb[^1] == 'i') { }   // what is left of a large İ
             else if (char.IsLetter(c) || char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.OtherNumber) sb.Append(c);
         }
         return sb.ToString();
@@ -76,7 +79,7 @@ public static class BookNames
         foreach (var c in key) if (c > '~') { plain = false; break; }
         if (plain) return key;
         var sb = new StringBuilder(key.Length);
-        foreach (var c in key.Normalize(NormalizationForm.FormD)) if (c is not (>= '\u0300' and <= '\u036F')) sb.Append(c);
+        foreach (var c in key.Normalize(NormalizationForm.FormD)) if (c is not (>= '\u0300' and <= '\u036F')) sb.Append(c == 'ı' ? 'i' : c);
         return sb.ToString().Normalize(NormalizationForm.FormC);
     }
 

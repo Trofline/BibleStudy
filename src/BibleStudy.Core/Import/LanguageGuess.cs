@@ -125,7 +125,8 @@ public static class LanguageGuess
     }
 
     /// <summary>The share of the words with letters outside ASCII that are frequent words of some one language: high only when the characters were decoded rightly.</summary>
-    internal static (double Share, int Words) ForeignFit(string text)
+    /// <param name="lone">False: a single Latin letter counts as no word (in Arabic read as Latin every "و" is one).</param>
+    internal static (double Share, int Words) ForeignFit(string text, bool lone = true)
     {
         var (all, by) = Data.Value;
         var hits = new Dictionary<int, int>();
@@ -134,9 +135,30 @@ public static class LanguageGuess
         {
             if (t.All(c => c < 128)) continue;
             n++;
+            if (!lone && t.Length == 1 && t[0] < '\u0250') continue;
             if (by.TryGetValue(t.Normalize(NormalizationForm.FormC), out var list)) foreach (var i in list) hits[i] = hits.GetValueOrDefault(i) + 1;
         }
         return n == 0 ? (0, 0) : (hits.Count == 0 ? 0 : (double)hits.Values.Max() / n, n);
+    }
+
+    /// <summary>The language most texts in this script are in, for scripts that belong to one great language; null for all others.</summary>
+    internal static string? OfScript(string text)
+    {
+        var count = new Dictionary<string, int>(); var all = 0;
+        foreach (var c in text)
+        {
+            if (!char.IsLetter(c)) continue;
+            all++;
+            var code = c switch
+            {
+                >= '\u0980' and <= '\u09FF' => "bn", <= '\u0A7F' and >= '\u0A00' => "pa", <= '\u0AFF' and >= '\u0A80' => "gu", <= '\u0B7F' and >= '\u0B00' => "or", <= '\u0BFF' and >= '\u0B80' => "ta",
+                <= '\u0C7F' and >= '\u0C00' => "te", <= '\u0CFF' and >= '\u0C80' => "kn", <= '\u0D7F' and >= '\u0D00' => "ml", <= '\u0DFF' and >= '\u0D80' => "si", <= '\u0E7F' and >= '\u0E00' => "th", <= '\u0EFF' and >= '\u0E80' => "lo",
+                <= '\u109F' and >= '\u1000' => "my", <= '\u10FF' and >= '\u10A0' => "ka", <= '\u17FF' and >= '\u1780' => "km", <= '\u30FF' and >= '\u3040' => "ja", <= '\uD7A3' and >= '\uAC00' => "ko", <= '\u058F' and >= '\u0530' => "hy", _ => "",
+            };
+            if (code.Length > 0) count[code] = count.GetValueOrDefault(code) + 1;
+        }
+        var top = count.OrderByDescending(x => x.Value).FirstOrDefault();
+        return top.Value * 2 > all ? top.Key : null;
     }
 
     /// <summary>True when most letters of the text belong to a script that runs from right to left (Hebrew, Arabic, Syriac, Thaana, N'Ko …).</summary>

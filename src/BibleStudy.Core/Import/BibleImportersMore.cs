@@ -33,7 +33,7 @@ public static partial class BibleImporters
         foreach (var id in BookData.ExtraIds) { Put(id, id); Put(BookData.NameOf(id, "de"), id); Put(BookData.NameOf(id, "en"), id); }
         foreach (var pair in extra.Split(' ')) { var p = pair.Split(':'); Put(p[0], p[1]); }
         // names as printed in German Bibles (running heads, titles)
-        foreach (var (alias, id) in new[] { ("1. Chronik", "1CH"), ("2. Chronik", "2CH"), ("Hohelied", "SNG"), ("Das Hohelied", "SNG"), ("Das Hohelied Salomos", "SNG"), ("Klagelieder Jeremias", "LAM"), ("Die Klagelieder Jeremias", "LAM"), ("Die Klagelieder", "LAM"), ("Psalmen", "PSA"), ("Die Psalmen", "PSA"), ("Offenbarung des Johannes", "REV") }) Put(alias, id);
+        foreach (var (alias, id) in new[] { ("Matthäusevangelium", "MAT"), ("Markusevangelium", "MRK"), ("Lukasevangelium", "LUK"), ("Johannesevangelium", "JHN"), ("1. Chronik", "1CH"), ("2. Chronik", "2CH"), ("Hohelied", "SNG"), ("Das Hohelied", "SNG"), ("Das Hohelied Salomos", "SNG"), ("Klagelieder Jeremias", "LAM"), ("Die Klagelieder Jeremias", "LAM"), ("Die Klagelieder", "LAM"), ("Psalmen", "PSA"), ("Die Psalmen", "PSA"), ("Offenbarung des Johannes", "REV") }) Put(alias, id);
         return d;
     }
 

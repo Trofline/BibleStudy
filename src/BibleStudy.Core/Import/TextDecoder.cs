@@ -237,7 +237,7 @@ public static partial class TextDecoder
             else if (char.IsLetter(c) && !IsLatin(c) && (mostlyLatin || prev < 128 && char.IsAsciiLetter(prev))) wrong++;
         }
         if (foreign == 0) return (0, 0);
-        var (fit, _) = LanguageGuess.ForeignFit(text);
+        var (fit, _) = LanguageGuess.ForeignFit(text, mostlyLatin);
         // lone letters between ASCII words prove nothing
         if (mostlyLatin) fit *= Math.Min(1, 1.5 * inWords / foreign);
         return (fit * 2 - (double)wrong / foreign + 0.4 * right / foreign, fit);

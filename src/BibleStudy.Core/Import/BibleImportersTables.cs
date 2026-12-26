@@ -31,7 +31,7 @@ public static partial class BibleImporters
             {
                 var v = r[i]?.Trim(); if (string.IsNullOrEmpty(v)) continue;
                 filled[i]++; length[i] += v.Length;
-                if (v.Length <= 8 && v.All(char.IsDigit)) { whole[i]++; max[i] = Math.Max(max[i], Num(v)); }
+                if (v.Length <= 8 && v.All(char.IsDigit)) { whole[i]++; max[i] = Math.Max(max[i], v.TrimStart('0').Length > 4 ? 99_999 : Num(v)); }
             }
         bool Number(int i) => i >= 0 && filled[i] > 0 && whole[i] >= filled[i] * 0.95;
         // the text is the longest column that is no number
@@ -483,7 +483,7 @@ public static partial class BibleImporters
                 {
                     if (key.Length < 60 && Place(key, books.Find) is { } pl) Verse(pl.Book, pl.Chapter, pl.Verse, pl.End, p.Value);
                 }
-                else if (book is null && Whole(key) is { } bc) Walk(p.Value, bc.Book, bc.Chapter, 0, depth + 1);
+                else if (book is null && !HasChapters(p.Value) && Whole(key) is { } bc) Walk(p.Value, bc.Book, bc.Chapter, 0, depth + 1);
                 else if (book is null && key.ToLowerInvariant() is not ("books" or "book" or "verses" or "chapters" or "data" or "bible" or "version" or "results" or "row" or "resultset" or "field") && books.Find(key) is { } named) { c.Title(named, key); Walk(p.Value, named, 0, 0, depth + 1); }
                 else if (book is null && depth <= 1 && p.Value.ValueKind == JsonValueKind.Object && p.Value.EnumerateObject().FirstOrDefault() is { Value.ValueKind: JsonValueKind.Object } first && first.Name.All(char.IsDigit) && first.Name.Length > 0) { _lostName = key; Walk(p.Value, "?", 0, 0, depth + 1); _lostName = ""; }
                 else Walk(p.Value, book, chapter, verse, depth + 1);
@@ -492,6 +492,10 @@ public static partial class BibleImporters
 
         readonly List<string> _pending = [];
         int _index;
+
+        /// <summary>{"1": {"1": "…"}}: under this name stand chapters with verses, so it is a book, even when it ends with a number ("Yohana 1").</summary>
+        static bool HasChapters(JsonElement e) => First(e) is { } chapter && First(chapter) is not null;
+        static JsonElement? First(JsonElement e) => e.ValueKind == JsonValueKind.Object && e.EnumerateObject().FirstOrDefault() is { Name: { Length: > 0 } name } first && name.All(char.IsDigit) ? first.Value : null;
 
         static bool NameOnly(JsonElement e) => Get(e, "name", "book", "abbrev") is not null;
 

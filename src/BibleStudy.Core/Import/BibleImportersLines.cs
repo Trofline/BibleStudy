@@ -186,7 +186,7 @@ public static partial class BibleImporters
             if (text.Length is 0 or > 120 || !sure && text.Any(ch => ch is >= '\uE000' and <= '\uE00F')) return false;
             // (a heading between the number of the chapter and its first verse is one of the text: "A Prayer of Moses", "A Song of loves")
             // "## 1" is a chapter, not the first book (book numbers are only for other formats)
-            if (ChapterOf(text) is var n and > 0 && (sure ? text.Any(char.IsLetter) || chapter == 0 || n == chapter + 1 && (last < 2 || FirstNumber(at) != last + 1) || last > 0 && (FirstNumber(at) is not { } f || f == 1 || f <= last) : text.Any(char.IsLetter) || BareChapter(n, at)))
+            if (ChapterOf(text) is var n and > 0 && (sure ? chapter == 0 || !(last == 0 && n != 1 && n != chapter && n != chapter + 1) && (last < 2 || FirstNumber(at) is not { } on || on <= last) && (text.Any(char.IsLetter) || n == chapter + 1) || last > 0 && (FirstNumber(at) is not { } f || f == 1 || f <= last) : text.Any(char.IsLetter) || BareChapter(n, at)))
             {
                 if (book is null && !text.Any(char.IsLetter)) return true;
                 chapter = n; last = 0; pending.Clear();
@@ -201,7 +201,7 @@ public static partial class BibleImporters
             // or the chapter has begun already ("The letter to Ephesus" in chapter 2 of the Revelation)
             var goesOn = withChapter is not null && withChapter == book && Num(bc.Groups["c"].Value) > chapter || book is not null && last == 0 && (chapter > 1 || chapter == 1 && Array.IndexOf(OneChapter, book) < 0);
             // the page of chapter 1 has the name of the book on it once more
-            if (goesOn && withChapter is null && chapter == 1 && pending.Count == 0 && (books.FindTitle(text) ?? books.Find(text)) == book) { c.Title(book!, text); return true; }
+            if (!isVerse && book is not null && withChapter != book && chapter == 1 && last == 0 && pending.Count == 0 && (books.FindTitle(text) ?? books.Find(text)) == book) { c.Title(book!, text); return true; }
             var before = !sure && !goesOn && text.Length <= 60 && NextLine(at) is { } following && following.Length <= text.Length + 4 && following.StartsWith(text, StringComparison.Ordinal) && MdBookChapter().Match(following) is { Success: true } first && first.Groups["b"].Value == text && Num(first.Groups["c"].Value) == 1;
             if (before) { book = books.FindTitle(text) ?? books.Find(text) ?? Collector.Unknown(text); seen.Add(book); c.Title(book, text); chapter = last = 0; pending.Clear(); return true; }
             // whatever the line says: behind it stand chapter 1 and verse 1, so a book begins ("Levitska", "1", "1 …")

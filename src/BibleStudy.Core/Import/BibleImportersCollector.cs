@@ -400,7 +400,8 @@ public static partial class BibleImporters
                 // a language whose words are not known here: only a text that is clearly another language speaks against it
                 if (!LanguageGuess.Knows(said) && ranked[0].Score < 0.42) return said;
             }
-            return ranked[0].Score >= 0.2 && ranked[0].Score - (ranked.Count > 1 ? ranked[1].Score : 0) >= 0.015 ? ranked[0].Code : said;
+            return ranked[0].Score >= 0.2 && ranked[0].Score - (ranked.Count > 1 ? ranked[1].Score : 0) >= 0.015 ? ranked[0].Code
+                : said ?? (LanguageGuess.OfScript(sb.ToString()) is { } usual && ranked.Take(3).Any(r => r.Code == usual) ? usual : null);
         }
 
         [GeneratedRegex(@"^\s*(?:[\[(]?(\d{1,3})[\]).:]*(?=\s|\p{L}|$)\s*|([א-ת]{1,4})[.:]?\s+)")] private static partial Regex OwnNumber();
