@@ -2390,6 +2390,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Point S(Point p) => surf.TranslatePoint(p, win)!.Value;
     void Drag(Point a, Point b, RawInputModifiers m = default) { win.MouseMove(a, m); win.MouseDown(a, MouseButton.Left, m); for (var i = 1; i <= 8; i++) { win.MouseMove(a + (b - a) * (i / 8.0), m); Pump(1); } win.MouseUp(b, MouseButton.Left, m); Settle(200); }
     void Key2(Key k, RawInputModifiers m = default) { win.KeyPress(k, m, PhysicalKey.None, null); win.KeyRelease(k, m, PhysicalKey.None, null); Settle(120); }
+    // several verses are still chosen in the text behind it: Esc belongs to the card all the same
+    var chosenVerses = F<HashSet<int>>("_selVerses"); chosenVerses.UnionWith([1, 2, 3]);
     var spot = S(new Point(400, 250));
     for (var i = 0; i < 2; i++) { win.MouseMove(spot); win.MouseDown(spot, MouseButton.Left); win.MouseUp(spot, MouseButton.Left); }
     Settle(300); win.KeyTextInput("# Gnade"); Key2(Key.Escape);
