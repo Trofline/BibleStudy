@@ -5631,7 +5631,7 @@
   "Diese KI läuft auf deinem Handy: kostenlos, ohne Schlüssel und ohne Internet. BibleStudy gibt ihr passende Verse mit. Sie ist kleiner als Claude, Gemini oder ChatGPT und irrt sich öfter. Prüfe die Antwort am Text.": "This AI runs on your phone: free, without a key and without internet. BibleStudy gives it verses that fit. It is smaller than Claude, Gemini or ChatGPT and makes more mistakes. Check the answer against the text.",
   "Dieses Handy hat keine eingebaute KI für andere Apps. Das können bisher vor allem iPhones ab dem 15 Pro (mit iOS 26) und neue Android-Handys wie Pixel 9 oder Galaxy S26. Mit einem eigenen Schlüssel geht es auf jedem Handy.": "This phone has no built-in AI for other apps. So far mainly the iPhone 15 Pro and newer (with iOS 26) and new Android phones such as Pixel 9 or Galaxy S26 have one. With your own key it works on every phone.",
   "Du hast schon einen Schlüssel von Claude, Gemini oder ChatGPT? Trag ihn ein. Abgerechnet wird beim Anbieter nach Nutzung.": "Do you already have a key from Claude, Gemini or ChatGPT? Enter it. The provider bills you by use.",
-  "Eigener Schlüssel zuerst, sonst die KI dieses Handys": "Your own key first, otherwise this phone's AI",
+  "Eigener Schlüssel zuerst": "Your own key first",
   "Eingebaute KI des Handys": "The phone's built-in AI",
   "Google AI Studio ist die Seite, auf der Google dir einen kostenlosen Schlüssel für seine KI Gemini gibt. Gemini ist eine KI wie Claude oder ChatGPT. Melde dich mit deinem Google-Konto an, erstelle den Schlüssel und füge ihn hier ein. Es gibt eine Tagesgrenze, und Google darf kostenlose Fragen zum Verbessern nutzen.": "Google AI Studio is the page where Google gives you a free key for its AI, Gemini. Gemini is an AI like Claude or ChatGPT. Sign in with your Google account, create the key and paste it here. There is a daily limit, and Google may use free questions to improve its services.",
   "Immer die KI dieses Handys": "Always this phone's AI",
@@ -5665,5 +5665,8 @@
   "Gemini CLI nimmt hier keine Bilder an, nur Dokumente mit Text. Mit einem Gemini-Schlüssel aus Google AI Studio geht es (Einstellungen → KI).": "Gemini CLI takes no pictures here, only documents with text. It works with a Gemini key from Google AI Studio (Settings → AI).",
   "In dieser Datei steht kein Text.": "There is no text in this file.",
   "Mehr als {0} Dateien oder Bilder gehen nicht mit einer Frage.": "No more than {0} files or pictures fit with one question.",
-  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Tap the paper clip in the AI window and choose a document, a photo or a screenshot. On a computer you can also paste it or drag it in. Then ask something about it."
+  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Tap the paper clip in the AI window and choose a document, a photo or a screenshot. On a computer you can also paste it or drag it in. Then ask something about it.",
+  "Ich bin 18 Jahre oder älter": "I am 18 years or older",
+  "Google erlaubt sie nur Erwachsenen. Bestätige das einmal:": "Google allows it only for adults. Confirm that once:",
+  "Kostenlos und ohne Internet. Bestätige nur einmal, dass du 18 oder älter bist.": "Free and without internet. Just confirm once that you are 18 or older."
 }

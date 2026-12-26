@@ -33,6 +33,14 @@ public partial class MainWindow
             ShowDeviceAi();
             RefreshEmptyChats();
         };
+        AiDeviceAdultCheck.IsChecked = _settings.AiDeviceAdult;
+        AiDeviceAdultCheck.IsCheckedChanged += (_, _) =>
+        {
+            _settings.AiDeviceAdult = AiDeviceAdultCheck.IsChecked == true;
+            SaveSettings();
+            ShowDeviceAi();
+            RefreshEmptyChats();
+        };
         AiDeviceLoadBtn.Click += async (_, _) => await LoadDeviceAiAsync();
         if (CommentaryTranslateBox.Items[2] is ComboBoxItem withAi) withAi.Content = L("Mit der KI (dieses Handys oder eigener Schlüssel)");   // no Claude Code here
         ShowDeviceAi();
@@ -54,8 +62,11 @@ public partial class MainWindow
         catch (Exception ex) { ErrorLog.Write(ex); }
     }
 
+    /// <summary>The AI of this phone is only for adults, and the user has not said yet that they are one.</summary>
+    bool MustConfirmAge => DeviceAi.Current is { AdultsOnly: true } && !_settings.AiDeviceAdult;
+
     /// <summary>Whether the next question goes to the AI of this phone: when it is ready, and no key is stored or the user wants it first.</summary>
-    bool UsesDeviceAi() => DeviceAi.Current is not null && _deviceAi == DeviceAiState.Ready && (_settings.AiDeviceFirst || !ApiKeyStore.Has(ApiProvider));
+    bool UsesDeviceAi() => DeviceAi.Current is not null && _deviceAi == DeviceAiState.Ready && !MustConfirmAge && (_settings.AiDeviceFirst || !ApiKeyStore.Has(ApiProvider));
 
     /// <summary>The lines in the settings: what this phone has, and who answers.</summary>
     void ShowDeviceAi()
@@ -65,16 +76,19 @@ public partial class MainWindow
         var text = _deviceAi switch
         {
             DeviceAiState.Ready => L("{0} ist bereit: kostenlos, ohne Schlüssel und ohne Internet. Deine Fragen bleiben auf dem Handy.", name) + " "
-                + (UsesDeviceAi() ? L("Sie antwortet jetzt.") : L("Jetzt antwortet dein eigener Schlüssel ({0}).", AiApi.DisplayName(ApiProvider))),
+                + (MustConfirmAge ? "" : UsesDeviceAi() ? L("Sie antwortet jetzt.") : L("Jetzt antwortet dein eigener Schlüssel ({0}).", AiApi.DisplayName(ApiProvider))),
             DeviceAiState.TurnedOff => L("Dein iPhone hat {0}, sie ist aber ausgeschaltet. Schalte sie in den iPhone-Einstellungen unter „Apple Intelligence & Siri“ ein.", name),
             DeviceAiState.Preparing => L("Dein Handy lädt {0} gerade. Lass es eine Weile im WLAN, dann geht es von selbst.", name),
             DeviceAiState.Downloadable => L("Dein Handy kann {0} laden, danach antwortet sie kostenlos und ohne Internet. Am besten im WLAN.", name),
             _ => L("Dieses Handy hat keine eingebaute KI für andere Apps. Das können bisher vor allem iPhones ab dem 15 Pro (mit iOS 26) und neue Android-Handys wie Pixel 9 oder Galaxy S26. Mit einem eigenen Schlüssel geht es auf jedem Handy."),
         };
         if (_deviceAi == DeviceAiState.Ready && DeviceAi.Current?.Speaks(Loc.Code) == false) text += " " + L("Deine Sprache spricht sie leider nicht; dafür brauchst du einen eigenen Schlüssel.");
+        var usable = _deviceAi is DeviceAiState.Ready or DeviceAiState.Downloadable or DeviceAiState.Preparing;
+        if (usable && MustConfirmAge) text = text.TrimEnd() + " " + L("Google erlaubt sie nur Erwachsenen. Bestätige das einmal:");
         AiDeviceInfo.Text = text;
-        AiDeviceLoadBtn.IsVisible = _deviceAi == DeviceAiState.Downloadable;
-        AiDeviceFirstFrame.IsVisible = _deviceAi == DeviceAiState.Ready;
+        AiDeviceAdultCheck.IsVisible = usable && DeviceAi.Current is { AdultsOnly: true };
+        AiDeviceLoadBtn.IsVisible = _deviceAi == DeviceAiState.Downloadable && !MustConfirmAge;
+        AiDeviceFirstFrame.IsVisible = _deviceAi == DeviceAiState.Ready && !MustConfirmAge;
     }
 
     async Task LoadDeviceAiAsync()
@@ -260,7 +274,9 @@ public partial class MainWindow
         if (AppPlatform.IsMobile)
         {
             // what the phone itself could do comes first, but only where the user can do something about it
-            if (_deviceAi is DeviceAiState.TurnedOff or DeviceAiState.Downloadable or DeviceAiState.Preparing)
+            if (_deviceAi == DeviceAiState.Ready && MustConfirmAge)
+                Way(L("KI dieses Handys"), L("Kostenlos und ohne Internet. Bestätige nur einmal, dass du 18 oder älter bist."), () => ShowSetting(AiDevicePanel));
+            else if (_deviceAi is DeviceAiState.TurnedOff or DeviceAiState.Downloadable or DeviceAiState.Preparing)
                 Way(L("KI dieses Handys"), _deviceAi switch
                 {
                     DeviceAiState.TurnedOff => L("Kostenlos und ohne Internet. Schalte dafür Apple Intelligence in den iPhone-Einstellungen ein."),

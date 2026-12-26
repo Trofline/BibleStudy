@@ -5631,7 +5631,7 @@
   "Diese KI läuft auf deinem Handy: kostenlos, ohne Schlüssel und ohne Internet. BibleStudy gibt ihr passende Verse mit. Sie ist kleiner als Claude, Gemini oder ChatGPT und irrt sich öfter. Prüfe die Antwort am Text.": "Esta IA funciona en tu móvil: gratis, sin clave y sin internet. BibleStudy le da versículos adecuados. Es más pequeña que Claude, Gemini o ChatGPT y se equivoca más. Comprueba la respuesta en el texto.",
   "Dieses Handy hat keine eingebaute KI für andere Apps. Das können bisher vor allem iPhones ab dem 15 Pro (mit iOS 26) und neue Android-Handys wie Pixel 9 oder Galaxy S26. Mit einem eigenen Schlüssel geht es auf jedem Handy.": "Este móvil no tiene una IA integrada para otras apps. Hasta ahora la tienen sobre todo el iPhone 15 Pro y posteriores (con iOS 26) y móviles Android nuevos como el Pixel 9 o el Galaxy S26. Con una clave propia funciona en cualquier móvil.",
   "Du hast schon einen Schlüssel von Claude, Gemini oder ChatGPT? Trag ihn ein. Abgerechnet wird beim Anbieter nach Nutzung.": "¿Ya tienes una clave de Claude, Gemini o ChatGPT? Introdúcela. El proveedor te cobra según el uso.",
-  "Eigener Schlüssel zuerst, sonst die KI dieses Handys": "Primero la clave propia; si no, la IA de este móvil",
+  "Eigener Schlüssel zuerst": "Primero la clave propia",
   "Eingebaute KI des Handys": "IA integrada del móvil",
   "Google AI Studio ist die Seite, auf der Google dir einen kostenlosen Schlüssel für seine KI Gemini gibt. Gemini ist eine KI wie Claude oder ChatGPT. Melde dich mit deinem Google-Konto an, erstelle den Schlüssel und füge ihn hier ein. Es gibt eine Tagesgrenze, und Google darf kostenlose Fragen zum Verbessern nutzen.": "Google AI Studio es la página donde Google te da una clave gratuita para su IA, Gemini. Gemini es una IA como Claude o ChatGPT. Inicia sesión con tu cuenta de Google, crea la clave y pégala aquí. Hay un límite diario, y Google puede usar las preguntas gratuitas para mejorar.",
   "Immer die KI dieses Handys": "Siempre la IA de este móvil",
@@ -5665,5 +5665,8 @@
   "Gemini CLI nimmt hier keine Bilder an, nur Dokumente mit Text. Mit einem Gemini-Schlüssel aus Google AI Studio geht es (Einstellungen → KI).": "Gemini CLI no acepta aquí imágenes, solo documentos con texto. Funciona con una clave de Gemini de Google AI Studio (Ajustes → IA).",
   "In dieser Datei steht kein Text.": "Este archivo no contiene texto.",
   "Mehr als {0} Dateien oder Bilder gehen nicht mit einer Frage.": "Con una pregunta no caben más de {0} archivos o imágenes.",
-  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Toca el clip en la ventana de la IA y elige un documento, una foto o una captura de pantalla. En el ordenador también puedes pegarlo o arrastrarlo. Después pregunta algo sobre ello."
+  "Tippe im KI-Fenster auf die Büroklammer und wähle ein Dokument, ein Foto oder einen Screenshot. Am Computer geht es auch mit Einfügen oder Hineinziehen. Danach fragst du etwas dazu.": "Toca el clip en la ventana de la IA y elige un documento, una foto o una captura de pantalla. En el ordenador también puedes pegarlo o arrastrarlo. Después pregunta algo sobre ello.",
+  "Ich bin 18 Jahre oder älter": "Tengo 18 años o más",
+  "Google erlaubt sie nur Erwachsenen. Bestätige das einmal:": "Google solo la permite a adultos. Confírmalo una vez:",
+  "Kostenlos und ohne Internet. Bestätige nur einmal, dass du 18 oder älter bist.": "Gratis y sin internet. Solo confirma una vez que tienes 18 años o más."
 }
