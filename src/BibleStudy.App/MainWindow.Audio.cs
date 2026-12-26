@@ -36,7 +36,7 @@ public partial class MainWindow
         _audioTimer.Tick += (_, _) => OnAudioTick();
         AudioBtn.Click += async (_, _) =>
         {
-            if (AudioBar.IsVisible) StopAudio();
+            if (AudioBar.IsVisible && !_speechMode) StopAudio();   // (while the voice reads aloud the bar is its own: the recording takes over from it)
             else await StartAudioAsync(_curBook, _curChapter);
         };
         AudioPlayBtn.Click += async (_, _) =>
@@ -110,7 +110,9 @@ public partial class MainWindow
         _audioLoading++;
         try
         {
+            var from = (_audioBook, _audioChapter);
             if (follow) await GoToAsync(to.Book, to.Chapter);
+            if (from != (_audioBook, _audioChapter)) return;   // closed (or another chapter chosen) while the text was loading
             await StartAudioAsync(to.Book, to.Chapter);
         }
         finally { _audioLoading--; LiveReadingSoon(); }

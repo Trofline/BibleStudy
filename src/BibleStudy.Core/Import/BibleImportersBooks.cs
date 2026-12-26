@@ -278,10 +278,10 @@ public static partial class BibleImporters
         var fonts = new Dictionary<string, int>();
         foreach (Match f in RtfFont().Matches(rtf.Length > 400_000 ? rtf[..400_000] : rtf)) fonts.TryAdd(f.Groups[1].Value, RtfCharset(Num(f.Groups[2].Value), page));
         var lines = new List<string>(); var sb = new StringBuilder();
-        var now = (Skip: false, Super: false, Page: page, Uc: 1); var stack = new Stack<(bool Skip, bool Super, int Page, int Uc)>();
+        var now = (Skip: false, Hidden: false, Super: false, Page: page, Uc: 1); var stack = new Stack<(bool Skip, bool Hidden, bool Super, int Page, int Uc)>();
         var bytes = new List<byte>(); var raised = new StringBuilder(); var depthOfNote = -1; var jump = 0;
         void Raised() { if (raised.Length == 0) return; var t = raised.ToString(); raised.Clear(); if (depthOfNote < 0 && HtmlNumber().IsMatch(t.Trim())) sb.Append("<sup>").Append(t.Trim()).Append("</sup> "); else if (t.Trim().Length > 3 || depthOfNote >= 0) sb.Append(t); }
-        void Put(string t) { if (now.Skip) return; if (now.Super) { raised.Append(t); return; } Raised(); sb.Append(t); }
+        void Put(string t) { if (now.Skip || now.Hidden) return; if (now.Super) { raised.Append(t); return; } Raised(); sb.Append(t); }
         void Bytes() { if (bytes.Count == 0) return; var t = CodePage(now.Page).GetString([.. bytes]); bytes.Clear(); Put(t); }
         void Flush() { Raised(); var l = Whitespace().Replace(sb.ToString(), " ").Trim(); if (l.Length > 0) lines.Add(l); sb.Clear(); }
         for (var i = 0; i < rtf.Length; i++)
@@ -319,7 +319,9 @@ public static partial class BibleImporters
                 case "par" or "line" or "sect" or "page" or "row": if (!now.Skip) { if (depthOfNote >= 0) sb.Append(' '); else Flush(); } break;
                 case "tab" or "cell": Put(" "); break;
                 case "super": now.Super = arg != "0"; break;
-                case "nosupersub" or "plain": now.Super = false; break;
+                case "nosupersub": now.Super = false; break;
+                case "plain": now.Super = now.Hidden = false; break;
+                case "v": now.Hidden = arg != "0"; break;   // hidden text
                 case "f": now.Page = fonts.GetValueOrDefault(arg, page); break;
                 case "uc": now.Uc = Num(arg); break;
                 case "u":

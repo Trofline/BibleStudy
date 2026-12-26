@@ -31,7 +31,7 @@ public partial class MainWindow
             if (q.Class is null && q.Tense is null && q.Voice is null && q.Mood is null && q.Person is null && q.Number is null && q.Gender is null && q.Case is null && q.Word is null)
             { SearchInfo.Text = L("Die Grammatik-Angabe ist leer, z. B. Gram:\"verb aorist passive\"."); return new([], [], "", true); }
             var progress = new Progress<(int Done, int Total)>(p => SearchInfo.Text = L("Lade Grammatikdaten … {0}/{1}", p.Done, p.Total));
-            var words = spec.Hebrew ? _hebrewWords ??= await _syntax.LoadHebrewWordsAsync(progress) : _greekWords ??= await _syntax.LoadGreekWordsAsync(progress);
+            var words = spec.Hebrew ? await HebrewWordsHereAsync(progress) : _greekWords ??= await _syntax.LoadGreekWordsAsync(progress);
             var hits = await Task.Run(() => words.Where(q.Matches).ToList());
             var set = hits.Select(h => new VerseRef(h.Book, h.Chapter, h.Verse)).ToHashSet();
             if (verses is null) verses = set; else verses.IntersectWith(set);

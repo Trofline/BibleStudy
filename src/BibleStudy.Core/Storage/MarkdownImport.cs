@@ -27,7 +27,7 @@ public static partial class MarkdownImport
         string? title = null, verse = null, chapter = null;
         if (text.StartsWith("---\n", StringComparison.Ordinal) && FrontEnd(text) is int end)
         {
-            var lines = text[4..end].Split('\n');
+            var lines = text[4..Math.Max(4, end)].Split('\n');
             for (var i = 0; i < lines.Length; i++)
             {
                 var m = YamlKey().Match(lines[i]);
@@ -191,6 +191,7 @@ public static partial class MarkdownImport
                     if (union is null) { problems.Add(L(Path.GetRelativePath(dir, file), "zu groß zum Zusammenführen")); skipped++; continue; }
                     if (union.TrimEnd() == have && tagsNew.Count == 0) { same++; continue; }
                     store.UpdateDocument(existing.Id, existing.Title, union.TrimEnd(), existing.Path, existing.IsTemplate, existing.Tags.Concat(tagsNew), existing.FolderId);
+                    byTitle[page.Title] = existing with { Body = union.TrimEnd(), Tags = [.. existing.Tags, .. tagsNew] };   // a second file of this title joins what is there now
                     merged++;
                     continue;
                 }

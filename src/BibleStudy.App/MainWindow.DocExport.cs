@@ -102,14 +102,18 @@ public partial class MainWindow
             if (inline)
             {
                 // each verse right under the paragraph that names it, as a quote
-                var mine = verses.Where(v => p.Body.Contains(v.Span)).ToList();
+                // compared as whole references: "John 3:1" is not named by a paragraph that says "John 3:16"
+                static HashSet<string> Named(string x) => [.. DocumentLinks.VerseSpans(x).Select(v => x.Substring(v.Index, v.Length))];
+                var inBody = Named(p.Body);
+                var mine = verses.Where(v => inBody.Contains(v.Span)).ToList();
                 if (mine.Count > 0)
                 {
                     var paras = text.ReplaceLineEndings("\n").Split("\n\n").ToList();
                     var done = new HashSet<string>();
                     for (var i = 0; i < paras.Count; i++)
                     {
-                        var add = mine.Where(v => paras[i].Contains(v.Span) && done.Add(v.Span)).Select(v => v.Quote.TrimEnd()).ToList();
+                        var here = Named(paras[i]);
+                        var add = mine.Where(v => here.Contains(v.Span) && done.Add(v.Span)).Select(v => v.Quote.TrimEnd()).ToList();
                         if (add.Count > 0) paras[i] += "\n\n" + string.Join("\n\n", add);
                     }
                     text = string.Join("\n\n", paras);

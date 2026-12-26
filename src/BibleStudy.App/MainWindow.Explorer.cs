@@ -471,6 +471,7 @@ public partial class MainWindow
     {
         UpdateVaultTopText();   // the folder new marks go into may have been renamed or deleted
         RefreshExplorer();
+        RefreshOpenEdits();
         _exQuiet = true;
         try { RefreshCollection(); RefreshNotesTree(); } finally { _exQuiet = false; }
     }
@@ -937,6 +938,9 @@ public partial class MainWindow
         if (items.Count == 0) return;
         var trash = new List<long>();
         var touchedText = false;
+        // what is open and not saved yet goes along into the trash, and an open document is closed before it goes
+        if (_noteRef is { } shown && items.Any(i => i.Kind == ExKind.Note && i.Ref == shown)) SaveNoteDraft();
+        if (_doc is { Id: > 0 } open && DocEditorPanel.IsVisible && items.Any(i => i.Kind == ExKind.Doc && i.Id == open.Id)) CloseDocument();
         foreach (var i in items)
         {
             long t = 0;
@@ -944,7 +948,7 @@ public partial class MainWindow
             {
                 case ExKind.Folder: t = _vault.TrashFolder(i.Id); _exOpen.Remove(i.Id); break;
                 case ExKind.Mark: t = _vault.TrashMark(i.Id); touchedText |= t > 0; break;
-                case ExKind.Doc: t = _vault.TrashDocument(i.Id); if (t > 0 && _doc is { } open && open.Id == i.Id && DocEditorPanel.IsVisible) CloseDocument(); break;
+                case ExKind.Doc: t = _vault.TrashDocument(i.Id); break;
                 case ExKind.Note when i.Ref is { } r:
                     t = _vault.TrashNote(r);
                     if (t > 0 && _noteRef == r) LoadNote("");

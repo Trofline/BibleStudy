@@ -468,7 +468,9 @@ public partial class MainWindow
         }
         if (e.Handled) return;
         var ctrl = e.KeyModifiers.HasFlag(Mods.Ctrl) && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt);
-        if (e.Key == Key.Escape && (_sel is not null || _selVerses.Count > 1) && !FocusInExplorer())
+        // only where the chosen text is seen: elsewhere (a card of the canvas, a to-do being changed) Escape belongs to what is written there
+        if (e.Key == Key.Escape && (_sel is not null || _selVerses.Count > 1) && !FocusInExplorer()
+            && ReaderHost.IsEffectivelyVisible && !Home.IsVisible && (!TextFieldHasFocus() || NoteEditor.IsFocused))
         {
             ClearTextSelection(true);
             if (_selVerses.Count > 1 && _selected is int keep) { SelectVerse(keep); }

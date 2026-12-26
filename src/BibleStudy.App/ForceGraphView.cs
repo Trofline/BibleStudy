@@ -34,6 +34,7 @@ sealed class ForceGraphView : Control
     int _selected = -1, _hover = -1, _drag = -1, _ticks;
     double _cx, _cy, _scale = 1;
     Point? _panFrom; Vector _panCenter; bool _moved;
+    Point _pressedAt;
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     readonly Random _rng = new(7);
     string? _centerKey;
@@ -66,6 +67,7 @@ sealed class ForceGraphView : Control
     {
         _nodes.Clear(); _index.Clear(); _edges.Clear();
         _pos = []; _vel = []; _selected = -1; _hover = -1; _cx = 0; _cy = 0; _scale = 1; _centerKey = centerKey; _autoFit = true;
+        _drag = -1; _panFrom = null;   // a node that is held belongs to the old network
         Merge(data);
         Fit();
         Selected?.Invoke(null);
@@ -253,7 +255,7 @@ sealed class ForceGraphView : Control
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         var p = e.GetPosition(this);
-        _moved = false;
+        _moved = false; _pressedAt = p;
         var hit = HitTest(p);
         if (hit >= 0)
         {
@@ -268,6 +270,8 @@ sealed class ForceGraphView : Control
         var p = e.GetPosition(this);
         if (_drag >= 0)
         {
+            // a finger never rests quite still: up to a few pixels it is a tap that chooses the node
+            if (!_moved && Math.Abs(p.X - _pressedAt.X) + Math.Abs(p.Y - _pressedAt.Y) <= 6) return;
             _moved = true; _autoFit = false; _pos[_drag] = ToWorld(p); _vel[_drag] = default;
             if (!_timer.IsEnabled) { _ticks = 400; _timer.Start(); }
             InvalidateVisual();
@@ -298,8 +302,11 @@ sealed class ForceGraphView : Control
         _drag = -1; _panFrom = null;
     }
 
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { base.OnPointerCaptureLost(e); _drag = -1; _panFrom = null; }
+
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
+        if (e.Delta.Y == 0) return;   // a wheel turned sideways
         var p = e.GetPosition(this);
         var before = ToWorld(p);
         _autoFit = false;

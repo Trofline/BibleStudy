@@ -2,6 +2,39 @@ namespace BibleStudy.Core.Storage;
 
 public sealed partial class VaultStore
 {
+    static bool SameMarkRow(Mark a, Mark b) =>
+        a.Id == b.Id && a.Ref == b.Ref && a.LastVerse == b.LastVerse && a.TranslationId == b.TranslationId && a.Start == b.Start && a.End == b.End
+        && a.Color == b.Color && a.Note == b.Note && a.FolderId == b.FolderId && a.Tags.SequenceEqual(b.Tags);
+
+    /// <summary>
+    /// Takes one step of marking back: <paramref name="before"/> are the marks of the chapter before the step, <paramref name="after"/> those right after it.
+    /// Only what the step itself changed goes back. A mark that came later (from another device, from a friend) or whose note was written since stays as it is;
+    /// the marks keep their numbers and the places corrected by hand (<paramref name="places"/>). A folder that is gone by now is left out.
+    /// </summary>
+    public void UndoMarks(IReadOnlyList<Mark> before, IReadOnlyList<Mark> after, IReadOnlyList<(long Mark, string Translation, int Verse, int Start, int End)> places)
+    {
+        var folders = GetFolders().Select(f => f.Id).ToHashSet();
+        var now = GetMarks().ToDictionary(m => m.Id);
+        var was = before.ToDictionary(m => m.Id);
+        var then = after.ToDictionary(m => m.Id);
+        // made by the step (or made anew under a number that became free)
+        bool SameSpan(Mark a, Mark b) => a.Ref == b.Ref && a.LastVerse == b.LastVerse && a.TranslationId == b.TranslationId && a.Start == b.Start && a.End == b.End;
+        DeleteMarks(after.Where(m => !(was.TryGetValue(m.Id, out var b) && SameSpan(b, m)) && now.TryGetValue(m.Id, out var n) && SameSpan(n, m)).Select(m => m.Id).ToList());
+        foreach (var m in before)
+        {
+            if (then.TryGetValue(m.Id, out var a) && SameSpan(a, m))
+            {
+                // still there after the step: only its color, note, folder or tags may have changed
+                if (SameMarkRow(a, m) || !now.TryGetValue(m.Id, out var n) || !SameSpan(n, m)) continue;
+                UpdateMark(m.Id, n.Color == a.Color ? m.Color : n.Color, n.Note == a.Note ? m.Note : n.Note,
+                    n.FolderId == a.FolderId ? (m.FolderId is long f && folders.Contains(f) ? f : null) : n.FolderId, n.Tags.SequenceEqual(a.Tags) ? m.Tags : n.Tags);
+                continue;
+            }
+            var id = RestoreMark(m with { FolderId = m.FolderId is long folder && folders.Contains(folder) ? folder : null });
+            foreach (var p in places.Where(p => p.Mark == m.Id)) SetMarkPlace(id, p.Translation, p.Verse, p.Start, p.End);
+        }
+    }
+
     /// <summary>
     /// Whether these marks can become one: at least two, all marks of whole verses, in one chapter, and the verses follow each other without a gap.
     /// </summary>

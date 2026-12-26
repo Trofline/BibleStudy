@@ -36,7 +36,7 @@ public partial class MainWindow
         ExportBtn.Click += async (_, _) => await ExportAsync();
         ExportAllBtn.Click += async (_, _) => await ExportAllAsync();
         MergeUndoBtn.Click += async (_, _) => await UndoMergeAsync();
-        MergeUndoBtn.IsVisible = Directory.Exists(MergeUndoDir);
+        MergeUndoBtn.IsVisible = File.Exists(Path.Combine(MergeUndoDir, "list.txt"));
         ImportBtn.Click += async (_, _) => await ImportAsync();
         GuestImportBtn.Click += async (_, _) => await ImportAsync(guest: true);
         Closed += (_, _) => { _speech?.Dispose(); _voiceCts?.Cancel(); _voice.Dispose(); BibleStudy.Core.OllamaClient.StopStarted(); };
@@ -58,15 +58,17 @@ public partial class MainWindow
         if (_grundtextOtherShown) { GrundtextDetail.Children.Clear(); _grundtextOtherShown = false; }
         try
         {
-            if (!_interlinear.TryGetValue((r.Book, r.Chapter), out var chapter))
-                _interlinear[(r.Book, r.Chapter)] = chapter = await _hello.GetInterlinearAsync(r.Book, r.Chapter);
+            var place = await InterlinearPlaceAsync(r);
+            if (!_interlinear.TryGetValue((r.Book, place.Chapter), out var chapter))
+                _interlinear[(r.Book, place.Chapter)] = chapter = await _hello.GetInterlinearAsync(r.Book, place.Chapter);
             if (run != _grundtextRun) return; // the user moved on
-            if (!chapter.TryGetValue(r.Verse, out var words) || words.Count == 0) { GrundtextInfo.Text = L("{0} · keine Grundtextdaten für diesen Vers.", Label(r)); return; }
+            if (!chapter.TryGetValue(place.Verse, out var words) || words.Count == 0) { GrundtextInfo.Text = L("{0} · keine Grundtextdaten für diesen Vers.", Label(r)); return; }
             var hebrew = words[0].IsHebrew;
             GrundtextPanel.FlowDirection = hebrew ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             ShowGrundtextVerse(words);
             foreach (var w in words) GrundtextPanel.Children.Add(WordCell(w));
-            GrundtextInfo.Text = L("{0} · {1}, {2} Wörter. Wort anklicken: Wörterbuch.", Label(r), (hebrew ? L("Hebräisch (von rechts nach links)") : L("Griechisch")), words.Count);
+            GrundtextInfo.Text = L("{0} · {1}, {2} Wörter. Wort anklicken: Wörterbuch.", Label(r), (hebrew ? L("Hebräisch (von rechts nach links)") : L("Griechisch")), words.Count)
+                + (place == (r.Chapter, r.Verse) ? "" : " " + L("Im Grundtext zählt dieser Vers als {0}.", $"{place.Chapter}:{place.Verse}"));
             GrundtextSource.Text = HelloAoProvider.InterlinearAttribution + " · " + StrongsDictionary.Attribution;
             GrundtextCheckBtn.IsVisible = !AppPlatform.IsMobile;   // Claude Code runs on a computer only
         }
@@ -160,17 +162,21 @@ public partial class MainWindow
         var query = StrongSearchBox.Text ?? "";
         if (string.IsNullOrWhiteSpace(query)) return;
         StrongInfo.Text = L("Suche …");
+        var run = ++_strongRun;
         try
         {
-            _strongResults = (await _strongs.SearchAsync(query)).ToList();
+            var found = (await _strongs.SearchAsync(query)).ToList();
+            if (run != _strongRun) return;   // the next word was asked for meanwhile
+            _strongResults = found;
             StrongList.ItemsSource = _strongResults.Select(e => new Entry(default, L("{0}  {1}  ({2})\n{3}", e.Id, e.Lemma, e.Translit, Shorten((e.Definition.Length > 0 ? e.Definition : e.KjvUsage).Trim(), 90)))).ToList();
             StrongInfo.Text = _strongResults.Count == 0 ? L("Nichts gefunden.") : L("{0} Treffer{1} · Treffer anklicken für Details", _strongResults.Count, (_strongResults.Count >= 60 ? L(" (erste 60)") : ""));
             StrongDetail.Children.Clear();
             LayoutStrong();
             if (_strongResults.Count == 1) await ShowStrongDetailAsync(_strongResults[0]);
         }
-        catch (Exception ex) { StrongInfo.Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { if (run == _strongRun) StrongInfo.Text = L("Wörterbuch nicht verfügbar: ") + NetError.Describe(ex); }
     }
+    int _strongRun;
 
     /// <summary>Without an open entry the hit list gets all the room. With one, the list shrinks to what it needs
     /// (a few rows at most, then it scrolls) and the dictionary entries below get the rest of the height.</summary>
@@ -236,6 +242,7 @@ public partial class MainWindow
     internal void ExportToPath(string path)
     {
         var snapshot = Path.Combine(Path.GetTempPath(), $"bs_{Guid.NewGuid():N}.db");
+        SaveOpenEdits();   // what was typed a moment ago belongs into the file too
         try
         {
             _vault.BackupTo(snapshot);
@@ -311,6 +318,7 @@ public partial class MainWindow
 
     void ApplyImportedSettings(ZipArchive zip)
     {
+        try
         {
             if (zip.GetEntry("settings.json") is { } settingsEntry)
             {
@@ -318,7 +326,8 @@ public partial class MainWindow
                 if (JsonSerializer.Deserialize<AppSettings>(reader.ReadToEnd()) is { } imported)
                 {
                     // colours and two switches only: the AI instruction of someone else's vault does not replace your own
-                    _settings.CustomColors = imported.CustomColors.Where(c => NormalizeHex(c) is not null).Take(30).ToList();
+                    // (your own colors stay in front, those of the file are added: replaced by them they were gone for good)
+                    _settings.CustomColors = [.. _settings.CustomColors, .. imported.CustomColors.Where(c => NormalizeHex(c) is not null && !_settings.CustomColors.Contains(c, StringComparer.OrdinalIgnoreCase)).Take(30)];
                     _settings.DefaultColor = NormalizeHex(imported.DefaultColor) ?? _settings.DefaultColor;
                     foreach (var (hex, nm) in imported.ColorNames.Take(40))   // meanings of the colors; yours stay where both name the same color
                         if (NormalizeHex(hex) is { } key && nm.Trim() is { Length: > 0 } t && !_settings.ColorNames.ContainsKey(key)) _settings.ColorNames[key] = t.Length > 30 ? t[..30] : t;
@@ -333,5 +342,7 @@ public partial class MainWindow
                 }
             }
         }
+        // the vault itself is already in its place: unreadable settings beside it are no reason to call the import failed
+        catch (Exception ex) when (ex is JsonException or ArgumentNullException or NullReferenceException or InvalidDataException) { ErrorLog.Write(ex); }
     }
 }

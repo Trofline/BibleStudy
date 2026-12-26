@@ -102,6 +102,7 @@ public partial class MainWindow
         _backingUp = true;
         BackupNowBtn.IsEnabled = false;
         AutoBackupInfo.Text = L("Sichere deine Daten …");
+        if (manual) SaveOpenEdits();   // what was typed a moment ago belongs into the backup too
         try
         {
             var folder = BackupFolder;

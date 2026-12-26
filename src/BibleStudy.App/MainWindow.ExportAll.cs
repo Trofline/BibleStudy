@@ -79,6 +79,7 @@ public partial class MainWindow
     internal void WriteVaultsZip(string path, IReadOnlyList<(string Source, string Name)> vaults, bool guestWork, IReadOnlyList<string>? bibles = null)
     {
         var temp = new List<string>();
+        SaveOpenEdits();   // what was typed a moment ago belongs into the file too
         try
         {
             if (File.Exists(path)) File.Delete(path);
@@ -240,6 +241,9 @@ public partial class MainWindow
     internal async Task MergeGuestWorkAsync(string path)
     {
         var dir = Path.Combine(Path.GetTempPath(), $"bs_merge_{Guid.NewGuid():N}");
+        var undo = new List<string>();
+        // written after every vault: when a later one is damaged, what was already mixed in can still be taken back
+        void KeepUndo() { File.WriteAllLines(Path.Combine(MergeUndoDir, "list.txt"), undo); MergeUndoBtn.IsVisible = true; }
         try
         {
             await SwitchVaultAsync(_vault.Name);   // what is open is saved first
@@ -248,7 +252,7 @@ public partial class MainWindow
             Directory.CreateDirectory(dir);
             if (Directory.Exists(MergeUndoDir)) Directory.Delete(MergeUndoDir, true);
             Directory.CreateDirectory(MergeUndoDir);
-            var undo = new List<string>();
+            MergeUndoBtn.IsVisible = false;   // the merge before this one can no longer be taken back
             var review = new MergeReview([], []);
             using var zip = ZipFile.OpenRead(path);
             var total = new MergeResult(0, 0, 0, 0, 0);
@@ -266,6 +270,7 @@ public partial class MainWindow
                     var snap = Path.Combine(MergeUndoDir, $"{undo.Count}.db");
                     StoreOf(name).BackupTo(snap);
                     undo.Add($"restore\t{name}\t{snap}");
+                    KeepUndo();
                     if (zip.GetEntry(BundleDir + given + BaseEntry) is { } baseEntry)
                     {
                         var basePath = db + ".base";
@@ -283,14 +288,13 @@ public partial class MainWindow
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                     File.Copy(db, target);
                     undo.Add($"new\t{name}");
+                    KeepUndo();
                 }
                 _readStore.MergeFrom(db);
                 first ??= name;
             }
             if (first is null) throw new InvalidDataException(L("Die Datei enthält keinen Vault (vault.db)."));
-            File.WriteAllLines(Path.Combine(MergeUndoDir, "list.txt"), undo);
             _lastMerge = review;
-            MergeUndoBtn.IsVisible = true;
             await SwitchVaultAsync(first);
             BackupInfo.Text = L("Eingemischt: {0} Markierungen, {1} Notizen, {2} Dokumente, {3} weitere Einträge. An {4} Stellen unterschieden sich beide, dort ist beides behalten.", total.Marks, total.Notes, total.Documents, total.Others, total.Conflicts);
         }
@@ -311,11 +315,15 @@ public partial class MainWindow
         var lines = File.ReadAllLines(file).Select(l => l.Split('\t')).ToList();
         var restored = lines.Where(p => p[0] == "restore").Select(p => p[1]).ToList();
         var fresh = lines.Where(p => p[0] == "new").Select(p => p[1]).ToList();
-        var stay = restored.FirstOrDefault() ?? VaultNames().FirstOrDefault(n => !fresh.Contains(n)) ?? "Standard";
+        var stay = restored.FirstOrDefault(n => Directory.Exists(Path.Combine(_root, "vaults", n))) ?? VaultNames().FirstOrDefault(n => !fresh.Contains(n)) ?? "Standard";
         await SwitchVaultAsync(stay, alreadySaved: true);
         _otherVaults.Clear();
         SqliteConnection.ClearAllPools();
-        foreach (var p in lines.Where(p => p[0] == "restore")) File.Copy(p[2], Path.Combine(_root, "vaults", p[1], "vault.db"), true);
+        foreach (var p in lines.Where(p => p[0] == "restore"))
+        {
+            Directory.CreateDirectory(Path.Combine(_root, "vaults", p[1]));   // the vault was deleted or renamed since
+            File.Copy(p[2], Path.Combine(_root, "vaults", p[1], "vault.db"), true);
+        }
         foreach (var n in fresh) { var d = Path.Combine(_root, "vaults", n); if (Directory.Exists(d)) Directory.Delete(d, true); }
         SqliteConnection.ClearAllPools();
         Directory.Delete(MergeUndoDir, true);
@@ -327,8 +335,9 @@ public partial class MainWindow
 
     async Task UndoMergeAsync()
     {
-        if (await AskAsync(L("Einmischen rückgängig"), L("Die Vaults werden so wiederhergestellt, wie sie direkt vor dem letzten Einmischen waren. Was du seitdem in ihnen geändert hast, geht dabei verloren."), L("Rückgängig machen"), L("Abbrechen")) == 0)
-            await UndoMergeCoreAsync();
+        if (await AskAsync(L("Einmischen rückgängig"), L("Die Vaults werden so wiederhergestellt, wie sie direkt vor dem letzten Einmischen waren. Was du seitdem in ihnen geändert hast, geht dabei verloren."), L("Rückgängig machen"), L("Abbrechen")) != 0) return;
+        try { await UndoMergeCoreAsync(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException) { BackupInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
     }
 
     /// <summary>After a merge: for each place where both differ mine, theirs or both; and what was deleted as a guest can be deleted here too (nothing is ticked at first).</summary>

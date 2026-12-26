@@ -368,7 +368,7 @@ public partial class MainWindow
         {
             var stamp = File.GetLastWriteTimeUtc(path);
             if (_matCache.TryGetValue(path, out var cached) && cached.Stamp == stamp) doc = cached.Doc;
-            else { var media = MaterialCacheDir(path, stamp); doc = await Task.Run(() => MaterialReader.Read(path, media)); _matCache[path] = (stamp, doc); }
+            else { var media = MaterialCacheDir(path, stamp); doc = await Task.Run(() => MaterialReader.Read(path, media)); if (!doc.Unread) _matCache[path] = (stamp, doc); }
         }
         catch (Exception ex) { doc = new MaterialDoc(path, [], ex.Message); }
         if (version != _matShowVersion || !string.Equals(_matCurrent, path, StringComparison.OrdinalIgnoreCase)) return;   // another file was chosen meanwhile
@@ -585,10 +585,10 @@ public partial class MainWindow
         if (result.Error is { } error)
         {
             // the pages cannot be drawn (a protected or broken file): the text is the next best thing
-            _matInfo.Text = L("Die Seiten lassen sich nicht als Bild zeigen ({0}); hier ist der Text.", error);
             _matPdfText = true;
             await ShowMaterialAsync(path);
             _matPdfText = false;
+            if (string.Equals(_matCurrent, path, StringComparison.OrdinalIgnoreCase)) _matInfo.Text = L("Die Seiten lassen sich nicht als Bild zeigen ({0}); hier ist der Text.", error);
             return;
         }
         for (var i = 0; i < result.Files.Count; i++)
@@ -602,7 +602,11 @@ public partial class MainWindow
                 page.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
                 _matView.Children.Add(page);
             }
-            catch (Exception ex) { _matView.Children.Add(new TextBlock { Text = ex.Message, TextWrapping = TextWrapping.Wrap }); }
+            catch (Exception ex)
+            {
+                _matView.Children.Add(new TextBlock { Text = ex.Message, TextWrapping = TextWrapping.Wrap });
+                try { File.Delete(result.Files[i]); } catch (Exception del) when (del is IOException or UnauthorizedAccessException) { }   // half written (the program ended meanwhile): drawn again the next time
+            }
         }
         var next = from + result.Files.Count;
         _pdfNextPage = next; _pdfCount = result.Count;

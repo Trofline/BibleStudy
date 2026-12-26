@@ -185,7 +185,7 @@ public partial class MainWindow
         var chapter = ArgInt(a, "chapter") ?? 1;
         if (!SyntaxProvider.IsAvailable(book.Id)) return Err("There is no original-text grammar data for this book.");
         List<GrammarWord> words; List<DSentence> sentences;
-        try { words = await _syntax.LoadChapterWordsAsync(book.Id, chapter); sentences = await SentencesOfAsync(book.Id, chapter); }
+        try { words = await ChapterGrammarAsync(book.Id, chapter); sentences = await SentencesOfAsync(book.Id, chapter); }
         catch (Exception ex) when (ex is HttpRequestException or IOException) { return Err("The grammar data could not be loaded: " + ex.Message); }
         if (words.Count == 0) return Err($"No grammar data for {book.Id} {chapter}.");
         var from = ArgInt(a, "verse_from") ?? 1;

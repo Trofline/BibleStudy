@@ -153,7 +153,7 @@ public partial class MainWindow
 
     Progress<(int Done, int Total)> GrammarProgress() => new(p => SearchInfo.Text = L("Lade Grammatikdaten … {0}/{1}", p.Done, p.Total));
     async Task<List<GrammarWord>> GreekWordsAsync() => _greekWords ??= await _syntax.LoadGreekWordsAsync(GrammarProgress());
-    async Task<List<GrammarWord>> HebrewWordsAsync() => _hebrewWords ??= await _syntax.LoadHebrewWordsAsync(GrammarProgress());
+    Task<List<GrammarWord>> HebrewWordsAsync() => HebrewWordsHereAsync(GrammarProgress());
 
     /// <summary>Greek for a G number or Greek letters, Hebrew for an H number or Hebrew letters, otherwise both testaments.</summary>
     async Task<List<List<GrammarWord>>> CorporaForAsync(string term)

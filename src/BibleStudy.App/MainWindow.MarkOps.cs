@@ -24,6 +24,8 @@ public partial class MainWindow
     {
         /// <summary>The places corrected by hand of these marks in other translations (they would be lost with the marks put back).</summary>
         public List<(long Mark, string Translation, int Verse, int Start, int End)> Places { get; init; } = [];
+        /// <summary>The marks of the chapter right after the step: taking it back touches only what the step itself changed.</summary>
+        public List<Mark>? After { get; set; }
     }
 
     readonly List<UndoStep> _markUndo = [];
@@ -37,6 +39,12 @@ public partial class MainWindow
         var places = _vault.GetMarkPlaces().Where(p => ids.Contains(p.Key.Mark)).Select(p => (p.Key.Mark, p.Key.Translation, p.Key.Verse, p.Value.Start, p.Value.End)).ToList();
         _markUndo.Add(new UndoStep(_vault.Name, book, chapter, marks, Jump: jump) { Places = places });
         if (_markUndo.Count > 40) _markUndo.RemoveAt(0);
+        // the change follows in the same go; once it is done, the marks as they are then are kept too (the step is looked up again: it gets its trash with "with")
+        var vault = _vault;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_markUndo.FirstOrDefault(s => ReferenceEquals(s.Marks, marks)) is { After: null } step) step.After = vault.GetMarks(book, chapter);
+        }, DispatcherPriority.Send);
     }
 
     async Task UndoMarksAsync()
@@ -46,14 +54,10 @@ public partial class MainWindow
         if (step.Vault != _vault.Name) { _markUndo.Clear(); StatusText.Text = L("Nichts rückgängig zu machen."); return; }
         _markUndo.RemoveAt(_markUndo.Count - 1);
         if (step.Jump && (step.Book != _curBook || step.Chapter != _curChapter)) await GoToAsync(step.Book, step.Chapter);
-        _vault.DeleteMarks(_vault.GetMarks(step.Book, step.Chapter).Select(m => m.Id));
-        foreach (var m in step.Marks)
-        {
-            var id = _vault.AddMark(m.TranslationId, m.Ref, m.Start, m.End, m.Text, m.Color, m.Note, m.FolderId, m.Tags, m.EndVerse);
-            foreach (var p in step.Places.Where(p => p.Mark == m.Id)) _vault.SetMarkPlace(id, p.Translation, p.Verse, p.Start, p.End);
-        }
+        _vault.UndoMarks(step.Marks, step.After ?? _vault.GetMarks(step.Book, step.Chapter), step.Places);
         foreach (var t in step.Trash ?? []) _vault.DeleteFromTrash(t);
         HideUndoToast();
+        if (_editMark is { } open) LoadEditor(open.Id);   // the mark open in the editor may be another one now, or gone
         ClearTextSelection(true);
         RefreshCollection(); RefreshCells();
         StatusText.Text = L("Markierung rückgängig gemacht.");
@@ -175,7 +179,10 @@ public partial class MainWindow
                 folder = firstOld.FolderId;
                 tags = g.Absorbed.SelectMany(m => m.Tags).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                 if (g.Absorbed.Count == 1 && g.Absorbed[0].Ref.Verse == fv && g.Absorbed[0].Start == fs && g.Absorbed[0].LastVerse == lv && g.Absorbed[0].End == le)
+                {
+                    _markUndo.RemoveAt(_markUndo.Count - 1);   // nothing changed: no step to take back
                     return Loc.Quote(Shorten(SelectedText(), 40));   // already marked like this: nothing to extend
+                }
                 foreach (var old in g.Absorbed) _vault.DeleteMark(old.Id);
                 touching = [.. touching.Where(m => !g.Absorbed.Any(a => a.Id == m.Id))];
             }

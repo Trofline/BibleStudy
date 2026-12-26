@@ -83,7 +83,8 @@ public partial class MainWindow
 
     async Task SearchOwnWordsAsync(string text)
     {
-        if (_searching || TranslationBox.SelectedItem is not TranslationInfo t) return;
+        if (TranslationBox.SelectedItem is not TranslationInfo t) return;
+        if (_searching) { _searchNext = () => SearchOwnWordsAsync(text); return; }
         // a passage is a passage in this search too
         if (PassageParser.Parse(text, out _) is { Count: > 0 }) { await SearchAsync(); return; }
         if (!MeaningPack.IsReady(_root)) { OfferMeaningPack(); return; }
@@ -132,7 +133,7 @@ public partial class MainWindow
             OfferMeaningPack();
         }
         catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
-        finally { _searching = false; ShowSearchSkeleton(false); }
+        finally { SearchDone(); }
     }
 
     Task? _meaningDownload;

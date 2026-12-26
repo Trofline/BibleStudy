@@ -43,6 +43,7 @@ public partial class MainWindow
         ToolTip.SetTip(dot, L("Ziehen, um die Spalte zu verschieben"));
         var dragging = false;
         dot.PointerPressed += (_, e) => { dragging = true; e.Pointer.Capture(dot); e.Handled = true; };
+        dot.PointerCaptureLost += (_, _) => dragging = false;
         dot.PointerReleased += async (_, e) =>
         {
             if (!dragging) return;

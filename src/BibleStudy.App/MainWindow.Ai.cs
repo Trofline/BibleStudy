@@ -25,6 +25,8 @@ public partial class MainWindow
         public Control? Typing;
         public string Status = "";
         public string Draft = "";
+        /// <summary>Who answered in this conversation, in this order (a saved conversation names them as its source).</summary>
+        public readonly List<string> Sources = [];
         public readonly StackPanel Messages = new() { Spacing = 12, Margin = new(2, 2, 10, 8) };
         public readonly List<BibleStudy.Core.OllamaMessage> History = [];
         /// <summary>The conversation with the own API key, in the form of its provider.</summary>
@@ -293,8 +295,10 @@ public partial class MainWindow
     }
 
     /// <summary>Who answers below: a small round symbol and the name, above the dots and the answer (they come in together, as one).</summary>
-    void AddAnswerHead(AiChat chat, string name)
+    void AddAnswerHead(AiChat chat, string name, string? model = null)
     {
+        var source = string.IsNullOrWhiteSpace(model) ? name : $"{name} ({model})";
+        if (!chat.Sources.Contains(source)) chat.Sources.Add(source);
         var avatar = new Border { Classes = { "aiavatar" }, Child = new Icon { Data = SparkleIcon, IconSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
         var label = new TextBlock { Text = name, FontSize = 12.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         label.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
@@ -343,7 +347,7 @@ public partial class MainWindow
         if (chat.Messages.Children.Count == 0) chat.Title = text.Length > 22 ? text[..22] + "…" : text;
         AiInput.Text = ""; chat.Draft = "";
         AddUserMessage(chat, text);
-        AddAnswerHead(chat, name);
+        AddAnswerHead(chat, name, engine == AgentCli.Claude ? _settings.AiModel : null);
         chat.Busy = true; chat.Streamed = false; chat.Current = null;
         chat.Typing = TypingDots.Make(); chat.Messages.Children.Add(chat.Typing);
         SetChatStatus(chat, "");   // the dots under the name say that it works; the line below only names errors

@@ -173,7 +173,7 @@ public partial class MainWindow
             status(L("Einmalig: {0} wird für die Suche geladen und indexiert …", t.ShortName));
             var verses = await _provider.GetAllVersesAsync(t.Id);
             await Task.Run(() => _store.Index(t.Id, verses));
-            _corpora.Remove(t.Id);
+            ForgetTexts(t.Id, numbers: false);
         }
         if (!_corpora.TryGetValue(t.Id, out var corpus))
             _corpora[t.Id] = corpus = await Task.Run(() => _store.GetCorpus(t.Id).Select(c => new CorpusVerse(c.Ref, c.Text)).ToList());

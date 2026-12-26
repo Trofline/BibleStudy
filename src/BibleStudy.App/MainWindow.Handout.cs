@@ -126,7 +126,7 @@ public partial class MainWindow
         var style = HandoutStyles.Contains(s.HandoutStyle) ? s.HandoutStyle : "classic";
         // large print is larger in every size (for older eyes and dim rooms)
         var size = style == "large" ? s.HandoutFontSize switch { 0 => "13.5pt", 2 => "16.5pt", _ => "15pt" } : s.HandoutFontSize switch { 0 => "10.5pt", 2 => "13pt", _ => "11.5pt" };
-        static string CssText(string t) => "\"" + t.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", " ") + "\"";
+        static string CssText(string t) => "\"" + t.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", " ").Replace("<", "\\3c ") + "\"";
         var footer = s.HandoutGroup.Trim().Length > 0 ? s.HandoutGroup.Trim() + " · " + title : title;
         var vars = style switch
         {

@@ -342,7 +342,7 @@ public partial class MainWindow
                 }
                 _friendAsking[p.Id] = token;
                 AddCollabLog(L("{0} möchte mit dir befreundet sein.", p.Name), system: true);
-                if (SideTabs.SelectedIndex != CollabTab || !SidePanel.IsVisible)
+                if (SideTabs.SelectedIndex != CollabTab || !SideShown)
                     Notify(L("Freundschaftsanfrage"), L("{0} möchte mit dir befreundet sein.", p.Name), true, L("Ansehen"), () => { SetPanelOpen(true); SideTabs.SelectedIndex = CollabTab; }, TimeSpan.FromSeconds(10));
                 ShowPeople();
                 return;

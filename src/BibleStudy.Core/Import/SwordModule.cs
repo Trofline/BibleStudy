@@ -62,8 +62,9 @@ public static partial class SwordModule
         {
             var full = confEntry.FullName.Replace('\\', '/');
             var p = full[..full.IndexOf("mods.d/", StringComparison.OrdinalIgnoreCase)];
-            using var stream = confEntry.Open(); using var copy = new MemoryStream(); stream.CopyTo(copy);
-            var conf = ParseConf(ConfText(copy.ToArray()));
+            using var confStream = confEntry.Open(); using var confBytes = new MemoryStream();
+            confStream.CopyTo(confBytes);
+            var conf = ParseConf(ConfText(confBytes.ToArray()));
             var module = ReadModule(conf, rel =>
             {
                 if (!entries.TryGetValue(Normalize(p + rel), out var e)) return null;
@@ -74,8 +75,12 @@ public static partial class SwordModule
         throw new InvalidDataException(KindMissing(wantBible));
     }
 
-    /// <summary>A .conf is in the character set it names for the module: UTF-8 or Latin-1.</summary>
-    static string ConfText(byte[] b) { try { return new UTF8Encoding(false, true).GetString(b); } catch (ArgumentException) { return Encoding.Latin1.GetString(b); } }
+    /// <summary>A .conf is UTF-8 in newer modules and Latin-1 in older ones (the description with its umlauts is shown as the name).</summary>
+    static string ConfText(byte[] bytes)
+    {
+        try { return new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes).TrimStart('\uFEFF'); }
+        catch (DecoderFallbackException) { return Encoding.Latin1.GetString(bytes); }
+    }
 
     static string KindMissing(bool wantBible) => wantBible
         ? L("In diesem SWORD-Paket ist keine Bibel. Kommentare liest du unter „Eigenen Kommentar einlesen“ ein; Wörterbücher und Bücher liest BibleStudy nicht.")

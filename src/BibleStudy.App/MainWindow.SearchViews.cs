@@ -92,7 +92,7 @@ public partial class MainWindow
             SearchInfo.Text = L("Einmalig: {0} wird für die Suche geladen und indexiert …", t.ShortName);
             var verses = await _provider.GetAllVersesAsync(t.Id);
             await Task.Run(() => _store.Index(t.Id, verses));
-            _corpora.Remove(t.Id);
+            ForgetTexts(t.Id, numbers: false);
         }
         if (!_corpora.TryGetValue(t.Id, out var corpus))
             _corpora[t.Id] = corpus = await Task.Run(() => _store.GetCorpus(t.Id).Select(c => new CorpusVerse(c.Ref, c.Text)).ToList());
@@ -124,7 +124,9 @@ public partial class MainWindow
         var searched = corpus.Where(c => run.Filter(c.Ref)).ToList();
         _strongIndexes.TryGetValue(t.Id, out var strongs);
         List<SearchResult> Everything() => searched.Where(c => run.Books is null || run.Books.Contains(c.Ref.Book)).Select(c => new SearchResult(c.Ref, c.Text, [])).ToList();
-        if (run.Query.Length == 0) return _otherHits[t.Id] = Everything();
+        // (kept only for the search it belongs to: another one may have begun meanwhile, and it showed the hits of this one)
+        List<SearchResult> Keep(List<SearchResult> hits) => run == _run ? _otherHits[t.Id] = hits : hits;
+        if (run.Query.Length == 0) return Keep(Everything());
         var options = run.Options with { Language = t.Language };   // base forms after the grammar of that translation
         var outcome = await Task.Run(() => SearchEngine.Run(searched, run.Query, strongs, options, run.Books));
         if (outcome.NeedsStrongs)
@@ -133,7 +135,13 @@ public partial class MainWindow
             if (strongs is null) return [];
             outcome = await Task.Run(() => SearchEngine.Run(searched, run.Query, strongs, options, run.Books));
         }
-        return _otherHits[t.Id] = outcome.Results.ToList();
+        // a translation without Strong numbers: they are looked up in the Greek and Hebrew text, as for the translation in use ("0 hits" was not true)
+        if (strongs is { IsEmpty: true } && !options.Original && SearchQuery.Parse(run.Query, out _) is { } parsed && SearchEngine.UsesStrongs(parsed) && !NeedsTranslatedWords(parsed))
+        {
+            if (await OriginalStrongsAsync(QueryHasGreekNumber(run.Query), QueryHasHebrewNumber(run.Query)) is not { } original) return [];
+            outcome = await Task.Run(() => SearchEngine.Run(searched, run.Query, original, options, run.Books));
+        }
+        return Keep(outcome.Results.ToList());
     }
 
     void ShowSearchView()

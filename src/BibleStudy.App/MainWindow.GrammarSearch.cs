@@ -63,7 +63,7 @@ public partial class MainWindow
     async Task<List<GrammarWord>> GrammarWordsAsync(TextBlock status)
     {
         var progress = new Progress<(int Done, int Total)>(p => status.Text = L("Lade Grammatikdaten … {0}/{1}", p.Done, p.Total));
-        if (Hebrew) return _hebrewWords ??= await _syntax.LoadHebrewWordsAsync(progress);
+        if (Hebrew) return await HebrewWordsHereAsync(progress);
         return _greekWords ??= await _syntax.LoadGreekWordsAsync(progress);
     }
 
@@ -141,6 +141,7 @@ public partial class MainWindow
         result.Children.Add(status);
         try
         {
+            var font = Hebrew ? HebrewFont : ScriptureFont;
             var words = await GrammarWordsAsync(status);
             var conditions = _roleRows.Select(r => new RoleCondition(RoleNames[Math.Max(0, r.Role.SelectedIndex)].Code, string.IsNullOrWhiteSpace(r.Term.Text) ? null : r.Term.Text!.Trim())).ToList();
             var hits = await Task.Run(() => ClauseSearch.Run(words, conditions));
@@ -154,7 +155,7 @@ public partial class MainWindow
                 var line = new StackPanel { Spacing = 2 };
                 var open = FilterChip(Label(new VerseRef(h.Book, h.Chapter, h.Verse)), false, HomeView.ColorOf(h.Book), () => _ = GoToAsync(hit.Book, hit.Chapter, hit.Verse), L("Springt zur Stelle"));
                 line.Children.Add(open);
-                line.Children.Add(new TextBlock { Text = h.Text, FontFamily = Hebrew ? HebrewFont : ScriptureFont, TextWrapping = TextWrapping.Wrap, Opacity = 0.85 });
+                line.Children.Add(new TextBlock { Text = h.Text, FontFamily = font, TextWrapping = TextWrapping.Wrap, Opacity = 0.85 });
                 result.Children.Add(line);
             }
             if (hits.Count > 60) result.Children.Add(new TextBlock { Text = L(" (erste {0} angezeigt)", 60), Classes = { "caption" } });
@@ -171,8 +172,8 @@ public partial class MainWindow
         result.Children.Add(status);
         try
         {
+            var query = ReadGrammarQuery();   // first: the language may be switched while the words are loaded
             var words = await GrammarWordsAsync(status);
-            var query = ReadGrammarQuery();
             var hits = await Task.Run(() => words.Where(query.Matches).ToList());
             result.Children.Clear();
             if (hits.Count == 0) { result.Children.Add(new TextBlock { Text = L("Keine Treffer."), Classes = { "caption" } }); return; }

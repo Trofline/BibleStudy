@@ -55,6 +55,7 @@ public partial class MainWindow
     async Task ShareAsync(List<long> folders, List<long> marks, List<VerseRef> notes, List<long> docs, string name)
     {
         var dir = Path.Combine(Path.GetTempPath(), $"bs_share_{Guid.NewGuid():N}");
+        SaveOpenEdits();   // what was typed a moment ago goes along
         try
         {
             Directory.CreateDirectory(dir);
@@ -125,9 +126,14 @@ public partial class MainWindow
         if (files.Count == 0 || await files[0].LocalPathAsync() is not { } path) return;
         if (ShareManifestOf(path) is { } manifest) { await ImportShareAsync(path, manifest, hint); return; }
         // a whole vault: the usual import of a vault
-        var look = ImportPreview(path);
+        (string Text, bool IsGuestWork, bool SameName) look;
+        try { look = ImportPreview(path); }
+        catch (Exception ex) { Notify(L("Import fehlgeschlagen: ") + NetError.Describe(ex), ""); return; }   // a damaged file, or no ZIP at all: without a word nothing happened
         if (await AskAsync(L("Vault importieren"), L("Diese Datei enthält einen ganzen Vault, keinen geteilten Ordner. Als eigenen Vault importieren?") + "\n\n" + look.Text, L("Importieren"), L("Abbrechen")) == 0)
+        {
             await ImportFromPathAsync(path, false);
+            if (_exBuilt) ExNote(BackupInfo.Text ?? "", false);   // the result stands in the settings, which are not open here
+        }
     }
 
     enum ShareTarget { NewFolder, SubFolder, IntoFolder, VaultTop }
@@ -170,6 +176,7 @@ public partial class MainWindow
 
             targetName = vaultName;
             if (targetName != _vault.Name) await SwitchVaultAsync(targetName);   // the import is seen where it went
+            else SaveOpenEdits();   // the text being written is merged with what comes in, not written over it
             var store = _vault;
             long? into = folder;
             switch (where)

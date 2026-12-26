@@ -25,8 +25,11 @@ public partial class MainWindow
         }
     }
 
-    static string SafeName(string s, string fallback) =>
-        string.Concat((s.Trim().Length > 0 ? s.Trim() : fallback).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+    static string SafeName(string s, string fallback)
+    {
+        var name = string.Concat((s.Trim().Length > 0 ? s.Trim() : fallback).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+        return name.Length <= 120 ? name : name[..(char.IsHighSurrogate(name[119]) ? 119 : 120)].TrimEnd(' ', '.');   // a file name may have 255 bytes: a long title or search could not be saved at all
+    }
 
     const string PrintCss = "body{font-family:Georgia,'Times New Roman',serif;max-width:760px;margin:36px auto;padding:0 20px;line-height:1.55;color:#222}"
         + "h1{margin-bottom:2px}h2{border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:26px}h3{margin-bottom:4px}"
@@ -45,8 +48,13 @@ public partial class MainWindow
 
     void OpenExported(string fileName, string html, string statusPrefix)
     {
-        var path = Path.Combine(ExportFolder, fileName);
-        File.WriteAllText(path, html, new UTF8Encoding(false));
+        string path;
+        try
+        {
+            path = Path.Combine(ExportFolder, fileName);
+            File.WriteAllText(path, html, new UTF8Encoding(false));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Speichern nicht möglich: ") + NetError.Describe(ex); return; }   // still open in another program, or a full disk
         StatusText.Text = statusPrefix + path;
         try { Shell.Open(path); } catch { /* no default browser: the path is in the status line */ }
     }
@@ -163,8 +171,10 @@ public partial class MainWindow
                 var indent = li.Groups["ind"].Value.Replace("\t", "    ").Length;
                 var kind = char.IsDigit(li.Groups["m"].Value[0]) ? "ol" : "ul";
                 CloseList(indent);
-                if (lists.Count == 0 || lists.Peek().Indent < indent) { lists.Push((kind, indent)); sb.Append("<" + kind + ">"); }
-                else if (lists.Peek().Kind != kind) { sb.Append("</" + lists.Pop().Kind + "><" + kind + ">"); lists.Push((kind, indent)); }
+                // a list goes on with the number it was given: with a blank line or a sentence between its points every point became number 1
+                var open = kind == "ol" && int.TryParse(li.Groups["m"].Value[..^1], out var number) && number != 1 ? $"<ol start=\"{number}\">" : "<" + kind + ">";
+                if (lists.Count == 0 || lists.Peek().Indent < indent) { lists.Push((kind, indent)); sb.Append(open); }
+                else if (lists.Peek().Kind != kind) { sb.Append("</" + lists.Pop().Kind + ">" + open); lists.Push((kind, indent)); }
                 var task = li.Groups["task"].Value.Trim();
                 sb.Append(task.Length > 0 ? $"<li class=\"task\"><span class=\"box\">{(task is "[ ]" ? "☐" : "☑")}</span> {Inline(li.Groups["t"].Value)}</li>" : "<li>" + Inline(li.Groups["t"].Value) + "</li>");
                 continue;

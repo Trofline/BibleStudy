@@ -189,7 +189,11 @@ public partial class MainWindow
     async Task AddSeptuagintWordsAsync(VerseRef r, int run)
     {
         List<GrammarWord> words;
-        try { words = [.. (await _syntax.LoadChapterWordsAsync(r.Book, r.Chapter)).Where(w => w.Verse == r.Verse && w.Lxx is { Length: > 1 })]; }
+        try
+        {
+            var (chapter, verse) = await SyntaxPlaceAsync(r);
+            words = [.. (await _syntax.LoadChapterWordsAsync(r.Book, chapter)).Where(w => w.Verse == verse && w.Lxx is { Length: > 1 })];
+        }
         catch (Exception) { return; }   // without the data the verse text alone stays
         if (run != _grundtextRun || words.Count == 0) return;
         var entries = new Dictionary<string, StrongsEntry?>();

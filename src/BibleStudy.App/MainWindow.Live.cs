@@ -112,11 +112,11 @@ public partial class MainWindow
     {
         if (_live is null || _curBook.Length == 0 || CurrentTranslationId.Length == 0) return;
         var chosen = _selVerses.Count > 0 ? _selVerses.OrderBy(v => v).ToList() : [_selected ?? 1];
-        var first = new VerseRef(_curBook, _curChapter, chosen[0]);
         try
         {
-            if (await VersesToShowAsync(first, chosen[^1], CurrentTranslationId) is { } shown)
-                LiveMirror(shown.Title, shown.Text, [new(first.Book, first.Chapter, chosen[0], chosen[^1])]);
+            // the chosen ones alone: with 2 and 9 chosen, 3 to 8 are not sent as well
+            if (await SlideOfAsync(new(_curBook, _curChapter, chosen, CurrentTranslationId)) is { } made)
+                LiveMirror(made.Slide.Title, made.Slide.Text, [.. MarkLogic.Runs(made.Verses.Verses).Select(r => new StudyPassage(made.Verses.Book, made.Verses.Chapter, r.From, r.To))]);
         }
         catch (Exception ex) { StatusText.Text = L("Der Vers lässt sich nicht zeigen: {0}", NetError.Describe(ex)); }
     }

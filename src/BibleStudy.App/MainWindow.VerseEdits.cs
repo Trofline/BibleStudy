@@ -109,7 +109,7 @@ public partial class MainWindow
         {
             var refs = group.ToHashSet();
             await Task.Run(() => { foreach (var r in refs) if (_edits.TextNow(group.Key, r) is { } now) _store.UpdateVerse(group.Key, r, now); });
-            _corpora.Remove(group.Key);
+            ForgetTexts(group.Key, numbers: false);
             await RealignMarksAsync(group.Key, refs);
         }
         if (_diffCols.Any(c => changed.Any(x => x.Translation == c.T.Id))) await RedrawChapterAsync();

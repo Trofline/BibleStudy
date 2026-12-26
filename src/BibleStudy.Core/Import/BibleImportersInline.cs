@@ -122,13 +122,13 @@ public static partial class BibleImporters
     static string RtfVerse(string rtf)
     {
         var sb = new StringBuilder(rtf.Length);
-        var state = (Super: false, Red: false, Skip: false); var stack = new Stack<(bool Super, bool Red, bool Skip)>();
+        var state = (Super: false, Red: false, Skip: false, Hidden: false); var stack = new Stack<(bool Super, bool Red, bool Skip, bool Hidden)>();
         var written = (Super: false, Red: false);
         var bytes = new List<byte>(); var skipAfter = 1; var toSkip = 0;
         void Bytes() { if (bytes.Count == 0) return; var t = CodePage(_rtfCodePage).GetString([.. bytes]); bytes.Clear(); Put(t); }
         void Put(string t)
         {
-            if (state.Skip || t.Length == 0) return;
+            if (state.Skip || state.Hidden || t.Length == 0) return;
             if (written.Super != state.Super) { sb.Append(state.Super ? "<sup>" : "</sup>"); written.Super = state.Super; }
             if (written.Red != state.Red) { sb.Append(state.Red ? "<J>" : "</J>"); written.Red = state.Red; }
             sb.Append(WebUtility.HtmlEncode(t));
@@ -151,7 +151,8 @@ public static partial class BibleImporters
             {
                 case "super": state.Super = arg != "0"; break;
                 case "nosupersub": state.Super = false; break;
-                case "plain": state.Super = state.Red = false; break;
+                case "plain": state.Super = state.Red = state.Hidden = false; break;
+                case "v": state.Hidden = arg != "0"; break;
                 case "cf": state.Red = arg is "15"; break;
                 case "par" or "line" or "tab" or "sect": Put(" "); break;
                 case "uc": skipAfter = Num(arg); break;

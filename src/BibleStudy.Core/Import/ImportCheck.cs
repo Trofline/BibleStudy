@@ -125,8 +125,8 @@ public static class ImportCheck
         }
 
         // French and some others write a space before ; : ! ? on purpose, and a single capital is a word in many languages
-        var spaced = TextRepair.SpacedSigns(bible.Verses.Select(RawOf));
         var german = LanguageGuess.Normalize(bible.LanguageCode) is null or "de" or "en";
+        var spaced = german ? [] : TextRepair.SpacedSigns(bible.Verses.Select(RawOf));
         foreach (var v in bible.Verses)
         {
             var text = string.Concat(v.Segments.Where(s => s.NoteId is null).Select(s => s.Text));
@@ -188,7 +188,7 @@ public static class ImportCheck
     {
         ["leftover-marker"] = "Remove codes that are not part of the Bible text: Strong numbers (G1234, H1234), edition marks (NA, TR, \"NA/TR\"), curly-brace or angle-bracket tags, HTML entities.",
         ["odd-characters"] = "Remove control characters, soft hyphens and doubled blanks.",
-        ["space-before-punctuation"] = "No blank before , . ; : ! ? – join the punctuation to the word before it.",
+        ["space-before-punctuation"] = "No blank before , . ; : ! ? – join the punctuation to the word before it (in French only before , and . – there a blank before ; : ! ? is right).",
         ["split-word"] = "Join word fragments that were split by the source (for example \"gin g en\" -> \"gingen\", \"d aß\" -> \"daß\").",
         ["lone-capital"] = "A single capital letter left alone often is the start of a word in small capitals (for example \"H\" for \"HERR\"): restore the whole word.",
         ["empty-verse"] = "A verse without text: restore it from the source if it exists, else keep the verse out of the file.",

@@ -14,6 +14,9 @@ public partial class MainWindow
             + (only ? "\n\n" + L("Es ist dein einziger Vault: Er wird geleert und bleibt als leerer Vault bestehen.") : "");
         if (await AskAsync(L("Vault löschen?"), text, L("Sicherung anlegen und löschen"), L("Abbrechen")) != 0) return;
 
+        // an open document, an unsaved note or sermon belongs to the vault that is deleted: saved there first, so it is in the backup and cannot reappear in another vault
+        var active = name == _vault.Name;
+        if (active) { CloseEditor(); CloseDocument(); SaveNoteDraft(); SaveSermonBeforeVaultChange(); }
         string backup;
         VaultInfo.Text = L("Sichere deine Daten …");
         try { backup = await Task.Run(() => BackupData("vor-dem-Loeschen")); }   // in the background: the window must not freeze
@@ -23,20 +26,17 @@ public partial class MainWindow
             return;
         }
 
-        // an open document or an unsaved note belongs to the vault that is deleted: save it there first, so it cannot reappear in another vault
-        CloseEditor(); CloseDocument(); SaveNoteDraft();
-        _noteRef = null; LoadNote("");
         try
         {
             if (only)
             {
                 _vault.Wipe();
-                await SwitchVaultAsync(_vault.Name);
+                await SwitchVaultAsync(_vault.Name, alreadySaved: true);
             }
             else
             {
                 var other = names.First(n => n != name);
-                if (name == _vault.Name) await SwitchVaultAsync(other);
+                if (active) await SwitchVaultAsync(other, alreadySaved: true);
                 _otherVaults.Remove(name);
                 SqliteConnection.ClearAllPools();   // the file may still be held by the connection pool
                 Directory.Delete(Path.Combine(_root, "vaults", name), true);

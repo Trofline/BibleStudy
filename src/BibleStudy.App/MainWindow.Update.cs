@@ -140,6 +140,14 @@ public partial class MainWindow
         for (var n = 2; File.Exists(path); n++) path = Path.Combine(folder, $"BibleStudy-Daten-{label}-{DateTime.Now:yyyy-MM-dd_HHmmss}-{n}.zip");
         var root = AppPaths.Root;
         var backupDir = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        // a backup that could not be finished (the disk is full) must not lie there like a good one, and not push the good ones out
+        try { WriteBackup(path, root, backupDir); }
+        catch { try { File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } throw; }
+        return path;
+    }
+
+    static void WriteBackup(string path, string root, string backupDir)
+    {
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
         if (Directory.Exists(root))
             foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
@@ -166,10 +174,12 @@ public partial class MainWindow
                         src.CopyTo(dst);
                     }
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); }   // a temporary file that vanished meanwhile, or one that is locked: the rest is still worth a backup
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !IsDiskFull(ex)) { ErrorLog.Write(ex); }   // a temporary file that vanished meanwhile, or one that is locked: the rest is still worth a backup
             }
-        return path;
     }
+
+    /// <summary>No space left: ERROR_DISK_FULL and ERROR_HANDLE_DISK_FULL on Windows, ENOSPC elsewhere.</summary>
+    static bool IsDiskFull(Exception ex) => ex is IOException && (OperatingSystem.IsWindows() ? (ex.HResult & 0xFFFF) is 112 or 39 : ex.HResult == 28);
 
     /// <summary>A consistent copy of a SQLite database in a temp file; null when the file is no database (it is then copied as it is).</summary>
     static string? SnapshotDb(string file)

@@ -29,7 +29,8 @@ public partial class MainWindow
     readonly StackPanel _questionsBox = new() { Spacing = 4 };
     KitSection? _questionsSection;
     readonly TextBox _padBox = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 110, MaxHeight = 320, MaxLength = 60_000, PlaceholderText = "" };
-    bool _padRemote, _padWired;
+    bool _padWired;
+    string _padKnown = "";
     IDisposable? _padTimer;
     readonly Dictionary<string, WrapPanel> _bubbles = [];
     readonly List<(DateTime When, string Who, string Text)> _meeting = [];
@@ -140,9 +141,11 @@ public partial class MainWindow
             _padWired = true;
             _padBox.TextChanged += (_, _) =>
             {
-                if (_padRemote) return;
+                // the event comes later than the change: what came from the others (or is sent already) is known by its text. Sent back, it
+                // would overwrite what they have written meanwhile
+                if ((_padBox.Text ?? "") == _padKnown) return;
                 _padTimer?.Dispose();
-                _padTimer = DispatcherTimer.RunOnce(() => CollabSend(new { t = "pad", text = _padBox.Text ?? "" }), TimeSpan.FromMilliseconds(400));
+                _padTimer = DispatcherTimer.RunOnce(() => { _padKnown = _padBox.Text ?? ""; CollabSend(new { t = "pad", text = _padKnown }); }, TimeSpan.FromMilliseconds(400));
             };
         }
         var save = new Button { Content = L("Als Dokument speichern"), Classes = { "tool" }, Width = double.NaN, Padding = new(10, 0), HorizontalAlignment = HorizontalAlignment.Left };
@@ -325,11 +328,11 @@ public partial class MainWindow
             {
                 var text = Str("text", 60_000);
                 if (text == (_padBox.Text ?? "")) return true;
-                _padRemote = true;
+                _padKnown = text;
+                _padTimer?.Dispose();   // the last one sent counts: the own version on its way would bring the old text back
                 var caret = _padBox.CaretIndex;
                 _padBox.Text = text;
                 _padBox.CaretIndex = Math.Min(caret, text.Length);
-                _padRemote = false;
                 return true;
             }
             case "react":

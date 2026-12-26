@@ -297,7 +297,7 @@ public static class PdfBibleLayout
     /// <summary>"[8,23]" or "[4:14]": a verse number in brackets, the place of the verse in the other count, which the print gives itself.</summary>
     static (int Chapter, int Verse)? AltNumber(string text)
     {
-        var m = System.Text.RegularExpressions.Regex.Match(text, @"^\[(\d{1,3})[,:](\d{1,3})\]$");
+        var m = System.Text.RegularExpressions.Regex.Match(text, @"^\[([0-9]{1,3})[,:]([0-9]{1,3})\]$");
         return m.Success ? (int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value)) : null;
     }
 
@@ -310,7 +310,7 @@ public static class PdfBibleLayout
         if (book is null || book.StartsWith('\0')) return;
         var split = Gutter(foot, pageWidth);
         var ordered = foot.OrderBy(w => w.Left < split ? 0 : 1).ThenByDescending(w => Math.Round(w.Bottom / 2)).ThenBy(w => w.Left).ToList();
-        var place = new System.Text.RegularExpressions.Regex(@"^\((\d{1,3})(?:[,:](\d{1,3}))?[^)]*\)$");
+        var place = new System.Text.RegularExpressions.Regex(@"^\(([0-9]{1,3})(?:[,:]([0-9]{1,3}))?[^)]*\)$");
         var sb = new StringBuilder(); string? letter = null; int chapter = 0, verse = 0;
         void Done()
         {
