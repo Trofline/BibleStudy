@@ -350,8 +350,12 @@ public sealed class AppSettings
     public Dictionary<string, string> SpeakVoiceIds { get; set; } = [];   // language (two letters) -> Piper voice
     public int SideTab { get; set; }
     public bool FocusMode { get; set; }
-    /// <summary>Parallel columns scroll together verse by verse (true) or each column on its own (false).</summary>
+    /// <summary>Parallel columns scroll together, each verse level with the same verse beside it (true), or each column on its own (false).</summary>
     public bool ParallelSync { get; set; } = true;
+    /// <summary>One-time step: with the new parallel view everyone starts with the verses level; whoever wants the columns on their own switches that on again.</summary>
+    public bool ParallelAlignedDefault { get; set; }
+    /// <summary>Parallel translations below each other, verse by verse, instead of side by side (a narrow window does that by itself).</summary>
+    public bool ParallelStacked { get; set; }
     /// <summary>Parallel columns of one language: the words that differ from the neighbouring column are tinted.</summary>
     public bool ShowDifferences { get; set; }
     /// <summary>The list of marks is grouped by colour instead of by folder.</summary>
@@ -555,6 +559,11 @@ public sealed class AppSettings
         {
             if (s.Accent == "Messing") s.Accent = DefaultAccent;   // the old default: the new default replaces it
             s.AccentDefaultMoved = true;
+        }
+        if (!s.ParallelAlignedDefault)
+        {
+            s.ParallelSync = true; s.ParallelSyncIds = [];
+            s.ParallelAlignedDefault = true;
         }
         if (!s.ReaderWidthWidened)
         {

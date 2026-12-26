@@ -37,7 +37,7 @@ Die verfügbaren Übersetzungen hängen von den freien Quellen ab; welche gerade
 
 **Eigene Namen:** Rechtsklick auf eine Übersetzung im Übersetzungs-Knopf → *Umbenennen …*. Du vergibst einen **Namen** und einen **Kurznamen** (der steht oben in der Leiste), zum Beispiel „Lutherbibel (Studium)“ und „Luther-S“. Das hilft vor allem bei mehreren ähnlichen oder importierten Übersetzungen. Leere Felder behalten den ursprünglichen Namen; *Ursprünglichen Namen wiederherstellen* nimmt die Änderung zurück. Die Namen gelten in der ganzen Oberfläche, auch in der Parallelansicht.
 
-**Eigene Übersetzung importieren:** *Einstellungen → Übersetzungen und Quellen → Datei wählen …*. Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
+**Eigene Übersetzung importieren:** *Einstellungen → Übersetzungen und Quellen → Datei wählen …*. Format, Sprache und Buchnamen werden erkannt, und du siehst einen **Prüfbericht**, bevor etwas gespeichert wird ([Kapitel 13.7](13-einstellungen.md)). Importierte Texte bleiben auf deinem Computer und sind nur für deinen privaten Gebrauch gedacht. Unter „Importierte Übersetzungen“ entfernst du sie wieder.
 
 ## 2.4 Verse anklicken
 
@@ -61,28 +61,37 @@ Ist die Übersetzung nicht gemeinfrei, steht beim Kopieren die Adresse des Lizen
 
 ## 2.5 Parallel: mehrere Übersetzungen nebeneinander
 
-Der Knopf **Parallel** fügt eine weitere Übersetzung als Spalte hinzu, bis zu drei zusätzliche. Jede Spalte hat eine **eigene Farbe** (Kopfzeile, Tönung, Balken und Punkt in der Leiste), damit man die Übersetzungen auseinanderhält.
+Der Knopf **Parallel** fügt eine weitere Übersetzung als Spalte hinzu, bis zu drei zusätzliche. Gleiche Verse stehen auf gleicher Höhe. Jede Spalte hat eine **eigene Farbe** (Punkt und Linie im Kopf, Versnummern), damit man die Übersetzungen auseinanderhält.
 
-### Die Parallel-Leiste
+### Der Kopf jeder Spalte
 
-Über dem Text erscheint eine Leiste:
+Über jeder Spalte steht ihr Kopf; er bleibt beim Scrollen stehen:
 
-- **Synchron scrollen:** An: alle Spalten laufen Vers für Vers nebeneinander und scrollen gemeinsam. Aus: jede Spalte scrollt für sich.
-- **Auswahl-Symbol (drei Striche):** wählt, welche Spalten zusammen scrollen (zum Beispiel nur die zweite und vierte); die übrigen scrollen für sich.
-- **Farb-Knopf (Palette):** ändert die Farbe jeder Spalte (siehe unten).
-- **Presets ▾:** speichert die Anordnung der Spalten und lädt sie wieder.
-- Pro Spalte: ein **Punkt** (zum Verschieben ziehen), **‹ ›** (Spalte nach links/rechts), Sprache, Übersetzung, ein **Stellen-Knopf** und **✕** (Spalte entfernen).
-- **Unterschiede:** Das Kästchen tönt gelb die Wörter, die in der Nachbarspalte anders stehen (der Haupttext wird mit der ersten Zusatzspalte verglichen, jede Zusatzspalte mit dem Haupttext). Groß- und Kleinschreibung und Satzzeichen zählen nicht. Das geht nur bei Übersetzungen **derselben Sprache**; zwischen zwei Sprachen wäre jedes Wort anders.
-- **Auf dem Handy** steht das **✕** gleich hinter dem farbigen Punkt, die Auswahl bricht in eine zweite Zeile um, und die Pfeile ‹ › fehlen (die Spalte wird am Punkt verschoben). So bleibt mehr Platz zum Lesen.
-- **Eine Spalte wie den Haupttext benutzen:** Hat eine Spalte eine eigene Stelle, klickt oder tippst du darin einen Vers an; Rechtsklick (am Handy langes Drücken) öffnet sein Menü: Vers markieren oder Wörter markieren, Notiz, Lesezeichen, Sprachnotiz, kopieren, ab hier vorlesen, Beamer, auswendig lernen, Leseliste, To-do, Grundtext, Querverweise, Kommentar, als Haupttext öffnen. Markierungen, Sterne, Notizen und Sprachnotizen dieser Stelle erscheinen in der Spalte.
+- **Name:** Ein Klick wechselt die Übersetzung, über den Knopf *Sprache* auch in eine andere Sprache.
+- **Drei Punkte:** *Übersetzung wechseln …*, *Andere Bibelstelle …*, *Spalte nach links* / *nach rechts*, Farben, *Spalte entfernen*. Eine Spalte ganz nach links geschoben wird zum Haupttext.
+- **Punkt:** auf eine andere Spalte ziehen, um sie zu verschieben.
+- **✕:** entfernt die Spalte.
+- Ganz rechts: **＋** fügt eine weitere Spalte hinzu, der **Knopf mit den Reglern** öffnet die *Ansicht der Spalten*.
+
+### Ansicht der Spalten
+
+- **Nebeneinander / Untereinander:** *Untereinander* zeigt jeden Vers in allen Übersetzungen direkt untereinander. Ist das Fenster zu schmal für Spalten, geschieht das von selbst, ebenso am Handy im Hochformat.
+- **Synchron scrollen:** An: gleiche Verse stehen auf gleicher Höhe. Aus: jede Spalte scrollt für sich; ab drei Spalten wählst du dann, welche doch zusammen scrollen.
+- **Unterschiede:** tönt gelb die Wörter, die in der Nachbarspalte anders stehen (der Haupttext wird mit der ersten Zusatzspalte verglichen, jede Zusatzspalte mit dem Haupttext). Groß- und Kleinschreibung und Satzzeichen zählen nicht. Das geht nur bei Übersetzungen **derselben Sprache**.
+- **Gespeicherte Anordnungen:** *Diese Spalten speichern* merkt sich die Auswahl, ein Klick auf den Namen lädt sie wieder.
+- **Farben …** ändert die Farbe jeder Spalte (siehe unten), **Alle Spalten schließen** zeigt wieder nur den Haupttext.
+
+**Auf dem Handy** öffnet ein Tipp auf den Namen einer zusätzlichen Übersetzung ihr Menü mit allem, was oben steht.
+
+**Eine Spalte wie den Haupttext benutzen:** Hat eine Spalte eine eigene Stelle, klickt oder tippst du darin einen Vers an; Rechtsklick (am Handy langes Drücken) öffnet sein Menü: Vers markieren oder Wörter markieren, Notiz, Lesezeichen, Sprachnotiz, kopieren, ab hier vorlesen, Beamer, auswendig lernen, Leseliste, To-do, Grundtext, Querverweise, Kommentar, als Haupttext öffnen. Markierungen, Sterne, Notizen und Sprachnotizen dieser Stelle erscheinen in der Spalte.
 
 ### Eine eigene Stelle pro Spalte
 
-Der Stellen-Knopf einer Spalte steht anfangs auf „Wie links“. Wählst du dort ein anderes Buch und Kapitel, liest die Spalte eine **eigene Stelle**, zum Beispiel 1. Mose neben Daniel. Eine solche Spalte läuft dann für sich. Sie dient zum Lesen und zur Wortstudie; ihre Versnummern entsprechen nicht denen des Haupttextes.
+Mit *Andere Bibelstelle …* im Menü einer Spalte (drei Punkte) liest sie eine **eigene Stelle**, zum Beispiel 1. Mose neben Daniel; *Wieder wie der Haupttext* nimmt das zurück. Eine solche Spalte läuft dann für sich. Sie dient zum Lesen und zur Wortstudie; ihre Versnummern entsprechen nicht denen des Haupttextes.
 
 ### Spaltenfarben ändern
 
-Der Farb-Knopf in der Parallel-Leiste öffnet eine Liste mit einer Zeile je Spalte:
+**Farben …** in der *Ansicht der Spalten* öffnet eine Liste mit einer Zeile je Spalte:
 
 - **Zehn runde Farben** zum Anklicken,
 - ein Feld für einen **eigenen Hex-Wert** (`#RRGGBB`, zum Beispiel `#3B82F6`),

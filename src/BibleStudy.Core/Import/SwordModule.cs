@@ -8,7 +8,11 @@ namespace BibleStudy.Core.Import;
 public sealed record SwordEntry(string Book, int Chapter, int Verse, string Markup);
 
 /// <summary>A SWORD module as read from its files: the name from its .conf, whether it is a Bible or a commentary, and its texts with their markup.</summary>
-public sealed record SwordModuleData(string Name, string Description, bool IsBible, string Language, string SourceType, IReadOnlyList<SwordEntry> Entries);
+public sealed record SwordModuleData(string Name, string Description, bool IsBible, string Language, string SourceType, IReadOnlyList<SwordEntry> Entries)
+{
+    /// <summary>Books of the module that are no books of a Bible here, with the number of their verses.</summary>
+    public IReadOnlyDictionary<string, int>? Unknown { get; init; }
+}
 
 /// <summary>
 /// Modules of the SWORD project (CrossWire; used by Xiphos, BibleTime, AndBible, …): Bibles (RawText, zText) and commentaries (RawCom, zCom),
@@ -140,7 +144,7 @@ public static partial class SwordModule
         var versification = conf.GetValueOrDefault("Versification", "KJV").Trim();
         var canon = Canon(versification) ?? throw new NotSupportedException(L("Die Verszählung „{0}“ dieses SWORD-Moduls kennt BibleStudy nicht.", versification));
         var four = driver.EndsWith('4');
-        var entries = new List<SwordEntry>();
+        var entries = new List<SwordEntry>(); var unknown = new Dictionary<string, int>();
         var found = false;
         foreach (var testament in new[] { "ot", "nt" })
         {
@@ -168,7 +172,7 @@ public static partial class SwordModule
             var idx = 2;   // 0: the module, 1: the testament
             foreach (var (osis, counts) in books)
             {
-                var book = BibleImporters.BookFromName(osis);
+                var book = BibleImporters.BookFromName(osis) ?? BookNames.Find(osis);
                 if (book is not null) Add(book, 0, 0, idx);
                 idx++;
                 for (var c = 1; c <= counts.Length; c++)
@@ -177,7 +181,7 @@ public static partial class SwordModule
                     idx++;
                     for (var v = 1; v <= counts[c - 1]; v++)
                     {
-                        if (book is not null) Add(book, c, v, idx);
+                        if (book is not null) Add(book, c, v, idx); else if (textAt(idx) is { Length: > 0 }) unknown[osis] = unknown.GetValueOrDefault(osis) + 1;
                         idx++;
                     }
                 }
@@ -187,13 +191,13 @@ public static partial class SwordModule
             {
                 var bytes = textAt(at);
                 if (bytes is null || bytes.Length == 0) return;
-                var text = (latin ? Encoding.Latin1 : Encoding.UTF8).GetString(bytes).Trim();
+                var text = (latin ? CodePagesEncodingProvider.Instance.GetEncoding(1252)! : Encoding.UTF8).GetString(bytes).Trim();
                 // a commentary that links a verse to the note of another ("@LINK") keeps the note once
                 if (text.Length > 0) entries.Add(new SwordEntry(book, chapter, verse, text));
             }
         }
         if (!found) throw new InvalidDataException(L("Die Dateien des SWORD-Moduls „{0}“ fehlen im Paket.", name));
-        return new SwordModuleData(name, description, isBible, conf.GetValueOrDefault("Lang", "").Trim(), conf.GetValueOrDefault("SourceType", "Plaintext").Trim(), entries);
+        return new SwordModuleData(name, description, isBible, conf.GetValueOrDefault("Lang", "").Trim(), conf.GetValueOrDefault("SourceType", "Plaintext").Trim(), entries) { Unknown = unknown };
     }
 
     /// <summary>RawText/RawCom: per verse the start in the text file (4 bytes) and the length (2 bytes; 4 for the "4" drivers).</summary>

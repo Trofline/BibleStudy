@@ -17,8 +17,12 @@ public sealed record BookInfo(string Id, string Name, string CommonName, int Ord
 /// <summary>Text fragment of a verse (WordsOfJesus marks red-letter text); Strongs are the numbers of its word, Estimated marks numbers that were added afterwards (not from the source); Line = a line of poetry begins here (1, or 2 and more for one set in further; 0 = none).</summary>
 public sealed record Segment(string Text, bool WordsOfJesus = false, IReadOnlyList<string>? Strongs = null, int? NoteId = null, bool Estimated = false, int Line = 0);
 
-public sealed record Verse(int Number, IReadOnlyList<Segment> Segments)
+/// <param name="End">The last verse when the translation puts several together ("1–3"); 0 = a single one.</param>
+public sealed record Verse(int Number, IReadOnlyList<Segment> Segments, int End = 0)
 {
+    /// <summary>The number as it is printed: "1", or "1–3" for verses that stand together.</summary>
+    public string Label => End > Number ? $"{Number}–{End}" : Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
     /// <summary>Plain text; a footnote marker stands where the source has no space, so it counts as one.</summary>
     public string Text => System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(
         string.Concat(Segments.Select(s => s.NoteId is null ? s.Text : " ")), @"\s+", " "), @" ([.,;:!?])", "$1").Trim();
