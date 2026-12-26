@@ -548,6 +548,14 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     Check("search: hits take the place of the tools, which move to ⋯", !startPage.IsVisible && C<Button>("SearchMoreBtn").IsVisible && C<Grid>("SearchInfoRow").IsVisible);
     Click(C<Button>("SearchClearBtn")); Settle(300);
     Check("search: the emptied field brings the start page back", searchBox.Text == "" && startPage.IsVisible && !C<Grid>("SearchInfoRow").IsVisible && C<ListBox>("SearchList").ItemsSource is null);
+    // a misspelt word is searched as it is meant, and the page says so (the test Bible has twelve verses with "Testbibel")
+    RunTask("ReloadTranslationsAsync", tid); Settle(400);
+    searchBox.Text = "Testbiebel"; RunTask("SearchTypedAsync"); Settle(300);
+    Check("search: a misspelt word finds the right one", C<ListBox>("SearchList").ItemCount == 12 && (C<TextBlock>("SearchInfo").Text ?? "").Contains("„Testbibel“"), $"{C<ListBox>("SearchList").ItemCount}: {C<TextBlock>("SearchInfo").Text}");
+    C<CheckBox>("SearchSimilarCheck").IsChecked = false; RunTask("SearchTypedAsync"); Settle(300);
+    Check("search: only the exact word when similar passages are switched off", C<ListBox>("SearchList").ItemCount == 0, $"{C<ListBox>("SearchList").ItemCount}");
+    C<CheckBox>("SearchSimilarCheck").IsChecked = true;
+    Click(C<Button>("SearchClearBtn")); Settle(300);
 }
 // typing in a text box must not jump
 var box = C<TextBox>("SearchBox"); box.Focus(); Settle(200); var offBefore = scroll.Offset.Y;

@@ -59,6 +59,30 @@ public sealed class MeaningSearch
     /// <summary>The question as numbers, to be compared with the verses.</summary>
     public float[] Understand(string question) => _encoder.Encode(_tokenizer.Encode(question));
 
+    /// <summary>How close every verse of the file is to the question, by its row.</summary>
+    public float[] Likeness(string question)
+    {
+        var q = Understand(question);
+        var vectors = _pack.SBytes("vec");
+        var like = new float[_scale.Length];
+        for (var row = 0; row < like.Length; row++) like[row] = MeaningEncoder.Dot(q, vectors.Slice(row * q.Length, q.Length)) * _scale[row];
+        return like;
+    }
+
+    /// <summary>True for a word the model knows as a whole: a proper word, not a misspelt one.</summary>
+    public bool IsWord(string word) => _tokenizer.IsWord(word) || _tokenizer.IsWord(word.ToLowerInvariant());
+
+    /// <summary>Which verse of a translation is meant by a verse counted as in the KJV, out of what <see cref="Match"/> says of it.</summary>
+    public Dictionary<VerseRef, VerseRef> English(IReadOnlyDictionary<VerseRef, int> matched)
+    {
+        var own = new Dictionary<int, VerseRef>();
+        foreach (var (r, row) in matched) own.TryAdd(row, r);
+        var map = new Dictionary<VerseRef, VerseRef>();
+        foreach (var ((book, chapter), (at, count)) in _chapters[0])
+            for (var v = 1; v <= count; v++) if (own.TryGetValue(_rows[at + v - 1], out var r)) map[new(book, chapter, v)] = r;
+        return map;
+    }
+
     /// <summary>The verses closest to the question, the closest first.</summary>
     public List<MeaningHit> Find(string question, IReadOnlyDictionary<VerseRef, int> verses, int max)
     {
