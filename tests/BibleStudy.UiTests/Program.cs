@@ -2457,6 +2457,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Show(); Shot(win, "home-extras");
     DiscoverRow Cards() => home.GetVisualDescendants().OfType<DiscoverRow>().First();
     Check("start page: added views have their cards", Cards().Children.Count == 10 && set.HomeAdded.Count == 7 && Has("Canvas") && Has("Stammbaum"), $"{Cards().Children.Count}, {set.HomeAdded.Count}");
+    // (no real people: the family tree keeps whom it loaded, and its own test below brings a small family)
+    var tree = C<FamilyView>("FamilyPane"); var (persons, peoples) = (tree.PersonProvider, tree.PeopleProvider);
+    tree.PersonProvider = _ => throw new IOException("test"); tree.PeopleProvider = null;
     foreach (var (card, pane) in new[] { ("Graph", "GraphPane"), ("Karte", "MapPane"), ("Zeitleiste", "TimelinePane"), ("Stammbaum", "FamilyPane"), ("Canvas", "WonderPane"), ("Meine Übersetzung", "WonderPane"), ("Wissensgraph", "KnowledgePane") })
     {
         Show();
@@ -2464,6 +2467,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         Wait(() => C<Control>(pane).IsVisible, 5);
         Check($"start page: the card {card} opens its view", C<Control>(pane).IsVisible && !home.IsVisible);
     }
+    (tree.PersonProvider, tree.PeopleProvider) = (persons, peoples);
     foreach (var e in BibleStudy.Core.HomeLayout.Extras.Skip(1)) Tick(e, false);
     Tick("discover.graph", false);
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
