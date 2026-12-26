@@ -15,17 +15,18 @@ public partial class MainWindow
 {
     const int SentenceTab = 28;
 
-    readonly Dictionary<(string Book, int Chapter), List<DSentence>> _sentenceCache = [];
+    readonly Dictionary<(string Bible, string Book, int Chapter), List<DSentence>> _sentenceCache = [];
     SentenceViewer? _sentenceViewer;
     (string Book, int Chapter) _sentenceShown;
     Window? _sentenceWindow;
 
     async Task<List<DSentence>> SentencesOfAsync(string book, int chapter)
     {
-        if (_sentenceCache.TryGetValue((book, chapter), out var cached)) return cached;
-        var list = await _syntax.GetSentencesAsync(book, chapter);
+        var bible = (TranslationBox.SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id ?? "";   // each Bible counts the verses in its own way
+        if (_sentenceCache.TryGetValue((bible, book, chapter), out var cached)) return cached;
+        var list = await ChapterSentencesAsync(book, chapter);
         if (_sentenceCache.Count > 12) _sentenceCache.Clear();
-        return _sentenceCache[(book, chapter)] = list;
+        return _sentenceCache[(bible, book, chapter)] = list;
     }
 
     /// <summary>The index of the sentence that holds the verse (or the first one).</summary>
@@ -64,7 +65,11 @@ public partial class MainWindow
         _sentenceStatus.Text = L("Syntaxdaten werden geladen …");
         List<DSentence> list;
         try { list = await SentencesOfAsync(book, chapter); }
-        catch (Exception ex) { _sentenceStatus.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex); return; }
+        catch (Exception ex)
+        {
+            if (_curBook == book && _curChapter == chapter) { _sentenceViewer.SetSentences([], 0); _sentenceStatus.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex); }
+            return;
+        }
         if (_curBook != book || _curChapter != chapter) return;   // the reader moved on meanwhile
         if (list.Count == 0) { _sentenceViewer.SetSentences([], 0); _sentenceStatus.Text = L("Für dieses Kapitel gibt es keine Syntaxdaten."); return; }
 
@@ -73,7 +78,7 @@ public partial class MainWindow
         var target = SentenceAt(list, _selected);
         if (follow && same && _selected is null) target = _sentenceViewer.Index;
         _sentenceStatus.Text = $"{Label(new BibleStudy.Core.Models.VerseRef(book, chapter, _selected ?? 1)).Split(':')[0]} · " + L("{0} Sätze", list.Count);
-        _sentenceViewer.SetSentences(list, target);
+        _sentenceViewer.SetSentences(list, target, book);
         _sentenceViewer.Margin = new(0, 6, 0, 0);
         if (_sentenceAttribution is null)
         {
@@ -130,8 +135,9 @@ public partial class MainWindow
     async Task OpenSentenceWindowAsync()
     {
         if (_selected is null && _curBook == "") return;
+        var (book, chapter, verse) = (_curBook, _curChapter, _selected);   // the reader may move on while the data loads
         List<DSentence> list;
-        try { list = SyntaxProvider.IsAvailable(_curBook) ? await SentencesOfAsync(_curBook, _curChapter) : []; }
+        try { list = SyntaxProvider.IsAvailable(book) ? await SentencesOfAsync(book, chapter) : []; }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or System.Xml.XmlException)
         {
             StatusText.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex);
@@ -139,14 +145,14 @@ public partial class MainWindow
         }
         if (list.Count == 0) { StatusText.Text = L("Für dieses Buch gibt es keine Syntaxdaten."); return; }
         var viewer = new SentenceViewer(this);
-        viewer.SetSentences(list, SentenceAt(list, _selected));
+        viewer.SetSentences(list, SentenceAt(list, verse), book);
         _sentenceWindow?.Close();
         var win = new Window
         {
-            Title = L("Satzdiagramm") + " · " + BookName(_curBook) + " " + _curChapter, Width = 1100, Height = 760, MinWidth = 420, MinHeight = 320,
+            Title = L("Satzdiagramm") + " · " + BookName(book) + " " + chapter, Width = 1100, Height = 760, MinWidth = 420, MinHeight = 320,
             Background = Res("BsBackground"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new Border { Padding = new(16), Child = viewer },
         };
-        win.Closed += (_, _) => _sentenceWindow = null;
+        win.Closed += (_, _) => { if (_sentenceWindow == win) _sentenceWindow = null; };
         _sentenceWindow = win;
         win.Show(this);
     }

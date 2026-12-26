@@ -60,7 +60,11 @@ public partial class MainWindow
         _syntaxView.Children.Add(status);
         SyntaxVerse? data;
         var (book, chapter) = (_curBook, _curChapter);
-        try { data = await _syntax.GetVerseAsync(book, chapter, verse); }
+        try
+        {
+            var place = await SyntaxPlaceAsync(new BibleStudy.Core.Models.VerseRef(book, chapter, verse));
+            data = await _syntax.GetVerseAsync(book, place.Chapter, place.Verse);
+        }
         catch (Exception ex) { status.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex); return; }
         if (_selected != verse || _curBook != book || _curChapter != chapter || !_syntaxView.Children.Contains(status)) return;   // the reader moved on or asked again meanwhile
         _syntaxView.Children.Remove(status);

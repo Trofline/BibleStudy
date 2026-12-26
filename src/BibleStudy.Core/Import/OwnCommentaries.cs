@@ -46,8 +46,8 @@ public static partial class OwnCommentaries
         var fallback = NameOf(path);
         var parsed = ext switch
         {
-            ".md" or ".markdown" or ".txt" => ReadText(File.ReadAllText(path), fallback),
-            ".imp" => ReadImp(File.ReadAllText(path), fallback),
+            ".md" or ".markdown" or ".txt" => ReadText(MaterialReader.TextOf(path), fallback),
+            ".imp" => ReadImp(MaterialReader.TextOf(path), fallback),
             ".docx" or ".odt" or ".rtf" or ".pdf" or ".html" or ".htm" => ReadDocument(path, fallback),
             ".epub" => ReadEpub(path, fallback),
             ".xml" or ".osis" => ReadOsis(path, fallback),
@@ -333,7 +333,7 @@ public static partial class OwnCommentaries
         var lines = new List<string>();
         if (ext is ".html" or ".htm")
         {
-            var html = File.ReadAllText(path);
+            var html = MaterialReader.TextOf(path);
             var title = Regex.Match(html, @"<title>(.*?)</title>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
             if (title.Success && System.Net.WebUtility.HtmlDecode(title.Groups[1].Value).Trim() is { Length: > 0 } t) lines.Add("# " + t);
             lines.AddRange(HtmlLines(html));

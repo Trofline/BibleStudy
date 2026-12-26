@@ -140,6 +140,7 @@ public partial class MainWindow
             }
             case "update_document":
             {
+                SaveOpenEdits();   // what stands unsaved in the editor is neither lost nor written over this change later
                 if (ArgLong(a, "id") is not long id || _vault.GetDocuments().FirstOrDefault(x => x.Id == id) is not { } d) return Err("Unknown document id. Use list_documents.");
                 _vault.UpdateDocument(id, ArgStr(a, "title") ?? d.Title, ArgStr(a, "body") ?? d.Body, ArgStr(a, "path") ?? d.Path, d.IsTemplate, ArgStrings(a, "tags") ?? d.Tags, ArgStr(a, "folder") is { } fn ? FolderId(fn, create: true) : d.FolderId);
                 // a new title changes the links in other documents: one that is open and unchanged shows them at once, and does not save the old ones later
@@ -153,7 +154,8 @@ public partial class MainWindow
                 var (_, book, err) = await ResolveAsync(a);
                 if (err is not null || book is null) return err ?? Err("book is required");
                 var chapter = ArgInt(a, "chapter") ?? 1; var verse = ArgInt(a, "verse") ?? 1;
-                var words = (await _hello.GetInterlinearAsync(book.Id, chapter)).GetValueOrDefault(verse);
+                var place = await InterlinearPlaceAsync(new VerseRef(book.Id, chapter, verse));   // the numbers of the open Bible
+                var words = (await _hello.GetInterlinearAsync(book.Id, place.Chapter)).GetValueOrDefault(place.Verse);
                 if (words is null || words.Count == 0) return Err($"No original-text data for {book.Id} {chapter}:{verse}.");
                 return new
                 {
@@ -188,7 +190,7 @@ public partial class MainWindow
             case "delete_mark":
             {
                 if (ArgLong(a, "id") is not long id) return Err("id is required");
-                _vault.TrashMark(id); CloseEditor(); await RefreshAfterMarkChangeAsync();
+                if (_vault.TrashMark(id) <= 0) return Err("Unknown mark id. Use list_marks."); CloseEditor(); await RefreshAfterMarkChangeAsync();
                 return new { ok = true };
             }
             case "list_folders": return new { folders = _vault.GetFolders().Select(f => new { id = f.Id, name = f.Name }) };
@@ -288,6 +290,7 @@ public partial class MainWindow
         {
             var verses = await _provider.GetAllVersesAsync(t.Id);
             await Task.Run(() => _store.Index(t.Id, verses));
+            ForgetTexts(t.Id);
         }
         var limit = Math.Clamp(ArgInt(a, "limit") ?? 30, 1, 100);
         var hits = _store.Search(t.Id, query, limit);
@@ -312,7 +315,7 @@ public partial class MainWindow
     {
         var t = FindTranslation(ArgStr(a, "translation"));
         var id = ArgStr(a, "strongs_id") ?? "";
-        if (t is null || id.Length < 2 || !int.TryParse(id.AsSpan(1), out var n)) return Err("translation and a Strong's id like G3056 are required");
+        if (t is null || id.Length < 2 || !int.TryParse(id.AsSpan(1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n)) return Err("translation and a Strong's id like G3056 are required");
         if (!_store.IsStrongsIndexed(t.Id)) return Err($"The Strong's concordance of {t.Id} is not built yet. The user can build it in the app (Word study > All occurrences) for a translation with Strong's tags, e.g. eng_kjv.");
         var occ = _store.GetOccurrences(t.Id, $"{char.ToUpperInvariant(id[0])}{n:D4}", 3000);
         var limit = Math.Clamp(ArgInt(a, "limit") ?? 100, 1, 500);
@@ -388,12 +391,12 @@ public partial class MainWindow
             var start = raw.IndexOf(words, StringComparison.OrdinalIgnoreCase);
             if (start < 0) return Err($"The text was not found in the verse. Verse text: {raw}");
             var end = start + words.Length;
-            foreach (var m in existing.Where(m => !m.WholeVerse && m.Ref.Verse == verseNo && m.TranslationId == t.Id && m.Start < end && m.End > start)) _vault.DeleteMark(m.Id);
+            foreach (var m in existing.Where(m => !m.WholeVerse && m.Ref.Verse == verseNo && m.TranslationId == t.Id && m.Start < end && m.End > start)) _vault.TrashMark(m.Id);   // with its note: it can be brought back
             id = _vault.AddMark(t.Id, r, start, end, raw[start..end], color, note, folder, tags);
         }
         else
         {
-            foreach (var m in existing.Where(m => m.WholeVerse && m.Ref.Verse == verseNo)) _vault.DeleteMark(m.Id);
+            foreach (var m in existing.Where(m => m.WholeVerse && m.Ref.Verse == verseNo)) _vault.TrashMark(m.Id);
             id = _vault.AddMark(Mark.AnyTranslation, r, -1, -1, verse.Text, color, note, folder, tags);
         }
         await RefreshAfterMarkChangeAsync();
@@ -415,10 +418,10 @@ public partial class MainWindow
         var added = new List<VerseRef>();
         foreach (var s in ArgStrings(a, "references") ?? [])
         {
-            var m = Regex.Match(s, @"^\s*(?<b>[1-3]?\s?[\p{L}]+)\.?\s+(?<c>[0-9]{1,3})\s*[:.]\s*(?<v>[0-9]{1,3})\b");
+            var m = Regex.Match(s, @"^\s*(?<b>[1-5]?\.?\s?[\p{L}\p{M}]+(?:[\s-][\p{L}\p{M}]+)*)\.?\s+(?<c>[0-9]{1,3})\s*[:.]\s*(?<v>[0-9]{1,3})\b");
             if (!m.Success) continue;
             var name = m.Groups["b"].Value;
-            var book = FindBook(books, name.Replace(" ", "")) ?? FindBook(books, name);
+            var book = FindBook(books, name.Replace(" ", "")) ?? FindBook(books, name) ?? FindBook(books, name.Replace(".", ""));
             if (book is not null) added.Add(new VerseRef(book.Id, int.Parse(m.Groups["c"].Value), int.Parse(m.Groups["v"].Value)));
         }
         if (added.Count == 0) return Err("No valid references. Use the form \"JHN 3:16\".");

@@ -155,7 +155,7 @@ public static class AiApiOneShot
                     Content = Json(new JsonObject
                     {
                         // no thinking: a translation needs none, and thinking tokens would cost as much as the translation itself
-                        ["model"] = model, ["max_tokens"] = 8000, ["system"] = system, ["thinking"] = new JsonObject { ["type"] = "disabled" },
+                        ["model"] = model, ["max_tokens"] = Math.Clamp(text.Length, 8000, 60000), ["system"] = system, ["thinking"] = new JsonObject { ["type"] = "disabled" },
                         ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = text }),
                     }),
                 };
@@ -172,6 +172,9 @@ public static class AiApiOneShot
             {
                 if (!response.IsSuccessStatusCode) throw new AiApiException(await AiApiClient.ErrorTextAsync(provider, response, ct));
                 var node = JsonNode.Parse(await response.Content.ReadAsStringAsync(ct));
+                // an answer that was cut off must not be kept as the translation
+                if ((string?)node?["stop_reason"] == "max_tokens" || (string?)node?["choices"]?[0]?["finish_reason"] == "length" || (string?)node?["candidates"]?[0]?["finishReason"] == "MAX_TOKENS")
+                    throw new AiApiException(Loc.L("Die Antwort war zu lang und wurde abgeschnitten."));
                 return provider switch
                 {
                     AiApi.Gemini => (string.Concat((node?["candidates"]?[0]?["content"]?["parts"] as JsonArray ?? []).Where(p => p?["thought"] is null).Select(p => (string?)p?["text"] ?? "")),

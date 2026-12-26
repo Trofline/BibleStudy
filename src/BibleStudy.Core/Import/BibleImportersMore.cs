@@ -169,6 +169,7 @@ public static partial class BibleImporters
                         else if (r.GetAttribute("sID") is { } sid) { Flush(); Begin(Parse(sid)); }
                         else if (r.GetAttribute("osisID") is { } oid && !r.IsEmptyElement) { Flush(); Begin(Parse(oid)); container = cur is not null; }
                     }
+                    else if (n == "lb" && cur is not null) text.Append(' ');
                     else if (n == "q")
                     {
                         var who = string.Equals(r.GetAttribute("who"), "Jesus", StringComparison.OrdinalIgnoreCase);
@@ -180,6 +181,7 @@ public static partial class BibleImporters
                     break;
                 case XmlNodeType.EndElement:
                     if (r.LocalName.Equals("q", StringComparison.OrdinalIgnoreCase) && quotes.Count > 0) { quotes.Pop(); SetJesus(); }
+                    if (cur is not null && r.LocalName is "l" or "lg" or "p" or "item" or "cell") text.Append(' ');   // the lines of a poem need no space in the file
                     if (container && r.LocalName.Equals("verse", StringComparison.OrdinalIgnoreCase)) Flush();
                     break;
                 case XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.SignificantWhitespace or XmlNodeType.Whitespace:
@@ -192,7 +194,7 @@ public static partial class BibleImporters
         return c.Done(name, languageCode);
     }
 
-    static readonly HashSet<string> UsxHeadingStyles = ["s", "s1", "s2", "s3", "r", "d", "h", "mt", "mt1", "mt2", "mt3", "ms", "ms1", "mr", "sp", "toc1", "toc2", "toc3", "ide", "rem", "cl", "is", "ip", "imt", "ie", "periph"];
+    static readonly HashSet<string> UsxHeadingStyles = ["s", "s1", "s2", "s3", "r", "d", "h", "mt", "mt1", "mt2", "mt3", "ms", "ms1", "mr", "sp", "toc1", "toc2", "toc3", "ide", "rem", "cl", "is", "ip", "imt", "ie", "periph", "s4", "sd", "sr", "qa", "ms2", "ms3"];
 
     public static ParsedBible ReadUsx(string path, string languageCode) => ReadUsxStream(File.OpenRead(path), Path.GetFileNameWithoutExtension(path), languageCode, new Collector());
 
@@ -207,6 +209,9 @@ public static partial class BibleImporters
         using var r = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore });
         string? book = null; var chapter = 0; var verse = 0;
         var chars = new Stack<bool>();   // open <char> elements: is each one "wj" (words of Jesus)?
+        // the pieces of a verse are put together as they stand ("<char>Gott</char>, der"): only a new paragraph or cell separates words
+        var text = new StringBuilder();
+        void Flush() { if (book is not null && verse > 0) c.Add(book, chapter, verse, text.ToString()); text.Clear(); }
         r.Read();
         while (!r.EOF)
         {
@@ -216,19 +221,22 @@ public static partial class BibleImporters
                 var skip = false;
                 switch (r.LocalName.ToLowerInvariant())
                 {
-                    case "book": if (r.GetAttribute("style") == "id") { book = BookFromName(r.GetAttribute("code") ?? ""); chapter = verse = 0; skip = true; } break;
-                    case "chapter": if (r.GetAttribute("number") is { } cn && int.TryParse(cn, out var ci)) { chapter = ci; verse = 0; } break;
-                    case "verse": verse = r.GetAttribute("number") is { } vn && int.TryParse(vn.Split('-')[0], out var vi) ? vi : 0; break;
-                    case "note": skip = true; break;
-                    case "para": skip = UsxHeadingStyles.Contains(r.GetAttribute("style") ?? ""); break;
+                    case "book": Flush(); if (r.GetAttribute("style") == "id") { book = BookFromName(r.GetAttribute("code") ?? ""); chapter = verse = 0; skip = true; } break;
+                    case "chapter": Flush(); if (r.GetAttribute("number") is { } cn && int.TryParse(cn, out var ci)) { chapter = ci; verse = 0; } break;
+                    case "verse": Flush(); verse = r.GetAttribute("number") is { } vn && int.TryParse(vn.Split('-')[0], out var vi) ? vi : 0; break;
+                    case "note" or "figure": skip = true; break;
+                    case "cell" or "optbreak": text.Append(' '); break;
+                    case "para": Flush(); skip = UsxHeadingStyles.Contains(r.GetAttribute("style") ?? ""); break;
+                    case "char" when r.GetAttribute("style") is "va" or "vp" or "ca" or "rq": skip = true; break;   // another numbering, a reference
                     case "char": if (!r.IsEmptyElement) chars.Push(r.GetAttribute("style") is "wj" or "+wj"); break;
                 }
                 if (skip) { r.Skip(); continue; }
             }
             else if (book is not null && verse > 0 && r.NodeType is XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.SignificantWhitespace)
-                c.Add(book, chapter, verse, chars.Contains(true) ? JesusOpen + r.Value + JesusClose : r.Value);
+                text.Append(chars.Contains(true) ? JesusOpen + r.Value + JesusClose : r.Value);
             r.Read();
         }
+        Flush();
     }
 
     // ---- USFM (single file, or a zip with one file per book) -------------------------------------------------------------
@@ -245,19 +253,22 @@ public static partial class BibleImporters
                 var ext = Path.GetExtension(e.Name).ToLowerInvariant();
                 if (ext is ".usfm" or ".sfm")
                 {
-                    using var s = new StreamReader(e.Open(), Encoding.UTF8);
-                    ParseUsfm(s.ReadToEnd(), c);
+                    using var s = e.Open(); using var bytes = new MemoryStream();
+                    s.CopyTo(bytes);
+                    ParseUsfm(Materials.MaterialReader.TextOf(bytes.ToArray()), c);
                 }
                 else if (ext == ".usx") ReadUsxInto(e.Open(), c);
             }
         }
-        else ParseUsfm(File.ReadAllText(path), c);
+        else ParseUsfm(Materials.MaterialReader.TextOf(path), c);
         return c.Done(name, languageCode);
     }
 
     static void ParseUsfm(string text, Collector c)
     {
-        text = UsfmNotes().Replace(text, " ");
+        text = UsfmNotes().Replace(text, "");
+        text = UsfmInnerPlace().Replace(text, "\n");   // "\p \v 1 … \v 2 …": a verse may begin in the middle of a line
+        text = text.Replace('~', ' ');                  // the hard space of USFM
         text = UsfmWord().Replace(text, "$1");
         text = UsfmJesus().Replace(text, m => m.Value.EndsWith('*') ? JesusClose.ToString() : JesusOpen.ToString());   // \wj … \wj*: words of Jesus
         string? book = null; var chapter = 0; var verse = 0;
@@ -291,7 +302,8 @@ public static partial class BibleImporters
         }
     }
 
-    [GeneratedRegex(@"\\(f|fe|x|ef|ex)\s.*?\\\1\*", RegexOptions.Singleline)] private static partial Regex UsfmNotes();
+    [GeneratedRegex(@"\\(f|fe|x|ef|ex|fig|rq|va|vp|ca)\s.*?\\\1\*", RegexOptions.Singleline)] private static partial Regex UsfmNotes();
+    [GeneratedRegex(@"[ \t]*(?=\\[vc][ \t]+\d)")] private static partial Regex UsfmInnerPlace();
     [GeneratedRegex(@"\\\+?w\s+([^|\\]*?)(?:\|[^\\]*)?\\\+?w\*")] private static partial Regex UsfmWord();
     [GeneratedRegex(@"\\\+?wj\*|\\\+?wj\s?")] private static partial Regex UsfmJesus();
     [GeneratedRegex(@"^\\(?<m>[a-z0-9]+)\*?\s*(?<r>.*)$", RegexOptions.IgnoreCase)] private static partial Regex UsfmMarker();
@@ -306,18 +318,23 @@ public static partial class BibleImporters
     {
         var c = new Collector();
         var csv = path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
-        var lines = File.ReadAllLines(path);
+        var lines = Lines(Materials.MaterialReader.TextOf(path));
         // a file from the own export: everything in it (Strong's numbers, footnotes, headings, words of Jesus) comes back exactly
         if (BibleTextFile.IsOwnFormat(lines)) return BibleTextFile.Read(lines, Path.GetFileNameWithoutExtension(path), languageCode);
-        var delimiter = csv ? new[] { ';', '\t', ',', '|' }.MaxBy(d => lines.Take(20).Sum(l => l.Count(ch => ch == d))) : '\t';
+        // the sign that gives the most lines with book, chapter and verse; the commas of the text must not win against it
+        var sample = lines.Where(l => l.Trim().Length > 0).Take(50).ToList();
+        var delimiter = csv ? new[] { ';', '\t', ',', '|' }.OrderByDescending(d => sample.Count(l => SplitFields(l, d) is { Count: >= 4 } f && BookFromName(f[0]) is not null && int.TryParse(f[1], out _) && int.TryParse(f[2], out _)))
+            .ThenByDescending(d => sample.Sum(l => l.Count(ch => ch == d))).First() : '\t';
+        // a text without quotation marks around it that has the sign in it ("GEN,1,1,Im Anfang, da …") is one text all the same
+        string Rest(IEnumerable<string> fields) => string.Join(delimiter is ',' or ';' ? delimiter + " " : " ", fields.Reverse().SkipWhile(x => x.Length == 0).Reverse());
         foreach (var line in lines)
         {
             if (line.Trim().Length == 0) continue;
             if (csv || line.Contains('\t'))
             {
                 var f = SplitFields(line, delimiter == '\t' || csv ? delimiter : '\t');
-                if (f.Count >= 4 && BookFromName(f[0]) is { } b && int.TryParse(f[1], out var ch) && int.TryParse(f[2], out var v)) { c.Add(b, ch, v, string.Join(" ", f.Skip(3))); continue; }
-                if (f.Count >= 2 && LineRef().Match(f[0] + " x") is { Success: true } rm && BookFromName(rm.Groups["b"].Value) is { } b2) { c.Add(b2, Num(rm.Groups["c"].Value), Num(rm.Groups["v"].Value), string.Join(" ", f.Skip(1))); continue; }
+                if (f.Count >= 4 && BookFromName(f[0]) is { } b && int.TryParse(f[1], out var ch) && int.TryParse(f[2], out var v)) { c.Add(b, ch, v, Rest(f.Skip(3))); continue; }
+                if (f.Count >= 2 && LineRef().Match(f[0] + " x") is { Success: true } rm && BookFromName(rm.Groups["b"].Value) is { } b2) { c.Add(b2, Num(rm.Groups["c"].Value), Num(rm.Groups["v"].Value), Rest(f.Skip(1))); continue; }
             }
             var m = LineRef().Match(line);
             if (m.Success && BookFromName(m.Groups["b"].Value) is { } bk) c.Add(bk, Num(m.Groups["c"].Value), Num(m.Groups["v"].Value), m.Groups["t"].Value);
@@ -325,29 +342,48 @@ public static partial class BibleImporters
         return c.Done(Path.GetFileNameWithoutExtension(path), languageCode);
     }
 
+    static string[] Lines(string text) => text.ReplaceLineEndings("\n").Split('\n');
+
     static List<string> SplitFields(string line, char delimiter)
     {
         var fields = new List<string>(); var sb = new StringBuilder(); var quoted = false;
         for (var i = 0; i < line.Length; i++)
         {
             var ch = line[i];
-            if (ch == '"') { if (quoted && i + 1 < line.Length && line[i + 1] == '"') { sb.Append('"'); i++; } else quoted = !quoted; }
+            // a quotation mark counts as the edge of a field only at its beginning and end, everywhere else it belongs to the text ("Fürchte dich nicht!" sprach er)
+            if (ch == '"' && quoted) { if (i + 1 < line.Length && line[i + 1] == '"') { sb.Append('"'); i++; } else quoted = false; }
+            else if (ch == '"' && sb.ToString().Trim().Length == 0 && ClosedAt(line, i + 1, delimiter)) { quoted = true; sb.Clear(); }
             else if (ch == delimiter && !quoted) { fields.Add(sb.ToString().Trim()); sb.Clear(); }
             else sb.Append(ch);
         }
         fields.Add(sb.ToString().Trim());
         return fields;
+
+        // the closing quotation mark ("" is one inside the field) has the end of the field behind it
+        static bool ClosedAt(string line, int from, char delimiter)
+        {
+            for (var i = from; i < line.Length; i++)
+            {
+                if (line[i] != '"') continue;
+                if (i + 1 < line.Length && line[i + 1] == '"') { i++; continue; }
+                var next = i + 1;
+                while (next < line.Length && line[next] == ' ' && delimiter != ' ') next++;
+                return next == line.Length || line[next] == delimiter;
+            }
+            return false;
+        }
     }
 
     public static ParsedBible ReadJson(string path, string languageCode)
     {
         var c = new Collector();
-        using var doc = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
+        using var doc = JsonDocument.Parse(Materials.MaterialReader.TextOf(path), new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
         var root = doc.RootElement;
         static string? Str(JsonElement e, params string[] names) { foreach (var p in e.EnumerateObject()) if (names.Contains(p.Name, StringComparer.OrdinalIgnoreCase)) return p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString() : p.Value.ToString(); return null; }
         string? bookOf(string? s) => s is null ? null : BookFromName(s);
 
         if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("books", out var books) && books.ValueKind == JsonValueKind.Array) root = books;
+        else if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("verses", out var all) && all.ValueKind == JsonValueKind.Array) root = all;
         if (root.ValueKind == JsonValueKind.Array)
         {
             var index = 0;
@@ -358,12 +394,15 @@ public static partial class BibleImporters
                 if (item.TryGetProperty("chapters", out var chapters) && chapters.ValueKind == JsonValueKind.Array)
                 {
                     // { "name": "...", "chapters": [ ["verse 1", "verse 2"], ... ] } or chapters with verse objects
-                    var b = bookOf(Str(item, "abbrev", "abbreviation", "id", "code", "osis")) ?? bookOf(Str(item, "name", "book", "title")) ?? (index <= 66 ? BookData.UsfmIds[index - 1] : null);
+                    // (a name goes before a number: a file may count its books from 0)
+                    var names = new[] { Str(item, "abbrev", "abbreviation", "code", "osis"), Str(item, "name", "title"), Str(item, "book"), Str(item, "id") };
+                    var b = names.Where(x => x is not null && !x.All(char.IsDigit)).Select(bookOf).FirstOrDefault(x => x is not null) ?? names.Select(bookOf).FirstOrDefault(x => x is not null) ?? (index <= 66 ? BookData.UsfmIds[index - 1] : null);
                     if (b is null) continue;
                     var ch = 0;
                     foreach (var chapter in chapters.EnumerateArray())
                     {
                         ch++;
+                        if (chapter.ValueKind == JsonValueKind.Object && int.TryParse(Str(chapter, "chapter", "number", "num"), out var named) && named > 0) ch = named;
                         var verses = chapter.ValueKind == JsonValueKind.Array ? chapter : chapter.TryGetProperty("verses", out var vv) ? vv : default;
                         if (verses.ValueKind != JsonValueKind.Array) continue;
                         var n = 0;
@@ -410,7 +449,7 @@ public static partial class BibleImporters
     /// Markdown: headings name the book ("# Genesis", "# 1. Mose") and the chapter ("## 1", "## Kapitel 1", "## Psalm 23");
     /// a verse is a line that starts with its number (also **1**, &lt;sup&gt;1&lt;/sup&gt;, "1." or "1 "). Lines with a full reference ("Joh 3,16 …") work too.
     /// </summary>
-    public static ParsedBible ReadMarkdown(string path, string languageCode) => ReadMarkdownLines(File.ReadAllLines(path), Path.GetFileNameWithoutExtension(path), languageCode);
+    public static ParsedBible ReadMarkdown(string path, string languageCode) => ReadMarkdownLines(Lines(Materials.MaterialReader.TextOf(path)), Path.GetFileNameWithoutExtension(path), languageCode);
 
     /// <summary>The same reader for text that another format was turned into (headings as "#" lines, verse numbers as &lt;sup&gt;).</summary>
     static ParsedBible ReadMarkdownLines(IEnumerable<string> lines, string name, string languageCode)

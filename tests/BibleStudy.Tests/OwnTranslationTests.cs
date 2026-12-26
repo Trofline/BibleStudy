@@ -110,8 +110,55 @@ public sealed class OwnTranslationTests : IDisposable
     [InlineData("PSA", 3, 2, 8, "en", 3, 2)]
     [InlineData("JHN", 3, 16, 36, "de", 3, 16)]
     [InlineData("GEN", 99, 1, 3, "de", 99, 1)]
+    [InlineData("PSA", 51, 3, 21, "deu", 51, 1)]  // the Bibles name their language with three letters
+    [InlineData("ISA", 9, 5, 20, "de", 9, 6)]     // "Denn uns ist ein Kind geboren": a book with a verse less
+    [InlineData("ISA", 66, 1, 24, "de", 66, 1)]
+    [InlineData("NUM", 17, 1, 28, "de", 16, 36)]  // a book with a verse more
+    [InlineData("NUM", 30, 1, 17, "de", 29, 40)]
+    [InlineData("1KI", 5, 1, 32, "de", 4, 21)]
+    [InlineData("1KI", 22, 54, 54, "de", 22, 53)]
+    [InlineData("1SA", 24, 1, 23, "de", 23, 29)]
+    [InlineData("PSA", 22, 1, 6, "ru", 23, 1)]    // the Russian psalms are numbered as the Greek ones
+    [InlineData("PSA", 50, 3, 21, "rus", 51, 1)]
+    [InlineData("PSA", 9, 22, 39, "ru", 10, 1)]
+    [InlineData("PSA", 147, 1, 9, "ru", 147, 12)]
     public void A_verse_finds_its_place_in_the_original(string book, int chapter, int verse, int verses, string language, int c, int v) =>
         Assert.Equal((c, v), VerseNumbering.ToOriginal(book, chapter, verse, verses, language));
+
+    [Theory]
+    [InlineData("PSA", 51, 3, 21, "deu", 51, 3)]  // counts the title as the Hebrew Bible does
+    [InlineData("PSA", 51, 1, 19, "deu", 51, 3)]  // Luther 1912: without the title
+    [InlineData("PSA", 51, 1, 19, "eng", 51, 3)]
+    [InlineData("PSA", 23, 1, 6, "eng", 23, 1)]
+    [InlineData("PSA", 22, 1, 6, "rus", 23, 1)]
+    [InlineData("JOL", 2, 28, 32, "eng", 3, 1)]
+    [InlineData("MAL", 4, 1, 6, "eng", 3, 19)]
+    [InlineData("MAL", 3, 19, 24, "deu", 3, 19)]
+    [InlineData("ISA", 9, 6, 21, "eng", 9, 5)]
+    [InlineData("ISA", 64, 2, 12, "eng", 64, 1)]
+    [InlineData("ISA", 66, 24, 24, "eng", 66, 24)]
+    [InlineData("NUM", 36, 1, 13, "eng", 36, 1)]
+    [InlineData("GEN", 1, 1, 31, "eng", 1, 1)]
+    [InlineData("JHN", 3, 16, 36, "eng", 3, 16)]
+    public void A_verse_finds_its_place_in_the_Hebrew_Bible(string book, int chapter, int verse, int verses, string language, int c, int v) =>
+        Assert.Equal((c, v), VerseNumbering.ToHebrew(book, chapter, verse, verses, language));
+
+    /// <summary>A Bible that counts as the Hebrew one: every verse of it comes back to its own place.</summary>
+    [Fact]
+    public void Every_verse_of_the_Hebrew_Bible_finds_its_place()
+    {
+        foreach (var book in BookData.UsfmIds.Take(39))
+        {
+            var counts = VerseNumbering.Counts("mt", book);
+            for (var c = 1; c <= counts.Length; c++)
+                for (var v = 1; v <= counts[c - 1]; v++)
+                {
+                    var place = VerseNumbering.ToHebrew(book, c, v, counts[c - 1], "de");
+                    // the second half of a verse that is one in English stands with its first half
+                    if (place != (c, v)) Assert.Contains($"{book} {c}:{v}", new[] { "1SA 21:1", "1KI 22:44", "1CH 12:5" });
+                }
+        }
+    }
 
     [Fact]
     public void Every_book_has_its_verse_counts()

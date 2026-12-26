@@ -60,6 +60,26 @@ public class MarkdownImportTests : IDisposable
     }
 
     [Fact]
+    public void Two_files_of_one_title_both_join_the_document_that_is_there()
+    {
+        var store = new VaultStore(Path.Combine(_dir, "two.db"), "two");
+        store.AddDocument("Index", "alt", null, false, []);
+        var src = Path.Combine(_dir, "two");
+        foreach (var (folder, line) in new[] { ("A", "aus A"), ("B", "aus B") })
+        {
+            Directory.CreateDirectory(Path.Combine(src, folder));
+            File.WriteAllText(Path.Combine(src, folder, "Index.md"), "alt\n" + line);
+        }
+        MarkdownImport.ImportFolder(store, src);
+        var body = store.GetDocuments().Single(d => d.Title == "Index").Body;
+        Assert.Contains("aus A", body);
+        Assert.Contains("aus B", body);
+    }
+
+    [Fact]
+    public void An_empty_head_is_read() => Assert.Equal("Text", MarkdownImport.Parse("---\n---\nText", "a").Body);
+
+    [Fact]
     public void Folder_becomes_vault_folders_documents_merge_instead_of_copying()
     {
         var store = new VaultStore(Path.Combine(_dir, "v.db"), "t");

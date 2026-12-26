@@ -40,7 +40,7 @@ public static partial class SwordModule
     {
         if (path.EndsWith(".conf", StringComparison.OrdinalIgnoreCase))
         {
-            var conf = ParseConf(File.ReadAllText(path, Encoding.Latin1));
+            var conf = ParseConf(ConfText(File.ReadAllBytes(path)));
             // the .conf lies in <root>/mods.d; DataPath is relative to <root>
             var root = Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(path)))!) + Path.DirectorySeparatorChar;
             return ReadModule(conf, rel =>
@@ -58,8 +58,9 @@ public static partial class SwordModule
         {
             var full = confEntry.FullName.Replace('\\', '/');
             var p = full[..full.IndexOf("mods.d/", StringComparison.OrdinalIgnoreCase)];
-            using var reader = new StreamReader(confEntry.Open(), Encoding.Latin1);
-            var conf = ParseConf(reader.ReadToEnd());
+            using var confStream = confEntry.Open(); using var confBytes = new MemoryStream();
+            confStream.CopyTo(confBytes);
+            var conf = ParseConf(ConfText(confBytes.ToArray()));
             var module = ReadModule(conf, rel =>
             {
                 if (!entries.TryGetValue(Normalize(p + rel), out var e)) return null;
@@ -68,6 +69,13 @@ public static partial class SwordModule
             if (module is not null) return module;
         }
         throw new InvalidDataException(KindMissing(wantBible));
+    }
+
+    /// <summary>A .conf is UTF-8 in newer modules and Latin-1 in older ones (the description with its umlauts is shown as the name).</summary>
+    static string ConfText(byte[] bytes)
+    {
+        try { return new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes).TrimStart('\uFEFF'); }
+        catch (DecoderFallbackException) { return Encoding.Latin1.GetString(bytes); }
     }
 
     static string KindMissing(bool wantBible) => wantBible

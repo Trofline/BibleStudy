@@ -73,6 +73,10 @@ public sealed class DSentence
     public bool Hebrew;
     public DUnit Root = new();
     public List<DWord> Words = [];
+
+    /// <summary>The same sentence with the verse numbers of another Bible.</summary>
+    public DSentence At(int index, int chapter, int first, int last, List<DWord> words) =>
+        new() { Index = index, Chapter = chapter, FirstVerse = first, LastVerse = last, Hebrew = Hebrew, Root = Root, Words = words };
 }
 
 /// <summary>

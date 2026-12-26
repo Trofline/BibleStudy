@@ -19,6 +19,8 @@ public static class ImportCheck
 
     static readonly Regex Marker = new(@"\b[GH]\d{3,4}\b|\{[^}\s]{1,12}\}|<[^>]{1,20}>|&[a-z]+;|\b(?:NA|TR)\b", RegexOptions.Compiled);
     static readonly Regex SpaceBeforePunct = new(@"\p{L} [,.;:!?](?!\p{L}|\d)", RegexOptions.Compiled);
+    /// <summary>French writes a blank before ; : ! and ? – only the comma and the full stop stand at the word there.</summary>
+    static readonly Regex SpaceBeforePunctFrench = new(@"\p{L} [,.](?!\p{L}|\d)", RegexOptions.Compiled);
     /// <summary>Verses that critical-text translations (Elberfelder, Schlachter ...) leave out or mark as "[–]": an empty verse there is the translation, not a fault.</summary>
     static readonly HashSet<string> KnownOmitted = ["MAT 17:21", "MAT 18:11", "MAT 23:14", "MRK 7:16", "MRK 9:44", "MRK 9:46", "MRK 11:26", "MRK 15:28", "LUK 17:36", "LUK 23:17", "JHN 5:4", "ACT 8:37", "ACT 15:34", "ACT 24:7", "ACT 28:29", "ROM 16:24", "1JN 5:7"];
     static readonly Regex WordRx = new(@"\p{L}+", RegexOptions.Compiled);
@@ -124,6 +126,7 @@ public static class ImportCheck
             return -1;
         }
 
+        var french = bible.LanguageCode.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
         foreach (var v in bible.Verses)
         {
             var text = string.Concat(v.Segments.Where(s => s.NoteId is null).Select(s => s.Text));
@@ -132,7 +135,7 @@ public static class ImportCheck
             if (string.IsNullOrWhiteSpace(text)) { Add("empty-verse", v, text); continue; }
             if (Marker.Match(text) is { Success: true } m1) Add("leftover-marker", v, text, m1.Index);
             if (Odd.Match(text) is { Success: true } m2) Add("odd-characters", v, text, m2.Index);
-            if (SpaceBeforePunct.Match(text) is { Success: true } m3) Add("space-before-punctuation", v, text, m3.Index);
+            if ((french ? SpaceBeforePunctFrench : SpaceBeforePunct).Match(text) is { Success: true } m3) Add("space-before-punctuation", v, text, m3.Index);
             if (SplitAt(text) is var split and >= 0) Add("split-word", v, text, split);
             if (LoneCap.Match(text) is { Success: true } m5 && v.Verse > 0 && text.Length < 400) Add("lone-capital", v, text, m5.Index);
             if (text.Length < 4) Add("very-short-verse", v, text);
@@ -185,7 +188,7 @@ public static class ImportCheck
     {
         ["leftover-marker"] = "Remove codes that are not part of the Bible text: Strong numbers (G1234, H1234), edition marks (NA, TR, \"NA/TR\"), curly-brace or angle-bracket tags, HTML entities.",
         ["odd-characters"] = "Remove control characters, soft hyphens and doubled blanks.",
-        ["space-before-punctuation"] = "No blank before , . ; : ! ? – join the punctuation to the word before it.",
+        ["space-before-punctuation"] = "No blank before , . ; : ! ? – join the punctuation to the word before it (in French only before , and . – there a blank before ; : ! ? is right).",
         ["split-word"] = "Join word fragments that were split by the source (for example \"gin g en\" -> \"gingen\", \"d aß\" -> \"daß\").",
         ["lone-capital"] = "A single capital letter left alone often is the start of a word in small capitals (for example \"H\" for \"HERR\"): restore the whole word.",
         ["empty-verse"] = "A verse without text: restore it from the source if it exists, else keep the verse out of the file.",

@@ -36,10 +36,11 @@ public static partial class BibleImporters
                 // <q who="Jesus">…</q> inside one verse
                 raw = OsisJesusContainer().Replace(raw, m => JesusOpen + m.Groups[1].Value + JesusClose);
                 if (jesus) raw += JesusClose;
-                raw = Tags().Replace(raw, " ");
+                // a line or paragraph separates words, the marks of a word do not ("<w>Gott</w>, der")
+                raw = Tags().Replace(OsisBreak().Replace(raw, " "), "");
                 c.Add(e.Book, e.Chapter, e.Verse, WebUtility.HtmlDecode(raw));
             }
-            else c.Add(e.Book, e.Chapter, e.Verse, CleanPlain(EswordJesus(raw)));
+            else c.Add(e.Book, e.Chapter, e.Verse, CleanPlain(EswordJesus(OsisNote().Replace(raw, ""))));
         }
         var lang = module.Language.Length is 2 or 3 ? module.Language.ToLowerInvariant() : languageCode;
         var parsed = c.Done(module.Description.Length > 0 ? module.Description : module.Name, languageCode.Length > 0 ? languageCode : lang);
@@ -48,6 +49,7 @@ public static partial class BibleImporters
 
     [GeneratedRegex(@"<title\b[^>]*>(.*?)</title>", RegexOptions.Singleline | RegexOptions.IgnoreCase)] private static partial Regex OsisTitle();
     [GeneratedRegex(@"<note\b[^>]*/>|<note\b.*?</note>", RegexOptions.Singleline | RegexOptions.IgnoreCase)] private static partial Regex OsisNote();
+    [GeneratedRegex(@"</?(?:l|lg|lb|p|div|chapter|milestone|list|item|row|cell|head|br)\b[^>]*>", RegexOptions.IgnoreCase)] private static partial Regex OsisBreak();
     [GeneratedRegex(@"<q\b[^>]*(?:sID|eID)=[^>]*/>")] private static partial Regex OsisQuote();
     [GeneratedRegex(@"<q\b[^>]*who=""Jesus""[^>]*>(.*?)</q>", RegexOptions.Singleline | RegexOptions.IgnoreCase)] private static partial Regex OsisJesusContainer();
 

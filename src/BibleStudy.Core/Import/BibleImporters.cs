@@ -145,6 +145,7 @@ public static partial class BibleImporters
         {
             var name = reader.Name.ToUpperInvariant();
             if (reader.NodeType == XmlNodeType.Element && name is "NOTE" or "XREF") { reader.Skip(); continue; }
+            if (reader.NodeType == XmlNodeType.Element && name == "BR") sb.Append(' ');   // the next line of a poem
             if (reader.NodeType == XmlNodeType.Element && name == "STYLE" && !reader.IsEmptyElement)
             {
                 var red = IsRedColor(CssColor(reader.GetAttribute("css"))) || reader.GetAttribute("fs") is { } fs && JesusClass().IsMatch(fs);
@@ -166,7 +167,7 @@ public static partial class BibleImporters
     public static ParsedBible ReadCsvOfflineHtml(string path, IProgress<string>? progress = null)
     {
         progress?.Report(L("Datei wird gelesen …"));
-        var html = File.ReadAllText(path);
+        var html = Materials.MaterialReader.TextOf(path);
         var matches = VerseButton().Matches(html);
         if (matches.Count < 1000) throw new InvalidDataException(L("Das sieht nicht nach der Offline-Datei der CSV-Bibel aus (zu wenige Verse gefunden)."));
         var verses = new List<ParsedVerse>(matches.Count);
@@ -317,7 +318,7 @@ public static partial class BibleImporters
     {
         var withoutNotes = EswordNotes().Replace(raw, "");
         // e-Sword modules store the text as RTF ("{\cf6 Gott} sprach\par"): keep the words, drop the codes
-        if (withoutNotes.Contains('\\')) withoutNotes = RtfCodes().Replace(withoutNotes, " ").Replace("{", "").Replace("}", "");
+        if (withoutNotes.Contains('\\')) withoutNotes = RtfReader.Read(withoutNotes.Replace('\r', ' ').Replace('\n', ' '));
         return Whitespace().Replace(WebUtility.HtmlDecode(Tags().Replace(withoutNotes, "")), " ").Trim();
     }
 
@@ -332,7 +333,7 @@ public static partial class BibleImporters
     [GeneratedRegex(@"\s[~(]*[GHA]\d{1,4}(:\d+)?\)?(?=\s|$|[.,;:!?])")] private static partial Regex StrongSuffixInline();
     [GeneratedRegex("<[^>]+>")] private static partial Regex Tags();
     [GeneratedRegex(@"\s+")] private static partial Regex Whitespace();
-    [GeneratedRegex("<(RF|FI)>.*?<(Rf|Fi)>", RegexOptions.Singleline)] private static partial Regex EswordNotes();
-    [GeneratedRegex(@"\\[a-zA-Z]+-?\d*\s?|\\[{}\\]")] private static partial Regex RtfCodes();
+    // notes and titles go; <FI> … <Fi> are words the translators added: they are printed in italics, but they belong to the verse
+    [GeneratedRegex(@"<RF\b[^>]*>.*?<Rf>|<TS\d?>.*?<Ts\d?>", RegexOptions.Singleline)] private static partial Regex EswordNotes();
     [GeneratedRegex(@"\{\\cf15\s?([^{}]*)\}|\\cf15\s?(.*?)(?:\\cf\d+\s?|$)", RegexOptions.Singleline)] private static partial Regex EswordRed();
 }

@@ -110,7 +110,7 @@ public partial class MainWindow
         {
             try
             {
-                var grammar = await _syntax.LoadChapterWordsAsync(book, chapter);
+                var grammar = await ChapterGrammarAsync(book, chapter);
                 if (grammar.Count > 0)
                 {
                     Head(L("Grundtext in Zahlen"));

@@ -28,35 +28,125 @@ public static class VerseNumbering
     }
 
     /// <summary>
+    /// Books where one system has a verse more than the other, so the count of the whole book shifts by one from there on: the Hebrew text splits
+    /// 1 Sam 20:42 or joins Isa 63:19 and 64:1. The place is the first verse (in the numbering of the Hebrew text) that is counted differently.
+    /// </summary>
+    static readonly Dictionary<string, (int Chapter, int Verse, int More)> Shifts = new()
+    {
+        ["NUM"] = (26, 1, 1), ["1SA"] = (21, 1, 1), ["1KI"] = (22, 44, 1), ["1CH"] = (12, 5, 1), ["ISA"] = (64, 1, -1), ["NEH"] = (7, 68, -1),
+    };
+
+    /// <summary>"deu", "ger" or "de-DE" → "de": the Bibles name their language with three letters, the program with two.</summary>
+    static string Code(string language) => language.Split('-')[0].ToLowerInvariant() switch
+    {
+        "deu" or "ger" => "de", "eng" => "en", "fra" or "fre" => "fr", "spa" => "es", "rus" => "ru", var other => other,
+    };
+
+    /// <summary>
     /// The place of a verse in the numbering of the original text. <paramref name="verses"/> = how many verses the chapter has in the Bible the verse
-    /// was chosen in, <paramref name="language"/> its language ("de", "de-DE"). Where the numbering is not known the place stays as it is.
+    /// was chosen in, <paramref name="language"/> its language ("de", "de-DE", "deu"). Where the numbering is not known the place stays as it is.
     /// </summary>
     public static (int Chapter, int Verse) ToOriginal(string book, int chapter, int verse, int verses, string language)
     {
         var same = (chapter, verse);
-        var i = Array.IndexOf(BookData.UsfmIds, book);
-        if (i is < 0 or >= 39 || chapter < 1) return same;   // the New Testament is counted alike but for single verses
+        if (!IsOldTestament(book) || chapter < 1) return same;   // the New Testament is counted alike but for single verses
         var english = Counts("kjv", book);
-        var code = language.Split('-')[0].ToLowerInvariant();
-        var systems = ByLanguage.GetValueOrDefault(code) ?? (code == "en" ? [] : ["mt"]);
-        // a Bible that counts this chapter as the English ones do: only the systems of its own language can still begin it elsewhere
-        var system = systems.Select(s => Counts(s, book)).FirstOrDefault(c => chapter <= c.Length && c[chapter - 1] == verses);
-        if (system is null || (chapter <= english.Length && verses == english[chapter - 1] && system.Length == english.Length && Before(system) == Before(english))) return same;
+        var code = Code(language);
         if (book == "PSA")
         {
-            if (system.Length != english.Length) return same;   // the psalms themselves are numbered in another way
+            if (code == "ru" && RussianPsalm(chapter, verse, verses) is { } hebrew) return FromHebrew(book, hebrew.Chapter, hebrew.Verse);
+            if (chapter > english.Length) return same;
+            // the title counts as one or two verses
             var title = verses - english[chapter - 1];
-            return title is 1 or 2 ? (chapter, Math.Max(1, verse - title)) : same;
+            return code != "en" && title is 1 or 2 && verses == Counts("mt", book)[chapter - 1] ? (chapter, Math.Max(1, verse - title)) : same;
         }
-        if (system.Sum() != english.Sum()) return same;
-        var at = Before(system) + verse;
-        for (var c = 0; c < english.Length; c++)
+        // a Bible that counts this chapter as the English ones do: only the systems of its own language can still begin it elsewhere
+        foreach (var system in ByLanguage.GetValueOrDefault(code) ?? (code == "en" ? [] : ["mt"]))
         {
-            if (at <= english[c]) return (c + 1, at);
-            at -= english[c];
+            var counts = Counts(system, book);
+            if (chapter > counts.Length || counts[chapter - 1] != verses) continue;
+            if (ToEnglish(book, counts, english, chapter, verse) is { } place) return place;
         }
         return same;
+    }
 
-        int Before(int[] counts) => counts.Take(chapter - 1).Sum();
+    /// <summary>
+    /// The place of a verse in the Hebrew Bible itself (the syntax trees and word lists of MACULA count so): there the title of a psalm is a verse of
+    /// its own, and Joel has four chapters. For the New Testament the place stays as it is.
+    /// </summary>
+    public static (int Chapter, int Verse) ToHebrew(string book, int chapter, int verse, int verses, string language)
+    {
+        if (!IsOldTestament(book) || chapter < 1) return (chapter, verse);
+        if (book == "PSA")
+        {
+            if (Code(language) == "ru" && RussianPsalm(chapter, verse, verses) is { } psalm) return psalm;
+            // a Bible that counts the title too: its first verse is the title, which the English numbering cannot name
+            if (chapter <= 150 && verses == Counts("mt", book)[chapter - 1]) return (chapter, verse);
+        }
+        var english = Counts("kjv", book); var hebrew = Counts("mt", book);
+        // a chapter of a length only the Hebrew Bible gives it: counted as there
+        if (chapter <= hebrew.Length && verses == hebrew[chapter - 1] && (chapter > english.Length || verses != english[chapter - 1])) return (chapter, verse);
+        var (c, v) = ToOriginal(book, chapter, verse, verses, language);
+        if (c > english.Length || v > english[c - 1] || hebrew.Length == 0) return (c, v);
+        if (book == "PSA") return (c, v + hebrew[c - 1] - english[c - 1]);
+        var at = english.Take(c - 1).Sum() + v;
+        if (hebrew.Sum() != english.Sum())
+        {
+            if (!Shifts.TryGetValue(book, out var shift)) return (c, v);
+            var from = hebrew.Take(shift.Chapter - 1).Sum() + shift.Verse;
+            // a split verse stands with its first half, in Num 26:1 with its second (the first is only "after the plague"); a joined one with the verse before
+            if (book == "NUM") from--;
+            if (at >= from) at += shift.More;
+        }
+        return Place(hebrew, at) ?? (c, v);
+    }
+
+    static bool IsOldTestament(string book) => Array.IndexOf(BookData.UsfmIds, book) is >= 0 and < 39;
+
+    static (int Chapter, int Verse) FromHebrew(string book, int chapter, int verse) =>
+        ToOriginal(book, chapter, verse, Counts("mt", book)[chapter - 1], "he");
+
+    static (int Chapter, int Verse)? ToEnglish(string book, int[] system, int[] english, int chapter, int verse)
+    {
+        var at = system.Take(chapter - 1).Sum() + verse;
+        var more = system.Sum() - english.Sum();
+        if (more != 0)
+        {
+            if (!Shifts.TryGetValue(book, out var shift) || shift.More != more) return null;
+            if (at >= system.Take(shift.Chapter - 1).Sum() + shift.Verse) at -= more;
+        }
+        return Place(english, at);
+    }
+
+    /// <summary>The chapter and verse of the n-th verse of a book.</summary>
+    static (int Chapter, int Verse)? Place(int[] counts, int at)
+    {
+        for (var c = 0; c < counts.Length; c++)
+        {
+            if (at <= counts[c]) return (c + 1, at);
+            at -= counts[c];
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The psalms of the Russian Bible (as those of the Greek one) are numbered another way: 9 and 10 are one psalm, 114 and 115 too, 116 and 147 are
+    /// two each. The place in the Hebrew Bible, or null when the chapter does not have the length it has there.
+    /// </summary>
+    static (int Chapter, int Verse)? RussianPsalm(int chapter, int verse, int verses)
+    {
+        var counts = Counts("synodalprot", "PSA");
+        if (chapter > counts.Length || counts[chapter - 1] != verses && !(chapter == 141 && verses == 8)) return null;
+        return chapter switch
+        {
+            < 9 or > 147 => (chapter, verse),
+            9 => verse <= 21 ? (9, verse) : (10, verse - 21),
+            113 => verse <= 8 ? (114, verse) : (115, verse - 8),
+            114 => (116, verse),
+            115 => (116, verse + 9),
+            146 => (147, verse),
+            147 => (147, verse + 11),
+            _ => (chapter + 1, verse),
+        };
     }
 }

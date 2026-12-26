@@ -21,7 +21,7 @@ public partial class MainWindow
     readonly NumericUpDown _periTo = new() { Minimum = 1, Maximum = 200, Value = 1, Increment = 1, FormatString = "0", Width = 110 };
     readonly StackPanel _periResults = new() { Spacing = 10 };
     readonly TextBlock _periStatus = new() { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
-    readonly Dictionary<(string Book, int Chapter), List<GrammarWord>> _periWords = [];
+    readonly Dictionary<(string Bible, string Book, int Chapter), List<GrammarWord>> _periWords = [];
     (string Book, int Chapter) _periFor;
     bool _periBuilt;
     int _periRun;
@@ -92,7 +92,8 @@ public partial class MainWindow
         List<GrammarWord> words; List<DSentence> sentences;
         try
         {
-            if (!_periWords.TryGetValue((book, chapter), out words!)) { words = await _syntax.LoadChapterWordsAsync(book, chapter); if (_periWords.Count > 8) _periWords.Clear(); _periWords[(book, chapter)] = words; }
+            var bible = (TranslationBox.SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id ?? "";   // each Bible counts the verses in its own way
+            if (!_periWords.TryGetValue((bible, book, chapter), out words!)) { words = await ChapterGrammarAsync(book, chapter); if (_periWords.Count > 8) _periWords.Clear(); _periWords[(bible, book, chapter)] = words; }
             sentences = await SentencesOfAsync(book, chapter);
         }
         catch (Exception ex) { if (run == _periRun) _periStatus.Text = L("Syntaxdaten nicht verfügbar: ") + NetError.Describe(ex); return; }

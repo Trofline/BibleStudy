@@ -253,6 +253,12 @@ public sealed class LiveRoom : IDisposable
         {
             TcpClient client;
             try { client = await listener.AcceptTcpClientAsync(ct); }
+            catch (SocketException) when (!ct.IsCancellationRequested && listener.Server.IsBound)
+            {
+                // one phone broke off while it was connecting: the room stays open for the others
+                try { await Task.Delay(100, ct); } catch (OperationCanceledException) { break; }
+                continue;
+            }
             catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or SocketException or InvalidOperationException) { break; }
             _ = Task.Run(() => ServeAsync(client, ct));
         }
@@ -263,7 +269,7 @@ public sealed class LiveRoom : IDisposable
         using var _ = client;
         try
         {
-            client.ReceiveTimeout = client.SendTimeout = 10000;
+            client.ReceiveTimeout = 10000; client.SendTimeout = 60000;
             var stream = client.GetStream();
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
@@ -271,6 +277,7 @@ public sealed class LiveRoom : IDisposable
             if (request is null) return;
             var from = (client.Client.RemoteEndPoint as IPEndPoint)?.Address.ToString() ?? "";
             var (status, type, body) = Handle(request.Value.Method, request.Value.Target, request.Value.Body, from);
+            timeout.CancelAfter(TimeSpan.FromSeconds(60));   // a handout with pictures takes a while when a whole group fetches it over one Wi-Fi
             await WriteAsync(stream, status, type, body, timeout.Token);
         }
         catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException) { }
