@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using BibleStudy.Core.Models;
 
 namespace BibleStudy.Core.Storage;
@@ -15,6 +16,8 @@ public sealed partial class VaultStore
     public const int TrashDays = 30;
 
     sealed record FolderSnapshot(long Id, string Name, long? ParentId, List<long> Kids, List<long> Marks, List<VerseRef> Notes, List<long> Docs);
+    sealed record PlaceSnapshot(string Translation, int Verse, int Start, int End);
+    const string PlacesKey = "Places";
     sealed record DocSnapshot(long Id, string Title, string Body, string? Path, bool IsTemplate, List<string> Tags, long? FolderId);
 
     void InitTrash()
@@ -42,7 +45,10 @@ public sealed partial class VaultStore
     public long TrashMark(long id)
     {
         if (GetMarks().FirstOrDefault(m => m.Id == id) is not { } m) return 0;
-        var t = KeepInTrash(m);
+        // the places corrected by hand go along, beside the mark itself (an older version reads the mark and passes over them)
+        var payload = JsonSerializer.SerializeToNode(m)!.AsObject();
+        payload[PlacesKey] = JsonSerializer.SerializeToNode(GetMarkPlaces().Where(p => p.Key.Mark == id).Select(p => new PlaceSnapshot(p.Key.Translation, p.Key.Verse, p.Value.Start, p.Value.End)).ToList());
+        var t = AddToTrash("mark", Short(m.Note.Length > 0 ? m.Note : m.Text), PlaceOf(m.Ref, m.LastVerse), payload);
         DeleteMark(id);
         return t;
     }
@@ -98,7 +104,9 @@ public sealed partial class VaultStore
             case "mark":
             {
                 var m = JsonSerializer.Deserialize<Mark>(row.Json)!;
-                RestoreMark(m with { FolderId = FolderExists(m.FolderId) ? m.FolderId : null });
+                var back = RestoreMark(m with { FolderId = FolderExists(m.FolderId) ? m.FolderId : null });
+                if (JsonNode.Parse(row.Json)?[PlacesKey]?.Deserialize<List<PlaceSnapshot>>() is { } places)
+                    foreach (var p in places) SetMarkPlace(back, p.Translation, p.Verse, p.Start, p.End);
                 break;
             }
             case "note":

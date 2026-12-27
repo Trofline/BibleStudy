@@ -61,17 +61,17 @@ If the translation is not public domain, the address of its license text goes al
 
 ## 2.5 Parallel: several translations side by side
 
-The **Parallel** button adds another translation as a column, up to three additional ones. The same verses stand level. Each column has its **own color** (dot and line in its head, verse numbers), so you can tell the translations apart.
+The **Parallel** button opens a list of translations. One click on a translation opens it as a column beside the text, a second click closes it again. The list stays open meanwhile, so you choose several in one go; up to four stand side by side. **Other translation …** leads to all translations in all languages, **Close all columns** shows only the main text again. The same verses stand level. Each column has its **own color** (dot and line in its head, verse numbers), so you can tell the translations apart.
 
 ### The head of each column
 
 Every column has its head above it, which stays in place while you scroll:
 
 - **Name:** a click changes the translation, with the *Language* button also to one in another language.
-- **Three dots:** *Change translation …*, *Another passage …*, *Column to the left* / *to the right*, colors, *Remove column*. A column moved all the way to the left becomes the main text.
+- **Three dots:** *Change translation …*, *Another passage …*, *Column to the left* / *to the right*, colors, *Close column*. A column moved all the way to the left becomes the main text.
 - **Handle with six dots:** drag the head to the left or right onto another column to move the column. A frame shows where it will go; Esc cancels.
-- **✕:** removes the column.
-- On the far right: **＋** adds another column, the **button with the sliders** opens the *Column view*.
+- **✕:** closes the column. When you close the main text on the far left, the next translation takes its place.
+- On the far right: **＋** opens the same list as *Parallel*, the **button with the sliders** opens the *Column view*.
 
 ### Column view
 
@@ -173,11 +173,13 @@ Two reading tabs cannot stand side by side in the split view. For that, open a p
 
 The button with the split rectangle at the top right turns on the **split view** (it is off at first). Then up to **four areas stand side by side**, for example the Bible on the left and the document you are writing, or the materials of a Bible study, on the right.
 
+- **＋ Open an area beside** in the head of the right area shows a list (documents, materials, open tabs …) and puts your choice beside it.
 - A tab you open appears in the area used last, beside the text.
 - **Dragging tabs:** drag a tab from the top onto the **middle** of an area and it replaces it. Dragged onto the **left or right edge**, it gets a new area there. Dragged out of the window, it becomes a window of its own as before.
 - **Reading** can be dragged into another area the same way.
 - **Right-click** a tab: "Show in a new area beside" or "Take out of the split view".
-- The **lines** between the areas can be dragged. The **✕** in the head of an area closes the area; the tab stays open at the top.
+- **Wider or narrower:** between the areas sits a **handle with two arrows**. Drag it to the left or right; a double-click makes all areas the same width.
+- The **✕** in the head of an area closes the area; the tab stays open at the top.
 - Turning it on folds the side panel away so the areas have room (**Ctrl+B** brings it back).
 - Whether the split view is on, its areas and their widths are kept for the next start.
 

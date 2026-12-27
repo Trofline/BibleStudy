@@ -12,6 +12,15 @@ public class OwnCommentariesTests : IDisposable
     const string Text = "# Mein Kommentar\n\nEine Vorrede, die zu keiner Stelle gehört.\n\n## Johannes 3\n\nEinleitung zum Kapitel.\n\n## Joh 3,16-18\n\nGott liebt die Welt.\nZweite Zeile.\n\n**Joh 3,19:**\nDas Licht ist gekommen.\n\n## Römer 8,28\n\nAlles dient zum Besten.\n";
 
     [Fact]
+    public void A_heading_with_several_places_gives_its_text_to_each()
+    {
+        var c = OwnCommentaries.ReadText("## Röm 8,1\nA\n\n## 1. Joh 1,9; 2,1-2\nB\n\n## Offb 22,21\nC\n", "x");
+        Assert.Equal(["ROM 8:1-1 A", "1JN 1:9-9 B", "1JN 2:1-2 B", "REV 22:21-21 C"], c.Entries.Select(e => $"{e.Book} {e.Chapter}:{e.From}-{e.To} {e.Text}"));
+        // a heading with words in it is no place: it stays part of the text
+        Assert.Single(OwnCommentaries.ReadText("## Röm 8,1\nA\n## Vergleich mit Joh 3,16 und Joh 5,24\nB\n", "x").Entries);
+    }
+
+    [Fact]
     public void Markdown_references_start_entries_and_a_chapter_heading_is_the_introduction()
     {
         var c = OwnCommentaries.ReadText(Text, "Datei");
