@@ -94,8 +94,30 @@ public sealed partial class VaultStore
         var a = mine.Trim(); var b = theirs.Trim();
         if (b.Length == 0 || a == b || a.Contains(b, StringComparison.Ordinal)) return mine;
         if (a.Length == 0 || b.Contains(a, StringComparison.Ordinal)) return theirs;
+        // paragraphs both have stand there once: two devices that joined the same texts each on its own would double them at every comparison
+        var have = Paragraphs(a).ToHashSet();
+        var more = Paragraphs(b).Where(p => !have.Contains(p)).ToList();
+        if (more.Count == 0) return mine;
         conflict = true;
-        return a + "\n\n" + b;
+        return a + "\n\n" + string.Join("\n\n", more);
+    }
+
+    static IEnumerable<string> Lines(string text) => text.ReplaceLineEndings("\n").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0);
+    static List<string> Paragraphs(string text) => [.. text.ReplaceLineEndings("\n").Split("\n\n").Select(p => p.Trim()).Where(p => p.Length > 0)];
+
+    /// <summary>
+    /// <see cref="MergeText"/> for the synchronizing: the result does not depend on which text is "mine", so both devices get the same one even when each
+    /// takes the other's copy at the same time.
+    /// </summary>
+    static string JoinText(string mine, string theirs, out bool conflict)
+    {
+        var joined = MergeText(mine, theirs, out conflict);
+        // both went on from the same text: its lines stay once, what each side wrote stands where it was written
+        if (conflict && Lines(mine).Intersect(Lines(theirs)).Any() && MergeLines(mine, theirs, out _) is { } lines) return lines;
+        if (string.CompareOrdinal(mine.Trim(), theirs.Trim()) <= 0) return joined;
+        if (conflict) return MergeText(theirs, mine, out _);
+        // the same paragraphs in another order
+        return joined == mine && Paragraphs(mine).ToHashSet().SetEquals(Paragraphs(theirs)) ? theirs : joined;
     }
 
     /// <summary>
@@ -136,7 +158,7 @@ public sealed partial class VaultStore
 
     /// <summary>
     /// Adds what another copy of a vault holds and this one does not. Nothing is deleted or overwritten here: where both differ, both are kept
-    /// (a note gets both texts, a document the lines of both; only a document too big for that gets a second copy with <paramref name="copySuffix"/> in its title). What was deleted in the other copy stays here.
+    /// (a note gets both texts, a document the lines of both; only a sermon, or a document too big for that, gets a second copy with <paramref name="copySuffix"/> in its title). What was deleted in the other copy stays here.
     /// </summary>
     public MergeResult MergeFrom(string otherDbPath, string copySuffix)
     {
@@ -175,7 +197,7 @@ public sealed partial class VaultStore
         {
             if (mineMarks.TryGetValue(MarkKey(o), out var hit))
             {
-                var note = MergeText(hit.Note, o.Note, out var c); if (c) { conflicts++; items.Add(new MergeConflict("mark", hit.Id, hit.Ref, 0, hit.Text, hit.Note, o.Note)); }
+                var note = JoinText(hit.Note, o.Note, out var c); if (c) { conflicts++; items.Add(new MergeConflict("mark", hit.Id, hit.Ref, 0, hit.Text, hit.Note, o.Note)); }
                 var tags = hit.Tags.Union(o.Tags).ToList();
                 var folder = hit.FolderId ?? MappedFolder(o.FolderId);
                 if (note != hit.Note || tags.Count != hit.Tags.Count || folder != hit.FolderId) UpdateMark(hit.Id, hit.Color, note, folder, tags);
@@ -201,7 +223,7 @@ public sealed partial class VaultStore
             var theirs = Unnumbered(o.Text);
             if (!mineNotes.TryGetValue(o.Ref, out var hit)) { SetNote(o.Ref, theirs); if (MappedFolder(o.FolderId) is { } f) SetNoteFolder(o.Ref, f); notes++; continue; }
             var mine = Unnumbered(hit.Text);
-            var merged = MergeText(mine, theirs, out var c); if (c) { conflicts++; items.Add(new MergeConflict("note", 0, o.Ref, 0, "", mine, theirs)); }
+            var merged = JoinText(mine, theirs, out var c); if (c) { conflicts++; items.Add(new MergeConflict("note", 0, o.Ref, 0, "", mine, theirs)); }
             if (merged != mine) { SetNote(o.Ref, merged); notes++; }
         }
 
@@ -209,11 +231,13 @@ public sealed partial class VaultStore
         var mineDocs = GetDocuments();
         var copyEnd = $" ({copySuffix})";
         string Stem(string t) { while (t.EndsWith(copyEnd, StringComparison.OrdinalIgnoreCase)) t = t[..^copyEnd.Length]; return t; }
-        foreach (var o in other.GetDocuments())
+        var theirDocs = other.GetDocuments();
+        foreach (var o in theirDocs)
         {
             var body = Unnumbered(o.Body);
             bool Same(Document d) => Unnumbered(d.Body).Trim() == body.Trim();
-            var hit = mineDocs.FirstOrDefault(d => string.Equals(d.Title, o.Title, StringComparison.OrdinalIgnoreCase));
+            bool Titled(Document d) => string.Equals(d.Title, o.Title, StringComparison.OrdinalIgnoreCase);
+            var hit = mineDocs.FirstOrDefault(d => Titled(d) && Same(d));
             if (hit is not null && Same(hit))
             {
                 // the same text: its tags are joined like those of a mark
@@ -224,12 +248,26 @@ public sealed partial class VaultStore
             // a copy made by an earlier round (or a copy of a copy) that is here already: nothing new; this made copies pile up before
             var stem = Stem(o.Title);
             if (mineDocs.Any(d => string.Equals(Stem(d.Title), stem, StringComparison.OrdinalIgnoreCase) && Same(d))) continue;
+            if (hit is null && mineDocs.Any(Titled))
+            {
+                // several documents may carry one title: one that lies over there as it is here is not the one that differs
+                hit = mineDocs.FirstOrDefault(d => Titled(d) && !theirDocs.Any(t => Titled(t) && Unnumbered(t.Body).Trim() == Unnumbered(d.Body).Trim()));
+                if (hit is null)
+                {
+                    mineDocs.Add(o with { Id = AddDocument(o.Title, body, o.Path, o.IsTemplate, o.Tags, MappedFolder(o.FolderId)), Body = body });
+                    documents++;
+                    continue;
+                }
+            }
             // the same document changed on both devices: one document with the lines of both, no second copy
-            if (hit is not null && MergeLines(Unnumbered(hit.Body), body, out var both) is { } joined)
+            // (a sermon is written anew from its own data: with the lines of both in one text one of the two would go at the next save)
+            static bool IsSermon(string text) => text.Contains("<!--sermon:", StringComparison.Ordinal);
+            if (hit is not null && !IsSermon(hit.Body) && !IsSermon(body) && MergeLines(Unnumbered(hit.Body), body, out var both) is { } joined)
             {
                 if (joined.Trim() != Unnumbered(hit.Body).Trim())
                 {
                     UpdateDocument(hit.Id, hit.Title, joined, hit.Path, hit.IsTemplate, hit.Tags.Union(o.Tags, StringComparer.OrdinalIgnoreCase), hit.FolderId);
+                    mineDocs[mineDocs.IndexOf(hit)] = hit with { Body = joined };
                     documents++;
                 }
                 if (both) { conflicts++; items.Add(new MergeConflict("doc", hit.Id, null, 0, hit.Title, hit.Body, body)); }
@@ -241,12 +279,21 @@ public sealed partial class VaultStore
                 title = $"{o.Title} ({copySuffix})";
                 if (mineDocs.Any(d => string.Equals(d.Title, title, StringComparison.OrdinalIgnoreCase) && Same(d))) continue;   // brought in earlier
             }
-            var added = AddDocument(title, body, o.Path, o.IsTemplate, o.Tags, MappedFolder(o.FolderId));
+            var second = body;
+            if (hit is not null && (o.Updated, body).CompareTo((hit.Updated, Unnumbered(hit.Body))) > 0)
+            {
+                // the one written last keeps the title, on both devices the same one
+                second = Unnumbered(hit.Body);
+                UpdateDocument(hit.Id, hit.Title, body, hit.Path, hit.IsTemplate, hit.Tags, hit.FolderId);
+            }
+            var added = AddDocument(title, second, o.Path, o.IsTemplate, o.Tags, MappedFolder(o.FolderId));
             if (hit is not null) { conflicts++; items.Add(new MergeConflict("doc", hit.Id, null, added, hit.Title, hit.Body, body)); }
             documents++;
         }
 
-        // the plain lists: what is not here yet
+        // the plain lists: entries both have and that differ get what was written on both sides; then what is not here yet
+        others += JoinLists(other);
+        LiftOrphanTodos();
         var theirTodos = other.GetTodos();
         var mineTodos = GetTodos();
         var byId = theirTodos.ToDictionary(t => t.Id);
@@ -372,7 +419,7 @@ public sealed partial class VaultStore
                 break;
             case "doc":
                 // without a copy both versions were joined in the document itself: "Meins" / "Deins" puts that version back
-                if ((choice == 1 || c.CopyId == 0) && GetDocuments().FirstOrDefault(d => d.Id == c.Id) is { } doc) UpdateDocument(doc.Id, doc.Title, text, doc.Path, doc.IsTemplate, doc.Tags, doc.FolderId);
+                if (GetDocuments().FirstOrDefault(d => d.Id == c.Id) is { } doc && Unnumbered(doc.Body) != Unnumbered(text)) UpdateDocument(doc.Id, doc.Title, text, doc.Path, doc.IsTemplate, doc.Tags, doc.FolderId);
                 if (c.CopyId != 0) DeleteDocument(c.CopyId);
                 break;
         }
