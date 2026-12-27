@@ -78,6 +78,8 @@ static class SoundOut
     {
 #if ANDROID
         return new AndroidSpeaker(Mixer.Next, Soundscape.Rate, SoundMixer.Frame);
+#elif BROWSER
+        return new BrowserSpeaker(Mixer.Next, Soundscape.Rate);
 #else
         if (OperatingSystem.IsWindows()) return WinAudio.StartSpeaker(Mixer.Next, Soundscape.Rate);
         if (OperatingSystem.IsMacOS() || OperatingSystem.IsIOS()) return new AppleSpeaker(Mixer.Next, Soundscape.Rate, SoundMixer.Frame);

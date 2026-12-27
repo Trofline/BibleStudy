@@ -69,6 +69,9 @@ public partial class MainWindow
         // an iPhone does not let an app start itself again: the person closes it and opens it anew
         _ = AskAsync(L("Neustart"), L("Schließe die App und öffne sie neu (am unteren Rand nach oben wischen), damit die Änderung gilt."), L("OK"));
         return;
+#elif BROWSER
+        _ = SaveForBackground().ContinueWith(_ => BrowserHost.Reload(), TaskScheduler.FromCurrentSynchronizationContext());
+        return;
 #endif
         try
         {
