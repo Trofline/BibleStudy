@@ -46,6 +46,31 @@ public class ImporterRobustnessTests : IDisposable
     }
 
     [Fact]
+    public void A_Bible_in_Word_keeps_its_hyphens_and_reads_moved_and_boxed_text_once()
+    {
+        const string ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+        static string Run(string inner) => $"<w:r>{inner}</w:r>";
+        static string Text(string t) => $"<w:t xml:space=\"preserve\">{t}</w:t>";
+        var body = new StringBuilder("<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr>" + Run(Text("1. Mose 1")) + "</w:p>");
+        for (var v = 1; v <= 12; v++)
+            body.Append("<w:p>").Append(Run("<w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr>" + Text(v.ToString()))).Append(Run(Text("Vers Nord") + "<w:noBreakHyphen/>" + Text("Süd " + v)))
+                .Append("<w:moveFrom>" + Run(Text(" ALT")) + "</w:moveFrom></w:p>");
+        var path = Path.Combine(_dir, "bibel.docx");
+        using (var zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create))
+        using (var w = new StreamWriter(zip.CreateEntry("word/document.xml").Open())) w.Write($"<w:document xmlns:w=\"{ns}\"><w:body>{body}</w:body></w:document>");
+        var verses = BibleImporters.Read(path, "de").Verses;
+        Assert.Equal(12, verses.Count);
+        Assert.Equal("Vers Nord-Süd 3", string.Concat(verses[2].Segments.Select(s => s.Text)));
+    }
+
+    [Fact]
+    public void Broken_JSON_is_told_in_plain_words()
+    {
+        var ex = Assert.Throws<InvalidDataException>(() => BibleImporters.Read(Write("tief.json", new string('[', 5000)), "de"));
+        Assert.DoesNotContain("LineNumber", ex.Message);
+    }
+
+    [Fact]
     public void A_Bible_written_with_Arabic_digits_imports_with_its_numbers()
     {
         static string Arabic(int n) => string.Concat(n.ToString().Select(c => (char)('٠' + (c - '0'))));

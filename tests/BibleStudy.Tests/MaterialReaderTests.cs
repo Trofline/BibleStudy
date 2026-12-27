@@ -118,6 +118,59 @@ public class MaterialReaderTests : IDisposable
         Assert.Equal(BlockKind.Page, blocks[^2].Kind);
     }
 
+    const string WordParts = """
+        <w:p><w:r><w:t>Joh 3,16</w:t><w:noBreakHyphen/><w:t>18</w:t></w:r><w:del><w:r><w:delText>weg</w:delText></w:r></w:del><w:moveFrom><w:r><w:t> alter Ort</w:t></w:r></w:moveFrom><w:moveTo><w:r><w:t xml:space="preserve"> neuer Ort</w:t></w:r></w:moveTo><w:r><w:rPr><w:vanish/></w:rPr><w:t>versteckt</w:t></w:r><w:r><w:footnoteReference w:id="2"/></w:r></w:p>
+        """;
+
+    [Fact]
+    public void Word_text_reads_as_one_sees_it_in_Word()
+    {
+        var path = Zip("Sichtbar.docx", ("word/document.xml", $"<w:document xmlns:w=\"{Wns}\"><w:body>{WordParts}</w:body></w:document>"),
+            ("word/footnotes.xml", $"<w:footnotes xmlns:w=\"{Wns}\"><w:footnote w:id=\"2\"><w:p><w:r><w:t>Vgl. Röm 5,8</w:t></w:r></w:p></w:footnote></w:footnotes>"));
+        Assert.Equal("Joh 3,16-18 neuer Ort (Vgl. Röm 5,8)", Assert.Single(MaterialReader.Read(path).Blocks).Text);
+    }
+
+    [Fact]
+    public void Word_files_of_the_strict_form_and_with_another_main_part_open()
+    {
+        const string strict = "http://purl.oclc.org/ooxml/wordprocessingml/main";
+        Assert.Equal("Joh 3,16-18 neuer Ort", Assert.Single(MaterialReader.Read(Zip("Strikt.docx", ("word/document.xml", $"<w:document xmlns:w=\"{strict}\"><w:body>{WordParts}</w:body></w:document>"))).Blocks).Text);
+        const string rels = """<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="/word/document2.xml"/></Relationships>""";
+        Assert.Equal("Joh 3,16-18 neuer Ort", Assert.Single(MaterialReader.Read(Zip("Web.docx", ("_rels/.rels", rels), ("word/document2.xml", $"<w:document xmlns:w=\"{Wns}\"><w:body>{WordParts}</w:body></w:document>"))).Blocks).Text);
+    }
+
+    [Fact]
+    public void A_footnote_of_an_OpenDocument_file_stands_there_once()
+    {
+        const string content = """
+            <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:body><office:text>
+              <text:p>Gnade<text:note><text:note-citation>1</text:note-citation><text:note-body><text:p>Vgl. Röm 5,8</text:p></text:note-body></text:note>.</text:p>
+            </office:text></office:body></office:document-content>
+            """;
+        Assert.Equal("Gnade (Vgl. Röm 5,8) .", Assert.Single(MaterialReader.Read(Zip("Note.odt", ("content.xml", content))).Blocks).Text);
+    }
+
+    [Fact]
+    public void A_file_with_the_wrong_ending_is_read_as_what_it_is()
+    {
+        string Write(string name, string text) { var p = Path.Combine(_dir, name); File.WriteAllText(p, text); return p; }
+        var word = Zip("neu.doc", ("word/document.xml", $"<w:document xmlns:w=\"{Wns}\"><w:body><w:p><w:r><w:t>Gnade</w:t></w:r></w:p></w:body></w:document>"));
+        Assert.Equal("Gnade", Assert.Single(MaterialReader.Read(word).Blocks).Text);
+        Assert.Equal("Gnade", Assert.Single(MaterialReader.Read(Write("web.doc", "<html><body><p>Gnade</p></body></html>")).Blocks).Text);
+        Assert.Equal("Gnade", Assert.Single(MaterialReader.Read(Write("rtf.docx", @"{\rtf1\ansi Gnade\par}")).Blocks).Text);
+
+        var locked = Path.Combine(_dir, "geheim.docx");
+        File.WriteAllBytes(locked, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, .. new byte[600], .. Encoding.Unicode.GetBytes("EncryptedPackage")]);
+        Assert.Contains(BibleStudy.Core.Loc.L("Die Datei ist mit einem Kennwort geschützt."), MaterialReader.Read(locked).Problem);
+    }
+
+    [Fact]
+    public void A_line_break_on_a_slide_parts_the_words()
+    {
+        const string slide = """<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:p><a:r><a:t>Gott</a:t></a:r><a:br/><a:r><a:t>liebt</a:t></a:r></a:p></p:sld>""";
+        Assert.Equal("Gott liebt", MaterialReader.Read(Zip("Folie.pptx", ("ppt/slides/slide1.xml", slide))).Blocks[^1].Text);
+    }
+
     [Fact]
     public void Word_keeps_headings_lists_tables_and_bold_text()
     {
