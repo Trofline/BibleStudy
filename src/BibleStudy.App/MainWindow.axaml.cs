@@ -305,6 +305,7 @@ public partial class MainWindow : AppWindow
         bool Shows(string part) => HomeLayout.Shows(leftOut, part);
         if (Shows(HomeLayout.Due) && PlanTodayCard() is { } planCard) recent.Add((L("Heute dran"), planCard.Label, planCard.Hint, planCard.Go));   // the running reading plan comes first
         PrepareDaily();
+        PrepareDevotion();
         var dueCards = !Shows(HomeLayout.Due) ? 0 : Memory.Ids.Count(i => Memory.IsDue(i, DateTime.Now));
         if (dueCards > 0) recent.Add((L("Auswendig lernen"), L("{0} Verse fällig", dueCards), L("Klicken zum Üben"), () => OpenWork(NavGroups.First(g => g.Name == "Planen"), MemoryTab)));
         foreach (var d in Shows(HomeLayout.Documents) ? _vault.GetDocuments().OrderByDescending(d => d.Updated).Take(4) : [])
