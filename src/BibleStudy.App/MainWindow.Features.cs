@@ -253,6 +253,7 @@ public partial class MainWindow
             "lineage" => () => _ = ShowWonderAsync(Wonder.Lineage),
             "art" => () => _ = ShowWonderAsync(Wonder.Art),
             "rooms" => () => _ = ShowWonderAsync(Wonder.Rooms),
+            "devotion" => () => _ = ShowWonderAsync(Wonder.Devotion),
             "canvas" => () => _ = ShowWonderAsync(Wonder.Canvas),
             "knowledge" => ShowKnowledgeGraph,
             "timer" => () => ShowTimerFlyout(ClockChip.IsVisible ? ClockChip : StatusBar),
