@@ -79,7 +79,7 @@ Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). 
 ## 13.7 Vorlesen und Klang
 
 - **Vorlesen: Geschwindigkeit.**
-- **Vorlesen: Stimme.** Windows-Stimme oder natürliche Stimme (Piper, wird beim ersten Mal geladen).
+- **Vorlesen: Stimme.** Windows-Stimme oder natürliche Stimme (Piper, wird beim ersten Mal geladen). Am Mac und unter Linux liest die Stimme des Systems.
 - **Audio** (die Suche findet es auch unter „Klang“ und „Sound“):
   - **Leise Töne** beim Abhaken und wenn ein Buch fertig gelesen ist (an).
   - **Audio im Hintergrund:** Jedes Buch klingt leise nach seinem Ort, zum Beispiel Wüstenwind, See, Bach oder Feuer (aus). Es schweigt beim Vorlesen, bei der Hörbibel und in einem Gespräch.

@@ -350,7 +350,6 @@ public partial class MainWindow
     /// <summary>Reads such a column aloud from a verse on, in the voice of its translation.</summary>
     async Task SpeakForeignAsync(int col, int verse)
     {
-        if (!OperatingSystem.IsWindows() && !AppPlatform.IsMobile) { StatusText.Text = L("Vorlesen ist derzeit nur unter Windows verfügbar."); return; }
         if (_speechMode) StopSpeak();
         if (col >= _colData.Count || _colData[col] is not { C: { } chapter, T: var t }) return;
         await SpeakVersesAsync(chapter.Verses.Where(x => x.Number >= verse).ToList(), t);

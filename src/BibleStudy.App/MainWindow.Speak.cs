@@ -124,7 +124,6 @@ public partial class MainWindow
     /// </summary>
     async Task ToggleSpeakAsync(IReadOnlyCollection<int>? only = null)
     {
-        if (!OperatingSystem.IsWindows() && !AppPlatform.IsMobile) { StatusText.Text = L("Vorlesen ist derzeit nur unter Windows verfügbar."); SpeakBtn.IsChecked = false; return; }
         if (_speechMode) { StopSpeak(); return; }
         if (_curChapterData is null || TranslationBox.SelectedItem is not TranslationInfo t) { SpeakBtn.IsChecked = false; return; }
         await SpeakVersesAsync(only is { Count: > 0 } ? [.. _curChapterData.Verses.Where(x => only.Contains(x.Number))]
@@ -140,6 +139,9 @@ public partial class MainWindow
         StopAudio();
         StartReadAlong();
         var culture = CultureInfo.GetCultures(CultureTypes.NeutralCultures).FirstOrDefault(c => c.ThreeLetterISOLanguageName == t.Language || c.Name == t.Language);
+#if !MOBILE
+        if (!OperatingSystem.IsWindows()) { await SpeakSystemAsync(text, culture, t); return; }
+#endif
         if (_settings.SpeakVoice == "natural" && NaturalVoice.IsAvailable)
         {
             if (NaturalVoice.For(culture?.TwoLetterISOLanguageName, _settings.SpeakVoiceIds.GetValueOrDefault(culture?.TwoLetterISOLanguageName ?? "")) is { } voice) { await SpeakNaturalAsync(text, voice); return; }
@@ -193,6 +195,9 @@ public partial class MainWindow
         _speakRestartCts?.Cancel();
         var cts = _speakRestartCts = new CancellationTokenSource();
         try { await Task.Delay(500, cts.Token); } catch (TaskCanceledException) { return; }
+#if !MOBILE
+        if (!OperatingSystem.IsWindows()) { if (_speechMode) _systemPiece?.Cancel(); return; }
+#endif
         if (_speech is { State: SynthesizerState.Speaking }) { _speakRestart = true; _speech.SpeakAsyncCancelAll(); }
     }
 

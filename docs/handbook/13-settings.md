@@ -79,7 +79,7 @@ Choose which cards the start page shows and in which order (arrows). Parts of a 
 ## 13.7 Reading aloud and sound
 
 - **Read aloud: speed.**
-- **Read aloud: voice.** Windows voice or natural voice (Piper, downloaded the first time).
+- **Read aloud: voice.** Windows voice or natural voice (Piper, downloaded the first time). On a Mac and under Linux the voice of the system reads.
 - **Audio** (the search also finds it under “sound”):
   - **Soft tones** when ticking off and when a book is finished (on).
   - **Background audio:** each book quietly sounds like its place, for example desert wind, lake, brook or fire (off). It is silent while reading aloud, with the audio Bible and in a call.
