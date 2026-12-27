@@ -42,7 +42,7 @@ It also collects **errors the program reports by itself**, only from people who 
   20 issue numbers and answers only for issues whose hash matches (others count as gone), with only the comments of the owner and
   maintainers (`OWNER`, `MEMBER`, `COLLABORATOR`), never those of strangers or bots. At most 30 questions an hour from one address,
   1500 an hour in all; the same token is enough (*Issues: Read and write* includes reading).
-- **Error reports hold nothing personal and are not public.** A report is made of single names of the program (kind of error, methods, source file, buttons), version and system; the relay checks each part against a strict form and refuses everything else (`src/errors.js`). It stores no address and no code of a device, only how often an error came, with which versions and systems. Only whoever has the key `REPORTS_KEY` (a Worker secret) can read them. An entry goes 90 days after it last came. At most 20 requests an hour from one address and 3000 reports a day in all.
+- **Error reports hold nothing personal and are not public.** A report is made of single names of the program (kind of error, methods, source file, buttons), version and system; the relay checks each part against a strict form and refuses everything else (`src/errors.js`). It stores no address and no code of a device, only how often an error came, with which versions and systems. They are read as issues of a private repository; before it writes there, the relay asks GitHub whether the repository is private and otherwise sends nothing. In the relay an entry goes 90 days after it last came; the issues stay until you delete them. At most 20 requests an hour from one address and 3000 reports a day in all.
 - **Limits against misuse:** at most five people per room, at most 256 KB per message, people who vanish are removed after about a minute.
 - **No bill by surprise:** on the free Workers plan, Cloudflare simply refuses requests for the rest of the day once the daily limit is
   reached. There is no credit card on the free plan.
@@ -84,12 +84,16 @@ Never put the token into a file, a commit, the app or a chat.
 
 ## Error reports: set up once
 
-1. `npx wrangler deploy` (from then on the reports are collected).
-2. `npx wrangler secret put REPORTS_KEY`  and paste a long random key when asked, at least 20 letters, best made and kept by a password manager.
-3. Open `https://biblestudy-relay.<your-name>.workers.dev/errors` in a browser and enter the key: the newest errors first, each once with its count.
-   *Copy all* gives them as text, *Done* deletes a settled one (it comes back when it happens again).
+1. On GitHub, create a **private** repository `BibleStudy-errors` (the name is `ERRORS_REPO` in `wrangler.toml`).
+2. Make a fine-grained token as for the feedback, but its own: *Only select repositories* → `BibleStudy-errors`, *Issues: Read and write* (nothing else).
+3. In `relay/`:  `npx wrangler secret put ERRORS_TOKEN`  and paste the token when asked.
+4. `npx wrangler deploy`
 
-Without the key the reports are collected but nobody can read them. A new key replaces the old one at once.
+The same error is one issue with a count, there about a minute after the first report and brought up to date at most once an hour; at most 20 new
+issues a day (the others wait). Close an issue when the error is settled: it opens again only when a version newer than all before still has it.
+Closed as *not planned* it stays closed. GitHub sends you no notice of these issues, because they are opened with your own token.
+
+Without the token the reports wait in the relay. When GitHub refuses (token expired, repository public), the relay tries again every hour.
 
 ## Test locally
 
@@ -99,7 +103,7 @@ node test/relay.test.mjs          # in a second window
 node test/box.test.mjs            # the sync boxes
 node test/recovery.test.mjs       # the recovery codes
 node test/feedback.test.mjs http://127.0.0.1:8787   # feedback (without a token it must answer 503)
-node test/errors.test.mjs http://127.0.0.1:8787 KEY   # error reports, with REPORTS_KEY=KEY (at least 20 letters) in relay/.dev.vars
+node test/errors.test.mjs http://127.0.0.1:8787   # error reports (without the address: only the checks and the issues, with a pretended GitHub)
 ```
 
 For a local test with a token, put `GITHUB_TOKEN=…` into `relay/.dev.vars` (ignored by git) and delete it afterwards.
