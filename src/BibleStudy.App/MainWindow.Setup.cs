@@ -45,7 +45,7 @@ public partial class MainWindow
         };
 
         // everything is loaded right after the setup, on a page with its progress (MainWindow.AutoResources.cs)
-        var load = new CheckBox { Content = new TextBlock { Text = L("Alles gleich laden (empfohlen)"), TextWrapping = TextWrapping.Wrap }, IsChecked = _settings.AutoBasics };
+        var load = new CheckBox { Content = new TextBlock { Text = L("Alles gleich laden (empfohlen)"), TextWrapping = TextWrapping.Wrap }, IsChecked = _settings.AutoBasics && !OperatingSystem.IsBrowser() };
         var loadNote = new TextBlock { Text = L("Übersetzung, Suche, Querverweise, Wörterbücher, Grundtext und Karte kommen einmal am Anfang (ca. {0}). Danach wartest du nicht mehr, und fast alles geht ohne Internet.", MbText(BasicMb())), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
         var go = new Button { Content = L("Los geht’s"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
         var skip = new Button { Content = L("Überspringen"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 8, 0) };

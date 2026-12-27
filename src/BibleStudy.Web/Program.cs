@@ -14,6 +14,7 @@ static partial class Program
     static async Task Main()
     {
         Environment.SetEnvironmentVariable("BIBLESTUDY_DATADIR", "/data");
+        Environment.SetEnvironmentVariable("BIBLESTUDY_BACKUPDIR", "/tmp/BibleStudy-Backup");   // not kept: handed over as a download
         if (IsPhone()) Environment.SetEnvironmentVariable("BIBLESTUDY_PHONE", "1");
         OnHide(() => _ = BibleStudy.App.App.SaveForBackground());
         await AppBuilder.Configure<BibleStudy.App.App>().WithInterFont()

@@ -38,6 +38,7 @@ The license of each translation or commentary is shown in the program next to th
 |---|---|
 | Avalonia UI 12 (incl. Avalonia.Controls.ColorPicker) | MIT |
 | Inter font (Avalonia.Fonts.Inter) | SIL OFL 1.1 |
+| Noto Serif Hebrew (Copyright 2022 The Noto Project Authors, github.com/notofonts/hebrew; browser version only) | SIL OFL 1.1 |
 | Crimson Text (Copyright 2010 The Crimson Text Project Authors, github.com/skosch/Crimson-Text) | SIL OFL 1.1 |
 | Literata (github.com/googlefonts/literata), Source Serif 4 (github.com/adobe-fonts/source-serif), EB Garamond (github.com/octaviopardo/EBGaramond12), Lora (github.com/cyrealtype/Lora-Cyrillic, Reserved Font Name "Lora") | SIL OFL 1.1 |
 | Microsoft.Data.Sqlite, Microsoft.Extensions.Hosting, System.Speech | MIT |

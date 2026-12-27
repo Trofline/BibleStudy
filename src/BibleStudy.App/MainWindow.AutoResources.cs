@@ -41,15 +41,18 @@ public partial class MainWindow
         DispatcherTimer.RunOnce(() => _ = LoadBasicsAsync(), TimeSpan.FromSeconds(20));   // what was broken off last time goes on
     }
 
+    /// <summary>Whether this device loads it by itself. In the browser everything kept is in the memory while the page is open: only what is small.</summary>
+    bool IsBasicHere(DownloadItem i) => i.Basic && !(_phone && i.OnlyOnRequest) && !(OperatingSystem.IsBrowser() && i.SizeMb > 40);
+
     /// <summary>What belongs to the basic equipment of this device and is not there yet, in the order it is loaded.</summary>
     async Task<List<DownloadItem>> MissingBasicsAsync()
     {
-        var items = DownloadItems().Where(i => i.Basic && !(_phone && i.OnlyOnRequest)).ToList();
+        var items = DownloadItems().Where(IsBasicHere).ToList();
         return await Task.Run(() => items.Where(i => !i.Installed()).OrderBy(i => i.First ? 0 : i.SizeMb).ToList());   // (the translation before its search, which needs its chapters; counts thousands of files)
     }
 
     /// <summary>About how much the basic equipment is in all.</summary>
-    double BasicMb() => DownloadItems().Where(i => i.Basic && !(_phone && i.OnlyOnRequest)).Sum(i => (double)i.SizeMb);
+    double BasicMb() => DownloadItems().Where(IsBasicHere).Sum(i => (double)i.SizeMb);
 
     /// <summary>At the start, after the setup and before the questions and patch notes: the page, when there is something to load, then the start goes on.</summary>
     async Task PrepareThenGoOnAsync()
