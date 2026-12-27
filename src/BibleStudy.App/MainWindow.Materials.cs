@@ -199,7 +199,7 @@ public partial class MainWindow
         if (!_matBuilt) return;
         var root = _settings.MaterialsFolder;
         _matTree.Items.Clear();
-        if (root.Length == 0 || !Directory.Exists(root))
+        if (OperatingSystem.IsBrowser() || root.Length == 0 || !Directory.Exists(root))
         {
             _matFolderText.Text = root.Length == 0 ? L("Noch kein Ordner gewählt.") : L("Der Ordner ist nicht mehr da: {0}", root);
             return;

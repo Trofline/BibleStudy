@@ -181,6 +181,8 @@ public partial class App : Application
             {
 #if ANDROID
                 Android.OS.Process.KillProcess(Android.OS.Process.MyPid());
+#elif BROWSER
+                BrowserHost.Leave();
 #else
                 Environment.Exit(0);   // (an iPhone app that does not agree has to be left by the person)
 #endif

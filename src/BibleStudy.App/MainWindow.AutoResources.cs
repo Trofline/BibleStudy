@@ -240,6 +240,8 @@ public partial class MainWindow
         if (on) window?.AddFlags(Android.Views.WindowManagerFlags.KeepScreenOn); else window?.ClearFlags(Android.Views.WindowManagerFlags.KeepScreenOn);
 #elif IOS
         UIKit.UIApplication.SharedApplication.IdleTimerDisabled = on;
+#elif BROWSER
+        BrowserHost.KeepAwake(on);
 #endif
     }
 

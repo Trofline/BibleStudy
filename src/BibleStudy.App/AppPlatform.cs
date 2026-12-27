@@ -4,4 +4,7 @@ namespace BibleStudy.App;
 static class AppPlatform
 {
     public static bool IsMobile { get; } = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() || Environment.GetEnvironmentVariable("BIBLESTUDY_PHONE") == "1";   // the variable is for trying the phone layout on a PC
+
+    /// <summary>Whether other programs and a file system of the person's own are there (AI command lines, local API, folders to watch). Not on a phone and not in the browser.</summary>
+    public static bool IsPc { get; } = !IsMobile && !OperatingSystem.IsBrowser();
 }
