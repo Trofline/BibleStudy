@@ -48,7 +48,7 @@ public partial class MainWindow
             K("Öffnen"), () => ShowSetting(DownloadAllBtn)),
         new("backup", K("Automatische Sicherung"),
             K("Deine Arbeit liegt nur auf diesem Gerät. Stell ein, dass sie regelmäßig in einen Ordner deiner Wahl gesichert wird, zum Beispiel in einen Cloud-Ordner."),
-            K("Einstellen"), () => ShowSetting(BackupScheduleBox), () => _settings.BackupSchedule == "off"),
+            K("Einstellen"), () => ShowSetting(BackupScheduleBox), () => _settings.BackupSchedule == "off" && !OperatingSystem.IsBrowser()),
         new("sync", K("PC und Handy synchronisieren"),
             K("Gibt es BibleStudy auch auf deinem Handy? Einmal koppeln, dann gleichen sich Notizen, Markierungen und Lesefortschritt im selben WLAN von selbst ab."),
             K("Einrichten"), () => ShowSetting(SyncStatus), () => _syncCfg.Key is null),
