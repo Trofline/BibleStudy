@@ -54,13 +54,15 @@ public sealed partial class VaultStore
 
     /// <summary>
     /// Keeps <paramref name="oldBody"/> as a version before the text becomes <paramref name="newBody"/>. Nothing is kept when nothing changes,
-    /// when the old text was empty, or when the last version is younger than <see cref="VersionGap"/> (unless <paramref name="always"/>).
+    /// when the old text was empty, or when the last version is younger than <see cref="VersionGap"/> (unless <paramref name="always"/>, or when more than
+    /// half of a longer text goes at once: deleted by mistake and saved by itself, it would be in no version).
     /// </summary>
     static void KeepVersion(SqliteConnection con, string kind, string item, string oldTitle, string oldBody, string newTitle, string newBody, bool always = false)
     {
         if (oldBody == newBody && oldTitle == newTitle) return;
         if (string.IsNullOrWhiteSpace(oldBody) && string.IsNullOrWhiteSpace(oldTitle)) return;
-        if (!always)
+        var cut = oldBody.Trim().Length >= 40 && newBody.Trim().Length < oldBody.Trim().Length / 2;
+        if (!always && !cut)
         {
             using var last = con.CreateCommand();
             last.CommandText = "SELECT saved FROM versions WHERE kind=$k AND item=$i ORDER BY saved DESC LIMIT 1";
