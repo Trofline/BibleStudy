@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace BibleStudy.App;
 
@@ -315,6 +316,17 @@ public partial class MainWindow
         });
     }
 
+    /// <summary>On a phone a row of tabs can be wider than the screen: the open tab is brought into view, or nothing shows where one is.</summary>
+    void ShowOpenPill(Panel pills)
+    {
+        if (!IsPhone) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (pills.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active")) is { } open)
+                open.BringIntoView(new Avalonia.Rect(-48, 0, open.Bounds.Width + 96, open.Bounds.Height));   // with a piece of its neighbours, clear of the arrows
+        }, DispatcherPriority.Background);
+    }
+
     void SyncNav()
     {
         FitSideWidth();
@@ -336,6 +348,7 @@ public partial class MainWindow
         SubPills.IsVisible = SubPillsTrack.IsVisible = shownTabs.Length > 1;
         UpdateGlide(Rail);
         UpdateGlide(SubPills);
+        ShowOpenPill(SubPills);
         if (_vaultBar is not null) _vaultBar.IsVisible = group.ShowVault;
         var hint = group.Tabs.FirstOrDefault(t => t.Index == current)?.Hint ?? "";
         if (group.ShowVault) hint += $"";

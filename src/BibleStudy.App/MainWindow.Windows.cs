@@ -157,6 +157,7 @@ public partial class MainWindow
             }
             foreach (var b in pills.Children.OfType<Button>()) b.Classes.Set("active", (int)b.Tag! == index);
             UpdateGlide(pills);
+            ShowOpenPill(pills);
             hint.Text = group?.Tabs.FirstOrDefault(t => t.Index == index)?.Hint ?? "";
             pillRow.IsVisible = hint.IsVisible = !(index == MaterialsTab && _settings.MaterialsCompact);   // the materials can fold their heading away
             if (large && hint.Parent is Control headBox) headBox.IsVisible = pillRow.IsVisible && index != SettingsTab;   // the settings bring a heading of their own for each area

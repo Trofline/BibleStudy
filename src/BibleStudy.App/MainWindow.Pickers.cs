@@ -154,7 +154,7 @@ public partial class MainWindow
         return b;
     }
 
-    TextBlock PickerHeading(string text) => new() { Text = text, FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new(0, 4, 0, 8) };
+    TextBlock PickerHeading(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new(0, 4, 0, 8) };
 
     // ---- books --------------------------------------------------------------------------------------------------------
 
@@ -245,7 +245,7 @@ public partial class MainWindow
     {
         Flyout? flyout = null;
         var color = BookColorAt(_books, book.Id);
-        var panel = new StackPanel { Width = PW(Math.Min(620, 70 + Math.Ceiling(Math.Sqrt(book.NumberOfChapters)) * 56)) };
+        var panel = new StackPanel { Width = PW(Math.Clamp(70 + Math.Ceiling(Math.Sqrt(book.NumberOfChapters)) * 56, 280, 620)) };   // a short book still has room for its heading
         panel.Children.Add(PickerHeading(L("{0} – Kapitel wählen", book.CommonName)));
         var number = new TextBox { PlaceholderText = L("Nummer tippen (1–{0}) + Enter", book.NumberOfChapters), Margin = new(0, 0, 0, 8) };
         TapToType(number);

@@ -146,13 +146,17 @@ public sealed class MarkdownView
             {
                 var target = m.Groups["u"].Value;
                 var link = new Button { Classes = { "ghost" }, Padding = new(0), Background = Brushes.Transparent, BorderThickness = new(0), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand), VerticalAlignment = VerticalAlignment.Bottom,
-                    Content = new TextBlock { Text = m.Groups["t"].Value, TextDecorations = TextDecorations.Underline, Foreground = _brush("BsAccent"), FontSize = size } };
+                    MinHeight = 0, Margin = new(0, 0, 0, -size * 0.24),
+                    Content = new TextBlock { Text = m.Groups["t"].Value, TextDecorations = TextDecorations.Underline, Foreground = _brush("BsAccent"), FontSize = size,
+                        RenderTransform = new TranslateTransform(0, size * 0.3) } };   // a control stands on the line with its lower edge: moved down so that its letters stand on the line of the text
                 link.Click += (_, _) => _openLink(target);
                 tb.Inlines!.Add(new InlineUIContainer(link));
             }
             pos = m.Index + m.Length;
         }
         if (pos < text.Length) tb.Inlines!.Add(new Run(text[pos..]));
+        // a link is a control in the line: with a fixed line height the words beside it were pushed out of the line and not drawn
+        if (tb.Inlines!.Any(i => i is InlineUIContainer)) { tb.LineHeight = double.NaN; tb.LineSpacing = size * 0.29; }
         return tb;
     }
 }

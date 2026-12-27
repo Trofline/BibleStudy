@@ -65,6 +65,11 @@
                     <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#58616E" />
                     <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#58616E" />
                     <!-- menus (right click, "…"): the colors of the program instead of the plain system look -->
+                    <!-- frames of the fields: a quiet line of the program instead of black or white -->
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#A3977F" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#857A64" />
+                    <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#A3977F" />
+                    <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPointerOver" Color="#857A64" />
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFCF6" />
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#E2D9C5" />
                     <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#EFE8D8" />
@@ -120,6 +125,11 @@
                     <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#ECE7DA" />
                     <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#808690" />
                     <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#808690" />
+                    <!-- frames of the fields: a quiet line of the program instead of black or white -->
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#4A5462" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#66717F" />
+                    <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#4A5462" />
+                    <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPointerOver" Color="#66717F" />
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#161A20" />
                     <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#262D37" />
                     <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#2A323D" />
@@ -284,6 +294,9 @@
             <Setter Property="Background" Value="{DynamicResource BsHover}" />
         </Style>
         <Style Selector="FlyoutPresenter">
+            <!-- the pickers (book, chapter, translation, language): the colors of the program, as the menus have them, instead of the plain system grey -->
+            <Setter Property="Background" Value="{DynamicResource MenuFlyoutPresenterBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MenuFlyoutPresenterBorderBrush}" />
             <Setter Property="MaxWidth" Value="1000" />
             <Setter Property="MaxHeight" Value="900" />
             <Setter Property="Padding" Value="14" />

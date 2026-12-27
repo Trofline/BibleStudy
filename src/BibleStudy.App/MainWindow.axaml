@@ -544,11 +544,12 @@
                     <TabItem.Header><local:Icon Data="M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01" /></TabItem.Header>
                     <DockPanel Margin="16,14,12,12">
                         <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
-                            <TextBlock x:Name="ConcTitle" FontWeight="SemiBold" TextWrapping="Wrap" Text="In der Wortstudie „Alle Vorkommen“ wählen" />
+                            <TextBlock x:Name="ConcTitle" IsVisible="False" FontWeight="SemiBold" TextWrapping="Wrap" Text="In der Wortstudie „Alle Vorkommen“ wählen" />
                             <TextBlock x:Name="ConcInfo" Classes="caption" TextWrapping="Wrap" />
                             <WrapPanel x:Name="ConcForms" Margin="0,4,0,0" />
                             <WrapPanel x:Name="ConcBooks" />
                         </StackPanel>
+                        <ContentControl x:Name="ConcEmpty" DockPanel.Dock="Top" />
                         <ListBox x:Name="ConcList" ItemTemplate="{StaticResource EntryTpl}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
                     </DockPanel>
                 </TabItem>

@@ -15,6 +15,16 @@ public partial class MainWindow
 
     static string CleanWord(string w) => w.Trim().Trim('.', ',', ';', ':', '!', '?', '(', ')', '„', '“', '"', '«', '»').ToLowerInvariant();
 
+    /// <summary>The word study and the occurrences before a word was chosen: what they are for, instead of an empty page.</summary>
+    void ShowWordStart()
+    {
+        const string letters = "m5 8 6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 m22 22-5-10-5 10 M14 18h6";
+        const string list = "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01";
+        var how = L("Schalte die Wortstudie ein und tippe ein unterstrichenes Wort an: Du siehst das hebräische oder griechische Grundwort, seine Bedeutung und alle Stellen, an denen es vorkommt.");
+        if (StudyPanel.Children.Count == 0) StudyPanel.Children.Add(EmptyState.Make(letters, L("Wortstudie"), how));
+        ConcEmpty.Content = EmptyState.Make(list, L("In der Wortstudie „Alle Vorkommen“ wählen"), how);
+    }
+
     async Task ShowConcordanceAsync(string strongId, string title)
     {
         if (TranslationBox.SelectedItem is not TranslationInfo t) return;
@@ -22,6 +32,7 @@ public partial class MainWindow
         if (_building) { ConcInfo.Text = L("Die Konkordanz wird gerade aufgebaut – bitte kurz warten."); return; }
         var built = false;
         ConcTitle.Text = title;
+        ConcTitle.IsVisible = true; ConcEmpty.IsVisible = false;
         ConcList.ItemsSource = null; ConcForms.Children.Clear(); ConcBooks.Children.Clear();
         _concForm = _concBook = null; _concVerses = null;
         try
