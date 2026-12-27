@@ -26,7 +26,9 @@ static partial class Program
     // a page finds no fonts of the system: the scripts of the Bible texts need their own
     static readonly string[] Fallbacks =
     [
-        "avares://BibleStudy.App/Assets/Fonts#EB Garamond", "avares://BibleStudy.App/WebFonts#Noto Serif Hebrew",
+        "avares://BibleStudy.App/Assets/Fonts#EB Garamond",
+        .. new[] { "Noto Serif Hebrew", "Noto Sans Symbols 2", "Noto Sans Math", "Noto Sans Symbols", "Noto Sans Mono", "Noto Sans JP", "Noto Naskh Arabic", "Noto Serif Devanagari", "Noto Emoji" }
+            .Select(f => "avares://BibleStudy.App/WebFonts#" + f),
     ];
 
     [JSImport("isPhone", "bsweb")] private static partial bool IsPhone();
