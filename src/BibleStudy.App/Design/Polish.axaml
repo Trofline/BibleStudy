@@ -774,4 +774,23 @@
         <Setter Property="Background" Value="#A93226" />
         <Setter Property="Foreground" Value="White" />
     </Style>
+
+    <!-- the frame around what the keys have reached (F6, Tab): a ring in the accent color. A button cuts off
+         what lies outside of it, so the ring lies inside; the line in the color of the page makes it show on an accent button too -->
+    <Style Selector=":is(Button)">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderThickness="2" BorderBrush="{DynamicResource BsAccent}" CornerRadius="10">
+                    <Border BorderThickness="1.5" BorderBrush="{DynamicResource BsBackground}" CornerRadius="8" />
+                </Border>
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Border.tile, Border.presscard">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderThickness="2.5" BorderBrush="{DynamicResource BsAccent}" CornerRadius="16" Margin="-4" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
 </Styles>

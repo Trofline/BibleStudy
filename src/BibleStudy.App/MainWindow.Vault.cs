@@ -274,9 +274,9 @@ public partial class MainWindow
     /// <summary>Quick save of the whole clicked verse in the default color; again removes it.</summary>
     Border Swatch(string hex, Action<string> pick, bool selected = false, double size = 26)
     {
-        var b = new Border
+        var b = new PressCard
         {
-            Width = size, Height = size, CornerRadius = new(size / 2), Margin = new(0, 0, 6, 6), Cursor = new Cursor(StandardCursorType.Hand),
+            Act = () => pick(hex), Width = size, Height = size, CornerRadius = new(size / 2), Margin = new(0, 0, 6, 6), Cursor = new Cursor(StandardCursorType.Hand),
             Background = new SolidColorBrush(MarkColor(hex)), BorderThickness = new(selected ? 3 : 1),
         };
         b.Bind(Border.BorderBrushProperty, this.GetResourceObservable(selected ? "BsText" : "BsBorder"));

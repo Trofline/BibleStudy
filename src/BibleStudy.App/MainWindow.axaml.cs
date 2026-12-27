@@ -239,7 +239,8 @@ public partial class MainWindow : AppWindow
         Opened += async (_, _) => { if (initialised) return; initialised = true; await InitAsync(); };
     }
 
-    string BookName(string id) => _books.FirstOrDefault(b => b.Id == id)?.CommonName ?? id;
+    /// <summary>The name of a book as the open Bible has it; a book it does not contain (a New Testament only) is named all the same, not "COL".</summary>
+    string BookName(string id) => _books.FirstOrDefault(b => b.Id == id)?.CommonName ?? BookData.NameOf(id, BookNameLanguage);
     /// <summary>"Johannes 3:16"; a note on the whole chapter (verse 0) is just "Johannes 3".</summary>
     string Label(VerseRef r) => r.IsChapter ? $"{BookName(r.Book)} {r.Chapter}" : $"{BookName(r.Book)} {r.Chapter}:{r.Verse}";
 

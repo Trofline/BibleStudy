@@ -86,7 +86,7 @@ public partial class MainWindow
         Avalonia.Controls.Documents.TextElement.SetFontSize(text, 13.5);
         var row = new DockPanel { Children = { icon, text } };
         DockPanel.SetDock(icon, Dock.Left);
-        var card = new Border { Child = row, Padding = new(12, 9), CornerRadius = new(12), Margin = new(0, 12, 0, 0), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand) };
+        var card = new PressCard { Act = () => EditChapterNote(), Child = row, Padding = new(12, 9), CornerRadius = new(12), Margin = new(0, 12, 0, 0), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand) };
         card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
         card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
         ToolTip.SetTip(card, L("Notiz zum ganzen Kapitel öffnen"));

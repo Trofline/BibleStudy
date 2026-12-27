@@ -10,6 +10,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://BibleStudy.App/Design/Tokens.axaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- hint texts of fields: their color is chosen to be readable, half transparent (as Avalonia draws them) it was not -->
+            <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
             <Color x:Key="SystemAccentColor">#58616E</Color>
             <Color x:Key="SystemAccentColorLight1">#A0651C</Color>
             <Color x:Key="SystemAccentColorLight2">#B87A30</Color>
@@ -35,7 +37,7 @@
                     <SolidColorBrush x:Key="BsAccentHover" Color="#4F5763" />
                     <SolidColorBrush x:Key="BsAccentSoftHover" Color="#D2D2CF" />
                     <SolidColorBrush x:Key="BsAccentGlass" Color="#2E2457A6" />
-                    <SolidColorBrush x:Key="BsVerseNumber" Color="#A0651C" />
+                    <SolidColorBrush x:Key="BsVerseNumber" Color="#935A15" />
                     <SolidColorBrush x:Key="BsJesus" Color="#A8281F" />
                     <SolidColorBrush x:Key="BsAccentFg" Color="#FFFCF6" />
                     <SolidColorBrush x:Key="BsSeparator" Color="#1F3C2A10" />
@@ -45,7 +47,11 @@
                     <SolidColorBrush x:Key="BsSwitchOff" Color="#2E785A28" />
                     <BoxShadows x:Key="BsCardShadow">0 1 2 0 #0F3C2A10, 0 4 14 -6 #1A3C2A10</BoxShadows>
                     <BoxShadows x:Key="BsLiftShadow">0 2 6 0 #1A3C2A10, 0 14 32 -8 #333C2A10</BoxShadows>
-                    <SolidColorBrush x:Key="BsSuccess" Color="#2F8A4C" />
+                    <SolidColorBrush x:Key="BsSuccess" Color="#26723E" />
+                    <!-- the hint text of a field: readable (at least 4.5 : 1), still quieter than what is typed -->
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#6B6354" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#6B6354" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#6B6354" />
                     <SolidColorBrush x:Key="BsDanger" Color="#C23A2B" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#DDDDDA" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#DDDDDA" />
@@ -103,6 +109,10 @@
                     <BoxShadows x:Key="BsCardShadow">0 1 2 0 #40000000</BoxShadows>
                     <BoxShadows x:Key="BsLiftShadow">0 2 6 0 #55000000, 0 16 36 -8 #80000000</BoxShadows>
                     <SolidColorBrush x:Key="BsSuccess" Color="#5CC07A" />
+                    <!-- the hint text of a field: readable (at least 4.5 : 1), still quieter than what is typed -->
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#9AA2AD" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#9AA2AD" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#9AA2AD" />
                     <SolidColorBrush x:Key="BsDanger" Color="#FF6B5E" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#2F333A" />
                     <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#2F333A" />
