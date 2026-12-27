@@ -66,6 +66,7 @@ public partial class MainWindow
             if (e.ClickCount == 2) ToggleMaximize(); else BeginMoveDrag(e);
         };
         InitMinimize();
+        if (OperatingSystem.IsBrowser()) MinBtn.IsVisible = MaxBtn.IsVisible = CloseBtn.IsVisible = false;   // the window belongs to the browser
         MaxBtn.Click += (_, _) => ToggleMaximize();
         CloseBtn.Click += (_, _) => Close();
 

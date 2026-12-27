@@ -91,7 +91,7 @@ public partial class MainWindow
     async Task AutoBackupIfDueAsync()
     {
         var every = Interval(_settings.BackupSchedule);
-        if (every == TimeSpan.Zero) return;
+        if (every == TimeSpan.Zero || OperatingSystem.IsBrowser()) return;   // (a page has no folder a copy would be safe in: there a backup is a download)
         if (DateTime.TryParse(_settings.LastAutoBackup, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeLocal, out var last) && DateTime.Now - last < every) return;
         await RunBackupAsync(manual: false);
     }
@@ -111,7 +111,8 @@ public partial class MainWindow
             _settings.LastAutoBackup = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture); SaveSettings();
             await Task.Run(() => PruneAutoBackups(folder));
             ShowBackupState();
-            if (manual) AutoBackupInfo.Text += "  " + path;
+            if (manual && OperatingSystem.IsBrowser()) Shell.Open(path);
+            else if (manual) AutoBackupInfo.Text += "  " + path;
             else StatusText.Text = L("Automatische Sicherung gespeichert: {0}", path);
         }
         catch (Exception ex)

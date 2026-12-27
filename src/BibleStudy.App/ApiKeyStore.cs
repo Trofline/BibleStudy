@@ -21,6 +21,8 @@ public static class ApiKeyStore
         {
 #if IOS
             return IosKeychain.Get(provider);
+#elif BROWSER
+            return Session.GetValueOrDefault(provider);
 #else
             var file = FileOf(provider);
             if (!File.Exists(file)) return null;
@@ -42,6 +44,8 @@ public static class ApiKeyStore
         key = key.Trim();
 #if IOS
         IosKeychain.Set(provider, key);
+#elif BROWSER
+        Session[provider] = key;
 #else
         var file = FileOf(provider);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
@@ -56,12 +60,19 @@ public static class ApiKeyStore
     {
 #if IOS
         IosKeychain.Remove(provider);
+#elif BROWSER
+        Session.Remove(provider);
 #else
         try { File.Delete(FileOf(provider)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); }
 #endif
     }
 
-#if !IOS
+#if BROWSER
+    /// <summary>A web page has no key store: a key is known only until the page is closed and is never written down.</summary>
+    static readonly Dictionary<string, string> Session = [];
+#endif
+
+#if !IOS && !BROWSER
     static byte[] Protect(byte[] plain)
     {
 #if ANDROID

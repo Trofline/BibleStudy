@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/gh/Trofline/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https: wss: http://localhost:11434; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>BibleStudy</title>
+<meta name="description" content="The whole BibleStudy program in your browser. Free, no account, nothing to install.">
+<meta name="theme-color" content="#0F1216">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="apple-touch-icon" href="../app/icon-192.png">
+<link rel="stylesheet" href="host.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<div id="out"></div>
+<div id="start" role="status">
+  <h1>BibleStudy</h1>
+  <p id="say">Loading …</p>
+  <progress id="bar" max="1" value="0"></progress>
+  <p id="hint"></p>
+  <p><a href="../app/">Small version for slow connections · Kleine Version für langsame Leitungen</a></p>
+</div>
+</body>
+</html>

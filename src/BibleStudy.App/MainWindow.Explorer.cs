@@ -190,8 +190,11 @@ public partial class MainWindow
 
         var split = new GridSplitter { Width = 8, Background = Brushes.Transparent, ResizeDirection = GridResizeDirection.Columns };
         var body = _exBody = new Grid { ColumnDefinitions = new(IsPhone ? "0,0,*" : "240,8,*"), Margin = new(14, 0, 14, 0) };
-        Grid.SetColumn(split, 1); Grid.SetColumn(listBox, 2);
-        body.Children.Add(treeBox); body.Children.Add(split); body.Children.Add(listBox);
+        var handle = _exHandle = SplitHandle.For(split);
+        handle.IsVisible = !IsPhone;
+        ToolTip.SetTip(split, L("Ziehen: Liste breiter oder schmaler"));
+        Grid.SetColumn(split, 1); Grid.SetColumn(handle, 1); Grid.SetColumn(listBox, 2);
+        body.Children.Add(treeBox); body.Children.Add(split); body.Children.Add(handle); body.Children.Add(listBox);
 
         _exInfo = new TextBlock { Classes = { "caption" }, Margin = new(16, 6, 16, 10), TextWrapping = TextWrapping.Wrap };
         // the note after a change: what happened, and a button that takes it back
@@ -658,6 +661,7 @@ public partial class MainWindow
 
 
     Grid? _exBody;
+    Border? _exHandle;
 
     /// <summary>The columns of the list: on a phone only the name (the folder tree goes away too, the path above leads through the folders).</summary>
     string ExColumns => IsPhone ? "40,*,0,0" : "40,*,140,110";
@@ -667,6 +671,7 @@ public partial class MainWindow
     {
         if (_exBody is null || _exHead is null || _exSearch is null) return;
         _exBody.ColumnDefinitions = new(IsPhone ? "0,0,*" : "240,8,*");
+        if (_exHandle is not null) _exHandle.IsVisible = !IsPhone;
         _exHead.ColumnDefinitions = new(ExColumns);
         _exSearch.Width = IsPhone ? double.NaN : 220;
         _exBody.Margin = IsPhone ? new(6, 0, 6, 0) : new(14, 0, 14, 0);
