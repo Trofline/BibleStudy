@@ -340,6 +340,7 @@ public partial class MainWindow
     {
         _markSources.Clear();
         foreach (var (id, c) in shown) if (c is not null) _markSources[id] = c;
+        SettleChapterMarks();
         if (!_settings.ShareMarksAcrossTranslations) return;
         var wanted = _chapterMarks.Where(m => !m.WholeVerse && m.TranslationId != Mark.AnyTranslation).Select(m => m.TranslationId).Distinct().Where(id => !_markSources.ContainsKey(id)).ToList();
         foreach (var id in wanted)
@@ -347,5 +348,15 @@ public partial class MainWindow
             try { _markSources[id] = await _provider.GetChapterAsync(id, _curBook, _curChapter); }
             catch (Exception) { /* offline or the translation is gone: its marks are simply not shown here */ }
         }
+        SettleChapterMarks();
     }
+
+    /// <summary>The marks of this chapter stand at their words, also when their translation got spaces that were missing before.</summary>
+    void SettleChapterMarks()
+    {
+        List<Mark> Settled(List<Mark> marks) => [.. marks.Select(m => _markSources.TryGetValue(m.TranslationId, out var ch) && ch.BookId == m.Ref.Book && ch.Number == m.Ref.Chapter ? SettledIn(ch, m) : m)];
+        _chapterMarks = Settled(_chapterMarks); _otherChapterMarks = Settled(_otherChapterMarks);
+    }
+
+    static Mark SettledIn(Chapter ch, Mark m) => MarkLogic.Settle(m, n => ch.Verses.FirstOrDefault(v => v.Number == n) is { } v ? MarkLogic.RawText(v.Segments) : null);
 }

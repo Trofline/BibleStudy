@@ -190,10 +190,11 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
             var index = 0;
             var lineEnded = false;
             // lines of poetry (BSB and others) come as parts of their own without a space between them: "righteousness" + "for …"
-            void Gap(string next)
+            // (elsewhere, around footnotes and the words of Jesus, only where the letters that meet ask for one)
+            void Gap(string next, bool always)
             {
                 var last = segs.LastOrDefault(x => x.Text.Length > 0)?.Text;
-                if (last is not null && !char.IsWhiteSpace(last[^1]) && next.Length > 0 && !char.IsWhiteSpace(next[0])) segs.Add(new Segment(" ", false));
+                if (last is not null && (always || PartGap.Needed(last, next)) && !char.IsWhiteSpace(last[^1]) && next.Length > 0 && !char.IsWhiteSpace(next[0])) segs.Add(new Segment(" ", false));
             }
             foreach (var part in item.GetProperty("content").EnumerateArray())
             {
@@ -202,7 +203,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
                 if (part.ValueKind == JsonValueKind.String)
                 {
                     var str = part.GetString()!;
-                    if (lineEnded) Gap(str);
+                    Gap(str, lineEnded);
                     segs.AddRange(Split(str, false, partTags));
                     lineEnded = false;
                 }
@@ -211,7 +212,7 @@ public sealed class HelloAoProvider(HttpClient http, string cacheDir) : IBiblePr
                 else if (part.TryGetProperty("text", out var tx))
                 {
                     var str = tx.GetString()!;
-                    if (lineEnded || part.TryGetProperty("poem", out var _p1)) Gap(str);
+                    Gap(str, lineEnded || part.TryGetProperty("poem", out var _p1));
                     var pieces = Split(str, part.TryGetProperty("wordsOfJesus", out var w) && w.ValueKind == JsonValueKind.True, partTags).ToList();
                     if (pieces.Count > 0 && part.TryGetProperty("poem", out var indent) && indent.ValueKind == JsonValueKind.Number) pieces[0] = pieces[0] with { Line = Math.Max(1, indent.GetInt32()) };
                     segs.AddRange(pieces);

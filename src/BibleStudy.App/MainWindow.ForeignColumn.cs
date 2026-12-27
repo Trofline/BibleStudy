@@ -36,7 +36,8 @@ public partial class MainWindow
     {
         if (_colMarkCache.TryGetValue(col, out var s)) return s;
         if (col <= 0 || col >= _colOwn.Count || _colOwn[col] is not { } own || _vault is null) return null;
-        s = new ForeignState(own.Book, own.Chapter, _vault.GetMarks(own.Book, own.Chapter), _vault.GetBookmarkedVerses(own.Book, own.Chapter),
+        s = new ForeignState(own.Book, own.Chapter,
+            [.. _vault.GetMarks(own.Book, own.Chapter).Select(m => col < _colData.Count && _colData[col] is { C: { } ch } shown && shown.T.Id == m.TranslationId ? SettledIn(ch, m) : m)], _vault.GetBookmarkedVerses(own.Book, own.Chapter),
             _vault.GetVoiceNotes(own.Book, own.Chapter).Select(n => n.Ref.Verse).ToHashSet(),
             _vault.GetNotes().Where(n => n.Ref.Book == own.Book && n.Ref.Chapter == own.Chapter).Select(n => n.Ref.Verse).ToHashSet());
         return _colMarkCache[col] = s;

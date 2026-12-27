@@ -218,7 +218,7 @@ public partial class MainWindow
         }
         if (generation != tab.Generation) return;
 
-        var marks = _vault.GetMarks(tab.Book, tab.Chapter);
+        var marks = _vault.GetMarks(tab.Book, tab.Chapter).Select(m => m.TranslationId == chapter.TranslationId ? SettledIn(chapter, m) : m).ToList();
         var drawn = string.Join("|", translation, tab.Book, tab.Chapter, _fontSize, _settings.LineSpacing, _settings.VerseNumbers, ActualThemeVariant, string.Join(",", marks.Select(m => $"{m.Id}{m.Color}{m.Start}{m.End}")));
         if (drawn != tab.Drawn)
         {
