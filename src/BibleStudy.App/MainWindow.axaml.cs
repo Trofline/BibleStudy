@@ -80,7 +80,7 @@ public partial class MainWindow : AppWindow
         InitializeComponent();
         LocXaml.Apply(this);
         _root = BibleStudy.Core.AppPaths.Root;
-        var http = _http = new HttpClient();
+        var http = _http = PatientHttp.Create();
         _hello = new HelloAoProvider(http, Path.Combine(_root, "cache"));
         _local = new LocalBibleStore(Path.Combine(_root, "local.db"));
         _ownCommentaries = new LocalCommentaryStore(Path.Combine(_root, "commentaries.db"));
