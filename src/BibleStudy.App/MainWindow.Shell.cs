@@ -47,6 +47,7 @@ public partial class MainWindow
         Icon = MakeIcon(_settings.Logo);
         // settings controls
         StartWithWindowsCheck.IsChecked = AutostartEnabled();
+        if (!OperatingSystem.IsWindows()) StartWithWindowsCheck.Content = L("Beim Anmelden starten");
         TrayCheck.IsChecked = _settings.Tray; CloseToTrayCheck.IsChecked = _settings.CloseToTray;
         RememberWindowCheck.IsChecked = _settings.RememberWindow; RestoreWindowsCheck.IsChecked = _settings.RestoreWindows;
         StartModeBox.SelectedIndex = _settings.StartMode switch { "Maximized" => 1, "Minimized" => 2, _ => 0 };
@@ -226,26 +227,34 @@ public partial class MainWindow
         TrayIcon.SetIcons(Application.Current!, [_tray]);
     }
 
-    // ---- autostart (Windows) --------------------------------------------------------------------------------------------
+    // ---- autostart: the registry on Windows, a file of this user on a Mac and under Linux ---------------------------------------
 
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
     static bool AutostartEnabled()
     {
+#if !MOBILE
+        if (!OperatingSystem.IsWindows()) return File.Exists(DesktopFiles.Autostart);
+#endif
         if (!OperatingSystem.IsWindows()) return false;
         try { using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue("BibleStudy") is string; } catch { return false; }
     }
 
     void SetAutostart(bool on)
     {
-        if (!OperatingSystem.IsWindows()) { StatusText.Text = L("Autostart wird derzeit nur unter Windows unterstützt."); return; }
+#if !MOBILE
+        if (on == AutostartEnabled()) return;   // the switch was only put back
+        var exe = DesktopFiles.Program;
+        if (on && exe is null) { StatusText.Text = L("Autostart geht nur mit der fertig gebauten Programmdatei (BibleStudy.exe), nicht beim Start über „dotnet run“."); StartWithWindowsCheck.IsChecked = false; return; }
+        if (on && BibleStudy.Core.DesktopEntry.IsTranslocated(exe!)) { StatusText.Text = L("Verschiebe BibleStudy zuerst in den Ordner „Programme“ und öffne es von dort. Danach geht der Autostart."); StartWithWindowsCheck.IsChecked = false; return; }
         try
         {
+            if (!OperatingSystem.IsWindows()) { DesktopFiles.SetAutostart(on); return; }
             using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
-            if (on && Environment.ProcessPath is { } exe && !exe.EndsWith("dotnet.exe", StringComparison.OrdinalIgnoreCase)) k?.SetValue("BibleStudy", $"\"{exe}\"");
-            else if (on) { StatusText.Text = L("Autostart geht nur mit der fertig gebauten Programmdatei (BibleStudy.exe), nicht beim Start über „dotnet run“."); StartWithWindowsCheck.IsChecked = false; }
+            if (on) k?.SetValue("BibleStudy", $"\"{exe}\"");
             else k?.DeleteValue("BibleStudy", throwOnMissingValue: false);
         }
-        catch (Exception ex) { StatusText.Text = L("Autostart nicht änderbar: ") + NetError.Describe(ex); }
+        catch (Exception ex) { StatusText.Text = L("Autostart nicht änderbar: ") + NetError.Describe(ex); StartWithWindowsCheck.IsChecked = AutostartEnabled(); }
+#endif
     }
 }

@@ -46,6 +46,15 @@ public partial class MainWindow
         };
         // the installer makes the entry itself; a portable or development copy must not bend it to another program file
         StartMenuBtn.IsVisible = OperatingSystem.IsWindows() && !AppPaths.IsInstalled && !AppPaths.IsStore;
+#if !MOBILE
+        if (OperatingSystem.IsLinux())
+        {
+            StartMenuBtn.IsVisible = true;
+            StartMenuBtn.Content = L("Ins Programmmenü eintragen");
+            ToolTip.SetTip(StartMenuBtn, L("Legt einen Eintrag mit Symbol im Programmmenü an und öffnet Links zu Bibelstellen (biblestudy://) mit BibleStudy"));
+            if (DesktopFiles.InMenu) StartMenuInfo.Text = L("BibleStudy steht im Programmmenü.");
+        }
+#endif
         StartMenuBtn.Click += (_, _) => StartMenuInfo.Text = AddStartMenuEntry();
         if (OperatingSystem.IsWindows())
             StartMenuInfo.Text = AppPaths.IsInstalled ? L("Der Installer hat BibleStudy im Startmenü eingetragen.")
@@ -195,6 +204,14 @@ public partial class MainWindow
 
     string AddStartMenuEntry()
     {
+#if !MOBILE
+        if (OperatingSystem.IsLinux())
+        {
+            if (DesktopFiles.Program is null) return L("Das geht nur mit der fertigen Programmdatei, nicht beim Start über „dotnet run“.");
+            try { DesktopFiles.AddToMenu(); return L("Eingetragen. BibleStudy steht jetzt im Programmmenü."); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return L("Das ging nicht: {0}", NetError.Describe(ex)); }
+        }
+#endif
         var exe = Environment.ProcessPath;
         if (!OperatingSystem.IsWindows() || exe is null || StartMenuLink() is not { } path) return "";
         try

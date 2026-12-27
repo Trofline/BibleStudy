@@ -180,10 +180,11 @@ Connects your PC and phone without an account: QR code, sync over the internet o
 
 ## 13.14 Start and windows
 
-- Start with Windows (only with the fully installed program file, not with `dotnet run`).
+- Start with Windows, or on a Mac and under Linux when you log in (only with the fully installed program file, not with `dotnet run`).
 - Starting state of the window: Normal, Maximized, Minimized.
 - Remember window position and size and restore open windows (documents, books …).
 - **Windows search:** *Add to the Start menu* makes sure Windows can find BibleStudy through its search.
+- **Application menu** (Linux): *Add* puts BibleStudy with its icon into the application menu. Links to Bible passages (`biblestudy://`) then open the program.
 - **Icon in the notification area** next to the Windows clock; **close to the notification area** keeps the program running (quit via right-click on the icon).
 - **Show the hidden taskbar** (Windows only, on by default): with the Windows taskbar set to hide automatically, it does not come up over a maximized program. With this setting the window leaves one line free at the taskbar's edge; moving the mouse there brings the taskbar up.
 

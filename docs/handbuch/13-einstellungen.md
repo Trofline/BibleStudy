@@ -180,10 +180,11 @@ Verbindet PC und Handy ohne Konto: QR-Code, Synchronisieren über das Internet o
 
 ## 13.14 Start und Fenster
 
-- Mit Windows starten (nur mit der fertig installierten Programmdatei, nicht bei `dotnet run`).
+- Mit Windows starten, am Mac und unter Linux beim Anmelden (nur mit der fertig installierten Programmdatei, nicht bei `dotnet run`).
 - Startzustand des Fensters: Normal, Maximiert, Minimiert.
 - Fensterposition und -größe merken und geöffnete Fenster (Dokumente, Bücher …) wiederherstellen.
 - **Windows-Suche:** *Im Startmenü eintragen* sorgt dafür, dass Windows BibleStudy über seine Suche findet.
+- **Programmmenü** (Linux): *Eintragen* setzt BibleStudy mit seinem Symbol ins Programmmenü. Links zu Bibelstellen (`biblestudy://`) öffnen danach das Programm.
 - **Symbol im Infobereich** neben der Uhr von Windows; **beim Schließen in den Infobereich** lässt das Programm weiterlaufen (Beenden über Rechtsklick auf das Symbol).
 - **Ausgeblendete Taskleiste zeigen** (nur Windows, standardmäßig an): Ist die Windows-Taskleiste auf „automatisch ausblenden“ gestellt, kommt sie bei einem maximierten Programm sonst nicht hoch. Mit dieser Einstellung lässt das Fenster am Rand der Taskleiste eine Pixelzeile frei; fährt die Maus dorthin, erscheint die Taskleiste.
 

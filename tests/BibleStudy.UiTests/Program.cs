@@ -1476,6 +1476,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 }
 
 // the shortcut that brings the program forward from anywhere: it is in the card of the shortcuts and registers with the system
+if (OperatingSystem.IsWindows())   // a shortcut of the whole system exists only there
 {
     var hkCheck = C<CheckBox>("HotkeyCheck");
     Call("RevealSetting", hkCheck); Pump(6);
@@ -1487,6 +1488,28 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     hkCheck.IsChecked = true; Settle(400);
     Check("shortcut from anywhere: on, it is registered with the system", hkField.GetValue(win) is not null || (C<TextBlock>("StatusText").Text ?? "").Contains("anderen Programm"), C<TextBlock>("StatusText").Text ?? "");
     hkCheck.IsChecked = false; Settle(200);
+}
+
+// Linux: the entry in the application menu and starting at login (in folders of the test; not when started through "dotnet": there is no program file to enter then)
+if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.ProcessPath) != "dotnet")
+{
+    var xdg = Path.Combine(Path.GetTempPath(), "bs_test_xdg");
+    if (Directory.Exists(xdg)) Directory.Delete(xdg, true);
+    Environment.SetEnvironmentVariable("XDG_DATA_HOME", Path.Combine(xdg, "data")); Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", Path.Combine(xdg, "config"));
+    string Entry(string where) => Path.Combine(xdg, where, "io.github.trofline.biblestudy.desktop");
+    var menuFile = Entry(Path.Combine("data", "applications")); var autoFile = Entry(Path.Combine("config", "autostart"));
+    Check("Linux: the button for the application menu is there", C<Button>("StartMenuBtn").IsVisible);
+    C<Button>("StartMenuBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump(4);
+    Check("Linux: the entry starts this program", File.Exists(menuFile) && BibleStudy.Core.DesktopEntry.ProgramOf(File.ReadAllText(menuFile)) == Environment.ProcessPath, C<TextBlock>("StartMenuInfo").Text ?? "");
+    var auto = C<CheckBox>("StartWithWindowsCheck");
+    auto.IsChecked = true; Pump(4);
+    Check("Linux: starting at login on", File.Exists(autoFile), C<TextBlock>("StatusText").Text ?? "");
+    auto.IsChecked = false; Pump(4);
+    Check("Linux: and off again", !File.Exists(autoFile));
+    // the folder of the program was moved: the next start sets the entry right
+    File.WriteAllText(menuFile, BibleStudy.Core.DesktopEntry.Linux("/gone/BibleStudy", "/i.png", "c", "w", true));
+    typeof(MainWindow).Assembly.GetType("BibleStudy.App.DesktopFiles")!.GetMethod("Follow")!.Invoke(null, null);
+    Check("Linux: an entry of a moved program is set right", BibleStudy.Core.DesktopEntry.ProgramOf(File.ReadAllText(menuFile)) == Environment.ProcessPath);
 }
 
 // own commentaries: a commentary read in is listed and shows its notes at their chapter; none ship with the program

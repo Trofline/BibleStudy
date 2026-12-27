@@ -98,6 +98,20 @@ static class Shell
     }
 #endif
 
+#if !MOBILE
+    /// <summary>Shows a file in the file manager: chosen in its folder on Windows and a Mac; elsewhere the folder opens.</summary>
+    public static void Reveal(string file)
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows()) { using var _ = Process.Start("explorer.exe", "/select,\"" + file + "\""); }
+            else if (OperatingSystem.IsMacOS()) { using var _ = Process.Start(new ProcessStartInfo("/usr/bin/open") { ArgumentList = { "-R", file }, UseShellExecute = false }); }
+            else if (Path.GetDirectoryName(file) is { Length: > 0 } dir) Open(dir);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or FileNotFoundException) { /* the caller names the path */ }
+    }
+#endif
+
     /// <summary>On a phone there is no window to show a folder in.</summary>
     public static bool CanOpenFolders => !AppPlatform.IsMobile;
 }
