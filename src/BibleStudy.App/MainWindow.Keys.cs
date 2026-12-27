@@ -167,7 +167,7 @@ public partial class MainWindow
 
     readonly BibleStudy.Core.TypedNumber _chapterNumber = new(); string _chapterNumberIn = "";
     (string Book, int Chapter, int Col)? _typedChapter;   // typed, but Ctrl is still down: more digits may follow
-    int _typedChapterRun; bool _chapterGoing;
+    int _typedChapterRun, _chapterGoingRun; bool _chapterGoing;
     readonly List<int> _versesWaiting = [];
 
     /// <summary>
@@ -202,7 +202,7 @@ public partial class MainWindow
         if (_typedChapter is not { } to) return;
         _typedChapter = null;
         if (!ReaderHost.IsVisible || Home.IsVisible) return;   // gone somewhere else meanwhile
-        var run = _typedChapterRun;
+        var run = ++_chapterGoingRun;   // counted here, not while typing: a number that leads nowhere must not leave _chapterGoing on
         _chapterGoing = true; _versesWaiting.Clear();
         try
         {
@@ -217,7 +217,7 @@ public partial class MainWindow
         }
         finally
         {
-            if (run == _typedChapterRun)
+            if (run == _chapterGoingRun)
             {
                 _chapterGoing = false;
                 _chapterNumber.Finished(Environment.TickCount64);
