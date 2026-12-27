@@ -205,6 +205,7 @@ public partial class MainWindow : AppWindow
         InitHoverLoupe();
         InitWindows();
         InitShell();
+        ShowWordStart();
         InitClock();
         InitProjector();
         InitTaskbar();
