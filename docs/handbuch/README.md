@@ -2,11 +2,27 @@
 
 Das vollständige Handbuch zu BibleStudy: jedes Kürzel, jede Funktion, Anwendung und Strategien. Es liegt auch im Programm unter **Hilfe → Dokumentation**.
 
+## Ich möchte …
+
+| Ich möchte … | Hier steht es |
+|---|---|
+| das Programm installieren und loslegen | [1.2 Installation](01-erste-schritte.md), [1.4 Der erste Start](01-erste-schritte.md) |
+| weniger oder mehr Knöpfe sehen | [1.7 Einfach-Modus](01-erste-schritte.md) |
+| einen Vers finden, den ich nur halb im Kopf habe | [3.0 Schreib einfach, was du noch weißt](03-suche.md) |
+| wissen, was ein Wort im Griechischen oder Hebräischen bedeutet | [4.3 Wortstudie Schritt für Schritt](04-grundtext-wortstudie.md) |
+| mehrere Übersetzungen nebeneinander lesen | [2.5 Parallel](02-lesen.md) |
+| markieren und Notizen machen | [Kapitel 5](05-notizen-markierungen-lesezeichen.md) |
+| eine Bibelstunde vorbereiten und leiten | [6.11 Materialien](06-dokumente-wissen.md), [6.12 Live auf den Handys](06-dokumente-wissen.md), [2.13 Präsentation](02-lesen.md) |
+| eine eigene Bibel einlesen | [13.8 Bibeln und Übersetzungen](13-einstellungen.md) |
+| es am Handy nutzen, mit denselben Notizen | [Kapitel 19](19-handy.md), [19.3 Geräte synchronisieren](19-handy.md) |
+| lernen, wie man einen Text gut studiert | [Kapitel 16](16-strategien.md) |
+| etwas in Ordnung bringen, das nicht geht | [Kapitel 17](17-fehlersuche.md) |
+
 ## Inhaltsverzeichnis
 
 1. [Erste Schritte](01-erste-schritte.md): Installation, Datenort, der erste Start, Oberfläche, Strg+K, Einfach-Modus
 2. [Lesen und Navigieren](02-lesen.md): Stellen öffnen, Vers-Menü, Startseite, Parallel, Aussehen des Textes, Anhören, Lese-Reiter, Präsentation
-3. [Suche](03-suche.md): Suche in eigenen Worten, Syntax, Strong-Nummern, Personen, Orte, Suche bauen
+3. [Suche](03-suche.md): Falsch geschriebene und halb erinnerte Verse, Suche in eigenen Worten, Syntax, Strong-Nummern, Personen, Orte, Suche bauen
 4. [Grundtext, Wortstudie und Analyse](04-grundtext-wortstudie.md): Strong, Lexika, Morphologie, Grammatiksuche, Querverweise, eigene Kommentare, Meine Übersetzung
 5. [Notizen, Markierungen und Lesezeichen](05-notizen-markierungen-lesezeichen.md): Handschrift, Explorer, Quick Editor, Lesepfade, Teilen
 6. [Dokumente und Wissen](06-dokumente-wissen.md): Editor, Verknüpfungen, Ordner, Wissensgraph, Canvas
