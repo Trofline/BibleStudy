@@ -178,7 +178,7 @@ public partial class MainWindow : AppWindow
             await StepChapterAsync(1);
         };
         BookmarkBtn.Click += (_, _) => ToggleBookmark();
-        ParallelBtn.Click += (_, _) => AddColumn();
+        ParallelBtn.Click += (_, _) => ShowColumnChoice(ParallelBtn);
         NoteSaveBtn.Click += async (_, _) => await SaveNoteAsync(NoteText);
         InitSearch();
         InitKeyboards();

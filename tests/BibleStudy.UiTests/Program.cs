@@ -1429,7 +1429,38 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("parallel: a column dragged by its name to the left becomes the main text, no list opens", settingsNow.TranslationId == tid && !openPopups.Any(p => p.IsOpen), settingsNow.TranslationId ?? "");
     Click(Head("ColumnNameBtn")); Settle(400);
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
+    // the split view: one more area by button, a handle that is seen between them, and it drags
+    var panes = settingsNow.SplitPanes; var hadSplit = settingsNow.SplitView; var keptPanes = panes.ToList();
+    C<ToggleButton>("SplitTopBtn").IsChecked = true; Settle(600);
+    while (panes.Count > 1) { panes.RemoveAt(panes.Count - 1); }
+    panes[0] = "reader"; settingsNow.SplitWidths.Clear(); typeof(MainWindow).GetMethod("LayoutPanes", All)!.Invoke(win, null); Settle(300);
+    var mainArea = C<Grid>("MainArea");
+    Check("split: a single area offers one more", mainArea.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "PaneAddBtn"));
+    var docsGroup = ((Array)typeof(MainWindow).GetField("NavGroups", All)!.GetValue(null)!).Cast<object>().First(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Dokumente");
+    typeof(MainWindow).GetMethod("OpenInNewPane", All)!.Invoke(win, [docsGroup]); Settle(600);
+    Check("split: the documents stand beside the text", panes.SequenceEqual(["reader", "group:Dokumente"]), string.Join(",", panes));
+    var sign = mainArea.Children.OfType<Border>().FirstOrDefault(b => b.Name == "SplitHandle");
+    Check("split: a handle is seen on the line", sign is { IsVisible: true });
+    var line = mainArea.Children.OfType<GridSplitter>().First(); var lineAt = Mid(line); var leftWidth = mainArea.ColumnDefinitions[0].ActualWidth;
+    win.MouseMove(lineAt); win.MouseDown(lineAt, MouseButton.Left); Pump(2); win.MouseMove(lineAt + new Point(-60, 0)); Pump(2); win.MouseMove(lineAt + new Point(-120, 0)); Pump(2); win.MouseUp(lineAt + new Point(-120, 0), MouseButton.Left); Settle(300);
+    Check("split: the line drags the areas narrower and wider", mainArea.ColumnDefinitions[0].ActualWidth < leftWidth - 60, $"{leftWidth} -> {mainArea.ColumnDefinitions[0].ActualWidth}");
+    C<ToggleButton>("SplitTopBtn").IsChecked = false; Settle(400);
+    panes.Clear(); panes.AddRange(keptPanes); if (hadSplit) C<ToggleButton>("SplitTopBtn").IsChecked = true;
+    typeof(MainWindow).GetMethod("ShowReader", All)!.Invoke(win, null); Settle(400);
+    // "Parallel" opens one list: a click opens a translation, another one closes it, and the list stays open
+    Button? RowOf(string kind, string id) => openPopups.Where(p => p.IsOpen).SelectMany(p => p.Child!.GetVisualDescendants().OfType<Button>()).FirstOrDefault(b => b.Name == kind && (string?)b.Tag == id);
     extras2.Clear(); RunTask("RedrawChapterAsync"); Settle(400);
+    Click(C<Button>("ParallelBtn")); Settle(500);
+    Check("parallel: the button opens the list, without adding anything yet", extras2.Count == 0 && RowOf("ColumnAddRow", tid2) is not null, extras2.Count.ToString());
+    Click(RowOf("ColumnAddRow", tid2)!); Settle(700);
+    Check("parallel: a click in the list opens the column, the list stays", extras2.Count == 1 && RowOf("ColumnOpenRow", tid2) is not null, extras2.Count.ToString());
+    Click(RowOf("ColumnOpenRow", tid2)!); Settle(700);
+    Check("parallel: a second click closes it again", extras2.Count == 0 && RowOf("ColumnAddRow", tid2) is not null, extras2.Count.ToString());
+    Click(RowOf("ColumnAddRow", tid2)!); Settle(700);
+    foreach (var op in openPopups.ToList()) op.IsOpen = false;
+    Click(Head("ColumnCloseBtn")); Settle(1200);
+    Check("parallel: the main text closed, the next translation takes its place", extras2.Count == 0 && settingsNow.TranslationId == tid2, $"{extras2.Count} {settingsNow.TranslationId}");
+    RunTask("ReloadTranslationsAsync", tid); Settle(800);
     Check("parallel: without a second column the heads are gone", !C<Grid>("ParallelHeader").IsVisible);
 }
 

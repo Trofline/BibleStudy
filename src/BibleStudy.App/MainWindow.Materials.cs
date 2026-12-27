@@ -114,8 +114,10 @@ public partial class MainWindow
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("2*,6,5*") };
         grid.ColumnDefinitions[0].MinWidth = 170; grid.ColumnDefinitions[0].MaxWidth = 380; grid.ColumnDefinitions[2].MinWidth = 220;
         var splitter = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Background = Brushes.Transparent };
-        Grid.SetColumn(splitter, 1); Grid.SetColumn(right, 2);
-        grid.Children.Add(left); grid.Children.Add(splitter); grid.Children.Add(right);
+        var handle = SplitHandle.For(splitter);
+        ToolTip.SetTip(splitter, L("Ziehen: Liste breiter oder schmaler"));
+        Grid.SetColumn(splitter, 1); Grid.SetColumn(handle, 1); Grid.SetColumn(right, 2);
+        grid.Children.Add(left); grid.Children.Add(splitter); grid.Children.Add(handle); grid.Children.Add(right);
         MaterialsHost.Children.Add(grid);
         var treeWidth = grid.ColumnDefinitions[0].Width;
         void ApplyTree()
@@ -126,7 +128,7 @@ public partial class MainWindow
             col.MinWidth = hide ? 0 : 170;
             col.Width = hide ? new GridLength(0) : treeWidth;
             grid.ColumnDefinitions[1].Width = new GridLength(hide ? 0 : 6);
-            left.IsVisible = splitter.IsVisible = !hide;
+            left.IsVisible = splitter.IsVisible = handle.IsVisible = !hide;
             right.Margin = new(hide ? 14 : 8, 12, 14, 12);
             ToolTip.SetTip(treeBtn, hide ? L("Ordnerliste einblenden") : L("Ordnerliste ausblenden"));
             // a phone shows the list or the file, one at a time (side by side they would be a few words wide each)
@@ -135,7 +137,7 @@ public partial class MainWindow
                 grid.ColumnDefinitions[0].MinWidth = 0; grid.ColumnDefinitions[0].MaxWidth = double.PositiveInfinity; grid.ColumnDefinitions[2].MinWidth = 0;
                 col.Width = hide ? new GridLength(0) : GridLength.Star;
                 grid.ColumnDefinitions[2].Width = hide ? GridLength.Star : new GridLength(0);
-                right.IsVisible = hide; splitter.IsVisible = false;
+                right.IsVisible = hide; splitter.IsVisible = handle.IsVisible = false;
                 right.Margin = new(8, 12, 8, 12);
             }
             else

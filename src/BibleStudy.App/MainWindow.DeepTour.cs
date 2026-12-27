@@ -104,7 +104,7 @@ public partial class MainWindow
                 () => _phone ? _pTrans : TransBtn, K("Wähle eine andere Übersetzung."),
                 () => CurrentTranslationId != _deepBase.Translation, Prepare: EnsureDemoChapterAsync),
             new("parallel", read, K("Übersetzungen vergleichen"),
-                K("„Parallel“ stellt eine weitere Übersetzung als Spalte daneben, bis zu drei. Vergleiche Joh 3,16 in zwei Übersetzungen: Wo unterscheiden sie sich?"),
+                K("„Parallel“ öffnet eine Liste: Ein Klick auf eine Übersetzung stellt sie daneben, ein zweiter nimmt sie wieder weg. Vergleiche Joh 3,16 in zwei Übersetzungen: Wo unterscheiden sie sich?"),
                 () => ParallelBtn, K("Füge eine Spalte hinzu."),
                 () => _extras.Count > _deepBase.Extras, () => { AddColumn(); return Task.CompletedTask; }, EnsureDemoChapterAsync, desk),
             new("parallel-sync", read, K("Spalten synchron oder für sich"),
