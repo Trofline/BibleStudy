@@ -73,6 +73,60 @@ public sealed partial class VaultStore
         return settled;
     }
 
+    static bool SameValues(object?[] a, object?[] b) => a.Select(v => v?.ToString() ?? "").SequenceEqual(b.Select(v => v?.ToString() ?? ""));
+
+    /// <summary>The columns in which the user writes, and those that are a list ("JHN 1;GEN 3"): of two changes neither may be lost.</summary>
+    static readonly HashSet<string> Written = ["note", "notes", "questions"], Listed = ["passages", "steps"], Place = ["book", "chapter", "verse"];
+
+    /// <summary>
+    /// An entry without times that both sides changed: what only one side changed is taken from there; words written on both sides are joined, as are lists of passages;
+    /// of anything else changed on both sides the same one counts on both devices. Without an old state (<paramref name="was"/> null) what is here stays, unless it is empty.
+    /// Leaving both as they were lost one of them: the state after the comparison is the base of the next one, which then took the other side for the only one that changed.
+    /// </summary>
+    static object?[] JoinRow(ListSpec spec, ListRow mine, ListRow theirs, ListRow? was)
+    {
+        static string S(object? v) => v?.ToString() ?? "";
+        var joined = (object?[])mine.Values.Clone();
+        for (var i = 0; i < joined.Length; i++)
+        {
+            var column = spec.Columns[i];
+            if (Place.Contains(column) && column != "book") continue;   // the place is one thing: taken over with its book below
+            int[] part = column == "book" ? [.. Enumerable.Range(0, joined.Length).Where(k => Place.Contains(spec.Columns[k]))] : [i];
+            string Of(ListRow? r) => r is null ? "" : string.Join('|', part.Select(k => S(r.Values[k])));
+            string m = Of(mine), t = Of(theirs), b = was is null ? string.Join('|', part.Select(_ => "")) : Of(was);
+            if (m == t || t == b || (column == spec.Later && t.Length == 0)) continue;
+            if (m != b)
+            {
+                if (Written.Contains(column)) { joined[i] = MergeLines(m, t, out _) ?? JoinText(m, t, out _); continue; }
+                if (Listed.Contains(column)) { joined[i] = (MergeLines(m.Replace(';', '\n'), t.Replace(';', '\n'), out _) ?? m).Replace('\n', ';'); continue; }
+                if (was is null || string.CompareOrdinal(m, t) > 0) continue;
+            }
+            foreach (var k in part) joined[k] = theirs.Values[k];
+        }
+        return joined;
+    }
+
+    /// <summary>Entries that both copies have and that differ, without an old state to compare with: what was written over there is added to what stands here. Returns how many changed.</summary>
+    int JoinLists(VaultStore other)
+    {
+        var changed = 0;
+        foreach (var spec in Lists)
+        {
+            var theirs = other.ListRows(spec);
+            foreach (var (key, m) in ListRows(spec))
+            {
+                if (!theirs.TryGetValue(key, out var t) || SameValues(m.Values, t.Values)) continue;
+                var both = spec.Stamped ? Settle(spec, m, t, new ListRow(0, new object?[m.Values.Length])) : JoinRow(spec, m, t, null);
+                if (SameValues(m.Values, both)) continue;
+                SetListRow(spec, m.Id, both); changed++;
+            }
+        }
+        return changed;
+    }
+
+    /// <summary>A sub-task whose task was deleted on the other device stands on its own, instead of hanging on a task that is no longer there (or on the next new one, which gets its number).</summary>
+    void LiftOrphanTodos() => Exec("UPDATE todos SET parent_id=NULL WHERE parent_id IS NOT NULL AND parent_id NOT IN (SELECT id FROM todos)");
+
     Dictionary<string, ListRow> ListRows(ListSpec spec)
     {
         var rows = new Dictionary<string, ListRow>();
@@ -143,7 +197,13 @@ public sealed partial class VaultStore
                 else if (mineSame && !theirSame) { SetListRow(spec, m!.Id, t!.Values); taken++; }
                 else if (theirSame && m is null) other.DeleteListRow(spec, t!.Id);          // deleted here: it must not come back
                 else if (theirSame && !mineSame) other.SetListRow(spec, t!.Id, m!.Values);   // changed here: the old state there must not win
-                else if (spec.Stamped && m is not null && t is not null && Settle(spec, m, t, b) is { } settled && !Unchanged(spec, m, new ListRow(0, settled))) { SetListRow(spec, m.Id, settled); taken++; }
+                else if (m is not null && t is not null)
+                {
+                    // changed on both sides: the copy gets the outcome too, so that it counts as the same entry from here on
+                    var both = spec.Stamped ? Settle(spec, m, t, b) : JoinRow(spec, m, t, b);
+                    if (!SameValues(m.Values, both)) { SetListRow(spec, m.Id, both); taken++; }
+                    if (!SameValues(t.Values, both)) other.SetListRow(spec, t.Id, both);
+                }
             }
         }
         return total;

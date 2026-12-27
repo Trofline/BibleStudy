@@ -75,15 +75,17 @@ public partial class MainWindow
 
     internal void ExportAllToPath(string path) => WriteVaultsZip(path, VaultNames().Where(n => !IsGuestVault(n)).Select(n => (n, n)).ToList(), false);
 
-    /// <summary>Writes the vaults into one ZIP: Source is the vault here, Name the name it has in the file.</summary>
-    internal void WriteVaultsZip(string path, IReadOnlyList<(string Source, string Name)> vaults, bool guestWork, IReadOnlyList<string>? bibles = null)
+    /// <summary>Writes the vaults into one ZIP: Source is the vault here, Name the name it has in the file. False when that failed (the message says why).</summary>
+    internal bool WriteVaultsZip(string path, IReadOnlyList<(string Source, string Name)> vaults, bool guestWork, IReadOnlyList<string>? bibles = null)
     {
         var temp = new List<string>();
+        // made elsewhere and put there whole: a file that broke off half-way looked like a saved one, and an older one of that name was gone already
+        var made = Path.Combine(Path.GetTempPath(), $"bs_{Guid.NewGuid():N}.zip");
+        temp.Add(made);
         SaveOpenEdits();   // what was typed a moment ago belongs into the file too
         try
         {
-            if (File.Exists(path)) File.Delete(path);
-            using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
+            using (var zip = ZipFile.Open(made, ZipArchiveMode.Create))
             {
                 foreach (var (source, name) in vaults)
                 {
@@ -108,10 +110,23 @@ public partial class MainWindow
                 using var info = new StreamWriter(zip.CreateEntry("info.txt").Open());
                 info.Write($"BibleStudy vaults ({vaults.Count}), exported {DateTime.Now:yyyy-MM-dd HH:mm}");
             }
+            PutInPlace(made, path);
             BackupInfo.Text = L("Vaults ({0}) exportiert nach {1}", vaults.Count, path);
+            return true;
         }
-        catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
+        catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); return false; }
         finally { foreach (var t in temp) try { File.Delete(t); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+    }
+
+    /// <summary>Copies a finished file to where the user wants it. What a full disk or a pulled stick left half written does not stay there.</summary>
+    static void PutInPlace(string made, string path)
+    {
+        try { File.Copy(made, path, true); }
+        catch
+        {
+            try { if (File.Exists(path) && new FileInfo(path).Length != new FileInfo(made).Length) File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
     }
 
     /// <summary>Opens a ZIP with several vaults: every vault in it comes in under a name that is still free.</summary>

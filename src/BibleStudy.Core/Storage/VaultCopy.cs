@@ -6,7 +6,7 @@ public sealed partial class VaultStore
 {
     /// <summary>
     /// Copies marks of this vault into <paramref name="target"/>: color, note, tags, the hand-corrected places and the folder (the same chain of folder names,
-    /// made there when it is missing). A mark that is there already (the same words of the same verses) is not copied again.
+    /// made there when it is missing). A mark that is there already (the same words of the same verses) is not copied again, only its note and tags join the one there.
     /// Returns the ids of the marks copied, those already there counted as copied too (so a move may delete them here).
     /// </summary>
     public List<long> CopyMarksTo(VaultStore target, IEnumerable<long> ids) => CopyMarks(target, ids, new FolderCopier(this, target).Map, out _);
@@ -15,7 +15,8 @@ public sealed partial class VaultStore
     List<long> CopyMarks(VaultStore target, IEnumerable<long> ids, Func<long?, long?> folderOf, out int added)
     {
         var mine = GetMarks().ToDictionary(m => m.Id);
-        var there = target.GetMarks().Select(MarkKey).ToHashSet();
+        var there = new Dictionary<string, Mark>();
+        foreach (var m in target.GetMarks()) there.TryAdd(MarkKey(m), m);
         var places = GetMarkPlaces();
         var done = new List<long>();
         added = 0;
@@ -23,8 +24,17 @@ public sealed partial class VaultStore
         {
             if (!mine.TryGetValue(id, out var m)) continue;
             done.Add(id);
-            if (!there.Add(MarkKey(m))) continue;
+            CopyImages(target, m.Note);
+            if (there.TryGetValue(MarkKey(m), out var hit))
+            {
+                // a move deletes the mark here afterwards: what was written on it must be over there
+                var joined = hit with { Note = MergeText(hit.Note, m.Note, out _), Tags = [.. hit.Tags.Union(m.Tags, StringComparer.OrdinalIgnoreCase)] };
+                if (joined.Note != hit.Note || joined.Tags.Count != hit.Tags.Count) target.UpdateMark(hit.Id, hit.Color, joined.Note, hit.FolderId, joined.Tags);
+                there[MarkKey(m)] = joined;
+                continue;
+            }
             var made = target.AddMark(m.TranslationId, m.Ref, m.Start, m.End, m.Text, m.Color, m.Note, folderOf(m.FolderId), m.Tags, m.EndVerse);
+            there[MarkKey(m)] = m with { Id = made };
             added++;
             foreach (var ((mark, translation, verse), (start, end)) in places)
                 if (mark == id) target.SetMarkPlace(made, translation, verse, start, end);
@@ -52,7 +62,10 @@ public sealed partial class VaultStore
         {
             if (!mine.TryGetValue(r, out var n)) continue;
             done.Add(r);
-            var text = there.TryGetValue(r, out var t) ? MergeText(t.Text, n.Text, out _) : n.Text;
+            // the number in a link is that of a document of this vault: over there the link finds its document by the title
+            var own = Unnumbered(n.Text);
+            var text = there.TryGetValue(r, out var t) ? MergeText(t.Text, own, out _) : own;
+            if (t is not null && Unnumbered(t.Text).Contains(own, StringComparison.Ordinal)) text = t.Text;
             CopyImages(target, n.Text);
             if (t is null || text != t.Text) { target.SetNote(r, text); added++; }
             if (t?.FolderId is null && folderOf(n.FolderId) is long f) target.SetNoteFolder(r, f);
