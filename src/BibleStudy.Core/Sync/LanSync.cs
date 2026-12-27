@@ -79,6 +79,7 @@ public sealed class LanSync : IDisposable
         Directory.CreateDirectory(_tmp);
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
+        if (OperatingSystem.IsBrowser()) { _ = KeepRunning(WatchLoop, ct); return; }   // a page has no local network: only the way over the internet
         try { _tcp = new TcpListener(IPAddress.Any, DataPort); _tcp.Start(); }
         catch (SocketException) { _tcp = new TcpListener(IPAddress.Any, 0); _tcp.Start(); }
         Port = ((IPEndPoint)_tcp.LocalEndpoint).Port;
@@ -339,6 +340,7 @@ public sealed class LanSync : IDisposable
                 int got = 0, gave = 0, bibles = 0;
                 var given = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // the state in which each vault went to the asking device
                 var gotBibles = new List<string>();
+                PeerClock? clock = null;
                 while (await ch.Receive(limit.Token) is { } msg)
                 {
                     switch (msg.Type)
@@ -347,12 +349,16 @@ public sealed class LanSync : IDisposable
                             if (ReadInfo(msg.Data) is { } asked) asker = asked.Id;
                             if (c.Client.RemoteEndPoint is IPEndPoint remote && ReadInfo(msg.Data) is { Port: > 0 } who) _cfg.RememberHost(remote.Address, who.Port, _cfgPath);   // so that it can be found again without the call-out
                             var list = ListPayload();
+                            clock = new PeerClock(ReadInfo(msg.Data)?.Now);
                             // vaults that are the same on both sides need no exchange, but the base for the next merge with that device must be this state
                             // (they may have become the same through a third device or the cloud folder): else a later deletion would come back
                             if (asker.Length > 0 && ReadInfo(msg.Data) is { } same)
                                 foreach (var n in _vaults.Names())
                                     if (same.Vaults.TryGetValue(n, out var theirFp) && await Task.Run(() => _vaults.Fingerprint(n), limit.Token) is var fp && fp == theirFp)
+                                    {
                                         await Task.Run(() => EnsureBase(asker, n, fp), limit.Token);
+                                        KnowState(asker, n, clock);
+                                    }
                             // translations both have: a deletion on one side later is not undone from the other
                             if (asker.Length > 0 && ActiveBibles is { } here && ReadInfo(msg.Data) is { Bibles: { } theirBibles })
                                 foreach (var n in here.Names().Intersect(theirBibles, StringComparer.Ordinal)) MarkBible(asker, n);
@@ -419,6 +425,7 @@ public sealed class LanSync : IDisposable
                                     {
                                         if (theirs is not null) KeepBase(asker, name, theirs, "");
                                         else await Task.Run(() => SaveBase(asker, name, fpNow), limit.Token);
+                                        KnowState(asker, name, clock ?? new PeerClock(null));
                                     }
                                 }
                                 finally { if (theirs is not null) TryDelete(theirs); }
@@ -482,6 +489,7 @@ public sealed class LanSync : IDisposable
             await ch.Send(MsgList, ListPayload(), ct);
             var reply = await ch.Receive(ct) ?? throw new InvalidDataException("no answer");
             var info = ReadList(reply.Data);
+            var clock = new PeerClock(info.Now);
             var theirs = info.Vaults;
             if (info.Id.Length > 0) peer = peer with { Id = info.Id, Name = info.Name.Length > 0 ? info.Name : peer.Name };
             if (info.Port > 0) _cfg.RememberHost(peer.Address, info.Port, _cfgPath);
@@ -498,6 +506,7 @@ public sealed class LanSync : IDisposable
                 {
                     Remember(key, myFp, theirFp);
                     if (have is not null && peer.Id.Length > 0) await Task.Run(() => EnsureBase(peer.Id, have, myFp), ct);   // see Serve: the base must be this state
+                    KnowState(peer.Id, have ?? name, clock);
                     continue;
                 }
                 string? done; lock (_cfg.Done) _cfg.Done.TryGetValue(key, out done);
@@ -549,6 +558,7 @@ public sealed class LanSync : IDisposable
                     Remember(key, fpNow, theirNow);
                     if (peer.Id.Length > 0) await Task.Run(() => SaveBase(peer.Id, nowMine, fpNow), ct);
                 }
+                if (nowMine is not null) KnowState(peer.Id, nowMine, clock);
             }
             // the notes first, then the translations (they are bigger, and a line that breaks there leaves the notes done)
             if (ActiveBibles is { } here && info.Bibles is { } theirBibles && peer.Id.Length > 0)
@@ -645,6 +655,65 @@ public sealed class LanSync : IDisposable
         lock (_cfg.Done) _cfg.Done[BaseKey(peerId, vault)] = fingerprint;
     }
 
+    // ---- how old a copy in a mailbox is ----------------------------------------------------------------------------------
+
+    /// <summary>The clock of another device, from the time it said at the start of a comparison: its own time, so clocks that differ do not matter.</summary>
+    sealed class PeerClock(long? now)
+    {
+        readonly long _start = now ?? DateTime.UtcNow.Ticks;
+        readonly System.Diagnostics.Stopwatch _since = System.Diagnostics.Stopwatch.StartNew();
+        public long Start => _start;
+        public long Now => _start + _since.Elapsed.Ticks;
+    }
+
+    enum CopyAge { Newer, Meanwhile, Older }
+
+    static string StateKey(string peerId, string vault) => "state|" + peerId + "|" + vault.ToLowerInvariant();
+
+    /// <summary>Notes that everything the device had in this vault until now is here: the time by its own clock, from the beginning to the end of the comparison.</summary>
+    void KnowState(string peerId, string vault, PeerClock clock) => KnowState(peerId, vault, clock.Start, clock.Now);
+
+    void KnowState(string peerId, string vault, long from, long to)
+    {
+        if (peerId.Length == 0) return;
+        // a clock over there that ran far ahead and was set right would make every later copy look old
+        var most = DateTime.UtcNow.AddMinutes(5).Ticks;
+        lock (_cfg.Done) _cfg.Done[StateKey(peerId, vault)] = FormattableString.Invariant($"{Math.Min(from, most)}/{Math.Min(to, most)}");
+    }
+
+    CopyAge AgeOfCopy(string peerId, string vault, long made)
+    {
+        string? known; lock (_cfg.Done) _cfg.Done.TryGetValue(StateKey(peerId, vault), out known);
+        if (known?.Split('/') is not [var a, var b] || !long.TryParse(a, out var from) || !long.TryParse(b, out var to)) return CopyAge.Newer;
+        return made <= from ? CopyAge.Older : made <= to ? CopyAge.Meanwhile : CopyAge.Newer;
+    }
+
+    /// <summary>Writes into a copy for a mailbox which device made it and when (by its clock). The device is named because a vault may be made from another device's copy.</summary>
+    static void WriteStateTime(string file, string device, long ticks)
+    {
+        using var con = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = file, Pooling = false }.ToString());
+        con.Open();
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = "CREATE TABLE IF NOT EXISTS sync_state(device TEXT, at INTEGER); DELETE FROM sync_state; INSERT INTO sync_state(device,at) VALUES($d,$a)";
+        cmd.Parameters.AddWithValue("$d", device); cmd.Parameters.AddWithValue("$a", ticks);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>When the device made this copy; null when the copy does not say (an older version made it).</summary>
+    static long? ReadStateTime(string file, string device)
+    {
+        try
+        {
+            using var con = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = file, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+            con.Open();
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = "SELECT at FROM sync_state WHERE device=$d";
+            cmd.Parameters.AddWithValue("$d", device);
+            return cmd.ExecuteScalar() as long?;
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException) { return null; }   // no such table, or no database at all (that is said when it is merged)
+    }
+
     static string BaseKey(string peerId, string vault) => "base|" + peerId + "|" + vault.ToLowerInvariant();
 
     /// <summary>
@@ -656,7 +725,7 @@ public sealed class LanSync : IDisposable
         lock (_cfg.Done)
             foreach (var (key, value) in _cfg.Done)
             {
-                if (key.StartsWith("cloud|", StringComparison.Ordinal) || key.StartsWith(NetPrefix, StringComparison.Ordinal) || key.StartsWith("bible|", StringComparison.Ordinal) || !key.EndsWith("|" + vault, StringComparison.OrdinalIgnoreCase)) continue;
+                if (key.StartsWith("cloud|", StringComparison.Ordinal) || key.StartsWith(NetPrefix, StringComparison.Ordinal) || key.StartsWith("bible|", StringComparison.Ordinal) || key.StartsWith("state|", StringComparison.Ordinal) || !key.EndsWith("|" + vault, StringComparison.OrdinalIgnoreCase)) continue;
                 // "device|vault" holds "mine|theirs" of the last comparison, "base|device|vault" the state both had
                 if (key.StartsWith("base|", StringComparison.Ordinal) ? value == fingerprint : value.StartsWith(fingerprint + "|", StringComparison.Ordinal)) return true;
             }
@@ -724,6 +793,13 @@ public sealed class LanSync : IDisposable
                     {
                         await cloud.DownloadAsync(dev, f.Name, file);
                         var target = _vaults.Names().FirstOrDefault(n => string.Equals(n, vault, StringComparison.OrdinalIgnoreCase)) ?? vault;
+                        var made = ReadStateTime(file, dev) ?? f.Modified.UtcTicks;
+                        var age = AgeOfCopy(dev, target, made);
+                        // older than what came from that device since (over the network, or through another mailbox): all of it is here already, and against
+                        // the newer base everything written after it would look deleted over there
+                        if (age == CopyAge.Older) { CheckCopy(file); lock (_cfg.Done) _cfg.Done[key] = stamp; continue; }
+                        // made while the two were comparing: what it lacks says nothing, so it only adds
+                        if (age == CopyAge.Meanwhile) { if (await MergeInto(target, file, "")) changed++; lock (_cfg.Done) _cfg.Done[key] = stamp; who = devName; continue; }
                         // their copy becomes the base for the next one: taken before the merge, which may change the file it gets
                         var basePath = BasePath(dev, target);
                         Directory.CreateDirectory(Path.GetDirectoryName(basePath)!);
@@ -731,6 +807,7 @@ public sealed class LanSync : IDisposable
                         if (await MergeInto(target, file, dev)) changed++;
                         File.Move(basePath + ".new", basePath, true);
                         lock (_cfg.Done) _cfg.Done[key] = stamp;
+                        KnowState(dev, target, made, made);
                         who = devName;
                     }
                     // one damaged copy (half uploaded, say) must not keep the other devices' copies and this device's own out; looked at again when it is new
@@ -759,7 +836,8 @@ public sealed class LanSync : IDisposable
                 var file = TempFile();
                 try
                 {
-                    await Task.Run(() => _vaults.Snapshot(name, file));
+                    var now = DateTime.UtcNow.Ticks;   // before the copy: it holds at least what was there then
+                    await Task.Run(() => { _vaults.Snapshot(name, file); WriteStateTime(file, me, now); });
                     await cloud.UploadAsync(me, name + ".db", file);
                     lock (_cfg.Done) _cfg.Done[key] = fp;
                     sent++;
@@ -972,7 +1050,7 @@ public sealed class LanSync : IDisposable
         using (var w = new Utf8JsonWriter(ms))
         {
             w.WriteStartObject();
-            w.WriteString("id", _cfg.DeviceId); w.WriteString("name", _cfg.DeviceName); w.WriteNumber("port", Port);
+            w.WriteString("id", _cfg.DeviceId); w.WriteString("name", _cfg.DeviceName); w.WriteNumber("port", Port); w.WriteNumber("now", DateTime.UtcNow.Ticks);
             w.WriteStartArray("v");
             foreach (var n in _vaults.Names()) { w.WriteStartObject(); w.WriteString("n", n); w.WriteString("f", _vaults.Fingerprint(n)); w.WriteEndObject(); }
             w.WriteEndArray();
@@ -988,7 +1066,8 @@ public sealed class LanSync : IDisposable
     }
 
     /// <param name="Bibles">the imported translations of the other device; null = it sends none (an older version, or switched off)</param>
-    sealed record Info(string Id, string Name, int Port, Dictionary<string, string> Vaults, IReadOnlyList<string>? Bibles);
+    /// <param name="Now">the clock of the other device (UTC ticks); null = it does not say (an older version)</param>
+    sealed record Info(string Id, string Name, int Port, Dictionary<string, string> Vaults, IReadOnlyList<string>? Bibles, long? Now);
 
     static Info? ReadInfo(byte[] data)
     {
@@ -1008,7 +1087,7 @@ public sealed class LanSync : IDisposable
         List<string>? bibles = null;
         if (root.TryGetProperty("b", out var b) && b.ValueKind == JsonValueKind.Array)
             bibles = [.. b.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!).Distinct(StringComparer.Ordinal)];
-        return new Info(Str("id"), Str("name"), port, d, bibles);
+        return new Info(Str("id"), Str("name"), port, d, bibles, root.TryGetProperty("now", out var at) && at.TryGetInt64(out var ticks) ? ticks : null);
     }
 
     // ---- the encrypted line -----------------------------------------------------------------------------------------------

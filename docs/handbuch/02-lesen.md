@@ -61,17 +61,17 @@ Ist die Übersetzung nicht gemeinfrei, steht beim Kopieren die Adresse des Lizen
 
 ## 2.5 Parallel: mehrere Übersetzungen nebeneinander
 
-Der Knopf **Parallel** fügt eine weitere Übersetzung als Spalte hinzu, bis zu drei zusätzliche. Gleiche Verse stehen auf gleicher Höhe. Jede Spalte hat eine **eigene Farbe** (Punkt und Linie im Kopf, Versnummern), damit man die Übersetzungen auseinanderhält.
+Der Knopf **Parallel** öffnet eine Liste mit Übersetzungen. Ein Klick auf eine davon öffnet sie als Spalte daneben, ein zweiter Klick schließt sie wieder. Die Liste bleibt dabei offen, so wählst du mehrere auf einmal; bis zu vier stehen nebeneinander. **Andere Übersetzung …** führt zu allen Übersetzungen in allen Sprachen, **Alle Spalten schließen** zeigt wieder nur den Haupttext. Gleiche Verse stehen auf gleicher Höhe. Jede Spalte hat eine **eigene Farbe** (Punkt und Linie im Kopf, Versnummern), damit man die Übersetzungen auseinanderhält.
 
 ### Der Kopf jeder Spalte
 
 Über jeder Spalte steht ihr Kopf; er bleibt beim Scrollen stehen:
 
 - **Name:** Ein Klick wechselt die Übersetzung, über den Knopf *Sprache* auch in eine andere Sprache.
-- **Drei Punkte:** *Übersetzung wechseln …*, *Andere Bibelstelle …*, *Spalte nach links* / *nach rechts*, Farben, *Spalte entfernen*. Eine Spalte ganz nach links geschoben wird zum Haupttext.
+- **Drei Punkte:** *Übersetzung wechseln …*, *Andere Bibelstelle …*, *Spalte nach links* / *nach rechts*, Farben, *Spalte schließen*. Eine Spalte ganz nach links geschoben wird zum Haupttext.
 - **Griff mit sechs Punkten:** den Kopf nach links oder rechts auf eine andere Spalte ziehen, um die Spalte zu verschieben. Ein Rahmen zeigt, wohin sie kommt; Esc bricht ab.
-- **✕:** entfernt die Spalte.
-- Ganz rechts: **＋** fügt eine weitere Spalte hinzu, der **Knopf mit den Reglern** öffnet die *Ansicht der Spalten*.
+- **✕:** schließt die Spalte. Schließt du den Haupttext ganz links, rückt die nächste Übersetzung an seine Stelle.
+- Ganz rechts: **＋** öffnet dieselbe Liste wie *Parallel*, der **Knopf mit den Reglern** öffnet die *Ansicht der Spalten*.
 
 ### Ansicht der Spalten
 
@@ -173,11 +173,13 @@ Zwei Lese-Reiter können nicht in der geteilten Ansicht nebeneinanderstehen. Öf
 
 Der Knopf mit dem geteilten Rechteck oben rechts schaltet die **geteilte Ansicht** ein (zu Beginn ist sie aus). Dann stehen bis zu **vier Bereiche nebeneinander**, zum Beispiel links die Bibel und rechts das Dokument, an dem du schreibst, oder die Materialien einer Bibelstunde.
 
+- **＋ Bereich daneben öffnen** im Kopf des rechten Bereichs zeigt eine Liste (Dokumente, Materialien, offene Reiter …) und stellt das Gewählte daneben.
 - Ein Reiter, den du öffnest, erscheint im zuletzt benutzten Bereich neben dem Text.
 - **Reiter ziehen:** Ziehst du einen Reiter von oben auf die **Mitte** eines Bereichs, ersetzt er ihn. Auf den **linken oder rechten Rand** gezogen, bekommt er einen neuen Bereich dort. Aus dem Fenster heraus gezogen, wird er wie bisher ein eigenes Fenster.
 - Auch **„Lesen“** lässt sich so in einen anderen Bereich ziehen.
 - **Rechtsklick** auf einen Reiter: „In einem neuen Bereich daneben zeigen“ oder „Aus der geteilten Ansicht nehmen“.
-- Die **Linien** zwischen den Bereichen lassen sich ziehen. Das **✕** im Kopf eines Bereichs schließt den Bereich; der Reiter bleibt oben offen.
+- **Breiter oder schmaler:** Zwischen den Bereichen sitzt ein **Griff mit zwei Pfeilen**. Zieh ihn nach links oder rechts; ein Doppelklick macht alle Bereiche gleich breit.
+- Das **✕** im Kopf eines Bereichs schließt den Bereich; der Reiter bleibt oben offen.
 - Beim Einschalten klappt die Seitenleiste ein, damit die Bereiche Platz haben (**Strg+B** holt sie zurück).
 - Ob die geteilte Ansicht an ist, welche Bereiche es gibt und wie breit sie sind, bleibt beim nächsten Start erhalten.
 

@@ -23,7 +23,7 @@ public partial class MainWindow
 
     void InitUpdate()
     {
-        VersionText.Text = L("Version {0} · ", AppPaths.Version) + (AppPaths.IsPortable ? L("Portable (Daten in {0})", AppPaths.Root) : AppPaths.IsStore ? L("Microsoft Store") : AppPaths.IsInstalled ? L("installiert") : L("Entwicklungsversion")) + L(" · Daten: {0}", AppPaths.Root);
+        VersionText.Text = L("Version {0} · ", AppPaths.Version) + (AppPaths.IsPortable ? L("Portable (Daten in {0})", AppPaths.Root) : OperatingSystem.IsBrowser() ? "Browser" : AppPaths.IsStore ? L("Microsoft Store") : AppPaths.IsInstalled ? L("installiert") : L("Entwicklungsversion")) + L(" · Daten: {0}", AppPaths.Root);
         AutoUpdateCheck.IsChecked = _settings.AutoUpdate;
         AutoUpdateCheck.IsCheckedChanged += (_, _) =>
         {
@@ -174,7 +174,8 @@ public partial class MainWindow
                         src.CopyTo(dst);
                     }
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !IsDiskFull(ex)) { ErrorLog.Write(ex); }   // a temporary file that vanished meanwhile, or one that is locked: the rest is still worth a backup
+                // a vault that is there and cannot be read is no small loss: a backup without it would pass for a good one (and a vault is deleted after it)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !IsDiskFull(ex) && !(parts is ["vaults", _, "vault.db"] && File.Exists(file))) { ErrorLog.Write(ex); }   // a temporary file that vanished meanwhile, or one that is locked: the rest is still worth a backup
             }
     }
 

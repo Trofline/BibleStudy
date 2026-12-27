@@ -186,7 +186,7 @@ public static partial class BibleImporters
     {
         using var zip = ZipFile.OpenRead(path);
         if (zip.GetEntry("META-INF/container.xml") is not null || path.EndsWith(".epub", StringComparison.OrdinalIgnoreCase)) return ReadEpub(path, languageCode);
-        if (zip.GetEntry("word/document.xml") is not null || path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase)) return ReadDocx(path, languageCode);
+        if (Materials.WordXml.MainPart(zip) is not null || path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase)) return ReadDocx(path, languageCode);
         if (zip.GetEntry("content.xml") is not null && zip.GetEntry("META-INF/manifest.xml") is not null || path.EndsWith(".odt", StringComparison.OrdinalIgnoreCase)) return ReadOdt(path, languageCode);
         if (SwordModule.IsSwordZip(path)) return ReadSword(path, languageCode);
         var entries = zip.Entries.Where(e => e.Length > 0 && !e.FullName.Contains("__MACOSX", StringComparison.Ordinal) && !AnyPath.FileName(e.FullName).StartsWith('.')).ToList();

@@ -196,7 +196,9 @@ public sealed class RoomsView : UserControl
             try
             {
                 var progress = new Progress<double>(d => { if (!stop.IsCancellationRequested) _done.Value = d; });
-                room = await Task.Run(() => { _ = RoomTextures.All; return Room.Build(place.Id, true, stop.Token, progress); });
+                await Task.Delay(OperatingSystem.IsBrowser() ? 50 : 0);   // (one thread: the waiting picture is drawn first)
+                await Task.Run(() => _ = RoomTextures.All);
+                room = await Room.BuildAsync(place.Id, stop.Token, progress);
             }
             catch (Exception) when (stop.IsCancellationRequested) { return; }
             catch (Exception ex) { ErrorLog.Write(ex); _waitText.Text = L("Der Ort konnte nicht aufgebaut werden: {0}", ex.Message); return; }

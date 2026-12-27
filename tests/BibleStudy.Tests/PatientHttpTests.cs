@@ -32,10 +32,10 @@ public class PatientHttpTests
     [Fact]
     public async Task A_slow_download_comes_to_its_end_however_long_it_takes()
     {
-        var (url, server) = Serve(pieces: 20, gapMs: 250, promised: 20);
+        var (url, server) = Serve(pieces: 30, gapMs: 150, promised: 30);
         using (server)
-        using (var http = Client(4000, 4000))
-            Assert.Equal(200, (await http.GetStringAsync(url)).Length);   // 5 seconds in all, more than either limit; a busy test computer may be seconds late with a piece
+        using (var http = Client(4000, 4000))   // a busy machine may pause for more than a second
+            Assert.Equal(300, (await http.GetStringAsync(url)).Length);   // 4.5 seconds in all, more than either limit
     }
 
     [Theory]
