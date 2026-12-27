@@ -8,7 +8,7 @@ Es gibt drei Wege:
 2. **Obere Leiste:** Sprache, Übersetzung, Buch und Kapitel wählst du über die Knöpfe. Der Buch-Knopf zeigt *alle Bücher auf einen Blick*, der Kapitel-Knopf *alle Kapitel auf einen Blick*.
 3. **Gehe zu … (Strg+K):** „Röm 8,28“ tippen und Enter.
 
-Mit ◀ ▶ (oder Strg+← / Strg+→) blätterst du Kapitel für Kapitel, auch über Buchgrenzen hinweg. **Alt+←** springt zur vorherigen Stelle zurück, so wie die Zurück-Taste im Browser, und **Alt+→** geht wieder vorwärts. Im Text kannst du auch einfach eine Zahl tippen: Das Lesefenster springt zu diesem Vers.
+Mit ◀ ▶ (oder Strg+← / Strg+→) blätterst du Kapitel für Kapitel, auch über Buchgrenzen hinweg. **Alt+←** springt zur vorherigen Stelle zurück, so wie die Zurück-Taste im Browser, und **Alt+→** geht wieder vorwärts. Im Text kannst du auch einfach eine Zahl tippen: Das Lesefenster springt zu diesem Vers. Hältst du dabei **Strg** gedrückt, springt es zu diesem **Kapitel** im offenen Buch: Strg+3, dann 16 bringt dich zu 3,16.
 
 ## 2.2 Startseite und Lesefortschritt
 

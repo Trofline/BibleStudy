@@ -49,6 +49,8 @@ Several of these shortcuts also work while you're typing in a text field (for ex
 | Ctrl+Tab / Ctrl+Shift+Tab | through **all** tabs in turn, forward / back |
 | Middle mouse button | quick marking on/off |
 | In the Explorer: Ctrl+X, Ctrl+V, Del, Ctrl+Z, Ctrl+A | cut, paste, to the trash, undo, select all |
+| Type a number (1, 16 …) | jump to that verse; the number pad works too |
+| Hold Ctrl and type a number (Ctrl+3, Ctrl+1 1 9 …) | jump to that chapter of the open book, as soon as you let go of Ctrl. Ctrl+0 alone still resets the font size |
 | Esc | clear the selection |
 
 ## 14.2 Fixed shortcuts in the editor and in lists

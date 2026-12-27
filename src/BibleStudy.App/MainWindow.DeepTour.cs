@@ -94,7 +94,7 @@ public partial class MainWindow
                 async () => { await GoToAsync(DemoBook, DemoChapter + 1); await Task.Delay(500); await GoToAsync(DemoBook, DemoChapter); },
                 async () => { await EnsureDemoChapterAsync(); Focus(); }, desk),
             new("typed", read, K("Versnummer tippen"),
-                K("Tipp einfach die Nummer eines Verses auf der Tastatur, ohne vorher in ein Feld zu klicken: 1 und gleich danach 6 springt zu Vers 16 und wählt ihn. Nach einer kurzen Pause beginnt eine neue Zahl."),
+                K("Tipp einfach die Nummer eines Verses auf der Tastatur, ohne vorher in ein Feld zu klicken: 1 und gleich danach 6 springt zu Vers 16 und wählt ihn. Nach einer kurzen Pause beginnt eine neue Zahl. Mit gehaltener Strg-Taste springst du zum Kapitel."),
                 null, K("Spring mit der Tastatur zu Vers 16."),
                 () => _typedJumps > _deepBase.Typed && OnDemoChapter && _selected == DemoVerse,
                 () => { JumpToTypedVerse(1); JumpToTypedVerse(6); return Task.CompletedTask; },

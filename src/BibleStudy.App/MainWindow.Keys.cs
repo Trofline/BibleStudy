@@ -113,15 +113,15 @@ public partial class MainWindow
         }
     }
 
-    // ---- keys of the reading tab: a number jumps to that verse, Page up / Page down scroll ------------------------------------------
+    // ---- keys of the reading tab: a number jumps to that verse, with Ctrl to that chapter, Page up / Page down scroll ------------------------------------------
 
     readonly BibleStudy.Core.TypedNumber _jumpNumber = new(); string _jumpChapter = "";
     int _jumpCol;   // side by side: the column touched last (see JumpToTypedVerse)
 
     /// <summary>True when the keys belong to the text: the reading view is shown and nothing that takes keys itself (a text box, a list, an open menu) has the focus.</summary>
-    bool ReadingKeysApply(KeyEventArgs e)
+    bool ReadingKeysApply(KeyEventArgs e, KeyModifiers with = KeyModifiers.None)
     {
-        if (e.KeyModifiers != KeyModifiers.None || !ReaderHost.IsVisible || Home.IsVisible || _capturing is not null || _curBook == "") return false;
+        if (e.KeyModifiers != with || !ReaderHost.IsVisible || Home.IsVisible || _capturing is not null || _curBook == "") return false;
         var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
         if (focused is TextBox or ComboBox or ListBoxItem or ListBox or Slider or MenuItem or TabItem) return false;
         return focused is not Visual v || !v.GetVisualAncestors().Contains(SidePanel);
@@ -133,6 +133,7 @@ public partial class MainWindow
     /// <summary>Digits typed one after the other make the verse number: 1 jumps to verse 1, a 2 right after it to verse 12, if there is one. After a pause a new number starts.</summary>
     void JumpToTypedVerse(int digit)
     {
+        if (_chapterGoing) { _versesWaiting.Add(digit); return; }   // Ctrl+3 and at once 16: the verse belongs to the chapter that is still loading
         // the column touched last shows another passage (side by side, "eigene Stelle"): the number goes to that column, the main text stays where it is
         if (_independent && IsForeign(_jumpCol) && _jumpCol - 1 < _colBoxes.Count && _jumpCol < _colScrolls.Count)
         {
@@ -164,6 +165,68 @@ public partial class MainWindow
         _jumpNumber.Finished(Environment.TickCount64);
     }
 
+    readonly BibleStudy.Core.TypedNumber _chapterNumber = new(); string _chapterNumberIn = "";
+    (string Book, int Chapter, int Col)? _typedChapter;   // typed, but Ctrl is still down: more digits may follow
+    int _typedChapterRun, _chapterGoingRun; bool _chapterGoing;
+    readonly List<int> _versesWaiting = [];
+
+    /// <summary>
+    /// Ctrl and digits: the chapter of that number in the open book. It opens when Ctrl is let go, so that 119 does not load the chapters 1 and 11 on the way;
+    /// at once when no further digit fits, and after a pause. False when the key is not for this (Ctrl+0 alone stays "reset the font size").
+    /// </summary>
+    bool TypeChapter(int digit)
+    {
+        // as with the verses: the column touched last goes on its own when it shows another passage
+        var col = _independent && IsForeign(_jumpCol) && _jumpCol <= ShownExtras.Count ? _jumpCol : 0;
+        var bookId = col > 0 && ShownExtras[col - 1].Own is { } own ? own.Book : _curBook;
+        if (_books.FirstOrDefault(b => b.Id == bookId) is not { } book) return false;
+        var place = $"{col} {bookId}";
+        if (place != _chapterNumberIn) { _chapterNumberIn = place; _chapterNumber.Reset(); }
+        if (digit == 0 && !_chapterNumber.IsOpen(Environment.TickCount64)) return false;
+        if (_chapterNumber.Type(digit, Environment.TickCount64, x => x >= 1 && x <= book.NumberOfChapters) is not int n) { _typedChapter = null; return true; }
+        _typedChapter = (bookId, n, col);
+        StatusText.Text = L("Kapitel {0}", n);
+        var run = ++_typedChapterRun;
+        if (n * 10 > book.NumberOfChapters) _ = GoToTypedChapterAsync();
+        else Avalonia.Threading.DispatcherTimer.RunOnce(() => { if (run == _typedChapterRun) _ = GoToTypedChapterAsync(); }, TimeSpan.FromMilliseconds(BibleStudy.Core.TypedNumber.ResetAfterMs));
+        return true;
+    }
+
+    void OnChapterKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl or Key.LWin or Key.RWin) _ = GoToTypedChapterAsync();
+    }
+
+    async Task GoToTypedChapterAsync()
+    {
+        if (_typedChapter is not { } to) return;
+        _typedChapter = null;
+        if (!ReaderHost.IsVisible || Home.IsVisible) return;   // gone somewhere else meanwhile
+        var run = ++_chapterGoingRun;   // counted here, not while typing: a number that leads nowhere must not leave _chapterGoing on
+        _chapterGoing = true; _versesWaiting.Clear();
+        try
+        {
+            if (to.Col == 0) { if (to.Book == _curBook) await GoToAsync(to.Book, to.Chapter); }
+            else if (to.Col <= ShownExtras.Count && ShownExtras[to.Col - 1] is { Own: { } own } column && own.Book == to.Book)
+            {
+                column.Own = (to.Book, to.Chapter);
+                await RedrawChapterAsync();
+                _jumpCol = to.Col;   // (drawing again forgets the column)
+                if (to.Col < _colScrolls.Count) _colScrolls[to.Col].Offset = default;
+            }
+        }
+        finally
+        {
+            if (run == _chapterGoingRun)
+            {
+                _chapterGoing = false;
+                _chapterNumber.Finished(Environment.TickCount64);
+                foreach (var digit in _versesWaiting) JumpToTypedVerse(digit);
+                _versesWaiting.Clear();
+            }
+        }
+    }
+
     void PageScroll(int direction)
     {
         void By(ScrollViewer s) => s.Offset = new Vector(s.Offset.X, Math.Clamp(s.Offset.Y + direction * Math.Max(40, s.Viewport.Height * 0.9), 0, Math.Max(0, s.Extent.Height - s.Viewport.Height)));
@@ -181,6 +244,8 @@ public partial class MainWindow
         }
         var gesture = GestureText(e);
         if (gesture is null) return;
+        // Ctrl and a number: that chapter (a shortcut the user has put on such a key goes first; the 0 inside a number is part of it)
+        if (!e.Handled && DigitOf(e.Key) is >= 0 and var figure && ReadingKeysApply(e, Mods.Ctrl) && (figure == 0 || _keyActions.All(a => GestureOf(a) != gesture)) && TypeChapter(figure)) { e.Handled = true; return; }
 
         if (_capturing is { } id)   // recording a new binding
         {

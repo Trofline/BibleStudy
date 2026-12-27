@@ -47,7 +47,7 @@ public static partial class FeatureGuide
             new("footnotes", K("Fußnoten lesen"), "Im Bibeltext",
                 K("Klicke auf ein Wort mit Fußnote. Die Anmerkung erscheint in einem kleinen Fenster direkt daneben.")) { Go = "cmd:text" },
             new("keyboard-reading", K("Lesen über die Tastatur"), "Im Bibeltext",
-                K("Rauf und runter scrollen oder den gewählten Vers wechseln, links und rechts das Kapitel blättern, Leertaste die Farben öffnen. Eine getippte Zahl springt zu diesem Vers.")) { On = FeatureOn.Computer, Go = "cmd:text", Keys = "Up/Down Left/Right Space" },
+                K("Rauf und runter scrollen oder den gewählten Vers wechseln, links und rechts das Kapitel blättern, Leertaste die Farben öffnen. Eine getippte Zahl springt zu diesem Vers, mit gehaltener Strg-Taste zu diesem Kapitel.")) { On = FeatureOn.Computer, Go = "cmd:text", Keys = "Up/Down Left/Right Space" },
             new("loupe", K("Lupe"), "Gehe zu › Lupe am Mauszeiger ein/aus",
                 K("Am Computer folgt die Lupe der Maus über den Text. Am Handy erscheint sie von selbst über deinem Finger, wenn du Text auswählst.")) { Go = "cmd:text", Keys = "@loupe", PhoneWhere = "Im Bibeltext", Words = "vergrößern" }),
 

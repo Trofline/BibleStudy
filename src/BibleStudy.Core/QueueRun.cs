@@ -70,5 +70,8 @@ public sealed class TypedNumber
     /// <summary>The pause counts from the moment the jump is done: a slow jump must not eat the time for the next digit.</summary>
     public void Finished(long nowMs) => _lastAt = nowMs;
 
+    /// <summary>True while the next digit still belongs to the number begun before.</summary>
+    public bool IsOpen(long nowMs) => _digits.Length > 0 && nowMs - _lastAt <= ResetAfterMs;
+
     public void Reset() => _digits = "";
 }

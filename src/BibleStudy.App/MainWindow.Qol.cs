@@ -170,6 +170,7 @@ public partial class MainWindow
         // quick jump and shortcuts
         InitPalette();
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, OnChapterKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
         ReaderHost.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) UpdateReadBar(); };
         ActualThemeVariantChanged += (_, _) => ApplyAccent(_settings.Accent);
         _qolReady = true;
