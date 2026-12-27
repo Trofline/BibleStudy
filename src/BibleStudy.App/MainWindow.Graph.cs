@@ -113,8 +113,9 @@ public partial class MainWindow
             if (_afterSideDrag is { } after) { _afterSideDrag = null; DispatcherTimer.RunOnce(after, TimeSpan.FromMilliseconds(150)); }
         };
         SideSplitter.PointerCaptureLost += (_, _) => { dragFrom = null; _sideDragging = false; };
-        SideSplitter.PointerEntered += (_, _) => { SideSplitter.Background = Res("BsBorder") ?? Brushes.Gray; SideGrip.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccent")); };
-        SideSplitter.PointerExited += (_, _) => { if (dragFrom is null) { SideSplitter.Background = Brushes.Transparent; SideGrip.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsBorder")); } };
+        SideSplitter.PointerEntered += (_, _) => { SideSplitter.Background = Res("BsBorder") ?? Brushes.Gray; };
+        SideSplitter.PointerExited += (_, _) => { if (dragFrom is null) SideSplitter.Background = Brushes.Transparent; };
+        SideSplitter.Child = SplitHandle.For(SideSplitter);
     }
 
     /// <summary>The edge of the side panel is being dragged (and when it was pressed): the short tour shows its bubble again afterwards instead of ending.</summary>

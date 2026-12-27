@@ -45,16 +45,15 @@ public partial class MainWindow
         if (cols.Count < 2) { _headKey = ""; _headColumns = []; _headCells.Children.Clear(); return; }
         if (_headTools is null)
         {
-            _headAdd = HeadTool(HeadPlus, L("Weitere Spalte"), () => AddColumn());
+            _headAdd = HeadTool(HeadPlus, L("Spalten öffnen und schließen"), () => ShowColumnChoice(_headAdd), "ColumnAddBtn");
             _headView = HeadTool(HeadSliders, L("Ansicht der Spalten"), ShowParallelView, "ParallelViewBtn");
             _headTools = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Children = { _headAdd, _headView } };
             Grid.SetColumn(_headTools, 1);
             ParallelHeader.Children.Add(_headCells);
             ParallelHeader.Children.Add(_headTools);
         }
-        _headAdd!.IsVisible = cols.Count <= MaxExtras;
         var foreign = _colPassage.Any(p => p is not null);
-        var key = string.Join("|", cols.Select((c, i) => $"{c.T.Id} {c.T.ShortName} {c.C is null} {_colPassage[i]} {ColumnInk(i)}")) + $"|{_stacked} {(foreign ? MainPassageLabel() : "")}";
+        var key = string.Join("|", cols.Select((c, i) => $"{c.T.Id} {c.T.ShortName} {c.C is null} {_colPassage[i]} {ColumnInk(i)}")) + $"|{_stacked} {HeadsHaveCross} {CanCloseMain} {(foreign ? MainPassageLabel() : "")}";
         // (another reading tab or a saved arrangement can look the same and still be other columns: the old heads would act on columns that are gone)
         var columns = ShownExtras;
         if (key == _headKey && columns.SequenceEqual(_headColumns)) return;
@@ -77,7 +76,7 @@ public partial class MainWindow
         var beside = Math.Max(_phone ? 10 : 16, OnePane && double.IsFinite(paneWidth) ? (ReaderScroll.Bounds.Width - paneWidth) / 2 : 0);
         ParallelHeader.Margin = _stacked ? new(beside, 6, beside, 0) : _independent ? new(m.Left, 6, m.Right, 0) : new(m.Left + 13, 6, m.Right + 10, 0);
         Grid.SetColumnSpan(_headCells, _stacked ? 1 : 2);
-        var tools = HeadButton * (_headAdd!.IsVisible ? 2 : 1);
+        var tools = HeadButton * 2;
         for (var i = 0; i < _headCells.Children.Count; i++)
         {
             var last = i == _headCells.Children.Count - 1;
@@ -85,6 +84,9 @@ public partial class MainWindow
             if (_headCells.Children[i] is Border b) b.Padding = new(0, 0, last && !_stacked ? tools : 0, 0);
         }
     }
+
+    /// <summary>Every head has its ✕, except where the heads stand close together (a narrow window, the phone): there it is in the menu and in the list.</summary>
+    bool HeadsHaveCross => !_stacked || !_phone && ReaderScroll.Bounds.Width / Math.Max(1, _colCount) > 190;
 
     /// <summary>One head: the name (a click chooses another translation) with its language or passage below, then the menu and the cross of an added column.</summary>
     Control ColumnHead(TranslationInfo t, int i, string below)
@@ -116,17 +118,18 @@ public partial class MainWindow
         choose.Click += (_, _) => Choose();
         var head = new Grid { ColumnDefinitions = new("*,Auto"), Children = { choose } };
         StackPanel? actions = null;
-        if (col is not null)
+        if (HeadsHaveCross && (col is not null || CanCloseMain))
         {
-            if (!_stacked)
+            actions = new StackPanel { Orientation = Orientation.Horizontal };
+            if (col is not null && !_stacked)
             {
                 Button menu = null!;
                 menu = HeadTool(HeadDots, L("Mehr zu dieser Spalte"), () => ShowColumnMenu(col, menu), "ColumnMenuBtn");
-                var close = HeadTool(HeadCross, L("Spalte entfernen"), () => RemoveColumn(col));
-                actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { menu, close } };
-                Grid.SetColumn(actions, 1);
-                head.Children.Add(actions);
+                actions.Children.Add(menu);
             }
+            actions.Children.Add(HeadTool(HeadCross, L("Spalte schließen"), () => { if (col is null) _ = CloseMainColumnAsync(); else RemoveColumn(col); }, "ColumnCloseBtn"));
+            Grid.SetColumn(actions, 1);
+            head.Children.Add(actions);
         }
         var whole = new Border { Child = head, Background = Brushes.Transparent, BorderBrush = new SolidColorBrush(ColumnColor(i)), BorderThickness = new(0, 0, 0, 2) };
         if (!_phone)
@@ -167,7 +170,7 @@ public partial class MainWindow
         Item(L("Spalte nach rechts"), () => _ = MoveColumnAsync(col, at + 1), at < _extras.Count - 1);
         Item(L("Farben der Spalten ändern"), () => Later(() => ShowColumnColors(_headView!)));
         menu.Items.Add(new Separator());
-        Item(L("Spalte entfernen"), () => RemoveColumn(col));
+        Item(L("Spalte schließen"), () => RemoveColumn(col));
         menu.ShowAt(anchor);
     }
 
