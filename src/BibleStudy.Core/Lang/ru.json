@@ -5867,5 +5867,6 @@
   "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Чтобы проверить плавность. Расходует больше заряда и при следующем запуске снова выключено.",
   "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "Хранилище — как папка: пометки, заметки, документы и списки всегда относятся ровно к одному. Прочитанное считается для всех. Нажми на хранилище, чтобы открыть его.",
   "Wer zuerst antwortet": "Кто отвечает первым",
-  "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Формат, язык и названия книг распознаются, и результат виден до сохранения"
+  "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Формат, язык и названия книг распознаются, и результат виден до сохранения",
+  "Beschädigt und ausgelassen: {0}.": "Повреждены и пропущены: {0}."
 }

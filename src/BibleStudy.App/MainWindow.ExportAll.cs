@@ -133,20 +133,24 @@ public partial class MainWindow
     async Task ImportAllAsync(ZipArchive zip, bool guest)
     {
         string? first = null; var count = 0;
+        var damaged = new List<string>(); Exception? why = null;
         await TakeBiblesAsync(zip, guest);
         foreach (var (entry, given) in BundleVaults(zip))
         {
             var name = FreeVaultName(guest ? L("{0} (Gast)", given) : given);
             var target = Path.Combine(_root, "vaults", name, "vault.db");
-            PlaceVault(entry, target);
+            // one damaged vault in a backup must not keep back the others
+            try { PlaceVault(entry, target); }
+            catch (Exception ex) when (ex is SqliteException or InvalidDataException) { ErrorLog.Write(ex); damaged.Add(given); why ??= ex; continue; }
             if (guest) RememberGuest(name, given);
             else _readStore.MergeFrom(target);
             first ??= name; count++;
         }
-        if (first is null) throw new InvalidDataException(L("Die Datei enthält keinen Vault (vault.db)."));
+        if (first is null) throw why is null ? new InvalidDataException(L("Die Datei enthält keinen Vault (vault.db).")) : BibleStudy.Core.Import.BibleImporters.Damaged(why);
         if (!guest) ApplyImportedSettings(zip);
         await SwitchVaultAsync(first);
         BackupInfo.Text = guest ? L("{0} Vaults als Gast importiert. Sie verschwinden, wenn du das Programm schließt; deine eigenen Daten bleiben unberührt.", count) : L("{0} Vaults importiert, jeweils als neuer Vault.", count);
+        if (damaged.Count > 0) BackupInfo.Text += " " + L("Beschädigt und ausgelassen: {0}.", string.Join(", ", damaged));
     }
 
     /// <summary>Unpacks a vault into its new folder. A damaged one is not left lying there: it would stand in the list and could never be opened.</summary>
