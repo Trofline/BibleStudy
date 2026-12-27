@@ -350,6 +350,53 @@ Thread.Sleep(1200);
 t2.KeyPress(Key.D3, RawInputModifiers.None, PhysicalKey.None, null); t2.KeyRelease(Key.D3, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);
 Check("after the pause a new number starts", (C<TextBlock>("StatusText").Text ?? "").EndsWith(" 3"), C<TextBlock>("StatusText").Text ?? "");
 Thread.Sleep(1200);
+// Ctrl and a number: that chapter, when Ctrl is let go
+{
+    int Chapter() => (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)!;
+    int Verse() => (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) ?? 0;
+    void Digit(Key k, bool ctrl) { var m = ctrl ? RawInputModifiers.Control : RawInputModifiers.None; t2.KeyPress(k, m, PhysicalKey.None, null); t2.KeyRelease(k, m, PhysicalKey.None, null); }
+    void CtrlUp() => t2.KeyRelease(Key.LeftCtrl, RawInputModifiers.None, PhysicalKey.None, null);
+    // (a Bible with enough chapters: the one of this test has a single one)
+    var manyId = local.Save(new BibleStudy.Core.Import.ParsedBible("Testbibel viele Kapitel", "TVK", "de", [.. Enumerable.Range(1, 130).SelectMany(c => Enumerable.Range(1, 20).Select(n => new BibleStudy.Core.Import.ParsedVerse("GEN", c, n, [new BibleStudy.Core.Models.Segment($"Kapitel {c}, Vers {n}.")])))], []));
+    RunTask("ReloadTranslationsAsync", manyId); Settle(600); RunTask("GoToAsync", "GEN", 1, (int?)null); Settle(500);
+    win.Focus(); Settle(200);
+    var home = Chapter(); var font = C<Slider>("FontSlider"); var size = font.Value;
+    font.Value = 26; Settle(300);
+    Digit(Key.D1, true); Digit(Key.NumPad0, true); Pump(4);
+    Check("Ctrl+1 0: nothing opens while Ctrl is down", Chapter() == home, Chapter().ToString());
+    CtrlUp(); Wait(() => Chapter() == 10); Settle(300);
+    Check("Ctrl+1 0 opens chapter 10, number row and number pad", Chapter() == 10, Chapter().ToString());
+    Check("the 0 of a chapter leaves the font size", font.Value == 26, font.Value.ToString());
+    Thread.Sleep(1200);
+    Digit(Key.D0, true); CtrlUp(); Settle(300);
+    Check("Ctrl+0 alone resets the font size", font.Value == 22 && Chapter() == 10, $"{font.Value} / {Chapter()}");
+    Digit(Key.D3, true); CtrlUp(); Digit(Key.D1, false); Digit(Key.D6, false); Wait(() => Chapter() == 3 && Verse() == 16); Settle(300);
+    Check("Ctrl+3, then 16 at once: 3:16", Chapter() == 3 && Verse() == 16, $"{Chapter()}:{Verse()}");
+    Thread.Sleep(1200);
+    Digit(Key.D4, true); Wait(() => Chapter() == 4);   // Ctrl stays down: after the pause it goes there all the same
+    Check("a pause opens the chapter too", Chapter() == 4, Chapter().ToString());
+    CtrlUp(); Settle(300);
+    // a column with a passage of its own that was touched last goes there alone
+    var extras = (System.Collections.IList)typeof(MainWindow).GetField("_extras", All)!.GetValue(win)!;
+    var before = extras.Count;
+    Call("AddColumn"); Settle(1500);
+    if (extras.Count > before)
+    {
+        var column = extras[^1]!; var own = column.GetType().GetProperty("Own")!;
+        own.SetValue(column, ((string, int)?)("GEN", 7)); RunTask("RedrawChapterAsync"); Settle(500);
+        typeof(MainWindow).GetField("_jumpCol", All)!.SetValue(win, extras.Count);
+        Thread.Sleep(1200);
+        Digit(Key.D9, true); CtrlUp(); Settle(1500);
+        Check("Ctrl+9 in a column of its own: only that column", Equals(own.GetValue(column), ("GEN", 9)) && Chapter() == 4, $"{own.GetValue(column)} / {Chapter()}");
+        extras.Remove(column); RunTask("RedrawChapterAsync"); Settle(500);
+    }
+    else Check("a column was added", false);
+    Thread.Sleep(1200);
+    typeof(MainWindow).GetField("_jumpCol", All)!.SetValue(win, 0);
+    font.Value = size;
+    RunTask("ReloadTranslationsAsync", tid); Settle(600); RunTask("GoToAsync", "GEN", 1, (int?)1); Settle(500);
+}
+Thread.Sleep(1200);
 // walking through the reading list
 var qVault = F<BibleStudy.Core.Storage.VaultStore>("_vault");
 var qBook = (string)typeof(MainWindow).GetField("_curBook", All)!.GetValue(win)!; var qCh = (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)!;

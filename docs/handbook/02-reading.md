@@ -8,7 +8,7 @@ There are three ways:
 2. **Top bar:** you choose language, translation, book and chapter with the buttons. The Book button shows *all books at a glance*, the Chapter button *all chapters at a glance*.
 3. **Go to … (Ctrl+K):** type "Rom 8:28" and press Enter.
 
-With ◀ ▶ (or Ctrl+← / Ctrl+→) you page through chapter by chapter, even across book boundaries. **Alt+←** jumps back to the previous passage, just like the Back button in a browser, and **Alt+→** goes forward again. In the text you can also type a number: the reader jumps to that verse.
+With ◀ ▶ (or Ctrl+← / Ctrl+→) you page through chapter by chapter, even across book boundaries. **Alt+←** jumps back to the previous passage, just like the Back button in a browser, and **Alt+→** goes forward again. In the text you can also type a number: the reader jumps to that verse. Hold **Ctrl** while typing and it jumps to that **chapter** of the open book: Ctrl+3, then 16 takes you to 3:16.
 
 ## 2.2 The start page and your progress
 

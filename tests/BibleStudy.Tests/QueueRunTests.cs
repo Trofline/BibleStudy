@@ -93,6 +93,16 @@ public class QueueRunTests
     }
 
     [Fact]
+    public void A_number_is_open_only_until_the_pause()
+    {
+        var t = new TypedNumber();
+        Assert.False(t.IsOpen(5000));
+        t.Type(1, 5000, Upto40);
+        Assert.True(t.IsOpen(5200));
+        Assert.False(t.IsOpen(5000 + TypedNumber.ResetAfterMs + 1));
+    }
+
+    [Fact]
     public void Reset_forgets_the_digits()
     {
         var t = new TypedNumber();

@@ -49,6 +49,8 @@ Mehrere dieser Kürzel funktionieren auch, während du in einem Textfeld tippst 
 | Strg+Tab / Strg+Umschalt+Tab | der Reihe nach durch **alle** Reiter, vor / zurück |
 | Mittlere Maustaste | Schnellmarkieren ein/aus |
 | Im Explorer: Strg+X, Strg+V, Entf, Strg+Z, Strg+A | ausschneiden, einfügen, in den Papierkorb, rückgängig, alles wählen |
+| Zahl tippen (1, 16 …) | zu diesem Vers springen; der Ziffernblock geht auch |
+| Strg halten und Zahl tippen (Strg+3, Strg+1 1 9 …) | zu diesem Kapitel im offenen Buch springen, sobald du Strg loslässt. Strg+0 allein setzt weiter die Schriftgröße zurück |
 | Esc | Auswahl aufheben |
 
 ## 14.2 Feste Kürzel im Editor und in Listen
