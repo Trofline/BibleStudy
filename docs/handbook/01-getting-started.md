@@ -43,10 +43,20 @@ Notes:
 
 ### Without installing: BibleStudy in the browser
 
-At [trofline.github.io/BibleStudy/app](https://trofline.github.io/BibleStudy/app/) there is a small version for the browser, on the computer and on the phone:
+At [trofline.github.io/BibleStudy/web](https://trofline.github.io/BibleStudy/web/) the same program runs in the browser, on the computer and on the phone:
+
+- **The first start** loads the whole program (about 27 MB) and takes a while. After that it comes from the browser's memory.
+- **Slower than the app:** opening big things takes longer. A 3D place can need several minutes until you can walk through it.
+- **Only the installed app can:** keep AI keys (in the browser they are gone when you close the page), find other devices in your home network, make automatic backups and be controlled by other programs. Very large downloads, such as the one for searching in your own words, do not come by themselves.
+- **Your entries** stay in that browser. Clearing the browser data deletes them, and Safari may delete them after a week without a visit. Save a backup in the settings now and then.
+- **One tab at a time:** a second tab with BibleStudy only tells you that it is already open.
+
+#### The small version
+
+For slow connections and old devices there is a small version at [trofline.github.io/BibleStudy/app](https://trofline.github.io/BibleStudy/app/). It keeps its own notes, separate from the ones above:
 
 - **It can:** read in all free translations, show two side by side, search a whole translation (it is loaded once for that), show the original words with dictionary, cross-references, people and places, and keep highlights, bookmarks and notes. Chapters you have opened also come up without internet.
-- **Only the app can:** everything else, for example vaults with documents, word study across the whole Bible, graphs, map, sermons, plans, studying together, syncing, AI, plugins and your own imported Bibles.
+- **It cannot do:** everything else, for example vaults with documents, word study across the whole Bible, graphs, map, sermons, plans, studying together, syncing, AI, plugins and your own imported Bibles.
 - **Your entries** stay in that browser and are not synced. Clearing the browser data deletes them, and Safari may delete them after a week without a visit, so save a backup under *My notes* now and then.
 - **Taking your notes into the app:** *My notes → Notes for the app* saves a ZIP. Unpack it and choose *Settings → Vaults → Read in a Markdown folder* in the program. Every note lands at its verse. Highlights and bookmarks do not come along.
 
