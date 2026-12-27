@@ -243,13 +243,13 @@ public partial class MainWindow
     {
         vault ??= _vault.Name;
         var snapshot = Path.Combine(Path.GetTempPath(), $"bs_{Guid.NewGuid():N}.db");
+        var made = snapshot + ".zip";
         SaveOpenEdits();   // what was typed a moment ago belongs into the file too
         try
         {
             StoreOf(vault).BackupTo(snapshot);
             if (!IsGuestVault(vault)) _readStore.CopyInto(snapshot);   // the shared reading progress travels with the vault
-            if (File.Exists(path)) File.Delete(path);
-            using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
+            using (var zip = ZipFile.Open(made, ZipArchiveMode.Create))
             {
                 zip.CreateEntryFromFile(snapshot, "vault.db");
                 // only the settings the import takes over: a vault is shared with other people, the relay password, the name for studying
@@ -260,10 +260,11 @@ public partial class MainWindow
                 using var writer = new StreamWriter(info.Open());
                 writer.Write(L("BibleStudy vault \"{0}\", exported {1:yyyy-MM-dd HH:mm}", vault, DateTime.Now));
             }
+            PutInPlace(made, path);
             BackupInfo.Text = L("Exportiert nach {0}", path);
         }
         catch (Exception ex) { BackupInfo.Text = L("Export fehlgeschlagen: ") + NetError.Describe(ex); }
-        finally { try { File.Delete(snapshot); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        finally { try { File.Delete(snapshot); File.Delete(made); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
     async Task ImportAsync(bool guest = false)

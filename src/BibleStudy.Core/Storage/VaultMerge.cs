@@ -158,7 +158,7 @@ public sealed partial class VaultStore
 
     /// <summary>
     /// Adds what another copy of a vault holds and this one does not. Nothing is deleted or overwritten here: where both differ, both are kept
-    /// (a note gets both texts, a document the lines of both; only a document too big for that gets a second copy with <paramref name="copySuffix"/> in its title). What was deleted in the other copy stays here.
+    /// (a note gets both texts, a document the lines of both; only a sermon, or a document too big for that, gets a second copy with <paramref name="copySuffix"/> in its title). What was deleted in the other copy stays here.
     /// </summary>
     public MergeResult MergeFrom(string otherDbPath, string copySuffix)
     {
@@ -260,7 +260,9 @@ public sealed partial class VaultStore
                 }
             }
             // the same document changed on both devices: one document with the lines of both, no second copy
-            if (hit is not null && MergeLines(Unnumbered(hit.Body), body, out var both) is { } joined)
+            // (a sermon is written anew from its own data: with the lines of both in one text one of the two would go at the next save)
+            static bool IsSermon(string text) => text.Contains("<!--sermon:", StringComparison.Ordinal);
+            if (hit is not null && !IsSermon(hit.Body) && !IsSermon(body) && MergeLines(Unnumbered(hit.Body), body, out var both) is { } joined)
             {
                 if (joined.Trim() != Unnumbered(hit.Body).Trim())
                 {
@@ -277,7 +279,14 @@ public sealed partial class VaultStore
                 title = $"{o.Title} ({copySuffix})";
                 if (mineDocs.Any(d => string.Equals(d.Title, title, StringComparison.OrdinalIgnoreCase) && Same(d))) continue;   // brought in earlier
             }
-            var added = AddDocument(title, body, o.Path, o.IsTemplate, o.Tags, MappedFolder(o.FolderId));
+            var second = body;
+            if (hit is not null && (o.Updated, body).CompareTo((hit.Updated, Unnumbered(hit.Body))) > 0)
+            {
+                // the one written last keeps the title, on both devices the same one
+                second = Unnumbered(hit.Body);
+                UpdateDocument(hit.Id, hit.Title, body, hit.Path, hit.IsTemplate, hit.Tags, hit.FolderId);
+            }
+            var added = AddDocument(title, second, o.Path, o.IsTemplate, o.Tags, MappedFolder(o.FolderId));
             if (hit is not null) { conflicts++; items.Add(new MergeConflict("doc", hit.Id, null, added, hit.Title, hit.Body, body)); }
             documents++;
         }
@@ -410,7 +419,7 @@ public sealed partial class VaultStore
                 break;
             case "doc":
                 // without a copy both versions were joined in the document itself: "Meins" / "Deins" puts that version back
-                if ((choice == 1 || c.CopyId == 0) && GetDocuments().FirstOrDefault(d => d.Id == c.Id) is { } doc) UpdateDocument(doc.Id, doc.Title, text, doc.Path, doc.IsTemplate, doc.Tags, doc.FolderId);
+                if (GetDocuments().FirstOrDefault(d => d.Id == c.Id) is { } doc && Unnumbered(doc.Body) != Unnumbered(text)) UpdateDocument(doc.Id, doc.Title, text, doc.Path, doc.IsTemplate, doc.Tags, doc.FolderId);
                 if (c.CopyId != 0) DeleteDocument(c.CopyId);
                 break;
         }

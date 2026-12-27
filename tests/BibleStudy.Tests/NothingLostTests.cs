@@ -198,6 +198,34 @@ public class NothingLostTests : IDisposable
     }
 
     [Fact]
+    public void A_sermon_changed_on_both_devices_stays_as_two_whole_sermons()
+    {
+        static string Sermon(string text) => $"# Predigt\n\n## Teil\n\n{text}\n\n<!--sermon:{{\"Title\":\"P\",\"Notes\":\"{text}\"}}-->";
+        var pc = New("pc");
+        pc.AddDocument("Predigt: P", Sermon("Anfang"), null, false, ["Predigt"]);
+        var bas = CopyOf(pc);
+        File.Copy(bas, Path.Combine(_dir, "phone.db"));
+        var phone = New("phone");
+        foreach (var (s, text) in new[] { (pc, "am PC"), (phone, "am Handy") })
+        {
+            var d = s.GetDocuments().Single();
+            s.UpdateDocument(d.Id, d.Title, Sermon(text), null, false, d.Tags);
+            Thread.Sleep(5);
+        }
+        for (var i = 0; i < 3; i++)
+        {
+            var a = CopyOf(pc); var b = CopyOf(phone);   // both at the same time
+            pc.MergeFrom(b, "Sync", bas); phone.MergeFrom(a, "Sync", bas);
+            bas = CopyOf(pc);
+        }
+        foreach (var s in new[] { pc, phone })
+        {
+            Assert.Equal([Sermon("am Handy"), Sermon("am PC")], s.GetDocuments().Select(d => d.Body).Order(StringComparer.Ordinal));
+            Assert.Equal(Sermon("am Handy"), s.FindDocument("Predigt: P")!.Body);   // written last
+        }
+    }
+
+    [Fact]
     public void A_mark_from_the_trash_has_its_corrected_places_again()
     {
         var s = New("v");
