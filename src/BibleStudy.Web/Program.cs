@@ -18,7 +18,7 @@ static partial class Program
         if (IsPhone()) Environment.SetEnvironmentVariable("BIBLESTUDY_PHONE", "1");
         OnHide(() => _ = BibleStudy.App.App.SaveForBackground());
         await AppBuilder.Configure<BibleStudy.App.App>().WithInterFont()
-            .With(new FontManagerOptions { FontFallbacks = [.. Fallbacks.Select(f => new FontFallback { FontFamily = new FontFamily(f) })] })
+            .With(new FontManagerOptions { DefaultFamilyName = "fonts:Inter#Inter", FontFallbacks = [.. Fallbacks.Select(f => new FontFallback { FontFamily = new FontFamily(f) })] })
             .StartBrowserAppAsync("out");
         Started();
     }

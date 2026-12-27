@@ -32,6 +32,20 @@ static class RoomLight
         });
     }
 
+    /// <summary>The same where there is no second thread (the browser): in small pieces, between which the page can draw and listen.</summary>
+    public static async Task ComputeInPiecesAsync(RoomTree tree, Sky sky, IReadOnlyList<Lamp> lamps, CancellationToken stop, IProgress<double>? progress)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew(); var done = 0;
+        foreach (var f in tree.All)
+        {
+            Face(f, tree, sky, lamps); done++;
+            if (clock.ElapsedMilliseconds < 50) continue;
+            progress?.Report((double)done / tree.All.Count);
+            await Task.Delay(1, stop);
+            clock.Restart();
+        }
+    }
+
     /// <summary>The light that comes straight from the sun and the lamps.</summary>
     static Vector3 Straight(Vector3 p, Vector3 n, Face f, RoomTree tree, Sky sky, IReadOnlyList<Lamp> lamps)
     {

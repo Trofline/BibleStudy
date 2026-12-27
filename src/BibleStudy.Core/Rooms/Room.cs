@@ -25,6 +25,7 @@ public sealed class Room
     public required string Id { get; init; }
     public required RoomTree Tree { get; init; }
     public required Sky Sky { get; init; }
+    internal IReadOnlyList<Lamp> Lamps { get; init; } = [];
     public required IReadOnlyList<Puff> Puffs { get; init; }
     public required IReadOnlyList<Solid> Solids { get; init; }
     public required IReadOnlyList<Ground> Grounds { get; init; }
@@ -38,6 +39,15 @@ public sealed class Room
 
     public const float Eye = 1.65f, Body = 0.28f, StepUp = 0.55f;
 
+    /// <summary>Builds a place beside the page that shows it; in the browser (one thread) in small pieces.</summary>
+    public static async Task<Room> BuildAsync(string id, CancellationToken stop, IProgress<double>? progress)
+    {
+        if (!OperatingSystem.IsBrowser()) return await Task.Run(() => Build(id, true, stop, progress), stop);
+        var room = Build(id, false, stop);
+        await RoomLight.ComputeInPiecesAsync(room.Tree, room.Sky, room.Lamps, stop, progress);
+        return room;
+    }
+
     /// <summary>Builds a place; takes a moment (away from the UI thread). Without light: only the shapes (tests).</summary>
     public static Room Build(string id, bool light = true, CancellationToken stop = default, IProgress<double>? progress = null)
     {
@@ -48,7 +58,7 @@ public sealed class Room
         var tree = new RoomTree(b.Faces);
         stop.ThrowIfCancellationRequested();
         if (light) RoomLight.Compute(tree, sky, b.Lamps, stop, progress);
-        return new Room { Id = id, Tree = tree, Sky = sky, Puffs = b.Puffs, Solids = b.Solids, Grounds = b.Grounds, Spots = b.Spots, Above = above, Pace = pace, Opens = b.Spots.FindIndex(s => s.Id == "inside") };
+        return new Room { Id = id, Tree = tree, Sky = sky, Lamps = b.Lamps, Puffs = b.Puffs, Solids = b.Solids, Grounds = b.Grounds, Spots = b.Spots, Above = above, Pace = pace, Opens = b.Spots.FindIndex(s => s.Id == "inside") };
     }
 
     /// <summary>The floor under a point: the highest one that can be stepped on from the height <paramref name="feet"/>.</summary>
