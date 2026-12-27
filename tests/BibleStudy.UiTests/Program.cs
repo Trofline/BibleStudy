@@ -3006,7 +3006,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 // without a mouse and with a screen reader
 {
     foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
-    Call("ShowHome"); Settle(600);
+    typeof(MainWindow).GetMethod("ShowHome", All, [])!.Invoke(win, null); Settle(600);
     string Spoken(Control c) => Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(c).GetName() ?? "";
     Control? Focused() => win.FocusManager?.GetFocusedElement() as Control;
     void Key1(Key k) { win.KeyPress(k, RawInputModifiers.None, PhysicalKey.None, null); win.KeyRelease(k, RawInputModifiers.None, PhysicalKey.None, null); Pump(3); }
