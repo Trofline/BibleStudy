@@ -5862,5 +5862,6 @@
   "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "Pour vérifier que tout est fluide. Consomme plus de batterie et est de nouveau désactivé au prochain démarrage.",
   "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "Un vault est comme un classeur : surlignages, notes, documents et listes appartiennent toujours à un seul. Ce que tu as lu compte pour tous. Touche-en un pour l’ouvrir.",
   "Wer zuerst antwortet": "Qui répond en premier",
-  "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Le format, la langue et les noms des livres sont reconnus, et tu vois le résultat avant tout enregistrement"
+  "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Le format, la langue et les noms des livres sont reconnus, et tu vois le résultat avant tout enregistrement",
+  "Beschädigt und ausgelassen: {0}.": "Endommagés et laissés de côté : {0}."
 }

@@ -5862,5 +5862,6 @@
   "Zum Prüfen, ob alles flüssig läuft. Braucht mehr Akku und ist beim nächsten Start wieder aus.": "To check that everything runs smoothly. Uses more battery and is off again at the next start.",
   "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "A vault is like a folder: highlights, notes, documents and lists always belong to exactly one. What you have read counts for all of them. Tap one to open it.",
   "Wer zuerst antwortet": "Who answers first",
-  "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Format, language and book names are recognised, and you see the result before anything is saved"
+  "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Format, language and book names are recognised, and you see the result before anything is saved",
+  "Beschädigt und ausgelassen: {0}.": "Damaged and left out: {0}."
 }
