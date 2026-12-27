@@ -24,6 +24,7 @@ public partial class MainWindow
         IdeasListBtn.Click += (_, _) => OpenUrl(IssuesUrl);
         ErrorLogBtn.Click += (_, _) => ShowErrorLog();
         InitMyFeedback();
+        InitErrorReports();
         // the program was ended by an error last time: a notice offers the report (on a phone nobody looks into the log otherwise)
         if (ErrorLog.TakeCrashFlag())
             DispatcherTimer.RunOnce(() => Notify(L("BibleStudy wurde unerwartet beendet"),

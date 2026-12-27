@@ -20,12 +20,16 @@ static class ErrorLog
 
     public static string Path => Book.FilePath;
 
+    /// <summary>The errors that are sent automatically, when the user agreed (MainWindow.ErrorReports.cs).</summary>
+    public static readonly ErrorReportStore Reports = new(System.IO.Path.Combine(AppPaths.Root, "error-reports.json"));
+
     /// <summary>Shows the message to the user (set by the main window).</summary>
     public static Action<string>? Show;
 
     public static void Install()
     {
         LogBook.Current = Book;
+        Book.Reports = Reports;
         Dispatcher.UIThread.UnhandledException += (_, e) => { Write(e.Exception); e.Handled = true; Tell(e.Exception); };
         TaskScheduler.UnobservedTaskException += (_, e) => { if (!e.Exception.Flatten().InnerExceptions.All(x => x is OperationCanceledException)) Write(e.Exception); e.SetObserved(); };   // a cancelled task (stopped reading aloud …) is no error
         AppDomain.CurrentDomain.UnhandledException += (_, e) => { if (e.ExceptionObject is Exception ex) Book.Write(ex, crash: true); MarkCrash(); };
@@ -88,7 +92,7 @@ static class ErrorLog
                 if (now - last > every * 3) Interlocked.Exchange(ref answered, now);
                 last = now;
                 var silent = now - Interlocked.Read(ref answered);
-                if (silent > limit && !reported) { reported = true; Book.Note($"the window has not answered for {silent / 1000} s"); }
+                if (silent > limit && !reported) { reported = true; Book.Freeze($"the window has not answered for {silent / 1000} s"); }
                 if (Interlocked.CompareExchange(ref waiting, 1, 0) != 0) continue;   // still waiting for the last question
                 if (reported) { reported = false; Book.Note("the window answers again"); }
                 try { Dispatcher.UIThread.Post(() => { Interlocked.Exchange(ref answered, Environment.TickCount64); Interlocked.Exchange(ref waiting, 0); }, DispatcherPriority.Background); }

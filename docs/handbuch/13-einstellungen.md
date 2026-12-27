@@ -250,6 +250,8 @@ Oben öffnest du die Hilfe, das Handbuch, den Tiefen-Rundgang und das Quiz und s
 
 **Letzter Fehler** zeigt, was das Programm zuletzt protokolliert hat, mit den letzten Schritten davor (welche Knöpfe und Tasten, nie, was du getippt hast). Das Protokoll bleibt auf deinem Computer und ist höchstens 1 MB groß.
 
+*Fehler automatisch melden* schickt Fehler des Programms von selbst an den Entwickler, auch solche, die unbemerkt im Hintergrund passieren. Es ist aus, bis du es hier, in der Einrichtung oder bei der Frage nach einem Update ankreuzt. Gesendet werden nur die Art des Fehlers, die Stelle im Programm, die zuletzt benutzten Knöpfe, Version und System, nie etwas, das du geschrieben oder benannt hast (siehe [Kapitel 15.4](15-sicherung-datenschutz.md)). Derselbe Fehler geht je Version nur einmal hinaus. *Gesendete Fehlerberichte ansehen …* zeigt jeden Bericht genau so, wie er gesendet wird.
+
 ## 13.20 Quellen und Lizenzen
 
 Zeigt, **woher jede Information stammt** und was du damit tun darfst. Nichts davon ist im Programm eingebaut: Es wird erst geladen, wenn du es brauchst, und liegt dann im Zwischenspeicher. Knöpfe: *Liste kopieren*, *Zwischenspeicher öffnen*, *Hinweis zur Herkunft noch einmal lesen*.

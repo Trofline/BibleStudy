@@ -342,6 +342,9 @@ public partial class MainWindow
             Buttons(BugBtn, IdeaBtn, FeedbackBtn),
             Joined(Buttons(MyFeedbackBtn, IdeasListBtn)),
             Do(ErrorLogBtn, L("Letzter Fehler"), null, L("Ansehen"))),
+        Group(L("Fehlerberichte"), null,
+            Switch(ErrorReportsCheck, L("Fehler automatisch melden"), L("Gesendet werden nur die Art des Fehlers, die Stelle im Programm, die zuletzt benutzten Knöpfe, Version und System. Nie deine Notizen, Texte, Suchbegriffe, Dateinamen oder dein Name. Die Berichte sind nicht öffentlich.")),
+            Joined(Buttons(ErrorReportsBtn))),
     ];
 
     SetGroup[] SourcesPage() =>

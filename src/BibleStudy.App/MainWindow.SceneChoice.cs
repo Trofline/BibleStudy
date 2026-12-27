@@ -22,25 +22,27 @@ public partial class MainWindow
     bool SceneQuestionThisStart => SceneQuestionDue || _sceneQuestionShown;
 
     /// <summary>After the start: the page after an update, which holds the question, or the question by itself.</summary>
-    async Task PatchNotesThenScenesAsync()
+    async Task PatchNotesThenQuestionsAsync()
     {
         await ShowPatchNotesIfNewAsync();
         await OfferScenesAsync();
+        await OfferErrorReportsAsync();
     }
 
     async Task OfferScenesAsync()
     {
         // another window is open or still to come: wait for it (it may be the page that asks this itself)
-        for (var i = 0; i < 90 && SceneQuestionDue && !_exiting && SomethingElseOpen(); i++) await Task.Delay(2000);
+        for (var i = 0; i < 90 && SceneQuestionDue && !_exiting && QuestionMustWait; i++) await Task.Delay(2000);
         if (_settings.ScenesAsked || _exiting) return;
         if (!SceneQuestionDue) { _settings.ScenesAsked = true; SaveSettings(); return; }
-        if (SomethingElseOpen()) return;   // next start
+        if (QuestionMustWait) return;   // next start
         _sceneQuestionShown = true;
         await AskWithAsync(L("Möchtest du Landschaften sehen?"), SceneQuestionText, SceneChoice(), L("Fertig"));
         SceneQuestionAnswered();
-
-        bool SomethingElseOpen() => !IsVisible || OwnedWindows.Count > 0 || SplashWindow.IsShowing || _touring || _introLayer is not null || _patchNotesWaiting || _patchNotesChecking;
     }
+
+    /// <summary>Another window is open or still to come: a question of the start waits for it.</summary>
+    bool QuestionMustWait => !IsVisible || OwnedWindows.Count > 0 || SplashWindow.IsShowing || _touring || _introLayer is not null || _patchNotesWaiting || _patchNotesChecking;
 
     static string SceneQuestionText => L("Hinter dem Kapitelkopf und auf der Startseite kann eine Landschaft stehen, passend zum Buch. Tippe an, was dir gefällt.");
 

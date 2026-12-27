@@ -250,6 +250,8 @@ At the top you open the help, the handbook, the deep tour and the quiz, and set 
 
 **Last error** shows what the program logged most recently, with the last steps before it (which buttons and keys, never what you typed). The log stays on your computer and holds 1 MB at most.
 
+*Report errors automatically* sends errors of the program to the developer by itself, including those that happen unnoticed in the background. It is off until you tick it here, in the setup or in the question after an update. Only the kind of error, the place in the program, the buttons used last, version and system are sent, never anything you wrote or named (see [Chapter 15.4](15-backup-privacy.md)). The same error goes out once per version. *Show sent error reports …* shows every report exactly as it is sent.
+
 ## 13.20 Sources and licenses
 
 Shows **where each piece of information comes from** and what you may do with it. None of it is built into the program: it is only downloaded when you need it, and is then kept in the cache. Buttons: *Copy list*, *Open cache folder*, *Read the note about the origin again*.

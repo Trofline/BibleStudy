@@ -68,7 +68,7 @@ Im Datenordner liegen unter anderem:
 
 ## 1.4 Der erste Start
 
-Beim ersten Start fragt das Programm nach der Zustimmung zu kurzen Nutzungsbedingungen. Dann zeigt eine kurze **Einführung** mit bewegten Bildern, was BibleStudy kann; du kannst sie überspringen und später wieder ansehen (*Hilfe → Einführung ansehen*). Danach kommen sechs kurze Schritte, die du alle überspringen und später in den Einstellungen ändern kannst:
+Beim ersten Start fragt das Programm nach der Zustimmung zu kurzen Nutzungsbedingungen. Dann zeigt eine kurze **Einführung** mit bewegten Bildern, was BibleStudy kann; du kannst sie überspringen und später wieder ansehen (*Hilfe → Einführung ansehen*). Danach kommen sieben kurze Schritte, die du alle überspringen und später in den Einstellungen ändern kannst:
 
 1. **Sprache** des Programms.
 2. **Wie viel möchtest du sehen?** *Einfach* zeigt nur das Wichtigste (empfohlen), *Alle Funktionen* zeigt alles (siehe 1.7).
@@ -76,6 +76,7 @@ Beim ersten Start fragt das Programm nach der Zustimmung zu kurzen Nutzungsbedin
 4. **Landschaften** hinter Kapitelkopf und Startseite oder ein schlichtes Aussehen.
 5. **Übersetzung** zum Lesen.
 6. **Daten gleich laden**, damit du später nicht warten musst.
+7. **Fehler automatisch melden?** Aus, solange du es nicht ankreuzt; persönliche Daten werden nicht gesendet (siehe [Kapitel 15.4](15-sicherung-datenschutz.md)).
 
 Nach der Einrichtung erscheint die Seite **Alles wird vorbereitet**: BibleStudy lädt einmal, was du später brauchst, nämlich die gewählte Übersetzung samt Suche (auch der in eigenen Worten), Querverweise, Wörterbücher, Grundtext, Syntax und die Karte. Am PC sind das rund 900 MB, am Handy rund 400 MB. Die Übersetzung kommt zuerst; mit **Schon lesen** machst du gleich weiter, der Rest lädt im Hintergrund (am PC steht der Fortschritt unten in der Fußzeile, am Handy unter *Mehr*). Bricht es ab, geht es später dort weiter, wo es aufgehört hat. Das Handy fragt, bevor es dafür mobile Daten nimmt. Nach einem Update kommt die Seite nur, wenn etwas Größeres dazugekommen ist. Wer das nicht möchte, nimmt in der Einrichtung den Haken bei *Alles gleich laden* weg.
 

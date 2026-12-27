@@ -22,7 +22,7 @@ public partial class MainWindow
         var languages = Loc.Languages.ToList();
         var chosenCode = Loc.Code;
         var title = new TextBlock { Text = L("Willkommen bei BibleStudy"), FontSize = 24, FontWeight = FontWeight.SemiBold };
-        var intro = new TextBlock { Text = L("Sechs kurze Schritte. Alles lässt sich später in den Einstellungen ändern, und du kannst jeden Schritt überspringen."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
+        var intro = new TextBlock { Text = L("Sieben kurze Schritte. Alles lässt sich später in den Einstellungen ändern, und du kannst jeden Schritt überspringen."), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
 
         var langBox = new ComboBox { ItemsSource = languages.Select(l => l.Name).ToList(), SelectedIndex = Math.Max(0, languages.FindIndex(l => l.Code == Loc.Code)), HorizontalAlignment = HorizontalAlignment.Stretch };
         var transBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -55,6 +55,7 @@ public partial class MainWindow
         SetEasyMode(true, quiet: true);
         var mode = ModeChoice();
         _settings.ScenesAsked = true;   // asked here, not a second time after an update
+        _settings.ErrorReportsAsked = true;
         var stack = new StackPanel { Spacing = 8, Margin = new(AppPlatform.IsMobile ? 0 : 24) };
         if (!AppPlatform.IsMobile) stack.Children.Add(title);
         stack.Children.Add(intro);
@@ -70,6 +71,9 @@ public partial class MainWindow
         stack.Children.Add(transBox);
         stack.Children.Add(new TextBlock { Text = L("6. Daten gleich laden"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
         stack.Children.Add(load); stack.Children.Add(loadNote);
+        stack.Children.Add(new TextBlock { Text = L("7. Fehler automatisch melden?"), FontWeight = FontWeight.SemiBold, Margin = new(0, 10, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = ErrorReportsText, TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+        stack.Children.Add(ErrorReportsChoice());
         stack.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { skip, go } });
 
         Window? win = null;

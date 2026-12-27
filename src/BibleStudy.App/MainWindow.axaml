@@ -922,6 +922,8 @@
                         <Button x:Name="FeedbackBtn" Content="Feedback geben …" />
                         <Button x:Name="MyFeedbackBtn" Content="Mein Feedback …" ToolTip.Tip="Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf" />
                         <Button x:Name="IdeasListBtn" Content="Ideen und Fehler ansehen …" />
+                        <CheckBox x:Name="ErrorReportsCheck" />
+                        <Button x:Name="ErrorReportsBtn" Content="Gesendete Fehlerberichte ansehen …" />
                         <Button x:Name="ErrorLogBtn" Content="Letzten Fehler anzeigen" ToolTip.Tip="Öffnet das Protokoll unerwarteter Fehler (errors.log). Dort steht nichts Persönliches außer Programmpfaden." />
                         <Button x:Name="StartMenuBtn" Content="Im Startmenü eintragen (Windows-Suche)" ToolTip.Tip="Legt eine Verknüpfung im Startmenü an, damit Windows (Win-Taste, Suche) BibleStudy findet" />
                         <TextBlock x:Name="StartMenuInfo" Classes="caption" TextWrapping="Wrap" />
