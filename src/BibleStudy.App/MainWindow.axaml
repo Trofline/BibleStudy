@@ -17,6 +17,8 @@
         </DataTemplate>
     </local:AppWindow.Resources>
 
+    <!-- the grid also holds what lies over everything (notices, covers): adding it later would take the whole window apart and put it together again -->
+    <Grid>
     <DockPanel>
         <!-- Top bar: where am I (navigation) -->
         <Border x:Name="TopBar" DockPanel.Dock="Top" Padding="16,0,0,0" Height="60" Background="{DynamicResource BsSurface}"
@@ -1286,4 +1288,5 @@
         <Border x:Name="SplitDropZone" IsVisible="False" IsHitTestVisible="False" BorderThickness="3" CornerRadius="6" ZIndex="80" HorizontalAlignment="Left" />
         </Grid>
     </DockPanel>
+    </Grid>
 </local:AppWindow>

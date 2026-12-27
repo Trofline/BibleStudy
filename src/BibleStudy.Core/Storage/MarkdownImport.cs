@@ -162,12 +162,13 @@ public static partial class MarkdownImport
         var byTitle = new Dictionary<string, Document>(StringComparer.OrdinalIgnoreCase);
         foreach (var d in docs) byTitle.TryAdd(d.Title.Trim(), d);
         var done = 0;
+        using var links = store.LinksAtTheEnd();   // done for every file anew, a folder of some thousand files took many minutes
         foreach (var file in files)
         {
             if (++done % 20 == 0) progress?.Invoke($"{done} / {files.Count}");
             try
             {
-                var text = PicturesBack(File.ReadAllText(file), Path.GetDirectoryName(file)!, store);
+                var text = PicturesBack(Materials.MaterialReader.TextOf(file), Path.GetDirectoryName(file)!, store);
                 var name = Path.GetFileNameWithoutExtension(file);
                 if (IsGeneratedList(text, name, listNames)) { skipped++; continue; }
                 var page = Parse(text, name);
@@ -195,8 +196,9 @@ public static partial class MarkdownImport
                     merged++;
                     continue;
                 }
-                var id = store.AddDocument(page.Title, page.Body, null, false, page.Tags, FolderFor(relative));
-                byTitle[page.Title] = store.GetDocuments().First(d => d.Id == id);
+                var folder = FolderFor(relative);
+                var id = store.AddDocument(page.Title, page.Body, null, false, page.Tags, folder);
+                byTitle[page.Title] = new Document(id, page.Title, page.Body, null, false, DateTime.UtcNow, page.Tags, folder);   // (not read back: that took all documents out of the vault again for every file)
                 added++;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { problems.Add(L(Path.GetRelativePath(dir, file), ex.Message)); skipped++; }

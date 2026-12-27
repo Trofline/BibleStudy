@@ -25,6 +25,9 @@ public sealed class BdbLexicon(HttpClient http, string cacheDir)
     const string Base = "https://raw.githubusercontent.com/openscriptures/HebrewLexicon/master/";
     public const string Attribution = "Brown-Driver-Briggs Hebrew and English Lexicon (1906, gemeinfrei), digitalisiert vom Open Scriptures Hebrew Lexicon Project, CC BY 4.0";
 
+    /// <summary>The files it consists of, as they lie in the cache.</summary>
+    public static readonly string[] Files = ["LexicalIndex.xml", "BrownDriverBriggs.xml"];
+
     Dictionary<string, string>? _byStrong;      // "H1" -> BDB id
     Dictionary<string, XElement>? _entries;     // BDB id -> entry
     readonly SemaphoreSlim _gate = new(1, 1);

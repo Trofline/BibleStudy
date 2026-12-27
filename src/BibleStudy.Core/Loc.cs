@@ -15,7 +15,7 @@ public static class Loc
 {
     public sealed record Language(string Code, string Name);
 
-    static Dictionary<string, string> _map = [];
+    static IReadOnlyDictionary<string, string> _map = new Dictionary<string, string>();
 
     public static string Code { get; private set; } = "de";
 
@@ -47,38 +47,26 @@ public static class Loc
     static IReadOnlyList<Language>? _languages;
     public static IReadOnlyList<Language> Languages => _languages ??= Discover();
 
-    // All language files read once: each call read and parsed every file again, and the document categories asked for the texts of every
-    // language for each of their names (about 30 full reads, 4 to 5 seconds on the UI thread at the start of the Android app).
-    static Dictionary<string, Dictionary<string, string>>? _all;
+    // Each language file is read once, and only when its texts are needed: a start needs the chosen language, not all of them (every file has
+    // thousands of texts; reading them all took a good part of the start on a phone, and all of them then stayed in memory).
     static readonly Dictionary<string, IReadOnlyDictionary<string, string>> _texts = [];
-    static readonly object _allLock = new();
+    static readonly object _lock = new();
 
-    static Dictionary<string, Dictionary<string, string>> LoadAll()
+    /// <summary>Everything one language has, with the "@" entries: the shipped file, and over it the one in the data folder. Null when there is neither.</summary>
+    static Dictionary<string, string>? Read(string code)
     {
-        lock (_allLock) return _all ??= ReadAll();
-    }
-
-    static Dictionary<string, Dictionary<string, string>> ReadAll()
-    {
-        var all = new Dictionary<string, Dictionary<string, string>>();
-        void Read(string code, string json)
-        {
-            var d = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? [];
-            if (!all.TryGetValue(code, out var existing)) all[code] = existing = [];
-            foreach (var (k, v) in d) existing[k] = v;
-        }
-        var asm = typeof(Loc).Assembly;
-        foreach (var name in asm.GetManifestResourceNames().Where(n => n.StartsWith("lang/") && n.EndsWith(".json")))
-        {
-            using var s = asm.GetManifestResourceStream(name)!;
-            using var r = new StreamReader(s);
-            Read(Path.GetFileNameWithoutExtension(name), r.ReadToEnd());
-        }
+        Dictionary<string, string>? all = null;
+        using (var s = typeof(Loc).Assembly.GetManifestResourceStream("lang/" + code + ".json"))
+            if (s is not null) all = JsonSerializer.Deserialize<Dictionary<string, string>>(s) ?? [];
         try
         {
-            var dir = Path.Combine(AppPaths.Root, "lang");
-            if (Directory.Exists(dir))
-                foreach (var f in Directory.EnumerateFiles(dir, "*.json")) Read(Path.GetFileNameWithoutExtension(f), File.ReadAllText(f));
+            var own = Path.Combine(AppPaths.Root, "lang", code + ".json");
+            if (File.Exists(own))
+            {
+                var d = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(own)) ?? [];
+                all ??= [];
+                foreach (var (k, v) in d) all[k] = v;
+            }
         }
         catch { /* a broken user file must never stop the program */ }
         return all;
@@ -87,32 +75,59 @@ public static class Loc
     /// <summary>The own languages in the "lang" folder changed (one came from another device): the list of languages is read again when next asked for.</summary>
     public static void Rediscover()
     {
-        lock (_allLock) { _all = null; _texts.Clear(); }
+        lock (_lock) _texts.Clear();
         _languages = null;
     }
 
-    static List<Language> Discover() =>
-        LoadAll().Select(p => new Language(p.Key, p.Value.GetValueOrDefault("@name", p.Key))).OrderBy(l => l.Code == DefaultCode ? 0 : l.Code == "de" ? 1 : 2).ThenBy(l => l.Name).ToList();
+    static List<Language> Discover()
+    {
+        var names = new Dictionary<string, string>();
+        foreach (var name in typeof(Loc).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("lang/") && n.EndsWith(".json")))
+        {
+            var code = Path.GetFileNameWithoutExtension(name);
+            names[code] = ShippedNames.TryGetValue(code, out var known) ? known : Read(code)?.GetValueOrDefault("@name") ?? code;
+        }
+        try
+        {
+            var dir = Path.Combine(AppPaths.Root, "lang");
+            if (Directory.Exists(dir))
+                foreach (var f in Directory.EnumerateFiles(dir, "*.json"))
+                    try
+                    {
+                        var code = Path.GetFileNameWithoutExtension(f);
+                        var d = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(f)) ?? [];
+                        names[code] = d.TryGetValue("@name", out var own) ? own : names.GetValueOrDefault(code, code);
+                    }
+                    catch { /* a broken user file must never stop the program */ }
+        }
+        catch { /* nor a folder that cannot be read */ }
+        return names.Select(p => new Language(p.Key, p.Value)).OrderBy(l => l.Code == DefaultCode ? 0 : l.Code == "de" ? 1 : 2).ThenBy(l => l.Name).ToList();
+    }
+
+    /// <summary>The "@name" of the shipped files, so that the list of languages needs none of them (a test compares them with the files).</summary>
+    static readonly IReadOnlyDictionary<string, string> ShippedNames = new Dictionary<string, string>
+    {
+        ["de"] = "Deutsch", ["en"] = "English", ["es"] = "Español", ["fr"] = "Français", ["ru"] = "Русский",
+    };
 
     /// <summary>All translations of one language (without the "@" entries); used by tests and the settings.</summary>
     public static IReadOnlyDictionary<string, string> Texts(string code)
     {
-        var all = LoadAll();
-        lock (_allLock)
+        lock (_lock)
         {
             if (_texts.TryGetValue(code, out var known)) return known;
-            IReadOnlyDictionary<string, string> texts = all.TryGetValue(code, out var d) ? d.Where(p => !p.Key.StartsWith('@')).ToDictionary(p => p.Key, p => p.Value) : new Dictionary<string, string>();
-            return _texts[code] = texts;
+            var d = Read(code) ?? [];
+            foreach (var k in d.Keys.Where(k => k.StartsWith('@')).ToList()) d.Remove(k);
+            return _texts[code] = d;
         }
     }
 
     public static void Use(string? code)
     {
         code = string.IsNullOrWhiteSpace(code) ? DefaultCode : code;
-        var all = LoadAll();
-        if (!all.ContainsKey(code)) code = DefaultCode;
+        if (Languages.All(l => l.Code != code)) code = DefaultCode;
         Code = code;
-        _map = code == "de" ? [] : all.TryGetValue(code, out var d) ? d.Where(p => !p.Key.StartsWith('@')).ToDictionary(p => p.Key, p => p.Value) : [];
+        _map = code == "de" ? new Dictionary<string, string>() : Texts(code);
         try { Culture = CultureInfo.GetCultureInfo(code switch { "en" => "en-US", "de" => "de-DE", "es" => "es-ES", "fr" => "fr-FR", _ => code }); }
         catch (CultureNotFoundException) { Culture = CultureInfo.InvariantCulture; }
     }
