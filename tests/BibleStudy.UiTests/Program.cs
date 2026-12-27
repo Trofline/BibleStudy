@@ -742,6 +742,24 @@ Check("guest vaults carry the flag", Directory.GetDirectories(Path.Combine(data,
 RunTask("ImportFromPathAsync", allZip, false); Settle(900);
 Check("normal import added copies", Directory.GetDirectories(Path.Combine(data, "vaults")).Length == vaultsBefore * 3, Directory.GetDirectories(Path.Combine(data, "vaults")).Length.ToString());
 Console.WriteLine("BackupInfo: " + C<TextBlock>("BackupInfo").Text);
+// B2b) one damaged vault in a backup does not keep back the others
+{
+    var now = F<VaultStore>("_vault").Name;
+    var partly = Path.Combine(Path.GetTempPath(), "bs_partly.zip"); File.Delete(partly);
+    using (var from = System.IO.Compression.ZipFile.OpenRead(allZip))
+    using (var to = System.IO.Compression.ZipFile.Open(partly, System.IO.Compression.ZipArchiveMode.Create))
+    {
+        using (var w = to.CreateEntry("vaults/Defekt Test/vault.db").Open()) w.Write(new byte[5000].Select((_, i) => (byte)(i * 7 + 1)).ToArray());
+        using var whole = from.GetEntry("vaults/Zweit Test/vault.db")!.Open();
+        using var copy = to.CreateEntry("vaults/Heil Test/vault.db").Open();
+        whole.CopyTo(copy);
+    }
+    RunTask("ImportFromPathAsync", partly, false); Settle(900);
+    var names = Directory.GetDirectories(Path.Combine(data, "vaults")).Select(Path.GetFileName).ToList();
+    var said = C<TextBlock>("BackupInfo").Text ?? "";
+    Check("a damaged vault is left out and named, the others come in", names.Contains("Heil Test") && !names.Contains("Defekt Test") && said.Contains("Defekt Test"), said);
+    RunTask("SwitchVaultAsync", now, false); Settle(600);
+}
 // B3) a look before the import; work done as a guest goes home
 var look = ((string Text, bool IsGuestWork, bool SameName))Call("ImportPreview", allZip)!;
 Console.WriteLine("preview: " + look.Text.Replace("\n", " | "));

@@ -70,9 +70,8 @@ public sealed partial class VaultStore
             if (mineNotes.TryGetValue(b.Ref, out var m) && theirNotes.TryGetValue(b.Ref, out var t) && Follow(m.FolderId, b.FolderId, t.FolderId, out var move) is var to && move)
             { SetNoteFolder(m.Ref, to); moved++; }
 
-        static Dictionary<string, Document> Docs(VaultStore s) { var d = new Dictionary<string, Document>(StringComparer.OrdinalIgnoreCase); foreach (var x in s.GetDocuments()) d.TryAdd(x.Title, x); return d; }
-        var mineDocs = Docs(this); var theirDocs = Docs(other);
-        foreach (var (title, b) in Docs(bas))
+        var (baseDocs, mineDocs, theirDocs) = PairDocuments(bas, this, other);
+        foreach (var (title, b) in baseDocs)
             if (mineDocs.TryGetValue(title, out var m) && theirDocs.TryGetValue(title, out var t) && Follow(m.FolderId, b.FolderId, t.FolderId, out var move) is var to && move)
             { SetDocumentFolder(m.Id, to); moved++; }
         return moved;

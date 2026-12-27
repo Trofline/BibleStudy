@@ -56,9 +56,8 @@ public sealed partial class VaultStore
         }
 
         // documents: the same title is the same document
-        static Dictionary<string, Document> Docs(VaultStore s) { var d = new Dictionary<string, Document>(StringComparer.OrdinalIgnoreCase); foreach (var x in s.GetDocuments()) d.TryAdd(x.Title, x); return d; }
-        var mineDocs = Docs(this); var theirDocs = Docs(other);
-        foreach (var (title, b) in Docs(bas))
+        var (baseDocs, mineDocs, theirDocs) = PairDocuments(bas, this, other);
+        foreach (var (title, b) in baseDocs)
         {
             mineDocs.TryGetValue(title, out var m); theirDocs.TryGetValue(title, out var t);
             if (m is not null && t is not null)
@@ -89,6 +88,7 @@ public sealed partial class VaultStore
         var held = 0;
         if (deletions.Count > Math.Max(5, total / 4)) held = deletions.Count;   // looks like a lost or reset copy over there: keep everything
         else foreach (var d in deletions) d();
+        LiftOrphanTodos();   // before anything new comes in, which could get the number of a deleted task
         foreach (var d in intended) d();
         // a folder deleted (or moved, or renamed) here must not come back from the other copy, when nothing new lies in it there
         DropFoldersGoneHere(other, bas);
@@ -97,5 +97,43 @@ public sealed partial class VaultStore
         // a folder deleted (or moved, or renamed) over there goes here too, when it is empty here by now
         if (held == 0) DropFoldersGoneThere(other, bas);
         return new ThreeWayResult(merge, taken, held > 0 ? intended.Count : deletions.Count + intended.Count, held);
+    }
+
+    /// <summary>
+    /// The documents of the old state and of both copies under a common key: the title. Several documents may carry the same title ("Predigt (Kopie)" twice);
+    /// then those with the same text belong together, and what is left over in the order in which they were made. Taking only one of them compared
+    /// one document with another, and wrote its text over that.
+    /// </summary>
+    static (Dictionary<string, Document> Base, Dictionary<string, Document> Mine, Dictionary<string, Document> Theirs) PairDocuments(VaultStore bas, VaultStore mine, VaultStore theirs)
+    {
+        var made = new[] { bas, mine, theirs }.Select(_ => new Dictionary<string, Document>(StringComparer.OrdinalIgnoreCase)).ToArray();
+        var all = new[] { bas, mine, theirs }.Select(s => s.GetDocuments().OrderBy(d => d.Id).ToLookup(d => d.Title, StringComparer.OrdinalIgnoreCase)).ToArray();
+        foreach (var title in all.SelectMany(l => l.Select(g => g.Key)).Distinct(StringComparer.OrdinalIgnoreCase).ToList())
+        {
+            var texts = new List<HashSet<string>>();   // the texts of the documents that belong together, by number
+            string Key(int n) => n == 0 ? title : title + "\u0001" + n;
+            for (var copy = 0; copy < all.Length; copy++)
+            {
+                var left = new List<Document>();
+                void Put(int n, Document d)
+                {
+                    if (n == texts.Count) texts.Add([]);
+                    texts[n].Add(Unnumbered(d.Body).Trim()); made[copy][Key(n)] = d;
+                }
+                foreach (var d in all[copy][title])
+                {
+                    var n = 0;
+                    while (n < texts.Count && (made[copy].ContainsKey(Key(n)) || !texts[n].Contains(Unnumbered(d.Body).Trim()))) n++;
+                    if (n < texts.Count) Put(n, d); else left.Add(d);
+                }
+                foreach (var d in left)
+                {
+                    var n = 0;
+                    while (made[copy].ContainsKey(Key(n))) n++;
+                    Put(n, d);
+                }
+            }
+        }
+        return (made[0], made[1], made[2]);
     }
 }

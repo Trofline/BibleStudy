@@ -67,7 +67,7 @@ public static partial class MaterialReader
         try
         {
             if (Pictures.Contains(ext)) return new(path, [new Block(BlockKind.Image, [], path)]);
-            var blocks = ext switch
+            var blocks = RealKind(path, ext) switch
             {
                 ".docx" => ReadDocx(path, mediaDir),
                 ".doc" => WordBinary.Read(path),
@@ -98,6 +98,30 @@ public static partial class MaterialReader
 
     /// <summary>Opens a file for reading also while Word or another program has it open for writing.</summary>
     static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    /// <summary>
+    /// What a document really is. Many a ".doc" is a web page, an RTF or a newer Word file with the old ending; Word opens them all without a word.
+    /// A Word file with a password is a container of the old kind around the locked text.
+    /// </summary>
+    static string RealKind(string path, string ext)
+    {
+        if (ext is not (".doc" or ".docx" or ".odt" or ".rtf")) return ext;
+        var head = new byte[512]; int n;
+        using (var s = Open(path)) n = s.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        if (n > 4 && head.AsSpan(0, 4).SequenceEqual("PK\u0003\u0004"u8))
+        {
+            using var zip = new ZipArchive(Open(path), ZipArchiveMode.Read);
+            return WordXml.MainPart(zip) is not null ? ".docx" : zip.GetEntry("content.xml") is not null ? ".odt" : ext;
+        }
+        if (n > 8 && head.AsSpan(0, 8).SequenceEqual((ReadOnlySpan<byte>)[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]))
+        {
+            if (Bytes(path).AsSpan().IndexOf(Encoding.Unicode.GetBytes("EncryptedPackage")) >= 0) throw new InvalidDataException(L("Die Datei ist mit einem Kennwort geschützt."));
+            return ".doc";
+        }
+        var start = Encoding.Latin1.GetString(head, 0, n).Replace("\0", "").TrimStart('\u00EF', '\u00BB', '\u00BF', '\u00FF', '\u00FE', ' ', '\r', '\n', '\t');
+        if (start.StartsWith("{\\rtf", StringComparison.Ordinal)) return ".rtf";
+        return Regex.IsMatch(start, @"^(?:<!--.*?-->\s*|<\?xml[^>]*>\s*)*<(?:!doctype\s+html|html|head|body|meta)\b", RegexOptions.IgnoreCase | RegexOptions.Singleline) ? ".html" : ext;
+    }
 
     static byte[] Bytes(string path)
     {
@@ -205,10 +229,13 @@ public static partial class MaterialReader
     public static List<Block> ReadDocx(string path, string? mediaDir = null)
     {
         using var zip = new ZipArchive(Open(path), ZipArchiveMode.Read);
-        var entry = zip.GetEntry("word/document.xml") ?? throw new InvalidDataException(L("Das ist keine gültige Word-Datei (.docx)."));
-        XDocument doc;
-        using (var s = entry.Open()) doc = WithoutFallbacks(XDocument.Load(s));
-        var rels = Relations(zip, "word/document.xml");
+        var part = WordXml.MainPart(zip) ?? throw new InvalidDataException(L("Das ist keine gültige Word-Datei (.docx)."));
+        var doc = WordXml.Load(zip.GetEntry(part)!);
+        var rels = Relations(zip, part);
+        // a footnote stands in brackets where its number was, as in an OpenDocument file
+        var notes = WordXml.Notes(zip);
+        foreach (var to in doc.Descendants().Where(e => e.Name == W + "footnoteReference" || e.Name == W + "endnoteReference").ToList())
+            if (notes.GetValueOrDefault(to.Name.LocalName[..^"Reference".Length] + (string?)to.Attribute(W + "id")) is { Length: > 0 } note) to.ReplaceWith(new XElement(W + "t", " (" + note + ")"));
         var body = doc.Root?.Element(W + "body");
         var blocks = new List<Block>();
         if (body is null) return blocks;
@@ -515,7 +542,7 @@ public static partial class MaterialReader
             var first = true;
             foreach (var p in doc.Descendants(A + "p"))
             {
-                var line = Spaces().Replace(string.Concat(p.Descendants(A + "t").Select(t => t.Value)), " ").Trim();
+                var line = Spaces().Replace(string.Concat(p.Descendants().Select(t => t.Name == A + "t" ? t.Value : t.Name == A + "br" ? " " : "")), " ").Trim();
                 if (line.Length == 0) continue;
                 blocks.Add(Block.Of(first ? BlockKind.Heading2 : BlockKind.ListItem, line));   // the first text of a slide is its title
                 first = false;

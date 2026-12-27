@@ -408,6 +408,7 @@ public static partial class OwnCommentaries
         (string Book, int Chapter, int From, int To)? open = null;
         string? book = null; var chapter = 0;
         var body = new List<string>();
+        List<Place> also = [];   // the further places of a heading with several ("## Mt 5,3; Lk 6,20"): the text belongs to each
         void Close()
         {
             if (open is { } o)
@@ -415,7 +416,9 @@ public static partial class OwnCommentaries
                 var t = string.Join("\n", body.Select(b => b.Trim()).SkipWhile(b => b.Length == 0).Reverse().SkipWhile(b => b.Length == 0).Reverse());
                 t = Regex.Replace(t, @"\n{3,}", "\n\n");
                 if (t.Length > 0) entries.Add(new CommentaryEntry(o.Book, o.Chapter, o.From, o.To, t));
+                if (t.Length > 0) entries.AddRange(also.Select(a => new CommentaryEntry(a.Book, a.Chapter, a.From, a.To, t)));
             }
+            also = [];
             body.Clear();
         }
         foreach (var line in lines)
@@ -426,6 +429,14 @@ public static partial class OwnCommentaries
                 book = h.Book; chapter = h.BookOnly ? 0 : h.Chapter;
                 // the text under a heading with only the book is the introduction of its first chapter
                 open = (h.Book, h.Chapter, h.From, h.To);
+                continue;
+            }
+            if (Several(line) is { } places)
+            {
+                Close();
+                (book, chapter) = (places[0].Book, places[0].Chapter);
+                open = (places[0].Book, places[0].Chapter, places[0].From, places[0].To);
+                also = places.Skip(1).ToList();
                 continue;
             }
             // first, so that "**26, 27.**" is verses 26–27 and not chapter 26
@@ -538,6 +549,18 @@ public static partial class OwnCommentaries
             if (only is not null) return new(only, 1, 0, 0, BookOnly: true);
         }
         return null;
+    }
+
+    /// <summary>A heading of nothing but several Bible references ("## 1. Joh 1,9; 2,1"); its text went to the entry before, the wrong verse.</summary>
+    static List<Place>? Several(string line)
+    {
+        if (!line.TrimStart().StartsWith('#')) return null;
+        var t = line.Trim().TrimStart('#', ' ').Trim('*', '_', ' ', ':');
+        if (t.Length > 120 || DocumentLinks.Spans(t) is not { Count: > 1 } spans) return null;
+        var rest = t;
+        foreach (var s in spans.OrderByDescending(s => s.Index)) rest = rest.Remove(s.Index, s.Length);
+        if (!Regex.IsMatch(rest, @"^(?:[\s;,.·|/&+()]|und|and|y|et|и)*$")) return null;
+        return spans.Select(s => new Place(s.Ref.Book, s.Ref.Chapter, s.Ref.Verse, s.EndChapter > s.Ref.Chapter ? 999 : Math.Max(s.Ref.Verse, s.EndVerse))).ToList();
     }
 
     static Place Range(string book, Match m)

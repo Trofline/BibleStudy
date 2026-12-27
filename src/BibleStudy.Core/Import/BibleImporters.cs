@@ -33,10 +33,10 @@ public static partial class BibleImporters
     /// </summary>
     internal static bool IsDamage(Exception ex) =>
         ex is NullReferenceException or IndexOutOfRangeException or ArgumentException or FormatException or OverflowException or InvalidCastException
-            or KeyNotFoundException or InvalidOperationException or NotImplementedException
+            or KeyNotFoundException or InvalidOperationException or NotImplementedException or System.Text.Json.JsonException
         || ex.GetType().Namespace?.StartsWith("UglyToad", StringComparison.Ordinal) == true;
 
-    internal static InvalidDataException Damaged(Exception ex) => new(L("Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen."), ex);
+    public static InvalidDataException Damaged(Exception ex) => new(L("Die Datei ist beschädigt oder anders aufgebaut als erwartet und lässt sich nicht lesen."), ex);
 
     public static ParsedBible Read(string path, string languageCode, IProgress<string>? progress = null)
     {
