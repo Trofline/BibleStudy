@@ -77,6 +77,55 @@ public class MarkdownImportTests : IDisposable
     }
 
     [Fact]
+    public void Two_new_files_of_one_title_become_one_document_in_the_folder_of_the_first()
+    {
+        var store = new VaultStore(Path.Combine(_dir, "new.db"), "new");
+        var src = Path.Combine(_dir, "new");
+        foreach (var folder in new[] { "A", "B" })
+        {
+            Directory.CreateDirectory(Path.Combine(src, folder));
+            File.WriteAllText(Path.Combine(src, folder, "Index.md"), "aus " + folder);
+        }
+        MarkdownImport.ImportFolder(store, src);
+        var doc = Assert.Single(store.GetDocuments());
+        Assert.Contains("aus A", doc.Body);
+        Assert.Contains("aus B", doc.Body);
+        Assert.Equal("A", store.GetFolders().Single(f => f.Id == doc.FolderId).Name);
+    }
+
+    [Fact]
+    public void A_file_that_is_not_UTF8_keeps_its_umlauts()
+    {
+        var store = new VaultStore(Path.Combine(_dir, "old.db"), "old");
+        var src = Path.Combine(_dir, "old");
+        Directory.CreateDirectory(src);
+        const string text = "Grüße über den Römerbrief: Gott ist größer.";
+        File.WriteAllBytes(Path.Combine(src, "Alt.md"), System.Text.Encoding.Latin1.GetBytes(text));
+        File.WriteAllText(Path.Combine(src, "Neu.md"), text, new System.Text.UnicodeEncoding(false, true));
+        File.WriteAllText(Path.Combine(src, "Normal.md"), text);
+        MarkdownImport.ImportFolder(store, src);
+        Assert.Equal(3, store.GetDocuments().Count);
+        Assert.All(store.GetDocuments(), d => Assert.Equal(text, d.Body));
+    }
+
+    [Fact]
+    public void Links_between_the_files_of_a_folder_find_each_other_whichever_comes_first()
+    {
+        var store = new VaultStore(Path.Combine(_dir, "links.db"), "links");
+        var src = Path.Combine(_dir, "links");
+        Directory.CreateDirectory(src);
+        File.WriteAllText(Path.Combine(src, "A.md"), "zu [[B]]");
+        File.WriteAllText(Path.Combine(src, "B.md"), "zu [[A]]");
+        MarkdownImport.ImportFolder(store, src);
+        var docs = store.GetDocuments().ToDictionary(d => d.Title);
+        Assert.Equal($"zu [[#{docs["B"].Id}:B]]", docs["A"].Body);
+        Assert.Equal($"zu [[#{docs["A"].Id}:A]]", docs["B"].Body);
+        // and a document made afterwards is linked at once again
+        store.AddDocument("C", "zu [[A]]", null, false, []);
+        Assert.Equal($"zu [[#{docs["A"].Id}:A]]", store.GetDocuments().Single(d => d.Title == "C").Body);
+    }
+
+    [Fact]
     public void An_empty_head_is_read() => Assert.Equal("Text", MarkdownImport.Parse("---\n---\nText", "a").Body);
 
     [Fact]
