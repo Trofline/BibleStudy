@@ -1070,6 +1070,9 @@
                                     <Button x:Name="IdeasListBtn" Content="Ideen und Fehler ansehen …" Margin="0,0,6,6" />
                                     <Button x:Name="ErrorLogBtn" Content="Letzten Fehler anzeigen" Margin="0,0,6,6" ToolTip.Tip="Öffnet das Protokoll unerwarteter Fehler (errors.log). Dort steht nichts Persönliches außer Programmpfaden." />
                                 </WrapPanel>
+                                <CheckBox x:Name="ErrorReportsCheck" Content="Fehler automatisch melden" ToolTip.Tip="Schickt Fehler des Programms ohne persönliche Daten an den Entwickler, auch solche, die unbemerkt im Hintergrund passieren" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Gesendet werden nur die Art des Fehlers, die Stelle im Programm, die zuletzt benutzten Knöpfe, Version und System. Nie deine Notizen, Texte, Suchbegriffe, Dateinamen oder dein Name. Die Berichte sind nicht öffentlich." />
+                                <Button x:Name="ErrorReportsBtn" Content="Gesendete Fehlerberichte ansehen …" HorizontalAlignment="Left" />
                                 <Button x:Name="StartMenuBtn" Content="Im Startmenü eintragen (Windows-Suche)" HorizontalAlignment="Left" ToolTip.Tip="Legt eine Verknüpfung im Startmenü an, damit Windows (Win-Taste, Suche) BibleStudy findet" />
                                 <TextBlock x:Name="StartMenuInfo" Classes="caption" TextWrapping="Wrap" />
                             </StackPanel></Border>

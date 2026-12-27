@@ -49,6 +49,7 @@ if (Environment.GetEnvironmentVariable("BIBLESTUDY_GLASS") == "1")
 ((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).IntroSeen = true;
 // (and the question about the landscapes after an update: a window of its own in the middle of the run; tested below)
 ((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).ScenesAsked = true;
+((AppSettings)typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(win)!).ErrorReportsAsked = true;
 win.Show();
 void Pump(int n = 6) { for (var i = 0; i < n; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); } }
 Pump(20);
@@ -488,6 +489,26 @@ firstSettings.TabToursAsked = true;
     var silent = (Task)Call("OfferScenesAsync")!; Settle(200);
     Check("whoever switched them off before is not asked", silent.IsCompleted && firstSettings.ScenesAsked && !win.OwnedWindows.Any(w => w.IsVisible));
     C<CheckBox>("SceneCheck").IsChecked = true; Settle(200);
+}
+// errors that are sent by themselves: never without the tick, asked once
+{
+    var store = (BibleStudy.Core.ErrorReportStore)typeof(MainWindow).Assembly.GetType("BibleStudy.App.ErrorLog")!.GetField("Reports", All)!.GetValue(null)!;
+    CheckBox Tick(Window w) => w.GetVisualDescendants().OfType<CheckBox>().First();
+    firstSettings.ErrorReportsAsked = false;
+    var ask = Dlg(() => Call("OfferErrorReportsAsync"), out _);
+    Check("sending errors is asked with an empty box", ask.Title == "Fehler automatisch melden?" && Tick(ask).IsChecked == false && !firstSettings.ErrorReports && !store.On, ask.Title ?? "");
+    Press2(Plain(ask).First(b => (b.Content as string) == "Fertig")); Settle(300);
+    Check("... without the tick it stays off and is not asked again", firstSettings.ErrorReportsAsked && !firstSettings.ErrorReports && !store.On && ((Task)Call("OfferErrorReportsAsync")!).IsCompleted);
+    firstSettings.ErrorReportsAsked = false;
+    ask = Dlg(() => Call("OfferErrorReportsAsync"), out _);
+    Tick(ask).IsChecked = true; Press2(Plain(ask).First(b => (b.Content as string) == "Fertig")); Settle(300);
+    Check("... with it, it is on, in the settings too", firstSettings.ErrorReports && store.On && C<CheckBox>("ErrorReportsCheck").IsChecked == true);
+    var reports = Dlg(() => { Call("ShowErrorReports"); return null; }, out _);
+    Check("the reports can be looked at", reports.Title == "Fehlerberichte" && reports.GetVisualDescendants().OfType<SelectableTextBlock>().Any(t => t.Text!.Contains("\"kind\"")), reports.Title ?? "");
+    reports.Close(); Settle(200);
+    C<CheckBox>("ErrorReportsCheck").IsChecked = false; Settle(100);
+    Check("switched off in the settings, nothing is kept", !firstSettings.ErrorReports && !store.On && store.Waiting.Count == 0);
+    typeof(MainWindow).GetField("_errorQuestionShown", All)!.SetValue(win, false);   // (the note on the start page waits for another start otherwise; tested below)
 }
 var setupWin = Dlg(() => { firstSettings.SetupDone = false; return Call("RunSetupWizardAsync"); }, out _);
 for (var i = 0; i < 40 && setupWin.Title != "Einrichtung"; i++) { Pump(2); Thread.Sleep(50); setupWin = win.OwnedWindows.FirstOrDefault(w => w.IsVisible && w.Title == "Einrichtung") ?? setupWin; }

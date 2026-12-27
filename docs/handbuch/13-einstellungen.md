@@ -157,6 +157,8 @@ Plugin-Ordner öffnen, **Neu einlesen**, Plugins erlauben, Anleitung für Autore
 
 *Letzten Fehler anzeigen* zeigt, was das Programm zuletzt protokolliert hat, mit den letzten Schritten davor (welche Knöpfe und Tasten, nie, was du getippt hast). Das Protokoll bleibt auf deinem Computer und ist höchstens 1 MB groß.
 
+*Fehler automatisch melden* schickt Fehler des Programms von selbst an den Entwickler, auch solche, die unbemerkt im Hintergrund passieren. Es ist aus, bis du es hier, in der Einrichtung oder bei der Frage nach einem Update ankreuzt. Gesendet werden nur die Art des Fehlers, die Stelle im Programm, die zuletzt benutzten Knöpfe, Version und System, nie etwas, das du geschrieben oder benannt hast (siehe [Kapitel 15.4](15-sicherung-datenschutz.md)). Derselbe Fehler geht je Version nur einmal hinaus. *Gesendete Fehlerberichte ansehen …* zeigt jeden Bericht genau so, wie er gesendet wird.
+
 *Im Startmenü eintragen (Windows-Suche)* sorgt dafür, dass Windows BibleStudy über seine Suche findet.
 
 ## 13.13 Sicherung und Austausch

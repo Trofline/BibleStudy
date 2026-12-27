@@ -313,6 +313,10 @@ public sealed class AppSettings
     public bool BookScenes { get; set; } = true;
     /// <summary>Whether to show landscapes was asked (in the setup, or once after the update for whoever had the program before).</summary>
     public bool ScenesAsked { get; set; }
+    /// <summary>Errors of the program are sent to the developer by themselves (only after the user ticked it; see ErrorReport for what is in them).</summary>
+    public bool ErrorReports { get; set; }
+    /// <summary>Whether to send errors was asked (in the setup, or once after the update).</summary>
+    public bool ErrorReportsAsked { get; set; }
     /// <summary>The light of the landscapes follows the hour of the day.</summary>
     public bool SceneDaylight { get; set; } = true;
     /// <summary>Clouds drift, stars twinkle and water glitters in the landscapes.</summary>

@@ -68,7 +68,7 @@ The data folder contains, among other things:
 
 ## 1.4 The First Start
 
-On first start, the program asks you to agree to short terms of use. Then a short **introduction** shows with moving pictures what BibleStudy can do; you can skip it and watch it again later (*Help → Watch the introduction*). After that come six short steps, each of which can be skipped and changed later in the settings:
+On first start, the program asks you to agree to short terms of use. Then a short **introduction** shows with moving pictures what BibleStudy can do; you can skip it and watch it again later (*Help → Watch the introduction*). After that come seven short steps, each of which can be skipped and changed later in the settings:
 
 1. **Language** of the program.
 2. **How much do you want to see?** *Simple* shows only the essentials (recommended), *All features* shows everything (see 1.7).
@@ -76,6 +76,7 @@ On first start, the program asks you to agree to short terms of use. Then a shor
 4. **Landscapes** behind the chapter heading and on the start page, or a plain look.
 5. **Translation** to read.
 6. **Load data now**, so that you do not have to wait later.
+7. **Report errors automatically?** Off unless you tick it; no personal data is sent (see [Chapter 15.4](15-backup-privacy.md)).
 
 After the setup the page **Getting everything ready** appears: BibleStudy loads once what you will need later, namely the chosen translation with its search (also the one in your own words), cross references, dictionaries, original text, syntax and the map. That is about 900 MB on a computer and about 400 MB on a phone. The translation comes first; with **Start reading** you go on right away and the rest loads in the background (on a computer the footer shows how far it is, on a phone *More* does). If it breaks off, it goes on later where it stopped. A phone asks before it uses mobile data for this. After an update the page only comes when something bigger is new. If you do not want this, untick *Load everything now* in the setup.
 
