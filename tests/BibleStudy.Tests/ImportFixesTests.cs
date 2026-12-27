@@ -138,6 +138,16 @@ public class ImportFixesTests : IDisposable
         Assert.Equal(["a", "b", "c"], MaterialReader.Read(Text("a.html", "<div><p>a</p>b</div><p>c</p>")).Blocks.Select(b => b.Text));
 
     [Fact]
+    public void A_footnote_of_an_odt_stands_in_the_text_once()
+    {
+        const string note = "<text:note><text:note-citation>1</text:note-citation><text:note-body><text:p>Erster Absatz</text:p><text:p>Zweiter</text:p></text:note-body></text:note>";
+        const string content = "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\">"
+            + "<office:body><office:text><text:p>Vorher" + note + " nachher</text:p><table:table><table:table-row><table:table-cell><text:p>Zelle" + note + "</text:p></table:table-cell></table:table-row></table:table></office:text></office:body></office:document-content>";
+        var blocks = MaterialReader.Read(Zip("note.odt", ("content.xml", content))).Blocks.Select(b => b.Text.Trim()).ToList();
+        Assert.Equal(["Vorher (Erster Absatz Zweiter) nachher", "Zelle (Erster Absatz Zweiter)"], blocks);
+    }
+
+    [Fact]
     public void OpenDocument_without_deleted_text_and_comments()
     {
         const string content = """

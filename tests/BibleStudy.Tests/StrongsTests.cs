@@ -35,6 +35,7 @@ public class StrongsSearchTests
         var d = new StrongsDictionary(new HttpClient(), dir);
         Assert.Equal("G3056", Assert.Single(await d.SearchAsync("G3056")).Id);
         Assert.Equal("G3056", (await d.SearchAsync("λογος"))[0].Id);       // no accents typed
+        Assert.Equal("G3056", (await d.SearchAsync("ΛΟΓΟΣ"))[0].Id);       // capitals have no final sigma
         Assert.Equal("G26", (await d.SearchAsync("agape"))[0].Id);
         Assert.Contains(await d.SearchAsync("love"), e => e.Id == "H157");   // English meaning, both languages
         Assert.Equal(2, (await d.SearchAsync("love")).Count);

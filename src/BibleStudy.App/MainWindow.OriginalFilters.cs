@@ -113,7 +113,7 @@ public partial class MainWindow
                         var test = OriginalSearch.Matcher(term, strongs);
                         return hebrew.Where(test).GroupBy(w => NormalStrong(w.Strong)).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key;
                     });
-                    if (strong is null || !strong.StartsWith('H')) return Fail(L("„{0}“ ist kein hebräisches Wort. Nimm eine Strong-Nummer (H6), die Grundform oder ein englisches Wort (perish)."));
+                    if (strong is null || !strong.StartsWith('H')) return Fail(L("„{0}“ ist kein hebräisches Wort. Nimm eine Strong-Nummer (H6), die Grundform oder ein englisches Wort (perish).", term));
                     _bdb ??= new BdbLexicon(_http, Path.Combine(_root, "cache"));
                     RootFamily? family;
                     try { family = await _bdb.RootFamilyAsync(strong); }

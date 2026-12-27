@@ -96,4 +96,76 @@ public class PassageNamesTests
         }
         finally { DocumentLinks.UseBookNames([]); }
     }
+
+    static string Links(string text) => string.Join(" | ", DocumentLinks.LinkPieces(text).Select(l =>
+        $"[{text.Substring(l.Index, l.Length)}] {l.Ref.Book} {l.Ref.Chapter}:{l.Ref.Verse}{(l.EndInChapter > l.Ref.Verse ? "-" + l.EndInChapter : "")}{string.Concat(l.More.Select(m => "," + m.From + (m.To > m.From ? "-" + m.To : "")))}"));
+
+    [Theory]
+    [InlineData("Read I John 4:8.", "[I John 4:8] 1JN 4:8")]
+    [InlineData("II Tim 3:16", "[II Tim 3:16] 2TI 3:16")]
+    [InlineData("1st John 4:8, First Peter 1:3", "[1st John 4:8] 1JN 4:8 | [First Peter 1:3] 1PE 1:3")]
+    [InlineData("I. Korinther 13,4", "[I. Korinther 13,4] 1CO 13:4")]
+    [InlineData("he read first John 3:16", "[John 3:16] JHN 3:16")]
+    public void TheNumberOfABookIsNotAlwaysADigit(string text, string links) => Assert.Equal(links, Links(text));
+
+    [Theory]
+    [InlineData("John 3:16,18-20", "[John 3:16,18-20] JHN 3:16,18-20")]
+    [InlineData("John 3:16, 18", "[John 3:16, 18] JHN 3:16,18")]
+    [InlineData("John 3:16-18,20", "[John 3:16-18,20] JHN 3:16-18,20")]
+    [InlineData("John 3:16-4:2,5", "[John 3:16-4:2] JHN 3:16-999 | [5] JHN 4:5")]
+    [InlineData("John 3:16, 18 people came", "[John 3:16] JHN 3:16")]
+    [InlineData("Mt 5:3, 2 Tim 3:16", "[Mt 5:3] MAT 5:3 | [2 Tim 3:16] 2TI 3:16")]
+    [InlineData("Mt 5:3,2 Tim 3:16", "[Mt 5:3] MAT 5:3 | [2 Tim 3:16] 2TI 3:16")]
+    [InlineData("Mk 4:5, 1. Mose 2,3", "[Mk 4:5] MRK 4:5 | [1. Mose 2,3] GEN 2:3")]
+    [InlineData("1 Sam 17:4-1 Sam 18:2", "[1 Sam 17:4] 1SA 17:4 | [1 Sam 18:2] 1SA 18:2")]
+    [InlineData("Joh 3,16-4,2", "[Joh 3,16-4,2] JHN 3:16-999")]
+    [InlineData("Joh 3,16f. und Röm 8,28ff", "[Joh 3,16f.] JHN 3:16-17 | [Röm 8,28ff] ROM 8:28-30")]
+    [InlineData("Joh 3,16\u201118 Joh 3,16\u221218", "[Joh 3,16\u201118] JHN 3:16-18 | [Joh 3,16\u221218] JHN 3:16-18")]
+    [InlineData("im Römerbrief 8,28", "[Römerbrief 8,28] ROM 8:28")]
+    [InlineData("Sir 3,5 und Bar 3,5", "")]   // no book of the open Bible
+    public void ListsAndRangesInAText(string text, string links) => Assert.Equal(links, Links(text));
+
+    [Theory]
+    [InlineData("John 3:16-18, 20", "JHN 3:16-18; JHN 3:20")]
+    [InlineData("Johannes 3 Vers 16", "JHN 3:16")]
+    [InlineData("Johannes Kapitel 3, Vers 16", "JHN 3:16")]
+    [InlineData("John chapter 3 verse 16", "JHN 3:16")]
+    [InlineData("Joh 3,16 und 18", "JHN 3:16; JHN 3:18")]
+    [InlineData("Röm 3,23 und 6,23", "ROM 3:23; ROM 6:23")]
+    [InlineData("Joh 3,16 und 1. Joh 4,8", "JHN 3:16; 1JN 4:8")]
+    [InlineData("Mt 5,1 bis 7,29", "MAT 5:1-7:29")]
+    [InlineData("Joh 3,18-16", "JHN 3:16-18")]
+    [InlineData("Joh 3,16.", "JHN 3:16")]
+    [InlineData("Joh 3,16\u201118", "JHN 3:16-18")]
+    [InlineData("João 3:16", "JHN 3:16")]
+    [InlineData("约翰福音3：16", "JHN 3:16")]
+    [InlineData("요한복음 3장 16절", "JHN 3:16")]
+    [InlineData("Sir 1,1", "SIR 1:1")]
+    [InlineData("Kap 3,5", "")]
+    [InlineData("kam 3,5", "")]
+    [InlineData("Hand 3", "")]
+    [InlineData("Adam und Eva", "")]
+    public void PlacesAsTheyAreSpokenAndPasted(string text, string place) => Assert.Equal(place, Read(text));
+
+    [Fact]
+    public void ASharedTextGivesAllItsPlaces()
+    {
+        var found = PassageParser.Extract("Lies mal I John 4:8 und Ps 23 und Song of Solomon 2:1, auch Joh 3,16.18", out var unknown);
+        Assert.Empty(unknown);
+        Assert.Equal([new("1JN", 4, 8, 8), new("PSA", 23, null, null), new("SNG", 2, 1, 1), new("JHN", 3, 16, 16), new("JHN", 3, 18, 18)], found);
+    }
+
+    [Fact]
+    public void NamesWithoutSpacesWithSignsAndOfTheLateBooks()
+    {
+        try
+        {
+            DocumentLinks.UseBookNames([("JHN", "约翰福音"), ("1JN", "约翰一书"), ("SIR", "Jesus Sirach"), ("2CO", "Korinto 2"), ("JOB", "Mo꞉n")]);
+            Assert.Equal("[约翰福音3：16] JHN 3:16 | [约翰一书 4章8节] 1JN 4:8", Links("请看约翰福音3：16和约翰一书 4章8节。"));
+            Assert.Equal("[Sir 1,1] SIR 1:1", Links("Sir 1,1"));
+            Assert.Equal("2CO 3:16", Read("Korinto 2 3:16"));
+            Assert.Equal("JOB 3", Read("Mo꞉n 3"));
+        }
+        finally { DocumentLinks.UseBookNames([]); }
+    }
 }

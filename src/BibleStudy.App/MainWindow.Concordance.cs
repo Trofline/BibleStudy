@@ -21,7 +21,7 @@ public partial class MainWindow
         const string letters = "m5 8 6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 m22 22-5-10-5 10 M14 18h6";
         const string list = "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01";
         var how = L("Schalte die Wortstudie ein und tippe ein unterstrichenes Wort an: Du siehst das hebräische oder griechische Grundwort, seine Bedeutung und alle Stellen, an denen es vorkommt.");
-        if (StudyPanel.Children.Count == 0) StudyPanel.Children.Add(EmptyState.Make(letters, L("Wortstudie"), how));
+        StudyPanel.Children.Add(EmptyState.Make(letters, L("Wortstudie"), L("Noch kein Wort gewählt. Schalte die Wortstudie ein und wähle im Bibeltext ein Wort: Hier stehen dann Grundtextwort, Bedeutung und alle Vorkommen. Das geht in Übersetzungen mit Strong-Nummern, z. B. der KJV.")));
         ConcEmpty.Content = EmptyState.Make(list, L("In der Wortstudie „Alle Vorkommen“ wählen"), how);
     }
 

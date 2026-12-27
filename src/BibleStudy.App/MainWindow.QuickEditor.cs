@@ -238,7 +238,7 @@ public partial class MainWindow
             if (names.Count == 0) { se.Info.Text = L("Wähle mindestens einen Vault."); return; }
             SeSetVaults(names);
         };
-        se.Chooser.Children.Add(new TextBlock { Text = L("Welche Vaults willst du nebeneinander sehen?"), FontWeight = FontWeight.SemiBold, FontSize = 16 });
+        se.Chooser.Children.Add(new TextBlock { Text = L("Welche Vaults willst du nebeneinander sehen?"), FontWeight = FontWeight.SemiBold, FontSize = 16, TextWrapping = TextWrapping.Wrap });
         se.Chooser.Children.Add(new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Zwischen den gewählten Vaults kannst du Ordner und Markierungen hin und her schieben. Die Auswahl änderst du später über „Vaults …“.") });
         se.Chooser.Children.Add(ticks);
         se.Chooser.Children.Add(show);
@@ -253,7 +253,7 @@ public partial class MainWindow
         fly.Content = new StackPanel
         {
             Spacing = 10, MaxWidth = 420,
-            Children = { new TextBlock { Text = L("Welche Vaults willst du nebeneinander sehen?"), FontWeight = FontWeight.SemiBold }, new ScrollViewer { Content = ticks, MaxHeight = 360 }, ok },
+            Children = { new TextBlock { Text = L("Welche Vaults willst du nebeneinander sehen?"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, new ScrollViewer { Content = ticks, MaxHeight = 360 }, ok },
         };
         fly.ShowAt(anchor);
     }

@@ -154,7 +154,7 @@ public partial class MainWindow
         return b;
     }
 
-    TextBlock PickerHeading(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new(0, 4, 0, 8) };
+    TextBlock PickerHeading(string text) => new() { Text = text, FontWeight = FontWeight.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 8) };
 
     // ---- books --------------------------------------------------------------------------------------------------------
 
@@ -166,7 +166,7 @@ public partial class MainWindow
         // a book with several chapters is only entered once a chapter is chosen: picking the book alone must not jump to chapter 1 (that would replace the most recent place)
         if (book.NumberOfChapters > 1) ShowChapterPicker(chapterAnchor ?? ChapterBtn, book, chapter, c => { if (sameBook) ChapterBox.Value = c; else _ = GoToAsync(book.Id, c); });
         else BookBox.SelectedItem = book;
-    }, goTo: p => _ = GoToAsync(p.Book, p.Chapter, p.FromVerse));
+    }, goTo: p => _ = GoToPassageAsync(p));
 
     /// <summary>Book grid under any button. <paramref name="reset"/> adds a first tile (for a column that may follow the main text again).</summary>
     /// <paramref name="goTo"/>: a whole passage typed into the filter („Joh 3,16“, „John 3:16“, „Röm 8“) is offered as the first tile and

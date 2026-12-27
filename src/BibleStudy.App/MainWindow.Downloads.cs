@@ -38,6 +38,9 @@ public partial class MainWindow
 
     static bool HasFiles(string dir) => Directory.Exists(dir) && Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Any();
 
+    /// <summary>Every one of these files is there: a download that broke off after the first of two, or left half a file behind, does not count as loaded.</summary>
+    static bool HasAll(string dir, params string[] files) => files.All(f => File.Exists(Path.Combine(dir, f)));
+
     static int CountFiles(string dir, Func<string, bool> match) => Directory.Exists(dir) ? Directory.EnumerateFiles(dir).Count(f => match(Path.GetFileName(f))) : 0;
 
     static void DeleteDir(string dir) { try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
@@ -92,15 +95,15 @@ public partial class MainWindow
             MarkComplete(inter);
         }, ct), group, () => File.Exists(Path.Combine(inter, OfflineMarker)), () => DeleteDir(inter), 97, Basic: true));
         var strongs = CacheDir("strongs"); var step = CacheDir("step"); var bdb = CacheDir("bdb"); var lsj = CacheDir("lsj"); var tagnt = CacheDir("tagnt"); var macula = CacheDir("macula");
-        items.Add(new(L("Strong-Wörterbuch"), "", async (p, ct) => { await _strongs.LookupAsync("G1", ct); await _strongs.LookupAsync("H1", ct); }, group, () => HasFiles(strongs), () => DeleteDir(strongs), 3, Basic: true));
-        items.Add(new(L("Kurzlexikon (STEPBible)"), "", async (p, ct) => { await _step.LookupAsync("G1", ct); await _step.LookupAsync("H1", ct); }, group, () => HasFiles(step), () => DeleteDir(step), 8, Basic: true));
-        items.Add(new(L("BDB-Lexikon (Hebräisch)"), "", async (p, ct) => { _bdb ??= new BdbLexicon(_http, CacheDir()); await _bdb.DownloadAsync(ct); }, group, () => HasFiles(bdb), () => DeleteDir(bdb), 5, Basic: true));
-        items.Add(new(L("LSJ-Lexikon (Griechisch)"), "", async (p, ct) => { _lsj ??= new GreekLsj(_http, CacheDir()); await _lsj.DownloadAsync(ct); }, group, () => HasFiles(lsj), () => DeleteDir(lsj), 24, Basic: true));
+        items.Add(new(L("Strong-Wörterbuch"), "", async (p, ct) => { await _strongs.LookupAsync("G1", ct); await _strongs.LookupAsync("H1", ct); }, group, () => HasAll(strongs, "greek.js", "hebrew.js"), () => DeleteDir(strongs), 3, Basic: true));
+        items.Add(new(L("Kurzlexikon (STEPBible)"), "", async (p, ct) => { await _step.LookupAsync("G1", ct); await _step.LookupAsync("H1", ct); }, group, () => HasAll(step, "greek.txt", "hebrew.txt"), () => DeleteDir(step), 8, Basic: true));
+        items.Add(new(L("BDB-Lexikon (Hebräisch)"), "", async (p, ct) => { _bdb ??= new BdbLexicon(_http, CacheDir()); await _bdb.DownloadAsync(ct); }, group, () => HasAll(bdb, BdbLexicon.Files), () => DeleteDir(bdb), 5, Basic: true));
+        items.Add(new(L("LSJ-Lexikon (Griechisch)"), "", async (p, ct) => { _lsj ??= new GreekLsj(_http, CacheDir()); await _lsj.DownloadAsync(ct); }, group, () => HasAll(lsj, "tflsj.txt"), () => DeleteDir(lsj), 24, Basic: true));
         items.Add(new(L("Textkritik (Neues Testament)"), "", async (p, ct) =>
         {
             _variants ??= new TextVariants(_http, CacheDir());
             await _variants.DownloadAsync(ct);
-        }, group, () => File.Exists(Path.Combine(tagnt, "mat-jhn.txt")) && File.Exists(Path.Combine(tagnt, "act-rev.txt")), () => DeleteDir(tagnt), 29, Basic: true));
+        }, group, () => HasAll(tagnt, "mat-jhn.txt", "act-rev.txt"), () => DeleteDir(tagnt), 29, Basic: true));
         items.Add(new(L("Syntax und Morphologie (Griechisch)"), L("Für Syntaxbaum, Satzdiagramm, Grammatiksuche."), async (p, ct) =>
         {
             await _syntax.DownloadGreekAsync(Steps(p), ct);
@@ -322,7 +325,7 @@ public partial class MainWindow
                     status.Text = Note(i);
                     box.IsChecked = state[i];
                 }
-                catch (OperationCanceledException) { status.Text = L("Abgebrochen."); box.IsChecked = state[i]; break; }
+                catch (OperationCanceledException) when (cts.IsCancellationRequested) { status.Text = L("Abgebrochen."); box.IsChecked = state[i]; break; }
                 catch (Exception ex) { status.Text = L("Fehler: ") + NetError.Describe(ex); box.IsChecked = state[i]; failed++; }
             }
             summary.Text = (failed == 0 ? "" : L("{0} mit Fehler. ", failed)) + L("{0} geladen, {1} entfernt.", loaded, removed);

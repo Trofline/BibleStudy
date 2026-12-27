@@ -31,6 +31,21 @@ public sealed partial class CorpusVerse
     public string Word(int i, bool lower, bool accents) =>
         accents ? (lower ? ExactLower : Text).Substring(Words[i].Start, Words[i].Len) : Word(i, lower);
 
+    /// <summary>
+    /// True when a word fits, as it is written or as it may be written too: daß is dass, cœur is coeur, ещё is еще. Umlauts and accents count or not as in <see cref="Word(int, bool, bool)"/>.
+    /// </summary>
+    /// <param name="other">False when the search word has nothing of the other spelling in it: the beginning "das" is not in daß.</param>
+    public bool Fits(int i, bool lower, bool accents, bool other, Func<string, bool> test)
+    {
+        if (test(Word(i, lower, accents))) return true;
+        if (!other) return false;
+        _twoWays ??= SearchQuery.HasTwoSpellings(Text);
+        if (_twoWays is false) return false;
+        var word = Text.AsSpan(Words[i].Start, Words[i].Len);
+        return SearchQuery.HasTwoSpellings(word) && test(SearchQuery.Compare(SearchQuery.OtherSpelling(word.ToString()), lower, accents));
+    }
+    bool? _twoWays;
+
     // a letter with its marks (Hebrew points, combining accents) stays one word
     [GeneratedRegex(@"[\p{L}\p{N}][\p{L}\p{N}\p{M}]*")] private static partial Regex Tokens();
 }
@@ -147,6 +162,22 @@ public static class SearchEngine
         var results = sentence is { Unit: NearUnit.Sentence } ? RunSentence(scope, sentence, node is AndNode all ? all.Items.Where(i => !ReferenceEquals(i, sentence)).ToList() : [], ctx)
             : options.Range != 0 && node is AndNode { Items.Count: > 1 } and ? RunNear(scope, and, ctx) : RunSingle(scope, node, ctx);
         return new(results, null, false, ctx.Used.Count > 0 ? ctx.Used.OrderBy(x => x[0]).ThenBy(x => int.Parse(x[1..])).ToList() : null);
+    }
+
+    /// <summary>
+    /// For a search that found nothing: what it finds with the umlauts a keyboard does not have (Koenig: König), or without regard to accents (eternel: Éternel, corazon: corazón).
+    /// The words and options that found it; null when there is nothing either.
+    /// </summary>
+    public static (SearchOutcome Outcome, string Query, SearchOptions Options)? WithoutAccents(IReadOnlyList<CorpusVerse> corpus, string input, StrongIndex? strongs, SearchOptions options, IReadOnlyCollection<string>? books = null)
+    {
+        if (!options.Accents) return null;
+        if (Lang(options.Language) == "de")
+        {
+            var umlauts = SearchQuery.WithUmlauts(input);
+            if (umlauts != input && Run(corpus, umlauts, strongs, options, books) is { Results.Count: > 0 } german) return (german, umlauts, options);
+        }
+        var loose = options with { Accents = false };
+        return Run(corpus, input, strongs, loose, books) is { Results.Count: > 0 } found ? (found, input, loose) : null;
     }
 
     /// <summary>Turns the parts of a verse distance (WITHIN 2 VERSES) into plain AND parts and reports the distance: n verses, or -1 for the whole chapter.</summary>
@@ -407,8 +438,15 @@ public static class SearchEngine
         return true;
     }
 
-    /// <summary>Tests one word of the text against a search word: wildcards (*) or the chosen match mode.</summary>
+    /// <summary>Tests one word of the text against a search word: wildcards (*) or the chosen match mode. A search word with ß, œ or ё finds the other spelling too (daß: dass).</summary>
     static Func<string, bool> Matcher(string text, SearchOptions o)
+    {
+        if (!SearchQuery.HasTwoSpellings(text)) return OneMatcher(text, o);
+        var (own, other) = (OneMatcher(text, o), OneMatcher(SearchQuery.OtherSpelling(text), o));
+        return t => own(t) || other(t);
+    }
+
+    static Func<string, bool> OneMatcher(string text, SearchOptions o)
     {
         var q = SearchQuery.Compare(text, !o.CaseSensitive, o.Accents);
         if (SearchQuery.HasWildcard(q)) return SearchQuery.WildcardRegex(q).IsMatch;
@@ -425,10 +463,11 @@ public static class SearchEngine
     {
         if (SearchQuery.HasNoSpaces(text) && !SearchQuery.HasWildcard(text.Trim('*'))) return Inside(text.Trim('*'), v, c, spans);
         if (!c.Matchers.TryGetValue(text, out var test)) c.Matchers[text] = test = Matcher(text, c.Options);
+        var other = SearchQuery.MayBeOtherSpelling(text);
         var hit = false;
         for (var i = 0; i < v.Words.Length; i++)
         {
-            if (!test(v.Word(i, !c.Options.CaseSensitive, c.Options.Accents))) continue;
+            if (!v.Fits(i, !c.Options.CaseSensitive, c.Options.Accents, other, test)) continue;
             hit = true; spans.Add(v.Words[i]);
         }
         return hit;
@@ -504,17 +543,29 @@ public static class SearchEngine
     {
         var cs = c.Options.CaseSensitive;
         if (!c.Phrases.TryGetValue(node, out var q))
-            c.Phrases[node] = q = node.Words.Select(w => SearchQuery.Compare(w, !cs, c.Options.Accents)).Select<string, Func<string, bool>>((f, i) =>
-                SearchQuery.HasWildcard(f) ? SearchQuery.WildcardRegex(f).IsMatch
-                // (without spaces a "word" is a clause: the phrase may begin in the middle of the first and end in the middle of the last)
-                : SearchQuery.HasNoSpaces(f) && i == 0 ? t => t.EndsWith(f, StringComparison.Ordinal)
-                : SearchQuery.HasNoSpaces(f) && i == node.Words.Count - 1 ? t => t.StartsWith(f, StringComparison.Ordinal)
-                : t => t == f).ToArray();
+        {
+            Func<string, bool> Test(string word, int i)
+            {
+                var f = SearchQuery.Compare(word, !cs, c.Options.Accents);
+                return SearchQuery.HasWildcard(f) ? SearchQuery.WildcardRegex(f).IsMatch
+                    // (without spaces a "word" is a clause: the phrase may begin in the middle of the first and end in the middle of the last)
+                    : SearchQuery.HasNoSpaces(f) && i == 0 ? t => t.EndsWith(f, StringComparison.Ordinal)
+                    : SearchQuery.HasNoSpaces(f) && i == node.Words.Count - 1 ? t => t.StartsWith(f, StringComparison.Ordinal)
+                    : t => t == f;
+            }
+            c.Phrases[node] = q = node.Words.Select((w, i) =>
+            {
+                var own = Test(w, i);
+                if (!SearchQuery.HasTwoSpellings(w)) return own;
+                var other = Test(SearchQuery.OtherSpelling(w), i);
+                return t => own(t) || other(t);
+            }).ToArray();
+        }
         var hit = false;
         for (var i = 0; i + q.Length <= v.Words.Length; i++)
         {
             var ok = true;
-            for (var k = 0; k < q.Length && ok; k++) ok = q[k](v.Word(i + k, !cs, c.Options.Accents));
+            for (var k = 0; k < q.Length && ok; k++) ok = v.Fits(i + k, !cs, c.Options.Accents, true, q[k]);
             if (!ok) continue;
             hit = true;
             var last = v.Words[i + q.Length - 1];
@@ -565,11 +616,17 @@ public static class SearchEngine
     {
         var german = Lang(c.Options.Language) == "de";
         var lower = l.IgnoreCase || !german;   // capitals tell nouns in German only: elsewhere "Love" at the start of a sentence is love
-        if (!c.Lemmas.TryGetValue(l, out var test)) c.Lemmas[l] = test = german ? LemmaMatcher(l, c.Options.Accents) : OtherLemma(l.Pattern, Lang(c.Options.Language), c.Options.Accents);
+        if (!c.Lemmas.TryGetValue(l, out var test))
+        {
+            Func<string, bool> For(string pattern) => german ? LemmaMatcher(l with { Pattern = pattern }, c.Options.Accents) : OtherLemma(pattern, Lang(c.Options.Language), c.Options.Accents);
+            test = For(l.Pattern);
+            if (SearchQuery.HasTwoSpellings(l.Pattern)) { var (own, other) = (test, For(SearchQuery.OtherSpelling(l.Pattern))); test = t => own(t) || other(t); }
+            c.Lemmas[l] = test;
+        }
         var hit = false;
         for (var i = 0; i < v.Words.Length; i++)
         {
-            if (!test(v.Word(i, lower, c.Options.Accents))) continue;
+            if (!v.Fits(i, lower, c.Options.Accents, true, test)) continue;
             hit = true; spans.Add(v.Words[i]);
         }
         return hit;
@@ -694,7 +751,7 @@ public static class SearchEngine
         var isVerb = lowerStart && pattern.Length > 4 && (pattern.EndsWith("en", StringComparison.Ordinal) || shortStem);
         var stem = isVerb ? (shortStem ? pattern[..^1] : pattern[..^2]) : pattern;
         var irregular = Irregular.FirstOrDefault(kv => SearchQuery.Compare(kv.Key, l.IgnoreCase, accents) == pattern).Value;
-        var forms = irregular?.Select(f => SearchQuery.Compare(f, l.IgnoreCase, accents)).ToHashSet() ?? [];
+        var forms = irregular?.SelectMany(f => new[] { f, SearchQuery.OtherSpelling(f) }).Select(f => SearchQuery.Compare(f, l.IgnoreCase, accents)).ToHashSet() ?? [];   // (aß, in Switzerland ass)
 
         // the stems with their endings; a noun also with umlaut (Haus → Häuser, Vater → Väter)
         var stems = new List<(string Stem, string[] Endings)>();
