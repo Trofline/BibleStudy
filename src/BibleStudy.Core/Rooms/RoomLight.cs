@@ -8,7 +8,10 @@ namespace BibleStudy.Core.Rooms;
 /// </summary>
 static class RoomLight
 {
-    static readonly Vector3[] Around = Directions(22);
+    /// <summary>The browser runs the program much more slowly and on one thread: fewer looks around and no finer pieces at the edges of shadows.</summary>
+    static readonly bool Simple = OperatingSystem.IsBrowser();
+
+    static readonly Vector3[] Around = Directions(Simple ? 6 : 22);
 
     static Vector3[] Directions(int n)
     {
@@ -173,6 +176,7 @@ static class RoomLight
         
         void All(float step, int finer)
         {
+            if (Simple) finer = 0;
             var rest = f.Corners;
             for (var iu = (int)MathF.Floor(uLo / step + 1e-4f); rest.Length > 2 && iu * step < uHi - 1e-5f; iu++)
             {
