@@ -125,6 +125,12 @@ assert.ok(newer("2.0.10", "2.0.9") && !newer("2.0.9", "2.0.9") && newer("2.1", "
   await r.ring();
   assert.equal(calls.length, 0);
 
+  // the token of the feedback does when there is none of its own
+  r = start({ ERRORS_REPO: "me/errors", GITHUB_TOKEN: "secret" });
+  await r.add(report());
+  await r.ring();
+  assert.deepEqual(calls, ["GET ", "POST /issues"]);
+
   const longest = issue({ first: now, last: now, reports: 1, times: 1, versions: "{}", systems: "{}", sample: JSON.stringify(report({ types: ["A".repeat(200) + " 1"], place: "a".repeat(80) + ".cs:1 " + "b".repeat(80) })) });
   assert.ok(longest.title.length <= 256, "GitHub takes no longer title");
   globalThis.fetch = realFetch; Date.now = realNow; console.error = realError;

@@ -30,7 +30,8 @@ class_name = "Reports"
 # Feedback without a GitHub account opens issues here. The token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
 [vars]
 GITHUB_REPO = "Trofline/BibleStudy"
-# The error reports open issues here. It must be a private repository (the relay checks). Its own secret:  npx wrangler secret put ERRORS_TOKEN
+# The error reports open issues here. It must be a private repository (the relay checks). GITHUB_TOKEN needs access to it too,
+# or it gets a secret of its own:  npx wrangler secret put ERRORS_TOKEN
 ERRORS_REPO = "Trofline/BibleStudy-errors"
 
 # SQLite-backed Durable Objects are part of the free Workers plan
