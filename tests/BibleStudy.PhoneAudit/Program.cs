@@ -307,6 +307,18 @@ foreach (var (w, h) in sizes)
             Func("Hilfe: alle Funktionen stehen da und erklären sich", listed == BibleStudy.Core.Features.FeatureGuide.All.Count && features.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == "Mehr › Gehe zu und Befehle"), $"{listed} Zeilen");
             Call("OnPhoneBack"); Settle(500);
             Func("Hilfe: Zurück führt von den Funktionen zur Hilfe", !features.IsVisible && win.FindControl<Button>("TourBtn")!.IsEffectivelyVisible, $"{features.IsVisible}");
+            // the row of views: the open one stands in it to be seen, also the last one of a long row
+            foreach (var (tab, label) in new[] { ("StatsTab", "Statistik"), ("SynopsisTab", "Synopse"), ("PlanTab", "Lesepläne") })
+            {
+                if (typeof(MainWindow).GetField(tab, All)?.GetValue(null) is not int index) { Func($"Ansicht „{label}“ gefunden", false, tab); continue; }
+                Call("RevealSideTab", index); Settle(700);
+                var chosen = win.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("seg") && b.Classes.Contains("active") && b.IsEffectivelyVisible && b.Tag is int t && t == index);
+                var x = chosen?.TranslatePoint(default, win)?.X ?? -1;
+                Func($"Ansichten-Reihe: „{label}“ ist zu sehen", chosen is not null && x >= 0 && x + chosen.Bounds.Width <= w, $"x={x:0}..{x + (chosen?.Bounds.Width ?? 0):0} von {w}");
+            }
+            // a book the open Bible does not contain has a name all the same
+            var missing = (string)Call("Label", new VerseRef("COL", 1, 16))!;
+            Func("Buch, das der Bibel fehlt, hat einen Namen", !missing.Contains("COL"), missing);
             // the title at the top: the book picker takes a whole passage too
             CloseAll(); Call("ShowReader"); Settle(300);
             Call("ShowBookPicker", pTitle, pTitle); Settle(600);
