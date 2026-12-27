@@ -89,7 +89,7 @@ public partial class MainWindow
         foreach (var hex in new[] { "" }.Concat(PresetColors).Concat(_settings.CustomSubColors))
         {
             var chosen = NormalizeHex(_settings.SubMarkColor) is { } cur ? string.Equals(cur, hex, StringComparison.OrdinalIgnoreCase) : hex.Length == 0;
-            var dot = new Border
+            var dot = new PressCard
             {
                 Width = 26, Height = 26, CornerRadius = new(13), Margin = new(0, 0, 8, 6), Cursor = new Cursor(StandardCursorType.Hand),
                 BorderThickness = new(chosen ? 3 : 1), BorderBrush = chosen ? Res("BsText") : Res("BsBorder"),
@@ -97,15 +97,17 @@ public partial class MainWindow
             if (hex.Length == 0) dot.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccent")); else dot.Background = new SolidColorBrush(MarkColor(hex));
             ToolTip.SetTip(dot, hex.Length == 0 ? L("Akzentfarbe") : hex);
             var captured = hex;
+            dot.Act = () => ChangeSubMarkColor(captured);
             dot.OnPress((_, _) => ChangeSubMarkColor(captured));
             SubMarkPanel.Children.Add(dot);
         }
-        var add = new Border
+        var add = new PressCard
         {
             Width = 26, Height = 26, CornerRadius = new(13), Margin = new(0, 0, 8, 6), Cursor = new Cursor(StandardCursorType.Hand), BorderThickness = new(1), BorderBrush = Res("BsBorder"),
             Child = new TextBlock { Text = "+", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, FontSize = 16 },
         };
         ToolTip.SetTip(add, L("Eigene Farbe wählen"));
+        add.Act = () => ShowCustomSubMarkColor();
         add.OnPress((_, _) => ShowCustomSubMarkColor());
         SubMarkPanel.Children.Add(add);
     }
