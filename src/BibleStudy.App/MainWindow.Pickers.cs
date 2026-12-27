@@ -154,7 +154,7 @@ public partial class MainWindow
         return b;
     }
 
-    TextBlock PickerHeading(string text) => new() { Text = text, FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new(0, 4, 0, 8) };
+    TextBlock PickerHeading(string text) => new() { Text = text, FontWeight = FontWeight.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 8) };
 
     // ---- books --------------------------------------------------------------------------------------------------------
 

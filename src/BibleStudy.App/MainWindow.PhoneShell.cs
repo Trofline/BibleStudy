@@ -571,7 +571,7 @@ public partial class MainWindow
         foreach (var b in buttons.Children.OfType<Control>()) b.Margin = default;
         top.Spacing = 6;
         top.Margin = new Thickness(0, 0, 0, 4);
-        DocListPanel.Margin = new Thickness(8, 8, 4, 6);
+        DocListPanel.Margin = new Thickness(8, 8, 8, 6);
         // the word above the chips
         foreach (var t in top.Children.OfType<TextBlock>().Where(t => t.Classes.Contains("eyebrow"))) t.IsVisible = false;
         // the chips: one row that scrolls sideways
