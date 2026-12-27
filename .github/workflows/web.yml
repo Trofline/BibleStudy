@@ -1,0 +1,54 @@
+# BibleStudy in the browser: the whole program as WebAssembly (src/BibleStudy.Web), built after every merge into main.
+# The page itself is docs/web (GitHub Pages). The built program (about 60 MB) must not grow the main branch: it goes into the branch
+# "web-build", which always holds the newest build only (two commits: the files, and current.json with the number of the first one).
+# The page loads the files of exactly that commit through jsDelivr. A pull request only tests that it still builds.
+name: Browser
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/BibleStudy.App/**", "src/BibleStudy.Core/**", "src/BibleStudy.Web/**", "docs/handbook/**", "docs/handbuch/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["src/BibleStudy.Web/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to update the branch web-build
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: WebAssembly tools
+        # the runner also brings newer SDKs, whose tools do not build a net10.0 program
+        run: |
+          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          dotnet workload install wasm-tools
+      - name: Build
+        run: dotnet publish src/BibleStudy.Web -c Release -o out -p:CompressionEnabled=false
+      - name: Update the branch web-build
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir site && cp -r out/wwwroot/_framework site/ && cp LICENSE THIRD-PARTY-NOTICES.md site/
+          find site -name '*.map' -delete
+          cd site
+          git init -q -b web-build
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Browser build of ${GITHUB_SHA}"
+          echo "{ \"commit\": \"$(git rev-parse HEAD)\", \"source\": \"${GITHUB_SHA}\" }" > current.json
+          git add current.json && git commit -q -m "Point to this build"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q --force "https://github.com/${GITHUB_REPOSITORY}.git" web-build
