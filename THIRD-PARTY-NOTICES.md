@@ -12,7 +12,7 @@ The license of each translation or commentary is shown in the program next to th
 | Berean Standard Bible and interlinear | Hebrew/Greek word data | Public domain |
 | Open Cross Reference data (OpenBible.info) | Cross references | CC BY 4.0 |
 | [Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) (Robert Rouse) | People, places, family tree; the timeline is an adaptation bundled as `src/BibleStudy.Core/Data/timeline.txt` (names in five languages, corrections and further events; the changes are listed at its top), itself under the same license; the ids in `src/BibleStudy.Core/Data/person_names.txt` (names of the persons in four languages, built by `tools/PersonNames/build_person_names.py`) | CC BY-SA 4.0 |
-| [MACULA Greek / Hebrew](https://github.com/Clear-Bible) (Clear Bible, Biblica) | Morphology and syntax trees | CC BY 4.0 |
+| [MACULA Greek / Hebrew](https://github.com/Clear-Bible) (Clear Bible, Biblica) | Morphology and syntax trees; base forms and Septuagint equivalents for the echoes (`Data/echo_words.tsv.gz`, shipped with the app) | CC BY 4.0 |
 | Easton's Bible Dictionary (via Theographic) | Bible dictionary | Public domain (1897) |
 | STEPBible lexicon (Tyndale House, Cambridge) | Strong's dictionary | CC BY 4.0 |
 | [STEPBible TAHOT](https://github.com/STEPBible/STEPBible-Data) (Tyndale House, Cambridge) | Word for word in the Hebrew New Testament: a table of the Old Testament's Hebrew word forms with meaning, Strong's number and grammar, bundled as `src/BibleStudy.Core/Data/hebrew_forms.tsv.gz` (built by `tools/HebrewForms/build_hebrew_forms.py`) | CC BY 4.0 |

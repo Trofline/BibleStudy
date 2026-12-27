@@ -41,7 +41,7 @@ public partial class MainWindow
         return all.Where(g => g.Name != "Studium" && g.Name != "Lernen").Select(g => g.Name switch
         {
             "Suchen" => g with { Tabs = Pick(0, StrongTab) },
-            "Vers" => g with { Tabs = Pick(GuideTab, 3, PericopeTab, SentenceTab, GrundtextTab, 4, 5, AnalysisTab) },
+            "Vers" => g with { Tabs = Pick(GuideTab, 3, PericopeTab, SentenceTab, GrundtextTab, 4, EchoTab, 5, AnalysisTab) },
             "Planen" => g with { Tabs = [.. g.Tabs, .. Pick(LearnTab)] },
             _ => g,
         }).ToArray();
@@ -119,6 +119,7 @@ public partial class MainWindow
         [
             new(PericopeTab, K("Perikope"), L("Ein Abschnitt in Bildern: Wortarten, Verbformen, Schlüsselwörter und wo sie vorkommen, Rhythmus der Verse, Satzbau und Verbindungen der Sätze.")),
             new(SentenceTab, K("Satzdiagramm"), L("Der Satz des angeklickten Verses als klassisches Satzdiagramm: Subjekt, Verb, Objekt auf der Linie, alles andere darunter. Aus den Syntaxdaten des griechischen und hebräischen Textes.")),
+            new(EchoTab, K("Echos"), L("Verse, die im Hebräischen oder Griechischen dieselben seltenen Wörter oder Wendungen haben wie der angeklickte Vers.")),
             new(AnalysisTab, K("Analyse"), L("Werkzeuge zum besseren Verstehen: Schlüsselwörter, einmalige Wörter, verwandte Wörter und wo ein Wort in der Bibel vorkommt.")),
             new(SynopsisTab, K("Synopse"), L("Die Evangelien nebeneinander: dieselbe Begebenheit bei Matthäus, Markus, Lukas und Johannes, Unterschiede farbig.")),
         ], Windowed: true),
@@ -262,7 +263,7 @@ public partial class MainWindow
             if (SideTabs.SelectedItem is TabItem { Content: Control page }) AnimateIn(page, 10, 0);
             if (SideTabs.SelectedIndex == AnalysisTab) BuildAnalysisUi();
             else if (SideTabs.SelectedIndex == CollabTab) TabShown(CollabTab);
-            else if (SideTabs.SelectedIndex is SentenceTab or PericopeTab) TabShown(SideTabs.SelectedIndex);
+            else if (SideTabs.SelectedIndex is SentenceTab or PericopeTab or EchoTab) TabShown(SideTabs.SelectedIndex);
             else if (SideTabs.SelectedIndex == 2 && _notesStale) RefreshNotesTree();
             else if (SideTabs.SelectedIndex is ExplorerTab or BookmarksTab or QuickTab) TabShown(SideTabs.SelectedIndex);   // they build their content on showing
             SyncNav();

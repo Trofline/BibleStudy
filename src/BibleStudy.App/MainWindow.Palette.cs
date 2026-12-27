@@ -121,6 +121,7 @@ public partial class MainWindow
         yield return C(L("Meine Übersetzung"), () => ShowTranslateAsync(), IcoTranslate) with { Sub = L("Die Bibel selbst aus dem Grundtext übersetzen") };
         yield return C(L("Satzdiagramm"), () => Side(SentenceTab), IcoHash);
         yield return C(L("Perikopen-Analyse"), () => Side(PericopeTab));
+        yield return C(L("Echos im Grundtext"), () => Side(EchoTab), IcoLink) with { Sub = L("Verse mit denselben seltenen Wörtern") };
         yield return C(L("Chiasmus-Finder"), ShowChiasmFinderAsync);
         yield return C(L("Auswendig lernen"), () => Work("Planen", MemoryTab), IcoStar);
         yield return C(L("Gemeinsam studieren"), () => Side(CollabTab), IcoUsers);

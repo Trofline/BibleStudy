@@ -83,6 +83,7 @@ public partial class MainWindow
         else if (index == 2 && _notesStale) RefreshNotesTree();
         else if (index == SentenceTab) _ = ShowSentenceAsync(true);
         else if (index == PericopeTab) _ = ShowPericopeAsync(false);
+        else if (index == EchoTab) _ = ShowEchoesAsync();
         else if (index == HandbookTab) BuildHandbookUi();
         else if (index == ExplorerTab) { BuildExplorer(); RefreshExplorer(); ExplorerHost.Focus(); }
         else if (index == MaterialsTab) BuildMaterials();
