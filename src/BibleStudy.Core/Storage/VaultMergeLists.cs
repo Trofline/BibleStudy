@@ -30,6 +30,8 @@ public sealed partial class VaultStore
         new("canvases", "t.uid", ["title", "gone", "changed"], Stamped: true),
         new("canvas_cards", "t.uid", ["kind", "x", "y", "w", "h", "z", "text", "ref", "color", "gone", "changed"], Stamped: true),
         new("canvas_arrows", "t.uid", ["a", "b", "text", "color", "ends", "gone", "changed"], Stamped: true),
+        // a quiet time: what was written to it can change
+        new("devotions", "t.uid", ["day", "book", "chapter", "verse", "words", "text", "gone", "changed"], Stamped: true),
     ];
 
     sealed record ListRow(long Id, object?[] Values);

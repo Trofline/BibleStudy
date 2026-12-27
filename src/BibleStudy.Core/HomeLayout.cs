@@ -7,7 +7,7 @@ namespace BibleStudy.Core;
 public static class HomeLayout
 {
     public const string Hero = "hero", Greeting = "hero.greeting", Continue = "hero.continue", Progress = "hero.progress";
-    public const string Daily = "daily", Journey = "journey";
+    public const string Devotion = "devotion", Daily = "daily", Journey = "journey";
     public const string Discover = "discover", Globe = "discover.globe", Lineage = "discover.lineage", Art = "discover.art", Rooms = "discover.rooms";
     /// <summary>The views a person can add to "Entdecken". What follows the dot is also the name of the command that opens the view.</summary>
     public const string Graph = "discover.graph", Map = "discover.map", Timeline = "discover.timeline", Family = "discover.family", Canvas = "discover.canvas", Translate = "discover.translate", Knowledge = "discover.knowledge";
@@ -17,6 +17,7 @@ public static class HomeLayout
     public static readonly IReadOnlyList<(string Id, string[] Parts)> Blocks =
     [
         (Hero, [Greeting, Continue, Progress]),
+        (Devotion, []),
         (Daily, []),
         (Journey, []),
         (Discover, [Globe, Lineage, Art, Rooms, Graph, Map, Timeline, Family, Canvas, Translate, Knowledge]),

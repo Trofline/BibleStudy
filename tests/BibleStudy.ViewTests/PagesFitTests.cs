@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using BibleStudy.App;
 
@@ -38,6 +39,31 @@ public class PagesFitTests
     {
         var v = new TimelineView();
         typeof(TimelineView).GetMethod("Pick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(v, [BibleStudy.Core.Models.Timeline.Load().Items.First(i => i.Id == "own-red-sea")]);
+        return v;
+    });
+    /// <summary>The quiet time from its first step to the last: the bar with its steps and the buttons at the foot stay in view.</summary>
+    [Theory, InlineData(0), InlineData(1), InlineData(3), InlineData(4)]
+    public void Devotion(int steps) => Fits<BookScene>("devotion", () =>
+    {
+        const string words = "Und ob ich schon wanderte im finstern Tal, fürchte ich kein Unglück; denn du bist bei mir.";
+        var psalm = new BibleStudy.Core.Models.VerseRef("PSA", 23, 4); var kept = new List<BibleStudy.Core.Storage.Devotion> { new(1, "old", DateTime.Today.AddYears(-1), psalm, words, "Danke") };
+        var v = new DevotionView
+        {
+            From = new DevotionView.Source
+            {
+                Font = () => Avalonia.Media.FontFamily.Default, Passages = () => [new("Leseplan", "Psalm 23", "PSA", 23)], Load = _ => Task.FromResult<IReadOnlyList<(int, string)>>([(4, words)]),
+                Scene = (_, _) => null, Label = r => $"Psalm {r.Chapter},{r.Verse}", Ago = _ => "vor einem Jahr", Entries = () => kept, Change = (_, _) => { }, Delete = (_, _) => { }, Pray = (_, _) => { }, IsRead = _ => false, MarkRead = _ => { },
+                Save = (r, w, t) => { kept.Insert(0, new(2, "new", DateTime.Today, r, w, t)); return "new"; },
+            },
+        };
+        void Click(Func<Button, bool> which) => v.GetLogicalDescendants().OfType<Button>().First(which).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        v.Open();
+        for (var i = 0; i < steps; i++)
+        {
+            if (i == 2) Click(b => Avalonia.Automation.AutomationProperties.GetName(b)?.StartsWith("4 ") == true);
+            Click(b => b.Classes.Contains("primary"));
+        }
+        if (steps == 4) Assert.Equal(2, kept.Count);
         return v;
     });
     [Fact] public void Map() => Fits<MapCanvas>("map", () => new MapView());

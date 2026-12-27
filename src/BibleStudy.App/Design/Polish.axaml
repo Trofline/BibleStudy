@@ -194,12 +194,24 @@
         <Setter Property="Margin" Value="2,1" />
     </Style>
 
+    <!-- number and date fields: as round as the text fields, the small arrows without boxes of their own -->
+    <Style Selector="NumericUpDown, CalendarDatePicker, ButtonSpinner">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
+    </Style>
+    <Style Selector="ButtonSpinner /template/ RepeatButton">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
+    </Style>
+
     <!-- folding areas: rounded and the content fades in when opened -->
     <Style Selector="Expander">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
     </Style>
     <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusM}" />
+        <Setter Property="Background" Value="{DynamicResource BsSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BsBorder}" />
     </Style>
     <Style Selector="Expander:expanded /template/ Border#ExpanderContent">
         <Style.Animations>
