@@ -36,7 +36,7 @@ Works offline. No account. No ads. Open source.</p>
     <td align="center"><a href="#install-on-macos">Install guide</a><br><sub>2 minutes</sub></td>
     <td align="center"><a href="#install-on-linux">Install guide</a><br><sub>2 minutes</sub></td>
     <td align="center"><a href="#install-on-android">Install guide</a><br><sub>1 minute · beta</sub></td>
-    <td align="center"><a href="#install-on-iphone">Install guide</a><br><sub>10 minutes · beta</sub></td>
+    <td align="center"><a href="#install-on-iphone">Install guide</a><br><sub>15 minutes · beta</sub></td>
   </tr>
 </table>
 
@@ -50,28 +50,61 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/img/reading.png"><img src="docs/img/reading.png" alt="Reading Daniel 7 with word study: the Aramaic word, its meaning, and where it occurs across the Bible"></a></td>
-    <td width="50%"><a href="docs/img/original-text.png"><img src="docs/img/original-text.png" alt="Original text word by word with dictionary"></a></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-highlights-dark.webp"><img src="docs/img/pc-highlights-light.webp" alt="John 15 with highlights in three colors"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-original-dark.webp"><img src="docs/img/pc-original-light.webp" alt="John 1 with word study and the Greek words with their meanings"></picture></td>
   </tr>
   <tr>
-    <td align="center"><b>Read with word study</b><br><sub>Tap a word: original word, meaning, every place it occurs</sub></td>
-    <td align="center"><b>Original text, word by word</b><br><sub>Greek and Hebrew with grammar and dictionary</sub></td>
+    <td align="center"><b>Read and highlight</b><br><sub>A quiet page, with landscapes that follow the time of day</sub></td>
+    <td align="center"><b>Original text, word by word</b><br><sub>Greek and Hebrew with pronunciation, meaning and dictionary</sub></td>
   </tr>
   <tr>
-    <td><a href="docs/img/occurrences.png"><img src="docs/img/occurrences.png" alt="Where a word occurs across the Old Testament"></a></td>
-    <td><a href="docs/img/arc.png"><img src="docs/img/arc.png" alt="Arc diagram of cross-references"></a></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-parallel-dark.webp"><img src="docs/img/pc-parallel-light.webp" alt="Romans 8 in three translations side by side"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-document-dark.webp"><img src="docs/img/pc-document-light.webp" alt="A study document with linked Bible references"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Translations side by side</b><br><sub>The verses stay level, so you read straight across</sub></td>
+    <td align="center"><b>Your own studies</b><br><sub>Type a reference and it links itself to the verse</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-globe-dark.webp"><img src="docs/img/pc-globe-light.webp" alt="The journey of Abraham on the Bible globe"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-tabernacle-dark.webp"><img src="docs/img/pc-tabernacle-light.webp" alt="The gate of the tabernacle in 3D"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Bible globe</b><br><sub>Follow Abraham, Moses and Paul station by station</sub></td>
+    <td align="center"><b>Places in 3D (beta)</b><br><sub>Walk through the tabernacle, the temples and Noah’s ark</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-timeline-dark.webp"><img src="docs/img/pc-timeline-light.webp" alt="Timeline from creation to the early church"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-family-dark.webp"><img src="docs/img/pc-family-light.webp" alt="Family tree around David"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Timeline</b><br><sub>Events, lives, kings and prophets on one line</sub></td>
+    <td align="center"><b>Family tree</b><br><sub>Any person in the middle, tap a name to move on</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/img/occurrences.png"><img src="docs/img/occurrences.png" alt="Where a word occurs across the Old Testament"></a></td>
+    <td width="50%"><a href="docs/img/arc.webp"><img src="docs/img/arc.webp" alt="Arc diagram of cross-references"></a></td>
   </tr>
   <tr>
     <td align="center"><b>Where a word occurs</b><br><sub>Spread across books and chapters at a glance</sub></td>
     <td align="center"><b>Cross-references as arcs</b><br><sub>How a passage links through the whole Bible</sub></td>
   </tr>
+</table>
+
+**And on the phone:**
+
+<table>
   <tr>
-    <td><a href="docs/img/network.png"><img src="docs/img/network.png" alt="Network of verses, words and people"></a></td>
-    <td><a href="docs/img/family-tree.png"><img src="docs/img/family-tree.png" alt="Family tree of Bible people"></a></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-john-dark.webp"><img src="docs/img/phone-john-light.webp" alt="John 1 on a phone"></picture></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-highlights-dark.webp"><img src="docs/img/phone-highlights-light.webp" alt="Highlights in John 15 on a phone"></picture></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-globe-dark.webp"><img src="docs/img/phone-globe-light.webp" alt="The journey of Abraham on a phone"></picture></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-tabernacle-dark.webp"><img src="docs/img/phone-tabernacle-light.webp" alt="The tabernacle in 3D on a phone"></picture></td>
   </tr>
   <tr>
-    <td align="center"><b>Networks</b><br><sub>Verses, words, people and topics as a graph</sub></td>
-    <td align="center"><b>Family tree</b><br><sub>Bible people and how they are related</sub></td>
+    <td align="center"><b>Read</b></td>
+    <td align="center"><b>Highlight</b></td>
+    <td align="center"><b>Journeys</b></td>
+    <td align="center"><b>Places in 3D</b></td>
   </tr>
 </table>
 
