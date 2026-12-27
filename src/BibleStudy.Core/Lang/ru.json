@@ -200,6 +200,14 @@
   "Wie wendest du ihn heute an?": "Как вы примените его сегодня?",
   "Wieder offen": "Снова открыт",
   "Wo ist der Wendepunkt der Geschichte?": "Где поворотный момент истории?",
+  "Lizenz": "Лицензия",
+  "Herkunft": "Происхождение",
+  "Nr. {0}": "№ {0}",
+  "Gedanken:": "Мысли:",
+  "{0} Tage": "{0} дней",
+  "Free Use Bible API (AO Lab) mit den Texten der jeweiligen Herausgeber": "Free Use Bible API (AO Lab) с текстами соответствующих издателей",
+  "MACULA Greek / Hebrew, Biblica und Clear Bible": "MACULA Greek / Hebrew, Biblica и Clear Bible",
+  "Piper (rhasspy) und die Sprecher der Stimmen, u. a. Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)": "Piper (rhasspy) и дикторы голосов, среди них Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)",
   "Wofür bist du diese Woche dankbar? Was belastet dich?": "За что вы благодарны на этой неделе? Что вас тяготит?",
   "Wurzel {0}: ": "Корень {0}: ",
   "Wurzel:H6": "Root:H6",
@@ -5868,12 +5876,5 @@
   "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "Хранилище — как папка: пометки, заметки, документы и списки всегда относятся ровно к одному. Прочитанное считается для всех. Нажмите на хранилище, чтобы открыть его.",
   "Wer zuerst antwortet": "Кто отвечает первым",
   "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Формат, язык и названия книг распознаются, и результат виден до сохранения",
-  "Lizenz": "Лицензия",
-  "Herkunft": "Происхождение",
-  "Nr. {0}": "№ {0}",
-  "Gedanken:": "Мысли:",
-  "{0} Tage": "{0} дней",
-  "Free Use Bible API (AO Lab) mit den Texten der jeweiligen Herausgeber": "Free Use Bible API (AO Lab) с текстами соответствующих издателей",
-  "MACULA Greek / Hebrew, Biblica und Clear Bible": "MACULA Greek / Hebrew, Biblica и Clear Bible",
-  "Piper (rhasspy) und die Sprecher der Stimmen, u. a. Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)": "Piper (rhasspy) и дикторы голосов, среди них Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)"
+  "Beschädigt und ausgelassen: {0}.": "Повреждены и пропущены: {0}."
 }

@@ -65,7 +65,7 @@ public partial class MainWindow
     }
 
     /// <summary>Saves the changed guest vaults under the names they had at home, so that they can be mixed in there.</summary>
-    internal void SaveGuestWorkTo(string path, IReadOnlyList<string> vaults)
+    internal bool SaveGuestWorkTo(string path, IReadOnlyList<string> vaults)
     {
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var list = new List<(string, string)>();
@@ -77,7 +77,7 @@ public partial class MainWindow
             for (var n = 2; !used.Add(name); n++) name = $"{origin} ({n})";
             list.Add((source, name));
         }
-        WriteVaultsZip(path, list, true);
+        return WriteVaultsZip(path, list, true);
     }
 
     /// <summary>True when closing may go on: nothing changed, the work is saved, or the user lets it go.</summary>
@@ -104,8 +104,7 @@ public partial class MainWindow
             });
             await using var target = await file.SaveTargetAsync();
         if (target?.Path is not { } path) return;   // cancelled: nothing is lost, the program stays open
-            SaveGuestWorkTo(path, changed);
-            if (!File.Exists(path)) return;   // the message in the settings says why
+            if (!SaveGuestWorkTo(path, changed)) return;   // the guest vaults would be deleted now: the program stays open (the message in the settings says why)
         }
         _guestAsked = true;
         Dispatcher.UIThread.Post(Close, DispatcherPriority.Background);

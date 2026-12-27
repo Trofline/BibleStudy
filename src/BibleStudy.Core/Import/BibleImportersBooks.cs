@@ -116,9 +116,11 @@ public static partial class BibleImporters
                 var dir = opfPath.Contains('/') ? opfPath[..(opfPath.LastIndexOf('/') + 1)] : "";
                 var manifest = new Dictionary<string, string>();   // (badly made books use an id twice: the first one counts)
                 foreach (var e in opf.Descendants().Where(e => e.Name.LocalName == "item")) manifest.TryAdd((string?)e.Attribute("id") ?? "", Uri.UnescapeDataString((string?)e.Attribute("href") ?? ""));
+                // a page named with other capitals or another form of "ä" than the file has was left out, and its chapters with it, without a word
+                ZipArchiveEntry? Page(string name) => zip.GetEntry(name) ?? zip.Entries.FirstOrDefault(e => string.Equals(e.FullName.Normalize(), name.Normalize(), StringComparison.OrdinalIgnoreCase));
                 var ordered = new List<ZipArchiveEntry>();
                 foreach (var itemref in opf.Descendants().Where(e => e.Name.LocalName == "itemref"))
-                    if (manifest.TryGetValue((string?)itemref.Attribute("idref") ?? "", out var href) && zip.GetEntry(NormalizePath(dir + href)) is { } page && !ordered.Contains(page)) ordered.Add(page);
+                    if (manifest.TryGetValue((string?)itemref.Attribute("idref") ?? "", out var href) && Page(NormalizePath(dir + href.Split('#')[0])) is { } page && !ordered.Contains(page)) ordered.Add(page);
                 if (ordered.Count > 0) return ordered;
             }
         }
@@ -145,22 +147,18 @@ public static partial class BibleImporters
     public static ParsedBible ReadDocx(string path, string languageCode)
     {
         using var zip = ZipFile.OpenRead(path);
-        var entry = zip.GetEntry("word/document.xml") ?? throw new InvalidDataException(L("Das ist keine gültige Word-Datei (.docx)."));
-        var doc = XDocument.Parse(ReadEntry(entry));
+        var main = Materials.WordXml.MainPart(zip) ?? throw new InvalidDataException(L("Das ist keine gültige Word-Datei (.docx)."));
+        var doc = Materials.WordXml.Load(zip.GetEntry(main)!);
         XNamespace w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
         var lines = new List<string>();
         // footnotes and endnotes keep their text in files of their own
-        var notes = new Dictionary<string, string>();
-        foreach (var kind in new[] { "footnote", "endnote" })
-            if (zip.GetEntry($"word/{kind}s.xml") is { } file)
-                foreach (var n in XDocument.Parse(ReadEntry(file)).Descendants(w + kind))
-                    notes[kind + (string?)n.Attribute(w + "id")] = Whitespace().Replace(string.Join(" ", n.Descendants(w + "p").Select(p => string.Concat(p.Descendants(w + "t").Select(t => t.Value)))), " ").Trim();
+        var notes = Materials.WordXml.Notes(zip);
         foreach (var p in doc.Descendants(w + "p"))
         {
             var style = (string?)p.Element(w + "pPr")?.Element(w + "pStyle")?.Attribute(w + "val") ?? "";
             var heading = style.Contains("eading", StringComparison.OrdinalIgnoreCase) || style.Contains("berschrift", StringComparison.OrdinalIgnoreCase) || style.Equals("Title", StringComparison.OrdinalIgnoreCase);
             var sb = new StringBuilder();
-            foreach (var r in p.Descendants(w + "r"))
+            foreach (var r in p.Descendants(w + "r").Where(r => r.Ancestors(w + "p").First() == p))   // (a text box holds paragraphs of its own: they come by themselves)
             {
                 var sup = (string?)r.Element(w + "rPr")?.Element(w + "vertAlign")?.Attribute(w + "val") == "superscript";
                 foreach (var kind in new[] { "footnote", "endnote" })

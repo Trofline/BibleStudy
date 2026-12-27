@@ -200,6 +200,14 @@
   "Wie wendest du ihn heute an?": "How do you apply it today?",
   "Wieder offen": "Open again",
   "Wo ist der Wendepunkt der Geschichte?": "Where is the turning point of the story?",
+  "Lizenz": "License",
+  "Herkunft": "Origin",
+  "Nr. {0}": "No. {0}",
+  "Gedanken:": "Thoughts:",
+  "{0} Tage": "{0} days",
+  "Free Use Bible API (AO Lab) mit den Texten der jeweiligen Herausgeber": "Free Use Bible API (AO Lab) with the texts of the respective publishers",
+  "MACULA Greek / Hebrew, Biblica und Clear Bible": "MACULA Greek / Hebrew, Biblica and Clear Bible",
+  "Piper (rhasspy) und die Sprecher der Stimmen, u. a. Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)": "Piper (rhasspy) and the speakers of the voices, among them Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)",
   "Wofür bist du diese Woche dankbar? Was belastet dich?": "What are you thankful for this week? What weighs on you?",
   "Wurzel {0}: ": "Root {0}: ",
   "Wurzel:H6": "Root:H6",
@@ -5868,12 +5876,5 @@
   "Ein Vault ist wie eine Mappe: Markierungen, Notizen, Dokumente und Listen gehören immer zu genau einem. Was du gelesen hast, gilt für alle. Tippe auf einen, um ihn zu öffnen.": "A vault is like a folder: highlights, notes, documents and lists always belong to exactly one. What you have read counts for all of them. Tap one to open it.",
   "Wer zuerst antwortet": "Who answers first",
   "Format, Sprache und Buchnamen werden erkannt, und du siehst das Ergebnis, bevor etwas gespeichert wird": "Format, language and book names are recognized, and you see the result before anything is saved",
-  "Lizenz": "License",
-  "Herkunft": "Origin",
-  "Nr. {0}": "No. {0}",
-  "Gedanken:": "Thoughts:",
-  "{0} Tage": "{0} days",
-  "Free Use Bible API (AO Lab) mit den Texten der jeweiligen Herausgeber": "Free Use Bible API (AO Lab) with the texts of the respective publishers",
-  "MACULA Greek / Hebrew, Biblica und Clear Bible": "MACULA Greek / Hebrew, Biblica and Clear Bible",
-  "Piper (rhasspy) und die Sprecher der Stimmen, u. a. Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)": "Piper (rhasspy) and the speakers of the voices, among them Thorsten Müller, Keith Ito, SIWIS (Univ. Edinburgh)"
+  "Beschädigt und ausgelassen: {0}.": "Damaged and left out: {0}."
 }
