@@ -78,8 +78,8 @@ public partial class MainWindow
             SynopsisTab => [S(K("Synopse"), K("Eine Begebenheit, wie Matthäus, Markus, Lukas und Johannes sie erzählen, nebeneinander. Was nur ein Evangelium hat, ist farbig."))],
             StrongTab => [S(K("Strong-Wörterbuch"), K("Schlag ein Wort des Urtextes nach: Strong-Nummer (G3056), griechisches oder hebräisches Wort, Umschrift oder Bedeutung. „α א“ öffnet eine Tastatur für die Buchstaben."))],
             LearnTab => [S(K("Sprachen lernen"), K("Lerne das griechische und hebräische Alphabet mit einem Buchstaben-Quiz und dann die wichtigsten Vokabeln, mit Wiederholung nach deinem Können."))],
-            SettingsTab => [S(K("Einstellungen"), K("Die Kacheln führen zu den Bereichen, das Suchfeld oben findet jede Einstellung, z. B. „Schrift“ oder „Sicherung“.")),
-                  S(K("Wichtig am Anfang"), K("Unter „Bibeln und Daten“ lädst du alles auf einmal, unter „Meine Daten“ stellst du die Sicherung ein, unter „Synchronisieren“ verbindest du PC und Handy."))],
+            SettingsTab => [S(K("Einstellungen"), K("Links stehen die Bereiche, am Handy als Liste. Das Suchfeld oben findet jede Einstellung, z. B. „Schrift“ oder „Sicherung“.")),
+                  S(K("Wichtig am Anfang"), K("Unter „Bibeln und Übersetzungen“ lädst du alles auf einmal, unter „Sicherung“ sicherst du deine Arbeit, unter „Synchronisieren“ verbindest du PC und Handy."))],
             13 => [S(K("Hilfe"), K("Hier startest du den Rundgang, den Tiefen-Rundgang und das Quiz. Darunter ist jede Funktion kurz erklärt.")),
                   S(K("Mehr Hilfe"), K("„Dokumentation“ ist das ausführliche Handbuch mit Suche. Die Rundgänge für einzelne Reiter holst du hier mit „Reiter-Rundgänge wieder zeigen“ zurück."))],
             HandbookTab => [S(K("Dokumentation"), K("Das ausführliche Handbuch: links das Inhaltsverzeichnis, oben die Suche. Über den Knopf daneben öffnest du es als eine Datei."))],
@@ -232,10 +232,10 @@ public partial class MainWindow
     {
         var answer = firstStart
             ? await AskAsync(L("Rundgänge zur Bedienung?"),
-                L("Soll BibleStudy dir zeigen, wie es geht? Dann kommt jetzt ein kurzer Rundgang, und jeder Reiter erklärt sich beim ersten Öffnen in ein paar Sätzen, nur dieser eine Reiter. Kennst du dich schon aus, wähle „Nein“: Dann kommt nichts davon. Unter Einstellungen › Hilfe kannst du es jederzeit ändern."),
+                L("Soll BibleStudy dir zeigen, wie es geht? Dann kommt jetzt ein kurzer Rundgang, und jeder Reiter erklärt sich beim ersten Öffnen in ein paar Sätzen, nur dieser eine Reiter. Kennst du dich schon aus, wähle „Nein“: Dann kommt nichts davon. Unter Einstellungen › Hilfe und Feedback kannst du es jederzeit ändern."),
                 L("Ja, zeigen"), L("Nein, ich kenne mich aus"))
             : await AskAsync(L("Reiter-Rundgänge?"),
-                L("Neu: Jeder Reiter kann sich beim ersten Öffnen in ein paar Sätzen selbst erklären, nur dieser eine Reiter. Möchtest du das? Unter Einstellungen › Hilfe kannst du es jederzeit ändern."),
+                L("Neu: Jeder Reiter kann sich beim ersten Öffnen in ein paar Sätzen selbst erklären, nur dieser eine Reiter. Möchtest du das? Unter Einstellungen › Hilfe und Feedback kannst du es jederzeit ändern."),
                 L("Ja, gern"), L("Nein, danke"));
         var yes = answer == 0;
         _settings.TabToursAsked = true;

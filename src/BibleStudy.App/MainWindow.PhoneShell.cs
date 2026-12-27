@@ -409,7 +409,6 @@ public partial class MainWindow
 {
     string? _wrappedWork;
     int _wrappedSide = -1;
-    bool _rowsWrapped;
 
     /// <summary>
     /// A row made for a desktop (a label, then a box 200 wide, then a button) is wider than a phone: it becomes a wrapping row, so what does not fit

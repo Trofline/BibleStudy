@@ -33,7 +33,7 @@ public class FeatureGuideTests
     [InlineData("search", "Leiste rechts › Suchen", "Suche")]
     [InlineData("parallel", "Leiste über dem Text › Parallel", "Werkzeuge › Parallel")]
     [InlineData("palette", "Leiste oben › Gehe zu", "Mehr › Gehe zu und Befehle")]
-    [InlineData("line-height", "Einstellungen › Aussehen › Zeilenabstand", "Mehr › Einstellungen › Aussehen › Zeilenabstand")]
+    [InlineData("line-height", "Einstellungen › Text und Schrift › Zeilenabstand", "Mehr › Einstellungen › Text und Schrift › Zeilenabstand")]
     [InlineData("quick-editor", "Leiste rechts › Explorer › Quick Editor", "Notizen › Quick Editor")]
     [InlineData("open-passage", "Leiste oben › Buch", "Titel oben")]
     public void The_way_begins_at_the_bar_of_the_device(string id, string pc, string phone)

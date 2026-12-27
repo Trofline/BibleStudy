@@ -133,7 +133,7 @@ All files are in the **[latest release](https://github.com/Trofline/BibleStudy/r
 
 **Every problem counts, even if it only happens to you.** Your bought book does not import well, something looks wrong on your device, you have an idea, or you simply do not get on: I look after every person myself and help you personally until it works. No question is too small, and nobody is told "that only affects you".
 
-**How to reach me:** in the program under **Settings → Feedback** ("Report a bug", "Suggest an idea", "Give feedback"; no account needed), or directly as an [issue on GitHub](https://github.com/Trofline/BibleStudy/issues). Writing in German or English is fine.
+**How to reach me:** in the program under **Settings → Help and feedback** ("Report a bug", "Suggest an idea", "Give feedback"; no account needed), or directly as an [issue on GitHub](https://github.com/Trofline/BibleStudy/issues). Writing in German or English is fine.
 
 ---
 
@@ -358,7 +358,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\release.ps1 -Version 1.0.0   # 
 ## 📜 Licenses and sources
 
 The program code is under the [MIT license](LICENSE). **The program contains no Bible texts.** Translations and data are
-downloaded from their original sources on request; the license is shown in the footer and under *Settings → Translations and sources*.
+downloaded from their original sources on request; the license is shown in the footer and under *Settings → Sources and licenses*.
 All sources: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). It ships and downloads no commentaries. Files you import yourself (e.g. a CSV Bible or a commentary) stay on your computer and are for your private use only.
 
 **No warranty, no liability.** BibleStudy is free software provided "as is", without warranty of any kind (see the license). To the extent permitted by law, the developers are not liable for damages arising from its use; liability for intent, gross negligence, injury to life, body or health and any liability that cannot be excluded by law remains unaffected. Content from third parties (translations, commentaries, data), your own imports and anything you share are your responsibility. The program asks for agreement to short terms of use at the first start.

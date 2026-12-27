@@ -5,9 +5,8 @@ namespace BibleStudy.App;
 /// <summary>Deleting a vault: the whole folder of the vault, after a backup and an explicit confirmation.</summary>
 public partial class MainWindow
 {
-    async Task DeleteVaultAsync()
+    async Task DeleteVaultAsync(string name)
     {
-        var name = VaultBox.SelectedItem as string ?? _vault.Name;
         var names = VaultNames();
         var only = names.Count <= 1;
         var text = L("Der Vault „{0}“ wird endgültig gelöscht, mit allem, was darin ist: Markierungen, Notizen, Dokumente, Lesezeichen, Leseliste, To-dos, Gebete und dein Lesefortschritt.\n\nVorher legt das Programm eine Sicherung an. Danach lässt sich der Vault nur noch aus dieser Sicherung zurückholen.", name)
@@ -42,7 +41,7 @@ public partial class MainWindow
                 Directory.Delete(Path.Combine(_root, "vaults", name), true);
                 RefreshVaultUi();
             }
-            VaultInfo.Text = L("Vault „{0}“ gelöscht. Sicherung: {1}", name, backup);
+            VaultInfo.Text = L("Vault „{0}“ gelöscht. Eine Sicherung davon liegt bei deinen Sicherungen: {1}", name, Path.GetFileName(backup));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {

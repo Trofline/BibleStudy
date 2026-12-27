@@ -1,6 +1,6 @@
 # 14. Keyboard shortcuts
 
-All shortcuts in the first table can be changed (*Settings → Windows and shortcuts* or the *Keyboard shortcuts* button at the top). The table shows the **default assignment**. On a Mac, "Ctrl" usually means the Command key, depending on your system settings.
+All shortcuts in the first table can be changed (*Settings → Keyboard shortcuts* or the *Keyboard shortcuts* button at the top). The table shows the **default assignment**. On a Mac, "Ctrl" usually means the Command key, depending on your system settings.
 
 ## 14.1 Changeable shortcuts
 
@@ -129,7 +129,7 @@ While you work in the program, **Page up/down**, **B** or **.** and **W** work t
 
 ## 14.7 Bring BibleStudy to the front from anywhere (Windows)
 
-A shortcut that works **in all of Windows**: it brings BibleStudy to the front even when another program is in front, the window is minimized or BibleStudy sits in the tray. It is at the very bottom of the **list of shortcuts** (*Settings → Windows and shortcuts* or the *Shortcuts* button at the top) as **Bring BibleStudy to the front from anywhere**, **Ctrl+Alt+B** from the start.
+A shortcut that works **in all of Windows**: it brings BibleStudy to the front even when another program is in front, the window is minimized or BibleStudy sits in the tray. It is at the very bottom of the **list of shortcuts** (*Settings → Keyboard shortcuts* or the *Shortcuts* button at the top) as **Bring BibleStudy to the front from anywhere**, **Ctrl+Alt+B** from the start.
 
 - **Changing it:** click the combination, then press the new keys, as with the other shortcuts. It needs **Ctrl or Alt** and a letter, digit, F or arrow key.
 - **On and off:** below the list the box *Switch on the shortcut for all of Windows* turns it on or off. It is **on** from the start.

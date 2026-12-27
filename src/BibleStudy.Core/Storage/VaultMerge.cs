@@ -18,6 +18,9 @@ public sealed record MergeDeletion(string Kind, long Id, VerseRef? Ref, string L
 /// <summary>What a vault holds, for the look at a file before it is imported.</summary>
 public sealed record VaultSummary(int Marks, int Notes, int Documents, int Todos, IReadOnlyList<string> Translations);
 
+/// <summary>The numbers beside a vault in the settings.</summary>
+public sealed record VaultCounts(int Marks, int Notes, int Documents);
+
 public sealed partial class VaultStore
 {
     // ---- where a mark lies in another translation, set by hand ----------------------------------------------------------
@@ -32,6 +35,23 @@ public sealed partial class VaultStore
             c.Parameters.AddWithValue("$m", markId); c.Parameters.AddWithValue("$t", translation); c.Parameters.AddWithValue("$v", verse);
             c.Parameters.AddWithValue("$s", start); c.Parameters.AddWithValue("$e", end);
         });
+
+    /// <summary>
+    /// How much a vault holds, read from its file without opening it as a vault (nothing is brought up to date in it, no connection stays open).
+    /// Null when the file is not there or cannot be read.
+    /// </summary>
+    public static VaultCounts? Count(string path)
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            using var con = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+            con.Open();
+            int Rows(string table) { using var c = con.CreateCommand(); c.CommandText = $"SELECT COUNT(*) FROM {table}"; return Convert.ToInt32(c.ExecuteScalar()); }
+            return new VaultCounts(Rows("marks"), Rows("notes"), Rows("documents"));
+        }
+        catch (SqliteException) { return null; }
+    }
 
     // ---- a look at a vault ------------------------------------------------------------------------------------------------
 

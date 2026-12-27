@@ -160,7 +160,7 @@ public partial class MainWindow
                 if (file.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) continue;
                 try
                 {
-                    using var dst = zip.CreateEntry(rel, CompressionLevel.Optimal).Open();
+                    using var dst = zip.CreateEntry(rel.Replace('\\', '/'), CompressionLevel.Optimal).Open();
                     if (Path.GetExtension(file).Equals(".db", StringComparison.OrdinalIgnoreCase) && SnapshotDb(file) is { } snapshot)
                     {
                         // a database is copied through SQLite: a plain copy taken while it is being written can be unusable

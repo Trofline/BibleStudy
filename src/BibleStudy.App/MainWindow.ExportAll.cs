@@ -153,8 +153,9 @@ public partial class MainWindow
     }
 
     static IEnumerable<(ZipArchiveEntry Entry, string Name)> BundleVaults(ZipArchive zip) =>
-        zip.Entries.Where(e => e.FullName.StartsWith(BundleDir, StringComparison.Ordinal) && e.FullName.EndsWith("/vault.db", StringComparison.Ordinal))
-            .Select(e => (e, e.FullName[BundleDir.Length..^"/vault.db".Length]))
+        zip.Entries.Select(e => (Entry: e, Path: e.FullName.Replace('\\', '/')))   // (the backups made on Windows wrote their folders with "\")
+            .Where(x => x.Path.StartsWith(BundleDir, StringComparison.Ordinal) && x.Path.EndsWith("/vault.db", StringComparison.Ordinal))
+            .Select(x => (x.Entry, x.Path[BundleDir.Length..^"/vault.db".Length]))
             .Where(x => MarkLogic.IsValidVaultName(x.Item2));   // never a path that leaves the vault folder
 
     /// <summary>The vaults of a file of either kind (several, or the export of one vault).</summary>

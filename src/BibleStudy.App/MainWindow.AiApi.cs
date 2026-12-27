@@ -44,24 +44,6 @@ public partial class MainWindow
         // after the handler in InitOllama has stored the new engine
         AiEngineBox.SelectionChanged += (_, _) => Dispatcher.UIThread.Post(() => { ShowApiKeyState(); RefreshEmptyChats(); });
 
-        if (AppPlatform.IsMobile)
-        {
-            // a phone has no AI programs, no Ollama and no MCP server: the card shows the phone's own AI, the own key and the instruction for the AI
-            if (AiApiPanel.Parent is StackPanel card)
-            {
-                var from = card.Children.IndexOf(AiContextBox) - 1;
-                var to = card.Children.IndexOf(AiContextResetBtn.Parent as Control ?? AiContextResetBtn);
-                for (var i = 1; i < card.Children.Count; i++)
-                    card.Children[i].IsVisible = card.Children[i] == AiApiPanel || (i >= from && i <= to);
-                if (card.Children[0] is TextBlock eyebrow) eyebrow.Text = L("KI").ToUpperInvariant();   // there is no MCP on a phone
-                // who answers comes first
-                card.Children.Remove(AiApiPanel);
-                card.Children.Insert(1, AiApiPanel);
-                card.Children.Remove(AiDevicePanel);
-                card.Children.Insert(1, AiDevicePanel);
-                AiDevicePanel.IsVisible = true;
-            }
-        }
         ShowApiKeyState();
         InitDeviceAi();
     }

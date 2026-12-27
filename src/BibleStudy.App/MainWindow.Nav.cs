@@ -129,7 +129,7 @@ public partial class MainWindow
         ], Windowed: true),
         new(K("Mehr"), "M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4",
         [
-            new(SettingsTab, K("Einstellungen"), L("Aussehen, Verhalten, Vault, Sicherung, eigene Übersetzungen.")),
+            new(SettingsTab, K("Einstellungen"), L("Aussehen, Lesen, Vaults, Sicherung, eigene Übersetzungen.")),
         ], Windowed: true),
         new(K("Hilfe"), "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0z M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01",
         [

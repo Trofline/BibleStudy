@@ -310,10 +310,10 @@ public partial class MainWindow
 
             // ---- help ----
             new("help", help, K("Der Hilfe-Bereich"),
-                K("Unter „Hilfe“ (das Fragezeichen in der Leiste rechts, oder Einstellungen › „Hilfe, Feedback, Updates“ › „Hilfe öffnen“) findest du beide Rundgänge, das Quiz und eine kurze Erklärung jeder Funktion. „Dokumentation“ ist das ausführliche Handbuch mit Suche, „Maße & Info“ erklärt biblische Maße, Gewichte und Zeiten."),
+                K("Unter „Hilfe“ (das Fragezeichen in der Leiste rechts, oder Einstellungen › „Hilfe und Feedback“) findest du beide Rundgänge, das Quiz und eine kurze Erklärung jeder Funktion. „Dokumentation“ ist das ausführliche Handbuch mit Suche, „Maße & Info“ erklärt biblische Maße, Gewichte und Zeiten."),
                 () => TourBtn, Prepare: () => { RevealSideTab(13); return Task.CompletedTask; }),
             new("center", help, K("Mitteilungen und Vorschläge"),
-                K("Ab und zu zeigt dir das Programm unten in der Ecke einen Vorschlag. Alle findest du unter Einstellungen › Kachel „Hilfe, Feedback, Updates“ › Karte „Updates und Programm“ › „Mitteilungen und Vorschläge“, und ebenso im Hilfe-Bereich. Dort schaltest du jeden Vorschlag an oder aus, zeigst ihn noch einmal und liest, was neu ist."),
+                K("Ab und zu zeigt dir das Programm unten in der Ecke einen Vorschlag. Alle findest du unter Einstellungen › „Updates“ › „Mitteilungen und Vorschläge“, und ebenso im Hilfe-Bereich. Dort schaltest du jeden Vorschlag an oder aus, zeigst ihn noch einmal und liest, was neu ist."),
                 () => MessagesBtn, null, null, () => { ShowMessageCenter(); return Task.CompletedTask; }, () => OpenSettingAt(MessagesBtn)),
             new("end", help, K("Geschafft!"),
                 K("Du kennst jetzt das ganze Programm. Teste dich mit dem kleinen Quiz: ein paar Fragen und zwei Aufgaben, die du im Programm nachschlägst. Den Tiefen-Rundgang findest du jederzeit unter Hilfe wieder."),

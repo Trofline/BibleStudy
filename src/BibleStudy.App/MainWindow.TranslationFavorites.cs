@@ -15,6 +15,7 @@ namespace BibleStudy.App;
 public partial class MainWindow
 {
     StackPanel? _favSettingsList;
+    StackPanel? _favSettingsPanel;
     TextBox? _favSettingsFilter;
 
     // ---- the favourites themselves ------------------------------------------------------------------------------------
@@ -111,33 +112,14 @@ public partial class MainWindow
 
     // ---- the card in the settings -------------------------------------------------------------------------------------
 
-    /// <summary>The card "Favourite translations", placed with the import of translations (it is found under "Translations and sources").</summary>
+    /// <summary>The list of the favourite translations for the settings (it stands under "Bibles and translations").</summary>
     void InitTranslationFavorites()
     {
         _favSettingsList = new StackPanel { Spacing = 4 };
         _favSettingsFilter = new TextBox { PlaceholderText = L("Übersetzung suchen …"), IsVisible = false };
         TapToType(_favSettingsFilter);
         _favSettingsFilter.TextChanged += (_, _) => RefreshFavoriteSettings();
-        var card = new Border
-        {
-            Classes = { "card" },
-            Child = new StackPanel
-            {
-                Spacing = 8,
-                Children =
-                {
-                    new TextBlock { Classes = { "eyebrow" }, Text = L("LIEBLINGSÜBERSETZUNGEN") },
-                    new TextBlock
-                    {
-                        Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
-                        Text = L("Tippe auf den Stern bei den Übersetzungen, mit denen du arbeitest. Beim Wechseln der Übersetzung stehen sie ganz oben als Bücher im Regal, auch aus anderen Sprachen; alle anderen findest du dort unter „Alle Übersetzungen“."),
-                    },
-                    _favSettingsFilter,
-                    _favSettingsList,
-                },
-            },
-        };
-        SettingsStack.Children.Add(card);   // last of the cards: its number in the areas of the settings is the next free one
+        _favSettingsPanel = new StackPanel { Spacing = 8, Children = { _favSettingsFilter, _favSettingsList } };
         LanguageBox.SelectionChanged += (_, _) => RefreshFavoriteSettings();
         RefreshFavoriteSettings();
     }

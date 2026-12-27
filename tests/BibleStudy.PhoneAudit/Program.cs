@@ -218,7 +218,7 @@ foreach (var (w, h) in sizes)
         // the settings: every area there is
         var settingsTab = (int)(typeof(MainWindow).GetField("SettingsTab", All)?.GetValue(null) ?? -1);
         if (settingsTab >= 0)
-            for (var area = 0; area < 8; area++)
+            for (var area = 0; area < ((Array)typeof(MainWindow).GetField("SettingsAreas", All)!.GetValue(null)!).Length; area++)
             {
                 CloseAll(); Call("ShowReader"); Call("RevealSideTab", settingsTab); Call("ShowSettingsArea", (int?)area);
                 Screen($"settings_{area}");
@@ -362,7 +362,7 @@ foreach (var (w, h) in sizes)
         {
             // (as on a phone, where every popup lies in the window itself)
             win.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<Popup>(x)) { Setters = { new Avalonia.Styling.Setter(Popup.ShouldUseOverlayLayerProperty, true) } });
-            CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("SettingsTab", All)!.GetValue(null)!); Call("ShowSettingsArea", (int?)1); Settle(700);
+            CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("SettingsTab", All)!.GetValue(null)!); Call("ShowSettingsArea", (int?)5); Settle(700);   // reading and marking
             var drop = win.FindControl<ComboBox>("ReminderTimeBox")!;
             drop.IsEnabled = true; drop.BringIntoView(); Settle(500);
             var last = drop.ItemCount - 1;

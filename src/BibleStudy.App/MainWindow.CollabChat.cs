@@ -155,15 +155,13 @@ public partial class MainWindow
         return card;
     }
 
-    /// <summary>Settings → My data: keep chats or not, and empty them.</summary>
-    void InitChatSettings()
+    /// <summary>Settings → History and privacy: keep chats or not, and empty them.</summary>
+    SetRow[] ChatRows()
     {
-        if (VaultInfo.Parent is not StackPanel card) return;
-        var keep = new CheckBox { Content = L("Chats von „Zusammen studieren“ auf diesem Gerät speichern"), IsChecked = _settings.CollabKeepChats };
-        ToolTip.SetTip(keep, L("Bist du wieder mit derselben Person in einem Raum, siehst du euren bisherigen Chat. Gespeichert wird nur bei dir; jede Person speichert für sich."));
+        var keep = new CheckBox { IsChecked = _settings.CollabKeepChats };
         keep.IsCheckedChanged += (_, _) => { _settings.CollabKeepChats = keep.IsChecked == true; SaveSettings(); };
         var info = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
-        var clear = new Button { Content = L("Gespeicherte Chats leeren …"), HorizontalAlignment = HorizontalAlignment.Left };
+        var clear = new Button();
         void Show()
         {
             var h = ChatHistory;
@@ -180,9 +178,11 @@ public partial class MainWindow
         keep.IsCheckedChanged += (_, _) => Show();
         _chatSettingsShow = Show;
         Show();
-        card.Children.Add(new TextBlock { Text = L("Chats"), FontWeight = FontWeight.SemiBold, Margin = new(0, 8, 0, 0) });
-        card.Children.Add(keep);
-        card.Children.Add(clear);
-        card.Children.Add(info);
+        return
+        [
+            Switch(keep, L("Chats auf diesem Gerät speichern"), L("Bist du wieder mit derselben Person in einem Raum, siehst du euren bisherigen Chat. Gespeichert wird nur bei dir; jede Person speichert für sich.")),
+            Do(clear, L("Gespeicherte Chats"), null, L("Leeren …")),
+            Info(info),
+        ];
     }
 }

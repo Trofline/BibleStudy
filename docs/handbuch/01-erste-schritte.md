@@ -18,7 +18,7 @@ BibleStudy ist ein kostenloses, quelloffenes Programm zum Bibelstudium für Wind
 
 Das Leitprinzip heißt **Scripture alone**: Der Bibeltext steht an erster Stelle. BibleStudy bringt **keine Kommentare** mit; wer möchte, liest eigene ein (siehe [Kapitel 4.17](04-grundtext-wortstudie.md)).
 
-**Das Programm enthält keine Bibeltexte.** Übersetzungen, Wörterbücher und Daten werden nach der Einrichtung einmal von ihrer Originalquelle geladen (mit Fortschrittsanzeige) und liegen dann im Zwischenspeicher auf deinem Computer. Lizenz und Herkunft siehst du in der Fußzeile und unter *Einstellungen → Übersetzungen und Quellen*.
+**Das Programm enthält keine Bibeltexte.** Übersetzungen, Wörterbücher und Daten werden nach der Einrichtung einmal von ihrer Originalquelle geladen (mit Fortschrittsanzeige) und liegen dann im Zwischenspeicher auf deinem Computer. Lizenz und Herkunft siehst du in der Fußzeile und unter *Einstellungen → Quellen und Lizenzen*.
 
 ## 1.2 Installation
 
@@ -48,7 +48,7 @@ Unter [trofline.github.io/BibleStudy/app](https://trofline.github.io/BibleStudy/
 - **Das geht:** in allen freien Übersetzungen lesen, zwei nebeneinander zeigen, eine ganze Übersetzung durchsuchen (dafür wird sie einmal geladen), Grundtext mit Wörterbuch, Querverweise, Personen und Orte, dazu Markierungen, Lesezeichen und Notizen. Schon geöffnete Kapitel gehen auch ohne Internet auf.
 - **Das kann nur die App:** alles andere, zum Beispiel Vaults mit Dokumenten, Wortstudie über die ganze Bibel, Graphen, Karte, Predigten, Pläne, Zusammen studieren, Synchronisieren, KI, Plugins und eigene importierte Bibeln.
 - **Deine Einträge** bleiben in diesem Browser und werden nicht synchronisiert. Wer die Browserdaten löscht, löscht sie mit, und Safari kann sie nach einer Woche ohne Besuch löschen. Speichere deshalb unter *Meine Notizen* ab und zu eine Sicherung.
-- **Notizen in die App holen:** *Meine Notizen → Notizen für die App* speichert ein ZIP. Entpacke es und wähle im Programm *Einstellungen → Sicherung → Markdown-Ordner einlesen …*. Jede Notiz landet bei ihrem Vers. Markierungen und Lesezeichen kommen nicht mit.
+- **Notizen in die App holen:** *Meine Notizen → Notizen für die App* speichert ein ZIP. Entpacke es und wähle im Programm *Einstellungen → Vaults → Markdown-Ordner einlesen*. Jede Notiz landet bei ihrem Vers. Markierungen und Lesezeichen kommen nicht mit.
 
 ## 1.3 Wo deine Daten liegen
 

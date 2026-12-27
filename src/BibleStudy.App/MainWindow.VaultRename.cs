@@ -9,9 +9,8 @@ namespace BibleStudy.App;
 /// <summary>Giving a vault another name: its folder is renamed, everything inside stays.</summary>
 public partial class MainWindow
 {
-    void ShowRenameVault()
+    void ShowRenameVault(string old, Control at)
     {
-        var old = VaultBox.SelectedItem as string ?? _vault.Name;
         if (IsGuestVault(old)) { VaultInfo.Text = L("Ein Gast-Vault verschwindet beim Schließen und lässt sich nicht umbenennen."); return; }
         var box = new TextBox { Text = old, Width = 240, SelectionStart = 0, SelectionEnd = old.Length };
         var save = new Button { Content = L("Umbenennen"), Classes = { "primary" }, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
@@ -29,7 +28,7 @@ public partial class MainWindow
         }
         save.Click += async (_, _) => await Do();
         box.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await Do(); };
-        fly.ShowAt(RenameVaultBtn);
+        fly.ShowAt(at);
         box.Focus();
     }
 

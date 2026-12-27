@@ -73,8 +73,9 @@ public partial class MainWindow
         };
         if (_deviceAi == DeviceAiState.Ready && DeviceAi.Current?.Speaks(Loc.Code) == false) text += " " + L("Deine Sprache spricht sie leider nicht; dafür brauchst du einen eigenen Schlüssel.");
         AiDeviceInfo.Text = text;
+        AiDeviceInfo.IsVisible = true;
         AiDeviceLoadBtn.IsVisible = _deviceAi == DeviceAiState.Downloadable;
-        AiDeviceFirstFrame.IsVisible = _deviceAi == DeviceAiState.Ready;
+        AiDeviceFirstBox.IsVisible = _deviceAi == DeviceAiState.Ready;
     }
 
     async Task LoadDeviceAiAsync()
@@ -266,7 +267,7 @@ public partial class MainWindow
                     DeviceAiState.TurnedOff => L("Kostenlos und ohne Internet. Schalte dafür Apple Intelligence in den iPhone-Einstellungen ein."),
                     DeviceAiState.Downloadable => L("Kostenlos und ohne Internet. Dein Handy muss sie nur einmal laden."),
                     _ => L("Kostenlos und ohne Internet. Dein Handy lädt sie gerade noch."),
-                }, () => ShowSetting(AiDevicePanel));
+                }, () => ShowSetting(AiDeviceInfo));
         }
         else
         {

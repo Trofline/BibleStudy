@@ -749,532 +749,324 @@
                 </TabItem>
                 <TabItem ToolTip.Tip="Einstellungen">
                     <TabItem.Header><local:Icon Data="M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4" /></TabItem.Header>
-                    <Grid Margin="16,14,4,12" ColumnDefinitions="*,Auto">
-                    <ScrollViewer x:Name="SettingsScroll">
-                        <StackPanel x:Name="SettingsStack" Spacing="16">
-
-                            <!-- simple mode: moved above the tiles of the settings overview (InitSettingsLayout); not one of the numbered cards of the areas -->
-                            <Border x:Name="EasyModeCard" Classes="card"><StackPanel Spacing="6">
-                                <CheckBox x:Name="EasyModeCheck" Content="Einfach-Modus: nur das Wichtigste zeigen" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Für den Einstieg: Bibel lesen, Verse markieren und merken, Notizen, Suche, Lesepläne. Alles andere (Grundtext, Graphen, Dokumente, Zusammen studieren, KI …) ist nur ausgeblendet. Deine Daten bleiben, und du kannst jederzeit zurückschalten." />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="10">
-                                <TextBlock Classes="eyebrow" Text="DARSTELLUNG" />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Sprache" VerticalAlignment="Center" />
-                                    <Border Classes="pill"><ComboBox x:Name="UiLanguageBox" Width="200" /></Border>
-                                </StackPanel>
-                                <TextBlock x:Name="LanguageNote" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Classes="subhead" Text="Eigene Sprache hinzufügen" Margin="0,6,0,0" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Deine Sprache fehlt? Speichere die Vorlage mit der Anweisung, lass sie von einer KI übersetzen und importiere das Ergebnis. Fehlende Texte bleiben Deutsch." />
-                                <WrapPanel>
-                                    <Button x:Name="LangTemplateBtn" Content="Vorlage und KI-Anweisung speichern" Margin="0,0,8,6" />
-                                    <Button x:Name="LangImportBtn" Content="Sprachdatei importieren …" Margin="0,0,8,6" />
-                                </WrapPanel>
-                                <Button x:Name="LangMissingBtn" Content="Nur fehlende Texte exportieren" Margin="0,0,8,6" />
-                                <TextBlock x:Name="LangProgressText" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock x:Name="LangImportInfo" Classes="caption" TextWrapping="Wrap" />
-
-                                <!-- the card held about 35 settings in one row; the small headings group them -->
-                                <TextBlock Classes="subhead" Text="Farben" Margin="0,14,0,0" />
-                                <TextBlock Classes="caption" Text="Lese-Stimmung" />
-                                <WrapPanel x:Name="MoodPanel" />
-                                <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" >
-                                    <TextBlock Text="Design" VerticalAlignment="Center" />
-                                    <Border Classes="pill" Grid.Column="1" HorizontalAlignment="Left">
-                                        <ComboBox x:Name="ThemeBox" SelectedIndex="0" Width="180">
-                                            <ComboBoxItem Content="System" />
-                                            <ComboBoxItem Content="Hell" />
-                                            <ComboBoxItem Content="Dunkel" />
-                                        </ComboBox>
-                                    </Border>
-                                    <TextBlock Grid.Row="1" Text="Akzentfarbe" VerticalAlignment="Center" Margin="0,8,0,0" />
-                                    <WrapPanel x:Name="AccentPanel" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" />
-                                    <TextBlock Grid.Row="2" Text="Dunkler Hintergrund" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,8,8,0" />
-                                    <Border Classes="pill" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" Margin="0,8,0,0">
-                                        <ComboBox x:Name="DarkBackgroundBox" Width="180" />
-                                    </Border>
-                                    <TextBlock Grid.Row="3" Text="Farbe der Auswahl" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,8,8,0" />
-                                    <Border Classes="pill" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Left" Margin="0,8,0,0">
-                                        <ComboBox x:Name="SelectionColorBox" Width="180" />
-                                    </Border>
-                                    <TextBlock Grid.Row="4" Text="Farbe der Untermarkierung" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,8,8,0" />
-                                    <WrapPanel x:Name="SubMarkPanel" Grid.Row="4" Grid.Column="1" Margin="0,8,0,0" />
-                                </Grid>
-                                <CheckBox x:Name="JesusRedCheck" Content="Worte Jesu farbig hervorheben" />
-                                <CheckBox x:Name="JesusFromKjvCheck" Content="Worte Jesu ergänzen, wo die Übersetzung sie nicht kennzeichnet (aus der KJV geschätzt)" Margin="24,0,0,0" />
-                                <TextBlock Classes="caption" Text="Farbe der Worte Jesu (unabhängig vom Farbschema)" />
-                                <WrapPanel x:Name="JesusColorPanel" />
-                                <CheckBox x:Name="HighContrastCheck" Content="Hoher Kontrast (Text, Rahmen und Hinweise kräftiger)" />
-
-                                <TextBlock Classes="subhead" Text="Schrift und Text" Margin="0,14,0,0" />
-                                <TextBlock Classes="caption" Text="Schriftart" />
-                                <WrapPanel x:Name="FontPanel" />
-                                <!-- the beginning of the open chapter as the page will show it (MainWindow.Fonts.cs) -->
-                                <Border x:Name="FontPreview" MaxWidth="640" HorizontalAlignment="Left" CornerRadius="14" Padding="18,12" BorderThickness="1" BorderBrush="{DynamicResource BsBorder}" Background="{DynamicResource BsBackground}" IsVisible="False">
-                                    <TextBlock x:Name="FontPreviewText" TextWrapping="Wrap" Foreground="{DynamicResource BsText}" />
-                                </Border>
-                                <TextBlock x:Name="FontLabel" Text="Schriftgröße" Margin="0,4,0,0" />
-                                <Slider x:Name="FontSlider" Classes="setting" Minimum="14" Maximum="40" Value="22" TickFrequency="1" IsSnapToTickEnabled="True" />
-                                <TextBlock x:Name="LineLabel" Text="Zeilenabstand" Margin="0,8,0,0" />
-                                <Slider x:Name="LineSlider" Classes="setting" Minimum="1.2" Maximum="2.4" Value="1.7" TickFrequency="0.1" IsSnapToTickEnabled="True" />
-                                <TextBlock x:Name="WidthLabel" Text="Textbreite" Margin="0,8,0,0" />
-                                <Slider x:Name="WidthSlider" Classes="setting" Minimum="480" Maximum="1800" Value="960" TickFrequency="20" IsSnapToTickEnabled="True" />
-                                <Grid ColumnDefinitions="170,*">
-                                    <TextBlock Text="Versnummern" VerticalAlignment="Center" Margin="0,8,0,0" />
-                                    <Border Classes="pill" Grid.Column="1" HorizontalAlignment="Left" Margin="0,8,0,0">
-                                        <ComboBox x:Name="VerseNumberBox" Width="180" SelectedIndex="0">
-                                            <ComboBoxItem Content="Klein, hochgestellt" />
-                                            <ComboBoxItem Content="Normal im Text" />
-                                            <ComboBoxItem Content="Ausblenden" />
-                                        </ComboBox>
-                                    </Border>
-                                </Grid>
-                                <CheckBox x:Name="ReadableTextCheck" Content="Leichter lesbare Schrift (schlicht, mit mehr Buchstabenabstand, z. B. bei Legasthenie)" />
-                                <CheckBox x:Name="JustifyCheck" Content="Blocksatz" />
-                                <CheckBox x:Name="HeadingCheck" Content="Großes Kapitel-Kopfstück (sonst schlicht)" />
-                                <CheckBox x:Name="SceneCheck" Content="Landschaft des Buches hinter Kapitelkopf und Startseite" />
-                                <CheckBox x:Name="SceneDaylightCheck" Content="Landschaft folgt der Uhrzeit (morgens warm, abends Dämmerung, nachts Sterne)" Margin="24,0,0,0" />
-                                <CheckBox x:Name="SceneLifeCheck" Content="Landschaft lebt: Wolken ziehen, Wasser schimmert, Sterne funkeln" Margin="24,0,0,0" />
-                                <CheckBox x:Name="SceneSeasonsCheck" Content="Landschaft folgt der Jahreszeit (Frühlingsgrün, Sommergold, Herbstlaub, Schnee)" Margin="24,0,0,0" />
-                                <CheckBox x:Name="SceneWeatherCheck" Content="Wetter: ab und zu Regen oder Schnee, passend zur Bibelstelle" Margin="24,0,0,0" />
-                                <CheckBox x:Name="LargeInitialCheck" Content="Großer Anfangsbuchstabe am Beginn des Kapitels" />
-                                <CheckBox x:Name="PoetryCheck" Content="Psalmen und andere Dichtung in Verszeilen setzen" />
-                                <CheckBox x:Name="ReadingLineCheck" Content="Dünne Linie oben zeigt, wie weit du im Kapitel bist" />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Überschriften anzeigen" VerticalAlignment="Center" />
-                                    <Border Classes="pill"><ComboBox x:Name="HeadingModeBox" MinWidth="260" SelectedIndex="0" ToolTip.Tip="Eigene Überschriften schreibst du selbst, die der Übersetzung kommen aus dem Import. Hier legst du fest, was im Lesetext erscheint.">
-                                        <ComboBoxItem Content="Alle (eigene und der Übersetzung)" />
-                                        <ComboBoxItem Content="Eigene, die der Übersetzung nur wo ich keine habe" />
-                                        <ComboBoxItem Content="Nur eigene" />
-                                        <ComboBoxItem Content="Nur die der Übersetzung" />
-                                        <ComboBoxItem Content="Keine" />
-                                    </ComboBox></Border>
-                                </StackPanel>
-                                <TextBlock x:Name="HeadingSizeLabel" Text="Größe der Überschriften" Margin="0,8,0,0" />
-                                <Slider x:Name="HeadingSizeSlider" Classes="setting" Minimum="0.8" Maximum="2" Value="1.1" TickFrequency="0.05" IsSnapToTickEnabled="True" ToolTip.Tip="Wie groß die Überschriften zwischen den Versen im Verhältnis zum Bibeltext sind." />
-
-                                <TextBlock Classes="subhead" Text="Grundtext" Margin="0,14,0,0" />
-                                <CheckBox x:Name="HebrewVowelsCheck" Content="Hebräisch: Vokalzeichen anzeigen" />
-                                <CheckBox x:Name="HebrewAccentsCheck" Content="Hebräisch: Akzentzeichen (Kantillation) anzeigen" />
-                                <CheckBox x:Name="TranslateMeaningsCheck" Content="Wortbedeutungen in meine Sprache übersetzen (KI mit deinem Claude, wird gespeichert)" />
-
-                                <TextBlock Classes="subhead" Text="Ansicht und Bewegung" Margin="0,14,0,0" />
-                                <CheckBox x:Name="CommentariesCheck" Content="Eigene Kommentare anzeigen (BibleStudy bringt keine mit; du liest eigene Dateien ein)" />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Kommentare im Lesetext" VerticalAlignment="Center" />
-                                    <Border Classes="pill"><ComboBox x:Name="CommentaryInTextBox" Width="260" SelectedIndex="0">
-                                        <ComboBoxItem Content="Nein, nur in der Seitenleiste" />
-                                        <ComboBoxItem Content="Unter dem jeweiligen Vers" />
-                                        <ComboBoxItem Content="Am Ende des Kapitels" />
-                                    </ComboBox></Border>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Kommentare übersetzen" VerticalAlignment="Center" />
-                                    <Border Classes="pill"><ComboBox x:Name="CommentaryTranslateBox" Width="260" SelectedIndex="0" ToolTip.Tip="Zeigt Kommentare in der Sprache des Programms. Übersetzt wird nur eine Anmerkung, die du wirklich siehst, und jede nur einmal: Das Ergebnis bleibt gespeichert. Texte, die schon in deiner Sprache sind, werden nicht geschickt.">
-                                        <ComboBoxItem Content="Nein, in der Originalsprache" />
-                                        <ComboBoxItem Content="Mit Ollama (auf diesem Computer, kostenlos)" />
-                                        <ComboBoxItem Content="Mit der KI (Claude Code oder API-Schlüssel)" />
-                                    </ComboBox></Border>
-                                </StackPanel>
-                                <TextBlock x:Name="CommentaryTranslateInfo" Classes="caption" TextWrapping="Wrap" />
-                                <Button x:Name="CommentaryImportSettingsBtn" Content="Eigenen Kommentar einlesen …" HorizontalAlignment="Left" ToolTip.Tip="Liest einen Kommentar ein, den du besitzt: e-Sword (.cmtx, .cmti), MySword (.cmt.mybible), MyBible (.SQLite3), theWord (.cmt.twm), SWORD (.zip, .conf, .imp), OSIS, ein E-Book (EPUB) oder ein Dokument, das du aus Logos oder einem anderen Programm exportiert hast (Word, RTF, PDF, HTML, Markdown, Text). Im Dokument braucht jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile oder steht fett am Anfang des Absatzes. Kopiergeschützte Dateien werden nicht gelesen. Der Kommentar bleibt auf deinem Computer." />
-                                <CheckBox x:Name="AnimationsCheck" Content="Animationen (Seitenleiste, Reiter, Kapitel gleiten sanft ein)" />
-                                <CheckBox x:Name="ReducedMotionCheck" Content="Reduzierte Bewegung (alle Animationen halb so stark)" ToolTip.Tip="Alles bewegt sich nur halb so weit: Einblenden, Vergrößern, Wackeln und der Magnet der Leisten. Die Animationen bleiben an." />
-                                <CheckBox x:Name="FrameMeterCheck" Content="Bildrate anzeigen (zum Prüfen, ob alles flüssig läuft)" ToolTip.Tip="Zeigt oben in der Ecke, mit wie viel Hz der Bildschirm läuft, wie viele Bilder pro Sekunde gezeichnet werden und wie viele ausfallen (das sind Ruckler). Solange die Anzeige an ist, zeichnet die App ständig und braucht mehr Akku. Beim nächsten Start ist sie wieder aus." />
-                                <CheckBox x:Name="GlassLookCheck" Content="Glassy Look: Leisten aus flüssigem Glas wie in iOS (Lichtbrechung, Spiegelung, Farbsäume)" ToolTip.Tip="Knöpfe, Leisten, Karten und Menüs werden zu Glas, durch das der Inhalt darunter gebrochen durchscheint, und Knöpfe ziehen sich wie ein Magnet zur Maus. Braucht etwas mehr Rechenleistung." />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Schließ-Animation" VerticalAlignment="Center" />
-                                    <Border Classes="pill"><ComboBox x:Name="CloseAnimBox" MinWidth="260" /></Border>
-                                </StackPanel>
-                                <CheckBox x:Name="QuietModeCheck" Content="Ruhemodus: nach 3 Minuten ohne Eingabe Landschaft mit Vers des Tages" ToolTip.Tip="Füllt den ganzen Bildschirm. Eine Taste, die Maus oder ein Tippen bringt alles zurück, wie es war. Kommt nicht beim Vorlesen, in einem Gespräch, mit Beamer oder wenn ein anderes Programm vorne ist." />
-                                <Button x:Name="QuietNowBtn" Content="Ruhemodus jetzt ansehen" HorizontalAlignment="Left" Margin="24,0,0,0" />
-                                <TextBlock Classes="caption" Text="Programmsymbol (Fenster, Taskleiste, Titelleiste, Startbild)" />
-                                <WrapPanel x:Name="LogoPanel" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="LESEN UND VERHALTEN" />
-                                <CheckBox x:Name="StartHomeCheck" Content="Beim Start die Startseite zeigen" />
-                                <CheckBox x:Name="AutoReadCheck" Content="Kapitel beim Weiterblättern (▶) als gelesen markieren" />
-                                <CheckBox x:Name="ScrollReadCheck" Content="Kapitel als gelesen markieren, wenn ich bis zum Ende gescrollt habe" />
-                                <CheckBox x:Name="HapticsCheck" Content="Kurzes Tippen spüren beim Markieren, Merken und Abhaken" />
-                                <CheckBox x:Name="LiveReadingCheck" Content="Beim Vorlesen Kapitel und Lesezeit auf dem Sperrbildschirm und in der Dynamic Island zeigen" />
-                                <CheckBox x:Name="AutoTagCheck" Content="Beim Speichern den Buchnamen als Tag vergeben" />
-                                <CheckBox x:Name="XrefTabCheck" Content="Klick auf einen Querverweis öffnet ihn im Zusammenhang in einem neuen Reiter" />
-                                <CheckBox x:Name="ShareMarksCheck" Content="Markierungen aus anderen Übersetzungen mitzeigen (gleiche Wörter oder gleiche Strong-Nummern)" />
-                                <CheckBox x:Name="SelectionPopupCheck" Content="Beim Auswählen von Text die Farben gleich über dem Text zeigen" />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <CheckBox x:Name="ReminderCheck" Content="Erinnerung zum Lesen, wenn heute noch nichts gelesen wurde, ab" ToolTip.Tip="Einmal am Tag ab dieser Uhrzeit, solange du heute kein Kapitel gelesen hast. Mit einem Knopf zum Weiterlesen. Am Computer erscheint ein kleines Fenster unten rechts, auch wenn das Programm im Infobereich liegt; auf dem Handy beim Öffnen der App." />
-                                    <Border Classes="pill"><ComboBox x:Name="ReminderTimeBox" Width="100" /></Border>
-                                </StackPanel>
-                                <TextBlock Text="Text markieren" Margin="0,4,0,0" />
-                                <Border Classes="pill" HorizontalAlignment="Left"><ComboBox x:Name="SelectModeBox" Width="260" SelectedIndex="0">
-                                    <ComboBoxItem Content="Wort für Wort" />
-                                    <ComboBoxItem Content="Buchstabe für Buchstabe" />
-                                </ComboBox></Border>
-                                <TextBlock Text="Namen der Bibelbücher" Margin="0,4,0,0" />
-                                <Border Classes="pill" HorizontalAlignment="Left"><ComboBox x:Name="BookNamesBox" Width="260" SelectedIndex="0">
-                                    <ComboBoxItem Content="Wie in der Übersetzung" />
-                                    <ComboBoxItem Content="Immer Deutsch" />
-                                    <ComboBoxItem Content="Immer Englisch" />
-                                </ComboBox></Border>
-                                <TextBlock Text="Standard-Markierfarbe" Margin="0,4,0,0" />
-                                <WrapPanel x:Name="DefaultColorPanel" />
-                                <StackPanel x:Name="ColorNamesPanel" Spacing="6" />
-                                <TextBlock x:Name="AudioHeading" Text="Audio" FontWeight="SemiBold" Margin="0,8,0,0" />
-                                <CheckBox x:Name="SoundTonesCheck" Content="Leise Töne beim Abhaken und wenn ein Buch fertig gelesen ist" />
-                                <CheckBox x:Name="AmbienceCheck" Content="Audio im Hintergrund: jedes Buch klingt leise nach seinem Ort (Wüstenwind, See, Bach, Feuer, Regen)" ToolTip.Tip="Läuft leise im Hintergrund, solange BibleStudy offen ist. Beim Vorlesen, bei der Hörbibel und in einem Gespräch schweigt es." />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock x:Name="SoundVolumeLabel" Text="Audio-Lautstärke" VerticalAlignment="Center" />
-                                    <Slider x:Name="SoundVolumeSlider" Width="200" Minimum="0" Maximum="100" Value="50" SmallChange="5" LargeChange="20" TickFrequency="5" IsSnapToTickEnabled="True" />
-                                </StackPanel>
-                                <TextBlock x:Name="SpeakLabel" Text="Vorlesen: Geschwindigkeit" Margin="0,4,0,0" />
-                                <Slider x:Name="SpeakSlider" Classes="setting" Minimum="-5" Maximum="8" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" />
-                                <TextBlock Text="Vorlesen: Stimme" Margin="0,4,0,0" />
-                                <ComboBox x:Name="SpeakVoiceBox" MinWidth="320" />
-                                <StackPanel x:Name="SpeakVoicePanel" Spacing="4" />
-                                <TextBlock x:Name="SpeakVoiceInfo" Classes="caption" TextWrapping="Wrap" />
-                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                    <Button x:Name="ClearHistoryBtn" Content="Suchverlauf löschen" />
-                                    <Button x:Name="ResetSettingsBtn" Content="Darstellung zurücksetzen" />
-                                </StackPanel>
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="FENSTER UND LAYOUTS" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Jeden Bereich der Seitenleiste kannst du in ein eigenes Fenster auslagern (Knopf ⧉ neben den Reitern oder Strg+Umschalt+O) und frei verschieben, auch auf einen zweiten Monitor. Die Anordnung speicherst du als Layout und lädst sie jederzeit wieder." />
-                                <Button x:Name="PopOutDocsBtn" Content="Dokumente öffnen" HorizontalAlignment="Left" />
-                                <Border Classes="pill" HorizontalAlignment="Left"><ComboBox x:Name="LayoutBox" Width="220" /></Border>
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Button x:Name="LayoutLoadBtn" Content="Laden" Classes="primary" />
-                                    <Button x:Name="LayoutDeleteBtn" Content="Löschen" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBox x:Name="LayoutNameBox" Width="170" PlaceholderText="Name für aktuelles Layout" />
-                                    <Button x:Name="LayoutSaveBtn" Content="Speichern" />
-                                </StackPanel>
-                                <TextBlock x:Name="LayoutInfo" Classes="caption" TextWrapping="Wrap" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="4">
-                                <TextBlock Classes="eyebrow" Text="TASTENKÜRZEL" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Klicke auf eine Kombination und drücke die neue Taste. Entf löscht eine Belegung, Esc bricht ab." />
-                                <StackPanel x:Name="KeysPanel" />
-                                <Button x:Name="ResetKeysBtn" Content="Alle auf Standard zurücksetzen" HorizontalAlignment="Left" Margin="0,6,0,0" />
-                                <StackPanel x:Name="HotkeyRow" Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
-                                    <CheckBox x:Name="HotkeyCheck" Content="Tastenkürzel für ganz Windows einschalten (BibleStudy von überall nach vorn holen; die Kombination steht oben in der Liste)" ToolTip.Tip="Das Kürzel wirkt auch dann, wenn ein anderes Programm vorn ist oder BibleStudy im Infobereich liegt." />
-                                </StackPanel>
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="PROGRAMM UND START" />
-                                <CheckBox x:Name="StartWithWindowsCheck" Content="Mit Windows starten" />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="Beim Start" VerticalAlignment="Center" />
-                                    <Border Classes="pill"><ComboBox x:Name="StartModeBox" Width="160" SelectedIndex="0">
-                                        <ComboBoxItem Content="Normal" /><ComboBoxItem Content="Maximiert" /><ComboBoxItem Content="Minimiert" />
-                                    </ComboBox></Border>
-                                </StackPanel>
-                                <CheckBox x:Name="TrayCheck" Content="Symbol im Infobereich (System-Tray) anzeigen" />
-                                <CheckBox x:Name="CloseToTrayCheck" Content="Beim Schließen in den Infobereich minimieren (Beenden über Rechtsklick auf das Symbol)" />
-                                <CheckBox x:Name="RememberWindowCheck" Content="Fensterposition und -größe merken" />
-                                <CheckBox x:Name="RestoreWindowsCheck" Content="Geöffnete Fenster (Dokumente, Bücher …) beim Start wiederherstellen" />
-                                <CheckBox x:Name="TaskbarRevealCheck" Content="Maximiert: automatisch ausgeblendete Taskleiste mit der Maus am Bildschirmrand einblenden" />
-                                <CheckBox x:Name="ShowClockCheck" Content="Uhr unten rechts zeigen (Klick darauf stellt einen Timer)" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="VAULT" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Ein Vault ist wie eine eigene Mappe für ein Studienprojekt: Markierungen, Notizen, Dokumente, Leseliste, To-dos und dein Lesefortschritt gehören immer zu genau einem Vault. Du kannst mehrere anlegen (z. B. „Predigt“ und „Privat“) und hier wechseln. Jeder Vault ist eine einzelne Datei." />
-                                <Border Classes="pill" HorizontalAlignment="Left"><ComboBox x:Name="VaultBox" Width="220" /></Border>
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBox x:Name="NewVaultBox" Width="170" PlaceholderText="Name des neuen Vaults" />
-                                    <Button x:Name="NewVaultBtn" Content="Anlegen" />
-                                </StackPanel>
-                                <TextBlock Text="Gemeinsame Vaults: ihr Inhalt (Markierungen, Dokumente, Explorer) wird in jedem Vault mit gezeigt." Classes="caption" TextWrapping="Wrap" />
-                                <WrapPanel x:Name="SharedVaultsPanel" />
-                                <Button x:Name="RenameVaultBtn" Content="Diesen Vault umbenennen …" HorizontalAlignment="Left" ToolTip.Tip="Gibt dem oben gewählten Vault einen neuen Namen. Alles darin bleibt, wie es ist." />
-                                <Button x:Name="DeleteVaultBtn" Content="Diesen Vault löschen …" HorizontalAlignment="Left" ToolTip.Tip="Löscht den oben gewählten Vault mit allem, was darin ist. Vorher wird eine Sicherung angelegt." />
-                                <TextBlock x:Name="VaultInfo" Classes="caption" TextWrapping="Wrap" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="EIGENE ÜBERSETZUNG IMPORTIEREN" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap"
-                                           Text="Für Bibeltexte, die du besitzt und die nicht frei verfügbar sind. BibleStudy erkennt Format, Sprache, Zeichensatz und Buchnamen selbst (in fast 1.200 Sprachen), prüft jeden Vers und zeigt dir das Ergebnis, bevor etwas gespeichert wird. Liegt die Bibel in vielen Dateien, wähle sie alle zusammen. Unterstützt: e-Sword, MySword und MyBible, SWORD-Module (Xiphos, BibleTime, AndBible: .zip oder .conf), theWord, BibleQuote, Exporte aus Logos (Word, RTF, PDF), Zefania, OpenSong, OSIS, USX, USFX, USFM, EPUB, Word (.docx), OpenDocument (.odt), RTF, FictionBook (.fb2), PDF, Webseiten (HTML), Markdown, Text, CSV, JSON, ZIP-Dateien damit und die Offline-HTML der CSV-Bibel. Kopiergeschützte Dateien (DRM, z. B. Kindle) werden nicht gelesen, und BibleStudy entfernt keinen Kopierschutz. Der Text bleibt nur auf diesem Rechner. Benutzung auf eigene Gefahr: Du allein bist dafür verantwortlich, dass du eine Datei so nutzen darfst. Das Projekt prüft die Dateien nicht und übernimmt keine Haftung für das, was du damit tust." />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBox x:Name="ImportLangBox" Width="70" PlaceholderText="Sprache" ToolTip.Tip="Leer lassen: Die Sprache wird am Text erkannt. Sonst ihr Code, z. B. de oder en." />
-                                    <Button x:Name="ImportBibleBtn" Content="Datei wählen …" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border Classes="pill"><ComboBox x:Name="LocalBibleBox" Width="200" PlaceholderText="Importierte Übersetzungen" /></Border>
-                                    <Button x:Name="RemoveBibleBtn" Content="Entfernen" />
-                                </StackPanel>
-                                <Button x:Name="ExportBibleTxtBtn" Content="Aktuelle Übersetzung als TXT exportieren …" HorizontalAlignment="Left"
-                                        ToolTip.Tip="Speichert die Übersetzung, die du gerade liest, vollständig als .txt: mit Strong-Nummern, Fußnoten, Überschriften und Worten Jesu. Der Import liest die Datei genau so wieder ein." />
-                                <TextBlock x:Name="ImportBibleInfo" Classes="caption" TextWrapping="Wrap" />
-                                <Button x:Name="ImportAiBtn" Content="Mit KI korrigieren" IsVisible="False" Margin="0,0,6,6" ToolTip.Tip="Gibt die auffälligen Verse an Claude. Die Vorschläge siehst du vor dem Übernehmen Vers für Vers." />
-<Button x:Name="ImportCheckBtn" Content="Prüfbericht für KI speichern" IsVisible="False" HorizontalAlignment="Left" ToolTip.Tip="Speichert eine Markdown-Datei mit den Regeln und den gefundenen Fehlern. Gib sie mit der Quelldatei an eine KI; die korrigierte USFM-Datei importierst du dann hier." />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="DOWNLOAD-MANAGER" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Wer nicht später beim Arbeiten warten will, lädt hier alles einmal am Anfang: Übersetzungen, Wörterbücher, Grundtext-Daten, Querverweise, Stimmen zum Vorlesen. Im Fenster siehst du, was schon geladen ist, setzt Haken zum Laden und nimmst sie weg, um etwas wieder zu entfernen." />
-                                <Button x:Name="DownloadAllBtn" Content="Download-Manager öffnen …" HorizontalAlignment="Left" Classes="primary" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="OFFLINE" />
-                                <TextBlock x:Name="OfflineInfo" Classes="caption" TextWrapping="Wrap" />
-                                <Button x:Name="OfflineBtn" Content="Gewählte Übersetzung offline verfügbar machen" HorizontalAlignment="Left" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap"
-                                           Text="Es werden nur Texte geladen, die die Quelle zur freien Nutzung anbietet; Lizenz und Namensnennung stehen unten in der Fußzeile. Die Daten liegen lokal und gehören dir." />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="QUELLEN UND DATEN" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Woher jede Information im Programm stammt und was du damit tun darfst. Nichts davon ist im Programm eingebaut: Es wird erst geladen, wenn du es brauchst, und liegt dann im Zwischenspeicher auf deinem Computer." />
-                                <WrapPanel>
-                                    <Button x:Name="SourcesCopyBtn" Content="Liste kopieren" Margin="0,0,6,6" ToolTip.Tip="Kopiert die Liste als Text, zum Beispiel für einen Fehlerbericht" />
-                                    <Button x:Name="SourcesCacheBtn" Content="Zwischenspeicher öffnen" Margin="0,0,6,6" ToolTip.Tip="Zeigt den Ordner mit den geladenen Daten; du kannst ihn gefahrlos löschen, er füllt sich bei Bedarf neu" />
-                                    <Button x:Name="SourcesNoticeBtn" Content="Hinweis zur Herkunft noch einmal lesen" Margin="0,0,6,6" />
-                                    <Button x:Name="HiddenXrefsBtn" Content="Ausgeblendete Querverweise …" Margin="0,0,6,6" ToolTip.Tip="Querverweise, die du als falsch oder unpassend ausgeblendet hast; hier kannst du sie zurückholen" />
-                                </WrapPanel>
-                                <TextBlock x:Name="SourcesNote" Classes="caption" TextWrapping="Wrap" />
-                                <CheckBox x:Name="ShowStepCheck" Content="STEPBible-Kurzlexikon unter den Strong-Einträgen anzeigen" />
-                                <StackPanel x:Name="SourcesList" Spacing="8" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="BIBEL-PLUGINS" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Plugins sind kleine Programme von anderen Leuten, die das Programm erweitern: zusätzliche Übersetzungen, eigene Befehle im Suchfeld (Strg+K), Auswertungen und mehr. Sie können mit dem Programm zusammenarbeiten, auch deine Daten darin lesen und ändern. Ein Plugin läuft mit deinen Rechten auf deinem Computer: Erlaube nur Plugins, denen du vertraust. Das Projekt prüft keine Plugins und keine Inhalte und übernimmt dafür keine Verantwortung; auch die Frage, ob ein Plugin einen Text so abrufen und anzeigen darf, liegt bei dessen Autor und bei dir. Texte von Plugin-Übersetzungen werden nicht gespeichert und nie an andere gesendet." />
-                                <WrapPanel>
-                                    <Button x:Name="PluginsFolderBtn" Content="Plugin-Ordner öffnen" Margin="0,0,6,6" />
-                                    <Button x:Name="PluginsReloadBtn" Content="Neu einlesen" Margin="0,0,6,6" />
-                                    <Button x:Name="PluginsHelpBtn" Content="Anleitung für Plugin-Autoren" Margin="0,0,6,6" />
-                                </WrapPanel>
-                                <TextBlock x:Name="PluginsInfo" Classes="caption" TextWrapping="Wrap" />
-                                <StackPanel x:Name="PluginsList" Spacing="8" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="FEEDBACK UND WINDOWS-SUCHE" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Fehler, Ideen und Rückmeldungen gehen als öffentliches Ticket an das Projekt auf GitHub, ein Konto brauchst du dafür nicht. Unter „Mein Feedback“ siehst du, wie es darum steht, und meine Antworten. Mitgeschickt werden nur Version und System, deine Daten nie." />
-                                <WrapPanel>
-                                    <Button x:Name="BugBtn" Content="Fehler melden …" Margin="0,0,6,6" />
-                                    <Button x:Name="IdeaBtn" Content="Idee vorschlagen …" Margin="0,0,6,6" />
-                                    <Button x:Name="FeedbackBtn" Content="Feedback geben …" Margin="0,0,6,6" />
-                                    <Button x:Name="MyFeedbackBtn" Content="Mein Feedback …" Margin="0,0,6,6" ToolTip.Tip="Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf" />
-                                    <Button x:Name="IdeasListBtn" Content="Ideen und Fehler ansehen …" Margin="0,0,6,6" />
-                                    <Button x:Name="ErrorLogBtn" Content="Letzten Fehler anzeigen" Margin="0,0,6,6" ToolTip.Tip="Öffnet das Protokoll unerwarteter Fehler (errors.log). Dort steht nichts Persönliches außer Programmpfaden." />
-                                </WrapPanel>
-                                <CheckBox x:Name="ErrorReportsCheck" Content="Fehler automatisch melden" ToolTip.Tip="Schickt Fehler des Programms ohne persönliche Daten an den Entwickler, auch solche, die unbemerkt im Hintergrund passieren" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Gesendet werden nur die Art des Fehlers, die Stelle im Programm, die zuletzt benutzten Knöpfe, Version und System. Nie deine Notizen, Texte, Suchbegriffe, Dateinamen oder dein Name. Die Berichte sind nicht öffentlich." />
-                                <Button x:Name="ErrorReportsBtn" Content="Gesendete Fehlerberichte ansehen …" HorizontalAlignment="Left" />
-                                <Button x:Name="StartMenuBtn" Content="Im Startmenü eintragen (Windows-Suche)" HorizontalAlignment="Left" ToolTip.Tip="Legt eine Verknüpfung im Startmenü an, damit Windows (Win-Taste, Suche) BibleStudy findet" />
-                                <TextBlock x:Name="StartMenuInfo" Classes="caption" TextWrapping="Wrap" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="SICHERUNG" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Exportiert den aktiven Vault (Markierungen, Ordner, Tags, Notizen, Dokumente, Leseliste, To-dos, Lesefortschritt) und deine Einstellungen als eine ZIP-Datei. Beim Import entsteht ein neuer Vault." />
-                                <WrapPanel>
-                                    <Button x:Name="ExportBtn" Content="Exportieren …" Margin="0,0,6,6" />
-                                    <Button x:Name="ExportAllBtn" Content="Vaults exportieren …" Margin="0,0,6,6" ToolTip.Tip="Eine ZIP zum Mitnehmen: die gewählten Vaults mit Markierungen, Notizen, Dokumenten, Listen und Lesefortschritt, Bibeltexte nur auf Wunsch. Auf einem anderen Computer lässt sie sich mit „Importieren“ oder „Als Gast importieren“ öffnen, um weiterzuarbeiten." />
-                                    <Button x:Name="ImportBtn" Content="Importieren …" Margin="0,0,6,6" />
-                                    <Button x:Name="MergeUndoBtn" Content="Einmischen rückgängig" IsVisible="False" Margin="0,0,6,6" ToolTip.Tip="Stellt die Vaults so wieder her, wie sie direkt vor dem letzten Einmischen waren" />
-                                    <Button x:Name="GuestImportBtn" Content="Als Gast importieren …" Margin="0,0,6,6" ToolTip.Tip="Öffnet die ZIP eines anderen Computers nur für diese Sitzung: Beim Schließen des Programms ist alles wieder weg, deine eigenen Vaults und Einstellungen bleiben unberührt" />
-                                    <Button x:Name="MarkdownImportBtn" Content="Markdown-Ordner einlesen …" Margin="0,0,6,6" ToolTip.Tip="Liest einen Ordner mit Markdown-Dateien (einen Obsidian-Vault oder einen früheren Export) in diesen Vault: Dateien werden Dokumente, Ordner bleiben Ordner, Dateien des Exports mit Vers werden wieder Notizen. Was schon da ist, wird nie ersetzt: ein Dokument gleichen Titels wird Zeile für Zeile mit der Datei zusammengeführt. Vorher wird eine Sicherung angelegt." />
-                                    <Button x:Name="ObsidianBtn" Content="Als Obsidian-Vault exportieren …" ToolTip.Tip="Schreibt den ganzen Vault als Markdown-Ordner: deine Ordner als Ordner, jede Notiz und jedes Dokument als eigene Datei, Bibelstellen als Links. Obsidian und andere Notiz-Programme öffnen ihn direkt." />
-                                    <Button x:Name="EswordImportBtn" Content="Notizen aus e-Sword importieren …" Margin="0,0,6,6" ToolTip.Tip="Übernimmt deine Notizen und eigenen Kommentare aus e-Sword oder MySword (.notx, .cmtx, .topx, .mybible): Notizen zu Versen werden Notizen, Themen werden Dokumente." />
-                                    <Button x:Name="LicensesBtn" Content="Quellen und Lizenzen …" ToolTip.Tip="Woher alle Texte und Daten stammen und unter welcher Lizenz sie stehen" />
-                                </WrapPanel>
-                                <TextBlock x:Name="BackupInfo" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Classes="subhead" Text="Automatische Sicherung aller Daten (ZIP)" Margin="0,6,0,0" />
-                                <Border Classes="pill"><ComboBox x:Name="BackupScheduleBox" HorizontalAlignment="Stretch">
-                                    <ComboBoxItem Tag="off" Content="Aus" />
-                                    <ComboBoxItem Tag="daily" Content="Täglich" />
-                                    <ComboBoxItem Tag="weekly" Content="Wöchentlich" />
-                                    <ComboBoxItem Tag="monthly" Content="Monatlich" />
-                                </ComboBox></Border>
-                                <TextBlock x:Name="BackupFolderText" Classes="caption" TextWrapping="Wrap" />
-                                <WrapPanel>
-                                    <Button x:Name="BackupFolderBtn" Content="Sicherungsordner wählen …" Margin="0,0,6,6" />
-                                    <Button x:Name="BackupSyncBtn" Content="Syncthing-Ordner nutzen …" Margin="0,0,6,6" ToolTip.Tip="Die Sicherungen in einen Ordner legen, den Syncthing mit deinen anderen Geräten synchronisiert" />
-                                    <Button x:Name="BackupNowBtn" Content="Jetzt sichern" Margin="0,0,6,6" />
-                                </WrapPanel>
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Zwischen mehreren Geräten: Lege die Sicherungen in einen Syncthing-Ordner. Synchronisiere nie den laufenden Datenordner selbst, das kann Dateien beschädigen." />
-                                <TextBlock x:Name="AutoBackupInfo" Classes="caption" TextWrapping="Wrap" />
-                                <Button x:Name="BackupCleanupBtn" Content="Sicherungen aufräumen …" HorizontalAlignment="Left" ToolTip.Tip="Zeigt alle Sicherungen mit ihrer Größe. Hake an, was gelöscht werden soll." />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="GERÄTE SYNCHRONISIEREN" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Synchronisiert deine Vaults zwischen deinen eigenen Geräten (PC und Handy), ohne Konto: Geräte im selben WLAN finden sich von selbst, und eine Änderung ist nach wenigen Sekunden auf dem anderen. Unterwegs geht es verschlüsselt über den BibleStudy-Server (siehe unten). Wer etwas geändert hat, gewinnt; haben beide denselben Eintrag geändert, bleibt beides erhalten." />
-                                <TextBlock x:Name="SyncStatus" TextWrapping="Wrap" />
-                                <StackPanel x:Name="SyncSteps" Spacing="8" Margin="0,2,0,4">
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BsAccent}" VerticalAlignment="Top" Margin="0,0,10,0"><TextBlock Text="1" Foreground="White" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                                        <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="Hier auf „Synchronisation einrichten“ tippen: Ein QR-Code erscheint." />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BsAccent}" VerticalAlignment="Top" Margin="0,0,10,0"><TextBlock Text="2" Foreground="White" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                                        <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="Auf dem anderen Gerät den QR-Code mit der Kamera scannen und in BibleStudy öffnen, oder dort den Code bei „Code von einem anderen Gerät“ eintippen." />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BsAccent}" VerticalAlignment="Top" Margin="0,0,10,0"><TextBlock Text="3" Foreground="White" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                                        <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="Fertig. Sind beide im selben WLAN und BibleStudy offen, synchronisieren sie sich nach wenigen Sekunden von selbst." />
-                                    </Grid>
-                                </StackPanel>
-                                <StackPanel x:Name="SyncPairPanel" Spacing="6" IsVisible="False">
-                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Auf dem anderen Gerät: den QR-Code mit der Kamera scannen oder den Code dort eintippen." />
-                                    <ContentControl x:Name="SyncQrHost" HorizontalAlignment="Left" />
-                                    <SelectableTextBlock x:Name="SyncCodeText" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <Button x:Name="SyncCopyBtn" Content="Code kopieren" HorizontalAlignment="Left" ToolTip.Tip="Kopiert den Kopplungs-Link (mit der Adresse dieses Geräts): auf dem anderen Gerät ins Feld unten einfügen" />
-                                </StackPanel>
-                                <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
-                                <CheckBox x:Name="SyncNetCheck" Content="Auch über das Internet synchronisieren, wenn die Geräte sich nicht im WLAN finden" />
-                                <TextBlock x:Name="SyncNetInfo" Classes="caption" TextWrapping="Wrap" Margin="28,-2,0,4" Text="Jedes Gerät legt dafür eine Kopie seiner Vaults (mit deinen Einstellungen) und deiner selbst importierten Übersetzungen und Kommentare auf dem BibleStudy-Server (bei Cloudflare) ab, schon auf dem Gerät mit eurem Kopplungscode verschlüsselt: Der Server kann nichts davon lesen. Die Kopie dient nur der Synchronisation und wird weder ausgewertet noch weitergegeben. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird sie gelöscht." />
-                                <StackPanel x:Name="RecoveryPanel" Spacing="6" IsVisible="False" Margin="0,4,0,4">
-                                    <TextBlock Classes="subhead" Text="Wiederherstellung" />
-                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet." />
-                                    <TextBlock x:Name="RecoveryText" Classes="caption" TextWrapping="Wrap" />
-                                    <WrapPanel>
-                                        <Button x:Name="RecoveryNewBtn" Content="Wiederherstellungscode erzeugen" Margin="0,0,6,6" />
-                                        <Button x:Name="RekeyBtn" Content="Gerät verloren: neuen Kopplungscode erzeugen" Margin="0,0,6,6" />
-                                        <Button x:Name="DropServerBtn" Content="Meine Daten vom Server löschen" Margin="0,0,6,6" />
-                                    </WrapPanel>
-                                </StackPanel>
-                                <CheckBox x:Name="SyncBiblesCheck" Content="Importierte Übersetzungen und Kommentare mit übertragen" ToolTip.Tip="Eine Übersetzung oder ein Kommentar, den du selbst importiert hast, kommt ganz auf deine anderen Geräte (Übersetzungen mit Strong-Nummern, Fußnoten und Überschriften), wenn er dort fehlt, im WLAN und über das Internet. Übersetzungen aus dem Internet hat jedes Gerät ohnehin." />
-                                <CheckBox x:Name="SyncWaitCheck" Content="Beim Schließen auf das Handy warten, wenn es den neuesten Stand noch nicht hat" ToolTip.Tip="Das Programm bleibt dann kurz offen und erinnert dich, BibleStudy auf dem Handy zu öffnen. „Jetzt schließen“ beendet es sofort." />
-                                <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
-                                <WrapPanel>
-                                    <Button x:Name="SyncSetupBtn" Content="Synchronisation einrichten" Margin="0,0,6,6" />
-                                    <Button x:Name="SyncNowBtn" Content="Jetzt synchronisieren" Margin="0,0,6,6" />
-                                    <Button x:Name="SyncOffBtn" Content="Synchronisation beenden" Margin="0,0,6,6" />
-                                </WrapPanel>
-                                <TextBlock Classes="subhead" Text="Code von einem anderen Gerät" Margin="0,6,0,0" />
-                                <TextBox x:Name="SyncCodeBox" PlaceholderText="ABCD-EFGH-IJKL-MNOP-QRST-UV" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Hier geht auch ein Wiederherstellungscode (32 Zeichen): Dann kommen deine Daten vom Server zurück." />
-                                <Button x:Name="SyncJoinBtn" Content="Mit Code koppeln" HorizontalAlignment="Left" />
-                                <TextBlock Classes="subhead" Text="Über einen Cloud-Ordner (die Geräte müssen nicht gleichzeitig an sein)" TextWrapping="Wrap" Margin="0,10,0,0" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Wähle auf allen Geräten denselben Ordner, den Google Drive, OneDrive, iCloud Drive oder Dropbox synchronisiert (am PC den Ordner der jeweiligen App, am Handy in der Dateien-App). Jedes Gerät legt dort eine Kopie seiner Vaults ab und übernimmt die der anderen, sobald es offen ist. Zusammengeführt wird wie im WLAN: Es geht nichts verloren. Die Kopien liegen unverschlüsselt in deinem Cloud-Speicher." />
-                                <TextBlock x:Name="CloudFolderText" Classes="caption" TextWrapping="Wrap" />
-                                <WrapPanel>
-                                    <Button x:Name="CloudChooseBtn" Content="Cloud-Ordner wählen …" Margin="0,0,6,6" />
-                                    <Button x:Name="CloudRemoveBtn" Content="Cloud-Ordner nicht mehr nutzen" Margin="0,0,6,6" IsVisible="False" />
-                                </WrapPanel>
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Gelöschtes kommt auch auf dem anderen Gerät in den Papierkorb; ein neues oder leeres Gerät löscht nie etwas. Im selben WLAN geht es direkt von Gerät zu Gerät, sonst über das Internet (wenn eingeschaltet) oder den Cloud-Ordner. Die Windows-Firewall fragt beim ersten Mal nach: nur „Private Netzwerke“ erlauben." />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="KI UND MCP" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" x:Name="AiCliIntro" Text="Das KI-Fenster nutzt ein KI-Programm, das auf deinem Computer installiert ist, mit deiner eigenen Anmeldung: Claude Code (Claude-Konto), Gemini CLI (Google-Konto) oder Codex (ChatGPT-Konto). Kein API-Schlüssel, keine API-Kosten durch das Programm. Wer will, trägt stattdessen unten einen eigenen API-Schlüssel ein (so läuft die KI auch auf dem Handy). Die KI sieht nur die Bibel-Werkzeuge dieses Programms." />
-                                <TextBlock x:Name="AiCliInfo" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Text="Anweisung für die KI (frei änderbar, wird jedem Gespräch vorangestellt)" TextWrapping="Wrap" />
-                                <TextBox x:Name="AiContextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="240" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Der Standardtext ist ein Ausgangspunkt mit klarem Standpunkt (die Bibel allein ist Maßstab). Ändere oder leere ihn nach Belieben, oder wähle „Neutral“." />
-                                <local:ButtonRow><Button x:Name="AiContextResetBtn" Content="Standardtext wiederherstellen" /><Button x:Name="AiContextNeutralBtn" Content="Neutral (ohne Standpunkt)" /></local:ButtonRow>
-                                <TextBox x:Name="AiModelBox" PlaceholderText="Modell (leer = deine Standardeinstellung), z. B. sonnet, gemini-2.5-pro, gpt-5" />
-                                <TextBlock Text="KI-Motor" Margin="0,6,0,0" />
-                                <Border Classes="pill"><ComboBox x:Name="AiEngineBox" HorizontalAlignment="Stretch">
-                                    <ComboBoxItem Content="Claude Code (mit Bibel-Werkzeugen)" />
-                                    <ComboBoxItem Content="Ollama (lokale KI, alles bleibt auf deinem Computer)" />
-                                    <ComboBoxItem Content="Gemini CLI (mit Bibel-Werkzeugen, Google-Konto)" />
-                                    <ComboBoxItem Content="ChatGPT über Codex (mit Bibel-Werkzeugen, ChatGPT-Konto)" />
-                                    <ComboBoxItem Content="Eigener API-Schlüssel (Claude, Gemini oder ChatGPT, mit Bibel-Werkzeugen)" />
-                                </ComboBox></Border>
-                                <StackPanel x:Name="AiDevicePanel" Spacing="8" IsVisible="False">
-                                    <TextBlock Classes="subhead" Text="KI dieses Handys" Margin="0,6,0,0" />
-                                    <TextBlock x:Name="AiDeviceInfo" Classes="caption" TextWrapping="Wrap" />
-                                    <Button x:Name="AiDeviceLoadBtn" Content="KI jetzt laden" HorizontalAlignment="Left" IsVisible="False" />
-                                    <Border x:Name="AiDeviceFirstFrame" Classes="pill"><ComboBox x:Name="AiDeviceFirstBox" HorizontalAlignment="Stretch">
-                                        <ComboBoxItem Content="Eigener Schlüssel zuerst" />
-                                        <ComboBoxItem Content="Immer die KI dieses Handys" />
-                                    </ComboBox></Border>
-                                </StackPanel>
-                                <StackPanel x:Name="AiApiPanel" Spacing="8">
-                                    <TextBlock Classes="subhead" Text="Eigener API-Schlüssel" Margin="0,6,0,0" />
-                                    <TextBlock x:Name="AiApiIntro" Classes="caption" TextWrapping="Wrap" Text="Mit einem eigenen API-Schlüssel läuft die KI auch auf dem Handy, mit denselben Bibel-Werkzeugen. Abgerechnet wird beim Anbieter nach Nutzung, meist wenige Cent pro Frage; Gemini hat ein kostenloses Kontingent. Der Schlüssel bleibt verschlüsselt auf diesem Gerät (Schlüsselbund des Systems) und geht nur an den Anbieter, nie in Sicherungen, Synchronisation oder Fehlerberichte." />
-                                    <Border Classes="pill"><ComboBox x:Name="AiApiProviderBox" HorizontalAlignment="Stretch">
-                                        <ComboBoxItem Content="Claude (Anthropic)" />
-                                        <ComboBoxItem Content="Gemini (Google, mit kostenlosem Kontingent)" />
-                                        <ComboBoxItem Content="ChatGPT (OpenAI)" />
-                                    </ComboBox></Border>
-                                    <TextBox x:Name="AiApiKeyBox" PasswordChar="•" PlaceholderText="API-Schlüssel einfügen" />
-                                    <WrapPanel>
-                                        <Button x:Name="AiApiKeySaveBtn" Content="Schlüssel speichern und prüfen" Margin="0,0,6,6" />
-                                        <Button x:Name="AiApiKeyRemoveBtn" Content="Schlüssel entfernen" Margin="0,0,6,6" />
-                                        <Button x:Name="AiApiKeyPageBtn" Content="Schlüssel beim Anbieter holen" Margin="0,0,6,6" />
-                                    </WrapPanel>
-                                    <TextBlock x:Name="AiApiInfo" Classes="caption" TextWrapping="Wrap" />
-                                    <TextBox x:Name="AiApiModelBox" />
-                                </StackPanel>
-                                <TextBox x:Name="OllamaModelBox" PlaceholderText="Ollama-Modell, z. B. llama3.1" />
-                                <Button x:Name="OllamaCheckBtn" Content="Ollama suchen" HorizontalAlignment="Left" />
-                                <TextBlock x:Name="OllamaInfo" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Text="Ollama (lokale KI)" Margin="0,6,0,0" />
-                                <CheckBox x:Name="OllamaAutoStartCheck" Content="Ollama bei Bedarf selbst im Hintergrund starten (und mit dem Programm wieder beenden)" />
-                                <CheckBox x:Name="OllamaTranslateCheck" Content="Wortbedeutungen mit Ollama übersetzen statt mit Claude Code" />
-                                <Border Classes="pill"><ComboBox x:Name="OllamaSizeBox" HorizontalAlignment="Stretch">
-                                    <ComboBoxItem Content="Schnelles Modell: läuft auf jedem Rechner, einfachere Qualität (ca. 2 GB)" />
-                                    <ComboBoxItem Content="Genaues Modell: beste Qualität, braucht einen starken Rechner (ca. 8 GB)" />
-                                </ComboBox></Border>
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Übersetzt wird ganz ohne Internet und ohne Claude Code. Das Modell lädst du einmal im Download-Manager." />
-                                <TextBlock x:Name="OllamaTranslateInfo" Classes="caption" TextWrapping="Wrap" />
-                                <TextBlock Text="MCP-Server für andere Programme (Claude Code, Gemini CLI, Codex)" TextWrapping="Wrap" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Einmal im Terminal eingeben, dann kann das Programm BibleStudy auch außerhalb des KI-Fensters bedienen, solange BibleStudy läuft." />
-                                <TextBox x:Name="McpCommandBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
-                                <Button x:Name="McpCopyBtn" Content="Befehle kopieren" HorizontalAlignment="Left" />
-                                <TextBlock Text="Programmierschnittstelle (API) für eigene Programme" Margin="0,6,0,0" TextWrapping="Wrap" />
-                                <TextBlock x:Name="ApiInfo" Classes="caption" TextWrapping="Wrap" />
-                                <WrapPanel>
-                                    <Button x:Name="ApiTokenCopyBtn" Content="Schlüssel kopieren" Margin="0,0,6,6" ToolTip.Tip="Der Schlüssel ändert sich bei jedem Start. Programme lesen ihn am besten aus control.json." />
-                                    <Button x:Name="ApiDocsBtn" Content="Beschreibung (OpenAPI) öffnen" Margin="0,0,6,6" />
-                                </WrapPanel>
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="UPDATES UND PROGRAMM" />
-                                <TextBlock x:Name="VersionText" Classes="caption" TextWrapping="Wrap" />
-                                <CheckBox x:Name="SigningWarnCheck" IsVisible="False" Content="Warnen, bevor die App abläuft (nur nötig, wenn der Kurzbefehl sie nicht automatisch neu signiert)" />
-                                <CheckBox x:Name="AutoUpdateCheck" Content="Bei jedem Start nach Updates suchen (eine Anfrage an GitHub, es werden keine Daten gesendet). Installiert wird nie ohne deine Zustimmung." />
-                                <CheckBox x:Name="AutoInstallCheck" IsVisible="False" Margin="24,0,0,0" Content="Updates automatisch installieren (nur beim Start, bevor du etwas tun kannst, nie mitten in der Arbeit)" ToolTip.Tip="Neue Versionen werden ohne Nachfrage installiert, aber nur direkt beim Programmstart: Solange das Update läuft, kannst du nichts tun, damit keine angefangene Arbeit verloren geht. Wird während der Arbeit ein Update gefunden, wird es im Hintergrund geladen und kommt beim nächsten Schließen drauf. Vorher wird immer eine Sicherung deiner Daten angelegt." />
-                                <CheckBox x:Name="BetaUpdatesCheck" IsVisible="False" Content="Beta-Versionen erhalten (jede Verbesserung sofort, sobald sie fertig ist; kann noch Fehler haben)" ToolTip.Tip="Du bekommst jede Änderung an BibleStudy, sobald sie fertig ist, statt auf die nächste volle Version zu warten. Beta-Versionen sind weniger getestet. Schaltest du es wieder aus, behältst du deine Version, bis die nächste volle Version erscheint; die kommt dann als normales Update." />
-                                <CheckBox x:Name="PatchNotesAutoCheck" Content="Nach einem Update die Patch Notes (was ist neu) automatisch anzeigen" />
-                                <CheckBox x:Name="BroadcastsCheck" Content="Nachrichten von BibleStudy zeigen (jede einmal; dafür wird eine Datei von GitHub gelesen, es werden keine Daten gesendet)" />
-                                <WrapPanel>
-                                    <Button x:Name="CheckUpdateBtn" Content="Jetzt nach Updates suchen" Margin="0,0,6,6" />
-                                    <Button x:Name="InstallUpdateFileBtn" Content="Update-Datei installieren …" Margin="0,0,6,6" IsVisible="False" ToolTip.Tip="Für Testversionen (Beta), die du als Datei (.bsupdate) bekommen hast. Vorher wird eine Sicherung deiner Daten angelegt." />
-                                    <Button x:Name="PickVersionBtn" Content="Andere Version installieren …" Margin="0,0,6,6" IsVisible="False" ToolTip.Tip="Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt." />
-                                    <Button x:Name="PatchNotesBtn" Content="Patch Notes (was ist neu)" Margin="0,0,6,6" />
-                                    <Button x:Name="GitHubBtn" Content="Projekt auf GitHub" Margin="0,0,6,6" />
-                                    <Button x:Name="MessagesBtn" Content="Mitteilungen und Vorschläge" Margin="0,0,6,6" ToolTip.Tip="Alle Vorschläge an- und ausschalten oder noch einmal ansehen, was ist neu, und die Mitteilungen seit dem Start." />
-                                    <Button x:Name="RestartBtn" Content="Programm neu starten" Margin="0,0,6,6" ToolTip.Tip="Beendet BibleStudy und startet es sofort neu; du landest wieder hier in den Einstellungen." />
-                                    <Button x:Name="RemoveAppBtn" Content="Programm entfernen …" Margin="0,0,6,6" IsVisible="False" />
-                                </WrapPanel>
-                                <TextBlock x:Name="UpdateStatus" Classes="caption" TextWrapping="Wrap" />
-                            </StackPanel></Border>
-
-                            <Border Classes="card"><StackPanel Spacing="8">
-                                <TextBlock Classes="eyebrow" Text="HILFE" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Rundgänge, das Quiz und Erklärungen zu jeder Funktion findest du im Hilfe-Bereich." />
-                                <WrapPanel>
-                                    <Button x:Name="SettingsHelpBtn" Content="Hilfe öffnen" Classes="primary" Margin="0,0,6,6" ToolTip.Tip="Öffnet den Hilfe-Bereich mit Rundgang, Tiefen-Rundgang, Quiz und Erklärungen." />
-                                    <Button x:Name="SettingsHandbookBtn" Content="Handbuch öffnen" Margin="0,0,6,6" />
-                                    <Button x:Name="SettingsDeepTourBtn" Content="Tiefen-Rundgang" Margin="0,0,6,6" />
-                                    <Button x:Name="SettingsQuizBtn" Content="Quiz" Margin="0,0,6,6" />
-                                </WrapPanel>
-                                <CheckBox x:Name="TabToursCheck" Content="Reiter-Rundgänge: Jeder Reiter erklärt sich beim ersten Öffnen kurz" ToolTip.Tip="Nur der Reiter, den du gerade öffnest, und nur einmal. Der Tiefen-Rundgang löst sie nicht aus." />
-                                <WrapPanel>
-                                    <Button x:Name="TabToursResetBtn" Content="Reiter-Rundgänge zurücksetzen" Margin="0,0,6,6" ToolTip.Tip="Jeder Reiter erklärt sich beim nächsten Öffnen wieder in einem kurzen Rundgang." />
-                                </WrapPanel>
-                            </StackPanel></Border>
+                    <Grid Margin="16,14,4,12">
+                    <Grid x:Name="SettingsHost">
+                        <ScrollViewer x:Name="SettingsScroll" HorizontalScrollBarVisibility="Disabled" />
+                    </Grid>
+                    <!-- the controls of the settings, without any arrangement: MainWindow.SettingsPages.cs says which page and group each one stands in -->
+                    <StackPanel x:Name="SettingsParts" IsVisible="False">
+                        <CheckBox x:Name="EasyModeCheck" />
+                        <ComboBox x:Name="UiLanguageBox" />
+                        <TextBlock x:Name="LanguageNote" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="LangTemplateBtn" Content="Vorlage und KI-Anweisung speichern" />
+                        <Button x:Name="LangImportBtn" Content="Sprachdatei importieren …" />
+                        <Button x:Name="LangMissingBtn" Content="Nur fehlende Texte exportieren" />
+                        <TextBlock x:Name="LangProgressText" Classes="caption" TextWrapping="Wrap" />
+                        <TextBlock x:Name="LangImportInfo" Classes="caption" TextWrapping="Wrap" />
+                        <WrapPanel x:Name="MoodPanel" />
+                        <ComboBox x:Name="ThemeBox" SelectedIndex="0">
+                            <ComboBoxItem Content="System" />
+                            <ComboBoxItem Content="Hell" />
+                            <ComboBoxItem Content="Dunkel" />
+                        </ComboBox>
+                        <WrapPanel x:Name="AccentPanel" />
+                        <ComboBox x:Name="DarkBackgroundBox" />
+                        <ComboBox x:Name="SelectionColorBox" />
+                        <WrapPanel x:Name="SubMarkPanel" />
+                        <CheckBox x:Name="JesusRedCheck" Content="Worte Jesu farbig hervorheben" />
+                        <CheckBox x:Name="JesusFromKjvCheck" />
+                        <WrapPanel x:Name="JesusColorPanel" />
+                        <CheckBox x:Name="HighContrastCheck" />
+                        <WrapPanel x:Name="FontPanel" />
+                        <Border x:Name="FontPreview" MaxWidth="640" CornerRadius="14" Padding="18,12" BorderThickness="1" BorderBrush="{DynamicResource BsBorder}" Background="{DynamicResource BsBackground}" IsVisible="False">
+                            <TextBlock x:Name="FontPreviewText" TextWrapping="Wrap" Foreground="{DynamicResource BsText}" />
+                        </Border>
+                        <TextBlock x:Name="FontLabel" Text="Schriftgröße" />
+                        <Slider x:Name="FontSlider" Minimum="14" Maximum="40" Value="22" TickFrequency="1" IsSnapToTickEnabled="True" />
+                        <TextBlock x:Name="LineLabel" Text="Zeilenabstand" />
+                        <Slider x:Name="LineSlider" Minimum="1.2" Maximum="2.4" Value="1.7" TickFrequency="0.1" IsSnapToTickEnabled="True" />
+                        <TextBlock x:Name="WidthLabel" Text="Textbreite" />
+                        <Slider x:Name="WidthSlider" Minimum="480" Maximum="1800" Value="960" TickFrequency="20" IsSnapToTickEnabled="True" />
+                        <ComboBox x:Name="VerseNumberBox" SelectedIndex="0">
+                            <ComboBoxItem Content="Klein, hochgestellt" />
+                            <ComboBoxItem Content="Normal im Text" />
+                            <ComboBoxItem Content="Ausblenden" />
+                        </ComboBox>
+                        <CheckBox x:Name="ReadableTextCheck" />
+                        <CheckBox x:Name="JustifyCheck" Content="Blocksatz" />
+                        <CheckBox x:Name="HeadingCheck" />
+                        <CheckBox x:Name="SceneCheck" />
+                        <CheckBox x:Name="SceneDaylightCheck" />
+                        <CheckBox x:Name="SceneLifeCheck" />
+                        <CheckBox x:Name="SceneSeasonsCheck" />
+                        <CheckBox x:Name="SceneWeatherCheck" />
+                        <CheckBox x:Name="LargeInitialCheck" Content="Großer Anfangsbuchstabe am Beginn des Kapitels" />
+                        <CheckBox x:Name="PoetryCheck" Content="Psalmen und andere Dichtung in Verszeilen setzen" />
+                        <CheckBox x:Name="ReadingLineCheck" Content="Dünne Linie oben zeigt, wie weit du im Kapitel bist" />
+                        <ComboBox x:Name="HeadingModeBox" SelectedIndex="0">
+                            <ComboBoxItem Content="Alle (eigene und der Übersetzung)" />
+                            <ComboBoxItem Content="Eigene, die der Übersetzung nur wo ich keine habe" />
+                            <ComboBoxItem Content="Nur eigene" />
+                            <ComboBoxItem Content="Nur die der Übersetzung" />
+                            <ComboBoxItem Content="Keine" />
+                        </ComboBox>
+                        <TextBlock x:Name="HeadingSizeLabel" Text="Größe der Überschriften" />
+                        <Slider x:Name="HeadingSizeSlider" Minimum="0.8" Maximum="2" Value="1.1" TickFrequency="0.05" IsSnapToTickEnabled="True" ToolTip.Tip="Wie groß die Überschriften zwischen den Versen im Verhältnis zum Bibeltext sind." />
+                        <CheckBox x:Name="HebrewVowelsCheck" Content="Hebräisch: Vokalzeichen anzeigen" />
+                        <CheckBox x:Name="HebrewAccentsCheck" Content="Hebräisch: Akzentzeichen (Kantillation) anzeigen" />
+                        <CheckBox x:Name="TranslateMeaningsCheck" />
+                        <CheckBox x:Name="CommentariesCheck" />
+                        <ComboBox x:Name="CommentaryInTextBox" SelectedIndex="0">
+                            <ComboBoxItem Content="Nein, nur in der Seitenleiste" />
+                            <ComboBoxItem Content="Unter dem jeweiligen Vers" />
+                            <ComboBoxItem Content="Am Ende des Kapitels" />
+                        </ComboBox>
+                        <ComboBox x:Name="CommentaryTranslateBox" SelectedIndex="0">
+                            <ComboBoxItem Content="Nein, in der Originalsprache" />
+                            <ComboBoxItem Content="Mit Ollama (auf diesem Computer, kostenlos)" />
+                            <ComboBoxItem Content="Mit der KI (Claude Code oder API-Schlüssel)" />
+                        </ComboBox>
+                        <TextBlock x:Name="CommentaryTranslateInfo" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="CommentaryImportSettingsBtn" Content="Eigenen Kommentar einlesen …" ToolTip.Tip="Liest einen Kommentar ein, den du besitzt: e-Sword (.cmtx, .cmti), MySword (.cmt.mybible), MyBible (.SQLite3), theWord (.cmt.twm), SWORD (.zip, .conf, .imp), OSIS, ein E-Book (EPUB) oder ein Dokument, das du aus Logos oder einem anderen Programm exportiert hast (Word, RTF, PDF, HTML, Markdown, Text). Im Dokument braucht jede Bibelstelle (zum Beispiel ## Joh 3,16) eine eigene Zeile oder steht fett am Anfang des Absatzes. Kopiergeschützte Dateien werden nicht gelesen. Der Kommentar bleibt auf deinem Computer." />
+                        <CheckBox x:Name="AnimationsCheck" />
+                        <CheckBox x:Name="ReducedMotionCheck" />
+                        <CheckBox x:Name="FrameMeterCheck" />
+                        <CheckBox x:Name="GlassLookCheck" />
+                        <ComboBox x:Name="CloseAnimBox" />
+                        <CheckBox x:Name="QuietModeCheck" />
+                        <Button x:Name="QuietNowBtn" Content="Ruhemodus jetzt ansehen" />
+                        <WrapPanel x:Name="LogoPanel" />
+                        <CheckBox x:Name="StartHomeCheck" Content="Beim Start die Startseite zeigen" />
+                        <CheckBox x:Name="AutoReadCheck" />
+                        <CheckBox x:Name="ScrollReadCheck" />
+                        <CheckBox x:Name="HapticsCheck" />
+                        <CheckBox x:Name="LiveReadingCheck" />
+                        <CheckBox x:Name="AutoTagCheck" Content="Beim Speichern den Buchnamen als Tag vergeben" />
+                        <CheckBox x:Name="XrefTabCheck" />
+                        <CheckBox x:Name="ShareMarksCheck" />
+                        <CheckBox x:Name="SelectionPopupCheck" Content="Beim Auswählen von Text die Farben gleich über dem Text zeigen" />
+                        <CheckBox x:Name="ReminderCheck" />
+                        <ComboBox x:Name="ReminderTimeBox" />
+                        <ComboBox x:Name="SelectModeBox" SelectedIndex="0">
+                            <ComboBoxItem Content="Wort für Wort" />
+                            <ComboBoxItem Content="Buchstabe für Buchstabe" />
+                        </ComboBox>
+                        <ComboBox x:Name="BookNamesBox" SelectedIndex="0">
+                            <ComboBoxItem Content="Wie in der Übersetzung" />
+                            <ComboBoxItem Content="Immer Deutsch" />
+                            <ComboBoxItem Content="Immer Englisch" />
+                        </ComboBox>
+                        <WrapPanel x:Name="DefaultColorPanel" />
+                        <StackPanel x:Name="ColorNamesPanel" Spacing="6" />
+                        <TextBlock x:Name="AudioHeading" Text="Audio" FontWeight="SemiBold" />
+                        <CheckBox x:Name="SoundTonesCheck" />
+                        <CheckBox x:Name="AmbienceCheck" />
+                        <TextBlock x:Name="SoundVolumeLabel" Text="Audio-Lautstärke" />
+                        <Slider x:Name="SoundVolumeSlider" Width="200" Minimum="0" Maximum="100" Value="50" SmallChange="5" LargeChange="20" TickFrequency="5" IsSnapToTickEnabled="True" />
+                        <TextBlock x:Name="SpeakLabel" Text="Vorlesen: Geschwindigkeit" />
+                        <Slider x:Name="SpeakSlider" Minimum="-5" Maximum="8" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" />
+                        <ComboBox x:Name="SpeakVoiceBox" />
+                        <StackPanel x:Name="SpeakVoicePanel" Spacing="4" />
+                        <TextBlock x:Name="SpeakVoiceInfo" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="ClearHistoryBtn" Content="Suchverlauf löschen" />
+                        <Button x:Name="ResetSettingsBtn" Content="Darstellung zurücksetzen" />
+                        <Button x:Name="PopOutDocsBtn" Content="Dokumente öffnen" />
+                        <ComboBox x:Name="LayoutBox" />
+                        <Button x:Name="LayoutLoadBtn" Content="Laden" Classes="primary" />
+                        <Button x:Name="LayoutDeleteBtn" Content="Löschen" />
+                        <TextBox x:Name="LayoutNameBox" Width="170" PlaceholderText="Name für aktuelles Layout" />
+                        <Button x:Name="LayoutSaveBtn" Content="Speichern" />
+                        <TextBlock x:Name="LayoutInfo" Classes="caption" TextWrapping="Wrap" />
+                        <StackPanel x:Name="KeysPanel" />
+                        <Button x:Name="ResetKeysBtn" Content="Alle auf Standard zurücksetzen" />
+                        <CheckBox x:Name="HotkeyCheck" />
+                        <CheckBox x:Name="StartWithWindowsCheck" Content="Mit Windows starten" />
+                        <ComboBox x:Name="StartModeBox" SelectedIndex="0">
+                            <ComboBoxItem Content="Normal" /><ComboBoxItem Content="Maximiert" /><ComboBoxItem Content="Minimiert" />
+                        </ComboBox>
+                        <CheckBox x:Name="TrayCheck" />
+                        <CheckBox x:Name="CloseToTrayCheck" />
+                        <CheckBox x:Name="RememberWindowCheck" Content="Fensterposition und -größe merken" />
+                        <CheckBox x:Name="RestoreWindowsCheck" />
+                        <CheckBox x:Name="TaskbarRevealCheck" />
+                        <CheckBox x:Name="ShowClockCheck" />
+                        <TextBox x:Name="NewVaultBox" Width="170" PlaceholderText="Name des neuen Vaults" />
+                        <Button x:Name="NewVaultBtn" Content="Anlegen" />
+                        <TextBlock x:Name="VaultInfo" Classes="caption" TextWrapping="Wrap" />
+                        <TextBox x:Name="ImportLangBox" Width="70" PlaceholderText="Sprache" ToolTip.Tip="Leer lassen: Die Sprache wird am Text erkannt. Sonst ihr Code, z. B. de oder en." />
+                        <Button x:Name="ImportBibleBtn" Content="Datei wählen …" />
+                        <ComboBox x:Name="LocalBibleBox" PlaceholderText="Importierte Übersetzungen" />
+                        <Button x:Name="RemoveBibleBtn" Content="Entfernen" />
+                        <Button x:Name="ExportBibleTxtBtn" Content="Aktuelle Übersetzung als TXT exportieren …"
+                        ToolTip.Tip="Speichert die Übersetzung, die du gerade liest, vollständig als .txt: mit Strong-Nummern, Fußnoten, Überschriften und Worten Jesu. Der Import liest die Datei genau so wieder ein." />
+                        <TextBlock x:Name="ImportBibleInfo" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="ImportAiBtn" Content="Mit KI korrigieren" IsVisible="False" ToolTip.Tip="Gibt die auffälligen Verse an Claude. Die Vorschläge siehst du vor dem Übernehmen Vers für Vers." />
+                        <Button x:Name="ImportCheckBtn" Content="Prüfbericht für KI speichern" IsVisible="False" ToolTip.Tip="Speichert eine Markdown-Datei mit den Regeln und den gefundenen Fehlern. Gib sie mit der Quelldatei an eine KI; die korrigierte USFM-Datei importierst du dann hier." />
+                        <Button x:Name="DownloadAllBtn" Content="Download-Manager öffnen …" Classes="primary" />
+                        <TextBlock x:Name="OfflineInfo" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="OfflineBtn" Content="Gewählte Übersetzung offline verfügbar machen" />
+                        <Button x:Name="SourcesCopyBtn" Content="Liste kopieren" ToolTip.Tip="Kopiert die Liste als Text, zum Beispiel für einen Fehlerbericht" />
+                        <Button x:Name="SourcesCacheBtn" Content="Zwischenspeicher öffnen" ToolTip.Tip="Zeigt den Ordner mit den geladenen Daten; du kannst ihn gefahrlos löschen, er füllt sich bei Bedarf neu" />
+                        <Button x:Name="SourcesNoticeBtn" Content="Hinweis zur Herkunft noch einmal lesen" />
+                        <Button x:Name="HiddenXrefsBtn" Content="Ausgeblendete Querverweise …" ToolTip.Tip="Querverweise, die du als falsch oder unpassend ausgeblendet hast; hier kannst du sie zurückholen" />
+                        <TextBlock x:Name="SourcesNote" Classes="caption" TextWrapping="Wrap" />
+                        <CheckBox x:Name="ShowStepCheck" />
+                        <StackPanel x:Name="SourcesList" />
+                        <Button x:Name="PluginsFolderBtn" Content="Plugin-Ordner öffnen" />
+                        <Button x:Name="PluginsReloadBtn" Content="Neu einlesen" />
+                        <Button x:Name="PluginsHelpBtn" Content="Anleitung für Plugin-Autoren" />
+                        <TextBlock x:Name="PluginsInfo" Classes="caption" TextWrapping="Wrap" />
+                        <StackPanel x:Name="PluginsList" />
+                        <Button x:Name="BugBtn" Content="Fehler melden …" />
+                        <Button x:Name="IdeaBtn" Content="Idee vorschlagen …" />
+                        <Button x:Name="FeedbackBtn" Content="Feedback geben …" />
+                        <Button x:Name="MyFeedbackBtn" Content="Mein Feedback …" ToolTip.Tip="Was du von diesem Gerät geschickt hast, wie es darum steht, und die Antworten darauf" />
+                        <Button x:Name="IdeasListBtn" Content="Ideen und Fehler ansehen …" />
+                        <CheckBox x:Name="ErrorReportsCheck" />
+                        <Button x:Name="ErrorReportsBtn" Content="Gesendete Fehlerberichte ansehen …" />
+                        <Button x:Name="ErrorLogBtn" Content="Letzten Fehler anzeigen" ToolTip.Tip="Öffnet das Protokoll unerwarteter Fehler (errors.log). Dort steht nichts Persönliches außer Programmpfaden." />
+                        <Button x:Name="StartMenuBtn" Content="Im Startmenü eintragen (Windows-Suche)" ToolTip.Tip="Legt eine Verknüpfung im Startmenü an, damit Windows (Win-Taste, Suche) BibleStudy findet" />
+                        <TextBlock x:Name="StartMenuInfo" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="ExportAllBtn" Content="Vaults exportieren …" ToolTip.Tip="Eine ZIP zum Mitnehmen: die gewählten Vaults mit Markierungen, Notizen, Dokumenten, Listen und Lesefortschritt, Bibeltexte nur auf Wunsch. Auf einem anderen Computer lässt sie sich mit „Importieren“ oder „Als Gast importieren“ öffnen, um weiterzuarbeiten." />
+                        <Button x:Name="ImportBtn" Content="Importieren …" />
+                        <Button x:Name="MergeUndoBtn" Content="Einmischen rückgängig" IsVisible="False" ToolTip.Tip="Stellt die Vaults so wieder her, wie sie direkt vor dem letzten Einmischen waren" />
+                        <Button x:Name="GuestImportBtn" Content="Als Gast importieren …" ToolTip.Tip="Öffnet die ZIP eines anderen Computers nur für diese Sitzung: Beim Schließen des Programms ist alles wieder weg, deine eigenen Vaults und Einstellungen bleiben unberührt" />
+                        <Button x:Name="MarkdownImportBtn" Content="Markdown-Ordner einlesen …" ToolTip.Tip="Liest einen Ordner mit Markdown-Dateien (einen Obsidian-Vault oder einen früheren Export) in diesen Vault: Dateien werden Dokumente, Ordner bleiben Ordner, Dateien des Exports mit Vers werden wieder Notizen. Was schon da ist, wird nie ersetzt: ein Dokument gleichen Titels wird Zeile für Zeile mit der Datei zusammengeführt. Vorher wird eine Sicherung angelegt." />
+                        <Button x:Name="ObsidianBtn" Content="Als Obsidian-Vault exportieren …" ToolTip.Tip="Schreibt den ganzen Vault als Markdown-Ordner: deine Ordner als Ordner, jede Notiz und jedes Dokument als eigene Datei, Bibelstellen als Links. Obsidian und andere Notiz-Programme öffnen ihn direkt." />
+                        <Button x:Name="EswordImportBtn" Content="Notizen aus e-Sword importieren …" ToolTip.Tip="Übernimmt deine Notizen und eigenen Kommentare aus e-Sword oder MySword (.notx, .cmtx, .topx, .mybible): Notizen zu Versen werden Notizen, Themen werden Dokumente." />
+                        <Button x:Name="LicensesBtn" Content="Quellen und Lizenzen …" ToolTip.Tip="Woher alle Texte und Daten stammen und unter welcher Lizenz sie stehen" />
+                        <TextBlock x:Name="BackupInfo" Classes="caption" TextWrapping="Wrap" />
+                        <ComboBox x:Name="BackupScheduleBox">
+                            <ComboBoxItem Tag="off" Content="Aus" />
+                            <ComboBoxItem Tag="daily" Content="Täglich" />
+                            <ComboBoxItem Tag="weekly" Content="Wöchentlich" />
+                            <ComboBoxItem Tag="monthly" Content="Monatlich" />
+                        </ComboBox>
+                        <TextBlock x:Name="BackupFolderText" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="BackupFolderBtn" Content="Sicherungsordner wählen …" />
+                        <Button x:Name="BackupSyncBtn" Content="Syncthing-Ordner nutzen …" ToolTip.Tip="Die Sicherungen in einen Ordner legen, den Syncthing mit deinen anderen Geräten synchronisiert" />
+                        <Button x:Name="BackupNowBtn" Content="Jetzt sichern" />
+                        <TextBlock x:Name="AutoBackupInfo" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="BackupCleanupBtn" Content="Sicherungen aufräumen …" ToolTip.Tip="Zeigt alle Sicherungen mit ihrer Größe. Hake an, was gelöscht werden soll." />
+                        <TextBlock x:Name="SyncStatus" TextWrapping="Wrap" />
+                        <StackPanel x:Name="SyncSteps" Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BsAccent}" VerticalAlignment="Top" Margin="0,0,10,0"><TextBlock Text="1" Foreground="White" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="Hier auf „Synchronisation einrichten“ tippen: Ein QR-Code erscheint." />
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BsAccent}" VerticalAlignment="Top" Margin="0,0,10,0"><TextBlock Text="2" Foreground="White" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="Auf dem anderen Gerät den QR-Code mit der Kamera scannen und in BibleStudy öffnen, oder dort den Code bei „Code von einem anderen Gerät“ eintippen." />
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource BsAccent}" VerticalAlignment="Top" Margin="0,0,10,0"><TextBlock Text="3" Foreground="White" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="Fertig. Sind beide im selben WLAN und BibleStudy offen, synchronisieren sie sich nach wenigen Sekunden von selbst." />
+                            </Grid>
                         </StackPanel>
-                    </ScrollViewer>
-                    <StackPanel x:Name="SettingsJump" Grid.Column="1" Spacing="2" Margin="0,0,8,0" />
+                        <StackPanel x:Name="SyncPairPanel" Spacing="6" IsVisible="False">
+                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Auf dem anderen Gerät: den QR-Code mit der Kamera scannen oder den Code dort eintippen." />
+                            <ContentControl x:Name="SyncQrHost" HorizontalAlignment="Left" />
+                            <SelectableTextBlock x:Name="SyncCodeText" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <Button x:Name="SyncCopyBtn" Content="Code kopieren" HorizontalAlignment="Left" ToolTip.Tip="Kopiert den Kopplungs-Link (mit der Adresse dieses Geräts): auf dem anderen Gerät ins Feld unten einfügen" />
+                        </StackPanel>
+                        <CheckBox x:Name="SyncAutoCheck" Content="Im selben Netzwerk automatisch synchronisieren" />
+                        <CheckBox x:Name="SyncNetCheck" />
+                        <TextBlock x:Name="SyncNetInfo" Classes="caption" TextWrapping="Wrap" Text="Jedes Gerät legt dafür eine Kopie seiner Vaults (mit deinen Einstellungen) und deiner selbst importierten Übersetzungen und Kommentare auf dem BibleStudy-Server (bei Cloudflare) ab, schon auf dem Gerät mit eurem Kopplungscode verschlüsselt: Der Server kann nichts davon lesen. Die Kopie dient nur der Synchronisation und wird weder ausgewertet noch weitergegeben. Höchstens 50 MB; 90 Tage nach der letzten Nutzung wird sie gelöscht." />
+                        <StackPanel x:Name="RecoveryPanel" Spacing="6" IsVisible="False">
+                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Mit einem Wiederherstellungscode holst du deine Daten vom Server zurück, auch wenn alle Geräte verloren sind. Ist nur ein Gerät verloren, erzeugst du einen neuen Kopplungscode: Das verlorene Gerät kommt dann nicht mehr an deine Daten im Internet." />
+                            <TextBlock x:Name="RecoveryText" Classes="caption" TextWrapping="Wrap" />
+                            <local:ButtonRow>
+                                <Button x:Name="RecoveryNewBtn" Content="Wiederherstellungscode erzeugen" />
+                                <Button x:Name="RekeyBtn" Content="Gerät verloren: neuen Kopplungscode erzeugen" />
+                                <Button x:Name="DropServerBtn" Content="Meine Daten vom Server löschen" />
+                            </local:ButtonRow>
+                        </StackPanel>
+                        <CheckBox x:Name="SyncBiblesCheck" />
+                        <CheckBox x:Name="SyncWaitCheck" />
+                        <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
+                        <Button x:Name="SyncSetupBtn" Content="Synchronisation einrichten" />
+                        <Button x:Name="SyncNowBtn" Content="Jetzt synchronisieren" />
+                        <Button x:Name="SyncOffBtn" Content="Synchronisation beenden" />
+                        <TextBox x:Name="SyncCodeBox" PlaceholderText="ABCD-EFGH-IJKL-MNOP-QRST-UV" />
+                        <Button x:Name="SyncJoinBtn" Content="Mit Code koppeln" />
+                        <TextBlock x:Name="CloudFolderText" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="CloudChooseBtn" Content="Cloud-Ordner wählen …" />
+                        <Button x:Name="CloudRemoveBtn" Content="Cloud-Ordner nicht mehr nutzen" IsVisible="False" />
+                        <TextBlock Classes="caption" TextWrapping="Wrap" x:Name="AiCliIntro" Text="Das KI-Fenster nutzt ein KI-Programm, das auf deinem Computer installiert ist, mit deiner eigenen Anmeldung: Claude Code (Claude-Konto), Gemini CLI (Google-Konto) oder Codex (ChatGPT-Konto). Kein API-Schlüssel, keine API-Kosten durch das Programm. Wer will, trägt stattdessen unten einen eigenen API-Schlüssel ein (so läuft die KI auch auf dem Handy). Die KI sieht nur die Bibel-Werkzeuge dieses Programms." />
+                        <TextBlock x:Name="AiCliInfo" Classes="caption" TextWrapping="Wrap" />
+                        <TextBox x:Name="AiContextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="240" />
+                        <Button x:Name="AiContextResetBtn" Content="Standardtext wiederherstellen" />
+                        <Button x:Name="AiContextNeutralBtn" Content="Neutral (ohne Standpunkt)" />
+                        <TextBox x:Name="AiModelBox" PlaceholderText="Modell (leer = deine Standardeinstellung), z. B. sonnet, gemini-2.5-pro, gpt-5" />
+                        <TextBlock x:Name="AiDeviceInfo" Classes="caption" TextWrapping="Wrap" IsVisible="False" />
+                        <Button x:Name="AiDeviceLoadBtn" Content="KI jetzt laden" IsVisible="False" />
+                        <ComboBox x:Name="AiDeviceFirstBox" IsVisible="False">
+                            <ComboBoxItem Content="Eigener Schlüssel zuerst" />
+                            <ComboBoxItem Content="Immer die KI dieses Handys" />
+                        </ComboBox>
+                        <ComboBox x:Name="AiEngineBox">
+                            <ComboBoxItem Content="Claude Code (mit Bibel-Werkzeugen)" />
+                            <ComboBoxItem Content="Ollama (lokale KI, alles bleibt auf deinem Computer)" />
+                            <ComboBoxItem Content="Gemini CLI (mit Bibel-Werkzeugen, Google-Konto)" />
+                            <ComboBoxItem Content="ChatGPT über Codex (mit Bibel-Werkzeugen, ChatGPT-Konto)" />
+                            <ComboBoxItem Content="Eigener API-Schlüssel (Claude, Gemini oder ChatGPT, mit Bibel-Werkzeugen)" />
+                        </ComboBox>
+                        <StackPanel x:Name="AiApiPanel" Spacing="8">
+                            <TextBlock x:Name="AiApiIntro" Classes="caption" TextWrapping="Wrap" Text="Mit einem eigenen API-Schlüssel läuft die KI auch auf dem Handy, mit denselben Bibel-Werkzeugen. Abgerechnet wird beim Anbieter nach Nutzung, meist wenige Cent pro Frage; Gemini hat ein kostenloses Kontingent. Der Schlüssel bleibt verschlüsselt auf diesem Gerät (Schlüsselbund des Systems) und geht nur an den Anbieter, nie in Sicherungen, Synchronisation oder Fehlerberichte." />
+                            <Border Classes="pill"><ComboBox x:Name="AiApiProviderBox" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="Claude (Anthropic)" />
+                                <ComboBoxItem Content="Gemini (Google, mit kostenlosem Kontingent)" />
+                                <ComboBoxItem Content="ChatGPT (OpenAI)" />
+                            </ComboBox></Border>
+                            <TextBox x:Name="AiApiKeyBox" PasswordChar="•" PlaceholderText="API-Schlüssel einfügen" />
+                            <local:ButtonRow>
+                                <Button x:Name="AiApiKeySaveBtn" Content="Schlüssel speichern und prüfen" />
+                                <Button x:Name="AiApiKeyRemoveBtn" Content="Schlüssel entfernen" />
+                                <Button x:Name="AiApiKeyPageBtn" Content="Schlüssel beim Anbieter holen" />
+                            </local:ButtonRow>
+                            <TextBlock x:Name="AiApiInfo" Classes="caption" TextWrapping="Wrap" />
+                            <TextBox x:Name="AiApiModelBox" />
+                        </StackPanel>
+                        <TextBox x:Name="OllamaModelBox" PlaceholderText="Ollama-Modell, z. B. llama3.1" />
+                        <Button x:Name="OllamaCheckBtn" Content="Ollama suchen" />
+                        <TextBlock x:Name="OllamaInfo" Classes="caption" TextWrapping="Wrap" />
+                        <CheckBox x:Name="OllamaAutoStartCheck" />
+                        <CheckBox x:Name="OllamaTranslateCheck" />
+                        <ComboBox x:Name="OllamaSizeBox">
+                            <ComboBoxItem Content="Schnelles Modell: läuft auf jedem Rechner, einfachere Qualität (ca. 2 GB)" />
+                            <ComboBoxItem Content="Genaues Modell: beste Qualität, braucht einen starken Rechner (ca. 8 GB)" />
+                        </ComboBox>
+                        <TextBlock x:Name="OllamaTranslateInfo" Classes="caption" TextWrapping="Wrap" />
+                        <TextBox x:Name="McpCommandBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
+                        <Button x:Name="McpCopyBtn" Content="Befehle kopieren" />
+                        <TextBlock x:Name="ApiInfo" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="ApiTokenCopyBtn" Content="Schlüssel kopieren" ToolTip.Tip="Der Schlüssel ändert sich bei jedem Start. Programme lesen ihn am besten aus control.json." />
+                        <Button x:Name="ApiDocsBtn" Content="Beschreibung (OpenAPI) öffnen" />
+                        <TextBlock x:Name="VersionText" Classes="caption" TextWrapping="Wrap" />
+                        <CheckBox x:Name="SigningWarnCheck" IsVisible="False" />
+                        <CheckBox x:Name="AutoUpdateCheck" />
+                        <CheckBox x:Name="AutoInstallCheck" IsVisible="False" />
+                        <CheckBox x:Name="BetaUpdatesCheck" IsVisible="False" />
+                        <CheckBox x:Name="PatchNotesAutoCheck" />
+                        <CheckBox x:Name="BroadcastsCheck" />
+                        <Button x:Name="CheckUpdateBtn" Content="Jetzt nach Updates suchen" />
+                        <Button x:Name="InstallUpdateFileBtn" Content="Update-Datei installieren …" IsVisible="False" ToolTip.Tip="Für Testversionen (Beta), die du als Datei (.bsupdate) bekommen hast. Vorher wird eine Sicherung deiner Daten angelegt." />
+                        <Button x:Name="PickVersionBtn" Content="Andere Version installieren …" IsVisible="False" ToolTip.Tip="Eine bestimmte Version auswählen und installieren, auch eine ältere, falls die neue ein Problem hat. Vorher wird eine Sicherung deiner Daten angelegt." />
+                        <Button x:Name="PatchNotesBtn" Content="Patch Notes (was ist neu)" />
+                        <Button x:Name="GitHubBtn" Content="Projekt auf GitHub" />
+                        <Button x:Name="MessagesBtn" Content="Mitteilungen und Vorschläge" ToolTip.Tip="Alle Vorschläge an- und ausschalten oder noch einmal ansehen, was ist neu, und die Mitteilungen seit dem Start." />
+                        <Button x:Name="RestartBtn" Content="Programm neu starten" ToolTip.Tip="Beendet BibleStudy und startet es sofort neu; du landest wieder hier in den Einstellungen." />
+                        <Button x:Name="RemoveAppBtn" Content="Programm entfernen …" IsVisible="False" />
+                        <TextBlock x:Name="UpdateStatus" Classes="caption" TextWrapping="Wrap" />
+                        <Button x:Name="SettingsHelpBtn" Content="Hilfe öffnen" Classes="primary" ToolTip.Tip="Öffnet den Hilfe-Bereich mit Rundgang, Tiefen-Rundgang, Quiz und Erklärungen." />
+                        <Button x:Name="SettingsHandbookBtn" Content="Handbuch öffnen" />
+                        <Button x:Name="SettingsDeepTourBtn" Content="Tiefen-Rundgang" />
+                        <Button x:Name="SettingsQuizBtn" Content="Quiz" />
+                        <CheckBox x:Name="TabToursCheck" />
+                        <Button x:Name="TabToursResetBtn" Content="Reiter-Rundgänge zurücksetzen" ToolTip.Tip="Jeder Reiter erklärt sich beim nächsten Öffnen wieder in einem kurzen Rundgang." />
+                        <!-- (made in MainWindow.VaultSettings.cs) -->
+                        <StackPanel x:Name="VaultList" />
+                    </StackPanel>
                     </Grid>
                 </TabItem>
                 <TabItem ToolTip.Tip="Hilfe">
@@ -1327,7 +1119,7 @@
                             <TextBlock TextWrapping="Wrap" Text="„Ansichten“ → „Graph“ zeigt mehrere Darstellungen: Netzwerk (ein Kapitel und seine Verweise, per Doppelklick erweiterbar), Bogen (die ganze Bibel), AT ↔ NT (Verweise zwischen den Testamenten), Kreis (alle Bücher im Kreis mit Bändern), Autoren (die Bibelschreiber nach traditioneller Zuschreibung), Wort-Netz (Wörter, die oft in denselben Versen stehen), Personen-Netz (wer in denselben Kapiteln vorkommt) und Themen-Netz (verwandte Wörter eines Themas). In den Netzen kannst du Knoten ziehen, mit dem Mausrad zoomen, einen Knoten anklicken (Nachbarn leuchten) und doppelklicken, um mehr davon zu laden. Auf der Karte zeigt „Reiseweg zeigen“ die Orte, die bei einer Person genannt werden, in der Reihenfolge der Bibel." />
                             <TextBlock TextWrapping="Wrap" Text="In Wort-, Personen- und Themen-Netz kannst du mehrere Begriffe mit + verbinden, z. B. „Tag + Herr“ oder „Petrus + Johannes“: Das Netz zeigt dann nur, was zu allen zusammen passt (Verse bzw. Kapitel, in denen alle vorkommen)." />
                             <TextBlock FontWeight="SemiBold" Text="Fehler, Ideen, Rückmeldung" />
-                            <TextBlock TextWrapping="Wrap" Text="Unter Einstellungen → „Feedback und Windows-Suche“ (oder mit dem Feedback-Symbol oben in der Leiste) öffnen „Fehler melden“, „Idee vorschlagen“ und „Feedback geben“ ein kleines Formular. Du brauchst dafür kein Konto: „Senden“ schickt die Meldung direkt ab, mit Programmversion und System, sonst nichts. Sie erscheint öffentlich unter „Ideen und Fehler ansehen“, wo du auch die Ideen und Fehler anderer siehst. Wer ein GitHub-Konto hat, kann die Meldung mit „Lieber auf GitHub …“ auch dort vorausgefüllt öffnen. „Im Startmenü eintragen“ sorgt dafür, dass Windows BibleStudy über die Suche findet." />
+                            <TextBlock TextWrapping="Wrap" Text="Unter Einstellungen › „Hilfe und Feedback“ (oder mit dem Feedback-Symbol oben in der Leiste) öffnen „Fehler melden“, „Idee vorschlagen“ und „Feedback geben“ ein kleines Formular. Du brauchst dafür kein Konto: „Senden“ schickt die Meldung direkt ab, mit Programmversion und System, sonst nichts. Sie erscheint öffentlich unter „Ideen und Fehler ansehen“, wo du auch die Ideen und Fehler anderer siehst. Wer ein GitHub-Konto hat, kann die Meldung mit „Lieber auf GitHub …“ auch dort vorausgefüllt öffnen. Damit Windows BibleStudy über die Suche findet, gibt es unter Einstellungen › „Start und Fenster“ den Knopf „Im Startmenü eintragen“." />
                             <TextBlock FontWeight="SemiBold" Text="Wortstudie und Analyse" />
                             <TextBlock TextWrapping="Wrap" Text="Den Schalter „Wortstudie“ einschalten (Übersetzungen mit Strong-Nummern, z. B. KJV), dann Wörter anklicken: Grundtextwort, Bedeutung (in deiner Sprache), alle Vorkommen. Der Reiter „Analyse“ zeigt Verteilung über die Bücher, verwandte Wörter, Häufigkeiten und Begleitwörter. Im Neuen Testament gibt es Morphologie und Syntax (Wortart, Zeit, Fall …) und eine Grammatiksuche, z. B. alle Aorist-Passiv-Partizipien." />
                             <TextBlock FontWeight="SemiBold" Text="Dokumente schreiben" />
@@ -1341,7 +1133,7 @@
                             <TextBlock FontWeight="SemiBold" Text="Zusammen studieren" />
                             <TextBlock TextWrapping="Wrap" Text="Im Reiter „Zusammen“ erstellt eine Person einen Raum und schickt den kurzen Raum-Code, zum Beispiel per Messenger; die anderen tippen ihn ein. Bis zu fünf Personen passen in einen Raum, auch an verschiedenen Orten; im selben WLAN verbindet ihr euch direkt. Ihr könnt chatten, Verse und Dokumente (als Kopie) teilen, die eigene Bibelstelle mitsenden, der Stelle der anderen folgen und Kamera und Mikrofon einschalten. Alles ist Ende-zu-Ende-verschlüsselt, ein Konto braucht ihr nicht." />
                             <TextBlock FontWeight="SemiBold" Text="KI-Gespräche" />
-                            <TextBlock TextWrapping="Wrap" Text="Der Reiter „KI“ nutzt am PC dein Claude Code oder einen eigenen API-Schlüssel (Claude, Gemini oder ChatGPT, unter Einstellungen › „KI und MCP“), am Handy immer den Schlüssel. Mehrere Gespräche laufen nebeneinander, jedes mit eigenem Verlauf; „＋ Neues Gespräch“ öffnet ein weiteres, das ✕ im Reiter schließt eines." />
+                            <TextBlock TextWrapping="Wrap" Text="Der Reiter „KI“ nutzt am PC dein Claude Code oder einen eigenen API-Schlüssel (Claude, Gemini oder ChatGPT, unter Einstellungen › „KI“), am Handy immer den Schlüssel. Mehrere Gespräche laufen nebeneinander, jedes mit eigenem Verlauf; „＋ Neues Gespräch“ öffnet ein weiteres, das ✕ im Reiter schließt eines." />
                             <TextBlock FontWeight="SemiBold" Text="Ansicht, Layouts, Sicherung" />
                             <TextBlock TextWrapping="Wrap" Text="Fenster- und Layout-Knöpfe oben speichern und laden Anordnungen (z. B. Dashboard). Das Symbol links in der Seitenleiste lässt sich als eigenes Fenster herausziehen. Unter Einstellungen: Sprache, Design, Offline-Verfügbarkeit, automatische Sicherung und Tastenkürzel." />
                         </StackPanel>

@@ -8,7 +8,7 @@
 
 **Linux startet nicht.** Lies `README-Linux.txt` im Paket. Bitte melde Probleme als Ticket (Feedback-Knopf).
 
-**Das Programm zeigt nur ein weißes Fenster oder stürzt ab.** *Einstellungen → Feedback → Letzten Fehler anzeigen* nennt, was protokolliert wurde. Hänge das einem Ticket an.
+**Das Programm zeigt nur ein weißes Fenster oder stürzt ab.** *Einstellungen → Hilfe und Feedback → Letzter Fehler* nennt, was protokolliert wurde. Hänge das einem Ticket an.
 
 **Eine neue Version macht Probleme.** *Einstellungen → Updates → Andere Version installieren …* geht zu einer älteren zurück; vorher werden deine Daten gesichert. Startet eine neue Version gar nicht, kommt die alte von selbst zurück.
 
@@ -58,7 +58,7 @@ Siehe [Kapitel 10.4](10-zusammen-studieren.md).
 
 **Wer steckt dahinter?** Ein einzelner Entwickler; Beiträge sind willkommen (Pull Request, mit Zustimmung zur MIT-Lizenz). Bitte nur Daten mit klarer, freier Lizenz hinzufügen.
 
-**Warum fehlen moderne deutsche Übersetzungen wie Luther 2017, Elberfelder oder Schlachter?** Sie sind urheberrechtlich geschützt. Das Programm lädt nur Texte, die ihre Quelle zur freien Nutzung anbietet. Wenn du eine Datei besitzt, kannst du sie für den privaten Gebrauch selbst importieren (siehe [Kapitel 13.7](13-einstellungen.md)).
+**Warum fehlen moderne deutsche Übersetzungen wie Luther 2017, Elberfelder oder Schlachter?** Sie sind urheberrechtlich geschützt. Das Programm lädt nur Texte, die ihre Quelle zur freien Nutzung anbietet. Wenn du eine Datei besitzt, kannst du sie für den privaten Gebrauch selbst importieren (siehe [Kapitel 13.8](13-einstellungen.md)).
 
 **Kann ich mehrere Fenster nebeneinander nutzen?** Ja: Ansichten aus der Leiste ziehen, auch auf einen zweiten Monitor. Als Layout speichern.
 

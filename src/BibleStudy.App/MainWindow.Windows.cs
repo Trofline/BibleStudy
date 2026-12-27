@@ -159,7 +159,7 @@ public partial class MainWindow
             UpdateGlide(pills);
             hint.Text = group?.Tabs.FirstOrDefault(t => t.Index == index)?.Hint ?? "";
             pillRow.IsVisible = hint.IsVisible = !(index == MaterialsTab && _settings.MaterialsCompact);   // the materials can fold their heading away
-            if (large && hint.Parent is Control headBox) headBox.IsVisible = pillRow.IsVisible;
+            if (large && hint.Parent is Control headBox) headBox.IsVisible = pillRow.IsVisible && index != SettingsTab;   // the settings bring a heading of their own for each area
             if (items.Count < 2) pillRow.IsVisible = false;
             if (IsPhone) hint.IsVisible = false;
             TabShown(index);

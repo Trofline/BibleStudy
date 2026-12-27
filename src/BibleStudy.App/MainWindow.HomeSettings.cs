@@ -45,13 +45,23 @@ public partial class MainWindow
     readonly Dictionary<string, CheckBox> _homeChecks = [];
     readonly Dictionary<string, (Control Row, Button Up, Button Down)> _homeRows = [];
     StackPanel? _homeRowList;
-    Border? _homeCard;
+    Button[] _homeButtons = [];
     bool _homeSettingsQuiet;   // the switches are being set to the saved state, not by the person
 
-    /// <summary>The card "Start page"; the last of the cards, after the favourite translations (its number in the areas of the settings).</summary>
+    /// <summary>The page "Start page" of the settings.</summary>
+    SetGroup[] HomePage() =>
+    [
+        Group((string?)null, null,
+            Switch(StartHomeCheck),
+            Buttons(_homeButtons)),
+        Group(L("Was sie zeigt"), L("Schalte aus, was du nicht brauchst, und ordne den Rest mit den Pfeilen. Unter „Entdecken“ kannst du weitere Ansichten hinzufügen."),
+            Whole(_homeRowList!, true, [.. _homeChecks.Select(c => Entry(c.Value, L(HomeNames[c.Key].Name), L(HomeNames[c.Key].Hint)))])),
+    ];
+
+    /// <summary>The blocks of the start page as rows, for its page in the settings.</summary>
     void InitHomeSettings()
     {
-        _homeRowList = new StackPanel { Spacing = 6 };
+        _homeRowList = new StackPanel();
         foreach (var (id, parts) in HomeLayout.Blocks) _homeRowList.Children.Add(HomeRow(id, parts));
 
         var look = new Button { Content = L("Startseite ansehen"), Classes = { "primary" } };
@@ -59,24 +69,7 @@ public partial class MainWindow
         var reset = new Button { Content = L("Standard wiederherstellen") };
         reset.Click += (_, _) => { _settings.HomeOrder = []; _settings.HomeHidden = []; _settings.HomeAdded = []; HomeLayoutChanged(); };
 
-        // the switch for the start of the program belongs to the start page too: it moves here from "Reading and behavior"
-        (StartHomeCheck.Parent as Panel)?.Children.Remove(StartHomeCheck);
-        _homeCard = new Border
-        {
-            Classes = { "card" },
-            Child = new StackPanel
-            {
-                Children =
-                {
-                    new TextBlock { Classes = { "eyebrow" }, Text = L("STARTSEITE") },
-                    new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Text = L("Schalte aus, was du nicht brauchst, und ordne den Rest mit den Pfeilen. Unter „Entdecken“ kannst du weitere Ansichten hinzufügen.") },
-                    StartHomeCheck,
-                    _homeRowList,
-                    new ButtonRow { Children = { look, reset } },
-                },
-            },
-        };
-        SettingsStack.Children.Add(_homeCard);
+        _homeButtons = [look, reset];
         RefreshHomeSettings();
     }
 
@@ -84,13 +77,13 @@ public partial class MainWindow
     Border HomeRow(string id, string[] parts)
     {
         var (name, hint) = HomeNames[id];
-        var words = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = L(name), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = L(hint), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } };
+        var words = new StackPanel { Spacing = 1, Children = { new TextBlock { Text = L(name), Classes = { "setname" }, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = L(hint), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } };
         var check = HomeCheck(id, words);
         check.VerticalAlignment = VerticalAlignment.Center;
         var up = HomeArrow(id, -1, "M6 15l6-6 6 6", L("{0} nach oben", L(name)));
         var down = HomeArrow(id, 1, "M6 9l6 6 6-6", L("{0} nach unten", L(name)));
         Grid.SetColumn(up, 1); Grid.SetColumn(down, 2);
-        var inside = new StackPanel { Spacing = 2, Children = { new Grid { ColumnDefinitions = new("*,Auto,Auto"), Children = { check, up, down } } } };
+        var inside = new StackPanel { Spacing = 8, Children = { new Grid { ColumnDefinitions = new("*,Auto,Auto"), Children = { check, up, down } } } };
         foreach (var p in parts)
         {
             if (p == HomeLayout.Extras[0]) inside.Children.Add(new TextBlock { Text = L("Weitere Ansichten hinzufügen"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new(28, 8, 0, 2) });
@@ -100,14 +93,14 @@ public partial class MainWindow
             part.Margin = new(28, 0, 0, 0);
             inside.Children.Add(part);
         }
-        var row = HomeFrame(inside);
+        var row = new Border { Classes = { "setrow" }, Child = inside };
         _homeRows[id] = (row, up, down);
         return row;
     }
 
     CheckBox HomeCheck(string id, Control content)
     {
-        var check = new CheckBox { Content = content };
+        var check = new CheckBox { Content = content, Classes = { "switch" } };
         AutomationProperties.SetName(check, L(HomeNames[id].Name));
         check.IsCheckedChanged += (_, _) =>
         {
@@ -132,13 +125,6 @@ public partial class MainWindow
         ToolTip.SetTip(b, tip); AutomationProperties.SetName(b, tip);
         b.Click += (_, _) => { _settings.HomeOrder = HomeLayout.Move(_settings.HomeOrder, id, by); HomeLayoutChanged(); };
         return b;
-    }
-
-    Border HomeFrame(Control child)
-    {
-        var frame = new Border { CornerRadius = new(12), BorderThickness = new(1), Padding = new(12, 8), Child = child };
-        frame.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-        return frame;
     }
 
     void HomeLayoutChanged()
@@ -171,12 +157,13 @@ public partial class MainWindow
             if (at != i) list.Children.Move(at, i);
             up.IsEnabled = i > 0; down.IsEnabled = i < order.Count - 1;
         }
+        MarkFirstRow(list);
     }
 
     /// <summary>The note on the start page that it can be arranged: until it was answered once (and not at the same start as the questions after an update).</summary>
     void PrepareHomeHint() => Home.Hint = _settings.HomeHintSeen || SceneQuestionThisStart || ErrorQuestionThisStart ? null : adjust =>
     {
         _settings.HomeHintSeen = true; SaveSettings();
-        if (adjust && _homeCard is { } card) ShowSetting(card);
+        if (adjust && _homeRowList is { } list) ShowSetting(list);
     };
 }
