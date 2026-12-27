@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BibleStudy – Scripture alone. Studied deeply.</title>
-<meta name="description" content="Free, open-source Bible study for Windows, macOS, Linux, Android and iPhone. Original text, parallel translations, your own knowledge vault – offline, no account, legal sources only.">
+<title>BibleStudy – free Bible study software for PC and phone</title>
+<meta name="description" content="Free, open-source Bible study for Windows, macOS, Linux, Android and iPhone. Greek and Hebrew word by word, translations side by side, your own notes. Offline, no account.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="img/app.png">
+<link rel="canonical" href="https://trofline.github.io/BibleStudy/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://trofline.github.io/BibleStudy/">
+<meta property="og:title" content="BibleStudy – free Bible study software">
+<meta property="og:description" content="Free, open-source Bible study for Windows, macOS, Linux, Android and iPhone. Greek and Hebrew word by word, translations side by side, your own notes. Offline, no account.">
+<meta property="og:image" content="https://trofline.github.io/BibleStudy/img/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon-128.png">
 <style>
 @font-face{font-family:"Crimson Text";src:url(fonts/CrimsonText-Regular.ttf);font-weight:400;font-display:swap}
 @font-face{font-family:"Crimson Text";src:url(fonts/CrimsonText-Italic.ttf);font-weight:400;font-style:italic;font-display:swap}
@@ -37,15 +44,6 @@ a{color:inherit}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 
-/* ambient glow */
-.aura{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.aura i{position:absolute;border-radius:50%;filter:blur(110px);background:var(--glow);opacity:.8;animation:drift 22s ease-in-out infinite alternate}
-.aura i:nth-child(1){width:620px;height:620px;left:-160px;top:-120px}
-.aura i:nth-child(2){width:520px;height:520px;right:-120px;top:30vh;animation-delay:-8s;opacity:.55}
-.aura i:nth-child(3){width:560px;height:560px;left:30vw;top:130vh;animation-delay:-14s;opacity:.4}
-@keyframes drift{to{transform:translate(80px,60px) scale(1.15)}}
-main,header,footer{position:relative;z-index:1}
-
 /* nav */
 nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px) saturate(1.4);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
@@ -64,343 +62,305 @@ nav .links a:hover{color:var(--text)}
 :root[data-theme=dark] .sun{display:block}:root[data-theme=dark] .moon{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .sun{display:block}:root:not([data-theme]) .moon{display:none}}
 
+
+.wrap{max-width:1240px}
+.skip{position:absolute;left:-999px;top:8px;z-index:30}.skip:focus{left:12px}
+img.d{display:none}
+:root[data-theme=dark] img.l{display:none}:root[data-theme=dark] img.d{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) img.l{display:none}:root:not([data-theme]) img.d{display:block}}
+.frame{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.frame img,.phone img{width:100%;height:auto;cursor:zoom-in}
+.frame img:not(.d),.phone img:not(.d){display:block}
+.phone{border:6px solid #1b1d22;border-radius:38px;overflow:hidden;background:#1b1d22;box-shadow:var(--shadow)}
+.phone img{border-radius:32px}
+:root[data-theme=dark] .phone{border-color:#3a414c}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .phone{border-color:#3a414c}}
+/* small screens: the menu */
+.menu{display:none;position:relative}
+.menu summary{list-style:none;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary svg{width:20px;height:20px}
+.menu div{position:absolute;right:0;top:52px;min-width:210px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:grid}
+.menu div a{padding:11px 14px;border-radius:8px;text-decoration:none;color:var(--text)!important;display:block!important}
+.menu div a:hover{background:var(--bg2)}
+nav .links>a.btn.main{color:var(--accent-fg)}
 /* hero */
-.hero{padding:84px 0 40px;text-align:center}
-.eyebrow{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
-h1{font:600 clamp(2.8rem,8vw,5.6rem)/1.02 var(--serif);margin:22px auto 18px;max-width:14ch;letter-spacing:-.01em}
-h1 em{font-style:italic;font-weight:400;color:var(--accent);background:linear-gradient(100deg,var(--accent),var(--jesus));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.lead{max-width:640px;margin:0 auto;color:var(--muted);font-size:1.2rem}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
-.facts{display:flex;gap:10px 22px;justify-content:center;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.92rem}
-.facts span::before{content:"✓ ";color:var(--accent);font-weight:700}
-
-/* app window mockup */
-.stage{margin:56px auto 0;perspective:1600px}
-.win{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;text-align:left;transform:rotateX(5deg);transform-origin:50% 100%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.stage:hover .win{transform:rotateX(0)}
-.win img{display:block;width:100%;height:auto}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;margin-top:28px}
-.shots figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
-.shots img{display:block;width:100%;height:auto}
-.shots figcaption{padding:10px 14px;color:var(--muted);font-size:.92rem}
-.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}
-.why div{padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted)}
-.why b{display:block;color:var(--text,inherit);font:600 1.1rem var(--serif);margin-bottom:6px}
-.win img,.shots img{cursor:zoom-in}
-#zoom{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;overflow:visible}
-#zoom::backdrop{background:rgba(0,0,0,.82)}
-#zoom img{display:block;max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;cursor:zoom-out}
-.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line);font-size:.82rem;color:var(--muted)}
-.dots{display:flex;gap:6px}.dots b{width:11px;height:11px;border-radius:50%;background:var(--line)}
-.pill{padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
-.pill.q{margin-left:auto;min-width:150px;color:var(--muted)}
-.tabs{display:flex;gap:2px;padding:8px 12px 0;background:var(--bg2);font-size:.8rem}
-.tabs span{padding:7px 14px;border-radius:9px 9px 0 0;color:var(--muted)}
-.tabs .on{background:var(--surface);color:var(--accent);font-weight:600}
-.body{display:grid;grid-template-columns:1fr 330px;min-height:430px}
-.read{padding:30px 40px;font-family:var(--serif);font-size:1.28rem;line-height:1.75}
-.read h4{font:600 2rem var(--serif);margin-bottom:6px}
-.read h4 small{display:block;font:400 .85rem var(--ui);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-.v{font:600 .7rem var(--ui);color:var(--verse);vertical-align:super;margin-right:3px}
-.j{color:var(--jesus)}
-mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:4px;padding:0 3px}
-.strong{border-bottom:1.5px dotted var(--accent);cursor:pointer}
-.side{border-left:1px solid var(--line);background:var(--bg2);padding:18px;font-size:.9rem;display:flex;flex-direction:column;gap:12px}
-.side .tag{font:600 .72rem var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.greek{font:600 1.9rem var(--serif);color:var(--accent)}
-.bars{display:flex;align-items:flex-end;gap:3px;height:54px;margin-top:6px}
-.bars i{flex:1;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 30%,transparent));border-radius:3px 3px 0 0;min-height:3px}
-@media(max-width:860px){.body{grid-template-columns:1fr}.side{display:none}.read{padding:22px}.win{transform:none}}
-
+.hero{padding:72px 0 0;text-align:center}
+h1{font:600 clamp(2.9rem,7.4vw,5.4rem)/1.02 var(--serif);margin:0 auto 20px;max-width:15ch;letter-spacing:-.015em;text-wrap:balance}
+h1 em{font-style:italic;font-weight:400;color:var(--accent)}
+.lead{max-width:620px;margin:0 auto;color:var(--muted);font-size:1.2rem;text-wrap:pretty}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.note{margin-top:16px;color:var(--muted);font-size:.93rem}
+.stage{position:relative;margin:54px auto 0;max-width:1120px;padding-bottom:40px}
+.stage .phone{position:absolute;right:-18px;bottom:0;width:21%;max-width:230px}
+@media(max-width:1200px){.stage .phone{right:0}}
+@media(max-width:700px){.stage .phone{width:32%;border-width:4px;border-radius:22px}.stage .phone img{border-radius:18px}.stage{padding-bottom:70px}.hero{padding-top:44px}}
 /* sections */
-section{padding:96px 0 10px}
-.kicker{color:var(--accent);font:600 .85rem var(--ui);letter-spacing:.14em;text-transform:uppercase}
-h2{font:600 clamp(2rem,5vw,3.4rem)/1.08 var(--serif);margin:10px 0 14px;max-width:18ch}
-.sub{color:var(--muted);max-width:620px;font-size:1.1rem}
-.split{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;margin-top:44px}
-.split.rev{grid-template-columns:1.15fr 1fr}.split.rev .copy{order:2}
-@media(max-width:860px){.split,.split.rev{grid-template-columns:1fr;gap:26px}.split.rev .copy{order:0}}
-.copy ul{list-style:none;padding:0;margin-top:18px;display:grid;gap:10px}
-.copy li{padding-left:28px;position:relative;color:var(--muted)}
-.copy li::before{content:"";position:absolute;left:0;top:.55em;width:14px;height:2px;background:var(--accent);border-radius:2px}
+section.wrap{padding-top:120px}
+.kicker{color:var(--accent);font:600 .95rem var(--ui)}
+h2{font:600 clamp(2rem,4.4vw,3.1rem)/1.08 var(--serif);margin:8px 0 14px;max-width:20ch;text-wrap:balance}
+h3{font:600 1.3rem/1.25 var(--serif)}
+.sub{color:var(--muted);max-width:600px;font-size:1.1rem;text-wrap:pretty}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:52px;align-items:center}
+.split.rev{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.split.rev .copy{order:2}
+.copy ul{list-style:none;padding:0;margin-top:20px;display:grid;gap:12px}
+.copy li{padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
 .copy li b{color:var(--text);font-weight:600}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-.panel .bar{font-size:.78rem}
-
-/* parallel */
-.par{display:grid;grid-template-columns:repeat(3,1fr);font:1.02rem/1.6 var(--serif)}
-.par div{padding:18px;border-right:1px solid var(--line)}.par div:last-child{border:0}
-.par h5{font:600 .72rem var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-.diff{background:color-mix(in srgb,var(--jesus) 18%,transparent);border-radius:3px}
-@media(max-width:560px){.par{grid-template-columns:1fr}.par div{border-right:0;border-bottom:1px solid var(--line)}}
-
-/* graph */
-svg.graph{display:block;width:100%;height:auto;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%)}
-.graph line{stroke:var(--line);stroke-width:1.5}
-.graph .hot{stroke:var(--accent);stroke-width:2;opacity:.8}
-.graph circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}
-.graph .core{fill:var(--accent)}
-.graph text{fill:var(--text);font:600 12px var(--ui)}
-.graph .pulse{animation:pulse 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulse{50%{transform:scale(1.18)}}
-
-/* map/timeline */
-.map{height:310px;position:relative;background:
-  radial-gradient(ellipse 36% 26% at 62% 52%,color-mix(in srgb,var(--accent) 18%,var(--bg2)),transparent 72%),
-  radial-gradient(ellipse 30% 40% at 30% 40%,color-mix(in srgb,var(--accent) 12%,var(--bg2)),transparent 70%),var(--bg2)}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.route{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 7;animation:dash 24s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-260}}
-.pin{fill:var(--accent)}.map text{fill:var(--text);font:600 12px var(--ui)}
-.time{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:center;font-size:.8rem;color:var(--muted)}
-.time .track{flex:1;height:6px;background:var(--line);border-radius:6px;position:relative}
-.time .track::after{content:"";position:absolute;left:0;top:0;bottom:0;width:62%;background:var(--accent);border-radius:6px}
-.time .track::before{content:"";position:absolute;left:62%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);z-index:1}
-
-/* vault */
-.vault{display:grid;grid-template-columns:200px 1fr;min-height:300px}
-.vault .tree{background:var(--bg2);border-right:1px solid var(--line);padding:14px;font-size:.88rem;color:var(--muted);display:grid;gap:7px;align-content:start}
-.vault .tree b{color:var(--text)}
-.vault .note{padding:22px;font-size:.98rem}
-.vault h4{font:600 1.5rem var(--serif);margin-bottom:8px}
-.wl{color:var(--accent);text-decoration:underline;text-decoration-style:dotted}
-.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:600;margin:2px 4px 2px 0}
-@media(max-width:560px){.vault{grid-template-columns:1fr}.vault .tree{display:none}}
-
-/* feature grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:40px}
-.f{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;transition:transform .25s,border-color .25s,box-shadow .25s}
-.f:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 18px 40px -18px var(--glow)}
-.f i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-style:normal;font-size:1.3rem;margin-bottom:12px}
-.f b{display:block;font:600 1.25rem var(--serif);margin-bottom:4px}
-.f p{color:var(--muted);font-size:.96rem}
-
+@media(max-width:900px){.split,.split.rev{grid-template-columns:minmax(0,1fr);gap:28px}.split.rev .copy{order:0}section.wrap{padding-top:88px}}
+/* explore */
+[role=tablist]{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 20px}
+[role=tab]{font:600 1rem var(--ui);padding:11px 18px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+[role=tab]:hover{border-color:var(--accent)}
+[role=tab][aria-selected=true]{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+[role=tabpanel] p{color:var(--muted);max-width:760px;margin-bottom:20px;min-height:3.2em}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:40px}
+.phones figure:nth-child(even){margin-top:34px}
+.phones figcaption{margin-top:14px;color:var(--muted);font-size:.95rem;text-align:center}
+@media(max-width:800px){.phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 14px;gap:18px}.phones figure{flex:0 0 64%;max-width:270px;scroll-snap-align:center}.phones figure:nth-child(even){margin-top:0}}
+/* more */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 44px;margin-top:34px}
+.f{padding:22px 0;border-top:1px solid var(--line)}
+.f p{color:var(--muted);margin-top:6px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
 /* trust */
-.trust{margin-top:90px;padding:44px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,var(--surface),var(--bg2));display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px}
-.trust h3{font:600 1.4rem var(--serif);margin-bottom:6px}
-.trust p{color:var(--muted);font-size:.97rem}
-.big{text-align:center;padding:110px 0 40px}
-.big h2{margin:10px auto 14px;max-width:16ch}
-footer{margin-top:70px;border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:.9rem}
+.trust{border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.trust p{color:var(--muted);margin-top:6px}
+@media(max-width:800px){.trust{grid-template-columns:minmax(0,1fr);padding:28px;gap:24px}}
+/* download */
+.dls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:34px}
+.dl{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:22px;display:flex;flex-direction:column;gap:8px}
+.dl.mine{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.dl p{color:var(--muted);font-size:.95rem;flex:1}
+.dl .btn{justify-content:center;margin-top:8px;padding:11px 14px}
+.dl.mine .btn{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.alt{color:var(--muted);font-size:.9rem;text-align:center}a.alt{padding:4px 0}
+@media(max-width:1060px){.dls{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+/* questions */
+.faq{margin-top:26px;max-width:820px;border-bottom:1px solid var(--line)}
+.faq details{border-top:1px solid var(--line)}
+summary{cursor:pointer}
+.faq summary{padding:18px 0;font:600 1.2rem/1.3 var(--serif)}
+.faq p{color:var(--muted);padding:0 0 20px;max-width:70ch}
+#language details{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 24px;margin-top:24px;max-width:820px}
+#language summary{padding:18px 0;font-weight:600}
+#language ol{padding-left:1.2em;color:var(--muted);display:grid;gap:6px}
+#language pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;margin:18px 0;border:1px solid var(--line);border-radius:12px;font-size:.86rem;background:var(--bg2)}
+#language .btn{margin-bottom:24px}
+footer{margin-top:110px;border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:.93rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
-footer a{text-decoration:none}footer a:hover{color:var(--text)}
-
-/* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
-.rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.aura i,.route,.graph .pulse{animation:none}html{scroll-behavior:auto}.win{transform:none}}
-@media(max-width:700px){nav .links a:not(.btn){display:none}}
+footer a:hover{color:var(--text)}
+#zoom{border:0;padding:0;margin:auto;background:transparent;max-width:96vw;max-height:96vh;overflow:visible}
+#zoom::backdrop{background:rgba(0,0,0,.84)}
+#zoom img{display:block;max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;cursor:zoom-out}
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.btn:hover{transform:none}}
+nav .links a{white-space:nowrap}
+@media(max-width:1100px){nav .links>a:not(.btn){display:none}.menu{display:block}nav .links{gap:10px}}
+@media(max-width:420px){nav .wrap{gap:8px;padding:0 14px}nav .links{gap:6px}nav .links>a.btn{padding:9px 11px!important}.brand{gap:7px;font-size:1.22rem}}
 </style>
+<script>document.documentElement.classList.add("js");try{var s=localStorage.getItem("bs-theme");if(s)document.documentElement.setAttribute("data-theme",s);}catch(e){}</script>
 </head>
 <body>
-<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
-
-<nav>
+<a class="btn skip" href="#main">Skip to the content</a>
+<nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="img/app.png" alt="">BibleStudy</a>
+    <a class="brand" href="#top"><img src="img/icon-128.png" width="30" height="30" alt="">BibleStudy</a>
     <div class="links">
-      <a href="#read">Read</a><a href="#original">Original text</a><a href="#vault">Your vault</a><a href="#together">Together</a><a href="#language">Your language</a><a href="#trust">Trust</a><a href="app/">In the browser</a>
-      <a class="btn main" href="https://github.com/Trofline/BibleStudy/releases/latest" style="padding:9px 18px">Download</a>
+      <a href="#read">Read</a><a href="#original">Original text</a><a href="#explore">Explore</a><a href="#notes">Notes</a><a href="#phone">On the phone</a><a href="#questions">Questions</a><a href="app/">In the browser</a>
+      <a class="btn main" href="#download" style="padding:9px 18px">Download</a>
       <button class="btn theme" id="theme" aria-label="Switch light / dark">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
+      <details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div><a href="#read">Read</a><a href="#original">Original text</a><a href="#explore">Explore</a><a href="#notes">Notes</a><a href="#phone">On the phone</a><a href="#questions">Questions</a><a href="app/">In the browser</a></div></details>
     </div>
   </div>
 </nav>
 
 <header id="top" class="hero">
   <div class="wrap">
-    <span class="eyebrow">Free · Open source · Offline</span>
     <h1>Scripture alone. <em>Studied deeply.</em></h1>
-    <p class="lead">The Bible study program that costs nothing and still goes all the way down: every word in Greek and Hebrew, every cross-reference, every translation side by side, your own notes and sermons – on Windows, macOS, Linux, Android and iPhone. No account, no subscription, no catch.</p>
+    <p class="lead">Read the Bible, look behind every word into the Greek and Hebrew, and keep your own notes beside the text. Free, offline and without an account.</p>
     <div class="cta">
-      <a class="btn main" href="https://github.com/Trofline/BibleStudy/releases/latest">⬇ Download for free</a>
+      <a class="btn main" id="get" href="#download">Download for free</a>
       <a class="btn" href="app/">Try it in the browser</a>
-      <a class="btn" href="https://github.com/Trofline/BibleStudy">★ View on GitHub</a>
     </div>
-    <div class="facts"><span>No account</span><span>No tracking</span><span>Works offline</span><span>5 languages</span><span>Free forever</span></div>
-
-    <div class="stage rv">
-      <div class="win"><img src="img/reading.png" width="1920" height="1080" alt="BibleStudy: Daniel 7 in the KJV with the word study switched on, the Aramaic word for dominion explained on the right"></div>
+    <p class="note">Windows, macOS, Linux, Android and iPhone. <a href="vids/BibleStudy-Promo.mp4">Watch the one-minute tour</a></p>
+    <div class="stage">
+      <div class="frame"><img class="l " src="img/pc-psalm-light.webp" width="1920" height="1200" alt="Psalm 23 in BibleStudy on a computer, with a landscape behind the chapter heading and the psalm set in lines"><img class="d " src="img/pc-psalm-dark.webp" width="1920" height="1200" alt="Psalm 23 in BibleStudy on a computer, with a landscape behind the chapter heading and the psalm set in lines"></div>
+      <div class="phone"><img class="l " src="img/phone-john-light.webp" width="780" height="1688" alt="John 1 in BibleStudy on a phone"><img class="d " src="img/phone-john-dark.webp" width="780" height="1688" alt="John 1 in BibleStudy on a phone"></div>
     </div>
   </div>
 </header>
 
-<main>
-<section id="why" class="wrap">
-  <div class="rv"><div class="kicker">Why BibleStudy</div><h2>Serious tools. Zero price tag.</h2><p class="sub">Programs of this depth usually cost hundreds. This one is free, open source and yours to keep.</p></div>
-  <div class="why rv">
-    <div><b>Free for good</b>MIT license. No account, no subscription, no ads, no tracking. The code is open for anyone to check.</div>
-    <div><b>Down to the original</b>Click any word: Greek or Hebrew, Strong’s number, grammar, meaning and every place it occurs in the Bible.</div>
-    <div><b>See the whole Bible at once</b>Cross-references as arcs, networks and charts. Spot patterns no page of text can show you.</div>
-    <div><b>Your study, your files</b>Notes, highlights, documents and sermons stay on your computer. Back them up like any folder.</div>
-    <div><b>Works offline</b>Download translations once, then study anywhere, with or without internet.</div>
-    <div><b>Study together</b>Up to five people, end-to-end encrypted, with no account.</div>
-  </div>
-</section>
-
-<section id="screens" class="wrap">
-  <div class="rv"><div class="kicker">See it</div><h2>A look at the program.</h2><p class="sub">Real screenshots, taken in the English version. Click any picture to enlarge it.</p></div>
-  <div class="shots rv">
-    <figure><img loading="lazy" src="img/occurrences.png" width="982" height="792" alt="Chart of where the Hebrew word for heaven occurs across the Old Testament"><figcaption>Where a word occurs, and how the KJV translates it</figcaption></figure>
-    <figure><img loading="lazy" src="img/original-text.png" width="1920" height="1080" alt="Genesis 1:1 word by word in Hebrew with transliteration and meaning"><figcaption>The original text word by word, with dictionary</figcaption></figure>
-    <figure><img loading="lazy" src="img/arc.png" width="1920" height="1080" alt="Arc diagram of the cross-references across all books of the Bible"><figcaption>Cross-references across the whole Bible</figcaption></figure>
-    <figure><img loading="lazy" src="img/network.png" width="1920" height="1080" alt="Network of passages connected to Genesis 1"><figcaption>The network around a chapter</figcaption></figure>
-    <figure><img loading="lazy" src="img/family-tree.png" width="1920" height="1080" alt="Family tree around Abraham"><figcaption>Family tree of Bible people</figcaption></figure>
-  </div>
-</section>
+<main id="main">
 
 <section id="read" class="wrap">
-  <div class="rv"><div class="kicker">Read &amp; compare</div><h2>Every translation, side by side.</h2><p class="sub">Open as many free translations as you like in parallel columns. Differences light up, scrolling stays in sync, and the words of Jesus can have their own color.</p></div>
-  <div class="split rev rv">
-    <div class="panel"><div class="bar"><div class="dots"><b></b><b></b><b></b></div><span>Parallel · Romans 8:1</span></div>
-      <div class="par">
-        <div><h5>BSB</h5>Therefore, there is now <span class="diff">no condemnation</span> for those who are in Christ Jesus.</div>
-        <div><h5>KJV</h5>There is therefore now <span class="diff">no condemnation</span> to them which are in Christ Jesus, who walk not after the flesh.</div>
-        <div><h5>WEB</h5>There is therefore now <span class="diff">no condemnation</span> to those who are in Christ Jesus, who don’t walk according to the flesh.</div>
-      </div></div>
-    <div class="copy"><ul><li><b>Parallel columns</b> with their own passage per column</li><li><b>Differences highlighted</b> between translations</li><li><b>Full-text search</b> – words, phrases, Strong’s numbers, people and places</li><li><b>Audio Bible</b> – listen chapter after chapter (spoken World English Bible, public domain)</li><li><b>Ctrl+K</b> opens any passage or command instantly</li></ul></div>
+  <div class="split rv">
+    <div class="copy"><div class="kicker">Read and highlight</div><h2>A quiet page, made for reading.</h2><p class="sub">The text comes first. Highlight what strikes you, write a note beside it, and pick up later where you left off.</p><ul><li><b>Your look:</b> book fonts, reading moods, light and dark, and landscapes that follow the time of day. Prefer it plain? Switch them off.</li><li><b>Words of Jesus</b> in a color of their own, psalms in lines.</li><li><b>Up to eight reading tabs,</b> each remembers its place.</li></ul></div>
+    <div class="frame"><img class="l " loading="lazy" src="img/pc-highlights-light.webp" width="1920" height="1200" alt="John 15 with highlights in yellow, blue and pink"><img class="d " loading="lazy" src="img/pc-highlights-dark.webp" width="1920" height="1200" alt="John 15 with highlights in yellow, blue and pink"></div>
   </div>
 </section>
 
 <section id="original" class="wrap">
-  <div class="rv"><div class="kicker">Original text</div><h2>Go back to the Greek and Hebrew.</h2><p class="sub">Click a word and see the original, its meaning, every occurrence – and how the sentence is built.</p></div>
+  <div class="split rev rv">
+    <div class="copy"><div class="kicker">Original text</div><h2>Click a word. See the Greek or Hebrew.</h2><p class="sub">Every verse opens word by word, with pronunciation, meaning, grammar and Strong’s number. You do not need to know the languages to start.</p><ul><li><b>Every occurrence</b> of a word across the whole Bible, also as a chart.</li><li><b>Sentence structure:</b> subject, verb and object of each clause.</li><li><b>Dictionaries</b> for Greek and Hebrew, loaded once and then offline.</li></ul></div>
+    <div class="frame"><img class="l " loading="lazy" src="img/pc-original-light.webp" width="1920" height="1200" alt="John 1:1 in the King James Version with word study switched on and the Greek words with their meanings on the right"><img class="d " loading="lazy" src="img/pc-original-dark.webp" width="1920" height="1200" alt="John 1:1 in the King James Version with word study switched on and the Greek words with their meanings on the right"></div>
+  </div>
+</section>
+
+<section id="compare" class="wrap">
   <div class="split rv">
-    <div class="copy"><ul><li><b>Morphology</b> – tense, case, person for every word</li><li><b>Syntax</b> – subject, verb and object of each clause</li><li><b>Strong’s dictionary</b> and word distribution across all books</li><li><b>Learn Greek &amp; Hebrew</b> – alphabets, quiz, spaced-repetition vocabulary</li></ul></div>
-    <div class="panel"><div class="bar"><div class="dots"><b></b><b></b><b></b></div><span>Syntax · John 1:1</span></div>
-      <svg class="graph" viewBox="0 0 560 300" role="img" aria-label="Syntax tree of John 1:1">
-        <line x1="280" y1="50" x2="130" y2="150"/><line x1="280" y1="50" x2="280" y2="150" class="hot"/><line x1="280" y1="50" x2="430" y2="150"/>
-        <line x1="130" y1="150" x2="70" y2="250"/><line x1="130" y1="150" x2="190" y2="250"/><line x1="430" y1="150" x2="370" y2="250"/><line x1="430" y1="150" x2="490" y2="250"/>
-        <circle class="core pulse" cx="280" cy="50" r="22"/><text x="280" y="55" text-anchor="middle" style="fill:var(--accent-fg)">ἦν</text>
-        <circle cx="130" cy="150" r="20"/><text x="130" y="155" text-anchor="middle">Subject</text>
-        <circle cx="280" cy="150" r="20" class="pulse"/><text x="280" y="155" text-anchor="middle">Verb</text>
-        <circle cx="430" cy="150" r="20"/><text x="430" y="155" text-anchor="middle">Predicate</text>
-        <text x="70" y="275" text-anchor="middle">ὁ λόγος</text><text x="190" y="275" text-anchor="middle">ἐν ἀρχῇ</text><text x="370" y="275" text-anchor="middle">πρὸς τὸν θεόν</text><text x="490" y="275" text-anchor="middle">θεὸς</text>
-        <circle cx="70" cy="250" r="9"/><circle cx="190" cy="250" r="9"/><circle cx="370" cy="250" r="9"/><circle cx="490" cy="250" r="9"/>
-      </svg></div>
-  </div>
-  <div class="split rev rv">
-    <div class="panel"><div class="bar"><div class="dots"><b></b><b></b><b></b></div><span>Knowledge graph · cross references</span></div>
-      <svg class="graph" viewBox="0 0 560 320" role="img" aria-label="Network of cross references around John 1:1">
-        <g><line x1="280" y1="160" x2="90" y2="70" class="hot"/><line x1="280" y1="160" x2="470" y2="60" class="hot"/><line x1="280" y1="160" x2="500" y2="190"/><line x1="280" y1="160" x2="420" y2="285"/><line x1="280" y1="160" x2="130" y2="270"/><line x1="280" y1="160" x2="40" y2="180"/><line x1="90" y1="70" x2="130" y2="270"/><line x1="470" y1="60" x2="500" y2="190"/><line x1="420" y1="285" x2="500" y2="190"/><line x1="280" y1="160" x2="280" y2="30"/><line x1="280" y1="30" x2="470" y2="60"/></g>
-        <circle class="core pulse" cx="280" cy="160" r="26"/><text x="280" y="164" text-anchor="middle" style="fill:var(--accent-fg)">Joh 1,1</text>
-        <circle cx="90" cy="70" r="17"/><text x="90" y="50" text-anchor="middle">1 Mo 1,1</text>
-        <circle cx="470" cy="60" r="17"/><text x="470" y="40" text-anchor="middle">Kol 1,16</text>
-        <circle cx="500" cy="190" r="15"/><text x="500" y="218" text-anchor="middle">Hebr 1,2</text>
-        <circle cx="420" cy="285" r="15"/><text x="420" y="312" text-anchor="middle">Offb 19,13</text>
-        <circle cx="130" cy="270" r="15"/><text x="130" y="298" text-anchor="middle">Ps 33,6</text>
-        <circle cx="40" cy="180" r="13"/><text x="40" y="206" text-anchor="middle">Spr 8,22</text>
-        <circle cx="280" cy="30" r="13"/><text x="280" y="14" text-anchor="middle">Joh 17,5</text>
-      </svg></div>
-    <div class="copy"><div class="kicker">Connections</div><h2 style="font-size:2.2rem;max-width:none">See how Scripture explains Scripture.</h2><ul><li><b>Cross references</b> as graph, network and arc diagram</li><li><b>People &amp; places</b> of the Bible dictionary</li><li><b>Timeline with map</b>, journeys and a family tree</li></ul></div>
-  </div>
-  <div class="split rv" style="margin-top:56px">
-    <div class="copy"><div class="kicker">Places &amp; time</div><h2 style="font-size:2.2rem;max-width:none">Follow the journeys.</h2><ul><li><b>Map</b> of places, hits and routes</li><li><b>Timeline</b> from Abraham to the apostles</li></ul></div>
-    <div class="panel"><div class="bar"><div class="dots"><b></b><b></b><b></b></div><span>Map · Paul’s second journey</span></div>
-      <div class="map"><svg viewBox="0 0 560 310" preserveAspectRatio="none" aria-hidden="true">
-        <path class="route" d="M370 200 C340 170 320 150 290 140 S230 110 200 120 S150 150 120 140"/>
-        <g><circle class="pin" cx="370" cy="200" r="7"/><text x="380" y="218">Antioch</text>
-        <circle class="pin" cx="290" cy="140" r="6"/><text x="300" y="132">Tarsus</text>
-        <circle class="pin" cx="200" cy="120" r="6"/><text x="208" y="110">Philippi</text>
-        <circle class="pin" cx="120" cy="140" r="7"/><text x="90" y="166">Corinth</text></g></svg></div>
-      <div class="time"><span>50 AD</span><div class="track"></div><span>52 AD</span></div></div>
+    <div class="copy"><div class="kicker">Compare</div><h2>Translations side by side.</h2><p class="sub">Put free translations next to each other. The verses stay on the same height, so you can read straight across.</p><ul><li><b>Differences</b> between translations are highlighted if you like.</li><li><b>Its own passage</b> for each column when you want to compare two chapters.</li><li><b>Many languages,</b> among them Arabic and Hebrew, set from right to left.</li></ul></div>
+    <div class="frame"><img class="l " loading="lazy" src="img/pc-parallel-light.webp" width="1920" height="1200" alt="Romans 8 in three translations side by side: BSB, KJVA and WEB"><img class="d " loading="lazy" src="img/pc-parallel-dark.webp" width="1920" height="1200" alt="Romans 8 in three translations side by side: BSB, KJVA and WEB"></div>
   </div>
 </section>
 
-<section id="vault" class="wrap">
-  <div class="rv"><div class="kicker">Your vault</div><h2>Your notes. Linked to the text.</h2><p class="sub">Highlight, write, tag and link – like Obsidian, but wired into the Bible. Everything stays on your computer, as plain files you own.</p></div>
+<section id="explore" class="wrap">
+  <div class="rv"><div class="kicker">Explore</div><h2>See where it happened, and when.</h2>
+  <div role="tablist" aria-label="Explore the Bible"><button role="tab" id="t-globe" aria-controls="p-globe" aria-selected="true" tabindex="0">Journeys</button><button role="tab" id="t-rooms" aria-controls="p-rooms" aria-selected="false" tabindex="-1">Tabernacle in 3D</button><button role="tab" id="t-temple" aria-controls="p-temple" aria-selected="false" tabindex="-1">Solomon’s temple</button><button role="tab" id="t-time" aria-controls="p-time" aria-selected="false" tabindex="-1">Timeline</button><button role="tab" id="t-family" aria-controls="p-family" aria-selected="false" tabindex="-1">Family tree</button><button role="tab" id="t-arcs" aria-controls="p-arcs" aria-selected="false" tabindex="-1">Cross-references</button></div>
+  <div role="tabpanel" id="p-globe" aria-labelledby="t-globe"><p>Follow Abraham, Moses and Paul station by station on the Bible globe. Every stop opens its passage, and places nobody can locate for certain are marked as such.</p><div class="frame"><img class="l " loading="lazy" src="img/pc-globe-light.webp" width="1920" height="1200" alt="The journey of Abraham on the relief map of the Bible globe"><img class="d " loading="lazy" src="img/pc-globe-dark.webp" width="1920" height="1200" alt="The journey of Abraham on the relief map of the Bible globe"></div></div><div role="tabpanel" id="p-rooms" aria-labelledby="t-rooms" hidden><p>Walk through the tabernacle, the temples and Noah’s ark. The guided tour names the verse behind each part and says what is handed down and what is assumed. Beta.</p><div class="frame"><img class="l " loading="lazy" src="img/pc-tabernacle-light.webp" width="1920" height="1200" alt="The gate of the tabernacle in 3D with an explanation and the passage Exodus 27:16"><img class="d " loading="lazy" src="img/pc-tabernacle-dark.webp" width="1920" height="1200" alt="The gate of the tabernacle in 3D with an explanation and the passage Exodus 27:16"></div></div><div role="tabpanel" id="p-temple" aria-labelledby="t-temple" hidden><p>Stand in the inner court of 1 Kings 6 and walk on to the most holy place.</p><div class="frame"><img class="l " loading="lazy" src="img/pc-temple-light.webp" width="1920" height="1200" alt="The inner court of Solomon’s temple in 3D with the bronze altar"><img class="d " loading="lazy" src="img/pc-temple-dark.webp" width="1920" height="1200" alt="The inner court of Solomon’s temple in 3D with the bronze altar"></div></div><div role="tabpanel" id="p-time" aria-labelledby="t-time" hidden><p>From Genesis to the early church on one line: events, lives, judges, kings and prophets. Drag, zoom, click for the passage. Old Testament dates are approximate.</p><div class="frame"><img class="l " loading="lazy" src="img/pc-timeline-light.webp" width="1920" height="1200" alt="Timeline from creation to the early church with events, lives and kings"><img class="d " loading="lazy" src="img/pc-timeline-dark.webp" width="1920" height="1200" alt="Timeline from creation to the early church with events, lives and kings"></div></div><div role="tabpanel" id="p-family" aria-labelledby="t-family" hidden><p>Put any person in the middle and see parents, brothers and children. Tap a name to move on.</p><div class="frame"><img class="l " loading="lazy" src="img/pc-family-light.webp" width="1920" height="1200" alt="Family tree with David in the middle, his brothers above and his children below"><img class="d " loading="lazy" src="img/pc-family-dark.webp" width="1920" height="1200" alt="Family tree with David in the middle, his brothers above and his children below"></div></div><div role="tabpanel" id="p-arcs" aria-labelledby="t-arcs" hidden><p>Every cross-reference of the Bible as arcs, or as a network around one chapter. See how Scripture explains Scripture.</p><div class="frame"><img loading="lazy" src="img/arc.webp" width="1920" height="1080" alt="Arc diagram of the cross-references across all books of the Bible"></div></div></div>
+</section>
+
+<section id="notes" class="wrap">
   <div class="split rev rv">
-    <div class="panel"><div class="vault">
-      <div class="tree"><b>▾ Sermons</b><span>&nbsp;&nbsp;Light of the world</span><span>&nbsp;&nbsp;Romans 8</span><b>▾ Study notes</b><span>&nbsp;&nbsp;The Word (Logos)</span><b>▸ Prayer list</b></div>
-      <div class="note"><h4>The Word (Logos)</h4><p style="color:var(--muted)">See <span class="wl">[[John 1:1]]</span> and <span class="wl">[[Genesis 1:1]]</span>: the same opening, the same act of creating by speaking.</p><p style="margin-top:10px"><span class="chip">#christology</span><span class="chip">#creation</span><span class="chip">#john</span></p><p style="margin-top:12px;font-family:var(--serif);font-style:italic;font-size:1.1rem">“In the beginning was the Word …”</p></div>
-    </div></div>
-    <div class="copy"><ul><li><b>Highlights, notes, documents</b> with folders, categories and tags</li><li><b>Wiki links</b> and a knowledge graph of everything you wrote</li><li><b>Sermon editor</b> with outline, handout, slides and PDF export</li><li><b>Reading plans</b>, to-dos, prayer list and backups</li></ul></div>
+    <div class="copy"><div class="kicker">Your notes</div><h2>Thoughts that find their verse again.</h2><p class="sub">Write studies, link them to each other and to the text. Type a reference such as John 15:1 and it becomes a link by itself.</p><ul><li><b>Folders, tags and links</b> between your notes, with a graph of how it all connects.</li><li><b>Handwriting and pictures,</b> and a canvas to arrange verses and ideas freely.</li><li><b>Yours to keep:</b> everything is stored on your own device and can be exported as Markdown.</li></ul></div>
+    <div class="frame"><img class="l " loading="lazy" src="img/pc-document-light.webp" width="1920" height="1200" alt="A study document titled Remaining in the vine with linked Bible references and questions for a group"><img class="d " loading="lazy" src="img/pc-document-dark.webp" width="1920" height="1200" alt="A study document titled Remaining in the vine with linked Bible references and questions for a group"></div>
   </div>
 </section>
 
-<section id="together" class="wrap">
-  <div class="grid">
-    <div class="f rv"><i>⇄</i><b>Study together</b><p>Study with up to five people – end-to-end encrypted, no account. Chat, share verses, follow each other’s place, talk and see each other.</p></div>
-    <div class="f rv"><i>⌂</i><b>Places in 3D (beta)</b><p>Walk through the tabernacle, Solomon’s temple, the temple in the time of Jesus and Noah’s ark – with a guided tour and the Bible passages.</p></div>
-    <div class="f rv"><i>✎</i><b>My translation &amp; canvas</b><p>Write your own Bible verse by verse from the original text. Arrange verses, notes and pictures freely on a canvas.</p></div>
-    <div class="f rv"><i>⇣</i><b>Bring your own Bible</b><p>Reads Bibles in more than 20 formats and hundreds of languages, recognises character set and book names by itself, and checks every verse before anything is saved.</p></div>
-    <div class="f rv"><i>☾</i><b>Beautiful to read</b><p>Reading moods, six book fonts and landscapes that suit the book and follow the time of day. Prefer it plain? Simple mode shows only the essentials.</p></div>
-    <div class="f rv"><i>⌘</i><b>Plugins &amp; AI (optional)</b><p>Extend the program with plugins. Ask the AI with your own Claude, Gemini or ChatGPT – on the PC or with your own API key or the phone’s built-in AI on the phone. Nothing is sent unless you ask.</p></div>
-    <div class="f rv"><i>◐</i><b>Light &amp; dark</b><p>Warm paper or deep night, many accent colors, a distraction-free focus mode and your own color for the words of Jesus.</p></div>
-    <div class="f rv"><i>文</i><b>5 languages</b><p>English, Deutsch, Español, Français and Русский – more can be added as a simple JSON file.</p></div>
-    <div class="f rv"><i>⟲</i><b>Safe updates</b><p>Every update is preceded by a backup. On the computer updates install by themselves at the start; you can switch that off – and go back to any earlier version.</p></div>
-    <div class="f rv"><i>♡</i><b>Free, forever</b><p>No ads, no subscription, no account. Open source for anyone to read, improve and share.</p></div>
-  </div>
+<section id="phone" class="wrap">
+  <div class="rv"><div class="kicker">On the phone</div><h2>The same Bible in your pocket.</h2><p class="sub">Notes, original text, journeys and the places in 3D are all on the phone too. PC and phone keep each other up to date, with no account. The phone apps are still in beta.</p>
+  <div class="phones">
+    <figure><div class="phone"><img class="l " loading="lazy" src="img/phone-john-light.webp" width="780" height="1688" alt="John 1 on a phone"><img class="d " loading="lazy" src="img/phone-john-dark.webp" width="780" height="1688" alt="John 1 on a phone"></div><figcaption>Read</figcaption></figure>
+    <figure><div class="phone"><img class="l " loading="lazy" src="img/phone-highlights-light.webp" width="780" height="1688" alt="Highlights in John 15 on a phone"><img class="d " loading="lazy" src="img/phone-highlights-dark.webp" width="780" height="1688" alt="Highlights in John 15 on a phone"></div><figcaption>Highlight</figcaption></figure>
+    <figure><div class="phone"><img class="l " loading="lazy" src="img/phone-globe-light.webp" width="780" height="1688" alt="The journey of Abraham on a phone"><img class="d " loading="lazy" src="img/phone-globe-dark.webp" width="780" height="1688" alt="The journey of Abraham on a phone"></div><figcaption>Follow the journeys</figcaption></figure>
+    <figure><div class="phone"><img class="l " loading="lazy" src="img/phone-tabernacle-light.webp" width="780" height="1688" alt="The tabernacle in 3D on a phone"><img class="d " loading="lazy" src="img/phone-tabernacle-dark.webp" width="780" height="1688" alt="The tabernacle in 3D on a phone"></div><figcaption>Walk through the tabernacle</figcaption></figure>
+  </div></div>
+</section>
 
-  <div class="trust rv" id="trust">
-    <div><h3>Legal sources only</h3><p>Every translation and dataset is public domain or freely licensed. The license is shown in the program – under <i>Settings → Sources and licenses</i> and in every footer.</p></div>
-    <div><h3>Your data stays yours</h3><p>Notes, vaults and settings live on your computer. The program only goes online to fetch texts you ask for and to look for updates. No analytics; errors are reported only if you agree.</p></div>
-    <div><h3>Open and honest</h3><p>Not code-signed yet, so Windows may warn on the first start (“More info → Run anyway”). Every release comes with checksums.</p></div>
+<section id="more" class="wrap">
+  <div class="rv"><h2>And there is more when you need it.</h2><p class="sub">BibleStudy starts in simple mode with only the essentials. One click shows all of this.</p>
+  <div class="grid"><div class="f"><h3>Search that forgives</h3><p>Finds words, phrases, Strong’s numbers, people and places, and also verses you only half remember or misspell. Or describe a passage in your own words.</p></div><div class="f"><h3>Lead a Bible study</h3><p>Open your Word, PDF and PowerPoint files with clickable references, print handouts, present on a projector, and let everyone follow live on their phone.</p></div><div class="f"><h3>Prepare sermons</h3><p>An editor with outline, verses and time plan. Print it, or turn it into a handout, slides or a PDF.</p></div><div class="f"><h3>Study together</h3><p>Up to five people, end-to-end encrypted, with no account. Chat, share verses, follow each other’s place, talk and see each other.</p></div><div class="f"><h3>Bring your own Bible</h3><p>Reads more than 20 formats, from e-Sword to EPUB, in hundreds of languages. It checks every verse and shows you what it found before anything is saved.</p></div><div class="f"><h3>Translate it yourself</h3><p>Write your own translation verse by verse, with the Greek and Hebrew beside it.</p></div><div class="f"><h3>Listen</h3><p>A spoken World English Bible, chapter after chapter. Once downloaded it works offline.</p></div><div class="f"><h3>Learn and plan</h3><p>Greek and Hebrew alphabets, a vocabulary trainer, verses by heart, reading plans, to-dos and a prayer list.</p></div><div class="f"><h3>AI and plugins, if you want</h3><p>Ask an AI with your own Claude, Gemini or ChatGPT, or with the one built into newer phones. Nothing is sent unless you ask.</p></div></div>
+  <p style="margin-top:24px"><a href="https://github.com/Trofline/BibleStudy/blob/main/docs/handbook/README.md">Read the full handbook</a></p></div>
+</section>
+
+<section id="trust" class="wrap">
+  <div class="trust rv">
+    <div><h3>Your data stays yours</h3><p>Notes and settings are stored on your own devices. No analytics, no tracking. Errors are reported only if you agree. <a href="privacy.html">Privacy policy</a></p></div>
+    <div><h3>Legal sources only</h3><p>The translations and data offered for download are public domain or freely licensed. The program shows source and license for each one.</p></div>
+    <div><h3>Open for anyone to check</h3><p>The whole source code is public under the MIT license. <a href="https://github.com/Trofline/BibleStudy">See it on GitHub</a></p></div>
   </div>
+</section>
+
+<section id="download" class="wrap">
+  <div class="rv"><h2>Download BibleStudy</h2><p class="sub">Free, with no sign-up. <span id="ver"></span></p>
+  <div class="dls"><div class="dl" data-os="windows"><h3>Windows</h3><p>Installer, no admin rights needed</p><a class="btn" data-asset="^BibleStudy-Setup-.*\.exe$" href="https://github.com/Trofline/BibleStudy/releases/latest">Download</a><a class="alt" href="https://github.com/Trofline/BibleStudy#install-on-windows">How to install</a></div><div class="dl" data-os="mac"><h3>macOS</h3><p>Apple chip (M1 and newer)</p><a class="btn" data-asset="^BibleStudy-macOS-arm64-.*\.dmg$" href="https://github.com/Trofline/BibleStudy/releases/latest">Download</a><a class="alt" href="https://github.com/Trofline/BibleStudy#install-on-macos">How to install</a><a class="alt" data-asset="macOS-x64-.*\.dmg$" href="https://github.com/Trofline/BibleStudy/releases/latest">Intel Mac</a></div><div class="dl" data-os="linux"><h3>Linux</h3><p>64-bit archive</p><a class="btn" data-asset="^BibleStudy-Linux-x64-[0-9.]+\.tar\.gz$" href="https://github.com/Trofline/BibleStudy/releases/latest">Download</a><a class="alt" href="https://github.com/Trofline/BibleStudy#install-on-linux">How to install</a></div><div class="dl" data-os="android"><h3>Android</h3><p>APK file · beta</p><a class="btn" data-asset="^BibleStudy-Android-.*\.apk$" href="https://github.com/Trofline/BibleStudy/releases/latest">Download</a><a class="alt" href="https://github.com/Trofline/BibleStudy#install-on-android">How to install</a></div><div class="dl" data-os="iphone"><h3>iPhone</h3><p>Through SideStore, set up once · beta</p><a class="btn" href="https://github.com/Trofline/BibleStudy#install-on-iphone">Open the guide</a><span class="alt">About 15 minutes, needs a computer once</span></div></div>
+  <p class="note">Just looking? <a href="app/">The small browser version</a> needs no installation. All files, checksums and a portable Windows version are in the <a href="https://github.com/Trofline/BibleStudy/releases/latest">latest release</a>.</p></div>
+</section>
+
+<section id="questions" class="wrap">
+  <div class="rv"><h2>Questions people ask</h2><div class="faq"><details><summary>Is it really free?</summary><p>Yes. BibleStudy is open source under the MIT license. There is no paid version, no subscription, no advertising and no account.</p></details><details><summary>Do I need the internet?</summary><p>Only to download translations and data once, and for things like updates, syncing or studying together. After that you read, search and take notes offline.</p></details><details><summary>Which translations are there?</summary><p>Many free ones in many languages, for example the Berean Standard Bible, the King James Version and the World English Bible. Translations under copyright are not included; if you own one as a file, you can read it in for yourself.</p></details><details><summary>Why does Windows or macOS warn me?</summary><p>The program is not signed, because a certificate costs money every year. On Windows choose “More info”, then “Run anyway”. On a Mac open System Settings, Privacy &amp; Security, then “Open Anyway”. Every release comes with checksums, so you can verify your download.</p></details><details><summary>Why is it not in the App Store?</summary><p>Apple charges about 100 € a year for that, and BibleStudy is made by a student in their free time. On the iPhone it is installed through SideStore with your own free Apple ID; the guide takes you through it step by step.</p></details><details><summary>Does it come with commentaries?</summary><p>No. The guiding principle is Scripture alone: the Bible text comes first. If you like, you can read in your own commentaries.</p></details><details><summary>Is it too much for a beginner?</summary><p>A new installation starts in simple mode, which shows only the essentials. One click brings in everything else.</p></details><details><summary>How do I get my notes onto my phone?</summary><p>PC and phone sync with each other in the same Wi-Fi, on the go through an end-to-end encrypted mailbox, or through a cloud folder of yours.</p></details></div>
+  <p class="note">Something else, or something does not work? <a href="https://github.com/Trofline/BibleStudy/issues">Ask on GitHub</a>, or use Feedback in the program, no account needed.</p></div>
 </section>
 
 <section id="language" class="wrap">
-  <h2>Add your own language</h2>
-  <p class="sub">Your language is missing? Any AI can translate the program for you in a few minutes.</p>
-  <ol class="rv" style="max-width:720px;line-height:1.7">
-    <li>In BibleStudy open <i>Settings → General → Save template and AI instruction</i>.</li>
-    <li>Give both files to an AI (for example Claude) and paste the text below, with your language instead of <b>&lt;language&gt;</b>.</li>
+  <div class="rv"><h2>Speaks your language</h2><p class="sub">The program is in English, German, Spanish, French and Russian. Yours is missing? An AI can translate it for you in a few minutes.</p>
+  <details><summary>How to add a language</summary>
+  <ol>
+    <li>In BibleStudy open <i>Settings → General</i> and choose <i>Save template and AI instruction</i>.</li>
+    <li>Give both files to an AI and paste the text below, with your language instead of <b>&lt;language&gt;</b>.</li>
     <li>Save the answer as a file named with the language code, for example <code>it.json</code>.</li>
-    <li>Import it under <i>Settings → General → Import language file</i> and restart.</li>
+    <li>In the same place choose <i>Import language file</i>, then restart.</li>
   </ol>
-  <pre class="rv" id="aiprompt" style="max-width:720px;white-space:pre-wrap;padding:16px;border:1px solid var(--line,#8884);border-radius:12px;font-size:.88rem">Translate the program texts in the attached JSON file into &lt;language&gt;.
+  <pre id="aiprompt">Translate the program texts in the attached JSON file into &lt;language&gt;.
 1. Keep every KEY exactly as it is. Translate only the VALUES.
 2. Set "@name" to the name of the language written in that language itself.
 3. Keep placeholders such as {0}, {1}, {2:N0} and line breaks (\n) exactly, and the same number of them.
 4. Keep symbols and arrows and shortcut names (Ctrl+K). Keep proper names; Bible book names follow the usual names in the language.
 5. Use the friendly, short style of a program interface. Words on buttons stay short.
 6. Answer with the complete JSON file only, nothing before or after, valid JSON (UTF-8).</pre>
-  <p><button class="btn" id="copyprompt" type="button">Copy text</button> <span style="opacity:.7;font-size:.9rem">Texts without a translation stay German – nothing breaks. After an update you can export only the missing texts.</span></p>
+  <button class="btn" id="copyprompt" type="button">Copy text</button></details></div>
 </section>
-
-<div class="big wrap rv">
-  <h2>Open your Bible. Dig in.</h2>
-  <p class="sub" style="margin:0 auto">Download takes a minute. No sign-up. Windows, macOS, Linux, Android and iPhone.</p>
-  <div class="cta"><a class="btn main" href="https://github.com/Trofline/BibleStudy/releases/latest">⬇ Download for free</a><a class="btn" href="app/">Try it in the browser</a><a class="btn" href="https://github.com/Trofline/BibleStudy/blob/main/README.de.md">Auf Deutsch lesen</a></div>
-</div>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© BibleStudy – open source, see <a href="https://github.com/Trofline/BibleStudy/blob/main/LICENSE"><u>LICENSE</u></a></span>
-    <span><a href="https://github.com/Trofline/BibleStudy"><u>GitHub</u></a> · <a href="https://github.com/Trofline/BibleStudy/blob/main/THIRD-PARTY-NOTICES.md"><u>Third-party notices</u></a> · <a href="https://github.com/Trofline/BibleStudy/blob/main/ROADMAP.md"><u>Roadmap</u></a> · <a href="privacy.html"><u>Privacy</u></a></span>
-    <span style="flex-basis:100%;font-size:.82rem">The pictures at the top and under “See it” are real screenshots; the other graphics on this page are illustrations of the program’s windows. Fonts: Crimson Text (SIL OFL).</span>
+    <span>© BibleStudy, open source under the <a href="https://github.com/Trofline/BibleStudy/blob/main/LICENSE">MIT license</a></span>
+    <span><a href="https://github.com/Trofline/BibleStudy">GitHub</a> · <a href="https://github.com/Trofline/BibleStudy/blob/main/docs/handbook/README.md">Handbook</a> · <a href="https://github.com/Trofline/BibleStudy/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://github.com/Trofline/BibleStudy/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/Trofline/BibleStudy/blob/main/README.de.md" lang="de" hreflang="de">Auf Deutsch lesen</a></span>
+    <span style="flex-basis:100%;font-size:.85rem">All pictures of the program are real screenshots. Font: Crimson Text (SIL OFL).</span>
   </div>
 </footer>
 
 <dialog id="zoom" aria-label="Enlarged screenshot"><img alt=""></dialog>
 <script>
 (function(){
-  var d=document.getElementById("zoom"), big=d.querySelector("img");
-  if(!d.showModal) return;
-  document.querySelectorAll(".win img,.shots img").forEach(function(i){
-    i.setAttribute("tabindex","0"); i.setAttribute("role","button");
-    function open(){big.src=i.src; big.alt=i.alt; d.showModal();}
-    i.addEventListener("click",open);
-    i.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
-  });
-  d.addEventListener("click",function(){d.close();});
-})();
-document.getElementById("copyprompt").addEventListener("click",function(){var b=this;navigator.clipboard.writeText(document.getElementById("aiprompt").innerText).then(function(){b.textContent="Copied ✓";});});
-(function(){
-  var root=document.documentElement, key="bs-theme";
-  try{var s=localStorage.getItem(key); if(s) root.setAttribute("data-theme",s);}catch(e){}
+  var root=document.documentElement;
   document.getElementById("theme").addEventListener("click",function(){
-    var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
-    var next=dark?"light":"dark"; root.setAttribute("data-theme",next);
-    try{localStorage.setItem(key,next);}catch(e){}
+    var t=root.getAttribute("data-theme"), dark=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches, next=dark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("bs-theme",next);}catch(e){}
   });
-  var els=document.querySelectorAll(".rv");
-  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return;}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}})},{threshold:.12});
-  els.forEach(function(e){io.observe(e)});
+
+  // enlarge a screenshot
+  var d=document.getElementById("zoom"), big=d.querySelector("img");
+  if(d.showModal){
+    document.querySelectorAll(".frame img,.phone img").forEach(function(i){
+      i.tabIndex=0; i.setAttribute("role","button"); i.setAttribute("aria-label","Enlarge: "+i.alt);
+      function open(){big.src=i.src; big.alt=i.alt; d.showModal();}
+      i.addEventListener("click",open);
+      i.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+    });
+    d.addEventListener("click",function(){d.close();});
+  }
+
+  // the pictures under "Explore"
+  var tabs=[].slice.call(document.querySelectorAll("[role=tab]"));
+  function pick(t,focus){
+    tabs.forEach(function(x){var on=x===t; x.setAttribute("aria-selected",on); x.tabIndex=on?0:-1; document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});
+    if(focus) t.focus();
+  }
+  tabs.forEach(function(t,n){
+    t.addEventListener("click",function(){pick(t);});
+    t.addEventListener("keydown",function(e){var s=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(s){e.preventDefault();pick(tabs[(n+s+tabs.length)%tabs.length],true);}});
+  });
+
+  // the small menu closes after a choice
+  var menu=document.querySelector(".menu");
+  document.addEventListener("click",function(e){if(menu.open&&(!menu.contains(e.target)||e.target.closest(".menu a"))) menu.open=false;});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape") menu.open=false;});
+
+  // the visitor's own system comes first
+  var ua=navigator.userAgent, os=/iPhone|iPad|iPod/.test(ua)?"iphone":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/Macintosh/.test(ua)?(navigator.maxTouchPoints>1?"iphone":"mac"):/Linux/.test(ua)?"linux":"";
+  var mine=os&&document.querySelector('.dl[data-os="'+os+'"]');
+  if(mine){
+    mine.classList.add("mine"); mine.parentNode.prepend(mine);
+    document.getElementById("get").textContent="Download for "+mine.querySelector("h3").textContent;
+  }
+  // straight to the file: the names carry the version, so GitHub is asked for the newest ones when the downloads come into view. Without an answer the links lead to the release page.
+  var asked=false;
+  function files(){
+    if(asked||!window.fetch) return; asked=true;
+    fetch("https://api.github.com/repos/Trofline/BibleStudy/releases/latest").then(function(r){return r.ok?r.json():null;}).then(function(r){
+      if(!r||!r.assets) return;
+      document.querySelectorAll("[data-asset]").forEach(function(a){
+        var re=new RegExp(a.getAttribute("data-asset")), f=r.assets.filter(function(x){return re.test(x.name);})[0];
+        if(f) a.href=f.browser_download_url;
+      });
+      document.getElementById("ver").textContent="Current version: "+r.tag_name.replace(/^v/,"")+".";
+    }).catch(function(){});
+  }
+
+  var els=document.querySelectorAll(".rv"), dl=document.getElementById("download");
+  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in");});files();return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{rootMargin:"0px 0px -6% 0px"});
+  els.forEach(function(e){io.observe(e);});
+  new IntersectionObserver(function(es,o){if(es.some(function(e){return e.isIntersecting;})){files();o.disconnect();}},{rootMargin:"600px"}).observe(dl);
+
+  var copy=document.getElementById("copyprompt");
+  copy.addEventListener("click",function(){navigator.clipboard.writeText(document.getElementById("aiprompt").textContent).then(function(){copy.textContent="Copied";});});
 })();
 </script>
 </body>

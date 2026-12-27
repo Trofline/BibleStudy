@@ -336,6 +336,7 @@ public partial class MainWindow
         SubPills.IsVisible = SubPillsTrack.IsVisible = shownTabs.Length > 1;
         UpdateGlide(Rail);
         UpdateGlide(SubPills);
+        ChosenIntoView(SubPills);
         if (_vaultBar is not null) _vaultBar.IsVisible = group.ShowVault;
         var hint = group.Tabs.FirstOrDefault(t => t.Index == current)?.Hint ?? "";
         if (group.ShowVault) hint += $"";

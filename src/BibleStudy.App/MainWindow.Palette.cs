@@ -36,6 +36,7 @@ public partial class MainWindow
         // the field in the top bar is only the way in: the typing happens in the palette
         QuickJumpBox.IsReadOnly = true; QuickJumpBox.Focusable = false; QuickJumpBox.Cursor = new Cursor(StandardCursorType.Hand);
         QuickJumpPill.Cursor = new Cursor(StandardCursorType.Hand);
+        QuickJumpPill.Act = () => OpenPalette();
         QuickJumpPill.AddHandler(PointerPressedEvent, (object? _, PointerPressedEventArgs e) => { e.Handled = true; OpenPalette(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
 

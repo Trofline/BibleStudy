@@ -329,7 +329,7 @@ public sealed class HomeView : UserControl
             panel.Children.Add(Heading(L("Weiterarbeiten"), AppPlatform.IsMobile ? 19 : 22));
             // on a phone the cards are one row that is swiped sideways (they stood one under the other at half the width of the screen,
             // and the books began below the middle of the screen)
-            var wrap = new WrapPanel { Margin = new(0, 8, -10, 0), Orientation = Orientation.Horizontal };
+            var wrap = PressCard.Group(new WrapPanel { Margin = new(0, 8, -10, 0), Orientation = Orientation.Horizontal });
             foreach (var (kind, title, detail, open) in Recent)
             {
                 // on a phone: two small cards in a row (one big card filled the width and showed three of them on a screen)
@@ -337,7 +337,7 @@ public sealed class HomeView : UserControl
                 var kindText = Themed(new TextBlock { Text = kind.ToUpperInvariant(), FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, "BsAccent");
                 var titleText = new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
                 var detailText = Caption(detail); detailText.TextTrimming = TextTrimming.CharacterEllipsis;
-                var card = new Border { Width = RecentWidth, Margin = new(0, 0, 10, 10), CornerRadius = new(12), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Classes = { "tile" },
+                var card = new PressCard { Act = open, Width = RecentWidth, Margin = new(0, 0, 10, 10), CornerRadius = new(12), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Classes = { "tile" },
                     Child = new StackPanel { Children = { kindText, titleText, detailText } } };
                 StyleRecent(card, narrow);
                 _recentTiles.Add(card);
@@ -387,9 +387,9 @@ public sealed class HomeView : UserControl
         _dailyWords = Heading("", 20);
         _dailyWords.FontWeight = FontWeight.Normal; _dailyWords.TextWrapping = TextWrapping.Wrap; _dailyWords.TextTrimming = TextTrimming.CharacterEllipsis; _dailyWords.MaxLines = 6;
         var where = Themed(new TextBlock { Text = daily.Label, FontSize = 13, FontWeight = FontWeight.SemiBold }, TextBlock.ForegroundProperty, "BsText");
-        var card = new Border
+        var card = new PressCard
         {
-            CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), ClipToBounds = true, Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0),
+            Act = daily.Open, CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), ClipToBounds = true, Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0),
             Padding = phone ? new(18, 16) : new(28, 22),
             Child = new StackPanel { Spacing = 8, Children = { kind, _dailyWords, where } },
         };
@@ -462,7 +462,7 @@ public sealed class HomeView : UserControl
         head.Children.Add(Heading(title, 26));
         panel.Children.Add(head);
 
-        var wrap = new WrapPanel { Margin = new(0, 0, -10, 0) };   // the gap at the right of the last tile lies outside the page
+        var wrap = PressCard.Group(new WrapPanel { Margin = new(0, 0, -10, 0) });   // the gap at the right of the last tile lies outside the page
         foreach (var b in list) wrap.Children.Add(BookTile(b));
         panel.Children.Add(wrap);
     }
@@ -486,7 +486,7 @@ public sealed class HomeView : UserControl
         var inner = new DockPanel { Children = { stripe, body } };
         DockPanel.SetDock(stripe, Dock.Left);
 
-        var tile = new Border
+        var tile = new PressCard
         {
             Width = TileWidth, Height = 62, Margin = new(0, 0, 10, 10), Padding = new(10, 9, 12, 9), CornerRadius = new(12), BorderThickness = new(1),
             Cursor = new Cursor(StandardCursorType.Hand), Child = inner, Classes = { "tile" },
@@ -515,6 +515,13 @@ public sealed class HomeView : UserControl
         else fill.GradientStops.AddRange([new GradientStop(Tint(0.05), 0), new GradientStop(Tint(0.01), 0.4)]);
         tile.Background = fill;
         ToolTip.SetTip(tile, L("{0} · {1}/{2} gelesen", b.CommonName, count, b.NumberOfChapters));
+        Avalonia.Automation.AutomationProperties.SetName(tile, L("{0} · {1}/{2} gelesen", b.CommonName, count, b.NumberOfChapters));
+        tile.Act = () =>
+        {
+            OpenFrom(tile, b.Id);
+            // with the keys one goes on in the chapters at once
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => (_chips.FirstOrDefault(c => c.BorderThickness.Left > 1) ?? _chips.FirstOrDefault())?.Focus(NavigationMethod.Tab), Avalonia.Threading.DispatcherPriority.Background);
+        };
         tile.OnPress((_, e) => { if (e.GetCurrentPoint(tile).Properties.IsLeftButtonPressed) OpenFrom(tile, b.Id); });
         return tile;
     }
@@ -557,7 +564,7 @@ public sealed class HomeView : UserControl
         panel.Children.Add(actions);
 
         var next = chapters.FirstOrDefault(c => !_read.Contains((b.Id, c)));
-        var wrap = new WrapPanel();
+        var wrap = PressCard.Group(new WrapPanel());
         foreach (var c in chapters)
         {
             var isRead = _read.Contains((b.Id, c));
@@ -571,11 +578,14 @@ public sealed class HomeView : UserControl
                 tick.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsAccent"));
                 content.Children.Add(tick);
             }
-            var chip = new Border { Width = 58, Height = 48, Margin = new(0, 0, 8, 8), CornerRadius = new(12), BorderThickness = new(isNext ? 2 : 1), Cursor = new Cursor(StandardCursorType.Hand), Child = content, Classes = { "tile" } };
+            var chip = new PressCard { Width = 58, Height = 48, Margin = new(0, 0, 8, 8), CornerRadius = new(12), BorderThickness = new(isNext ? 2 : 1), Cursor = new Cursor(StandardCursorType.Hand), Child = content, Classes = { "tile" } };
             Themed(chip, Border.BackgroundProperty, isRead ? "BsAccentSoft" : "BsSurface");
             Themed(chip, Border.BorderBrushProperty, isRead || isNext ? "BsAccent" : "BsBorder");
             ToolTip.SetTip(chip, isNext ? L("Kapitel {0}: als Nächstes ungelesen", c) : L("Kapitel {0}{1}", c, (isRead ? L(" · gelesen") : "")));
             var chapter = c;
+            Avalonia.Automation.AutomationProperties.SetName(chip, isNext ? L("Kapitel {0}: als Nächstes ungelesen", c) : L("Kapitel {0}{1}", c, isRead ? L(" · gelesen") : ""));
+            chip.Act = () => ChapterChosen?.Invoke(b.Id, chapter);
+            chip.CtrlAct = () => ReadChanged?.Invoke(b.Id, [chapter], !_read.Contains((b.Id, chapter)));
             chip.PointerPressed += (_, e) =>
             {
                 if (e.Pointer.Type == PointerType.Touch) { TouchChip(e, b.Id, chapter); return; }   // a finger that scrolls must not open a chapter
@@ -673,9 +683,9 @@ public sealed class HomeView : UserControl
         var head = new DockPanel { Children = { count, kind } };
         DockPanel.SetDock(count, Dock.Right);
         var rest = Res("BsMuted") is ISolidColorBrush m ? m.Color : Avalonia.Media.Colors.Gray;
-        var card = new Border
+        var card = new PressCard
         {
-            CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0), Padding = phone ? new(18, 14) : new(28, 18),
+            Act = OpenJourney, CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), Cursor = new Cursor(StandardCursorType.Hand), Margin = new(0, phone ? 8 : 12, 0, 0), Padding = phone ? new(18, 14) : new(28, 18),
             Child = new StackPanel { Spacing = 8, Children = { head, new JourneyLine(stops, rest) } },
         };
         Themed(card, Border.BackgroundProperty, "BsSurface"); Themed(card, Border.BorderBrushProperty, "BsSeparator"); PhoneShadow.Bind(card, this.GetResourceObservable("BsCardShadow"));
