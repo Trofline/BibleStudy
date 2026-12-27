@@ -1491,13 +1491,14 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     // "Parallel" opens one list: a click opens a translation, another one closes it, and the list stays open
     Button? RowOf(string kind, string id) => openPopups.Where(p => p.IsOpen).SelectMany(p => p.Child!.GetVisualDescendants().OfType<Button>()).FirstOrDefault(b => b.Name == kind && (string?)b.Tag == id);
     extras2.Clear(); RunTask("RedrawChapterAsync"); Settle(400);
+    void ClickRow(string kind) { var row = RowOf(kind, tid2)!; row.BringIntoView(); Settle(300); Click(row); Settle(700); }   // (the test window is low: the list scrolls)
     Click(C<Button>("ParallelBtn")); Settle(500);
     Check("parallel: the button opens the list, without adding anything yet", extras2.Count == 0 && RowOf("ColumnAddRow", tid2) is not null, extras2.Count.ToString());
-    Click(RowOf("ColumnAddRow", tid2)!); Settle(700);
+    ClickRow("ColumnAddRow");
     Check("parallel: a click in the list opens the column, the list stays", extras2.Count == 1 && RowOf("ColumnOpenRow", tid2) is not null, extras2.Count.ToString());
-    Click(RowOf("ColumnOpenRow", tid2)!); Settle(700);
+    ClickRow("ColumnOpenRow");
     Check("parallel: a second click closes it again", extras2.Count == 0 && RowOf("ColumnAddRow", tid2) is not null, extras2.Count.ToString());
-    Click(RowOf("ColumnAddRow", tid2)!); Settle(700);
+    ClickRow("ColumnAddRow");
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     Click(Head("ColumnCloseBtn")); Settle(1200);
     Check("parallel: the main text closed, the next translation takes its place", extras2.Count == 0 && settingsNow.TranslationId == tid2, $"{extras2.Count} {settingsNow.TranslationId}");
