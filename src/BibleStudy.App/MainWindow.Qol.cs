@@ -345,6 +345,7 @@ public partial class MainWindow
     /// <summary>Ctrl+C on a chosen verse: only the place ("Genesis 15,2"; several verses as "Genesis 15,2–4, 7"), without the text. Ctrl+Shift+C copies the verse with its place.</summary>
     async Task CopyPlaceAsync()
     {
+        if (ForeignChosen is { } f) { await CopyForeignPlaceAsync(f.At); return; }
         var verses = ChosenVerses();
         if (verses.Count == 0 || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
         var place = PlaceOf(verses);
@@ -355,6 +356,7 @@ public partial class MainWindow
     /// <summary>The chosen verses with their place and translation; several verses carry their small numbers ("¹⁶ … ¹⁷ …" – Joh 3,16–17).</summary>
     async Task CopyVerseAsync()
     {
+        if (ForeignChosen is { } f) { await CopyForeignVerseAsync(f.Col, f.At); return; }
         var verses = ChosenVerses();
         if (verses.Count == 0 || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) { StatusText.Text = L("Erst einen Vers anklicken."); return; }
         var place = PlaceOf(verses);

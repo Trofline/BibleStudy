@@ -60,9 +60,7 @@ public partial class MainWindow
         await Task.Delay(160);   // a window that is being dragged wider is not drawn anew for every step
         _parallelFitQueued = false;
         if (_singleColumn || ParallelFit(_colCount) == _parallelFit) return;
-        var top = _independent || ReaderScroll.Offset.Y < 1 ? null : FirstVisibleVerse();
         await RedrawChapterAsync();
-        if (top is int v) ScrollToVerse(v);
     }
 
     /// <summary>The color of a column as a letter color: darker on the light page, where the colors of the columns are too pale to read.</summary>
@@ -290,7 +288,8 @@ public partial class MainWindow
             var boxes = BoxesOf(j);
             var target = boxes.Where(b => b.Key >= v).OrderBy(b => b.Key).Select(b => b.Value).FirstOrDefault();
             if (target?.TranslatePoint(new Point(0, 0), other) is not { } q) continue;
-            var y = Math.Max(0, q.Y + delta);
+            // no further than its end: stopped there, it took the place it did not reach for one of the user's and pulled this column back
+            var y = Math.Clamp(q.Y + delta, 0, Math.Max(0, _colScrolls[j].Extent.Height - _colScrolls[j].Viewport.Height));
             if (Math.Abs(_colScrolls[j].Offset.Y - y) < 2) continue;
             _mirrorExpect[j] = y;
             _colScrolls[j].Offset = new Vector(0, y);

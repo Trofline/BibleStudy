@@ -126,7 +126,8 @@ public partial class MainWindow
             var off = ReaderScroll.Offset.Y;
             const double pad = 40;
             if (y - pad < off) off = Math.Max(0, y - pad);
-            else if (y + box.Bounds.Height + pad > off + view) off = Math.Min(Math.Max(0, ReaderScroll.Extent.Height - view), y + box.Bounds.Height + pad - view);
+            // (a verse higher than the page, several translations below each other in a low window, begins at the top: its end alone would be shown otherwise)
+            else if (y + box.Bounds.Height + pad > off + view) off = Math.Min(Math.Max(0, ReaderScroll.Extent.Height - view), Math.Min(y - pad / 2, y + box.Bounds.Height + pad - view));
             else return;
             ReaderScroll.Offset = new Vector(ReaderScroll.Offset.X, off);
         }, Avalonia.Threading.DispatcherPriority.Background);

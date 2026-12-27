@@ -163,7 +163,7 @@ Verse mit Lesezeichen tragen einen Stern ★ neben der Versnummer. Mehr dazu in 
 Du kannst mehrere Stellen gleichzeitig offen haben, wie Reiter im Browser (am Computer, bis zu acht).
 
 - **Öffnen:** **Strg+Umschalt+T**, das **+** in der Reiterleiste → *Lesen – neuer Lese-Reiter* oder *In neuem Lese-Reiter öffnen* im Vers-Menü. Ein Rechtsklick auf einen Lese-Reiter verdoppelt ihn.
-- **Jeder Reiter merkt sich** Stelle, Scrollposition, Übersetzung, Parallelspalten, Seitenleiste und die Einstellungen der Querverweise, auch nach einem Neustart.
+- **Jeder Reiter merkt sich** Stelle, Scrollposition, Übersetzung, Parallelspalten, Seitenleiste und die Einstellungen der Querverweise, auch nach einem Neustart. Auch **Zurück** und **Vorwärts** gehen in jedem Reiter ihren eigenen Weg (bis zum Beenden des Programms).
 - **Wechseln:** auf den Reiter klicken oder **Strg+Tab** / **Strg+Umschalt+Tab**.
 - **Schließen:** **✕** am Reiter, die mittlere Maustaste oder **Strg+W**.
 

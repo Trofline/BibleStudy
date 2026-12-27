@@ -153,12 +153,13 @@ public partial class MainWindow
             _jumpNumber.Finished(Environment.TickCount64);
             return;
         }
-        var last = _verseBoxes.Count == 0 ? 0 : _verseBoxes.Keys.Max();
-        if (last == 0 && !_independent) return;
-        if (_independent) last = Math.Max(last, 176);
+        // (columns that scroll on their own: the main text can lack a verse, or the whole chapter, that another column has)
+        var numbers = _verseBoxes.Keys.Concat(_colBoxes.Where((_, k) => !IsForeign(k + 1)).SelectMany(b => b.Keys)).ToHashSet();
+        if (numbers.Count == 0) return;
+        var last = numbers.Max();
         var chapter = _curBook + " " + _curChapter;
         if (chapter != _jumpChapter) { _jumpChapter = chapter; _jumpNumber.Reset(); }
-        if (_jumpNumber.Type(digit, Environment.TickCount64, x => x >= 1 && x <= last && (_independent || _verseBoxes.ContainsKey(x))) is not int n) return;
+        if (_jumpNumber.Type(digit, Environment.TickCount64, x => x >= 1 && x <= last && numbers.Contains(x)) is not int n) return;
         _typedJumps++;
         SelectVerse(n); ScrollToVerse(n);
         StatusText.Text = L("Vers {0}", n);
