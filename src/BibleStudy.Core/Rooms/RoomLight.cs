@@ -8,7 +8,10 @@ namespace BibleStudy.Core.Rooms;
 /// </summary>
 static class RoomLight
 {
-    static readonly Vector3[] Around = Directions(22);
+    /// <summary>The browser runs the program much more slowly and on one thread: fewer looks around and no finer pieces at the edges of shadows.</summary>
+    static readonly bool Simple = OperatingSystem.IsBrowser();
+
+    static readonly Vector3[] Around = Directions(Simple ? 6 : 22);
 
     static Vector3[] Directions(int n)
     {
@@ -30,6 +33,20 @@ static class RoomLight
             Face(f, tree, sky, lamps);
             if (progress is not null && Interlocked.Increment(ref done) is var n && n % part == 0) progress.Report((double)n / tree.All.Count);
         });
+    }
+
+    /// <summary>The same where there is no second thread (the browser): in small pieces, between which the page can draw and listen.</summary>
+    public static async Task ComputeInPiecesAsync(RoomTree tree, Sky sky, IReadOnlyList<Lamp> lamps, CancellationToken stop, IProgress<double>? progress)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew(); var done = 0;
+        foreach (var f in tree.All)
+        {
+            Face(f, tree, sky, lamps); done++;
+            if (clock.ElapsedMilliseconds < 50) continue;
+            progress?.Report((double)done / tree.All.Count);
+            await Task.Delay(1, stop);
+            clock.Restart();
+        }
     }
 
     /// <summary>The light that comes straight from the sun and the lamps.</summary>
@@ -159,6 +176,7 @@ static class RoomLight
         
         void All(float step, int finer)
         {
+            if (Simple) finer = 0;
             var rest = f.Corners;
             for (var iu = (int)MathF.Floor(uLo / step + 1e-4f); rest.Length > 2 && iu * step < uHi - 1e-5f; iu++)
             {

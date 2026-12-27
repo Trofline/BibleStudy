@@ -28,7 +28,7 @@ public partial class MainWindow
             _settings.AiApiModel = ""; AiApiModelBox.Text = "";
             SaveSettings();
             ShowApiKeyState();
-            if (AppPlatform.IsMobile) RefreshEmptyChats();   // a key for one provider and none for the other: another AI may answer now
+            if (!AppPlatform.IsPc) RefreshEmptyChats();   // a key for one provider and none for the other: another AI may answer now
         };
         AiApiModelBox.Text = _settings.AiApiModel;
         TreeSafe.OnLeave(AiApiModelBox, () => { _settings.AiApiModel = AiApiModelBox.Text?.Trim() ?? ""; SaveSettings(); });
@@ -59,7 +59,7 @@ public partial class MainWindow
         AiApiModelBox.PlaceholderText = L("Modell (leer = {0})", AiApi.DefaultModel(provider));
         AiApiInfo.Text = key is null
             ? L("Noch kein Schlüssel für {0} gespeichert.", name)
-            : L("Schlüssel für {0} gespeichert ({1}).", name, AiApi.Masked(key)) + (AppPlatform.IsMobile || _settings.AiEngine == AgentCli.Api ? ""
+            : L("Schlüssel für {0} gespeichert ({1}).", name, AiApi.Masked(key)) + (!AppPlatform.IsPc || _settings.AiEngine == AgentCli.Api ? ""
                 : " " + L("Am PC antwortet weiter das gewählte KI-Programm; der Schlüssel springt ein, wenn es fehlt. Wähle oben „Eigener API-Schlüssel“, um immer ihn zu nutzen."));
     }
 
@@ -94,7 +94,7 @@ public partial class MainWindow
     /// </summary>
     bool UsesApi()
     {
-        if (AppPlatform.IsMobile || _settings.AiEngine == AgentCli.Api) return true;
+        if (!AppPlatform.IsPc || _settings.AiEngine == AgentCli.Api) return true;
         if (_settings.AiEngine == AgentCli.Ollama) return false;
         var engine = _settings.AiEngine is AgentCli.Gemini or AgentCli.Codex ? _settings.AiEngine : AgentCli.Claude;
         return AgentCli.FindExecutable(engine) is null && ApiKeyStore.Has(ApiProvider);
@@ -112,7 +112,7 @@ public partial class MainWindow
 
     async Task AiSendApiAsync(AiChat chat, string text)
     {
-        if (AppPlatform.IsMobile)
+        if (!AppPlatform.IsPc)
         {
             if (!UsesDeviceAi()) await CheckDeviceAiAsync();   // it may have become ready meanwhile
             if (chat.Busy) return;   // a second tap while the phone was asked

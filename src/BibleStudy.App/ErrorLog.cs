@@ -77,6 +77,7 @@ static class ErrorLog
     /// </summary>
     static void WatchForFreezes()
     {
+        if (OperatingSystem.IsBrowser()) return;   // no second thread there
         const int limit = 5000, every = 1000;
         long answered = Environment.TickCount64;
         var waiting = 0;

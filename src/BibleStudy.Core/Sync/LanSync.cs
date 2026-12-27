@@ -79,6 +79,7 @@ public sealed class LanSync : IDisposable
         Directory.CreateDirectory(_tmp);
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
+        if (OperatingSystem.IsBrowser()) { _ = KeepRunning(WatchLoop, ct); return; }   // a page has no local network: only the way over the internet
         try { _tcp = new TcpListener(IPAddress.Any, DataPort); _tcp.Start(); }
         catch (SocketException) { _tcp = new TcpListener(IPAddress.Any, 0); _tcp.Start(); }
         Port = ((IPEndPoint)_tcp.LocalEndpoint).Port;

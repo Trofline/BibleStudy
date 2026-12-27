@@ -83,6 +83,19 @@ static class Shell
             ErrorLog.Write(ex);
             return false;
         }
+#elif BROWSER
+        if (target.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || target.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || target.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
+            return BrowserHost.Open(target);
+        try
+        {
+            // a folder (the program shows where an export went): the file just written there is handed over as a download
+            var file = File.Exists(target) ? target : !Directory.Exists(target) ? null
+                : new DirectoryInfo(target).GetFiles("*", SearchOption.AllDirectories).Where(f => f.LastWriteTimeUtc > DateTime.UtcNow.AddMinutes(-2)).MaxBy(f => f.LastWriteTimeUtc)?.FullName;
+            if (file is null) return false;
+            BrowserHost.Download(Path.GetFileName(file), File.ReadAllBytes(file));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); return false; }
 #else
         try { using var _ = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); return true; }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException or FileNotFoundException) { return false; }

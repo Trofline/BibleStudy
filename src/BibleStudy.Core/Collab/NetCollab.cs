@@ -64,6 +64,7 @@ public sealed class NetCollab : IDisposable
         _discovery = discoveryPort;
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
+        if (OperatingSystem.IsBrowser()) return;   // a page has no local network: rooms work over the internet only
         try { _tcp = new TcpListener(IPAddress.Any, dataPort); _tcp.Start(); }
         catch (SocketException) { _tcp = new TcpListener(IPAddress.Any, 0); _tcp.Start(); }
         Port = ((IPEndPoint)_tcp.LocalEndpoint).Port;
