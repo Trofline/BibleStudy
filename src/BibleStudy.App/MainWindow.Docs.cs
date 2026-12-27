@@ -72,6 +72,9 @@ public partial class MainWindow
     /// </summary>
     static string CategoryLabel(string name)
     {
+        // the usual case, a name in the language of now: the other languages need not be loaded for it (that costs time at the start)
+        foreach (var key in DefaultCategoryNames)
+            if (L(key) is var here && (string.Equals(name, key, StringComparison.OrdinalIgnoreCase) || string.Equals(name, here, StringComparison.OrdinalIgnoreCase))) return here;
         if (_categoryAliases is null)
         {
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
