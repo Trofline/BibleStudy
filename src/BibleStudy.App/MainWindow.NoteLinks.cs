@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using BibleStudy.Core.Models;
+using BibleStudy.Core.Search;
 
 namespace BibleStudy.App;
 
@@ -33,6 +34,15 @@ public partial class MainWindow
         _anchorVerse = first.Verse;
         FinishVerseChoice(first.Verse);   // the side panel shows the first verse, as before
     }
+
+    /// <summary>Opens a typed passage with all its verses chosen ("Joh 3,16-18"), as a link to it does; a range into a later chapter up to the end of its first one.</summary>
+    Task GoToPassageAsync(PassageRef p) =>
+        p.FromVerse is int from ? GoToRangeAsync(new VerseRef(p.Book, p.Chapter, from), p.ToChapter is null ? p.ToVerse ?? from : 999) : GoToAsync(p.Book, p.Chapter);
+
+    /// <summary>The passage as it is named: "Johannes 3:16–18", "Psalmen 23", "Matthäus 5–7".</summary>
+    string PassageName(PassageRef p) => p.FromVerse is int from
+        ? RangeLabel(Label, new VerseRef(p.Book, p.Chapter, from), p.ToChapter is null ? p.ToVerse ?? from : 0) + (p.ToChapter is int c ? $"–{c}:{p.ToVerse}" : "")
+        : $"{BookName(p.Book)} {p.Chapter}" + (p.ToChapter is int last ? "–" + last : "");
 
     /// <summary>True for a verse from the first to the last one, or in one of the further ranges of a list.</summary>
     static bool InRanges(int verse, VerseRef first, int end, IReadOnlyList<(int From, int To)>? more) =>
