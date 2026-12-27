@@ -388,9 +388,51 @@ Thread.Sleep(1200);
         Thread.Sleep(1200);
         Digit(Key.D9, true); CtrlUp(); Settle(1500);
         Check("Ctrl+9 in a column of its own: only that column", Equals(own.GetValue(column), ("GEN", 9)) && Chapter() == 4, $"{own.GetValue(column)} / {Chapter()}");
-        extras.Remove(column); RunTask("RedrawChapterAsync"); Settle(500);
+        // another reading tab or a saved arrangement brings columns that look just the same: the heads must act on those, not on the ones before
+        own.SetValue(column, null);
+        RunTask("RedrawChapterAsync"); Settle(500);
+        var twin = Activator.CreateInstance(column.GetType())!;
+        column.GetType().GetProperty("Translation")!.SetValue(twin, column.GetType().GetProperty("Translation")!.GetValue(column));
+        extras[extras.Count - 1] = twin;
+        RunTask("RedrawChapterAsync"); Settle(500);
+        var headCells = (Grid)typeof(MainWindow).GetField("_headCells", All)!.GetValue(win)!;
+        var closeName = BibleStudy.Core.Loc.L("Spalte entfernen");
+        var close = headCells.Children[^1].GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) as string == closeName);
+        close.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(800);
+        Check("the cross in a head closes the column that is there now", !extras.Contains(twin), $"{extras.Count} columns");
+        extras.Remove(twin); RunTask("RedrawChapterAsync"); Settle(300);
+        // columns that scroll together, the added one much shorter: the main text can still be read to its end
+        var longId = local.Save(new BibleStudy.Core.Import.ParsedBible("Testbibel lange Verse", "TLV", "de", [.. Enumerable.Range(1, 20).Select(n => new BibleStudy.Core.Import.ParsedVerse("GEN", 1, n, [new BibleStudy.Core.Models.Segment(string.Concat(Enumerable.Repeat($"Ein langer Vers {n} mit vielen Wörtern. ", n < 11 ? 30 : 4)))]))], []));
+        RunTask("ReloadTranslationsAsync", longId); Settle(600); RunTask("GoToAsync", "GEN", 1, (int?)null); Settle(500);
+        var all = (System.Collections.IEnumerable)typeof(MainWindow).GetField("_all", All)!.GetValue(win)!;
+        extras.Clear();
+        var shortColumn = Activator.CreateInstance(column.GetType())!;
+        column.GetType().GetProperty("Translation")!.SetValue(shortColumn, all.Cast<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == manyId));
+        extras.Add(shortColumn);
+        var par = F<AppSettings>("_settings"); var (sync, ids) = (par.ParallelSync, par.ParallelSyncIds);
+        par.ParallelSync = false; par.ParallelSyncIds = [longId, manyId];
+        RunTask("RedrawChapterAsync"); Settle(800);
+        var scrolls = F<List<ScrollViewer>>("_colScrolls");
+        double End(ScrollViewer s) => Math.Max(0, s.Extent.Height - s.Viewport.Height);
+        Check("two columns, the second one shorter", scrolls.Count == 2 && End(scrolls[0]) > End(scrolls[1]) + 200, string.Join(" / ", scrolls.Select(End)));
+        scrolls[0].Offset = new Avalonia.Vector(0, End(scrolls[0])); Settle(500);
+        Check("columns that scroll together: the longer one gets to its end", Math.Abs(scrolls[0].Offset.Y - End(scrolls[0])) < 2, $"{scrolls[0].Offset.Y} of {End(scrolls[0])}, beside it {scrolls[1].Offset.Y} of {End(scrolls[1])}");
+        (par.ParallelSync, par.ParallelSyncIds) = (sync, ids);
+        extras.Clear(); RunTask("RedrawChapterAsync"); Settle(300);
     }
     else Check("a column was added", false);
+    // an open document whose title was changed elsewhere (another device), while its text was written here: both stay
+    {
+        var docVault = F<BibleStudy.Core.Storage.VaultStore>("_vault");
+        var docId = docVault.AddDocument("Alter Titel", "Anfang", null, false, []);
+        Call("OpenDocument", docVault.GetDocuments().First(d => d.Id == docId)); Settle(300);
+        C<TextBox>("DocBodyBox").Text = "Anfang und mehr";
+        docVault.UpdateDocument(docId, "Neuer Titel", "Anfang", null, false, [], null);
+        Call("SaveDocument"); Settle(300);
+        var kept = docVault.GetDocuments().First(d => d.Id == docId);
+        Check("a title changed elsewhere stays, and what was written here too", kept.Title == "Neuer Titel" && kept.Body == "Anfang und mehr", $"{kept.Title} / {kept.Body}");
+        Call("CloseDocument"); docVault.DeleteDocument(docId); Call("ShowReader"); Settle(300);
+    }
     Thread.Sleep(1200);
     typeof(MainWindow).GetField("_jumpCol", All)!.SetValue(win, 0);
     font.Value = size;

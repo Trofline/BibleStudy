@@ -4,7 +4,8 @@
 // Answers {"ok":true}; 400 when a single part does not look like a word of the program, 429 when too many came (20 an hour from one address,
 // 3000 reports a day in all). The same error is one entry with a count, so a flood of one error is one line.
 //
-// They are read as issues of a PRIVATE GitHub repository (ERRORS_REPO), opened with the Worker secret ERRORS_TOKEN. The program promises that the
+// They are read as issues of a PRIVATE GitHub repository (ERRORS_REPO), opened with the Worker secret ERRORS_TOKEN,
+// or GITHUB_TOKEN (the one of the feedback) when there is none of its own. The program promises that the
 // reports are not public, so the relay asks GitHub first and sends nothing to a repository that is not private. The same error is one issue
 // with a count, brought up to date at most once an hour; at most 20 new issues a day. A closed issue opens again only when a version newer
 // than all before has the error too, and never when it was closed as "not planned". Without the token the reports wait here.
@@ -74,6 +75,7 @@ export class Reports {
   constructor(state, env) {
     this.state = state;
     this.env = env;
+    this.token = env.ERRORS_TOKEN || env.GITHUB_TOKEN;
     this.sql = state.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS errors(key TEXT PRIMARY KEY, first INTEGER, last INTEGER, reports INTEGER, times INTEGER, versions TEXT, systems TEXT, sample TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS days(day INTEGER PRIMARY KEY, n INTEGER)");
@@ -89,7 +91,7 @@ export class Reports {
     this.sql.exec("DELETE FROM days WHERE day <> ?", day);
     this.sql.exec("INSERT OR REPLACE INTO days(day, n) VALUES(?, ?)", day, today + entries.length);
     for (const { key, e } of entries) this.add(key, e, now);
-    await this.wake(this.env.ERRORS_TOKEN ? Math.max(now + MINUTE, (await this.state.storage.get("pause")) ?? 0) : now + DAY);
+    await this.wake(this.token ? Math.max(now + MINUTE, (await this.state.storage.get("pause")) ?? 0) : now + DAY);
     return answer({ ok: true });
   }
 
@@ -120,7 +122,7 @@ export class Reports {
     this.sql.exec("DELETE FROM errors WHERE last < ?", now - KEEP);
     this.sql.exec("DELETE FROM issues WHERE shown < ?", now - KEEP);
     let next = now + DAY;
-    if (this.env.ERRORS_TOKEN) {
+    if (this.token) {
       try {
         await this.issues(now);
         if (this.waiting().length > 0) next = now + HOUR;
@@ -166,7 +168,7 @@ export class Reports {
     const r = await fetch(`https://api.github.com/repos/${this.env.ERRORS_REPO}${path}`, {
       method, body: body && JSON.stringify(body), redirect: "manual",   // a moved repository or issue is not followed
       headers: {
-        authorization: `Bearer ${this.env.ERRORS_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
+        authorization: `Bearer ${this.token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
         "user-agent": "biblestudy-relay", "content-type": "application/json",
       },
     });

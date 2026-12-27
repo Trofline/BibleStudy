@@ -89,6 +89,21 @@ public class LanguageSwitchTests
         finally { Loc.Use("de"); }
     }
 
+    /// <summary>The list of languages does not open the files, so the names it knows must be the ones in them.</summary>
+    [Fact]
+    public void The_list_of_languages_names_every_shipped_file()
+    {
+        var asm = typeof(Loc).Assembly;
+        var files = asm.GetManifestResourceNames().Where(n => n.StartsWith("lang/")).ToList();
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            using var s = asm.GetManifestResourceStream(file)!;
+            var name = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(s)!["@name"];
+            Assert.Equal(name, Loc.Languages.Single(l => l.Code == Path.GetFileNameWithoutExtension(file)).Name);
+        }
+    }
+
     [Theory]
     [InlineData("de-AT", "de")]
     [InlineData("es-MX", "es")]

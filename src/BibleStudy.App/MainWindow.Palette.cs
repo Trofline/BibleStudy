@@ -164,8 +164,9 @@ public partial class MainWindow
         }
         else
         {
-            if (PassageParser.Parse(text, out var parsed) is { Count: > 0 } p)
-                items.Add(new(L("Stelle"), string.Join("; ", p.Select(x => Label(new VerseRef(x.Book, x.Chapter, x.FromVerse ?? 1)))), L("Gehe zu"), () => GoToAsync(p[0].Book, p[0].Chapter, p[0].FromVerse), IcoPassage));
+            if (PassageParser.Parse(text, out _) is { Count: > 0 } p)
+                // several passages open as a list of their verses, like in the search
+                items.Add(new(L("Stelle"), string.Join("; ", p.Select(PassageName)), L("Gehe zu"), () => QuickJumpAsync(text), IcoPassage));
             else if (DocumentLinks.BookId(text) is { } book && _books.FirstOrDefault(b => b.Id == book) is { } bk)
                 items.Add(new(L("Stelle"), bk.CommonName, L("Gehe zu"), () => GoToAsync(book, 1), IcoPassage));
 
@@ -213,7 +214,8 @@ public partial class MainWindow
             {
                 var index = _lexIndex ??= await _hello.GetLexiconIndexAsync();
                 if (version != _paletteVersion) return;
-                var found = index.Where(i => i.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase)).OrderByDescending(i => i.References).Take(3).Reverse().ToList();
+                var english = EntityNames.DataName(text);   // the dictionary has English names: Petrus is Peter there
+                var found = index.Where(i => i.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase) || i.Name.Contains(english, StringComparison.CurrentCultureIgnoreCase)).OrderByDescending(i => i.References).Take(3).Reverse().ToList();
                 foreach (var it in found)
                 {
                     var item = it;

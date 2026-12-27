@@ -5574,6 +5574,7 @@
   "Auch ähnliche Stellen zeigen": "Mostrar también pasajes parecidos",
   "Findet auch, was nur fast stimmt: falsch geschriebene Wörter, halb erinnerte Verse und beschriebene Stellen": "Encuentra también lo que solo es casi correcto: palabras mal escritas, versículos recordados a medias y pasajes descritos",
   "Kein Vers mit „{0}“. Gesucht wurde „{1}“.": "Ningún versículo con «{0}». Se ha buscado «{1}».",
+  "Kein Vers mit „{0}“ in genau dieser Schreibweise. Gesucht wurde ohne Rücksicht auf Umlaute und Akzente.": "Ningún versículo con «{0}» escrito exactamente así. Se buscó sin tener en cuenta los acentos ni las diéresis.",
   "Kein Vers enthält genau diese Wörter. Das passt am besten, das Passendste zuerst.": "Ningún versículo tiene exactamente estas palabras. Esto es lo que mejor encaja, lo más cercano primero.",
   "PASST AM BESTEN": "LO QUE MEJOR ENCAJA",
   "ALLE VERSE MIT DIESEN WÖRTERN": "TODOS LOS VERSÍCULOS CON ESTAS PALABRAS",

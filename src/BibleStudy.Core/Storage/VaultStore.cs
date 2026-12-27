@@ -825,9 +825,26 @@ public sealed partial class VaultStore : SqliteDb
         cmd.Parameters.AddWithValue("$n", DateTime.UtcNow.ToString("o"));
         var id = (long)cmd.ExecuteScalar()!;
         SetDocTags(con, id, tags);
-        NumberAllLinks(con);   // also links elsewhere that were waiting for a document with this title
+        if (!_linksLater) NumberAllLinks(con);   // also links elsewhere that were waiting for a document with this title
         tx.Commit();
         return id;
+    }
+
+    bool _linksLater;
+
+    /// <summary>While many documents come in at once: the links find their documents when this ends, not after each one (every time all texts are gone through).</summary>
+    public IDisposable LinksAtTheEnd() { _linksLater = true; return new LinksLater(this); }
+
+    sealed class LinksLater(VaultStore store) : IDisposable
+    {
+        public void Dispose()
+        {
+            store._linksLater = false;
+            using var con = store.Open();
+            using var tx = con.BeginTransaction();
+            NumberAllLinks(con);
+            tx.Commit();
+        }
     }
 
     public void UpdateDocument(long id, string title, string body, string? path, bool template, IEnumerable<string> tags, long? folderId = null)

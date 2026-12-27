@@ -203,7 +203,7 @@ public sealed partial class ImportReview
             var c = t[i];
             if (c < '\u0080') { if (c < ' ') return i; continue; }
             if (c is '\uFFFD' or >= '\u0080' and <= '\u009F' or >= '\uE000' and <= '\uF8FF' or '□' or '▯' or '\uFFFC') return i;
-            if (c is 'Ã' or 'Â' or 'â' or 'Ð' or 'Ñ' or 'Î' or 'Ï' or 'Ø' or 'Ù' or 'à' or 'ã' && i + 1 < t.Length)
+            if (c is 'Ã' or 'Â' or 'â' or 'ï' or 'Ð' or 'Ñ' or 'Î' or 'Ï' or 'Ø' or 'Ù' or 'à' or 'ã' && i + 1 < t.Length)
             {
                 var n = t[i + 1];
                 if (c is 'Ã' or 'Â' && n is >= '\u00A0' and <= '\u00BF' && n is not ('»' or '\u00A0' or '¡' or '¿')) return i;

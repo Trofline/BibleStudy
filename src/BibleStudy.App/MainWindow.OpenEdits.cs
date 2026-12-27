@@ -62,6 +62,7 @@ public partial class MainWindow
                     DocBodyBox.Text = body; DocBodyBox.CaretIndex = Math.Min(caret, body.Length);
                 }
                 // what was not touched here follows the vault
+                if (title == was.Title && now.Title != title) DocTitleBox.Text = title = now.Title;
                 if (folder == was.FolderId) folder = now.FolderId;
                 if (template == was.IsTemplate) template = now.IsTemplate;
                 if (tags.Select(t => t.Trim()).Where(t => t.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(was.Tags)) tags = [.. now.Tags];

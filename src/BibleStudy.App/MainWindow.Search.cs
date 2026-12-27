@@ -320,8 +320,8 @@ public partial class MainWindow
                 if (single)
                 {
                     var p = passages[0];
-                    await GoToAsync(p.Book, p.Chapter, p.FromVerse);
-                    SearchInfo.Text = L("Aufgeschlagen: {0} {1}{2}", BookName(p.Book), p.Chapter, (p.FromVerse is int f ? "," + f : ""));
+                    await GoToPassageAsync(p);
+                    SearchInfo.Text = L("Aufgeschlagen: {0} {1}{2}", PassageName(p), "", "").TrimEnd();
                     SearchList.ItemsSource = null; _hits = [];
                     return;
                 }
@@ -329,8 +329,8 @@ public partial class MainWindow
                 return;
             }
 
-            // 2. Hebrew/Greek words go to the Strong dictionary
-            if (OriginalScript().IsMatch(text))
+            // 2. Hebrew/Greek words go to the Strong dictionary (not those of a search of their own: Sinn:ἀφίημι, Wurzel:אבד; nor in a Bible written in these letters)
+            if (OriginalScript().IsMatch(text) && !OriginalFilterRx().IsMatch(text) && !GramRx().IsMatch(text) && !EntityRx().IsMatch(text) && !await WrittenInAsync(t, text))
             {
                 RememberSearch(text);
                 StrongSearchBox.Text = text; SideTabs.SelectedIndex = StrongTab;
@@ -427,6 +427,14 @@ public partial class MainWindow
             if (outcome.Error is not null) { SearchInfo.Text = outcome.Error; SearchList.ItemsSource = null; _hits = []; return; }
 
             // 4. what only nearly fits: misspelt, half remembered, described
+            if (_settings.SearchSimilar && !options.Original && outcome.Results.Count == 0 && query.Length > 0
+                && await Task.Run(() => SearchEngine.WithoutAccents(searched, query, strongs, options, books)) is { } loose)
+            {
+                var typed = query;
+                (outcome, query, options) = loose;
+                _searchExtra += (_searchExtra.Length > 0 ? "\n" : "") + (query != typed ? L("Kein Vers mit „{0}“. Gesucht wurde „{1}“.", typed, query)
+                    : L("Kein Vers mit „{0}“ in genau dieser Schreibweise. Gesucht wurde ohne Rücksicht auf Umlaute und Akzente.", typed));
+            }
             if (_settings.SearchSimilar && !options.Original && PassageFinder.IsPlain(text))
             {
                 var fit = await FindSimilarAsync(t, text, searched, books);
@@ -455,6 +463,15 @@ public partial class MainWindow
         }
         catch (Exception ex) { SearchInfo.Text = L("Fehler: ") + NetError.Describe(ex); }
         finally { SearchDone(); }
+    }
+
+    /// <summary>True when the open translation is written in the letters of the search (a Greek New Testament, a Hebrew Bible): its own text is searched then.</summary>
+    async Task<bool> WrittenInAsync(TranslationInfo t, string text)
+    {
+        if (!OriginalScript().IsMatch(t.Name + t.ShortName) && t.Language is not ("grc" or "ell" or "el" or "hbo" or "heb" or "he" or "yid" or "yi")) return false;
+        var corpus = await CorpusForAsync(t);
+        var greek = OriginalSearch.IsGreek(text);
+        return corpus.Take(200).Concat(corpus.TakeLast(200)).Any(v => greek ? OriginalSearch.IsGreek(v.Text) : OriginalSearch.IsHebrew(v.Text));
     }
 
     /// <summary>What was asked for while a search was still running (only the last of it): before, it was dropped without a word.</summary>

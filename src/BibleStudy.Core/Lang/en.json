@@ -5574,6 +5574,7 @@
   "Auch ähnliche Stellen zeigen": "Also show similar passages",
   "Findet auch, was nur fast stimmt: falsch geschriebene Wörter, halb erinnerte Verse und beschriebene Stellen": "Also finds what is only nearly right: misspelt words, half-remembered verses and described passages",
   "Kein Vers mit „{0}“. Gesucht wurde „{1}“.": "No verse with “{0}”. Searched for “{1}” instead.",
+  "Kein Vers mit „{0}“ in genau dieser Schreibweise. Gesucht wurde ohne Rücksicht auf Umlaute und Akzente.": "No verse with “{0}” spelled exactly like this. Umlauts and accents were ignored.",
   "Kein Vers enthält genau diese Wörter. Das passt am besten, das Passendste zuerst.": "No verse has exactly these words. These fit best, the closest first.",
   "PASST AM BESTEN": "BEST MATCHES",
   "ALLE VERSE MIT DIESEN WÖRTERN": "ALL VERSES WITH THESE WORDS",

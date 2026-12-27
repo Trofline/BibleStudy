@@ -290,7 +290,8 @@ public partial class MainWindow
             var boxes = BoxesOf(j);
             var target = boxes.Where(b => b.Key >= v).OrderBy(b => b.Key).Select(b => b.Value).FirstOrDefault();
             if (target?.TranslatePoint(new Point(0, 0), other) is not { } q) continue;
-            var y = Math.Max(0, q.Y + delta);
+            // (as far as that column goes: a shorter one that stopped before the wanted place counted as scrolled by hand and pulled this one back from its end)
+            var y = Math.Clamp(q.Y + delta, 0, Math.Max(0, _colScrolls[j].Extent.Height - _colScrolls[j].Viewport.Height));
             if (Math.Abs(_colScrolls[j].Offset.Y - y) < 2) continue;
             _mirrorExpect[j] = y;
             _colScrolls[j].Offset = new Vector(0, y);
