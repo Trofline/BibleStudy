@@ -18,6 +18,14 @@ public static class BookData
         ["Tobit", "Judith", "Esther (Greek)", "Wisdom", "Sirach", "Baruch", "Letter of Jeremiah", "Prayer of Azariah and Song of the Three", "Susanna", "Bel and the Dragon", "Daniel (Greek)",
          "1 Maccabees", "2 Maccabees", "3 Maccabees", "4 Maccabees", "1 Esdras", "2 Esdras", "Prayer of Manasseh", "Psalm 151", "Odes", "Psalms of Solomon", "Apocalypse of Ezra", "Jubilees", "Enoch", "Laodiceans"];
 
+    static readonly string[] ExtraShort =
+        ["Tob", "Jdt|Judith", "ZusEst|AddEst", "Weish|Wis|Buch der Weisheit|Weisheit Salomos", "Sir|Ecclesiasticus|Sirach", "Bar", "EpJer|Brief Jeremias", "", "Sus", "Bel", "", "1Makk|1Mak|1Macc", "2Makk|2Mak|2Macc", "3Makk|3Mak|3Macc", "4Makk|4Mak|4Macc",
+         "3Esr|1Esdr", "4Esr|2Esdr", "OrMan|PrMan", "", "", "PsSal", "", "Jub", "Hen", ""];
+
+    /// <summary>The usual names and short forms of one of the late books, German and English.</summary>
+    public static IEnumerable<string> ExtraNames(string id) =>
+        Array.IndexOf(ExtraIds, id) is var i and >= 0 ? new[] { ExtraGerman[i], ExtraEnglish[i] }.Concat(ExtraShort[i].Split('|', StringSplitOptions.RemoveEmptyEntries)) : [];
+
     /// <summary>True for the 66 books and the late books: every other id is no book of a Bible.</summary>
     public static bool IsBook(string? id) => id is not null && (Array.IndexOf(UsfmIds, id) >= 0 || Array.IndexOf(ExtraIds, id) >= 0);
 

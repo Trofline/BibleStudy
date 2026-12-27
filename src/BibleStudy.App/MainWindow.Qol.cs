@@ -332,7 +332,7 @@ public partial class MainWindow
     async Task QuickJumpAsync(string text)
     {
         if (text.Length == 0) return;
-        if (PassageParser.Parse(text, out var single) is { } p && single) { await GoToAsync(p[0].Book, p[0].Chapter, p[0].FromVerse); Focus(); return; }
+        if (PassageParser.Parse(text, out var single) is { } p && single) { await GoToPassageAsync(p[0]); Focus(); return; }
         if (DocumentLinks.BookId(text) is { } book && _books.Any(b => b.Id == book)) { await GoToAsync(book, 1); Focus(); return; }
         SetPanelOpen(true);
         SideTabs.SelectedIndex = 0;

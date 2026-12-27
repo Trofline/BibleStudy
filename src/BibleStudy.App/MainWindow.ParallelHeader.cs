@@ -24,6 +24,7 @@ public partial class MainWindow
     StackPanel? _headTools;
     Button? _headAdd, _headView;
     string _headKey = "";
+    List<ExtraColumn> _headColumns = [];   // the columns the buttons in the heads act on
     int _colCount = 1;
 
     double HeadButton => _phone ? 40 : 30;
@@ -41,7 +42,7 @@ public partial class MainWindow
     {
         _colCount = cols.Count;
         ParallelHeader.IsVisible = cols.Count > 1;
-        if (cols.Count < 2) { _headKey = ""; _headCells.Children.Clear(); return; }
+        if (cols.Count < 2) { _headKey = ""; _headColumns = []; _headCells.Children.Clear(); return; }
         if (_headTools is null)
         {
             _headAdd = HeadTool(HeadPlus, L("Weitere Spalte"), () => AddColumn());
@@ -54,8 +55,10 @@ public partial class MainWindow
         _headAdd!.IsVisible = cols.Count <= MaxExtras;
         var foreign = _colPassage.Any(p => p is not null);
         var key = string.Join("|", cols.Select((c, i) => $"{c.T.Id} {c.T.ShortName} {c.C is null} {_colPassage[i]} {ColumnInk(i)}")) + $"|{_stacked} {(foreign ? MainPassageLabel() : "")}";
-        if (key == _headKey) return;
-        _headKey = key;
+        // (another reading tab or a saved arrangement can look the same and still be other columns: the old heads would act on columns that are gone)
+        var columns = ShownExtras;
+        if (key == _headKey && columns.SequenceEqual(_headColumns)) return;
+        _headKey = key; _headColumns = columns;
         _headCells.Children.Clear(); _headCells.ColumnDefinitions.Clear();
         for (var i = 0; i < cols.Count; i++)
         {

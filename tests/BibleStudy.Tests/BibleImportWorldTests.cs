@@ -330,6 +330,7 @@ public class BibleImportWorldTests : IDisposable
     [InlineData("Und Boas <i>sprach</i> zu ihr.", false)]
     [InlineData("Und B\u043Eas sprach zu ihr.", false)]
     [InlineData("12 34", false)]
+    [InlineData("Und Boas spr\u00EF\u00BF\u00BDch zu ihr w\u00EF\u00BF\u00BDhrend der Ernte.", false)]
     public void The_check_finds_a_damaged_verse(string text, bool swallowsNext)
     {
         var r = ImportReview.Of(Ruth((c, v) => (c, v) == (2, 5) ? text : swallowsNext && (c, v) == (2, 6) ? null : ""));

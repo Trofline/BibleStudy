@@ -207,7 +207,7 @@ public partial class MainWindow
         {
             if (!NaturalVoice.IsReady(_root, voice))
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+                using var http = BibleStudy.Core.PatientHttp.Create();
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("BibleStudy");
                 await NaturalVoice.EnsureAsync(http, _root, voice, new Progress<string>(m => AudioTitle.Text = L("Natürliche Stimme wird geladen: {0}", m)), ct);
             }

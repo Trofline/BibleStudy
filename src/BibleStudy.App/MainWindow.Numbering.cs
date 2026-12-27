@@ -134,8 +134,9 @@ public partial class MainWindow
     {
         var id = (TranslationBox.SelectedItem as TranslationInfo)?.Id ?? "";
         if (_hebrewWordsHere is { } have && have.Bible == id) return have.Words;
+        var counting = await OpenCountingAsync();   // (before the words, which take long the first time: another Bible may be open by then)
         var words = _hebrewWords ??= await _syntax.LoadHebrewWordsAsync(progress);
-        if (await OpenCountingAsync() is not { } counting) return words;
+        if (counting is null) return words;
         var here = await Task.Run(() =>
         {
             var places = new Dictionary<(string, int, int), (int Chapter, int Verse)>();

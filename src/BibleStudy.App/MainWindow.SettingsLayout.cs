@@ -39,6 +39,9 @@ public partial class MainWindow
 
     void InitSettingsLayout()
     {
+        // Out of the window until everything is in its place: a control that comes into the window gets its styles then, and all the settings
+        // came in twice (over half a second of the start on a PC).
+        (SettingsScroll.Parent as Panel)?.Children.Remove(SettingsScroll);
         for (var a = 0; a < SettingsAreas.Length; a++)
         {
             var area = SettingsAreas[a];
@@ -131,7 +134,6 @@ public partial class MainWindow
         _settingsHeadTitle = new TextBlock { FontSize = 24, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
         _settingsHeadHint = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
         var head = new StackPanel { Classes = { "sethead" }, Spacing = 2, Children = { _settingsBack, _settingsHeadTitle, _settingsHeadHint } };
-        (SettingsScroll.Parent as Panel)?.Children.Remove(SettingsScroll);
         Grid.SetRow(SettingsScroll, 1);
         return new Grid { RowDefinitions = new("Auto,*"), Children = { head, SettingsScroll } };
     }

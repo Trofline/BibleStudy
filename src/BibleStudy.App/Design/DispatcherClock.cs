@@ -4,20 +4,21 @@ using Avalonia.Threading;
 namespace BibleStudy.App;
 
 /// <summary>
-/// Puts the UI dispatcher on the same clock as the phone's own dispatcher (Android, iOS).
+/// Puts the UI dispatcher on the same clock as the platform's own dispatcher (Android, iOS, Linux, macOS).
 /// <para>
 /// Avalonia creates the platform dispatcher (with a stopwatch of its own) before the <see cref="Dispatcher.UIThread"/> object, which starts a
 /// second stopwatch a few milliseconds later and keeps it. The dispatcher works out when a timer is due by its own clock, the platform waits
 /// by the other one, so the platform always woke a few milliseconds too early. The dispatcher saw "not yet", asked again for a wake-up
 /// "now", and so on until the time had come: thousands of empty wake-ups a second, for every tick of every timer (the clock, the bars,
 /// autosave). On the Android emulator that kept about 30 % of a core busy the whole time, also in the background, and drained the battery.
+/// On Linux it was the same: thousands of empty wake-ups a second. Windows is left as it is.
 /// </para>
 /// </summary>
 static class DispatcherClock
 {
     public static void Align()
     {
-        if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS() && Environment.GetEnvironmentVariable("BIBLESTUDY_ALIGNCLOCK") is not ("1" or "force")) return;
+        if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("BIBLESTUDY_ALIGNCLOCK") is not ("1" or "force")) return;
         if (Environment.GetEnvironmentVariable("BIBLESTUDY_ALIGNCLOCK") == "0") return;   // to compare
         try
         {

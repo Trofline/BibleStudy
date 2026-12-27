@@ -288,7 +288,7 @@ public partial class MainWindow
             var boxes = BoxesOf(j);
             var target = boxes.Where(b => b.Key >= v).OrderBy(b => b.Key).Select(b => b.Value).FirstOrDefault();
             if (target?.TranslatePoint(new Point(0, 0), other) is not { } q) continue;
-            // no further than its end: stopped there, it took the place it did not reach for one of the user's and pulled this column back
+            // (as far as that column goes: a shorter one that stopped before the wanted place counted as scrolled by hand and pulled this one back from its end)
             var y = Math.Clamp(q.Y + delta, 0, Math.Max(0, _colScrolls[j].Extent.Height - _colScrolls[j].Viewport.Height));
             if (Math.Abs(_colScrolls[j].Offset.Y - y) < 2) continue;
             _mirrorExpect[j] = y;

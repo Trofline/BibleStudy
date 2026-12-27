@@ -14,18 +14,19 @@ public static partial class PassageParser
     public static IReadOnlyList<PassageRef>? Parse(string input, out bool single)
     {
         single = false;
-        var text = input.Trim();
+        var text = Plain(input);
         if (text.Length == 0) return null;
         var forceList = text.EndsWith(';');
         var result = new List<PassageRef>();
         string? book = null;
         foreach (var raw in text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var m = Segment().Match(raw);
+            var m = Segment().Match(DocumentLinks.WithBookId(raw));
             if (!m.Success) return null;
             if (m.Groups["b"].Success)
             {
-                book = DocumentLinks.BookId(m.Groups["b"].Value);
+                var name = m.Groups["b"].Value;
+                book = DocumentLinks.BookId(name) ?? (m.Groups["col"].Success || m.Groups["sep"].Success ? OtherLanguage(name) : null);
                 if (book is null) return null;
             }
             else if (book is null) return null;
@@ -37,7 +38,11 @@ public static partial class PassageParser
                 // "3,16f." is 16 and 17, "3,16ff." some more; how many is up to the writer
                 var follow = v1 + m.Groups["f"].Length;
                 if (m.Groups["c2"].Success) result.Add(new(book, c, v1, int.Parse(m.Groups["v2"].Value), int.Parse(m.Groups["c2"].Value)));
-                else result.Add(new(book, c, v1, m.Groups["v2"].Success ? int.Parse(m.Groups["v2"].Value) : follow));
+                else
+                {
+                    var v2 = m.Groups["v2"].Success ? int.Parse(m.Groups["v2"].Value) : follow;
+                    result.Add(new(book, c, Math.Min(v1, v2), Math.Max(v1, v2)));   // "18-16" is 16 to 18
+                }
                 // "3,16.18-20": the further verses are in the chapter the reference ended in
                 foreach (Capture more in m.Groups["more"].Captures)
                 {
@@ -56,10 +61,45 @@ public static partial class PassageParser
         return result;
     }
 
+    /// <summary>The book of a name in any other language ("João 3:16", "요한복음 3:16"); only for chapter and verse: "Hand 3" and "man 3 5" are rather words to search for.</summary>
+    static string? OtherLanguage(string name)
+    {
+        var letters = name.Where(char.IsLetter).ToList();
+        if (letters.Count < 2 || letters.Count < 4 && letters.All(char.IsAscii) && !char.IsUpper(letters[0]) || name.Trim('.', ' ').ToLowerInvariant() is "kap" or "cap" or "ch" or "chap") return null;
+        return BookNames.Find(name);
+    }
+
+    /// <summary>
+    /// The many ways to write a place as the one that is read: "Johannes 3 Vers 16" (as it is dictated), "John chapter 3 verse 16", "Joh 3,16 und 18", "Mt 5,1 bis 7,29",
+    /// "约翰福音3：16", "요한복음 3장 16절", a dash or a space that a web page or a word processor put there, a full stop at the end.
+    /// </summary>
+    static string Plain(string input)
+    {
+        var s = Dashes().Replace(input.Replace('\u00A0', ' ').Replace('\u202F', ' ').Replace('：', ':').Replace('，', ',').Replace('；', ';'), "-").Trim();
+        if (!s.Any(char.IsAsciiDigit)) return s;
+        s = ChapterWord().Replace(s, " ");
+        s = VerseWord().Replace(s, ":");
+        s = Until().Replace(s, "-");
+        s = AndPlace().Replace(s, "; ");
+        s = AndVerse().Replace(s, ".");
+        s = AsianSigns().Replace(s, m => m.Value.TrimStart()[0] is '章' or '장' && m.Index + m.Length < s.Length && char.IsAsciiDigit(s[m.Index + m.Length]) ? ":" : "");
+        return s.Trim().TrimEnd('.', ',', ':', ' ');
+    }
+
+    [GeneratedRegex(DocumentLinks.Dash)] private static partial Regex Dashes();
+    [GeneratedRegex(@"[\s,]+(?:kapitel|kap\.?|chapter|chap\.?|ch\.|cap[ií]tulo|cap\.|chapitre|глава|гл\.)\s*(?=[0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex ChapterWord();
+    [GeneratedRegex(@"(?<=[0-9])[\s,:]*(?:verse[ns]?|vers|vv?\.?|vers[ií]culos?|versets?|стихи?|ст\.)\s*(?=[0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex VerseWord();
+    [GeneratedRegex(@"(?<=[0-9])\s+(?:bis|to|through|hasta|до)\s+(?=[0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex Until();
+    // "Röm 3,23 und 6,23", "Joh 3,16 und Röm 5,8"; the number of a book ("und 1. Joh 4,8") begins a new place too
+    [GeneratedRegex(@"(?<=[0-9][a-e]?)\s*(?:(?<=\s)(?:und|and|y|et|и)(?=\s)|&|\+)\s*(?=(?:[1-5]\s?\.?\s?)?\p{L}|[0-9]{1,3}\s*[,:])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex AndPlace();
+    [GeneratedRegex(@"(?<=[0-9][a-e]?)\s*(?:(?<=\s)(?:und|and|y|et|и)(?=\s)|&|\+)\s*(?=[0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex AndVerse();
+    [GeneratedRegex(@"(?<=[0-9])\s*[章장편篇节節절]\s*")] private static partial Regex AsianSigns();
+
     static int Number(string verse) => int.Parse(verse.Trim().TrimEnd('a', 'b', 'c', 'd', 'e'));
 
+    // (after "3:16" a "," goes on with the verses: "3:16-18,20" does not lead into chapter 18)
     // The whole input has to be a passage and the name a book, so this may be generous: names of several words, "3.16" and "3 16" (a phone's number pad), "16a", "16ff.", "16.18"
-    [GeneratedRegex(@"^(?<b>(?:[1-5]\s?\.?\s?)?\p{L}[\p{L}\p{M}\s.'’-]{0,60}?\.?)?\s*(?<c>[0-9]{1,3})(?:(?:\s*[,:.]\s*|\s+)(?<v1>[0-9]{1,3})(?:[a-e]|\s?(?<f>ff?)\.?)?(?:\s*[-–—]\s*(?:(?<c2>[0-9]{1,3})\s*[,:]\s*)?(?<v2>[0-9]{1,3})[a-e]?)?(?:\s*[.,]\s*(?<more>[0-9]{1,3}[a-e]?(?:\s*[-–]\s*[0-9]{1,3}[a-e]?)?))*|\s*[-–—]\s*(?<cend>[0-9]{1,3}))?$")]
+    [GeneratedRegex(@"^(?<b>(?:[1-5]\s?\.?\s?)?\p{L}[\p{L}\p{M}\s.'’-]{0,60}?\.?)?\s*(?<c>[0-9]{1,3})(?:(?:\s*(?:(?<col>:)|(?<sep>[,.]))\s*|\s+)(?<v1>[0-9]{1,3})(?:[a-e]|\s?(?<f>ff?)\.?)?(?:\s*[-–—]\s*(?:(?<c2>[0-9]{1,3})\s*(?(col):|[,:])\s*)?(?<v2>[0-9]{1,3})[a-e]?)?(?:\s*[.,]\s*(?<more>[0-9]{1,3}[a-e]?(?:\s*[-–]\s*[0-9]{1,3}[a-e]?)?))*|\s*[-–—]\s*(?<cend>[0-9]{1,3}))?$")]
     private static partial Regex Segment();
 
     /// <summary>
@@ -78,18 +118,24 @@ public static partial class PassageParser
             IReadOnlyList<PassageRef>? parsed = Parse(piece, out _) ?? (stripped.Length > 0 ? Parse(stripped, out _) : null);
             if (parsed is null)
             {
-                var list = new List<PassageRef>();
+                // places with a verse are read as the links in a text are ("Song of Solomon 2:1", "I John 4:8", "3,16.18"); between them whole chapters and short forms ("Ps 23", "Is 53:5")
+                var spans = DocumentLinks.Spans(piece);
+                var list = spans.Select(s => (s.Index, Places: PlacesOf(s))).ToList();
                 foreach (Match m in Inline().Matches(piece))
-                    if (Parse(m.Value, out _) is { Count: > 0 } one) list.AddRange(one);
-                if (list.Count == 0)   // a name of several words ("Song of Solomon 2:1") in the middle of a line
-                    list.AddRange(DocumentLinks.Spans(piece).Select(s => new PassageRef(s.Ref.Book, s.Ref.Chapter, s.Ref.Verse, s.EndVerse, s.EndChapter > s.Ref.Chapter ? s.EndChapter : null)));
-                parsed = list.Count > 0 ? list : null;
+                    if (!spans.Any(s => m.Index < s.Index + s.Length && m.Index + m.Length > s.Index) && Parse(m.Value, out _) is { Count: > 0 } one) list.Add((m.Index, one.ToList()));
+                parsed = list.Count > 0 ? list.OrderBy(l => l.Index).SelectMany(l => l.Places).ToList() : null;
             }
             if (parsed is null) { unknown.Add(piece.Length > 40 ? piece[..40] + "…" : piece); continue; }
             foreach (var p in parsed) if (!found.Contains(p)) found.Add(p);
         }
         return found;
     }
+
+    static List<PassageRef> PlacesOf(DocumentLinks.VerseSpan s) =>
+    [
+        new(s.Ref.Book, s.Ref.Chapter, s.Ref.Verse, s.EndVerse, s.EndChapter > s.Ref.Chapter ? s.EndChapter : null),
+        .. s.MoreParts.Select(p => new PassageRef(s.Ref.Book, Math.Max(s.Ref.Chapter, s.EndChapter), p.Verse, Math.Max(p.Verse, p.End))),
+    ];
 
     [GeneratedRegex(@"^\s*(?:[-–—•*·▪●○]|\d{1,3}[.)])\s+")]
     private static partial Regex Bullet();

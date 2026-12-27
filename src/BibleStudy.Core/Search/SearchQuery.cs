@@ -29,6 +29,7 @@ public static partial class SearchQuery
     public static char FoldChar(char c)
     {
         if (c == 'ß') return 's';
+        if (c == 'ς') return 'σ';   // the sigma at the end of a word: ΛΟΓΟΣ is λόγος
         if (c < 128 || char.IsSurrogate(c)) return c;   // half of a character outside the basic plane (an emoji in an imported text) has no form of its own
         if (c is >= '\uAC00' and <= '\uD7A3') return c;   // a Korean syllable comes apart into its letters, not into a letter and marks: only its first consonant was left
         var d = c.ToString().Normalize(NormalizationForm.FormD);
@@ -62,6 +63,21 @@ public static partial class SearchQuery
 
     /// <summary>The form of a text for comparing: with or without umlauts and accents, with or without capitals.</summary>
     public static string Compare(string s, bool lower, bool accents) => accents ? Exact(s, lower) : Fold(Composed(s), lower);
+
+    /// <summary>True for a text with letters that are also written otherwise: ß (ss), œ and æ (oe, ae; hardly any keyboard has them), Russian ё (mostly written е).</summary>
+    public static bool HasTwoSpellings(ReadOnlySpan<char> s) => s.IndexOfAny(TwoWays) >= 0;
+    static readonly System.Buffers.SearchValues<char> TwoWays = System.Buffers.SearchValues.Create("ßẞœŒæÆёЁ");
+
+    /// <summary>True for a search word that may stand in the text in the other spelling: dass (daß), coeur (cœur), еще (ещё).</summary>
+    public static bool MayBeOtherSpelling(string s) =>
+        s.Contains("ss", StringComparison.OrdinalIgnoreCase) || s.Contains("oe", StringComparison.OrdinalIgnoreCase) || s.Contains("ae", StringComparison.OrdinalIgnoreCase) || s.Contains('е') || s.Contains('Е');
+
+    /// <summary>The word in its other spelling: daß → dass, cœur → coeur, ещё → еще.</summary>
+    public static string OtherSpelling(string s) => s.Replace("ß", "ss").Replace("ẞ", "SS").Replace("œ", "oe").Replace("Œ", "Oe").Replace("æ", "ae").Replace("Æ", "Ae").Replace('ё', 'е').Replace('Ё', 'Е');
+
+    /// <summary>German typed without its umlauts: Koenig → König, Wueste → Wüste; not the "ue" after a vowel or a q (Treue, neue, Quelle).</summary>
+    public static string WithUmlauts(string s) => UmlautRx().Replace(s, m => (m.Value[0] switch { 'a' => "ä", 'o' => "ö", 'u' => "ü", 'A' => "Ä", 'O' => "Ö", _ => "Ü" }));
+    [GeneratedRegex(@"(?<![aeiouqAEIOUQ])[aouAOU][eE]")] private static partial Regex UmlautRx();
 
     /// <summary>True for writing without spaces between the words (Chinese, Japanese, Thai, Lao, Burmese, Khmer, Tibetan): a "word" of the text is a whole clause there.</summary>
     public static bool HasNoSpaces(string s) => s.Any(c => c is >= '\u0E00' and <= '\u109F' or >= '\u1780' and <= '\u17FF' or >= '\u3040' and <= '\u30FF' or >= '\u3400' and <= '\u9FFF' or >= '\uF900' and <= '\uFAFF');
