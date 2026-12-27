@@ -105,13 +105,15 @@ public partial class MainWindow
             foreach (var hex in fixedColors.Concat(_settings.CustomJesusColors))
             {
                 var chosen = hex == _settings.JesusColor;
-                var dot = new Border
+                var dot = new PressCard
                 {
                     Width = 26, Height = 26, CornerRadius = new(13), Margin = new(0, 4, 8, 4), Cursor = new Cursor(StandardCursorType.Hand),
                     BorderThickness = new(chosen ? 3 : 1), BorderBrush = chosen ? Res("BsText") : Res("BsBorder"),
                 };
                 if (hex.Length == 0) dot.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsJesus")); else dot.Background = new SolidColorBrush(Color.Parse(hex));
                 var captured = hex;
+                ToolTip.SetTip(dot, hex.Length == 0 ? L("Standard") : ColorName(hex) is { Length: > 0 } known ? known : hex);
+                dot.Act = () => { _settings.JesusColor = captured; BuildJesusColors(); Redraw(); };
                 dot.OnPress((_, _) => { _settings.JesusColor = captured; BuildJesusColors(); Redraw(); });
                 JesusColorPanel.Children.Add(dot);
             }
@@ -212,7 +214,7 @@ public partial class MainWindow
         foreach (var (name, light, dark) in Accents.Concat(_settings.CustomAccents.Where(h => Color.TryParse(h, out _)).Select(AccentOf)))
         {
             var custom = name.StartsWith('#');
-            var dot = new Border
+            var dot = new PressCard
             {
                 Width = 26, Height = 26, CornerRadius = new(13), Margin = new(0, 0, 8, 0), Cursor = new Cursor(StandardCursorType.Hand),
                 Background = new LinearGradientBrush
@@ -224,6 +226,7 @@ public partial class MainWindow
             };
             ToolTip.SetTip(dot, custom ? name : L(name));
             var captured = name;
+            dot.Act = () => { ApplyAccent(captured); BuildAccentPanel(); };
             dot.OnPress((_, e) =>
             {
                 if (e.GetCurrentPoint(dot).Properties.IsRightButtonPressed) return;
@@ -242,13 +245,14 @@ public partial class MainWindow
             }
             AccentPanel.Children.Add(dot);
         }
-        var add = new Border
+        var add = new PressCard
         {
             Width = 26, Height = 26, CornerRadius = new(13), Margin = new(0, 0, 8, 0), Cursor = new Cursor(StandardCursorType.Hand),
             BorderThickness = new(1), BorderBrush = Res("BsBorder"),
             Child = new TextBlock { Text = "+", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, FontSize = 16 },
         };
         ToolTip.SetTip(add, L("Eigene Akzentfarbe wählen"));
+        add.Act = () => ShowCustomAccent();
         add.OnPress((_, _) => ShowCustomAccent());
         AccentPanel.Children.Add(add);
     }

@@ -364,7 +364,7 @@ public partial class MainWindow
     {
         if (e.Handled || e.Key != Key.Tab || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) || _capturing is not null) return;
         var focused = FocusedControl();
-        if (focused is TextBox or ComboBox or ListBoxItem or ListBox or Slider or MenuItem or TabItem) return;
+        if (focused is TextBox or ComboBox or ListBoxItem or ListBox or Slider or MenuItem or TabItem || ReachedWithKeys(focused)) return;
         if (_activeWork is null && _lastWorkTab is null && PinnedTabs().Count == 0) return;   // nothing to switch to: Tab keeps its usual job
         e.Handled = true;
         SwitchReadTab();

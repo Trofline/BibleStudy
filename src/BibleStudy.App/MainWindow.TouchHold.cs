@@ -23,6 +23,7 @@ public partial class MainWindow
     void InitTouchHold()
     {
         TouchTap.InstallSlipGuard();
+        Spoken.Install();
         AddHandler(PointerPressedEvent, (_, e) =>
         {
             if (e.Pointer.Type != PointerType.Touch || InTextBox(e.Source)) return;

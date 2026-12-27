@@ -36,7 +36,7 @@ Läuft offline. Kein Konto. Keine Werbung. Quelloffen.</p>
     <td align="center"><a href="#installation-auf-macos">Anleitung</a><br><sub>2 Minuten</sub></td>
     <td align="center"><a href="#installation-auf-linux">Anleitung</a><br><sub>2 Minuten</sub></td>
     <td align="center"><a href="#installation-auf-android">Anleitung</a><br><sub>1 Minute · Beta</sub></td>
-    <td align="center"><a href="#installation-auf-dem-iphone">Anleitung</a><br><sub>10 Minuten · Beta</sub></td>
+    <td align="center"><a href="#installation-auf-dem-iphone">Anleitung</a><br><sub>15 Minuten · Beta</sub></td>
   </tr>
 </table>
 
@@ -50,28 +50,61 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/img/reading.png"><img src="docs/img/reading.png" alt="Daniel 7 mit Wortstudie: das aramäische Wort, seine Bedeutung und wo es in der Bibel vorkommt"></a></td>
-    <td width="50%"><a href="docs/img/original-text.png"><img src="docs/img/original-text.png" alt="Grundtext Wort für Wort mit Wörterbuch"></a></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-highlights-dark.webp"><img src="docs/img/pc-highlights-light.webp" alt="Johannes 15 mit Markierungen in drei Farben"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-original-dark.webp"><img src="docs/img/pc-original-light.webp" alt="Johannes 1 mit Wortstudie und den griechischen Wörtern samt Bedeutung"></picture></td>
   </tr>
   <tr>
-    <td align="center"><b>Lesen mit Wortstudie</b><br><sub>Wort antippen: Grundtextwort, Bedeutung, jede Stelle, an der es vorkommt</sub></td>
-    <td align="center"><b>Grundtext Wort für Wort</b><br><sub>Griechisch und Hebräisch mit Grammatik und Wörterbuch</sub></td>
+    <td align="center"><b>Lesen und markieren</b><br><sub>Eine ruhige Seite, mit Landschaften passend zur Tageszeit</sub></td>
+    <td align="center"><b>Grundtext Wort für Wort</b><br><sub>Griechisch und Hebräisch mit Aussprache, Bedeutung und Wörterbuch</sub></td>
   </tr>
   <tr>
-    <td><a href="docs/img/occurrences.png"><img src="docs/img/occurrences.png" alt="Wo ein Wort im Alten Testament vorkommt"></a></td>
-    <td><a href="docs/img/arc.png"><img src="docs/img/arc.png" alt="Bogen-Diagramm der Querverweise"></a></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-parallel-dark.webp"><img src="docs/img/pc-parallel-light.webp" alt="Römer 8 in drei Übersetzungen nebeneinander"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-document-dark.webp"><img src="docs/img/pc-document-light.webp" alt="Ein eigenes Dokument mit verlinkten Bibelstellen"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Übersetzungen nebeneinander</b><br><sub>Die Verse stehen auf gleicher Höhe, du liest einfach quer</sub></td>
+    <td align="center"><b>Deine eigenen Studien</b><br><sub>Tippe eine Bibelstelle, und sie verlinkt sich von selbst</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-globe-dark.webp"><img src="docs/img/pc-globe-light.webp" alt="Abrahams Reise auf dem Bibel-Globus"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-tabernacle-dark.webp"><img src="docs/img/pc-tabernacle-light.webp" alt="Das Tor der Stiftshütte in 3D"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Bibel-Globus</b><br><sub>Abraham, Mose und Paulus Station für Station folgen</sub></td>
+    <td align="center"><b>Orte in 3D (Beta)</b><br><sub>Durch die Stiftshütte, die Tempel und die Arche gehen</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-timeline-dark.webp"><img src="docs/img/pc-timeline-light.webp" alt="Zeitleiste von der Schöpfung bis zur frühen Gemeinde"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-family-dark.webp"><img src="docs/img/pc-family-light.webp" alt="Stammbaum rund um David"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Zeitleiste</b><br><sub>Ereignisse, Lebenszeiten, Könige und Propheten auf einer Linie</sub></td>
+    <td align="center"><b>Stammbaum</b><br><sub>Jede Person in der Mitte, ein Tipp auf einen Namen führt weiter</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/img/occurrences.png"><img src="docs/img/occurrences.png" alt="Wo ein Wort im Alten Testament vorkommt"></a></td>
+    <td width="50%"><a href="docs/img/arc.webp"><img src="docs/img/arc.webp" alt="Bogen-Diagramm der Querverweise"></a></td>
   </tr>
   <tr>
     <td align="center"><b>Wo ein Wort vorkommt</b><br><sub>Verteilung über Bücher und Kapitel auf einen Blick</sub></td>
     <td align="center"><b>Querverweise als Bögen</b><br><sub>Wie eine Stelle mit der ganzen Bibel verbunden ist</sub></td>
   </tr>
+</table>
+
+**Und auf dem Handy:**
+
+<table>
   <tr>
-    <td><a href="docs/img/network.png"><img src="docs/img/network.png" alt="Netzwerk aus Versen, Wörtern und Personen"></a></td>
-    <td><a href="docs/img/family-tree.png"><img src="docs/img/family-tree.png" alt="Stammbaum der Personen der Bibel"></a></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-john-dark.webp"><img src="docs/img/phone-john-light.webp" alt="Johannes 1 auf dem Handy"></picture></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-highlights-dark.webp"><img src="docs/img/phone-highlights-light.webp" alt="Markierungen in Johannes 15 auf dem Handy"></picture></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-globe-dark.webp"><img src="docs/img/phone-globe-light.webp" alt="Abrahams Reise auf dem Handy"></picture></td>
+    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-tabernacle-dark.webp"><img src="docs/img/phone-tabernacle-light.webp" alt="Die Stiftshütte in 3D auf dem Handy"></picture></td>
   </tr>
   <tr>
-    <td align="center"><b>Netzwerke</b><br><sub>Verse, Wörter, Personen und Themen als Graph</sub></td>
-    <td align="center"><b>Stammbaum</b><br><sub>Personen der Bibel und wie sie verwandt sind</sub></td>
+    <td align="center"><b>Lesen</b></td>
+    <td align="center"><b>Markieren</b></td>
+    <td align="center"><b>Reisen</b></td>
+    <td align="center"><b>Orte in 3D</b></td>
   </tr>
 </table>
 
