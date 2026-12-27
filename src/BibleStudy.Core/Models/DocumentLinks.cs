@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using BibleStudy.Core.Import;
+using BibleStudy.Core.Search;
 
 namespace BibleStudy.Core.Models;
 
@@ -155,10 +156,13 @@ public static partial class DocumentLinks
             var list = MoreParts[0].Index;   // the list belongs to the later chapter
             return
             [
-                new(Index, list - 1 - Index, Ref, EndInChapter, []),
+                new(Index, FirstPart, Ref, EndInChapter, []),
                 new(list, Index + Length - list, new VerseRef(Ref.Book, EndChapter, parts[0].From), parts[0].To, parts.Skip(1).ToList()),
             ];
         }
+
+        /// <summary>How long the reference is without its list (and without the "." or ", " before it).</summary>
+        public int FirstPart { get; init; } = Length;
 
         /// <summary>The last verse in the first chapter (999: the range goes on into a later chapter).</summary>
         public int EndInChapter => EndChapter > Ref.Chapter ? 999 : Math.Max(Ref.Verse, EndVerse);
@@ -185,13 +189,13 @@ public static partial class DocumentLinks
             foreach (Match m in several.Matches(text))
                 if (BookId(m.Groups["b"].Value) is { } named && !NoPlace(m)) result.Add(SpanOf(m, m.Index, m.Length, named));
         var first = result.Count;
-        foreach (Match m in Verse().Matches(text))
+        for (var m = Verse().Match(text); m.Success; m = Verse().Match(text, Backwards(m) is { } cut ? cut.Next : m.Index + m.Length))
         {
             if (first > 0 && result.Take(first).Any(r => m.Index < r.Index + r.Length && m.Index + m.Length > r.Index)) continue;
             var lead = 0;
             if (!TryName(m.Groups["b"].Value, out var book))
             {
-                if (Regex.Match(m.Groups["b"].Value, @"^[1-5]\s?\.?\s?") is { Success: true, Length: > 0 } l && TryName(m.Groups["b"].Value[l.Length..], out book)) lead = l.Length;
+                if (LeadingNumber().Match(m.Groups["b"].Value) is { Success: true, Length: > 0 } l && TryName(m.Groups["b"].Value[l.Length..], out book)) lead = l.Length;
                 else continue;
             }
             if (NoPlace(m)) continue;   // "Joh 0,0": there is no chapter or verse 0
@@ -225,11 +229,24 @@ public static partial class DocumentLinks
 
     static bool NoPlace(Match m) => int.Parse(m.Groups["c"].Value) == 0 || int.Parse(m.Groups["v"].Value) == 0;
 
+    /// <summary>
+    /// "1 Sam 17:4-1 Sam 18:2": a range does not run backwards, so the number after the dash belongs to what follows. Where the reference ends then, and where to read on.
+    /// </summary>
+    static (int End, int Next)? Backwards(Match m)
+    {
+        var (v, e) = (m.Groups["v"], m.Groups["e"]);
+        if (!e.Success || m.Groups["ec"].Success || int.Parse(e.Value) >= int.Parse(v.Value)) return null;
+        var end = v.Index + v.Length;
+        if (m.Value[end - m.Index] is >= 'a' and <= 'e') end++;   // "17,4b"
+        return (end, e.Index);
+    }
+
     static VerseSpan SpanOf(Match m, int index, int length, string book)
     {
         var c = int.Parse(m.Groups["c"].Value); var v = int.Parse(m.Groups["v"].Value);
+        if (Backwards(m) is { } cut) return new VerseSpan(index, cut.End - index, new VerseRef(book, c, v), c, v, []);
         var endChapter = m.Groups["ec"].Success ? Math.Max(c, int.Parse(m.Groups["ec"].Value)) : c;
-        var endVerse = m.Groups["e"].Success ? int.Parse(m.Groups["e"].Value) : v;
+        var endVerse = m.Groups["e"].Success ? int.Parse(m.Groups["e"].Value) : v + (m.Groups["more"].Success ? 0 : m.Groups["f"].Length);   // "3,16f." is 16 and 17, "ff." some more
         var more = m.Groups["more"].Captures;
         var ends = m.Groups["moreEnd"].Captures;
         var parts = new List<(int, int, int, int)>();
@@ -240,7 +257,11 @@ public static partial class DocumentLinks
             var stop = end is null ? more[i].Index + more[i].Length : end.Index + end.Length;
             parts.Add((more[i].Index, stop - more[i].Index, int.Parse(more[i].Value), end is null ? int.Parse(more[i].Value) : int.Parse(end.Value)));
         }
-        return new VerseSpan(index, length, new VerseRef(book, c, v), endChapter, endVerse, more.Select(x => int.Parse(x.Value)).ToList()) { MoreParts = parts };
+        return new VerseSpan(index, length, new VerseRef(book, c, v), endChapter, endVerse, more.Select(x => int.Parse(x.Value)).ToList())
+        {
+            MoreParts = parts,
+            FirstPart = m.Groups["list"] is { Success: true } list ? list.Captures[0].Index - index : length,
+        };
     }
 
     static bool TryName(string raw, out string book)
@@ -248,12 +269,12 @@ public static partial class DocumentLinks
         var name = raw.Trim();
         book = "";
         if (name.Length == 0) return false;
-        book = Known(Normalize(name)) ?? "";
+        book = Known(Normalize(name)) ?? NumberedBook(name) ?? "";
         if (book == "") return false;
         return !(char.IsLower(name[0]) && EverydayWords.Contains(Normalize(name)));
     }
 
-    static readonly HashSet<string> EverydayWords = ["mal", "hab", "am", "ex", "job", "mark", "mi", "hi",
+    static readonly HashSet<string> EverydayWords = ["mal", "hab", "am", "ex", "job", "mark", "mi", "hi", "bar", "oden", "weisheit", "wisdom", "odes",
         "numeros", "nombres", "hechos", "actes", "jueces", "juges", "cantar", "sal", "ef", "fil", "числа", "исход", "суд", "судеи", "плач", "марка", "мар", "лук", "луки", "дан", "ис", "соф", "рим"];
 
     /// <summary>USFM id for a book name or abbreviation (the languages of the program and the open Bible's own names), or null.</summary>
@@ -261,21 +282,36 @@ public static partial class DocumentLinks
     {
         var key = Normalize(name);
         if ((Known(key) ?? Typed.Value.GetValueOrDefault(key)) is { } id) return id;
-        // "II Samuel", "1st John"
+        return NumberedBook(name);
+    }
+
+    /// <summary>"II Samuel", "1st John", "Second Timothy", "Erster Korinther": the number of the book written otherwise than as a digit.</summary>
+    static string? NumberedBook(string name)
+    {
         if (Numbered().Match(name) is not { Success: true } m) return null;
-        var number = m.Groups["n"].Value.ToUpperInvariant() switch { "I" or "1ST" => 1, "II" or "2ND" => 2, "III" or "3RD" => 3, "IV" => 4, _ => 5 };
+        var number = m.Groups["n"].Value.ToUpperInvariant() switch
+        {
+            "I" or "1ST" or "FIRST" => 1, "II" or "2ND" or "SECOND" => 2, "III" or "3RD" or "THIRD" => 3, "IV" => 4, "V" => 5,
+            var word => word[0] switch { 'E' => 1, 'Z' => 2, 'D' => 3, 'V' => 4, _ => 5 },   // Erster, Zweiter, Dritter, Viertes, Fünftes
+        };
         return Known(number + Normalize(m.Groups["rest"].Value));
     }
 
-    [GeneratedRegex(@"^\s*(?<n>I{1,3}|IV|V|1st|2nd|3rd)(?:\.\s*|\s+)(?<rest>\p{L}.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    // the numbers of books other than digits, as they stand in a text: with a capital letter ("he read first John 3:16" is the gospel)
+    const string WrittenNumber = @"(?:I{1,3}|IV|V)(?:\.\s?|\s)|(?:1st|2nd|3rd|First|Second|Third|(?:Erst|Zweit|Dritt|Viert|Fünft)e[rs]?)\s";
+
+    [GeneratedRegex(@"^\s*(?<n>I{1,3}|IV|V|1st|2nd|3rd|first|second|third|(?:erst|zweit|dritt|viert|fünft)e[rsn]?)(?:\.\s*|\s+)(?<rest>\p{L}.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Numbered();
+
+    [GeneratedRegex(@"^(?:[1-5]\s?\.?\s?|" + WrittenNumber + ")")]
+    private static partial Regex LeadingNumber();
 
     static readonly Lazy<Dictionary<string, string>> Typed = new(() => BookData.TypedNames.Split(' ').Select(p => p.Split(':')).ToDictionary(p => Normalize(p[0]), p => p[1]));
 
     static string? Known(string normalized) =>
         normalized.Length == 0 ? null : _own is { } own && own.Ids.TryGetValue(normalized, out var mine) ? mine : Names.Value.GetValueOrDefault(normalized);
 
-    sealed record OwnNames(Dictionary<string, string> Ids, Regex? Long);
+    sealed record OwnNames(Dictionary<string, string> Ids, Regex? Long, Regex? Start);
     static volatile OwnNames? _own;
 
     /// <summary>
@@ -285,17 +321,31 @@ public static partial class DocumentLinks
     public static void UseBookNames(IEnumerable<(string Id, string Name)> books)
     {
         var ids = new Dictionary<string, string>();
-        var several = new List<string>();
+        var several = new List<string>(); var glued = new List<string>();
+        var late = new List<string>();
         foreach (var (id, name) in books)
         {
             var key = Normalize(name);
             if (key.Length < 2 || !name.Any(char.IsLetter) || !ids.TryAdd(key, id)) continue;
-            // one word with a number at most is found by the usual pattern
-            if (!OneWord().IsMatch(name)) several.Add(string.Join(@"\s+", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape)));
+            if (Array.IndexOf(BookData.ExtraIds, id) >= 0) late.Add(id);
+            // one word with a number at most is found by the usual pattern; without spaces between the words nothing says where the name begins (请看约翰福音3:16)
+            var pattern = string.Join(@"\s+", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape));
+            if (SearchQuery.HasNoSpaces(name)) glued.Add(pattern);
+            else if (!OneWord().IsMatch(name)) several.Add(pattern);
         }
-        _own = ids.Count == 0 ? null : new(ids, several.Count == 0 ? null
-            : new Regex(@"(?<![\p{L}\p{M}\d])(?<b>" + string.Join('|', several.OrderByDescending(n => n.Length)) + @")\s*" + Place, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+        // the usual names of the late books ("Sir 24,3", "1 Makk 2,1") only where the Bible has these books: a link could not open them otherwise
+        foreach (var id in late) foreach (var name in BookData.ExtraNames(id)) ids.TryAdd(Normalize(name), id);
+        static string Any(List<string> names) => string.Join('|', names.OrderByDescending(n => n.Length));
+        const RegexOptions Loose = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+        var places = new[] { several.Count > 0 ? @"(?<![\p{L}\p{M}\d])(?:" + Any(several) + ")" : "", glued.Count > 0 ? "(?:" + Any(glued) + ")" : "" }.Where(p => p.Length > 0).ToList();
+        _own = ids.Count == 0 ? null : new(ids,
+            places.Count == 0 ? null : new Regex("(?<b>" + string.Join('|', places) + @")\s*" + Place, Loose),
+            places.Count == 0 ? null : new Regex("^(?:" + Any([.. several, .. glued]) + @")(?=\s*[0-9])", Loose));
     }
+
+    /// <summary>A typed place that begins with a name of the open Bible in several words or with signs in it ("Korinto 2 3:16", "Mo꞉mo꞉do꞉ 1:1"): with the id of the book instead.</summary>
+    internal static string WithBookId(string typed) =>
+        _own?.Start?.Match(typed) is { Success: true } m && Known(Normalize(m.Value)) is { } id ? id + " " + typed[m.Length..].TrimStart() : typed;
 
     [GeneratedRegex(@"^(?:[1-5]\s?\.?\s?)?\p{L}{1,20}$")]
     private static partial Regex OneWord();
@@ -339,6 +389,12 @@ public static partial class DocumentLinks
             ("1Chronik", "1CH"), ("2Chronik", "2CH"), ("1Chroniken", "1CH"), ("2Chroniken", "2CH"), ("Levitikus", "LEV"), ("Numeri", "NUM"), ("Deuteronomium", "DEU"),
             ("Ester", "EST"), ("Sprichwörter", "PRO"), ("Kohelet", "ECC"), ("Hohelied", "SNG"), ("Ezechiel", "EZK"), ("Zefanja", "ZEP"), ("Apokalypse", "REV"),
             ("Jude", "JUD"), ("Offbg", "REV"), ("Offenb", "REV"), ("Song of Songs", "SNG"), ("Hohes Lied", "SNG"), ("Prediger Salomo", "ECC"), ("Ruth", "RUT"), ("Qoh", "ECC"), ("Qohelet", "ECC"),
+            ("Zach", "ZEC"), ("Zacharias", "ZEC"), ("Hoheslied Salomos", "SNG"), ("Lied der Lieder", "SNG"),
+            // as they are spoken of: "das Johannesevangelium 3,16", "im Römerbrief 8,28", "1. Korintherbrief 13"
+            ("Matthäusevangelium", "MAT"), ("Markusevangelium", "MRK"), ("Lukasevangelium", "LUK"), ("Johannesevangelium", "JHN"),
+            ("Römerbrief", "ROM"), ("1Korintherbrief", "1CO"), ("2Korintherbrief", "2CO"), ("Galaterbrief", "GAL"), ("Epheserbrief", "EPH"), ("Philipperbrief", "PHP"), ("Kolosserbrief", "COL"),
+            ("1Thessalonicherbrief", "1TH"), ("2Thessalonicherbrief", "2TH"), ("1Timotheusbrief", "1TI"), ("2Timotheusbrief", "2TI"), ("Titusbrief", "TIT"), ("Philemonbrief", "PHM"),
+            ("Hebräerbrief", "HEB"), ("Jakobusbrief", "JAS"), ("1Petrusbrief", "1PE"), ("2Petrusbrief", "2PE"), ("1Johannesbrief", "1JN"), ("2Johannesbrief", "2JN"), ("3Johannesbrief", "3JN"), ("Judasbrief", "JUD"),
         }) map.TryAdd(Normalize(alt), id);
         for (var i = 0; i < BookData.UsfmIds.Length; i++) map.TryAdd(Normalize(BookData.EnglishAbbreviations[i]), BookData.UsfmIds[i]);
         // Spanish, French and Russian: names and the usual short forms, in the order of the books, several for one book with "|"
@@ -354,11 +410,20 @@ public static partial class DocumentLinks
     [GeneratedRegex(@"\[\[(?:#(?<id>\d+):)?(?<t>[^\]|#]*)(?:[|#](?<a>[^\]]*))?\]\]")] private static partial Regex Wiki();
     [GeneratedRegex("<!--.*?-->", RegexOptions.Singleline)] private static partial Regex Comment();
 
-    // chapter,verse (digits 0-9 only: \d takes the digits of other scripts too, which int.Parse cannot read) with an optional letter (4b), a range in the chapter or into another one (44,27–45,3), a list of more verses (.20.22-23; a ":" after one ends the sentence: "2,9.16: Die …", only ":5" would be a new chapter) and "f."/"ff."
-    const string Place = @"(?<c>[0-9]{1,3})\s*[,:]\s*(?<v>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:\s*[-–—]\s*(?:(?<ec>[0-9]{1,3})\s*[,:]\s*)?(?<e>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?![,:]\s*[0-9]))?(?:\.(?<more>[0-9]{1,3})(?:[a-e](?!\p{L}))?(?:[-–](?<moreEnd>[0-9]{1,3}))?(?![0-9]|[,:]\s*[0-9]))*(?:\s?ff?\.(?!\p{L}))?";
+    // chapter,verse (digits 0-9 only: \d takes the digits of other scripts too, which int.Parse cannot read) with an optional letter (4b), a range in the chapter or into another
+    // one (44,27–45,3), a list of more verses (.20.22-23; a ":" after one ends the sentence: "2,9.16: Die …", only ":5" would be a new chapter) and "f."/"ff.".
+    // Written with ":" (or 章/장), a "," goes on with the list ("3:16,18-20", "3:16, 18") and never stands between chapter and verse; but the number after it
+    // must not be that of the next book ("3:16, 2 Tim 1:7") nor count something ("3:16, 18 people")
+    internal const string Dash = "[-\u2010\u2011–—\u2212]";
+    const string Colon = "[:：章장]", ColonOrComma = "[,:]", Letter = @"(?:[a-e](?!\p{L}))?";
+    const string Place = "(?<c>[0-9]{1,3})(?![0-9])\\s*(?:(?<col>" + Colon + ")|,)\\s*(?<v>[0-9]{1,3})(?![0-9])" + Letter
+        + "(?:\\s*" + Dash + "\\s*(?:(?<ec>[0-9]{1,3})\\s*(?(col)" + Colon + "|" + ColonOrComma + ")\\s*)?(?<e>[0-9]{1,3})(?![0-9])" + Letter + "(?!(?(col)" + Colon + "|" + ColonOrComma + ")\\s*[0-9]))?"
+        + "(?<list>(?:\\.|(?(col),(?![1-5]\\s?\\.?\\s?\\p{L}{2})|(?!))|(?(col),\\s(?=[0-9]{1,3}" + Letter + "(?:" + Dash + "[0-9]{1,3})?\\s*(?:$|[;,)\\]\\r\\n]|\\.(?!\\s?[0-9\\p{L}])))|(?!)))"
+        + "(?<more>[0-9]{1,3})(?![0-9])" + Letter + "(?:" + Dash + "(?<moreEnd>[0-9]{1,3})(?![0-9]))?(?!(?(col)" + Colon + "|" + ColonOrComma + ")\\s*[0-9]))*"
+        + "(?:\\s?(?<f>ff?)(?:\\.(?!\\p{L})|(?![\\p{L}\\p{N}.])))?(?:\\s?[节節절])?";
 
     // a number before the book name goes up to 5: "4. Mose" and "5. Mose" are books of their own
-    [GeneratedRegex(@"(?<![\p{L}\d])(?<b>(?i:song\s+of\s+(?:songs|solomon)|hohes\s+lied|prediger\s+salomo|cantar\s+de\s+los\s+cantares|cantique\s+des\s+cantiques|песн[ьи]\s+песней|иисус\s+навин)|(?:[1-5]\s?\.?\s?)?\p{L}{1,20}\.?)\s*" + Place)]
+    [GeneratedRegex(@"(?<![\p{L}\d])(?<b>(?i:song\s+of\s+(?:songs|solomon)|hohes\s+lied|hoheslied\s+salomos|prediger\s+salomo|cantar\s+de\s+los\s+cantares|cantique\s+des\s+cantiques|песн[ьи]\s+песней|иисус\s+навин)|(?:[1-5]\s?\.?\s?|" + WrittenNumber + @")?\p{L}{1,20}\.?)\s*" + Place)]
     private static partial Regex Verse();
 
     // a place without a book right after "(", ";", "vgl.", "und" … (its book is that of the reference before it)

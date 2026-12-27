@@ -52,7 +52,7 @@
 //
 // Errors the program sends by itself, only when the user ticked it (see errors.js, and ErrorReports.cs in the program):
 //   POST /errors  {"reports":[…]}   at most 10; nothing that is not a word of the program gets in, and nothing of it is public
-//   GET /errors                     the page where the developer reads them, with the key REPORTS_KEY (a Worker secret)
+//   They become issues of a private repository (ERRORS_REPO), opened with the Worker secret ERRORS_TOKEN or GITHUB_TOKEN
 
 import { errors, Reports } from "./errors.js";
 export { Reports };
