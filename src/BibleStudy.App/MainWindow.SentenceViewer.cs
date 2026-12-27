@@ -124,7 +124,7 @@ public partial class MainWindow
             return $"{s.Index} · {verseWord} {verses} · {start} …";
         }
 
-        string Title(DSentence s) => $"{_w.BookName(_book)} {s.Chapter},{s.FirstVerse}" + (s.LastVerse != s.FirstVerse ? "-" + s.LastVerse : "");
+        string Title(DSentence s) => $"{_w.BookName(_book)} {Loc.Place(s.Chapter, s.FirstVerse)}" + (s.LastVerse != s.FirstVerse ? "-" + s.LastVerse : "");
 
         // ---- drawing -------------------------------------------------------------------------------------------------------
 

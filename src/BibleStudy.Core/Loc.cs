@@ -22,6 +22,9 @@ public static class Loc
     /// <summary>Puts a quotation in the quote marks of the UI language (German „…“, otherwise “…”).</summary>
     public static string Quote(string s) => Code == "de" ? $"„{s}“" : $"“{s}”";
 
+    /// <summary>Chapter and verse the way the UI language writes them: "3,16" in German and French, "3:16" otherwise.</summary>
+    public static string Place(int chapter, int verse) => chapter + (Code is "de" or "fr" ? "," : ":") + verse;
+
     /// <summary>The default for new installations; the source text itself is German.</summary>
     public const string DefaultCode = "en";
 
@@ -267,6 +270,7 @@ public static class Loc
     public static string L(string de, params object?[] args)
     {
         var text = string.Format(Culture, L(de), args);
+        if (Code is "es" or "fr" or "ru") return LocCounts.Adjust(Code, text);
         if (!text.Contains('1')) return text;
         return Code switch
         {
@@ -280,7 +284,7 @@ public static class Loc
     /// English counts with one thing: the German texts have one form for both (Ordner, Verse …) or were written for many, so English said
     /// "1 notes", "1 folders", "1 days". A 1 that stands alone (not 11, 2.1 or 1.5) before a plural takes the singular.
     /// </summary>
-    static readonly Rx EnglishOne = new(@"(?<![\d.,:\-–])(1 )(verses|notes|folders|days|bookmarks|highlights|documents|items|hits|times|words|prayers|passages|occurrences|footnotes|chapters|books|entries|marks|files|minutes|hours|weeks|months|years|translations|devices|results|cards|questions|answers|people|members)\b(?![.,]\d)", RxO.Compiled);
+    static readonly Rx EnglishOne = new(@"(?<![\d.,:\-–])(1 )(verses|notes|folders|days|bookmarks|highlights|documents|items|hits|times|words|prayers|passages|occurrences|footnotes|chapters|books|entries|marks|files|minutes|hours|weeks|months|years|translations|devices|results|cards|questions|answers|people|members|places|references|steps|verbs|phones|backups|characters|vaults|seconds|votes|levels|parts|lines|reports|sentences|messages)\b(?![.,]\d)", RxO.Compiled);
 
     /// <summary>The same in German ("1 Verse fällig", "vor 1 Tagen"): the texts were written for many.</summary>
     static readonly Dictionary<string, string> GermanSingular = new()
@@ -290,6 +294,8 @@ public static class Loc
         ["Gebete"] = "Gebet", ["Fußnoten"] = "Fußnote", ["Lesezeichen"] = "Lesezeichen", ["Minuten"] = "Minute", ["Stunden"] = "Stunde",
         ["Wochen"] = "Woche", ["Monate"] = "Monat", ["Monaten"] = "Monat", ["Jahre"] = "Jahr", ["Jahren"] = "Jahr", ["Übersetzungen"] = "Übersetzung",
         ["Karten"] = "Karte", ["Fragen"] = "Frage", ["Dateien"] = "Datei", ["Bücher"] = "Buch", ["Geräte"] = "Gerät",
+        ["Orte"] = "Ort", ["Schritte"] = "Schritt", ["Schritten"] = "Schritt", ["Personen"] = "Person", ["Antworten"] = "Antwort", ["Querverweise"] = "Querverweis",
+        ["Sekunden"] = "Sekunde", ["Sicherungen"] = "Sicherung", ["Stimmen"] = "Stimme", ["Sätze"] = "Satz", ["Zeilen"] = "Zeile", ["Handys"] = "Handy",
     };
 
     static readonly Rx GermanOne = new(@"(?<![\d.,:\-–])(1 )(" + string.Join("|", GermanSingular.Keys.OrderByDescending(k => k.Length)) + @")\b(?![.,]\d)", RxO.Compiled);

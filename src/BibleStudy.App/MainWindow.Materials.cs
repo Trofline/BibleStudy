@@ -64,7 +64,7 @@ public partial class MainWindow
         var collapseAll = new Button { Classes = { "tool" }, Width = 32, Height = 32, Content = new Icon { Data = Geometry.Parse("M7 20l5-5 5 5 M7 4l5 5 5-5"), IconSize = 16 } };
         ToolTip.SetTip(collapseAll, L("Alle Ordner zuklappen"));
         collapseAll.Click += (_, _) => SetAllMaterialFolders(false);
-        _matFolderText = new TextBlock { Classes = { "caption" }, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        _matFolderText = new TextBlock { Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         _matSubCheck = new CheckBox { Content = L("Unterordner mit einlesen"), IsChecked = _settings.MaterialsSubfolders };
         _matSubCheck.IsCheckedChanged += (_, _) => { _settings.MaterialsSubfolders = _matSubCheck.IsChecked == true; SaveSettings(); RefreshMaterialsTree(); };
         _matTree = new TreeView { Margin = new(0, 6, 0, 0) };

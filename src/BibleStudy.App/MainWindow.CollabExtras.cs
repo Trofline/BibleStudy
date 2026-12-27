@@ -224,7 +224,7 @@ public partial class MainWindow
             item.Click += (_, _) =>
             {
                 CollabSend(new { t = "vreact", book = _curBook, chapter = _curChapter, verse = v, r });
-                AddCollabLog(L("Du: {0} zu {1}", r, $"{BookName(_curBook)} {_curChapter},{v}"), mine: true, system: true);
+                AddCollabLog(L("Du: {0} zu {1}", r, $"{BookName(_curBook)} {Loc.Place(_curChapter, v)}"), mine: true, system: true);
             };
             menu.Items.Add(item);
         }
@@ -345,7 +345,7 @@ public partial class MainWindow
             {
                 var r = Str("r", 8); var book = Str("book", 8); var chapter = Int("chapter"); var verse = Int("verse");
                 if (!Reactions.Contains(r) || _books.All(b => b.Id != book) || chapter is < 1 or > 200 || verse is < 1 or > 200) return true;
-                AddCollabLog(L("{0}: {1} zu {2}", p.Name, r, $"{BookName(book)} {chapter},{verse}"), system: true);
+                AddCollabLog(L("{0}: {1} zu {2}", p.Name, r, $"{BookName(book)} {Loc.Place(chapter, verse)}"), system: true);
                 _floating.Add((book, chapter, verse, $"{r} {p.Name}", p.Ink, DateTime.UtcNow.AddSeconds(6)));
                 RenderPeerLayer();
                 DispatcherTimer.RunOnce(RenderPeerLayer, TimeSpan.FromSeconds(6.2));

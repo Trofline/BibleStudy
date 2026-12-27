@@ -159,6 +159,10 @@ public static class Extractor
             var text = File.ReadAllText(file);
             foreach (var l in Lex(text))
             {
+                // a call in the hole of an interpolated text: $"{L("Lizenz")}: {x}"
+                if (l.Interpolated)
+                    foreach (Match m in LCall.Matches(l.Content))
+                        if (Unescape(m.Groups["lit"].Value[1..^1]) is var inner && m.Groups["lit"].Value[0] == '"' && HasLetters(inner)) yield return (file, inner);
                 // is this literal the first argument of L( … ) ?
                 var before = text[Math.Max(0, l.Start - 12)..l.Start].TrimEnd();
                 if (!((before.EndsWith("L(") || before.EndsWith("K(")) && !before.EndsWith("IL(") && !before.EndsWith("XL("))) continue;

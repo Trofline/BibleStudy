@@ -91,7 +91,7 @@ public partial class MainWindow
         Field(L("Titel"), _sermon.Title, v => _sermon.Title = v, hint: L("z. B. Treue im Exil"));
         var passage = Field(L("Predigttext"), _sermon.Passage, v => _sermon.Passage = v, hint: L("z. B. Daniel 1,1–21"));
         var useCurrent = new Button { Content = L("Aktuellen Vers als Predigttext"), HorizontalAlignment = HorizontalAlignment.Left };
-        useCurrent.Click += (_, _) => passage.Text = _selected is int v ? $"{BookName(_curBook)} {_curChapter},{v}" : $"{BookName(_curBook)} {_curChapter}";
+        useCurrent.Click += (_, _) => passage.Text = _selected is int v ? $"{BookName(_curBook)} {Loc.Place(_curChapter, v)}" : $"{BookName(_curBook)} {_curChapter}";
         SermonPanel.Children.Add(useCurrent);
         Field(L("Kernaussage (ein Satz)"), _sermon.Message, v => _sermon.Message = v, multi: true, hint: L("Was sollen alle mitnehmen?"));
 
@@ -144,7 +144,7 @@ public partial class MainWindow
                 if (_selected is not int v || TranslationBox.SelectedItem is not TranslationInfo t) { StatusText.Text = L("Klicke zuerst im Bibeltext einen Vers an."); return; }
                 var ch = await _provider.GetChapterAsync(t.Id, _curBook, _curChapter);
                 var text = ch.Verses.FirstOrDefault(x => x.Number == v)?.Text.Trim() ?? "";
-                var quote = $"{Loc.Quote(text)} ({BookName(_curBook)} {_curChapter},{v}, {t.ShortName})";
+                var quote = $"{Loc.Quote(text)} ({BookName(_curBook)} {Loc.Place(_curChapter, v)}, {t.ShortName})";
                 notes.Text = string.IsNullOrWhiteSpace(notes.Text) ? quote : notes.Text.TrimEnd() + "\n\n" + quote;
             };
             var up = new Button { Content = "▲", Classes = { "tool" }, Width = 30 }; var down = new Button { Content = "▼", Classes = { "tool" }, Width = 30 };

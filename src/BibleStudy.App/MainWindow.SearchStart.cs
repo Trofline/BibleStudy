@@ -201,7 +201,7 @@ public partial class MainWindow
         var texts = new StackPanel
         {
             Spacing = 2,
-            Children = { new TextBlock { Text = t.Title, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }, new TextBlock { Text = t.Text, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } },
+            Children = { new TextBlock { Text = t.Title, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = t.Text, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } },
         };
         var badge = IconBadge(t.Icon);
         badge.HorizontalAlignment = HorizontalAlignment.Left;

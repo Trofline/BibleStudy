@@ -82,7 +82,7 @@ public partial class MainWindow
     Control ChiasmCard(Chiasm c, Dictionary<VerseRef, string> text, Dictionary<string, string> forms, Window win)
     {
         string Show(string w) => forms.GetValueOrDefault(w, w);
-        string Ref(VerseRef r) => c.From.Chapter == c.To.Chapter ? r.Verse.ToString() : $"{r.Chapter},{r.Verse}";
+        string Ref(VerseRef r) => c.From.Chapter == c.To.Chapter ? r.Verse.ToString() : Loc.Place(r.Chapter, r.Verse);
         static string Cut(string s) => s.Length <= 110 ? s : s[..107].TrimEnd() + "…";
 
         var span = Ref(c.From) + "–" + Ref(c.To);

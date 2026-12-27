@@ -412,7 +412,7 @@ public partial class MainWindow
             if (p.Place is { } at) line.Add(L("liest {0}", $"{BookName(at.Book)} {at.Chapter}" + (at.Verse is int pv ? "," + pv : "")));
             if (p.Leads) line.Add(L("leitet"));
             if (SameTextAs(p)) line.Add(L("gleicher Bibeltext"));
-            if (p.Reading is { } r) line.Add(L("liest gerade vor: {0}", $"{BookName(r.Book)} {r.Chapter},{r.Verse}"));
+            if (p.Reading is { } r) line.Add(L("liest gerade vor: {0}", $"{BookName(r.Book)} {Loc.Place(r.Chapter, r.Verse)}"));
             if (p.Sel is { Words.Length: > 0 } s) line.Add($"»{Shorten(s.Words, 60)}«");
             // a card per person: face, name with small labels, where they read; actions as capsules, the volume as a quiet slider
             var name = new WrapPanel { ItemSpacing = 6, LineSpacing = 4, VerticalAlignment = VerticalAlignment.Center };

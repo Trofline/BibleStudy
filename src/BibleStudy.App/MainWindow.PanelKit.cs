@@ -139,13 +139,19 @@ public partial class MainWindow
     {
         var glyph = new Icon { Data = Geo(icon), IconSize = 20, HorizontalAlignment = HorizontalAlignment.Center };
         var text = new TextBlock { Text = label, FontSize = 11, FontWeight = FontWeight.Medium, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1 };
-        var b = new Button { Classes = { "actiontile" }, Content = new StackPanel { Spacing = 5, Children = { glyph, text } } };
+        // two words get two lines ("Liste de lecture" was "Liste d…")
+        if (label.Contains(' ')) { text.MaxLines = 2; text.TextWrapping = TextWrapping.Wrap; text.TextAlignment = TextAlignment.Center; }
+        var b = new Button { Classes = { "actiontile" }, Content = new StackPanel { Spacing = 5, Children = { glyph, Fitted(text) } } };
         if (primary) b.Classes.Add("primarytile");
         ToolTip.SetTip(b, tip ?? label);
         Avalonia.Automation.AutomationProperties.SetName(b, label);
         b.Click += (_, _) => act();
         return b;
     }
+
+    /// <summary>A short label that gets a little smaller where its word is too long for its place ("Herramientas", "Копировать"), instead of ending in "…".</summary>
+    static Control Fitted(TextBlock label) =>
+        label.TextWrapping != TextWrapping.NoWrap ? label : new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Center, Child = label };
 
     /// <summary>A row of action tiles, evenly spread over the width (they wrap into a second row when the panel is narrow).</summary>
     static Control ActionRow(IEnumerable<Button> tiles, int columns = 5)

@@ -251,7 +251,7 @@ public partial class MainWindow
                 foreach (var r in e.References.Take(80))
                 {
                     var x = r;
-                    refs.Children.Add(FilterChip($"{ShortBookId(r.Book)} {r.Chapter},{r.Verse}", false, HomeView.ColorOf(r.Book), () => _ = GoToAsync(x.Book, x.Chapter, x.Verse), Label(r)));
+                    refs.Children.Add(FilterChip($"{ShortBookId(r.Book)} {Loc.Place(r.Chapter, r.Verse)}", false, HomeView.ColorOf(r.Book), () => _ = GoToAsync(x.Book, x.Chapter, x.Verse), Label(r)));
                 }
                 LexPanel.Children.Add(refs);
                 if (e.References.Count > 80) LexPanel.Children.Add(new TextBlock { Text = L("… und {0} weitere", e.References.Count - 80), Classes = { "caption" } });

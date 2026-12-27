@@ -72,7 +72,7 @@ public partial class MainWindow
         foreach (var c in diff.Samples)
         {
             var (was, now) = ImportDiff.Focus(c.Old, c.New);
-            var tick = new CheckBox { IsChecked = true, Content = new TextBlock { Text = $"{BookName(c.Book)} {c.Chapter},{c.Verse}", FontWeight = FontWeight.SemiBold } };
+            var tick = new CheckBox { IsChecked = true, Content = new TextBlock { Text = $"{BookName(c.Book)} {Loc.Place(c.Chapter, c.Verse)}", FontWeight = FontWeight.SemiBold } };
             ticks.Add((tick, c));
             var row = new StackPanel { Spacing = 2, Children = { tick } };
             if (c.Old.Length > 0) row.Children.Add(new TextBlock { Text = "− " + was, TextWrapping = TextWrapping.Wrap, Foreground = Res("BsMuted") });

@@ -177,7 +177,7 @@ public partial class MainWindow
     string MarkRowDisplay(List<Mark> run, bool detail, IReadOnlyList<Mark> cores)
     {
         var m = run[0]; var last = run[^1];
-        var label = run.Count == 1 ? MarkLabel(m) : $"{BookName(m.Ref.Book)} {m.Ref.Chapter},{m.Ref.Verse}–{last.LastVerse}";
+        var label = run.Count == 1 ? MarkLabel(m) : $"{BookName(m.Ref.Book)} {Loc.Place(m.Ref.Chapter, m.Ref.Verse)}–{last.LastVerse}";
         if (!detail) return label;
         var lines = new List<string>();
         if (ColorName(m.Color) is { Length: > 0 } meaning) lines.Add("● " + meaning);
