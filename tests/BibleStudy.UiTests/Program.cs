@@ -1362,6 +1362,24 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("parallel: a column moved to the very left becomes the main text", settingsNow.TranslationId == tid2 && ((ExtraColumn)extras2[0]!).Translation!.Id == tid, $"{settingsNow.TranslationId} {((ExtraColumn)extras2[0]!).Translation?.Id}");
     RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
     Check("parallel: and back", settingsNow.TranslationId == tid, settingsNow.TranslationId ?? "");
+    // the head is carried with the mouse: from the handle of the main text, and from the name of an added column
+    Point Mid(Visual v) => v.TranslatePoint(new Point(v.Bounds.Width / 2, v.Bounds.Height / 2), win)!.Value;
+    Visual Grip(int i) => colHeads.Children[i].GetVisualDescendants().OfType<Border>().First(b => b.Name == "ColumnGrip");
+    Visual NameOf(int i) => colHeads.Children[i].GetVisualDescendants().OfType<Button>().First(b => b.Name == "ColumnNameBtn");
+    void Carry(Visual what, Point to, bool escape = false)
+    {
+        var p = Mid(what);
+        win.MouseMove(p); win.MouseDown(p, MouseButton.Left); Pump(2);
+        win.MouseMove(p + new Point(20, 4)); Pump(2); win.MouseMove(to); Pump(4);
+        if (escape) { win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump(2); }
+        win.MouseUp(to, MouseButton.Left); Settle(1200);
+    }
+    Carry(Grip(0), Mid(colHeads.Children[1]) + new Point(0, 200));
+    Check("parallel: the main text dragged by its handle changes places with the other column", settingsNow.TranslationId == tid2 && ((ExtraColumn)extras2[0]!).Translation!.Id == tid, $"{settingsNow.TranslationId}");
+    Carry(NameOf(1), Mid(colHeads.Children[0]), escape: true);
+    Check("parallel: Escape puts the column back", settingsNow.TranslationId == tid2 && !openPopups.Any(p => p.IsOpen), settingsNow.TranslationId ?? "");
+    Carry(NameOf(1), Mid(colHeads.Children[0]));
+    Check("parallel: a column dragged by its name to the left becomes the main text, no list opens", settingsNow.TranslationId == tid && !openPopups.Any(p => p.IsOpen), settingsNow.TranslationId ?? "");
     Click(Head("ColumnNameBtn")); Settle(400);
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     extras2.Clear(); RunTask("RedrawChapterAsync"); Settle(400);

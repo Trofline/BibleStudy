@@ -83,7 +83,7 @@ Several of these shortcuts also work while you're typing in a text field (for ex
 | Drag a node | Move it |
 | Drag an icon from the rail | Own window |
 | Drag a document onto a folder/category | Move / set category |
-| Drag the dot of a parallel column | Move the column |
+| Drag the head of a parallel column (handle with six dots) | Move the column |
 | Drag the edge of the side panel | Change the width |
 
 ## 14.4 Custom shortcuts for column colors and more

@@ -69,7 +69,7 @@ Every column has its head above it, which stays in place while you scroll:
 
 - **Name:** a click changes the translation, with the *Language* button also to one in another language.
 - **Three dots:** *Change translation …*, *Another passage …*, *Column to the left* / *to the right*, colors, *Remove column*. A column moved all the way to the left becomes the main text.
-- **Dot:** drag it onto another column to move the column.
+- **Handle with six dots:** drag the head to the left or right onto another column to move the column. A frame shows where it will go; Esc cancels.
 - **✕:** removes the column.
 - On the far right: **＋** adds another column, the **button with the sliders** opens the *Column view*.
 

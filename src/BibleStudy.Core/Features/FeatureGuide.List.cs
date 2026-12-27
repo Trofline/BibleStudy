@@ -67,6 +67,8 @@ public static partial class FeatureGuide
                 K("An: Gleiche Verse stehen auf gleicher Höhe und laufen zusammen. Aus: Jede Spalte scrollt für sich. Ab drei Spalten wählst du dann, welche doch zusammen laufen.")) { Go = "cmd:text", Words = "parallel" },
             new("parallel-passage", K("Andere Stelle in einer Spalte"), "Parallel › Mehr zu dieser Spalte › Andere Bibelstelle …",
                 K("Wähle im Menü einer Spalte „Andere Bibelstelle …“ und dann ein Kapitel. So liest du z. B. 1. Mose neben Daniel.")) { Go = "cmd:text", PhoneWhere = "Werkzeuge › Parallel › Andere Bibelstelle …", Words = "parallel zwei Kapitel" },
+            new("parallel-move", K("Spalten verschieben"), "Parallel › Mehr zu dieser Spalte › Spalte nach links",
+                K("Ziehe den Kopf einer Spalte am Griff mit den sechs Punkten nach links oder rechts auf eine andere Spalte. Dasselbe steht im Menü der Spalte. Ganz links steht der Haupttext.")) { Go = "cmd:text", PhoneWhere = "Werkzeuge › Parallel › Spalte nach links", Words = "parallel Reihenfolge tauschen ziehen" },
             new("parallel-diff", K("Unterschiede zwischen Übersetzungen"), "Parallel › Ansicht der Spalten › Unterschiede",
                 K("Schalte „Unterschiede“ ein: Wörter, die in der Nachbarspalte anders stehen, werden gelb. Das geht bei Übersetzungen derselben Sprache.")) { Go = "cmd:text", Words = "parallel vergleichen" },
             new("parallel-presets", K("Spalten speichern und einfärben"), "Parallel › Ansicht der Spalten › Gespeicherte Anordnungen",
