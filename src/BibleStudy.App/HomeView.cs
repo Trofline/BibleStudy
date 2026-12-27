@@ -45,6 +45,12 @@ public sealed class HomeView : UserControl
     /// <summary>The verse of the day: its label and what a click does; null: no card.</summary>
     public (string Label, Action Open)? Daily { get; set; }
 
+    /// <summary>The card of the quiet time; null: no card.</summary>
+    public DevotionCard? Devotion { get; set; }
+
+    /// <summary>What the card of the quiet time shows: today's passage before it, the verse taken along after it, and an earlier entry.</summary>
+    public sealed record DevotionCard(string Passage, string Verse, string Where, string Thought, string Back, Action Open, Action? Journal);
+
     string _dailyText = "";
     TextBlock? _dailyWords;
 
@@ -233,6 +239,7 @@ public sealed class HomeView : UserControl
             switch (block)
             {
                 case HomeLayout.Hero: BuildHero(panel); break;
+                case HomeLayout.Devotion: BuildDevotion(panel); break;
                 case HomeLayout.Daily: BuildDaily(panel); break;
                 case HomeLayout.Journey: BuildJourneyCard(panel); break;
                 case HomeLayout.Discover when Discover is { } discover:
@@ -344,6 +351,30 @@ public sealed class HomeView : UserControl
                 ? new ScrollViewer { Content = wrap, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }
                 : wrap);
         }
+    }
+
+    /// <summary>The quiet time: an invitation, and once it was held the verse that was taken along.</summary>
+    void BuildDevotion(StackPanel panel)
+    {
+        if (Devotion is not { } d) return;
+        var phone = AppPlatform.IsMobile;
+        var held = d.Where.Length > 0;
+        var stack = new StackPanel { Spacing = 8, Children = { Themed(new TextBlock { Text = (held ? L("Dein Vers für heute") : L("Stille Zeit")).ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, LetterSpacing = 1.6 }, TextBlock.ForegroundProperty, "BsAccent") } };
+        var big = Heading(held ? Loc.Quote(d.Verse) : L("Nimm dir ein paar ruhige Minuten"), phone ? 18 : 22);
+        big.TextWrapping = TextWrapping.Wrap; big.TextTrimming = TextTrimming.CharacterEllipsis; big.MaxLines = 5;
+        if (held) big.FontWeight = FontWeight.Normal;
+        if (!held || d.Verse.Length > 0) stack.Children.Add(big);
+        stack.Children.Add(Caption(held ? d.Where : L("Heute: {0}", d.Passage), 13));
+        if (d.Thought.Length > 0) { var t = Caption(d.Thought, 13); t.MaxLines = 3; t.TextTrimming = TextTrimming.CharacterEllipsis; stack.Children.Add(t); }
+        if (d.Back.Length > 0) { var t = Caption(d.Back, 13); t.FontStyle = FontStyle.Italic; t.MaxLines = 3; t.TextTrimming = TextTrimming.CharacterEllipsis; stack.Children.Add(t); }
+        var row = new ButtonRow { Margin = new(0, 6, 0, 0) };
+        if (!held) { var go = new Button { Classes = { "primary" }, Content = L("Beginnen") }; go.Click += (_, _) => d.Open(); row.Children.Add(go); }
+        if (d.Journal is { } journal) { var j = new Button { Content = L("Tagebuch") }; j.Click += (_, _) => journal(); row.Children.Add(j); }
+        if (row.Children.Count > 0) stack.Children.Add(row);
+        var card = new Border { CornerRadius = new(phone ? 18 : 22), BorderThickness = new(1), Margin = new(0, phone ? 8 : 12, 0, 0), Padding = phone ? new(18, 16) : new(28, 22), Child = stack };
+        Themed(card, Border.BackgroundProperty, "BsSurface"); Themed(card, Border.BorderBrushProperty, "BsSeparator");
+        PhoneShadow.Bind(card, this.GetResourceObservable("BsCardShadow"));
+        panel.Children.Add(card);
     }
 
     /// <summary>The verse of the day with its words, on a plain card: the landscape above it stays the only one on the page.</summary>
