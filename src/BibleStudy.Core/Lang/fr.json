@@ -5581,6 +5581,7 @@
   "Auch ähnliche Stellen zeigen": "Montrer aussi les passages proches",
   "Findet auch, was nur fast stimmt: falsch geschriebene Wörter, halb erinnerte Verse und beschriebene Stellen": "Trouve aussi ce qui n'est que presque juste : mots mal écrits, versets à moitié retenus et passages décrits",
   "Kein Vers mit „{0}“. Gesucht wurde „{1}“.": "Aucun verset avec « {0} ». Recherche faite avec « {1} ».",
+  "Kein Vers mit „{0}“ in genau dieser Schreibweise. Gesucht wurde ohne Rücksicht auf Umlaute und Akzente.": "Aucun verset avec « {0} » écrit exactement ainsi. La recherche a ignoré les accents et les trémas.",
   "Kein Vers enthält genau diese Wörter. Das passt am besten, das Passendste zuerst.": "Aucun verset ne contient exactement ces mots. Voici ce qui convient le mieux, le plus proche d'abord.",
   "PASST AM BESTEN": "MEILLEURES CORRESPONDANCES",
   "ALLE VERSE MIT DIESEN WÖRTERN": "TOUS LES VERSETS AVEC CES MOTS",

@@ -5581,6 +5581,7 @@
   "Auch ähnliche Stellen zeigen": "Показывать и похожие места",
   "Findet auch, was nur fast stimmt: falsch geschriebene Wörter, halb erinnerte Verse und beschriebene Stellen": "Находит и то, что верно лишь почти: слова с ошибками, полузабытые стихи и описанные места",
   "Kein Vers mit „{0}“. Gesucht wurde „{1}“.": "Нет стихов с «{0}». Показано по запросу «{1}».",
+  "Kein Vers mit „{0}“ in genau dieser Schreibweise. Gesucht wurde ohne Rücksicht auf Umlaute und Akzente.": "Нет стиха с «{0}» именно в таком написании. Поиск выполнен без учёта умлаутов и знаков ударения.",
   "Kein Vers enthält genau diese Wörter. Das passt am besten, das Passendste zuerst.": "Ни в одном стихе нет именно этих слов. Вот что подходит лучше всего, самое близкое первым.",
   "PASST AM BESTEN": "ПОДХОДИТ ЛУЧШЕ ВСЕГО",
   "ALLE VERSE MIT DIESEN WÖRTERN": "ВСЕ СТИХИ С ЭТИМИ СЛОВАМИ",

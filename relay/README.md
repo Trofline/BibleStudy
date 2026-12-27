@@ -85,15 +85,18 @@ Never put the token into a file, a commit, the app or a chat.
 ## Error reports: set up once
 
 1. On GitHub, create a **private** repository `BibleStudy-errors` (the name is `ERRORS_REPO` in `wrangler.toml`).
-2. Make a fine-grained token as for the feedback, but its own: *Only select repositories* → `BibleStudy-errors`, *Issues: Read and write* (nothing else).
-3. In `relay/`:  `npx wrangler secret put ERRORS_TOKEN`  and paste the token when asked.
-4. `npx wrangler deploy`
+2. On GitHub, open the token of the feedback (*Settings → Developer settings → Fine-grained tokens*), *Edit*, and add `BibleStudy-errors` under
+   *Only select repositories*. The token itself stays the same, so the Worker needs no new secret.
+3. In `relay/`:  `npx wrangler deploy`
+
+If you prefer a token of its own for the error reports (only `BibleStudy-errors`, *Issues: Read and write*), set it with
+`npx wrangler secret put ERRORS_TOKEN`; it then goes before the other one.
 
 The same error is one issue with a count, there about a minute after the first report and brought up to date at most once an hour; at most 20 new
 issues a day (the others wait). Close an issue when the error is settled: it opens again only when a version newer than all before still has it.
 Closed as *not planned* it stays closed. GitHub sends you no notice of these issues, because they are opened with your own token.
 
-Without the token the reports wait in the relay. When GitHub refuses (token expired, repository public), the relay tries again every hour.
+Without a token the reports wait in the relay. When GitHub refuses (token expired, repository public), the relay tries again every hour.
 
 ## Test locally
 

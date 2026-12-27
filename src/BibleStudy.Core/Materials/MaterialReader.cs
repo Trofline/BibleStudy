@@ -417,11 +417,11 @@ public static partial class MaterialReader
         // what is not part of the text: deleted passages that are still kept (tracked changes) and comments
         doc.Descendants().Where(e => e.Name == text + "tracked-changes" || e.Name == office + "annotation").ToList().ForEach(e => { if (e.Parent is not null) e.Remove(); });
         // the words of a paragraph: tabs, line breaks and further spaces are elements of their own (without them two words ran together); a footnote stands in brackets
-        string Words(XElement p) => Spaces().Replace(string.Concat(p.DescendantNodes().Where(n => !n.Ancestors(draw + "frame").Any() && !n.Ancestors(text + "note-citation").Any()).Select(n => n switch
+        string Words(XElement p) => Spaces().Replace(string.Concat(p.DescendantNodes().Where(n => !n.Ancestors(draw + "frame").Any() && !n.Ancestors().Any(a => a.Name == text + "note-citation" || a.Name == text + "note-body")).Select(n => n switch
         {
             XText t => t.Value,
             XElement x when x.Name == text + "tab" || x.Name == text + "s" || x.Name == text + "line-break" => " ",
-            XElement x when x.Name == text + "note-body" => " (" + Spaces().Replace(x.Value, " ").Trim() + ") ",
+            XElement x when x.Name == text + "note-body" => " (" + Spaces().Replace(string.Join(" ", x.Descendants(text + "p").Select(p => p.Value)), " ").Trim() + ") ",
             _ => "",
         })), " ").Trim();
         var blocks = new List<Block>();
@@ -443,7 +443,7 @@ public static partial class MaterialReader
                         for (var i = 0; i < times; i++) if (covered > 0) covered--; else cells.Add(new RawCell([], Continued: true));
                         continue;
                     }
-                    var words = string.Join("\n", c.Descendants().Where(p => p.Name == text + "p" || p.Name == text + "h").Select(p => (p.Ancestors(text + "list-item").Any() ? "• " : "") + Words(p)).Where(l => l is not ("" or "• ")));
+                    var words = string.Join("\n", c.Descendants().Where(p => (p.Name == text + "p" || p.Name == text + "h") && !p.Ancestors(text + "note").Any()).Select(p => (p.Ancestors(text + "list-item").Any() ? "• " : "") + Words(p)).Where(l => l is not ("" or "• ")));
                     var across = Across(c, "number-columns-spanned");
                     for (var i = 0; i < times; i++) cells.Add(new RawCell(words.Length > 0 ? [new Span(words)] : [], across));
                     covered = across - 1;
