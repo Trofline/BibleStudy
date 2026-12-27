@@ -601,6 +601,8 @@ public static partial class FeatureGuide
                 K("Lädt eine fertige Anordnung, z. B. fürs Studium oder für die Predigt. Deine eigene Anordnung speicherst du unter einem Namen.")) { On = FeatureOn.Computer, Go = "set:LayoutBox", Words = "Anordnung Studium Predigt Dashboard" },
             new("own-window", K("Bereich als eigenes Fenster"), "Gehe zu › Aktuelles Seitenfenster auslagern",
                 K("Löst den offenen Bereich aus dem Hauptfenster, z. B. für einen zweiten Monitor. Du kannst auch einen Reiter aus dem Fenster ziehen.")) { On = FeatureOn.Computer, Go = "cmd:text", Keys = "@popout", Words = "zweiter Monitor auslagern abdocken" },
+            new("no-mouse", K("Bedienung ohne Maus"), "Tastenkürzel",
+                K("F6 springt von Bereich zu Bereich: Leiste oben, Reiter, Werkzeuge, Seite, Seitenleiste. Dort geht Tab von Knopf zu Knopf, die Pfeiltasten gehen durch Bücher, Kapitel und Farben, und Enter wählt aus.")) { On = FeatureOn.Computer, Keys = "@areanext", Words = "Tastatur Screenreader barrierefrei Fokus Tab" },
             new("shortcuts", K("Tastenkürzel"), "Tastenkürzel",
                 K("Zeigt alle Tastenkürzel. Klicke eines an und drücke die neue Taste, um es zu ändern.")) { On = FeatureOn.Computer, Go = "cmd:keys", Words = "Hotkey Tastatur Shortcut ändern" },
             new("global-key", K("Von überall nach vorn holen"), "Einstellungen › Tastenkürzel › Tastenkürzel für ganz Windows",

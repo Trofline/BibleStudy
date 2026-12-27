@@ -83,21 +83,25 @@ public partial class MainWindow
         var gloss = new TextBlock { Text = w.Gloss, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 110, TextAlignment = TextAlignment.Center, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
         var strongs = new TextBlock { Text = w.Strongs, FontSize = 10, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
         strongs.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
-        var cell = new Border
+        var cell = new PressCard
         {
             Padding = new(10, 6), Margin = new(0, 0, 6, 6), CornerRadius = new(10), Cursor = new Cursor(StandardCursorType.Hand), FlowDirection = FlowDirection.LeftToRight,
             Child = new StackPanel { Spacing = 1, Children = { original, translit, gloss, strongs } },
         };
         cell.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
         ToolTip.SetTip(cell, string.IsNullOrEmpty(w.ParsingFull) ? w.Parsing : w.ParsingFull);
-        cell.OnPress(async (_, e) =>   // a finger: on the lift, so scrolling past does not open a word
+        cell.Act = Choose;
+        cell.OnPress((_, e) =>   // a finger: on the lift, so scrolling past does not open a word
         {
-            if (e.Pointer.Type != PointerType.Touch && !e.GetCurrentPoint(cell).Properties.IsLeftButtonPressed) return;
+            if (e.Pointer.Type == PointerType.Touch || e.GetCurrentPoint(cell).Properties.IsLeftButtonPressed) Choose();
+        });
+        async void Choose()
+        {
             foreach (var other in GrundtextPanel.Children.OfType<Border>()) other.ClearValue(Border.BorderBrushProperty);
             cell.BorderThickness = new(1.5);
             cell.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent"));
             await ShowGrundtextDetailAsync(w);
-        });
+        }
         cell.BorderThickness = new(1.5); // reserve the space of the selection frame
         cell.BorderBrush = Brushes.Transparent;
         return cell;

@@ -28,9 +28,12 @@ Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Taste
 | Strg+Umschalt+O | Aktuelles Seitenfenster auslagern |
 | Strg+Umschalt+T | Neuer Lese-Reiter |
 | Strg+Tab / Strg+Umschalt+Tab | Nächster / voriger Reiter |
+| F6 / Umschalt+F6 | Zum nächsten / vorigen Bereich (Bedienung ohne Maus, siehe unten) |
 | Strg+W | Aktuellen Reiter oben schließen (der letzte Lese-Reiter bleibt) |
 
 Mehrere dieser Kürzel funktionieren auch, während du in einem Textfeld tippst (zum Beispiel Strg+K).
+
+**Ohne Maus:** F6 springt von Bereich zu Bereich (Leiste oben, Reiter, Werkzeuge, Seite, Seitenleiste). Dort geht Tab von Knopf zu Knopf, und die Pfeiltasten gehen durch die Bücher und Kapitel der Startseite, durch Farben und durch die Wörter des Grundtexts. Enter oder die Leertaste wählt aus, Strg+Enter markiert auf der Startseite ein Kapitel als gelesen.
 
 ## 14.1a Beim Markieren im Lesetext
 
