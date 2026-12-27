@@ -56,10 +56,11 @@ public sealed class StrongsDictionary(HttpClient http, string cacheDir)
             {
                 int score;
                 if (Fold(e.Lemma) == needle || Fold(e.Translit) == needle) score = 0;
-                else if (Fold(e.Lemma).StartsWith(needle) || Fold(e.Translit).StartsWith(needle)) score = 1;
-                else if (WordIn(e.KjvUsage, needle)) score = 2;
-                else if (WordIn(e.Definition, needle)) score = 3;
-                else if (Fold(e.Lemma).Contains(needle) || Fold(e.Translit).Contains(needle)) score = 4;
+                else if (WordIn(e.KjvUsage, needle) is var used && used == 2) score = 1;
+                else if (Fold(e.Lemma).StartsWith(needle) || Fold(e.Translit).StartsWith(needle)) score = 2;
+                else if (used == 1) score = 4;   // a word of its own first: "sin" is not in "since"
+                else if (WordIn(e.Definition, needle) is > 0 and var said) score = said == 2 ? 3 : 5;
+                else if (Fold(e.Lemma).Contains(needle) || Fold(e.Translit).Contains(needle)) score = 6;
                 else continue;
                 scored.Add((score, e));
             }
@@ -67,7 +68,19 @@ public sealed class StrongsDictionary(HttpClient http, string cacheDir)
         return scored.OrderBy(s => s.Score).ThenBy(s => s.Entry.Id.Length).ThenBy(s => s.Entry.Id).Take(limit).Select(s => s.Entry).ToList();
     }
 
-    static bool WordIn(string text, string foldedNeedle) => text.Length > 0 && Fold(text).Contains(foldedNeedle);
+    /// <summary>2: the text has it as a word of its own (or as several); 1: only inside of other words; 0: not at all.</summary>
+    static int WordIn(string text, string foldedNeedle)
+    {
+        if (text.Length == 0) return 0;
+        var folded = Fold(text); var found = 0;
+        for (var at = folded.IndexOf(foldedNeedle, StringComparison.Ordinal); at >= 0; at = folded.IndexOf(foldedNeedle, at + 1, StringComparison.Ordinal))
+        {
+            var end = at + foldedNeedle.Length;
+            if ((at == 0 || !char.IsLetter(folded[at - 1])) && (end == folded.Length || !char.IsLetter(folded[end]))) return 2;
+            found = 1;
+        }
+        return found;
+    }
 
     /// <summary>Lower case without accents, breathing marks or vowel points, so "λογος" finds "λόγος".</summary>
     static string Fold(string s)
@@ -75,7 +88,7 @@ public sealed class StrongsDictionary(HttpClient http, string cacheDir)
         var normalized = s.Unaccented();
         var sb = new System.Text.StringBuilder(normalized.Length);
         foreach (var c in normalized)
-            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(char.ToLowerInvariant(c));
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(char.ToLowerInvariant(c == 'ς' ? 'σ' : c));   // (ΛΟΓΟΣ in capitals has no final sigma)
         return sb.ToString();
     }
 

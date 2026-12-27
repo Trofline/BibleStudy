@@ -61,8 +61,7 @@ public partial class MainWindow
     {
         if (single)
         {
-            var p = passages[0];
-            await GoToAsync(p.Book, p.Chapter, p.FromVerse);
+            await GoToPassageAsync(passages[0]);
             return;
         }
         if (TranslationBox.SelectedItem is not TranslationInfo t) return;

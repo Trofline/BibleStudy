@@ -164,4 +164,43 @@ public class SearchPrecisionTests
         Assert.Equal(5, start.Sum(r => r.Spans.Count));
         Assert.Equal([("gott", 3), ("gottes", 1), ("gottlosen", 1)], HitViews.WordForms(start));
     }
+
+    [Fact]
+    public void Letters_that_are_written_in_two_ways_are_found_in_both()
+    {
+        var old = Corpus("Er sagte, daß er muß.", "Das Haus ist groß.", "Laß das Maß.", "GROẞ");
+        foreach (var accents in new[] { true, false })
+        {
+            foreach (var match in new[] { WordMatch.Prefix, WordMatch.Whole })
+            {
+                var o = new SearchOptions(match, Accents: accents);
+                Assert.Equal([1], Hits(old, "dass", o));
+                if (accents) Assert.Equal([1], Hits(old, "daß", o));   // without accents daß is das as well
+                Assert.Equal([2, 4], Hits(old, "gross", o));
+                Assert.Equal([1], Hits(old, "\"dass er muss\"", o));
+                Assert.Equal([1], Hits(Corpus("Er sagte, dass er muss."), "daß", o));
+                Assert.Equal([1], Hits(Corpus("Mon cœur est ta sœur."), "coeur", o));
+                Assert.Equal([1], Hits(Corpus("Mon coeur"), "cœur", o));
+                Assert.Equal([1], Hits(Corpus("И ещё сказал", "Моё"), "еще", o));
+                Assert.Equal([1], Hits(Corpus("И еще сказал"), "ещё", o));
+            }
+        }
+        Assert.Equal([1], Hits(Corpus("Sie assen Brot."), "L=essen"));
+        Assert.Equal([1], Hits(Corpus("Sie aßen Brot."), "L=essen"));
+        var hit = SearchEngine.Run(old, "dass", null, new SearchOptions()).Results.Single();
+        Assert.Equal("Er sagte, «daß» er muß.", hit.Marked());
+    }
+
+    [Fact]
+    public void A_word_typed_without_its_accents_is_found_when_nothing_else_is()
+    {
+        var de = Corpus("Der König zog in die Wüste.", "Die Treue und die neue Quelle.");
+        var o = new SearchOptions(Language: "deu");
+        Assert.Equal("König Wüste", SearchEngine.WithoutAccents(de, "Koenig Wueste", null, o)?.Query);
+        Assert.Equal("Treue neue Quelle", SearchQuery.WithUmlauts("Treue neue Quelle"));
+        var fr = SearchEngine.WithoutAccents(Corpus("L'Éternel est mon berger."), "eternel", null, new SearchOptions(Language: "fra"));
+        Assert.Single(fr!.Value.Outcome.Results);
+        Assert.False(fr.Value.Options.Accents);
+        Assert.Null(SearchEngine.WithoutAccents(de, "Pizza", null, o));
+    }
 }
