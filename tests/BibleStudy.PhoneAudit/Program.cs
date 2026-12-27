@@ -308,11 +308,11 @@ foreach (var (w, h) in sizes)
             Call("OnPhoneBack"); Settle(500);
             Func("Hilfe: Zurück führt von den Funktionen zur Hilfe", !features.IsVisible && win.FindControl<Button>("TourBtn")!.IsEffectivelyVisible, $"{features.IsVisible}");
             // the row of views: the open one stands in it to be seen, also the last one of a long row
-            foreach (var (tab, label) in new[] { ("StatsTab", "Statistik"), ("SynopsisTab", "Synopse"), ("PlanTab", "Lesepläne") })
+            foreach (var (tab, label) in new[] { ("StatsTab", "Statistik"), ("SynopsisTab", "Synopse"), ("PlanTab", "Lesepläne"), ("XrefTab", "Querverweise") })
             {
-                if (typeof(MainWindow).GetField(tab, All)?.GetValue(null) is not int index) { Func($"Ansicht „{label}“ gefunden", false, tab); continue; }
+                var index = typeof(MainWindow).GetField(tab, All)?.GetValue(null) as int? ?? 4;   // (the cross references have no constant of their own)
                 Call("RevealSideTab", index); Settle(700);
-                var chosen = win.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("seg") && b.Classes.Contains("active") && b.IsEffectivelyVisible && b.Tag is int t && t == index);
+                var chosen = win.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("seg") && b.Classes.Contains("active") && b.IsEffectivelyVisible && (b.Content as string == label || b.Tag is int t && t == index));
                 var x = chosen?.TranslatePoint(default, win)?.X ?? -1;
                 Func($"Ansichten-Reihe: „{label}“ ist zu sehen", chosen is not null && x >= 0 && x + chosen.Bounds.Width <= w, $"x={x:0}..{x + (chosen?.Bounds.Width ?? 0):0} von {w}");
             }

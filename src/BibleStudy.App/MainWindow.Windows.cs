@@ -5,6 +5,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using BibleStudy.Core.Models;
@@ -145,16 +146,7 @@ public partial class MainWindow
         var d = new Detached { Items = items, Key = key, Title = title, Panel = panel, Host = host, Indices = indices, Side = side };
         _windows[key] = d;
 
-        // on a phone the row is wider than the screen: the chosen view stands in its middle (as far as the row reaches), else "Statistik"
-        // was open and the row still showed its beginning, with nothing lit
-        void ChosenIntoView() => Dispatcher.UIThread.Post(() =>
-        {
-            if (pillRow is not ScrollViewer row || pills.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active")) is not { } chosen) return;
-            var max = row.Extent.Width - row.Viewport.Width;
-            if (max <= 0 || row.Content is not Control track || chosen.TranslatePoint(new Point(chosen.Bounds.Width / 2, 0), track) is not { } middle) return;
-            row.Offset = new Vector(Math.Clamp(middle.X + track.Margin.Left - row.Viewport.Width / 2, 0, max), 0);
-        }, DispatcherPriority.Loaded);
-        if (pillRow is ScrollViewer) pillRow.SizeChanged += (_, _) => ChosenIntoView();   // first shown, or the phone was turned
+        if (pillRow is ScrollViewer) pillRow.SizeChanged += (_, _) => ChosenIntoView(pills);   // first shown, or the phone was turned
 
         void Select(int index)
         {
@@ -168,7 +160,7 @@ public partial class MainWindow
             }
             foreach (var b in pills.Children.OfType<Button>()) b.Classes.Set("active", (int)b.Tag! == index);
             UpdateGlide(pills);
-            ChosenIntoView();
+            ChosenIntoView(pills);
             hint.Text = group?.Tabs.FirstOrDefault(t => t.Index == index)?.Hint ?? "";
             pillRow.IsVisible = hint.IsVisible = !(index == MaterialsTab && _settings.MaterialsCompact);   // the materials can fold their heading away
             if (large && hint.Parent is Control headBox) headBox.IsVisible = pillRow.IsVisible && index != SettingsTab;   // the settings bring a heading of their own for each area
@@ -200,6 +192,19 @@ public partial class MainWindow
         Select(indices.Contains(startIndex) ? startIndex : indices[0]);
         return d;
     }
+
+    /// <summary>
+    /// On a phone the row of views is wider than the screen: the chosen one moves to its middle (as far as the row reaches). Else "Statistik"
+    /// was open while the row still showed its beginning, with nothing lit in it.
+    /// </summary>
+    static void ChosenIntoView(Panel pills) => Dispatcher.UIThread.Post(() =>
+    {
+        if (pills.FindLogicalAncestorOfType<ScrollViewer>() is not { Content: Control track } row || !track.Classes.Contains("segtrack")) return;
+        if (pills.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active")) is not { } chosen) return;
+        var max = row.Extent.Width - row.Viewport.Width;
+        if (max <= 0 || chosen.TranslatePoint(new Point(chosen.Bounds.Width / 2, 0), track) is not { } middle) return;
+        row.Offset = new Vector(Math.Clamp(middle.X + track.Margin.Left - row.Viewport.Width / 2, 0, max), 0);
+    }, DispatcherPriority.Loaded);
 
     /// <summary>The work areas that carry a large title on the desktop (editors and the explorer keep all their room for the content).</summary>
     static readonly HashSet<string> LargeTitleAreas = ["Planen", "Studium", "Lernen", "Mehr", "Hilfe", "Material"];
