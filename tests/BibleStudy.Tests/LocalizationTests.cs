@@ -130,6 +130,17 @@ public class LanguageSwitchTests
     }
 
     [Theory]
+    [InlineData("en"), InlineData("es"), InlineData("fr"), InlineData("ru")]
+    public void The_example_for_searching_in_passages_works_as_written(string code)
+    {
+        const string key = "Nur in einer Stelle oder einem Buch suchen: in:\"Mt 5-7\", in:Joh, in:\"Röm 1-8; Gal\"";
+        var text = Loc.Texts(code)[key];
+        BibleStudy.Core.Search.ScopeFilter.Extract(text[text.IndexOf("in:", StringComparison.Ordinal)..], out var passages, out var error);
+        Assert.Null(error);
+        Assert.Equal(["MAT", "JHN", "ROM", "GAL"], passages!.Select(p => p.Book).Distinct());
+    }
+
+    [Theory]
     [InlineData("en", "3:16")]
     [InlineData("de", "3,16")]
     [InlineData("fr", "3,16")]
