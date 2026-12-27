@@ -56,6 +56,7 @@ public partial class MainWindow
                   S(K("Lesen und markieren"), K("Bibelstellen im Text sind Links. Text auswählen und rechts klicken markiert ihn, ohne die Datei zu ändern. Tab wechselt zwischen den offenen Dateien."))],
             LiveTab => [S(K("Live"), K("Die Bibelstunde auf den Handys der Gruppe: Die anderen scannen den QR-Code und lesen im Browser mit, ohne App und ohne Konto. Alle müssen im selben WLAN sein.")),
                   S(K("Fragen und Abstimmungen"), K("Die Teilnehmer können Fragen schicken und abstimmen; du siehst beides hier."))],
+            RolesTab => [S(K("Rollen lesen"), K("Schreib auf, wer mitliest: Die Rollen des Kapitels werden so verteilt, dass alle ungefähr gleich viel lesen. Den Text kannst du drucken oder als Dokument an die Handys schicken."))],
             ArchiveTab => [S(K("Archiv"), K("Welche Stelle an welchem Abend in der Bibelstunde dran war, mit Notizen und den Fragen des Abends. Eine Live-Bibelstunde trägt sich am Ende selbst ein."))],
             SermonTab => [S(K("Predigt vorbereiten"), K("Gib Titel, Bibeltext und Kernaussage ein und gliedere die Predigt in Abschnitte, jeder mit Notizen, Versen und Minuten.")),
                   S(K("Fertig machen"), K("Die Predigt ist ein normales Dokument und taucht auch unter „Dokumente“ auf. Daraus machst du ein Handout zum Drucken."))],

@@ -38,6 +38,7 @@ Das Programm enthält keine Bibeltexte. Alles wird bei Bedarf von der Originalqu
 - **Brown-Driver-Briggs** (1906, gemeinfrei), digitalisiert vom Open Scriptures Hebrew Lexicon Project, CC BY 4.0
 - **Liddell-Scott-Jones**, bearbeitet von Tyndale House Cambridge (STEPBible), CC BY 4.0
 - **Easton's Bible Dictionary** über Theographic
+- **MACULA Quotation and Speaker Data** (Clear Bible, CC BY 4.0) und **Glyssen** (SIL und Faith Comes By Hearing, MIT): wer wo spricht
 - **openthesaurus.de**, CC BY-SA 4.0 (deutsche Synonyme)
 - **eBible.org**, World English Bible, gesprochen von Winfred W. Henson, gemeinfrei (Hörbibel)
 

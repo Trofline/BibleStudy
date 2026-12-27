@@ -221,7 +221,7 @@ public partial class MainWindow
                 int? tab = what switch
                 {
                     "search" => 0, "verse" => GuideTab, "basic" => GrundtextTab, "word" => 3, "xref" => 4, "occ" => 5, "notes" => 2, "explorer" => ExplorerTab,
-                    "quick" => QuickTab, "docs" => KnowledgeTab, "materials" => MaterialsTab, "live" => LiveTab, "archive" => ArchiveTab, "queue" => 6, "todos" => 7, "prayer" => PrayerTab,
+                    "quick" => QuickTab, "docs" => KnowledgeTab, "materials" => MaterialsTab, "live" => LiveTab, "archive" => ArchiveTab, "roles" => RolesTab, "queue" => 6, "todos" => 7, "prayer" => PrayerTab,
                     "plans" => PlanTab, "memory" => MemoryTab, "sermon" => SermonTab, "stats" => StatsTab, "together" => CollabTab, "ai" => AiTab, "pericope" => PericopeTab,
                     "sentence" => SentenceTab, "analysis" => AnalysisTab, "synopsis" => SynopsisTab, "strong" => StrongTab, "languages" => LearnTab, "settings" => SettingsTab,
                     "handbook" => HandbookTab, "measures" => 14, "lexicon" => LexiconTab, _ => null,

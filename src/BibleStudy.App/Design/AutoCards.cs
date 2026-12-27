@@ -17,7 +17,7 @@ public partial class MainWindow
 
     void InstallAutoCards()
     {
-        foreach (var p in new[] { PlanPanel, PrayerPanel, MemoryPanel, StatsPanel, LearnPanel, LivePanel, ArchivePanel, SermonPanel, AnalysisPanel, SynopsisPanel, PericopePanel, SentencePanel })
+        foreach (var p in new[] { PlanPanel, PrayerPanel, MemoryPanel, StatsPanel, LearnPanel, LivePanel, RolesPanel, ArchivePanel, SermonPanel, AnalysisPanel, SynopsisPanel, PericopePanel, SentencePanel })
         {
             p.Children.CollectionChanged += (_, e) =>
             {

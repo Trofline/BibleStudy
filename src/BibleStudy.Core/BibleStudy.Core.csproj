@@ -20,6 +20,8 @@
     <EmbeddedResource Include="Data\available_translations.json" LogicalName="data/available_translations.json" />
     <!-- the gospel parallels for the synopsis -->
     <EmbeddedResource Include="Data\synopsis.txt" LogicalName="data/synopsis.txt" />
+    <!-- who speaks where: for reading with assigned roles (MACULA Quotation and Speaker Data CC BY 4.0, Glyssen MIT; tools/SpeakerRoles) -->
+    <EmbeddedResource Include="Data\speakers.txt" LogicalName="data/speakers.txt" />
     <!-- well-known passages under the names people have for them: for the search that finds the half remembered -->
     <EmbeddedResource Include="Data\passages.txt" LogicalName="data/passages.txt" />
     <!-- verse counts of the versifications of the SWORD project: where a verse stands in a SWORD module -->

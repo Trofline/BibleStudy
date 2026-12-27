@@ -441,6 +441,9 @@ public sealed class AppSettings
     public bool SpeakerView { get; set; } = true;
     public double SpeakerNoteSize { get; set; } = 15;
     public List<BibleStudy.Core.Models.ShowSlide> ShowSlides { get; set; } = [];
+    /// <summary>Reading with assigned roles: who reads along (names, separated by commas), and whether the crowd is read by everyone together.</summary>
+    public string RolePeople { get; set; } = "";
+    public bool RoleCrowdByAll { get; set; }
 
     /// <summary>Older settings only: the former choice "Stärke der Animationen" (0 = subtle, 1 = big). Subtle becomes
     /// <see cref="ReducedMotion"/> once when the settings are read, then this is cleared.</summary>

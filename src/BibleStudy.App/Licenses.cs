@@ -10,6 +10,7 @@ static class Licenses
         (L("Open Cross Reference (OpenBible.info)"), L("Querverweise"), L("CC BY 4.0")),
         (L("Theographic Bible Metadata"), L("Personen, Orte, Ereignisse, Zeitleiste"), L("CC BY-SA 4.0")),
         (L("MACULA Greek / Hebrew (Clear Bible)"), L("Morphologie und Syntax"), L("CC BY 4.0")),
+        ("MACULA Quotation and Speaker Data (Clear Bible), Glyssen (SIL, FCBH)", L("Wer in der Bibel wo spricht, für das Lesen mit verteilten Rollen"), "CC BY 4.0, MIT"),
         (L("Easton's Bible Dictionary"), L("Bibellexikon"), L("Gemeinfrei (1897)")),
         (L("STEPBible Lexikon (Tyndale House)"), L("Strong-Wörterbuch"), L("CC BY 4.0")),
         (L("STEPBible TAHOT (Tyndale House)"), L("Wort für Wort im hebräischen Neuen Testament"), L("CC BY 4.0")),
