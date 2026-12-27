@@ -28,9 +28,12 @@ All shortcuts in the first table can be changed (*Settings → Keyboard shortcut
 | Ctrl+Shift+O | Detach the current side panel |
 | Ctrl+Shift+T | New reading tab |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
+| F6 / Shift+F6 | Go to the next / previous area (use without a mouse, see below) |
 | Ctrl+W | Close the current tab at the top (the last reading tab stays) |
 
 Several of these shortcuts also work while you're typing in a text field (for example Ctrl+K).
+
+**Without a mouse:** F6 jumps from area to area (top bar, tabs, tools, page, side panel). There Tab goes from button to button, and the arrow keys go through the books and chapters of the start page, through colors and through the words of the original text. Enter or Space chooses, Ctrl+Enter marks a chapter on the start page as read.
 
 ## 14.1a Highlighting in the reading text
 

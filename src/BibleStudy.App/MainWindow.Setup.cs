@@ -184,12 +184,13 @@ public partial class MainWindow
                     BorderThickness = new(on ? 3 : 0), BorderBrush = Res("BsText"),
                     Child = on ? new TextBlock { Text = "✓", Foreground = Res("BsAccentFg"), FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } : null,
                 };
-                var item = new StackPanel
-                {
-                    Spacing = 4, Width = 66, Margin = new(0, 2, 4, 2), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand), Background = Brushes.Transparent,
-                    Children = { dot, new TextBlock { Text = L(name), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal } },
-                };
                 var captured = name;
+                var item = new PressCard
+                {
+                    Act = () => { ApplyAccent(captured); BuildAccentPanel(); Build(); }, CornerRadius = new(10),
+                    Width = 66, Margin = new(0, 2, 4, 2), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand), Background = Brushes.Transparent,
+                    Child = new StackPanel { Spacing = 4, Children = { dot, new TextBlock { Text = L(name), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal } } },
+                };
                 item.OnPress((_, _) => { ApplyAccent(captured); BuildAccentPanel(); Build(); });
                 row.Children.Add(item);
             }
