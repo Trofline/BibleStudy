@@ -69,7 +69,7 @@ Der Knopf **Parallel** fügt eine weitere Übersetzung als Spalte hinzu, bis zu 
 
 - **Name:** Ein Klick wechselt die Übersetzung, über den Knopf *Sprache* auch in eine andere Sprache.
 - **Drei Punkte:** *Übersetzung wechseln …*, *Andere Bibelstelle …*, *Spalte nach links* / *nach rechts*, Farben, *Spalte entfernen*. Eine Spalte ganz nach links geschoben wird zum Haupttext.
-- **Punkt:** auf eine andere Spalte ziehen, um sie zu verschieben.
+- **Griff mit sechs Punkten:** den Kopf nach links oder rechts auf eine andere Spalte ziehen, um die Spalte zu verschieben. Ein Rahmen zeigt, wohin sie kommt; Esc bricht ab.
 - **✕:** entfernt die Spalte.
 - Ganz rechts: **＋** fügt eine weitere Spalte hinzu, der **Knopf mit den Reglern** öffnet die *Ansicht der Spalten*.
 

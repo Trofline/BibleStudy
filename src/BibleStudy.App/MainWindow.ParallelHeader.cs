@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BibleStudy.Core.Models;
@@ -16,6 +17,8 @@ public partial class MainWindow
 {
     static readonly Geometry HeadPlus = Geometry.Parse("M12 5v14 M5 12h14"), HeadCross = Geometry.Parse("M18 6L6 18 M6 6l12 12"),
         HeadDots = Geometry.Parse("M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0z M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0z M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0z"), HeadSliders = Geometry.Parse("M4 6h10 M18 6h2 M14 4v4 M4 12h2 M10 12h10 M6 10v4 M4 18h8 M16 18h4 M12 16v4");
+
+    static readonly Geometry HeadGrip = Geometry.Parse(string.Concat(from x in new[] { 8, 15 } from y in new[] { 5, 12, 19 } select $"M{x - 1} {y}a1 1 0 1 0 2 0a1 1 0 1 0-2 0z "));
 
     readonly Grid _headCells = new();
     StackPanel? _headTools;
@@ -84,9 +87,17 @@ public partial class MainWindow
     Control ColumnHead(TranslationInfo t, int i, string below)
     {
         var col = i > 0 && i <= ShownExtras.Count ? ShownExtras[i - 1] : null;
-        var dot = new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(ColumnColor(i)), VerticalAlignment = VerticalAlignment.Center };
-        // (a little larger than the dot is seen, to be taken with the mouse)
-        var grip = new Border { Child = dot, Background = Brushes.Transparent, Padding = new(0, 8, 8, 8), VerticalAlignment = VerticalAlignment.Center };
+        // with a mouse a handle in the color of the column, so it is seen that the column can be taken and moved; on the phone (menu) a mere dot
+        var tint = new SolidColorBrush(ColumnColor(i), 0.16);
+        Control grip = _phone
+            ? new Border { Width = 10, Height = 10, CornerRadius = new(5), Background = new SolidColorBrush(ColumnColor(i)), Margin = new(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }
+            : new Border
+            {
+                Name = "ColumnGrip", Width = 24, Height = 32, CornerRadius = new(7), Background = tint, Margin = new(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center,
+                Cursor = new Cursor(StandardCursorType.SizeAll),
+                Child = new Icon { Data = HeadGrip, IconSize = 19, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, [Avalonia.Controls.Documents.TextElement.ForegroundProperty] = new SolidColorBrush(ColumnInk(i)) },
+            };
+        if (!_phone) ToolTip.SetTip(grip, L("Ziehen, um die Spalte zu verschieben"));
         var name = new TextBlock { Text = t.ShortName, FontWeight = FontWeight.SemiBold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap };
         name.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsText"));
         var sub = new TextBlock { Text = below, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap };
@@ -96,25 +107,32 @@ public partial class MainWindow
         var row = new Grid { ColumnDefinitions = new("Auto,*,Auto"), Children = { grip, texts, chevron } };
         Grid.SetColumn(texts, 1); Grid.SetColumn(chevron, 2);
         var choose = new Button { Name = "ColumnNameBtn", Classes = { "tool" }, Width = double.NaN, Height = 42, Padding = new(0, 0, 6, 0), HorizontalAlignment = _stacked ? HorizontalAlignment.Stretch : HorizontalAlignment.Left, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = row };
-        var tip = L("Übersetzung wechseln …") + "\n" + t.Name;
+        var tip = L("Übersetzung wechseln …") + "\n" + t.Name + (_phone ? "" : "\n" + L("Ziehen, um die Spalte zu verschieben"));
         ToolTip.SetTip(choose, tip); AutomationProperties.SetName(choose, t.ShortName + ", " + below);
         void Choose() { if (col is null) ShowTranslationPicker(choose); else if (_stacked) ShowColumnMenu(col, choose); else ChooseColumnTranslation(col, choose); }
         choose.Click += (_, _) => Choose();
         var head = new Grid { ColumnDefinitions = new("*,Auto"), Children = { choose } };
+        StackPanel? actions = null;
         if (col is not null)
         {
-            if (!_phone) AttachColumnMove(col, grip, Choose);
             if (!_stacked)
             {
                 Button menu = null!;
                 menu = HeadTool(HeadDots, L("Mehr zu dieser Spalte"), () => ShowColumnMenu(col, menu), "ColumnMenuBtn");
                 var close = HeadTool(HeadCross, L("Spalte entfernen"), () => RemoveColumn(col));
-                var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { menu, close } };
+                actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { menu, close } };
                 Grid.SetColumn(actions, 1);
                 head.Children.Add(actions);
             }
         }
-        return new Border { Child = head, BorderBrush = new SolidColorBrush(ColumnColor(i)), BorderThickness = new(0, 0, 0, 2) };
+        var whole = new Border { Child = head, Background = Brushes.Transparent, BorderBrush = new SolidColorBrush(ColumnColor(i)), BorderThickness = new(0, 0, 0, 2) };
+        if (!_phone)
+        {
+            AttachColumnMove(whole, i, t.ShortName, actions);
+            whole.PointerEntered += (_, _) => tint.Opacity = 0.34;
+            whole.PointerExited += (_, _) => tint.Opacity = 0.16;
+        }
+        return whole;
     }
 
     /// <summary>The added columns that are drawn, in the order of the page.</summary>

@@ -83,7 +83,7 @@ Mehrere dieser Kürzel funktionieren auch, während du in einem Textfeld tippst 
 | Knoten ziehen | verschieben |
 | Symbol aus der Leiste ziehen | eigenes Fenster |
 | Dokument auf Ordner/Kategorie ziehen | verschieben / Kategorie setzen |
-| Punkt einer Parallel-Spalte ziehen | Spalte verschieben |
+| Kopf einer Parallel-Spalte ziehen (Griff mit sechs Punkten) | Spalte verschieben |
 | Rand der Seitenleiste ziehen | Breite ändern |
 
 ## 14.4 Eigene Kürzel für Spaltenfarben und mehr
