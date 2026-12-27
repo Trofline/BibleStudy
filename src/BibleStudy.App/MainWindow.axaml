@@ -97,12 +97,12 @@
                 </StackPanel>
                 <!-- the "Go to" field takes what is left between the pickers and the buttons; it shrinks, it never disappears -->
                 <Grid x:Name="QuickJumpHost" Grid.Column="3" Margin="10,0,0,0" VerticalAlignment="Center">
-                    <Border x:Name="QuickJumpPill" Classes="pill" HorizontalAlignment="Right" Width="150" ToolTip.Tip="Bibelstelle öffnen (Joh 3,16) oder suchen (Strg+K)">
+                    <local:PressCard x:Name="QuickJumpPill" Classes="pill" HorizontalAlignment="Right" Width="150" ToolTip.Tip="Bibelstelle öffnen (Joh 3,16) oder suchen (Strg+K)">
                         <Grid ColumnDefinitions="Auto,*" Margin="8,0,0,0">
                             <local:Icon Data="M13 2L3 14h9l-1 8 10-12h-9z" IconSize="16" VerticalAlignment="Center" Opacity="0.7" />
                             <TextBox x:Name="QuickJumpBox" Grid.Column="1" MinHeight="32" PlaceholderText="Gehe zu … (Strg+K)" BorderThickness="0" Background="Transparent" />
                         </Grid>
-                    </Border>
+                    </local:PressCard>
                 </Grid>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <Border Classes="pill">
@@ -769,13 +769,13 @@
                             <ComboBoxItem Content="Hell" />
                             <ComboBoxItem Content="Dunkel" />
                         </ComboBox>
-                        <WrapPanel x:Name="AccentPanel" />
+                        <WrapPanel x:Name="AccentPanel" KeyboardNavigation.TabNavigation="Once" />
                         <ComboBox x:Name="DarkBackgroundBox" />
                         <ComboBox x:Name="SelectionColorBox" />
-                        <WrapPanel x:Name="SubMarkPanel" />
+                        <WrapPanel x:Name="SubMarkPanel" KeyboardNavigation.TabNavigation="Once" />
                         <CheckBox x:Name="JesusRedCheck" Content="Worte Jesu farbig hervorheben" />
                         <CheckBox x:Name="JesusFromKjvCheck" />
-                        <WrapPanel x:Name="JesusColorPanel" />
+                        <WrapPanel x:Name="JesusColorPanel" KeyboardNavigation.TabNavigation="Once" />
                         <CheckBox x:Name="HighContrastCheck" />
                         <WrapPanel x:Name="FontPanel" />
                         <Border x:Name="FontPreview" MaxWidth="640" CornerRadius="14" Padding="18,12" BorderThickness="1" BorderBrush="{DynamicResource BsBorder}" Background="{DynamicResource BsBackground}" IsVisible="False">

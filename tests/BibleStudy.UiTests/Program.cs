@@ -3003,6 +3003,27 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("archive: emptied again, nothing is left over", Topic().Text == "");
 }
 
+// without a mouse and with a screen reader
+{
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    Call("ShowHome"); Settle(600);
+    string Spoken(Control c) => Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(c).GetName() ?? "";
+    Control? Focused() => win.FocusManager?.GetFocusedElement() as Control;
+    void Key1(Key k) { win.KeyPress(k, RawInputModifiers.None, PhysicalKey.None, null); win.KeyRelease(k, RawInputModifiers.None, PhysicalKey.None, null); Pump(3); }
+    var bad = win.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.TemplatedParent is null && Spoken(b) is var n && (n.Length == 0 || n.StartsWith("Avalonia."))).ToList();
+    Check("screen reader: every button has a name of its own", bad.Count == 0, string.Join(", ", bad.Take(5).Select(b => $"{b.Name} [{string.Join(' ', b.Classes)}] {Spoken(b)}")));
+    var home = C<HomeView>("Home");
+    win.FocusManager?.Focus(null); Pump(2);
+    for (var i = 0; i < 8 && !(Focused() is { } f && home.IsVisualAncestorOf(f)); i++) Key1(Key.F6);
+    Check("keys: F6 reaches the start page", Focused() is { } on && home.IsVisualAncestorOf(on), Focused()?.ToString() ?? "nothing");
+    for (var i = 0; i < 40 && !(Focused() is Border { Width: > 100, Height: 62 }); i++) Key1(Key.Tab);
+    Check("keys: Tab goes on to the books", Focused() is Border, Focused()?.ToString() ?? "nothing");
+    Key1(Key.Enter); Settle(500);
+    Check("keys: Enter opens the book, the focus is on a chapter", Focused() is Border { Width: 58 } chip && home.IsVisualAncestorOf(chip), Focused()?.ToString() ?? "nothing");
+    Key1(Key.Enter); Settle(700);
+    Check("keys: Enter opens the chapter", !home.IsVisible && C<Grid>("ReaderHost").IsVisible);
+}
+
 Console.WriteLine(fails == 0 ? "ALL OK" : $"{fails} FAILED");
 Environment.Exit(fails == 0 ? 0 : 1);
 Environment.Exit(fails);

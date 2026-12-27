@@ -219,7 +219,7 @@ public partial class MainWindow
             var gloss = new TextBlock { Text = w.Gloss, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 110, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
             var number = new TextBlock { Text = w.Lxx!, FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center };
             number.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsMuted"));
-            var cell = new Border
+            var cell = new PressCard
             {
                 Padding = new(10, 6), Margin = new(0, 0, 6, 6), CornerRadius = new(10), Cursor = new Cursor(StandardCursorType.Hand), FlowDirection = FlowDirection.LeftToRight,
                 BorderThickness = new(1.5), BorderBrush = Brushes.Transparent,
@@ -229,7 +229,11 @@ public partial class MainWindow
             var strong = w.Lxx!;
             cell.OnPress((_, ev) =>   // a finger: on the lift, so scrolling past does not open a word
             {
-                if (ev.Pointer.Type != PointerType.Touch && !ev.GetCurrentPoint(cell).Properties.IsLeftButtonPressed) return;
+                if (ev.Pointer.Type == PointerType.Touch || ev.GetCurrentPoint(cell).Properties.IsLeftButtonPressed) Choose();
+            });
+            cell.Act = Choose;
+            void Choose()
+            {
                 foreach (var other in wrap.Children.OfType<Border>()) other.BorderBrush = Brushes.Transparent;
                 cell.BorderBrush = Res("BsAccent");
                 detail.Children.Clear();
@@ -238,7 +242,7 @@ public partial class MainWindow
                 var occurrences = new Button { Content = L("Alle Vorkommen"), HorizontalAlignment = HorizontalAlignment.Left };
                 occurrences.Click += async (_, _) => await ShowConcordanceAsync(padded, $"{strong}  {e?.Lemma}");
                 detail.Children.Add(occurrences);
-            });
+            }
             wrap.Children.Add(cell);
         }
         GrundtextDetail.Children.Add(wrap);
