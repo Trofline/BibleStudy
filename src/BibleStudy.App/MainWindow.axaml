@@ -180,7 +180,7 @@
                     <!-- the text itself: cross references, other views, columns, word study -->
                     <Border Classes="pill"><StackPanel Orientation="Horizontal">
                         <Button x:Name="ViewBtn" Classes="toolx" ToolTip.Tip="Querverweise: im Text zeigen, Graph neben dem Text, welche und wie viele">
-                            <StackPanel Orientation="Horizontal" Spacing="6"><local:Icon Data="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" IconSize="17" VerticalAlignment="Center" /><TextBlock Text="Querverweise" VerticalAlignment="Center" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6"><local:Icon Data="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" IconSize="17" VerticalAlignment="Center" /><TextBlock Text="Querverweise" VerticalAlignment="Center" /><local:Icon x:Name="ViewChevron" Data="M6 9l6 6 6-6" IconSize="13" Opacity="0.7" VerticalAlignment="Center" RenderTransformOrigin="50%,50%" /></StackPanel>
                         </Button>
                         <!-- the rarely used views share one menu (they were four buttons without labels); the buttons stay for their code and the shortcuts -->
                         <Button x:Name="ViewsBtn" Classes="toolx" ToolTip.Tip="Graph, Karte, Zeitleiste, Stammbaum">
@@ -199,7 +199,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6"><local:Icon Data="M12 3v6 M5 21v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6 M12 9v3 M9 3h6v4H9z M2 21h6v-3H2z M16 21h6v-3h-6z" IconSize="17" VerticalAlignment="Center" /><TextBlock Text="Stammbaum" VerticalAlignment="Center" /></StackPanel>
                         </Button>
                         <Button x:Name="ParallelBtn" Classes="toolx" ToolTip.Tip="Übersetzungen nebeneinander öffnen und schließen">
-                            <StackPanel Orientation="Horizontal" Spacing="6"><local:Icon Data="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M12 3v18" IconSize="17" VerticalAlignment="Center" /><TextBlock Text="Parallel" VerticalAlignment="Center" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6"><local:Icon Data="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M12 3v18" IconSize="17" VerticalAlignment="Center" /><TextBlock Text="Parallel" VerticalAlignment="Center" /><local:Icon x:Name="ParallelChevron" Data="M6 9l6 6 6-6" IconSize="13" Opacity="0.7" VerticalAlignment="Center" RenderTransformOrigin="50%,50%" /></StackPanel>
                         </Button>
                         <ToggleButton x:Name="StudyBtn" Classes="toolx" ToolTip.Tip="Wortstudie: Wörter mit Strong-Nummer antippen">
                             <StackPanel Orientation="Horizontal" Spacing="9"><local:Icon Data="m5 8 6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 m22 22-5-10-5 10 M14 18h6" IconSize="17" VerticalAlignment="Center" /><TextBlock Text="Wortstudie" VerticalAlignment="Center" /></StackPanel>

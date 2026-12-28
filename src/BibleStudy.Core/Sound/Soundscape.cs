@@ -320,28 +320,71 @@ public static class Soundscape
 
     // ---- the small tones ----------------------------------------------------------------------------------------------
 
-    /// <summary>Something is ticked off: two soft notes, like a finger on wood and glass.</summary>
-    public static short[] Tick() => Notes(0.9, (0, 587.33, 0.10), (0.075, 880, 0.13));
+    // All of them are warm, low notes that swell instead of being struck: no hard beginning, hardly any high overtones, nothing above 700 Hz.
+
+    /// <summary>Something is ticked off: two quiet notes, soon gone.</summary>
+    public static short[] Tick() => Notes(1.3, 0.12, 0.35, (0, 440, 0.7), (0.09, 587.33, 1));
 
     /// <summary>A whole book is read: a chord that opens upwards.</summary>
-    public static short[] BookDone() => Notes(3.4, (0, 293.66, 0.12), (0.13, 440, 0.11), (0.26, 587.33, 0.11), (0.40, 739.99, 0.10), (0.58, 880, 0.10), (0.60, 146.83, 0.09), (0.86, 1174.66, 0.06));
+    public static short[] BookDone() => Notes(4.6, 0.24, 1.3, (0, 146.83, 0.7), (0.05, 293.66, 1), (0.24, 369.99, 0.8), (0.44, 440, 0.8), (0.66, 587.33, 0.75));
 
-    static short[] Notes(double seconds, params (double At, double Freq, double Loud)[] notes)
+    /// <summary>The time is up: a calm bell figure, and once more like an answer from further away.</summary>
+    public static short[] TimerDone() => Notes(6.5, 0.26, 1.2,
+        (0, 293.66, 0.7), (0, 440, 0.8), (0.42, 587.33, 0.9), (0.84, 493.88, 0.8), (1.26, 369.99, 0.8),
+        (2.7, 293.66, 0.4), (2.7, 440, 0.45), (3.12, 587.33, 0.5), (3.54, 440, 0.45));
+
+    /// <summary>The next part of a program begins: two notes upwards, shorter than the end of a timer.</summary>
+    public static short[] NextPart() => Notes(3.2, 0.24, 1.0, (0, 293.66, 0.6), (0, 369.99, 0.8), (0.38, 440, 0.6), (0.38, 554.37, 0.45));
+
+    /// <summary>Notes at their times (seconds) with their pitch and weight; the loudest point of the whole is <paramref name="peak"/>, a note rings for about <paramref name="ring"/> seconds.</summary>
+    static short[] Notes(double seconds, double peak, double ring, params (double At, double Freq, double Loud)[] notes)
     {
         var a = new float[(int)(seconds * Rate)];
         foreach (var (at, f, loud) in notes)
         {
-            var from = (int)(at * Rate); var ring = Math.Min(1.1, seconds * 0.32) * Math.Sqrt(440 / f);
+            var from = (int)(at * Rate); var r = ring * Math.Sqrt(440 / f);
             for (var i = from; i < a.Length; i++)
             {
-                var t = (i - from) / (double)Rate; var attack = Math.Min(1, t / 0.006);
-                // a mallet on a bar: the note, its high overtone that is gone at once
-                a[i] += (float)(loud * attack * (Math.Exp(-t / ring) * Math.Sin(Math.Tau * f * t) + 0.16 * Math.Exp(-t / 0.05) * Math.Sin(Math.Tau * 3.93 * f * t) + 0.10 * Math.Exp(-t / (ring * 0.6)) * Math.Sin(Math.Tau * 2.003 * f * t)));
+                var t = (i - from) / (double)Rate;
+                var swell = t < 0.022 ? 0.5 - 0.5 * Math.Cos(Math.PI * t / 0.022) : 1;
+                // two strings a hair apart (that makes it warm) and a little of the first overtones, which are gone sooner
+                a[i] += (float)(loud * swell * (
+                    Math.Exp(-t / r) * (0.6 * Math.Sin(Math.Tau * f * t) + 0.4 * Math.Sin(Math.Tau * f * 1.0016 * t))
+                    + 0.14 * Math.Exp(-t / (r * 0.45)) * Math.Sin(Math.Tau * 2 * f * t)
+                    + 0.03 * Math.Exp(-t / (r * 0.2)) * Math.Sin(Math.Tau * 3 * f * t)));
             }
         }
-        Echo(a);
-        var fade = Math.Min(a.Length, Rate / 5);
-        for (var i = 0; i < fade; i++) a[a.Length - 1 - i] *= i / (float)fade;
+        Room(a);
+        var fade = Math.Min(a.Length, (int)(Rate * Math.Min(0.8, seconds * 0.3)));
+        for (var i = 0; i < fade; i++) { var t = i / (float)fade; a[a.Length - 1 - i] *= t * t * (3 - 2 * t); }
+        var top = a.Max(Math.Abs);
+        for (var i = 0; i < a.Length; i++) a[i] *= (float)peak / top;
         return Pcm(a);
+    }
+
+    /// <summary>A soft room behind the notes: many dull reflections that run into each other, no single echo.</summary>
+    static void Room(float[] a)
+    {
+        var wet = new float[a.Length];
+        foreach (var ms in (double[])[37.1, 43.7, 53.3, 61.9])
+        {
+            var line = new float[(int)(ms * Rate / 1000)]; var g = (float)Math.Pow(0.001, ms / 1000 / 1.6); float dull = 0;   // silent after 1.6 s
+            for (int i = 0, k = 0; i < a.Length; i++)
+            {
+                var o = line[k]; wet[i] += o * 0.25f;
+                dull += (o - dull) * 0.4f; line[k] = a[i] + dull * g;
+                if (++k == line.Length) k = 0;
+            }
+        }
+        foreach (var ms in (double[])[5.3, 12.7])
+        {
+            var line = new float[(int)(ms * Rate / 1000)];
+            for (int i = 0, k = 0; i < a.Length; i++)
+            {
+                var o = line[k] - 0.6f * wet[i]; line[k] = wet[i] + 0.6f * o; wet[i] = o;
+                if (++k == line.Length) k = 0;
+            }
+        }
+        for (var i = 0; i < a.Length; i++) a[i] += 0.3f * wet[i];
     }
 }
