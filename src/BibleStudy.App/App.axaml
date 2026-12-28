@@ -447,7 +447,6 @@
             <Setter Property="Open" Value="True" />
             <Setter Property="Fill" Value="{DynamicResource BsBackground}" />
             <Setter Property="Line" Value="{DynamicResource BsTabLine}" />
-            <Setter Property="Accent" Value="{DynamicResource BsAccent}" />
         </Style>
 
         <!-- Labelled toggle in the reading toolbar -->

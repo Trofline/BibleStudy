@@ -6,7 +6,7 @@ namespace BibleStudy.App;
 
 /// <summary>
 /// The ground of a tab in the tab strip. The open tab stands on the page below: rounded at the top, its feet flow out into the line under the
-/// strip, a line in the accent color at its top. The others are lower and stand behind it. Nothing in the reading toolbar has this shape, so
+/// strip, a quiet grey line around it (no accent color: it drew the eye away from the text). The others are lower and stand behind it. Nothing in the reading toolbar has this shape, so
 /// tabs and tools are told apart at first sight (testers took the tabs for one more row of tools).
 /// </summary>
 public sealed class TabShape : Control
@@ -18,14 +18,12 @@ public sealed class TabShape : Control
     public static readonly StyledProperty<bool> OpenProperty = AvaloniaProperty.Register<TabShape, bool>(nameof(Open));
     public static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<TabShape, IBrush?>(nameof(Fill));
     public static readonly StyledProperty<IBrush?> LineProperty = AvaloniaProperty.Register<TabShape, IBrush?>(nameof(Line));
-    public static readonly StyledProperty<IBrush?> AccentProperty = AvaloniaProperty.Register<TabShape, IBrush?>(nameof(Accent));
 
-    static TabShape() => AffectsRender<TabShape>(OpenProperty, FillProperty, LineProperty, AccentProperty);
+    static TabShape() => AffectsRender<TabShape>(OpenProperty, FillProperty, LineProperty);
 
     public bool Open { get => GetValue(OpenProperty); set => SetValue(OpenProperty, value); }
     public IBrush? Fill { get => GetValue(FillProperty); set => SetValue(FillProperty, value); }
     public IBrush? Line { get => GetValue(LineProperty); set => SetValue(LineProperty, value); }
-    public IBrush? Accent { get => GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
 
     public override void Render(DrawingContext context)
     {
@@ -39,8 +37,6 @@ public sealed class TabShape : Control
         }
         context.DrawGeometry(Fill, null, Outline(w, h, 0, closed: true));
         if (Line is { } line) context.DrawGeometry(null, new Pen(line, 1), Outline(w, h, 0.5, closed: false));
-        if (Accent is { } accent)
-            context.DrawLine(new Pen(accent, 2.5, lineCap: PenLineCap.Round), new Point(Round + 5, 1.75), new Point(w - Round - 5, 1.75));
     }
 
     static StreamGeometry Outline(double w, double h, double inset, bool closed)

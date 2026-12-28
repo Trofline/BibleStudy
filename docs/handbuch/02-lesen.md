@@ -161,7 +161,7 @@ Verse mit Lesezeichen tragen einen Stern ★ neben der Versnummer. Mehr dazu in 
 
 ## 2.12 Mehrere Lese-Reiter
 
-Du kannst mehrere Stellen gleichzeitig offen haben, wie Reiter im Browser (am Computer, bis zu acht). Die Reiter stehen in einer eigenen Leiste über den Werkzeugen; der offene hat oben eine farbige Linie und geht in die Seite darunter über.
+Du kannst mehrere Stellen gleichzeitig offen haben, wie Reiter im Browser (am Computer, bis zu acht). Die Reiter stehen in einer eigenen Leiste über den Werkzeugen; der offene ist etwas höher und geht in die Seite darunter über.
 
 - **Öffnen:** **Strg+Umschalt+T**, das **+** in der Reiterleiste (solange nur ein Reiter offen ist, steht *Neuer Reiter* daneben) → *Lesen – neuer Lese-Reiter* oder *In neuem Lese-Reiter öffnen* im Vers-Menü. Ein Rechtsklick auf einen Lese-Reiter verdoppelt ihn.
 - **Jeder Reiter merkt sich** Stelle, Scrollposition, Übersetzung, Parallelspalten, Seitenleiste und die Einstellungen der Querverweise, auch nach einem Neustart. Auch **Zurück** und **Vorwärts** gehen in jedem Reiter ihren eigenen Weg (bis zum Beenden des Programms).
