@@ -192,6 +192,17 @@ bool IsHead(TextBlock? t, bool own = false) => t is not null && (Math.Abs(t.Font
     readScroll.ScrollToEnd(); Settle(400);
     Check("reading progress: full at the end", WashAt() > 0.99, WashAt().ToString());
     Check("reading progress: over the whole ground of the footer", Math.Abs(readWash.Bounds.Width - C<Border>("StatusBar").Bounds.Width) < 1, $"{readWash.Bounds.Width} {C<Border>("StatusBar").Bounds.Width}");
+    // the small texts of the footer over the strongest place of the tint (WCAG AA asks for 4.5)
+    static double Lum(Avalonia.Media.Color c) { static double L(byte b) { var v = b / 255.0; return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * L(c.R) + 0.7152 * L(c.G) + 0.0722 * L(c.B); }
+    foreach (var theme in new[] { Avalonia.Styling.ThemeVariant.Light, Avalonia.Styling.ThemeVariant.Dark })
+    {
+        var variantBefore = win.RequestedThemeVariant; win.RequestedThemeVariant = theme; Settle(300);
+        double ink = Lum(((Avalonia.Media.ISolidColorBrush)C<TextBlock>("ClockText").Foreground!).Color), ground = Lum(((Avalonia.Media.LinearGradientBrush)readWash.Background!).GradientStops[1].Color);
+        var contrast = (Math.Max(ink, ground) + 0.05) / (Math.Min(ink, ground) + 0.05);
+        Console.WriteLine($"footer contrast {theme}: {contrast:0.0}");
+        Check($"reading progress: the footer stays easy to read ({theme})", contrast >= 7, contrast.ToString());
+        win.RequestedThemeVariant = variantBefore; Settle(300);
+    }
     C<Grid>("ReaderHost").IsVisible = false; Settle(100);
     Check("reading progress: gone when the text is", !readWash.IsVisible);
     C<Grid>("ReaderHost").IsVisible = true; Settle(300);

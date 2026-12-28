@@ -42,6 +42,14 @@ public partial class MainWindow
         PaintReadingWash(wash, glass: false);
         foreach (var color in new[] { "BsAccent", "BsSurface" })
             wash.GetResourceObservable(color).Subscribe(new Avalonia.Reactive.AnonymousObserver<object?>(_ => PaintReadingWash(wash, wash.Tag is GlassWash)));
+        // the quiet grey of the small texts is too weak over the tint: in these bars it stands closer to the color of the text
+        void Strengthen()
+        {
+            if (Res("BsMuted") is ISolidColorBrush { Color: var muted } && Res("BsText") is ISolidColorBrush { Color: var text })
+                content.Resources["BsMuted"] = new SolidColorBrush(Mix(muted, text, 0.65));
+        }
+        foreach (var color in new[] { "BsMuted", "BsText" })
+            wash.GetResourceObservable(color).Subscribe(new Avalonia.Reactive.AnonymousObserver<object?>(_ => Strengthen()));
         _readingWashes.Add(wash);
         var ground = new Border
         {
@@ -61,7 +69,7 @@ public partial class MainWindow
     {
         var accent = (Res("BsAccent") as ISolidColorBrush)?.Color ?? Colors.SteelBlue;
         var bar = (Res("BsSurface") as ISolidColorBrush)?.Color ?? Colors.Transparent;
-        var peak = ActualThemeVariant == ThemeVariant.Dark ? 0.13 : 0.10;
+        var peak = ActualThemeVariant == ThemeVariant.Dark ? 0.13 : 0.18;
         GradientStop Stop(double part, double at) =>
             new(glass ? new Color((byte)Math.Round(255 * peak * part), accent.R, accent.G, accent.B) : Mix(bar, accent, peak * part), at);
         wash.Background = new LinearGradientBrush
