@@ -70,6 +70,9 @@ public sealed class HomeView : UserControl
     /// <summary>The note that this page can be arranged, called with true for "arrange it" and false for "understood"; null: no note.</summary>
     public Action<bool>? Hint { get; set; }
 
+    /// <summary>In the browser: the note that the installed program is faster and does more, called with true for "download" and false for "understood"; null: no note.</summary>
+    public Action<bool>? WebNote { get; set; }
+
     bool Shows(string id) => HomeLayout.Shows(Hidden, id);
 
     IReadOnlyList<BookInfo> _books = [];
@@ -232,6 +235,7 @@ public sealed class HomeView : UserControl
     void BuildBooks(StackPanel panel)
     {
         _hero = _dailyCard = null; _dailyWords = null;
+        BuildWebNote(panel);
         BuildHint(panel);
         foreach (var block in Order)
         {
@@ -256,11 +260,27 @@ public sealed class HomeView : UserControl
     /// <summary>Says once that this page can be arranged, and leads to where.</summary>
     void BuildHint(StackPanel panel)
     {
-        if (Hint is not { } answer) return;
+        if (Hint is not { } answer || WebNote is not null) return;   // one note at a time
+        BuildNote(panel, L("Richte dir deine Startseite ein"), L("Du kannst Karten ausblenden und ihre Reihenfolge ändern. Das geht jederzeit in den Einstellungen unter „Startseite“."),
+            L("Startseite anpassen"), open => { Hint = null; answer(open); return true; });
+    }
+
+    /// <summary>Whoever tries BibleStudy in the browser should know that this is not all of it.</summary>
+    void BuildWebNote(StackPanel panel)
+    {
+        if (WebNote is not { } answer) return;
+        BuildNote(panel, L("Das Programm kann mehr als die Web-Version"),
+            L("Im Browser läuft BibleStudy deutlich langsamer. Das installierte Programm ist schneller, sieht schöner aus und hat mehr Funktionen, zum Beispiel automatische Sicherungen, Abgleich im WLAN und gespeicherte KI-Schlüssel. Es ist kostenlos."),
+            L("Programm herunterladen"), open => { if (!open) WebNote = null; answer(open); return !open; });
+    }
+
+    /// <summary>A note above everything with one thing to do; <paramref name="answer"/> says whether it is done with.</summary>
+    void BuildNote(StackPanel panel, string heading, string message, string action, Func<bool, bool> answer)
+    {
         var phone = AppPlatform.IsMobile;
-        var title = new TextBlock { Text = L("Richte dir deine Startseite ein"), FontSize = 16, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
-        var text = Caption(L("Du kannst Karten ausblenden und ihre Reihenfolge ändern. Das geht jederzeit in den Einstellungen unter „Startseite“."), 13);
-        var adjust = new Button { Classes = { "primary" }, Content = L("Startseite anpassen") };
+        var title = new TextBlock { Text = heading, FontSize = 16, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        var text = Caption(message, 13);
+        var adjust = new Button { Classes = { "primary" }, Content = action };
         var ok = new Button { Classes = { "ghost" }, Content = L("Verstanden"), VerticalAlignment = VerticalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center };
         var card = new Border
         {
@@ -268,7 +288,7 @@ public sealed class HomeView : UserControl
             Child = new StackPanel { Spacing = 6, Children = { title, text, new ButtonRow { Margin = new(0, 6, 0, 0), Children = { adjust, ok } } } },
         };
         Themed(card, Border.BackgroundProperty, "BsAccentSoft"); Themed(card, Border.BorderBrushProperty, "BsAccent");
-        void Done(bool open) { Hint = null; panel.Children.Remove(card); answer(open); }
+        void Done(bool open) { if (answer(open)) panel.Children.Remove(card); }
         adjust.Click += (_, _) => Done(true);
         ok.Click += (_, _) => Done(false);
         panel.Children.Add(card);

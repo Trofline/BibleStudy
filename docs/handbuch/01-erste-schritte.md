@@ -43,7 +43,7 @@ Hinweise:
 
 ### Ohne Installation: BibleStudy im Browser
 
-Unter [trofline.github.io/BibleStudy/web](https://trofline.github.io/BibleStudy/web/) läuft dasselbe Programm im Browser, am Computer und am Handy:
+Unter [trofline.github.io/BibleStudy/web](https://trofline.github.io/BibleStudy/web/) läuft dasselbe Programm im Browser, am Computer und am Handy. Es ist für den ersten Eindruck gedacht: Das installierte Programm ist deutlich schneller, sieht schöner aus und hat mehr Funktionen.
 
 - **Der erste Start** lädt das ganze Programm (etwa 27 MB) und dauert eine Weile. Danach kommt es aus dem Speicher des Browsers.
 - **Langsamer als die App:** Großes braucht länger. Ein 3D-Ort kann mehrere Minuten brauchen, bis du hindurchgehen kannst.

@@ -37,6 +37,13 @@ async function load(url, integrity) {
   }
 }
 
+if (german) {
+  const put = (id, text) => { document.getElementById(id).textContent = text; };
+  put("notehead", "Das Programm kann mehr als die Web-Version");
+  put("notetext", "Im Browser läuft BibleStudy deutlich langsamer. Das installierte Programm ist schneller, sieht schöner aus und hat mehr Funktionen. Es ist kostenlos.");
+  put("get", "Programm herunterladen");
+}
+
 let broken;
 async function run() {
   if (!window.WebAssembly || !navigator.locks) return fail(T("This browser is too old for BibleStudy.", "Dieser Browser ist zu alt für BibleStudy."));
