@@ -64,7 +64,7 @@ public partial class MainWindow
         if (_settings.TourPending && !_settings.SetupDone) { _ = RunSetupThenTourAsync(); return; }
         if (!_prepAsked) { _ = PrepareThenGoOnAsync(); return; }   // everything is loaded once, visibly, before the questions and the patch notes
         if (_settings.TourPending) { _settings.LastSeenVersion = AppPaths.Version; _ = FirstStartToursAsync(); return; }   // a new installation has nothing "new" to read
-        if (!_settings.BackupAsked && _settings.BackupSchedule == "off") { _ = AskForBackupAsync(); return; }
+        if (!_settings.BackupAsked && _settings.BackupSchedule == "off" && !OperatingSystem.IsBrowser()) { _ = AskForBackupAsync(); return; }
         if (!_settings.TabToursAsked) { _ = AskTabToursThenGoOnAsync(); return; }
         _ = PatchNotesThenQuestionsAsync();
         _ = OfferReimportAsync();
@@ -150,6 +150,7 @@ public partial class MainWindow
     /// <summary>Only when backups are off: one button that turns the weekly backup on.</summary>
     Control? BackupExtra()
     {
+        if (OperatingSystem.IsBrowser()) return null;
         if (_settings.BackupSchedule != "off") return new TextBlock { Text = L("Die Sicherung ist an: einmal pro Woche in den Ordner „{0}“.", BackupFolder), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, MaxWidth = 320 };
         var button = new Button { Content = L("Wöchentliche Sicherung einschalten"), HorizontalAlignment = HorizontalAlignment.Left };
         button.Click += (_, _) =>

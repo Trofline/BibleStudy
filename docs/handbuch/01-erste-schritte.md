@@ -43,10 +43,20 @@ Hinweise:
 
 ### Ohne Installation: BibleStudy im Browser
 
-Unter [trofline.github.io/BibleStudy/app](https://trofline.github.io/BibleStudy/app/) gibt es eine kleine Version für den Browser, am Computer und am Handy:
+Unter [trofline.github.io/BibleStudy/web](https://trofline.github.io/BibleStudy/web/) läuft dasselbe Programm im Browser, am Computer und am Handy:
+
+- **Der erste Start** lädt das ganze Programm (etwa 27 MB) und dauert eine Weile. Danach kommt es aus dem Speicher des Browsers.
+- **Langsamer als die App:** Großes braucht länger. Ein 3D-Ort kann mehrere Minuten brauchen, bis du hindurchgehen kannst.
+- **Das kann nur die installierte App:** KI-Schlüssel behalten (im Browser sind sie weg, wenn du die Seite schließt), andere Geräte im Heimnetz finden, automatisch sichern und sich von anderen Programmen steuern lassen. Sehr große Downloads, etwa für die Suche in eigenen Worten, kommen nicht von selbst.
+- **Deine Einträge** bleiben in diesem Browser. Wer die Browserdaten löscht, löscht sie mit, und Safari kann sie nach einer Woche ohne Besuch löschen. Speichere deshalb in den Einstellungen ab und zu eine Sicherung.
+- **Nur ein Tab:** Ein zweiter Tab mit BibleStudy sagt dir nur, dass es schon offen ist.
+
+#### Die kleine Version
+
+Für langsame Leitungen und alte Geräte gibt es unter [trofline.github.io/BibleStudy/app](https://trofline.github.io/BibleStudy/app/) eine kleine Version. Sie hat ihre eigenen Notizen, getrennt von denen oben:
 
 - **Das geht:** in allen freien Übersetzungen lesen, zwei nebeneinander zeigen, eine ganze Übersetzung durchsuchen (dafür wird sie einmal geladen), Grundtext mit Wörterbuch, Querverweise, Personen und Orte, dazu Markierungen, Lesezeichen und Notizen. Schon geöffnete Kapitel gehen auch ohne Internet auf.
-- **Das kann nur die App:** alles andere, zum Beispiel Vaults mit Dokumenten, Wortstudie über die ganze Bibel, Graphen, Karte, Predigten, Pläne, Zusammen studieren, Synchronisieren, KI, Plugins und eigene importierte Bibeln.
+- **Das kann sie nicht:** alles andere, zum Beispiel Vaults mit Dokumenten, Wortstudie über die ganze Bibel, Graphen, Karte, Predigten, Pläne, Zusammen studieren, Synchronisieren, KI, Plugins und eigene importierte Bibeln.
 - **Deine Einträge** bleiben in diesem Browser und werden nicht synchronisiert. Wer die Browserdaten löscht, löscht sie mit, und Safari kann sie nach einer Woche ohne Besuch löschen. Speichere deshalb unter *Meine Notizen* ab und zu eine Sicherung.
 - **Notizen in die App holen:** *Meine Notizen → Notizen für die App* speichert ein ZIP. Entpacke es und wähle im Programm *Einstellungen → Vaults → Markdown-Ordner einlesen*. Jede Notiz landet bei ihrem Vers. Markierungen und Lesezeichen kommen nicht mit.
 

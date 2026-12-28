@@ -193,7 +193,7 @@ public partial class MainWindow
         restore.Click += async (_, _) => { RevealSetting(ImportBtn); await ImportAsync(); };
         return
         [
-            Group(L("Automatische Sicherung"), L("Alle Vaults, Einstellungen und eigenen Übersetzungen in einer ZIP."),
+            Group(OperatingSystem.IsBrowser() ? L("Sicherung") : L("Automatische Sicherung"), L("Alle Vaults, Einstellungen und eigenen Übersetzungen in einer ZIP."),
                 Pick(BackupScheduleBox, L("Automatisch sichern")),
                 Info(AutoBackupInfo),
                 Do(BackupNowBtn, L("Jetzt sichern"), null, L("Sichern"))),

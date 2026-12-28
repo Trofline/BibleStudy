@@ -40,6 +40,8 @@ public partial class MainWindow
         BackupSyncBtn.Click += (_, _) => ShowSyncthingMenu();
         BackupNowBtn.Click += async (_, _) => await RunBackupAsync(manual: true);
         BackupCleanupBtn.Click += async (_, _) => await ShowBackupCleanupAsync();
+        // in the browser there is neither a folder nor a backup by itself: only the one that is downloaded
+        if (OperatingSystem.IsBrowser()) BackupScheduleBox.IsVisible = BackupFolderText.IsVisible = BackupFolderBtn.IsVisible = BackupSyncBtn.IsVisible = BackupCleanupBtn.IsVisible = false;
         ShowBackupState();
         // a while after the start (the reader comes first), then every hour
         DispatcherTimer.RunOnce(async () => await AutoBackupIfDueAsync(), TimeSpan.FromSeconds(25));
