@@ -142,6 +142,7 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 - **Studium:** Wort-für-Wort-Grundtext, Strong-Wörterbuch, Querverweise (Graph, Netzwerk, Bogen), eigene Kommentare (zum Einlesen aus e-Sword, MySword, MyBible, theWord, SWORD, OSIS, EPUB oder als Export aus Logos; auf Wunsch in deine Sprache übersetzt), Bibellexikon, **Meine Übersetzung** mit dem Grundtext daneben
 - **Morphologie und Syntax** des Urtextes (Griechisch und Hebräisch): Zeit, Fall, Person …, Syntax mit Subjekt, Verb, Objekt …
 - **Analyse-Werkzeuge:** Schlüsselwörter und einmalige Wörter je Kapitel, verwandte Wörter, Verteilung eines Wortes über die Bibel
+- **Echos im Grundtext:** Verse, die im Hebräischen oder Griechischen dieselben seltenen Wörter oder Wendungen haben, auch zwischen Altem und Neuem Testament (über die Septuaginta), mit gleichen Farben für gemeinsame Wörter
 - **Satzdiagramm und Perikopen-Analyse:** der Satz eines Verses als klassisches Satzdiagramm (Reed–Kellogg, Griechisch und Hebräisch, Export als PNG/SVG) und ein Abschnitt in Bildern: Wortarten, Verbformen, Schlüsselwörter und wo sie vorkommen, Rhythmus der Verse, Satzbau und Verbindungen
 - **Griechisch und Hebräisch lernen:** Alphabet, Buchstaben-Quiz, Vokabeltrainer mit Wiederholung
 - **Zeitleiste mit Karte**, **Stammbaum** von Personen der Bibel, **Bibel-Globus** mit sechs Reisen, die Linie **von Adam bis Jesus**

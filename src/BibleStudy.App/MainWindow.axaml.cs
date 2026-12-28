@@ -546,6 +546,7 @@ public partial class MainWindow : AppWindow
             ThreadPane.SelectedVerse = null;
             FollowSentence(true);
             FollowPericope(true);
+            FollowEchoes();
             CollabNavigatedByMe();
             CollabSendLocation(focusVerse);
             _curChapterData = ch;
@@ -1267,6 +1268,7 @@ public partial class MainWindow : AppWindow
         if (TabActive(GrundtextTab)) _ = ShowGrundtextAsync(r);
         if (TabActive(GuideTab)) _ = ShowGuideAsync(r);
         FollowSentence(false);
+        FollowEchoes();
         LibraryFollowReader();
     }
 
