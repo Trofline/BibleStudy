@@ -1590,9 +1590,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     Check("parallel: below each other, the second translation is under the first", In(CellBox(9, 1)).Y > In(CellBox(9, 0)).Y + 10 && Math.Abs(In(CellBox(9, 1)).X - In(CellBox(9, 0)).X) < 1, $"{In(CellBox(9, 0))} {In(CellBox(9, 1))}");
     settingsNow.ParallelStacked = false; RunTask("RedrawChapterAsync"); Settle(500);
-    var (wide, least) = (win.Width, win.MinWidth); win.MinWidth = 0; win.Width = 460; Settle(1500);
+    var (wide, least) = (win.Width, win.MinWidth); win.MinWidth = 0; win.Width = 460; Wait(() => (bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, 8); Settle(600);
     Check("parallel: a narrow window puts them below each other by itself", (bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
-    win.Width = wide; win.MinWidth = least; Settle(1500);
+    win.Width = wide; win.MinWidth = least; Wait(() => !(bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, 8); Settle(600);
     Check("parallel: and a wide one side by side again", !(bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
     settingsNow.ParallelSync = false; RunTask("RedrawChapterAsync"); Settle(500);
     Check("parallel: each on its own, the heads stay", (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && colHeads.Children.Count == 2);
