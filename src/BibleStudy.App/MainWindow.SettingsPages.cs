@@ -212,7 +212,7 @@ public partial class MainWindow
         Group(L("Deine Geräte"), L("Synchronisiert deine Vaults zwischen deinen eigenen Geräten (PC und Handy), ohne Konto: Geräte im selben WLAN finden sich von selbst, und eine Änderung ist nach wenigen Sekunden auf dem anderen. Unterwegs geht es verschlüsselt über den BibleStudy-Server (siehe unten). Wer etwas geändert hat, gewinnt; haben beide denselben Eintrag geändert, bleibt beides erhalten."),
             Info(SyncStatus),
             Whole(SyncSteps),
-            Whole(SyncPairPanel),
+            Whole(SyncPairPanel, false, Entry(SyncShowBtn, L("QR-Code und Kopplungscode zeigen"), null)),
             Buttons(SyncSetupBtn, SyncNowBtn, SyncOffBtn),
             Field(SyncNameBox, L("Name dieses Geräts"), null)),
         Group(L("Mit einem anderen Gerät koppeln"), null,

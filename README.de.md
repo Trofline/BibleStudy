@@ -1,136 +1,132 @@
-<p align="center"><img src="src/BibleStudy.App/Assets/app.png" width="112" alt="BibleStudy-Logo"></p>
+<p align="center"><a href="README.md">English</a> · <b>Deutsch</b></p>
 
-<p align="center"><a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-read-555?style=for-the-badge"></a> <a href="README.de.md"><img alt="Deutsch" src="https://img.shields.io/badge/Deutsch-ausgew%C3%A4hlt-c9a227?style=for-the-badge"></a></p>
-
-<h1 align="center">BibleStudy</h1>
-
-<p align="center"><b>Kostenlose Bibelstudien-Software für PC und Handy.</b><br>
-Lesen, vergleichen, markieren, Notizen machen, den Grundtext studieren, Bibelstunden vorbereiten und halten.<br>
-Läuft offline. Kein Konto. Keine Werbung. Quelloffen.</p>
+<h1 align="center">
+  <a href="https://trofline.github.io/BibleStudy/"><picture><source media="(max-width: 600px)" srcset="docs/img/readme/banner-de-phone.webp"><img src="docs/img/readme/banner-de.webp" alt="BibleStudy. Allein die Schrift. Tief studiert. Kostenloses Bibelstudium für PC und Handy"></picture></a>
+</h1>
 
 <p align="center">
-  <a href="https://github.com/Trofline/BibleStudy/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Trofline/BibleStudy?color=c9a227&label=neueste"></a>
-  <a href="LICENSE"><img alt="Lizenz: MIT" src="https://img.shields.io/badge/Lizenz-MIT-blue"></a>
-  <a href="https://github.com/Trofline/BibleStudy/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Trofline/BibleStudy/actions/workflows/build.yml/badge.svg"></a>
-  <img alt="Plattformen" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android%20%C2%B7%20iPhone-555">
+  <a href="https://trofline.github.io/BibleStudy/#download"><picture><source media="(max-width: 600px)" srcset="docs/img/readme/download-de-phone.svg"><img src="docs/img/readme/download-de.svg" alt="Das volle Programm kostenlos herunterladen"></picture></a>
+  <a href="https://trofline.github.io/BibleStudy/web/"><picture><source media="(max-width: 600px)" srcset="docs/img/readme/browser-de-phone.svg"><img src="docs/img/readme/browser-de.svg" alt="Im Browser testen: ohne Installation, langsamer, kann weniger"></picture></a>
+  <a href="https://trofline.github.io/BibleStudy/"><picture><source media="(max-width: 600px)" srcset="docs/img/readme/website-de-phone.svg"><img src="docs/img/readme/website-de.svg" alt="Zur Webseite: Bilder, Video, Downloads"></picture></a>
 </p>
 
-<p align="center"><a href="https://trofline.github.io/BibleStudy/">Website</a> · <a href="https://trofline.github.io/BibleStudy/app/">Im Browser</a> · <a href="https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4">Video-Tour</a> · <a href="docs/handbuch/README.md">Handbuch</a> · <a href="https://github.com/Trofline/BibleStudy/issues">Problem melden</a></p>
+<p align="center"><b>Lesen, vergleichen, markieren, Notizen machen, den Grundtext studieren, Bibelstunden vorbereiten und halten.</b><br>
+Läuft offline. Kein Konto. Keine Werbung. Quelloffen.</p>
 
-<br>
+> [!NOTE]
+> **Die Browser-Version ist nur für einen ersten Eindruck.** Sie lädt lange, läuft langsamer, kann weniger und ist womöglich nicht so aktuell wie das Programm. Zum richtigen Studieren lade BibleStudy herunter. Für langsame Leitungen gibt es außerdem [eine kleine Version](https://trofline.github.io/BibleStudy/app/).
 
-<p align="center"><a href="https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4"><img src="docs/img/promo-poster.jpg" alt="Die einminütige Tour durch BibleStudy abspielen: Lesen, Grundtext, Querverweise, Notizen" width="900"></a><br><sub>▶ Klicken, um die einminütige Tour anzusehen (Englisch)</sub></p>
+## ⬇️ Installieren: wähle dein Gerät
 
-## ⬇️ Herunterladen: wähle dein Gerät
+<p align="center">
+  <a href="#installation-auf-windows"><img src="docs/img/readme/windows-de.svg" alt="Windows, 1 Minute"></a>
+  <a href="#installation-auf-macos"><img src="docs/img/readme/macos-de.svg" alt="macOS, 2 Minuten"></a>
+  <a href="#installation-auf-linux"><img src="docs/img/readme/linux-de.svg" alt="Linux, 2 Minuten"></a>
+  <a href="#installation-auf-android"><img src="docs/img/readme/android-de.svg" alt="Android, 1 Minute, Beta"></a>
+  <a href="#installation-auf-dem-iphone"><img src="docs/img/readme/iphone-de.svg" alt="iPhone, 15 Minuten, Beta"></a>
+</p>
 
-<table>
-  <tr>
-    <th align="center" width="20%">🪟<br>Windows</th>
-    <th align="center" width="20%">🍎<br>macOS</th>
-    <th align="center" width="20%">🐧<br>Linux</th>
-    <th align="center" width="20%">🤖<br>Android</th>
-    <th align="center" width="20%">📱<br>iPhone</th>
-  </tr>
-  <tr>
-    <td align="center"><a href="#installation-auf-windows">Anleitung</a><br><sub>1 Minute</sub></td>
-    <td align="center"><a href="#installation-auf-macos">Anleitung</a><br><sub>2 Minuten</sub></td>
-    <td align="center"><a href="#installation-auf-linux">Anleitung</a><br><sub>2 Minuten</sub></td>
-    <td align="center"><a href="#installation-auf-android">Anleitung</a><br><sub>1 Minute · Beta</sub></td>
-    <td align="center"><a href="#installation-auf-dem-iphone">Anleitung</a><br><sub>15 Minuten · Beta</sub></td>
-  </tr>
-</table>
+Jeder Knopf führt zu einer kurzen Anleitung. Alle Dateien liegen auch im **[neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest)**. PC und Handy können sich [gegenseitig synchronisieren](#geräte-synchronisieren), ohne Konto.
 
-Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest)**. PC und Handy können sich [gegenseitig synchronisieren](#geräte-synchronisieren), ohne Konto.
-
-🌐 **Erst einmal ansehen?** [BibleStudy im Browser öffnen](https://trofline.github.io/BibleStudy/app/): lesen, vergleichen, suchen, Grundtext, Querverweise und Notizen, ohne etwas zu installieren. Das ist nur eine kleine Zugabe und bei weitem nicht der Schwerpunkt: **Die App sieht anders aus, ist moderner, viel gepflegter** und kann deutlich mehr.
-
-<p align="center"><a href="#️-so-sieht-es-aus">Bilder</a> · <a href="#-was-du-damit-machen-kannst">Funktionen</a> · <a href="#-installation">Installation</a> · <a href="#geräte-synchronisieren">Synchronisieren</a> · <a href="#️-selbst-bauen">Selbst bauen</a> · <a href="#-lizenzen-und-quellen">Lizenzen</a> · <a href="#-mitmachen">Mitmachen</a></p>
+**Auf dieser Seite:** [Bilder](#️-so-sieht-es-aus) · [Funktionen](#-was-du-damit-machen-kannst) · [Hilfe](#-du-bist-nicht-allein-damit) · [Installation](#-installation) · [Synchronisieren](#geräte-synchronisieren) · [Selbst bauen](#️-selbst-bauen) · [Lizenzen](#-lizenzen-und-quellen) · [Mitmachen](#-mitmachen)<br>
+**Mehr:** [Handbuch](docs/handbuch/README.md) · [Video-Tour](https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4) · [Problem melden](https://github.com/Trofline/BibleStudy/issues)
 
 ## 🖼️ So sieht es aus
 
-<table>
-  <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-highlights-dark.webp"><img src="docs/img/pc-highlights-light.webp" alt="Johannes 15 mit Markierungen in drei Farben"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-original-dark.webp"><img src="docs/img/pc-original-light.webp" alt="Johannes 1 mit Wortstudie und den griechischen Wörtern samt Bedeutung"></picture></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Lesen und markieren</b><br><sub>Eine ruhige Seite, mit Landschaften passend zur Tageszeit</sub></td>
-    <td align="center"><b>Grundtext Wort für Wort</b><br><sub>Griechisch und Hebräisch mit Aussprache, Bedeutung und Wörterbuch</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-parallel-dark.webp"><img src="docs/img/pc-parallel-light.webp" alt="Römer 8 in drei Übersetzungen nebeneinander"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-document-dark.webp"><img src="docs/img/pc-document-light.webp" alt="Ein eigenes Dokument mit verlinkten Bibelstellen"></picture></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Übersetzungen nebeneinander</b><br><sub>Die Verse stehen auf gleicher Höhe, du liest einfach quer</sub></td>
-    <td align="center"><b>Deine eigenen Studien</b><br><sub>Tippe eine Bibelstelle, und sie verlinkt sich von selbst</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-globe-dark.webp"><img src="docs/img/pc-globe-light.webp" alt="Abrahams Reise auf dem Bibel-Globus"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-tabernacle-dark.webp"><img src="docs/img/pc-tabernacle-light.webp" alt="Das Tor der Stiftshütte in 3D"></picture></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Bibel-Globus</b><br><sub>Abraham, Mose und Paulus Station für Station folgen</sub></td>
-    <td align="center"><b>Orte in 3D (Beta)</b><br><sub>Durch die Stiftshütte, die Tempel und die Arche gehen</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-timeline-dark.webp"><img src="docs/img/pc-timeline-light.webp" alt="Zeitleiste von der Schöpfung bis zur frühen Gemeinde"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-family-dark.webp"><img src="docs/img/pc-family-light.webp" alt="Stammbaum rund um David"></picture></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Zeitleiste</b><br><sub>Ereignisse, Lebenszeiten, Könige und Propheten auf einer Linie</sub></td>
-    <td align="center"><b>Stammbaum</b><br><sub>Jede Person in der Mitte, ein Tipp auf einen Namen führt weiter</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><a href="docs/img/occurrences.png"><img src="docs/img/occurrences.png" alt="Wo ein Wort im Alten Testament vorkommt"></a></td>
-    <td width="50%"><a href="docs/img/arc.webp"><img src="docs/img/arc.webp" alt="Bogen-Diagramm der Querverweise"></a></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Wo ein Wort vorkommt</b><br><sub>Verteilung über Bücher und Kapitel auf einen Blick</sub></td>
-    <td align="center"><b>Querverweise als Bögen</b><br><sub>Wie eine Stelle mit der ganzen Bibel verbunden ist</sub></td>
-  </tr>
-</table>
+<sub>Die Webseite, das Video und die Bilder sind auf Englisch; das Programm gibt es auch auf Deutsch.</sub>
 
-**Und auf dem Handy:**
+<p align="center"><a href="https://trofline.github.io/BibleStudy/vids/BibleStudy-Promo.mp4"><img src="docs/img/promo-poster.jpg" alt="Die einminütige Tour durch BibleStudy abspielen: Lesen, Grundtext, Querverweise, Notizen"></a><br><b>▶ Die einminütige Tour ansehen</b></p>
 
-<table>
-  <tr>
-    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-john-dark.webp"><img src="docs/img/phone-john-light.webp" alt="Johannes 1 auf dem Handy"></picture></td>
-    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-highlights-dark.webp"><img src="docs/img/phone-highlights-light.webp" alt="Markierungen in Johannes 15 auf dem Handy"></picture></td>
-    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-globe-dark.webp"><img src="docs/img/phone-globe-light.webp" alt="Abrahams Reise auf dem Handy"></picture></td>
-    <td width="25%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/phone-tabernacle-dark.webp"><img src="docs/img/phone-tabernacle-light.webp" alt="Die Stiftshütte in 3D auf dem Handy"></picture></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Lesen</b></td>
-    <td align="center"><b>Markieren</b></td>
-    <td align="center"><b>Reisen</b></td>
-    <td align="center"><b>Orte in 3D</b></td>
-  </tr>
-</table>
+### Lesen und markieren
 
-<sub>Die Bilder zeigen die englische Oberfläche; das Programm gibt es auch auf Deutsch.</sub>
+Eine ruhige Seite, mit Landschaften passend zur Tageszeit.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-highlights-dark.webp"><img src="docs/img/pc-highlights-light.webp" alt="Johannes 15 mit Markierungen in drei Farben"></picture></p>
+
+### Grundtext Wort für Wort
+
+Griechisch und Hebräisch mit Aussprache, Bedeutung und Wörterbuch.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-original-dark.webp"><img src="docs/img/pc-original-light.webp" alt="Johannes 1 mit Wortstudie und den griechischen Wörtern samt Bedeutung"></picture></p>
+
+### Bibel-Globus
+
+Abraham, Mose und Paulus Station für Station folgen.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-globe-dark.webp"><img src="docs/img/pc-globe-light.webp" alt="Abrahams Reise auf dem Bibel-Globus"></picture></p>
+
+### Orte in 3D (Beta)
+
+Durch die Stiftshütte, die Tempel und die Arche gehen.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-tabernacle-dark.webp"><img src="docs/img/pc-tabernacle-light.webp" alt="Das Tor der Stiftshütte in 3D"></picture></p>
+
+### Und auf dem Handy
+
+Lesen · Markieren · Den Reisen folgen · Durch Orte in 3D gehen.
+
+<p align="center"><picture><source media="(max-width: 600px)" srcset="docs/img/readme/phones-phone.webp"><img src="docs/img/readme/phones.webp" alt="Vier Handys: Johannes 1, Markierungen in Johannes 15, Abrahams Reise und die Stiftshütte in 3D"></picture></p>
+
+<details>
+<summary><b>Mehr Bilder: Übersetzungen nebeneinander, Studien, Zeitleiste, Stammbaum, Diagramme</b></summary>
+
+### Übersetzungen nebeneinander
+
+Die Verse stehen auf gleicher Höhe, du liest einfach quer.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-parallel-dark.webp"><img src="docs/img/pc-parallel-light.webp" alt="Römer 8 in drei Übersetzungen nebeneinander"></picture></p>
+
+### Deine eigenen Studien
+
+Tippe eine Bibelstelle, und sie verlinkt sich von selbst.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-document-dark.webp"><img src="docs/img/pc-document-light.webp" alt="Ein eigenes Dokument mit verlinkten Bibelstellen"></picture></p>
+
+### Zeitleiste
+
+Ereignisse, Lebenszeiten, Könige und Propheten auf einer Linie.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-timeline-dark.webp"><img src="docs/img/pc-timeline-light.webp" alt="Zeitleiste von der Schöpfung bis zur frühen Gemeinde"></picture></p>
+
+### Stammbaum
+
+Jede Person in der Mitte, ein Tipp auf einen Namen führt weiter.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pc-family-dark.webp"><img src="docs/img/pc-family-light.webp" alt="Stammbaum rund um David"></picture></p>
+
+### Wo ein Wort vorkommt
+
+Verteilung über Bücher und Kapitel auf einen Blick.
+
+<p align="center"><a href="docs/img/occurrences.png"><img src="docs/img/occurrences.png" alt="Wo ein Wort im Alten Testament vorkommt"></a></p>
+
+### Querverweise als Bögen
+
+Wie eine Stelle mit der ganzen Bibel verbunden ist.
+
+<p align="center"><a href="docs/img/arc.webp"><img src="docs/img/arc.webp" alt="Bogen-Diagramm der Querverweise"></a></p>
+
+</details>
 
 > [!NOTE]
 > Leitgedanke ist **allein die Schrift**: Der Bibeltext steht an erster Stelle. BibleStudy bringt keine Kommentare mit; wer möchte, liest eigene Kommentare ein.
 
 ## ✨ Was du damit machen kannst
 
-| | |
-|---|---|
-| 📖 **Lesen und vergleichen** | Viele freie Übersetzungen, Parallelspalten, Unterschiede farbig markiert, mehrere Lese-Reiter, eine **Hörbibel**, die offline läuft |
-| 📥 **Eigene Bibel mitbringen** | Liest Bibeln aus über 20 Formaten und in Hunderten Sprachen, erkennt Format, Zeichensatz, Sprache und Buchnamen von selbst und **zeigt dir vor dem Speichern eine Prüfung jedes Verses** |
-| 🌄 **Schön lesen** | Lese-Stimmungen und Buchschriften, Landschaften passend zum Buch und zur Tageszeit, Dichtung in Verszeilen, ein Ruhemodus, eine Startseite, die du selbst einrichtest |
-| 🔎 **Suchen** | Wörter, Wendungen, Grundformen, Strong-Nummern, Personen und Orte, nur Worte Jesu, Themensuche, **findet halb erinnerte und falsch geschriebene Verse**, Suche in eigenen Worten, Suchbaukasten, Treffer auf der Karte oder als Graph |
-| 🏛️ **Grundtext studieren** | Griechisch und Hebräisch Wort für Wort, Strong-Wörterbuch, Grammatik jedes Wortes, Satzbau, Satzdiagramme und **Meine Übersetzung**: deine eigene Bibel, Vers für Vers aus dem Grundtext |
-| 🖍️ **Eigene Notizen** | Markierungen, Notizen, Dokumente, Ordner, Kategorien, Tags, Wiki-Links und ein Wissensgraph, in Vaults wie bei Obsidian; Handschrift und Bilder und eine **Canvas**, auf der du Verse, Notizen und Bilder frei anordnest |
-| 👥 **Bibelstunde halten** | Deine Word-/PDF-/PowerPoint-Dateien im Programm mit anklickbaren Bibelstellen, geteilte Ansicht, Handouts in acht Designs, Präsentation für Beamer und Fernseher, die Bibelstunde live auf allen Handys, Kapitel mit verteilten Rollen lesen (Erzähler, Jesus, Petrus …), Timer mit Ablauf für den Abend |
-| 🎤 **Predigten** | Editor mit Gliederung, Versen, Zeitplan, Handout, Folien und PDF-Export |
-| 📅 **Planen** | Lesepläne mit Fortschritt, Leseliste, Aufgaben, Gebetsliste |
-| 🎓 **Lernen** | Griechisches und hebräisches Alphabet, Vokabeltrainer, Verse auswendig lernen |
-| 🗺️ **Entdecken** | Durch Stiftshütte, Tempel und Arche Noah gehen, **in 3D** (Beta), Bibel-Globus mit Reisen, die Linie von Adam bis Jesus, Zeitleiste mit Karte, Stammbaum, ein Kunstwerk aus deinen gelesenen Kapiteln |
-| 🔄 **Synchronisieren und teilen** | PC und Handy synchronisieren, mit anderen zusammen studieren (verschlüsselt, ohne Konto; sprechen, Kamera, Bildschirm teilen), Ordner mit Notizen weitergeben, Sicherungen |
-| 🌱 **Leicht anfangen** | Der **Einfach-Modus** zeigt nur das Wichtigste, ein Klick holt alle Funktionen. **Strg+K** findet jede Stelle, jeden Befehl und jede Notiz |
-| 🧩 **Erweitern** | Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI (Claude Code, Gemini CLI, ChatGPT über Codex oder ein eigener API-Schlüssel von Claude, Gemini oder ChatGPT; am Handy auch Apple Intelligence oder Gemini Nano) und eine lokale HTTP-API |
+- 📖 **Lesen und vergleichen:** Viele freie Übersetzungen, Parallelspalten, Unterschiede farbig markiert, mehrere Lese-Reiter, eine **Hörbibel**, die offline läuft
+- 📥 **Eigene Bibel mitbringen:** Liest Bibeln aus über 20 Formaten und in Hunderten Sprachen, erkennt Format, Zeichensatz, Sprache und Buchnamen von selbst und **zeigt dir vor dem Speichern eine Prüfung jedes Verses**
+- 🌄 **Schön lesen:** Lese-Stimmungen und Buchschriften, Landschaften passend zum Buch und zur Tageszeit, Dichtung in Verszeilen, ein Ruhemodus, eine Startseite, die du selbst einrichtest
+- 🔎 **Suchen:** Wörter, Wendungen, Grundformen, Strong-Nummern, Personen und Orte, nur Worte Jesu, Themensuche, **findet halb erinnerte und falsch geschriebene Verse**, Suche in eigenen Worten, Suchbaukasten, Treffer auf der Karte oder als Graph
+- 🏛️ **Grundtext studieren:** Griechisch und Hebräisch Wort für Wort, Strong-Wörterbuch, Grammatik jedes Wortes, Satzbau, Satzdiagramme und **Meine Übersetzung**: deine eigene Bibel, Vers für Vers aus dem Grundtext
+- 🖍️ **Eigene Notizen:** Markierungen, Notizen, Dokumente, Ordner, Kategorien, Tags, Wiki-Links und ein Wissensgraph, in Vaults wie bei Obsidian; Handschrift und Bilder und eine **Canvas**, auf der du Verse, Notizen und Bilder frei anordnest
+- 👥 **Bibelstunde halten:** Deine Word-/PDF-/PowerPoint-Dateien im Programm mit anklickbaren Bibelstellen, geteilte Ansicht, Handouts in acht Designs, Präsentation für Beamer und Fernseher, die Bibelstunde live auf allen Handys, Kapitel mit verteilten Rollen lesen (Erzähler, Jesus, Petrus …), Timer mit Ablauf für den Abend
+- 🎤 **Predigten:** Editor mit Gliederung, Versen, Zeitplan, Handout, Folien und PDF-Export
+- 📅 **Planen:** Lesepläne mit Fortschritt, Leseliste, Aufgaben, Gebetsliste
+- 🎓 **Lernen:** Griechisches und hebräisches Alphabet, Vokabeltrainer, Verse auswendig lernen
+- 🗺️ **Entdecken:** Durch Stiftshütte, Tempel und Arche Noah gehen, **in 3D** (Beta), Bibel-Globus mit Reisen, die Linie von Adam bis Jesus, Zeitleiste mit Karte, Stammbaum, ein Kunstwerk aus deinen gelesenen Kapiteln
+- 🔄 **Synchronisieren und teilen:** PC und Handy synchronisieren, mit anderen zusammen studieren (verschlüsselt, ohne Konto; sprechen, Kamera, Bildschirm teilen), Ordner mit Notizen weitergeben, Sicherungen
+- 🌱 **Leicht anfangen:** Der **Einfach-Modus** zeigt nur das Wichtigste, ein Klick holt alle Funktionen. **Strg+K** findet jede Stelle, jeden Befehl und jede Notiz
+- 🧩 **Erweitern:** Plugins, fünf Sprachen (Deutsch, Englisch, Spanisch, Französisch, Russisch), optionale KI (Claude Code, Gemini CLI, ChatGPT über Codex oder ein eigener API-Schlüssel von Claude, Gemini oder ChatGPT; am Handy auch Apple Intelligence oder Gemini Nano) und eine lokale HTTP-API
 
 <details>
 <summary><b>Alle Funktionen im Detail</b></summary>
@@ -190,14 +186,14 @@ Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kost
 
 ### Installation auf Windows
 
-1. **`BibleStudy-Setup-x.y.z.exe`** aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
+1. **`BibleStudy-Setup-x.y.z.exe`** von der [Download-Seite](https://trofline.github.io/BibleStudy/#download) oder aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
 2. Öffnen. Keine Administratorrechte nötig. Ab dann aktualisiert sich das Programm selbst.
 
 <sub>Lieber ohne Installation? **`BibleStudy-Portable-x.y.z.zip`** nehmen, entpacken, starten. Alle Daten liegen im Ordner `Data` daneben.</sub>
 
 ### Installation auf macOS
 
-1. **`BibleStudy-macOS-arm64-x.y.z.dmg`** (Apple-Chip, M1 und neuer) oder **`BibleStudy-macOS-x64-x.y.z.dmg`** (Intel) aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
+1. **`BibleStudy-macOS-arm64-x.y.z.dmg`** (Apple-Chip, M1 und neuer) oder **`BibleStudy-macOS-x64-x.y.z.dmg`** (Intel) von der [Download-Seite](https://trofline.github.io/BibleStudy/#download) oder aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
 2. Öffnen und **BibleStudy** in **Programme** ziehen.
 3. Beim ersten Mal sperrt macOS das Programm, weil es nicht bei Apple angemeldet ist: **Systemeinstellungen** → **Datenschutz & Sicherheit** → **Trotzdem öffnen**.
 
@@ -205,7 +201,7 @@ Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kost
 
 ### Installation auf Linux
 
-1. **`BibleStudy-Linux-x64-x.y.z.tar.gz`** aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
+1. **`BibleStudy-Linux-x64-x.y.z.tar.gz`** von der [Download-Seite](https://trofline.github.io/BibleStudy/#download) oder aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
 2. Entpacken und der `README-Linux.txt` folgen.
 
 > [!NOTE]
@@ -213,7 +209,7 @@ Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kost
 
 ### Installation auf Android
 
-1. Auf dem Handy **`BibleStudy-Android-x.y.z.apk`** aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
+1. Auf dem Handy **`BibleStudy-Android-x.y.z.apk`** von der [Download-Seite](https://trofline.github.io/BibleStudy/#download) oder aus dem [neuesten Release](https://github.com/Trofline/BibleStudy/releases/latest) laden.
 2. Öffnen und die Installation erlauben. Ab dann aktualisiert sich die App selbst.
 
 ### Installation auf dem iPhone
@@ -231,10 +227,12 @@ Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kost
 >
 > Geht etwas schief, ist nichts verloren: Du fängst den Schritt einfach noch einmal an.
 
-<table>
-<tr><td>
+<details>
+<summary><b>Die 6 Schritte anzeigen</b></summary>
 
-**① SideStore aufs iPhone bringen** <sub>· am Computer · 4 Min.</sub>
+#### ① SideStore aufs iPhone bringen
+
+<sub>am Computer · 4 Min.</sub>
 
 1. Nur unter Windows: **Apple-Geräte** (Microsoft Store) oder **iTunes** installieren. Am Mac ist nichts nötig.
 2. **[iloader](https://github.com/nab138/iloader)** öffnen und das iPhone per Kabel anschließen.
@@ -242,19 +240,17 @@ Kurz gesagt: Geld. Ich bin Student und mache BibleStudy in meiner Freizeit, kost
 4. In iloader mit der Apple-ID anmelden.
 5. In der Liste der Apps **etwas nach unten scrollen** und **SideStore** wählen, die **normale Version** (nicht „Nightly“ oder „Beta“) → installieren.
 
-</td></tr>
-<tr><td>
+#### ② Der eigenen Apple-ID vertrauen
 
-**② Der eigenen Apple-ID vertrauen** <sub>· am iPhone · 1 Min.</sub>
+<sub>am iPhone · 1 Min.</sub>
 
 Ohne diesen Schritt öffnet sich SideStore nicht („Nicht vertrauenswürdiger Entwickler“). Das klingt bedrohlich, heißt aber nur: Das iPhone kennt die App noch nicht, weil sie nicht aus dem App Store kommt.
 
 **Einstellungen** → **Allgemein** → **VPN und Geräteverwaltung** → unter *Entwickler-App* deine Apple-ID (deine E-Mail-Adresse) antippen → **„… vertrauen“** → **Vertrauen**
 
-</td></tr>
-<tr><td>
+#### ③ Entwicklermodus einschalten
 
-**③ Entwicklermodus einschalten** <sub>· am iPhone · 2 Min.</sub>
+<sub>am iPhone · 2 Min.</sub>
 
 Ohne ihn öffnet iOS keine selbst installierten Apps. iOS warnt dabei, dass die Sicherheit verringert wird. Gemeint ist nur: Ab jetzt dürfen auch Apps laufen, die nicht aus dem App Store kommen, und zwar nur die, die du selbst installierst. Alles andere bleibt geschützt (siehe *Keine Sorge* oben).
 
@@ -265,19 +261,17 @@ Ohne ihn öffnet iOS keine selbst installierten Apps. iOS warnt dabei, dass die 
 > [!TIP]
 > **Kein „Entwicklermodus“ in der Liste?** Er erscheint erst, wenn SideStore installiert ist. SideStore einmal antippen (es meldet, dass der Entwicklermodus nötig ist), dann erneut nachsehen. Fehlt er immer noch, war Schritt ① nicht fertig.
 
-</td></tr>
-<tr><td>
+#### ④ LocalDevVPN installieren
 
-**④ LocalDevVPN installieren** <sub>· am iPhone · 1 Min.</sub>
+<sub>am iPhone · 1 Min.</sub>
 
 **LocalDevVPN** aus dem App Store laden, einmal öffnen und bei der VPN-Konfiguration **Erlauben** tippen.
 
 <sub>Über dieses winzige VPN auf dem Handy selbst spricht SideStore mit dem iPhone. Es schickt keine Daten irgendwohin. Selbst schalten musst du es nie, das macht Schritt ⑥.</sub>
 
-</td></tr>
-<tr><td>
+#### ⑤ In SideStore anmelden und BibleStudy installieren
 
-**⑤ In SideStore anmelden und BibleStudy installieren** <sub>· am iPhone · 3 Min.</sub>
+<sub>am iPhone · 3 Min.</sub>
 
 1. SideStore öffnen und mit der Apple-ID anmelden.
 2. Auf dem iPhone **[diesen Link](sidestore://source?url=https://trofline.github.io/BibleStudy/sidestore.json)** antippen.<br><sub>Oder in SideStore: **Sources** → **+** → `https://trofline.github.io/BibleStudy/sidestore.json`</sub>
@@ -293,33 +287,34 @@ Ohne ihn öffnet iOS keine selbst installierten Apps. iOS warnt dabei, dass die 
 > 3. Im Textfeld steht ein langer Text. **Nichts löschen und nichts anderes ändern!** Nur die Stelle `macos;` suchen und durch `Mac OS X;` ersetzen (mit Leerzeichen, großem M, O und S, Semikolon bleibt).
 > 4. Speichern und noch einmal mit der Apple-ID anmelden. Jetzt sollte es gehen.
 
-> [!IMPORTANT]
-> **SideStore fragt „App Contains Extensions“: welcher Knopf?**
->
-> **Warum die Frage kommt:** BibleStudy bringt **Widgets** mit (einen Knopf auf dem Sperrbildschirm unter der Uhr und „Vers des Tages“ auf dem Home-Bildschirm). iOS steckt Widgets in einen kleinen Zusatzteil der App, eine *App-Erweiterung* (Extension). Bei einer kostenlosen Apple-ID zählt Apple so eine Erweiterung wie eine eigene App, deshalb fragt SideStore, was damit passieren soll. Die Meldung ist auf Englisch und lautet etwa: *„Non-developer Apple IDs are limited to 3 active apps and app extensions …“* oder *„… limited to creating 10 App IDs per week …“*.
->
-> | Knopf (in dieser Reihenfolge) | Was passiert | |
-> |---|---|---|
-> | Keep App Extensions **(Use Main Profile)** | Das Widget wird mit der ID der App signiert statt mit einer eigenen. iOS übergeht es dann stillschweigend: **keine Widgets**. | ❌ |
-> | Keep App Extensions **(Register App ID for Each Extension)** | Das Widget bekommt eine eigene ID und funktioniert. Kostet 1 deiner 10 App-IDs pro Woche und einen App-Platz (siehe unten). | ✅ **diesen tippen** |
-> | Remove App Extensions | BibleStudy wird **ohne Widgets** installiert. Nimm das, wenn du den App-Platz für eine andere App brauchst. | ➖ |
-> | Choose App Extensions | Erweiterungen einzeln auswählen. Nicht nötig. | |
-> | Cancel | Es wird nichts installiert. | |
->
-> **Die Frage loswerden (einmal einstellen, dann nie wieder):** Das geht erst ab **SideStore 0.6.4** (die Versionsnummer steht in SideStore ganz unten unter *Settings*); ältere Versionen fragen immer, dann SideStore aktualisieren. In SideStore unten auf **Settings** tippen, ganz nach unten zu **ADVANCED SETTINGS** scrollen und **User Customizations** öffnen:
-> - **SideStore 0.6.4:** im Abschnitt **GENERAL** den Schalter **„Customize App Extensions“ ausschalten**. SideStore fragt dann nicht mehr und behält das Widget mit eigener ID, genau wie der zweite Knopf.
-> - **Neuere SideStore-Versionen (0.7, Nightly):** unter **„Customize Extensions“** statt *Prompt User* **„Keep All“** wählen. Das ist derselbe zweite Knopf, nur automatisch. *(„Use Main Profile“ dort nicht nehmen, sonst gibt es keine Widgets.)*
->
-> Die App selbst kann die Frage nicht abschalten: SideStore stellt sie bei jeder App mit Erweiterung, solange diese Einstellung auf „fragen“ steht.
->
-> **Nach der Installation:** BibleStudy einmal öffnen, damit das Widget etwas anzeigen kann. Dann den Finger auf dem Sperrbildschirm (oder Home-Bildschirm) halten → **Anpassen** / **Bearbeiten** → **Widgets hinzufügen** → **BibleStudy**. Steht BibleStudy noch nicht in der Liste, ein paar Minuten warten oder das iPhone neu starten: iOS bemerkt ein neues Widget manchmal erst nach einer Weile.
->
-> <sub>**Zum Zählen:** Eine kostenlose Apple-ID erlaubt 3 aktive Apps, und die Widget-Erweiterung zählt als eine davon: SideStore + BibleStudy + Widgets = 3. Sagt SideStore, dass kein Platz frei ist, entferne entweder eine andere selbst signierte App oder wähle **Remove App Extensions** (BibleStudy läuft dann ohne Widgets). Bei Updates kann SideStore wieder fragen: dann denselben Knopf tippen (oder die Frage wie oben abschalten). Die Knöpfe sind immer englisch, auch auf einem deutschen iPhone.</sub>
+**SideStore fragt „App Contains Extensions“: welcher Knopf?** Sie stehen in dieser Reihenfolge:
 
-</td></tr>
-<tr><td>
+- ❌ Keep App Extensions **(Use Main Profile)**: Das Widget wird mit der ID der App signiert statt mit einer eigenen. iOS übergeht es dann stillschweigend: **keine Widgets**.
+- ✅ Keep App Extensions **(Register App ID for Each Extension)**: **diesen tippen.** Das Widget bekommt eine eigene ID und funktioniert. Kostet 1 deiner 10 App-IDs pro Woche und einen App-Platz (siehe unten).
+- ➖ Remove App Extensions: BibleStudy wird **ohne Widgets** installiert. Nimm das, wenn du den App-Platz für eine andere App brauchst.
+- Choose App Extensions: Erweiterungen einzeln auswählen. Nicht nötig.
+- Cancel: Es wird nichts installiert.
 
-**⑥ Den fertigen Kurzbefehl hinzufügen** <sub>· am iPhone · 3 Min.</sub>
+<details>
+<summary><b>Mehr zu dieser Frage: warum sie kommt, wie du sie abschaltest, Widgets hinzufügen</b></summary>
+
+**Warum die Frage kommt:** BibleStudy bringt **Widgets** mit (einen Knopf auf dem Sperrbildschirm unter der Uhr und „Vers des Tages“ auf dem Home-Bildschirm). iOS steckt Widgets in einen kleinen Zusatzteil der App, eine *App-Erweiterung* (Extension). Bei einer kostenlosen Apple-ID zählt Apple so eine Erweiterung wie eine eigene App, deshalb fragt SideStore, was damit passieren soll. Die Meldung ist auf Englisch und lautet etwa: *„Non-developer Apple IDs are limited to 3 active apps and app extensions …“* oder *„… limited to creating 10 App IDs per week …“*.
+
+**Die Frage loswerden (einmal einstellen, dann nie wieder):** Das geht erst ab **SideStore 0.6.4** (die Versionsnummer steht in SideStore ganz unten unter *Settings*); ältere Versionen fragen immer, dann SideStore aktualisieren. In SideStore unten auf **Settings** tippen, ganz nach unten zu **ADVANCED SETTINGS** scrollen und **User Customizations** öffnen:
+- **SideStore 0.6.4:** im Abschnitt **GENERAL** den Schalter **„Customize App Extensions“ ausschalten**. SideStore fragt dann nicht mehr und behält das Widget mit eigener ID, genau wie der zweite Knopf.
+- **Neuere SideStore-Versionen (0.7, Nightly):** unter **„Customize Extensions“** statt *Prompt User* **„Keep All“** wählen. Das ist derselbe zweite Knopf, nur automatisch. *(„Use Main Profile“ dort nicht nehmen, sonst gibt es keine Widgets.)*
+
+Die App selbst kann die Frage nicht abschalten: SideStore stellt sie bei jeder App mit Erweiterung, solange diese Einstellung auf „fragen“ steht.
+
+**Nach der Installation:** BibleStudy einmal öffnen, damit das Widget etwas anzeigen kann. Dann den Finger auf dem Sperrbildschirm (oder Home-Bildschirm) halten → **Anpassen** / **Bearbeiten** → **Widgets hinzufügen** → **BibleStudy**. Steht BibleStudy noch nicht in der Liste, ein paar Minuten warten oder das iPhone neu starten: iOS bemerkt ein neues Widget manchmal erst nach einer Weile.
+
+<sub>**Zum Zählen:** Eine kostenlose Apple-ID erlaubt 3 aktive Apps, und die Widget-Erweiterung zählt als eine davon: SideStore + BibleStudy + Widgets = 3. Sagt SideStore, dass kein Platz frei ist, entferne entweder eine andere selbst signierte App oder wähle **Remove App Extensions** (BibleStudy läuft dann ohne Widgets). Bei Updates kann SideStore wieder fragen: dann denselben Knopf tippen (oder die Frage wie oben abschalten). Die Knöpfe sind immer englisch, auch auf einem deutschen iPhone.</sub>
+
+</details>
+
+#### ⑥ Den fertigen Kurzbefehl hinzufügen
+
+<sub>am iPhone · 3 Min.</sub>
 
 Der Kurzbefehl macht zwei Dinge von selbst: Er schaltet das VPN ein, wenn SideStore öffnet, und aus, wenn es schließt, und er erneuert BibleStudy alle 6 Tage, damit die App nicht abläuft.
 
@@ -329,21 +324,18 @@ Der Kurzbefehl macht zwei Dinge von selbst: Er schaltet das VPN ein, wenn SideSt
 
 **Danach einmal nachsehen, sonst läuft er womöglich nicht:** In der App **Kurzbefehle** den Kurzbefehl **BibleStudy** öffnen (lange drücken → **Bearbeiten**). Oben stehen seine zwei Auslöser, darunter die Aktionen.
 
-<img src="images/ios-shortcut-triggers.png" alt="Die zwei Auslöser des Kurzbefehls: SideStore geöffnet oder geschlossen, und um 18:00 alle 6 Tage, jeweils mit Automation an" width="300" align="right">
-
 4. **Die App neu auswählen:** In den **Aktionen** (und im ersten Auslöser) auf das Wort **SideStore** tippen → nach **SideStore** suchen → es antippen. Beim Laden des Kurzbefehls weiß das iPhone nicht sicher, welche App gemeint ist; so ist es wirklich deine.
 5. **Erster Auslöser** *„Wenn SideStore geöffnet oder geschlossen ist“*: auf den kleinen **Pfeil ⌄** daneben tippen, damit er aufklappt → **Automation** einschalten. *Benachrichtigen* darf aus bleiben.
 6. **Zweiter Auslöser** *„Um 18:00“*: ebenso aufklappen → **Ereignis: Tageszeit**, **Wiederholen: Alle 6 Tage** → **Automation** einschalten.
 7. **Fehlt ein Auslöser** (das kommt beim Laden manchmal vor), legst du ihn neu an: oben bei den Auslösern einen weiteren hinzufügen → für den ersten **App** → **SideStore** → **Geöffnet** und **Geschlossen** wählen; für den zweiten **Tageszeit** → **18:00** (oder eine andere Uhrzeit, zu der das iPhone meist an ist) → **Wiederholen: Alle 6 Tage**. Dann wie oben aufklappen und **Automation** einschalten.
 
-So soll es am Ende aussehen (Bild rechts): beide Auslöser mit **Automation** an.
+So soll es am Ende aussehen (Bild unten): beide Auslöser mit **Automation** an.
 
-<br clear="right">
+<p align="center"><img src="images/ios-shortcut-triggers.png" alt="Die zwei Auslöser des Kurzbefehls: SideStore geöffnet oder geschlossen, und um 18:00 alle 6 Tage, jeweils mit Automation an" width="300"></p>
 
 **Fertig.** Ab jetzt geht das VPN an, wenn SideStore öffnet, und aus, wenn es schließt. Alle 6 Tage signiert das iPhone BibleStudy von selbst neu, die App läuft also nie ab.
 
-</td></tr>
-</table>
+</details>
 
 #### 🔄 Updates auf dem iPhone
 
@@ -386,13 +378,30 @@ Im selben WLAN synchronisieren sich die Geräte alle paar Sekunden von selbst. E
 
 ## 🛠️ Selbst bauen
 
+<p>
+  <a href="https://github.com/Trofline/BibleStudy/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Trofline/BibleStudy?color=c9a227&label=neueste"></a>
+  <a href="LICENSE"><img alt="Lizenz: MIT" src="https://img.shields.io/badge/Lizenz-MIT-blue"></a>
+  <a href="https://github.com/Trofline/BibleStudy/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Trofline/BibleStudy/actions/workflows/build.yml/badge.svg"></a>
+</p>
+
 Du brauchst das [.NET 10 SDK](https://dotnet.microsoft.com/download). Die Pakete werden unter Windows gebaut.
 
 ```powershell
-dotnet run --project src/BibleStudy.App      # Entwicklung
-dotnet test                                  # Tests
-powershell -ExecutionPolicy Bypass -File .\tools\release.ps1 -Version 1.0.0   # Installer, Portable- und Linux/macOS-Pakete in .\release
+# Entwicklung
+dotnet run `
+  --project src/BibleStudy.App
+
+# Tests
+dotnet test
+
+# Pakete, nach .\release
+powershell `
+  -ExecutionPolicy Bypass `
+  -File .\tools\release.ps1 `
+  -Version 1.0.0
 ```
+
+Der letzte Befehl baut den Installer, die Portable-Version und die Pakete für Linux und macOS.
 
 ## 📜 Lizenzen und Quellen
 

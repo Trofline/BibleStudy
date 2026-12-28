@@ -1,0 +1,10 @@
+{
+  "name": "readme-images",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/inter": "5.0.0",
+    "opentype.js": "^2.0.0",
+    "simple-icons": "^16.42.0"
+  }
+}

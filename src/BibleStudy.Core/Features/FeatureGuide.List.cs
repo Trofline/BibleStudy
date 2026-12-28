@@ -563,7 +563,7 @@ public static partial class FeatureGuide
             new("shared-vaults", K("Vault überall mitzeigen"), "Einstellungen › Vaults › Deine Vaults",
                 K("Tippe bei einem Vault auf die drei Punkte und dann auf „In allen Vaults mitzeigen“. Sein Inhalt erscheint dann auch in allen anderen.")) { Go = "set:VaultList", Words = "gemeinsamer Vault" },
             new("sync", K("Geräte synchronisieren"), "Einstellungen › Synchronisieren",
-                K("Tippe auf „Synchronisation einrichten“ und scanne den QR-Code mit dem anderen Gerät. Danach gleichen sich Notizen, Markierungen und Fortschritt von selbst ab, ohne Konto.")) { Go = "set:SyncSetupBtn", Words = "Handy PC abgleichen QR-Code koppeln" },
+                K("Tippe auf „Synchronisation einrichten“, dann auf „Code zeigen“, und scanne den QR-Code mit dem anderen Gerät. Halte den Code geheim. Danach gleichen sich Notizen, Markierungen und Fortschritt von selbst ab, ohne Konto.")) { Go = "set:SyncSetupBtn", Words = "Handy PC abgleichen QR-Code koppeln" },
             new("sync-now", K("Jetzt synchronisieren"), "Einstellungen › Synchronisieren › Jetzt synchronisieren",
                 K("Holt und schickt sofort alle Änderungen. Warte auf die Meldung, dass alles übertragen ist, bevor du ein Gerät schließt.")) { Go = "set:SyncNowBtn", PhoneWhere = "Werkzeuge › Jetzt synchronisieren", Words = "abgleichen sofort" },
             new("sync-internet", K("Über das Internet synchronisieren"), "Einstellungen › Synchronisieren › Auch über das Internet",
