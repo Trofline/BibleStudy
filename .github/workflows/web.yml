@@ -49,6 +49,18 @@ jobs:
           git init -q -b web-build
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Browser build of ${GITHUB_SHA}"
+          push() { git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q --force "https://github.com/${GITHUB_REPOSITORY}.git" "$1"; }
+          # First only the files. jsDelivr fetches each one from here at its first request and sometimes refuses it then: every file is asked for
+          # until it comes, and only after that current.json names this build. Until then the page goes on with the one before.
+          commit=$(git rev-parse HEAD)
+          push HEAD:refs/heads/web-build-next
+          git ls-files _framework > ../files
+          for try in $(seq 1 15); do
+            xargs -P 6 -I{} sh -c 'curl -sf --retry 2 -o /dev/null "$1/$2" || echo "$2"' _ "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@$commit" {} < ../files > ../missing
+            [ -s ../missing ] || break
+            echo "try $try: $(wc -l < ../missing) files missing"; cp ../missing ../files; sleep 65
+          done
+          if [ -s ../missing ]; then echo "::error::jsDelivr does not deliver every file"; exit 1; fi
           echo "{ \"commit\": \"$(git rev-parse HEAD)\", \"source\": \"${GITHUB_SHA}\" }" > current.json
           git add current.json && git commit -q -m "Point to this build"
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q --force "https://github.com/${GITHUB_REPOSITORY}.git" web-build
+          push web-build

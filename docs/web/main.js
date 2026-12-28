@@ -20,6 +20,24 @@ async function programAt() {
   return `https://cdn.jsdelivr.net/gh/Trofline/BibleStudy@${commit}/_framework/dotnet.js`;
 }
 
+/**
+ * One file of the program. jsDelivr may refuse a file of a new build for a minute (403) and keeps that answer for as long: asked again, and with
+ * another address so the kept answer is not in the way. The browser compares every file with its checksum, whichever address it came from.
+ */
+async function load(url, integrity) {
+  for (let i = 0; ; i++) {
+    let why;
+    try {
+      const r = await fetch(i ? `${url}?again=${i}` : url, { integrity, credentials: "omit" });
+      if (r.ok) return r;
+      why = r.status;
+    } catch (e) { why = e?.message ?? e; }
+    if (i === 6) throw new Error(`${url.slice(url.lastIndexOf("/") + 1)}: ${why}`);
+    await new Promise(ok => setTimeout(ok, 1000 * 2 ** i));   // about a minute in all
+  }
+}
+
+let broken;
 async function run() {
   if (!window.WebAssembly || !navigator.locks) return fail(T("This browser is too old for BibleStudy.", "Dieser Browser ist zu alt für BibleStudy."));
   // two open pages would overwrite each other's notes
@@ -27,7 +45,9 @@ async function run() {
   if (!mine) return fail(T("BibleStudy is already open in another tab.", "BibleStudy ist schon in einem anderen Tab offen."), true);
   say(T("Loading the program …", "Das Programm wird geladen …"), T("The first time takes a while. After that it is kept in your browser.", "Beim ersten Mal dauert es etwas. Danach bleibt es in deinem Browser."));
   const { dotnet } = await import(await programAt());
-  const { getConfig, runMain, Module, setModuleImports } = await dotnet.withModuleConfig({ onDownloadResourceProgress: progress }).create();
+  const lost = new Promise((_, no) => { broken = no; });   // .NET does not end its own start when a file is missing
+  const own = (type, _, url, integrity) => type === "dotnetjs" ? null : load(url, integrity).catch(e => { broken(e); throw e; });
+  const { getConfig, runMain, Module, setModuleImports } = await Promise.race([lost, dotnet.withModuleConfig({ onDownloadResourceProgress: progress }).withResourceLoader(own).create()]);
   setModuleImports("bsweb", host);
   await useFiles(Module.FS);
   say(T("Starting …", "Wird gestartet …"));

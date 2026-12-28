@@ -16,13 +16,13 @@ async function page(req) {
 }
 /** The files of one build never change. A file whose name carries its fingerprint is the same in the next build: it is not loaded again. */
 async function program(req) {
-  const cache = await caches.open(PROGRAM), name = req.url.slice(req.url.lastIndexOf("/") + 1), stamped = /\.[a-z0-9]{10}\.\w+$/.test(name);
-  const key = stamped ? CDN + "any/" + name : req.url;
+  const cache = await caches.open(PROGRAM), url = req.url.split("?")[0], name = url.slice(url.lastIndexOf("/") + 1), stamped = /\.[a-z0-9]{10}\.\w+$/.test(name);
+  const key = stamped ? CDN + "any/" + name : url;
   const kept = await cache.match(key);
   if (kept) return kept;
   const r = await fetch(req);
   if (r.ok) try { await cache.put(key, r.clone()); } catch { /* storage full: loaded again next time */ }
-  if (r.ok && name === "dotnet.js") tidy(cache, r.clone(), req.url);
+  if (r.ok && name === "dotnet.js") tidy(cache, r.clone(), url);
   return r;
 }
 /** A new build: what it does not name any more goes. */
