@@ -511,6 +511,7 @@ public partial class MainWindow
             RefreshVaultUi();
             // the reading progress is shared by all vaults: shown again whichever vault brought it
             _read = _vault.GetReadChapters();
+            _ = PlanReminderAsync();   // read on another device: no reminder today
             ReadBtn.IsChecked = _read.Contains((_curBook, _curChapter));
             if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
             if (PlanPanel.IsEffectivelyVisible) BuildPlanUi();   // the plan shows what was read

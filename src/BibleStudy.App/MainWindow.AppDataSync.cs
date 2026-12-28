@@ -54,7 +54,7 @@ public partial class MainWindow
         nameof(AppSettings.DeepTourDone), nameof(AppSettings.TabToursSeen), nameof(AppSettings.TabToursAsked), nameof(AppSettings.ReadGesturesSeen), nameof(AppSettings.IntroSeen), nameof(AppSettings.HomeHintSeen), nameof(AppSettings.TipShown),
         nameof(AppSettings.SuggestionsSeen), nameof(AppSettings.BroadcastsSeen), nameof(AppSettings.LastSuggestionDay), nameof(AppSettings.SourcesNoticeSeen), nameof(AppSettings.ImportRefreshAsked), nameof(AppSettings.ImportRefreshDeclined),
         nameof(AppSettings.WebNoteSeen),
-        nameof(AppSettings.ReminderShownOn), nameof(AppSettings.AccentDefaultMoved), nameof(AppSettings.ParallelAlignedDefault), nameof(AppSettings.GlassLookDefaulted), nameof(AppSettings.MotionDefaulted), nameof(AppSettings.CommentaryInTextDefaulted),
+        nameof(AppSettings.ReminderShownOn), nameof(AppSettings.ReminderAsked), nameof(AppSettings.AccentDefaultMoved), nameof(AppSettings.ParallelAlignedDefault), nameof(AppSettings.GlassLookDefaulted), nameof(AppSettings.MotionDefaulted), nameof(AppSettings.CommentaryInTextDefaulted),
         nameof(AppSettings.AnimationLevel), nameof(AppSettings.CategoriesSeeded),
     };
 

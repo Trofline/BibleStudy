@@ -27,6 +27,29 @@ public class ReadingReminderTests
     }
 
     [Fact]
+    public void The_phone_is_told_the_next_days_and_leaves_out_a_day_that_is_done()
+    {
+        var time = new TimeSpan(23, 30, 0);
+        var today = DateOnly.FromDateTime(Noon);
+        Assert.Equal([Noon.Date.AddHours(23.5), Noon.Date.AddDays(1).AddHours(23.5)], ReadingReminder.Next(Noon, time, null, 2));
+        Assert.Equal(Noon.Date.AddHours(23.5), ReadingReminder.Next(Noon, time, today.AddDays(-1), 1)[0]);
+        Assert.Equal(Noon.Date.AddDays(1).AddHours(23.5), ReadingReminder.Next(Noon, time, today, 1)[0]);                  // read today
+        Assert.Equal(Noon.Date.AddDays(1).AddHours(23.5), ReadingReminder.Next(Noon.Date.AddHours(23.5), time, null, 1)[0]);   // just reminded
+        Assert.Equal(60, ReadingReminder.Next(Noon, time, null, 60).Distinct().Count());
+    }
+
+    [Fact]
+    public void The_receiver_of_the_phone_reminds_only_when_nothing_was_read_that_day()
+    {
+        var evening = Noon.Date.AddHours(23.5);
+        var today = DateOnly.FromDateTime(evening);
+        Assert.True(ReadingReminder.Due(evening, "23:30", null));
+        Assert.True(ReadingReminder.Due(evening, "23:30", today.AddDays(-1)));
+        Assert.False(ReadingReminder.Due(evening, "23:30", today));
+        Assert.False(ReadingReminder.Due(evening.AddHours(1), "23:30", null));   // came too late, the next day has begun
+    }
+
+    [Fact]
     public void Once_a_day_unless_it_was_put_off()
     {
         var evening = Noon.AddHours(8);

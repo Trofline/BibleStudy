@@ -118,8 +118,11 @@ public partial class MainWindow
         Group(L("Gelesen"), null,
             Switch(AutoReadCheck, L("Beim Weiterblättern als gelesen markieren")),
             Switch(ScrollReadCheck, L("Am Ende des Kapitels als gelesen markieren"), L("Sobald du bis zum Schluss gescrollt hast")),
-            Switch(ReminderCheck, L("Erinnerung zum Lesen"), L("Einmal am Tag, solange du heute noch kein Kapitel gelesen hast")),
-            Pick(ReminderTimeBox, L("Erinnern ab"), sub: true)),
+            Switch(ReminderCheck, L("Erinnerung zum Lesen"), AppPlatform.ReminderWhenClosed
+                ? L("Einmal am Tag, solange du heute noch kein Kapitel gelesen hast. Auch wenn die App geschlossen ist.")
+                : L("Einmal am Tag, solange du heute noch kein Kapitel gelesen hast. BibleStudy muss dafür laufen, minimiert genügt.")),
+            Pick(ReminderTimeBox, L("Erinnern ab"), sub: true),
+            Do(ReminderAllowBtn, L("Mitteilungen sind ausgeschaltet"), L("Ohne sie kommt die Erinnerung nur, während die App offen ist"), L("Erlauben"))),
         Group(L("Markieren"), null,
             Pick(SelectModeBox, L("Text auswählen")),
             Switch(SelectionPopupCheck, L("Farben gleich über dem Text zeigen"), L("Sobald du Text auswählst")),

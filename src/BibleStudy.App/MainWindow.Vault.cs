@@ -101,6 +101,7 @@ public partial class MainWindow
         RefreshHiddenXrefs();
         if (!IsGuestVault(name)) { _settings.Vault = name; SaveSettings(); }   // a guest vault is never the one that opens next time
         _read = _vault.GetReadChapters();
+        _ = PlanReminderAsync();
         _exFolder = null; _exBack.Clear();   // the explorer starts at the top of the vault just opened
         // what was cut, chosen or can be taken back there belongs to the vault left now: here the same numbers are other marks and folders
         _exUndo.Clear(); _exCut = null; _exSel.Clear(); _exAnchor = null; _trSel.Clear(); _exInTrash = false;
