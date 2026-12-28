@@ -152,7 +152,7 @@ public partial class MainWindow
         };
 
         ReaderScroll.ScrollChanged += (_, _) => MoveReaderScene();
-        InitReadingLine();
+        InitReadingProgress();
 
         // reading: mark as read at the end of the chapter
         ReaderScroll.ScrollChanged += (_, _) =>

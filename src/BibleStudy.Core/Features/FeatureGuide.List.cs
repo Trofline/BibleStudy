@@ -121,7 +121,7 @@ public static partial class FeatureGuide
             new("headings", K("Überschriften im Text"), "Einstellungen › Text und Schrift › Überschriften anzeigen",
                 K("Wähle, ob die Überschriften der Übersetzung, deine eigenen, beide oder keine erscheinen, und wie groß sie sind.")) { Go = "set:HeadingModeBox" },
             new("chapter-look", K("Kapitelanfang und Verszeilen"), "Einstellungen › Text und Schrift › Kapitel",
-                K("Hier schaltest du den großen Anfangsbuchstaben, das große Kapitel-Kopfstück, Psalmen in Verszeilen und die Leselinie am oberen Rand ein oder aus.")) { Go = "set:LargeInitialCheck", Words = "Initiale Psalmen Poesie Leselinie Dichtung" },
+                K("Hier schaltest du den großen Anfangsbuchstaben, das große Kapitel-Kopfstück, Psalmen in Verszeilen und den Lesefortschritt in der Fußzeile ein oder aus.")) { Go = "set:LargeInitialCheck", Words = "Initiale Psalmen Poesie Leselinie Lesefortschritt Dichtung" },
             new("landscape", K("Landschaften"), "Einstellungen › Landschaften › Landschaft des Buches zeigen",
                 K("Hinter dem Kapitelkopf liegt eine Landschaft passend zum Buch. Sie folgt auf Wunsch Uhrzeit, Jahreszeit und Wetter. Jeder Teil ist einzeln abschaltbar.")) { Go = "set:SceneCheck", Words = "Bild Hintergrund Wetter Jahreszeit Schnee" },
             new("quiet", K("Ruhemodus"), "Einstellungen › Landschaften › Ruhemodus jetzt ansehen",
