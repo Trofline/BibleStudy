@@ -36,7 +36,7 @@ public partial class MainWindow
             StartTimer(TimeSpan.FromMinutes(step.Minutes), false);
             var msg = L("Jetzt: {0} ({1} min).", step.Name, step.Minutes);
             StatusText.Text = msg;
-            if (timeUp) { ShowUndoToast(msg, () => { NextProgramStep(false); return Task.CompletedTask; }, L("Weiter")); Signal(); }
+            if (timeUp) { ShowUndoToast(msg, () => { NextProgramStep(false); return Task.CompletedTask; }, L("Weiter")); Signal(more: true); }
             return;
         }
         _program = null; _timerEnd = null; _timerPaused = null;
@@ -47,20 +47,16 @@ public partial class MainWindow
         Signal();
     }
 
-    /// <summary>The end of a time is seen and heard: the window comes to the front, with a short tone.</summary>
-    void Signal()
+    /// <summary>The end of a time is seen and heard: the window comes to the front, with a soft tone.</summary>
+    void Signal(bool more = false)
     {
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
-        TimerTone();
+        TimerTone(more);
     }
 
-    /// <summary>The end of a time is heard on every system (it was silent on a Mac, under Linux and on a phone); asked for by the timer itself, so also with the small tones off.</summary>
-    static void TimerTone()
-    {
-        if (OperatingSystem.IsWindows() && !SoundOut.Muted) { _ = Task.Run(() => { try { Console.Beep(880, 300); } catch (Exception) { /* no loudspeaker */ } }); return; }
-        SoundOut.Tone(BookTone.Value, 1.1);
-    }
+    /// <summary>The end of a time (or, shorter, of one part of a program); asked for by the timer itself, so also with the small tones off. As loud as the audio volume says, a little above the small tones, because nobody waits for it.</summary>
+    void TimerTone(bool more = false) => SoundOut.Tone((more ? PartTone : TimerEndTone).Value, 1.8 * LoudnessOf(_settings.SoundVolume));
 
     /// <summary>The part of the timer menu for the program: while it runs its parts with the one that is on; otherwise the parts to write.</summary>
     void AddProgramSection(StackPanel panel, Flyout flyout)

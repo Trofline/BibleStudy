@@ -83,7 +83,7 @@ Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). 
 - **Audio** (die Suche findet es auch unter „Klang“ und „Sound“):
   - **Leise Töne** beim Abhaken und wenn ein Buch fertig gelesen ist (an).
   - **Audio im Hintergrund:** Jedes Buch klingt leise nach seinem Ort, zum Beispiel Wüstenwind, See, Bach oder Feuer (aus). Es schweigt beim Vorlesen, bei der Hörbibel und in einem Gespräch.
-  - **Audio-Lautstärke** für beides, auf jedem Gerät für sich.
+  - **Audio-Lautstärke** für beides und für den Ton des Timers, auf jedem Gerät für sich. Ganz links ist alles still.
 - **Kurzes Tippen spüren** beim Markieren und Abhaken und **Vorlesen auf dem Sperrbildschirm** (nur am Handy, siehe [Kapitel 19](19-handy.md)).
 
 ## 13.8 Bibeln und Übersetzungen
@@ -192,8 +192,8 @@ Verbindet PC und Handy ohne Konto: QR-Code, Synchronisieren über das Internet o
 
 ### Uhr, Timer und Ablauf
 
-- **Uhr unten rechts**: die Uhrzeit in der Statusleiste. Ein Klick auf die Uhr stellt einen **Timer** (5 bis 90 Minuten oder eine eigene Zeit). Die Restzeit steht neben der Uhr; ein Klick darauf hält den Timer an, setzt ihn fort oder beendet ihn. Ist er abgelaufen, kommt das Fenster nach vorn und eine Leiste bietet „Noch einmal“ an.
-- **Ablauf:** Im Timer-Menü (Klick auf die Uhr) schreibst du unter **Ablauf** die Teile einer Bibelstunde mit ihrer Zeit, z. B. Lied 5, Gebet 5, Bibelarbeit 40 Minuten („Beispiel einfügen“ füllt einen Vorschlag ein). **Ablauf starten** lässt die Teile nacheinander laufen: Neben der Uhr steht der Teil, der dran ist, und seine Restzeit. Ist ein Teil um, beginnt der nächste mit einem kurzen Ton und einer Meldung. **Nächster Teil** springt vorher weiter. Der Ablauf bleibt für das nächste Mal gespeichert.
+- **Uhr unten rechts**: die Uhrzeit in der Statusleiste. Ein Klick auf die Uhr stellt einen **Timer** (5 bis 90 Minuten oder eine eigene Zeit). Die Restzeit steht neben der Uhr; ein Klick darauf hält den Timer an, setzt ihn fort oder beendet ihn. Ist er abgelaufen, erklingt ein sanfter Ton, das Fenster kommt nach vorn und eine Leiste bietet „Noch einmal“ an.
+- **Ablauf:** Im Timer-Menü (Klick auf die Uhr) schreibst du unter **Ablauf** die Teile einer Bibelstunde mit ihrer Zeit, z. B. Lied 5, Gebet 5, Bibelarbeit 40 Minuten („Beispiel einfügen“ füllt einen Vorschlag ein). **Ablauf starten** lässt die Teile nacheinander laufen: Neben der Uhr steht der Teil, der dran ist, und seine Restzeit. Ist ein Teil um, beginnt der nächste mit einem kurzen, sanften Ton und einer Meldung. **Nächster Teil** springt vorher weiter. Der Ablauf bleibt für das nächste Mal gespeichert.
 
 Der **Marker-Knopf** oben neben den To-dos schaltet die Markierungen aller Vaults ein und aus, wie der Knopf in der Markierungsliste.
 

@@ -83,7 +83,7 @@ Choose which cards the start page shows and in which order (arrows). Parts of a 
 - **Audio** (the search also finds it under “sound”):
   - **Soft tones** when ticking off and when a book is finished (on).
   - **Background audio:** each book quietly sounds like its place, for example desert wind, lake, brook or fire (off). It is silent while reading aloud, with the audio Bible and in a call.
-  - **Audio volume** for both, on each device by itself.
+  - **Audio volume** for both and for the tone of the timer, on each device by itself. All the way to the left, everything is silent.
 - **Feel a short tap** when marking and ticking off, and **reading aloud on the lock screen** (phone only, see [Chapter 19](19-phone.md)).
 
 ## 13.8 Bibles and translations
@@ -192,8 +192,8 @@ Connects your PC and phone without an account: QR code, sync over the internet o
 
 ### Clock, timer and program
 
-- **Clock at the bottom right**: the time in the status bar. A click on the clock sets a **timer** (5 to 90 minutes or a time of your own). The time left stands beside the clock; a click on it pauses, resumes or stops the timer. When it runs out, the window comes to the front and a bar offers "Again".
-- **Program:** in the timer menu (click the clock) you write the parts of a Bible study with their time under **Program**, e.g. song 5, prayer 5, Bible study 40 minutes ("Insert an example" fills in a suggestion). **Start the program** runs the parts one after the other: beside the clock you see the part that is on and its time left. When a part is over, the next begins with a short tone and a message. **Next part** skips ahead. The program is kept for next time.
+- **Clock at the bottom right**: the time in the status bar. A click on the clock sets a **timer** (5 to 90 minutes or a time of your own). The time left stands beside the clock; a click on it pauses, resumes or stops the timer. When it runs out, a soft tone sounds, the window comes to the front and a bar offers "Again".
+- **Program:** in the timer menu (click the clock) you write the parts of a Bible study with their time under **Program**, e.g. song 5, prayer 5, Bible study 40 minutes ("Insert an example" fills in a suggestion). **Start the program** runs the parts one after the other: beside the clock you see the part that is on and its time left. When a part is over, the next begins with a short, soft tone and a message. **Next part** skips ahead. The program is kept for next time.
 
 The **marker button** at the top beside the to-dos turns the marks of all vaults on and off, like the button in the list of marks.
 

@@ -19,7 +19,7 @@ public partial class MainWindow
     long _bookToneAt = -10_000;
     bool _appAway;   // the app on a phone is not in front
 
-    static readonly Lazy<short[]> TickTone = new(Soundscape.Tick), BookTone = new(Soundscape.BookDone);
+    static readonly Lazy<short[]> TickTone = new(Soundscape.Tick), BookTone = new(Soundscape.BookDone), TimerEndTone = new(Soundscape.TimerDone), PartTone = new(Soundscape.NextPart);
 
     void InitSounds()
     {

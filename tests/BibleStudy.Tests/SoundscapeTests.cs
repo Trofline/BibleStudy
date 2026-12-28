@@ -48,10 +48,28 @@ public class SoundscapeTests
     {
         var mixer = new SoundMixer();
         mixer.Play(Soundscape.Tick()); mixer.Play(Soundscape.BookDone());
-        for (var i = 0; i < 100; i++) mixer.Next();
+        for (var i = 0; i < 120; i++) mixer.Next();   // 4.8 s: a little longer than the longest of the two
         Assert.True(mixer.Silent);
         Assert.InRange(Soundscape.Tick()[^1], -40, 40);
         Assert.True(Soundscape.BookDone().Max(x => Math.Abs((int)x)) < 26000);
+    }
+
+    public static TheoryData<string> Tones => ["Tick", "BookDone", "TimerDone", "NextPart"];
+
+    static short[] Tone(string name) => name switch { "Tick" => Soundscape.Tick(), "BookDone" => Soundscape.BookDone(), "TimerDone" => Soundscape.TimerDone(), _ => Soundscape.NextPart() };
+
+    [Theory, MemberData(nameof(Tones))]
+    public void AToneIsSoftNeverABeep(string name)
+    {
+        var a = Tone(name);
+        Assert.InRange(a.Max(x => Math.Abs((int)x)) / 32768.0, 0.05, 0.27);
+        // it swells: the first 3 ms are nearly silent, and it ends in silence
+        Assert.True(a.Take(Soundscape.Rate * 3 / 1000).Max(x => Math.Abs((int)x)) < 1000);
+        Assert.InRange(a[^1], -10, 10);
+        // nothing shrill: what is left above about 2 kHz is a small part of the whole
+        double low = 0, high = 0; var k = 1 - Math.Exp(-Math.Tau * 2000 / Soundscape.Rate); double y = 0, z = 0;
+        foreach (var x in a) { y += k * (x - y); z += k * (y - z); low += z * z; high += (x - y) * (x - y); }
+        Assert.True(high < low * 0.12, $"{high / low:0.000}");
     }
 
     [Fact]
