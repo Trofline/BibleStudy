@@ -138,9 +138,10 @@
         </Border>
 
         <!-- Work tabs like in a browser: click = switch in place, drag out = loose window, drag the window back = snaps in -->
-        <Border x:Name="TabBar" DockPanel.Dock="Top" Padding="16,6,16,0" Background="{DynamicResource BsSurface}"
-                BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,0,0,1">
-            <StackPanel x:Name="TabStrip" Orientation="Horizontal" Spacing="4" />
+        <Border x:Name="TabBar" DockPanel.Dock="Top" Padding="8,6,16,0" Background="{DynamicResource BsTabStrip}"
+                BorderBrush="{DynamicResource BsTabLine}" BorderThickness="0,0,0,1">
+            <!-- the margin: room for the feet of the open tab (TabShape) -->
+            <StackPanel x:Name="TabStrip" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0" />
         </Border>
 
         <!-- Reading toolbar: what can I do with this chapter (labelled, so nothing has to be guessed) -->

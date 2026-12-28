@@ -1,4 +1,5 @@
 ﻿<Application xmlns="https://github.com/avaloniaui"
+             xmlns:local="using:BibleStudy.App"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="BibleStudy.App.App"
              Name="BibleStudy"
@@ -27,6 +28,10 @@
                     <!-- a chip over the landscape of a book: the picture shows through a little -->
                     <SolidColorBrush x:Key="BsChipGlass" Color="#B8FFFCF6" />
                     <SolidColorBrush x:Key="BsSurface" Color="#FFFCF6" />
+                    <!-- the tab strip: its ground, the tabs that are not open, the line around the open one and under the strip -->
+                    <SolidColorBrush x:Key="BsTabStrip" Color="#2E785A28" />
+                    <SolidColorBrush x:Key="BsTabBehind" Color="#66FFFCF6" />
+                    <SolidColorBrush x:Key="BsTabLine" Color="#3D3C2A10" />
                     <SolidColorBrush x:Key="BsSurface2" Color="#EFE8D8" />
                     <SolidColorBrush x:Key="BsHover" Color="#E8DFCB" />
                     <SolidColorBrush x:Key="BsBorder" Color="#E2D9C5" />
@@ -93,6 +98,9 @@
                     <SolidColorBrush x:Key="BsBackground" Color="#0F1216" />
                     <SolidColorBrush x:Key="BsChipGlass" Color="#8C1A1F27" />
                     <SolidColorBrush x:Key="BsSurface" Color="#161A20" />
+                    <SolidColorBrush x:Key="BsTabStrip" Color="#249DB8E0" />
+                    <SolidColorBrush x:Key="BsTabBehind" Color="#169DB8E0" />
+                    <SolidColorBrush x:Key="BsTabLine" Color="#40C4D4EC" />
                     <SolidColorBrush x:Key="BsSurface2" Color="#1F252D" />
                     <SolidColorBrush x:Key="BsHover" Color="#2A323D" />
                     <SolidColorBrush x:Key="BsBorder" Color="#262D37" />
@@ -401,24 +409,45 @@
         </Style>
 
         <!-- Work tabs of the main window (like the tabs of the Windows Explorer) -->
+        <!-- a tab of the tab strip: the open one is part of the page below, the others stand lower behind it (TabShape draws both) -->
         <Style Selector="Button.wtab">
-            <Setter Property="Height" Value="34" />
-            <Setter Property="Padding" Value="12,0,8,0" />
-            <Setter Property="Margin" Value="0,0,2,0" />
-            <Setter Property="CornerRadius" Value="9,9,0,0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Padding" Value="12,0,10,1" />
+            <Setter Property="ClipToBounds" Value="False" />
             <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Foreground" Value="{DynamicResource BsMuted}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <local:TabShape x:Name="PART_Shape" />
+                        <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}" Padding="{TemplateBinding Padding}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
         </Style>
-        <Style Selector="Button.wtab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource BsHover}" />
+        <Style Selector="Button.wtab /template/ local|TabShape#PART_Shape">
+            <Setter Property="Fill" Value="{DynamicResource BsTabBehind}" />
+        </Style>
+        <Style Selector="Button.wtab:pointerover /template/ local|TabShape#PART_Shape">
+            <Setter Property="Fill" Value="{DynamicResource BsHover}" />
+        </Style>
+        <Style Selector="Button.wtab:pointerover, Button.wtab.active">
             <Setter Property="Foreground" Value="{DynamicResource BsText}" />
         </Style>
-        <Style Selector="Button.wtab.active /template/ ContentPresenter#PART_ContentPresenter, Button.wtab.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource BsBackground}" />
-            <Setter Property="Foreground" Value="{DynamicResource BsText}" />
+        <Style Selector="Button.wtab.active">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="ZIndex" Value="1" />
+        </Style>
+        <Style Selector="Button.wtab.active /template/ local|TabShape#PART_Shape, Button.wtab.active:pointerover /template/ local|TabShape#PART_Shape">
+            <Setter Property="Open" Value="True" />
+            <Setter Property="Fill" Value="{DynamicResource BsBackground}" />
+            <Setter Property="Line" Value="{DynamicResource BsTabLine}" />
+            <Setter Property="Accent" Value="{DynamicResource BsAccent}" />
         </Style>
 
         <!-- Labelled toggle in the reading toolbar -->
@@ -539,6 +568,8 @@
             </Setter>
         </Style>
         <Style Selector="Button:pressed"><Setter Property="RenderTransform" Value="scale(0.95)" /></Style>
+        <!-- a tab stands on the page: smaller it would come off it -->
+        <Style Selector="Button.wtab:pressed"><Setter Property="RenderTransform" Value="scale(1)" /></Style>
         <Style Selector="Button.rail:pointerover"><Setter Property="RenderTransform" Value="scale(1.06)" /></Style>
         <Style Selector="Border.tile">
             <Setter Property="RenderTransform" Value="scale(1)" />
