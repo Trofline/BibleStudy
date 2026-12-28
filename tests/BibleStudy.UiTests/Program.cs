@@ -659,9 +659,10 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     var over = (TopLevel?)win.OwnedWindows.FirstOrDefault(w => w.IsVisible) ?? win;
     over.MouseMove(new Point(300, 300)); Pump(2); over.MouseMove(new Point(303, 301)); Pump(2);
     Check("a trembling mouse does not end it", Quiet());
-    after.SetValue(null, before);   // otherwise the watch (every five seconds) may bring it back at once
-    over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null); Settle(900);
-    Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)));
+    over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null);
+    // the page fades and is closed by a timer: no main loop runs here, so the timer must be moved on by hand
+    Wait(() => { typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); return !win.OwnedWindows.Any(w => w.IsVisible); }, 10);
+    Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)), $"{Quiet()} {win.OwnedWindows.Count(w => w.IsVisible)} {chapter}");
     after.SetValue(null, before); restLook.SetupDone = setup;
     Check("the sounds of the books are off until they are wanted", C<CheckBox>("AmbienceCheck").IsChecked == false && C<CheckBox>("SoundTonesCheck").IsChecked == true && (string)Call("WantedAmbience")! == "");
     F<AppSettings>("_settings").BookAmbience = true;
