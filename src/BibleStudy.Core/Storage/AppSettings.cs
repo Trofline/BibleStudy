@@ -371,6 +371,8 @@ public sealed class AppSettings
     public string ReminderTime { get; set; } = "19:00";
     /// <summary>The day the reminder was last shown ("yyyy-MM-dd"): it comes once a day.</summary>
     public string ReminderShownOn { get; set; } = "";
+    /// <summary>Phones: the person was asked on this device whether the reminder may come as a notification.</summary>
+    public bool ReminderAsked { get; set; }
     /// <summary>Windows: the shortcut of the whole system that brings the program forward (the combination is in KeyBindings, "bringforward"). On from the start.</summary>
     public bool GlobalHotkeyEnabled { get; set; } = true;
     /// <summary>With independent columns: the translations whose columns still scroll together (verse by verse). Empty = none.</summary>

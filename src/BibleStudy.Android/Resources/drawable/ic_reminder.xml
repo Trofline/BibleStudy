@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the open book in the status bar: Android shows only the shape, in one colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11,6.2C9.4,4.9 7,4.2 3,4.2C2.4,4.2 2,4.6 2,5.2V17.6C2,18.2 2.4,18.6 3,18.6C7,18.6 9.4,19.2 11,20.4Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M13,6.2C14.6,4.9 17,4.2 21,4.2C21.6,4.2 22,4.6 22,5.2V17.6C22,18.2 21.6,18.6 21,18.6C17,18.6 14.6,19.2 13,20.4Z" />
+</vector>

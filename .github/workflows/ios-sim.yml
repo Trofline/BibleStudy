@@ -128,6 +128,26 @@ jobs:
           xcrun simctl io "$DEV" screenshot shots/live-gone.png
           grep -hE "\[live(test)?\]" shots/console-live.txt || echo "no [live] lines"
           xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'process CONTAINS "BibleStudyWidget" OR eventMessage CONTAINS "[live]"' 2>/dev/null | tail -30 || true
+          # the reminder to read: planned by the app, shown by iOS while the app is closed (nobody can tap "Allow" here: quiet notifications, which
+          # need no question, BIBLESTUDY_REMINDTEST). Opened again, the app says how many iOS showed meanwhile
+          xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
+          remind() { SIMCTL_CHILD_BIBLESTUDY_REMINDTEST=1 SIMCTL_CHILD_BIBLESTUDY_DATADIR="$DATADIR" SIMCTL_CHILD_BIBLESTUDY_NOAUTOLOAD=1 xcrun simctl launch --console-pty "$DEV" de.trofline.biblestudy > "$1" 2>&1 & }
+          AT=$(date -v+6M +%H:%M)
+          python3 - "$DATADIR/settings.json" "$AT" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1], encoding="utf-8-sig")); s.update(ReadingReminder=True, ReminderTime=sys.argv[2], ReminderAsked=False, ReminderShownOn="")
+          json.dump(s, open(sys.argv[1], "w"))
+          PY
+          remind shots/console-remind.txt
+          T=0; until grep -q "\[remind\] planned: 60, first .* $AT" shots/console-remind.txt || [ $T -ge 240 ]; do sleep 2; T=$((T+2)); done; sleep 3
+          xcrun simctl terminate "$DEV" de.trofline.biblestudy
+          grep -h "\[remind\]" shots/console-remind.txt || true
+          until [ "$(date +%H:%M)" \> "$AT" ] || [ $T -ge 480 ]; do sleep 5; T=$((T+5)); done
+          remind shots/console-remind2.txt
+          T=0; until grep -q "\[remind\] shown while the app was closed" shots/console-remind2.txt || [ $T -ge 120 ]; do sleep 2; T=$((T+2)); done
+          grep -h "\[remind\]" shots/console-remind2.txt || true
+          grep -q "\[remind\] shown while the app was closed: 1" shots/console-remind2.txt || { echo "::error::no reminder to read while the app was closed"; touch shots/stuck; }
+          xcrun simctl terminate "$DEV" de.trofline.biblestudy 2>/dev/null || true
           cp shots/console-dark-read.txt shots/console-dark.txt
           grep -h "\[hz\]" shots/console-*.txt || echo "no [hz] lines: the display link was not set up"
           echo "---- console (dark) ----"; tail -c 2500 shots/console-dark.txt || true

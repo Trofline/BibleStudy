@@ -447,6 +447,7 @@ public partial class MainWindow : AppWindow
         _read = _vault.GetReadChapters();
         if (Home.IsVisible) Home.Show(_books, _read, Home.OpenBook);
         _ = RefreshWidgetsAsync();
+        _ = PlanReminderAsync();
         ReadBtn.IsChecked = _read.Contains((_curBook, _curChapter));
         if (changed) { if (read && !done && IsBookRead(book)) Haptics.Success(); else Haptics.Tap(); }
         if (celebrate && read && !done && IsBookRead(book)) ShowBookDone(book);

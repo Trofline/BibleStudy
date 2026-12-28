@@ -851,6 +851,7 @@
                         <CheckBox x:Name="SelectionPopupCheck" Content="Beim Auswählen von Text die Farben gleich über dem Text zeigen" />
                         <CheckBox x:Name="ReminderCheck" />
                         <ComboBox x:Name="ReminderTimeBox" />
+                        <Button x:Name="ReminderAllowBtn" IsVisible="False" />
                         <ComboBox x:Name="SelectModeBox" SelectedIndex="0">
                             <ComboBoxItem Content="Wort für Wort" />
                             <ComboBoxItem Content="Buchstabe für Buchstabe" />

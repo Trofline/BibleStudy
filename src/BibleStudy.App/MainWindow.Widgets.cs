@@ -91,6 +91,7 @@ public partial class MainWindow
         if (_books.Count == 0) { if (tries < 25) Avalonia.Threading.DispatcherTimer.RunOnce(() => OpenFromWidget(target, tries + 1), TimeSpan.FromMilliseconds(400)); return; }
         switch (target)
         {
+            case "read": _ = ReadNowAsync(); break;   // the reminder to read
             case "verse": _ = GoToDailyVerseAsync(VerseOfTheDay()); break;
             case "plan":
                 if (PlanTodayCard() is { } plan) plan.Go();

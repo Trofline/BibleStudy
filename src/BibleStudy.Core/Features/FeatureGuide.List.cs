@@ -478,7 +478,7 @@ public static partial class FeatureGuide
             new("own-plan", K("Eigener Leseplan"), "Planen › Lesepläne",
                 K("Bestimme das erste und das letzte Buch und die Zahl der Tage. Das Programm verteilt die Kapitel. Den Plan kannst du auch drucken.")) { Go = "tab:plans", Words = "selbst erstellen" },
             new("reminder", K("Erinnerung zum Lesen"), "Einstellungen › Lesen und Markieren › Erinnerung zum Lesen",
-                K("Wähle eine Uhrzeit. Hast du bis dahin noch nichts gelesen, erinnert dich das Programm. Es muss dafür geöffnet sein.")) { Go = "set:ReminderCheck", Words = "Benachrichtigung täglich Uhrzeit" },
+                K("Wähle eine Uhrzeit. Hast du bis dahin noch nichts gelesen, erinnert es dich: am Handy als Mitteilung, auch bei geschlossener App. Am PC muss BibleStudy dafür laufen, minimiert genügt.")) { Go = "set:ReminderCheck", Words = "Benachrichtigung täglich Uhrzeit" },
             new("reading-list", K("Leseliste"), "Planen › Leseliste",
                 K("Sammle Verse, die du der Reihe nach durchgehen willst. Hinzufügen geht im Menü zum Vers unter „Mehr mit diesem Vers“.")) { Go = "tab:queue", Words = "Warteschlange Verse der Reihe nach" },
             new("reading-list-run", K("Leseliste durchgehen"), "Planen › Leseliste › Starten",

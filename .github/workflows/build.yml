@@ -85,6 +85,8 @@ jobs:
             if grep -aqF "$c" /tmp/apk/classes*.dex; then echo "found $c"; else echo "::error::missing in the app: $c"; BAD=1; fi
           done
           test -z "$BAD"
+      - name: Check that the reminder to read comes while the app is closed (emulator)
+        run: tests/android-reminder.sh "$(find src/BibleStudy.Android/bin/Release -name '*-Signed.apk' | head -1)"
 
   # The Mac jobs use GitHub's Intel Macs: its arm64 Macs ran out, jobs waited for an hour and were then given up.
   iphone:
