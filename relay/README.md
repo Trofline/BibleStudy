@@ -42,7 +42,7 @@ It also collects **errors the program reports by itself**, only from people who 
   20 issue numbers and answers only for issues whose hash matches (others count as gone), with only the comments of the owner and
   maintainers (`OWNER`, `MEMBER`, `COLLABORATOR`), never those of strangers or bots. At most 30 questions an hour from one address,
   1500 an hour in all; the same token is enough (*Issues: Read and write* includes reading).
-- **Error reports hold nothing personal and are not public.** A report is made of single names of the program (kind of error, methods, source file, buttons), version and system; the relay checks each part against a strict form and refuses everything else (`src/errors.js`). It stores no address and no code of a device, only how often an error came, with which versions and systems. They are read as issues of a private repository; before it writes there, the relay asks GitHub whether the repository is private and otherwise sends nothing. In the relay an entry goes 90 days after it last came; the issues stay until you delete them. At most 20 requests an hour from one address and 3000 reports a day in all.
+- **Error reports hold nothing personal and are not public.** A report is made of single names of the program (kind of error, methods, source file, buttons), version and system; the relay checks each part against a strict form and refuses everything else (`src/errors.js`). It stores no address and no code of a device, only how often an error came, with which versions and systems. They are read as issues of a private repository; only a workflow of that repository can fetch them, and only while it is private. In the relay an entry goes 90 days after it last came; the issues stay until you delete them. At most 20 requests an hour from one address and 3000 reports a day in all.
 - **Limits against misuse:** at most five people per room, at most 256 KB per message, people who vanish are removed after about a minute.
 - **No bill by surprise:** on the free Workers plan, Cloudflare simply refuses requests for the rest of the day once the daily limit is
   reached. There is no credit card on the free plan.
@@ -84,19 +84,18 @@ Never put the token into a file, a commit, the app or a chat.
 
 ## Error reports: set up once
 
-1. On GitHub, create a **private** repository `BibleStudy-errors` (the name is `ERRORS_REPO` in `wrangler.toml`).
-2. On GitHub, open the token of the feedback (*Settings → Developer settings → Fine-grained tokens*), *Edit*, and add `BibleStudy-errors` under
-   *Only select repositories*. The token itself stays the same, so the Worker needs no new secret.
-3. In `relay/`:  `npx wrangler deploy`
+1. On GitHub, create a **private** repository, e.g. `BibleStudy-errors`, and put its number into `wrangler.toml` as `ERRORS_REPO_ID`
+   (`gh api repos/OWNER/BibleStudy-errors --jq .id`).
+2. In `relay/`:  `npx wrangler deploy`
+3. Put the two files of [`errors-repo`](errors-repo) into the private repository: `issues.mjs` at the top, `issues.yml` in `.github/workflows/`.
+   Its address of the relay (`RELAY`) must be yours. The first run starts by itself.
 
-If you prefer a token of its own for the error reports (only `BibleStudy-errors`, *Issues: Read and write*), set it with
-`npx wrangler secret put ERRORS_TOKEN`; it then goes before the other one.
+No token and no key is needed, and nothing expires: the workflow shows the relay the pass that GitHub signs for each run (OpenID Connect),
+and the relay answers only this repository, on its main branch, and only while it is private.
 
-The same error is one issue with a count, there about a minute after the first report and brought up to date at most once an hour; at most 20 new
-issues a day (the others wait). Close an issue when the error is settled: it opens again only when a version newer than all before still has it.
-Closed as *not planned* it stays closed. GitHub sends you no notice of these issues, because they are opened with your own token.
-
-Without a token the reports wait in the relay. When GitHub refuses (token expired, repository public), the relay tries again every hour.
+Every two hours the workflow fetches what is new; *Actions → Error reports → Run workflow* does it at once. The same error is one issue with a
+count; at most 20 new issues a day (the others wait). Close an issue when the error is settled: it opens again only when a version newer than all
+before still has it. Closed as *not planned* it stays closed. When the workflow does not run, the reports wait in the relay, up to 90 days.
 
 ## Test locally
 

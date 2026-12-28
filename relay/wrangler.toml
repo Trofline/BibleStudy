@@ -22,7 +22,7 @@ class_name = "Gate"
 name = "KEYS"
 class_name = "Key"
 
-# the errors the programs send by themselves (one for all). They become issues of ERRORS_REPO below
+# the errors the programs send by themselves (one for all). A private repository fetches them, see ERRORS_REPO_ID below
 [[durable_objects.bindings]]
 name = "REPORTS"
 class_name = "Reports"
@@ -30,9 +30,8 @@ class_name = "Reports"
 # Feedback without a GitHub account opens issues here. The token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
 [vars]
 GITHUB_REPO = "Trofline/BibleStudy"
-# The error reports open issues here. It must be a private repository (the relay checks). GITHUB_TOKEN needs access to it too,
-# or it gets a secret of its own:  npx wrangler secret put ERRORS_TOKEN
-ERRORS_REPO = "Trofline/BibleStudy-errors"
+# The number of the private repository that may fetch the error reports (Trofline/BibleStudy-errors, see README.md):  gh api repos/OWNER/NAME --jq .id
+ERRORS_REPO_ID = "1514026266"
 
 # SQLite-backed Durable Objects are part of the free Workers plan
 [[migrations]]
