@@ -22,7 +22,8 @@ public interface ISyncVaults
 /// <summary>
 /// The translations a person imported on this device (not those from the internet or a plugin: every device has those by itself).
 /// They go to the other devices when they are missing there, as the program's own .txt format (see <see cref="Import.BibleTextFile"/>), packed with gzip.
-/// A translation is known by its name; one that is on both sides is never overwritten.
+/// A translation is known by its name; one that is on both sides is not overwritten, except by the same one that was read again with a better import
+/// (it goes over under a name of its own, see <see cref="LocalBibles.IsRenewed"/>).
 /// </summary>
 public interface ISyncBibles
 {

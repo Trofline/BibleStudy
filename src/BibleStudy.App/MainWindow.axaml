@@ -900,6 +900,7 @@
                         <Button x:Name="ImportBibleBtn" Content="Datei wählen …" />
                         <ComboBox x:Name="LocalBibleBox" PlaceholderText="Importierte Übersetzungen" />
                         <Button x:Name="RemoveBibleBtn" Content="Entfernen" />
+                        <Button x:Name="ReimportBtn" IsVisible="False" />
                         <Button x:Name="ExportBibleTxtBtn" Content="Aktuelle Übersetzung als TXT exportieren …"
                         ToolTip.Tip="Speichert die Übersetzung, die du gerade liest, vollständig als .txt: mit Strong-Nummern, Fußnoten, Überschriften und Worten Jesu. Der Import liest die Datei genau so wieder ein." />
                         <TextBlock x:Name="ImportBibleInfo" Classes="caption" TextWrapping="Wrap" />

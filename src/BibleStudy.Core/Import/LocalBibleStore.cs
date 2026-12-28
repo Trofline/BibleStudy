@@ -47,10 +47,13 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
             CREATE INDEX IF NOT EXISTS notes_pos ON notes(translation, book, chapter);
             CREATE TABLE IF NOT EXISTS headings(translation TEXT, book TEXT, chapter INT, verse INT, ord INT, text TEXT, level INT);
             CREATE INDEX IF NOT EXISTS headings_pos ON headings(translation, book, chapter);
+            CREATE TABLE IF NOT EXISTS choices(translation TEXT, book TEXT, chapter INT, verse INT, was TEXT, kept TEXT, PRIMARY KEY(translation,book,chapter,verse));
             """);
         // which import made a translation and which file it came from (an older database has neither)
         // the direction of its script and the names of the books as the file writes them; the last verse where several stand together ("1–3")
-        foreach (var (table, column) in new[] { ("translations", "source TEXT"), ("translations", "importer INT"), ("translations", "rtl INT"), ("translations", "book_names TEXT"), ("verses", "end_verse INT") })
+        // files and charset: how it was imported (ImportOptions); made: the import that really made the text (a copy from another device: null until it is renewed);
+        // renewed: read again here or on another device; tried: the import that could not make it better
+        foreach (var (table, column) in new[] { ("translations", "files TEXT"), ("translations", "charset TEXT"), ("translations", "made INT"), ("translations", "renewed INT"), ("translations", "tried INT"), ("translations", "source TEXT"), ("translations", "importer INT"), ("translations", "rtl INT"), ("translations", "book_names TEXT"), ("verses", "end_verse INT") })
             try { Exec($"ALTER TABLE {table} ADD COLUMN {column}"); } catch (SqliteException) { /* already there */ }
     }
 
@@ -63,10 +66,39 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
     public const int CurrentImporter = 4;
 
     /// <summary>A stored translation that was made by an older import.</summary>
-    public sealed record Outdated(string Id, string Name, string Language, string? Source);
+    /// <param name="Tried">This import read it again already and did not make it better: the old text stayed.</param>
+    public sealed record Outdated(string Id, string Name, string Language, string? Source)
+    {
+        /// <summary>All its files; empty = not remembered.</summary>
+        public IReadOnlyList<string> Files { get; init; } = [];
+        public string? Charset { get; init; }
+        public int Importer { get; init; }
+        public bool Tried { get; init; }
+    }
 
-    public List<Outdated> GetOutdated() => Query("SELECT id,name,language,source FROM translations WHERE COALESCE(importer,0) < $v ORDER BY name", c => c.Parameters.AddWithValue("$v", CurrentImporter),
-        r => new Outdated(r.GetString(0), r.GetString(1), r.GetString(2), r.IsDBNull(3) ? null : r.GetString(3)));
+    public List<Outdated> GetOutdated() => Query("SELECT id,name,language,source,files,charset,COALESCE(importer,0),COALESCE(tried,0) FROM translations WHERE COALESCE(importer,0) < $v ORDER BY name", c => c.Parameters.AddWithValue("$v", CurrentImporter),
+        r =>
+        {
+            var source = r.IsDBNull(3) ? null : r.GetString(3);
+            return new Outdated(r.GetString(0), r.GetString(1), r.GetString(2), source)
+            {
+                Files = !r.IsDBNull(4) && JsonSerializer.Deserialize<List<string>>(r.GetString(4)) is { Count: > 0 } files ? files : source is { Length: > 0 } ? [source] : [],
+                Charset = r.IsDBNull(5) ? null : r.GetString(5), Importer = r.GetInt32(6), Tried = r.GetInt32(7) >= CurrentImporter,
+            };
+        });
+
+    /// <summary>The import read this translation again and its old text stayed.</summary>
+    public void MarkTried(string id) => Exec("UPDATE translations SET tried=$v WHERE id=$i", c => { c.Parameters.AddWithValue("$v", CurrentImporter); c.Parameters.AddWithValue("$i", id); });
+
+    /// <summary>What the person decided about single verses when the translation was imported.</summary>
+    public List<ImportChoice> ChoicesOf(string id) => Query("SELECT book,chapter,verse,was,kept FROM choices WHERE translation=$i", c => c.Parameters.AddWithValue("$i", id),
+        r => new ImportChoice(r.GetString(0), r.GetInt32(1), r.GetInt32(2), r.GetString(3), r.GetString(4)));
+
+    /// <summary>The translations that were read again after an update of the import, each with the import that did it (for the other devices).</summary>
+    public List<(string Id, string Name, int Made)> Renewed() => Query("SELECT id,name,made FROM translations WHERE renewed=1 AND made IS NOT NULL ORDER BY name", _ => { }, r => (r.GetString(0), r.GetString(1), r.GetInt32(2)));
+
+    /// <summary>The import that made the text of this translation; 0 = not known (it came from another device).</summary>
+    public int MadeBy(string id) => Query("SELECT COALESCE(made, CASE WHEN source IS NOT NULL THEN importer END, 0) FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", id), r => r.GetInt32(0)).FirstOrDefault();
 
     public static bool Owns(string translationId) => translationId.StartsWith(Prefix, StringComparison.Ordinal);
 
@@ -213,9 +245,20 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
         JsonSerializer.Deserialize<List<SegmentDto>>(json)!.Select(d => new Segment(d.T ?? "", d.J == true, d.S, d.N, Line: d.L ?? 0)).ToList();
 
     /// <summary>Stores a parsed Bible (replacing one with the same id) and returns its translation id.</summary>
-    public string Save(ParsedBible bible, string? sourcePath = null)
+    /// <param name="options">How it was imported; null = as remembered.</param>
+    /// <param name="choices">What the person decided about single verses; null = as remembered.</param>
+    public string Save(ParsedBible bible, string? sourcePath = null, ImportOptions? options = null, IReadOnlyCollection<ImportChoice>? choices = null) =>
+        IdFor(bible) is var id && sourcePath is null && options is null
+            ? Write(id, bible, null, null, choices, null, false)
+            // (a copy of an older import that is imported again by hand was read again as well)
+            : Write(id, bible, sourcePath ?? options?.Files.FirstOrDefault(), options, choices, CurrentImporter, GetOutdated().Any(o => o.Id == id));
+
+    /// <summary>Puts a better reading in the place of a translation that is here: the id stays, and with it all marks, notes and changed verses.</summary>
+    /// <param name="options">The files it was read from now; null when the text came from another device.</param>
+    public void Renew(string id, ParsedBible bible, ImportOptions? options, int made = CurrentImporter) => Write(id, bible, options?.Files.FirstOrDefault(), options, null, made, true);
+
+    string Write(string id, ParsedBible bible, string? sourcePath, ImportOptions? options, IReadOnlyCollection<ImportChoice>? choices, int? made, bool renewed)
     {
-        var id = IdFor(bible);
         using var con = Open();
         using var tx = con.BeginTransaction();
         void Run(string sql, params (string, object)[] args)
@@ -225,7 +268,10 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
             cmd.ExecuteNonQuery();
         }
         Run("DELETE FROM verses WHERE translation=$i", ("$i", id)); Run("DELETE FROM notes WHERE translation=$i", ("$i", id)); Run("DELETE FROM headings WHERE translation=$i", ("$i", id));
-        Run("INSERT OR REPLACE INTO translations(id,name,short_name,language,imported,source,importer,rtl,book_names) VALUES($i,$n,$s,$l,$d,COALESCE($f,(SELECT source FROM translations WHERE id=$i)),$v,$r,$b)",
+        string Had(string column) => $"(SELECT {column} FROM translations WHERE id=$i)";
+        Run($"INSERT OR REPLACE INTO translations(id,name,short_name,language,imported,source,importer,rtl,book_names,files,charset,made,renewed) VALUES($i,$n,$s,$l,$d,COALESCE($f,{Had("source")}),$v,$r,$b,"
+            + (options is null ? $"{Had("files")},{Had("charset")}" : "$fs,$cs") + $",COALESCE($m,{Had("made")}),MAX($w,COALESCE({Had("renewed")},0)))",
+            ("$fs", options is null ? DBNull.Value : JsonSerializer.Serialize(options.Files)), ("$cs", (object?)options?.Charset ?? DBNull.Value), ("$m", (object?)made ?? DBNull.Value), ("$w", renewed ? 1 : 0),
             ("$i", id), ("$n", bible.Name), ("$s", bible.ShortName), ("$l", bible.LanguageCode), ("$d", DateTime.UtcNow.ToString("o")), ("$f", (object?)sourcePath ?? DBNull.Value), ("$v", CurrentImporter),
             ("$r", LanguageGuess.IsRightToLeft(string.Concat(bible.Verses.Take(40).SelectMany(v => v.Segments).Select(s => s.Text))) ? 1 : 0), ("$b", bible.BookNames is { Count: > 0 } names ? JsonSerializer.Serialize(names) : DBNull.Value));
         using (var ins = con.CreateCommand())
@@ -254,6 +300,11 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
             var order = 0;
             foreach (var (book, chapter, verse, text) in bible.Headings) { pb.Value = book; pc.Value = chapter; pv.Value = verse; po.Value = order++; px.Value = text; ins.ExecuteNonQuery(); }
         }
+        if (choices is not null)
+        {
+            Run("DELETE FROM choices WHERE translation=$i", ("$i", id));
+            foreach (var c in choices) Run("INSERT OR REPLACE INTO choices VALUES($i,$b,$c,$v,$w,$k)", ("$i", id), ("$b", c.Book), ("$c", c.Chapter), ("$v", c.Verse), ("$w", c.Read), ("$k", c.Kept));
+        }
         tx.Commit();
         return id;
     }
@@ -277,14 +328,15 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
         return id;
     }
 
-    static readonly (string Table, string Column)[] OwnTables = [("translations", "id"), ("verses", "translation"), ("notes", "translation"), ("headings", "translation")];
+    static readonly (string Table, string Column)[] OwnTables = [("translations", "id"), ("verses", "translation"), ("notes", "translation"), ("headings", "translation"), ("choices", "translation")];
 
     // (by name: a database that grew over the versions has its columns in another order)
     static string Columns(string table) => table switch
     {
-        "translations" => "id,name,short_name,language,imported,source,importer,rtl,book_names",
+        "translations" => "id,name,short_name,language,imported,source,importer,rtl,book_names,made,renewed",
         "verses" => "translation,book,chapter,verse,segs,end_verse",
         "notes" => "translation,book,chapter,note_id,verse,text",
+        "choices" => "translation,book,chapter,verse,was,kept",
         _ => "translation,book,chapter,verse,ord,text,level",
     };
 
@@ -328,6 +380,7 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
     {
         Exec("DELETE FROM verses WHERE translation=$i", c => c.Parameters.AddWithValue("$i", translationId));
         Exec("DELETE FROM notes WHERE translation=$i", c => c.Parameters.AddWithValue("$i", translationId));
+        Exec("DELETE FROM choices WHERE translation=$i", c => c.Parameters.AddWithValue("$i", translationId));
         Exec("DELETE FROM headings WHERE translation=$i", c => c.Parameters.AddWithValue("$i", translationId));
         Exec("DELETE FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", translationId));
     }

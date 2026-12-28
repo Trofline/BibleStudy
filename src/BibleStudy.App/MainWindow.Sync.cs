@@ -164,7 +164,8 @@ public partial class MainWindow
                 _lan.Contacted += name => Dispatcher.UIThread.Post(() => Greet(name));
                 // the imported translations and the read-in commentaries (in the network at home and through the mailbox on the internet)
                 _lan.Bibles = new SyncLibrary(
-                    new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); ForgetTexts(id); })),
+                    new LocalBibles(_local, id => Dispatcher.UIThread.Post(() => { _store.ForgetTranslation(id); ForgetTexts(id); }),
+                        id => Dispatcher.UIThread.Post(async () => { _store.ForgetTranslation(id); ForgetTexts(id); await RealignMarksAsync(id); })),
                     new LocalCommentaries(_ownCommentaries, id => Dispatcher.UIThread.Post(() => _commentaryIndex.Remove(id))));
                 _lan.BiblesReceived += names => Dispatcher.UIThread.Post(() => OnBiblesReceived(names));
                 AttachNet();
@@ -388,7 +389,7 @@ public partial class MainWindow
         try
         {
             var commentaries = names.Where(n => n.StartsWith(LocalCommentaries.Prefix, StringComparison.Ordinal)).Select(n => n[LocalCommentaries.Prefix.Length..]).ToList();
-            var bibles = names.Where(n => !n.StartsWith(LocalCommentaries.Prefix, StringComparison.Ordinal)).ToList();
+            var bibles = names.Where(n => !n.StartsWith(LocalCommentaries.Prefix, StringComparison.Ordinal)).Select(LocalBibles.PlainName).Distinct().ToList();
             if (commentaries.Count > 0) { _commentaries = []; LoadCommentaryList(); }
             if (bibles.Count > 0) { await RefreshLocalBibleBoxAsync(); await ReloadTranslationsAsync(null); }
             StatusText.Text = bibles.Count == 0
