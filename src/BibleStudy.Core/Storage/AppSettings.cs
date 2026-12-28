@@ -152,6 +152,8 @@ public sealed class AppSettings
     public double HeadingScale { get; set; } = 1.1;
     /// <summary>The import version for which the question "read the imported Bibles again?" was answered (so it comes once per import version).</summary>
     public int ImportRefreshAsked { get; set; }
+    /// <summary>The import version for which the person said that the imported Bibles stay as they are.</summary>
+    public int ImportRefreshDeclined { get; set; }
     public string SubMarkColor { get; set; } = "";   // color of a sub-mark inside a marked verse; "" = the accent color of the program
     public string SelectionColor { get; set; } = "Accent";   // "Accent" (the accent color of the program), "Gray" or "Blue"
     public string DarkBackground { get; set; } = "Nachtblau";   // one of the dark backgrounds (see MainWindow.Qol)

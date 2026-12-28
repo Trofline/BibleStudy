@@ -117,6 +117,8 @@ If your Bible counts verses differently from others (for example in the Psalms o
 
 **Limits:** in PDFs and designed books, recognizing chapters and verses is an estimate, so look at the report more closely there. **Correct with AI** and **Save check report for an AI** help with the rest. If a verse is already missing in the file, nobody can add it, but BibleStudy tells you. Scanned PDFs without text and copy-protected files (for example Kindle) are not read.
 
+**After an update of the import:** if BibleStudy reads files better than when you imported yours, it asks once at the start. One yes reads **all** imported Bibles again, the way you imported them then: name, language, character set, corrections, changed verses, highlights and notes stay, and a backup is made first. If a file is gone, you are asked for it at the start. If the new text were worse, the old one stays. Your other synchronized devices get the better text too. What is left over is reminded of at the next start; you can also do it with **Update old imports**.
+
 Imported translations stay on your computer, for your private use only, and can be **removed** again under "Imported translations". **Export the translation as TXT** writes the open translation as a text file.
 
 ### Download and read offline

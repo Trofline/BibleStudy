@@ -871,7 +871,7 @@ public sealed class LanSync : IDisposable
 
     /// <summary>The file of a translation (or commentary) in the mailbox: named by a hash of its name, so a device sees without loading it whether it has it.</summary>
     public static string BibleFileName(string name) =>
-        BibleFilePrefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(name)))[..24].ToLowerInvariant() + ".bin";
+        BibleFilePrefix + (LocalBibles.IsRenewed(name) ? "z" : "") + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(name)))[..24].ToLowerInvariant() + ".bin";
 
     /// <summary>Name and packed content in one file (as it goes over the network): the length of the name, the name, the content.</summary>
     public static byte[] BiblePayload(string name, byte[] packed)
@@ -904,7 +904,8 @@ public sealed class LanSync : IDisposable
         try
         {
             var mine = library.Names().ToDictionary(BibleFileName, n => n, StringComparer.Ordinal);
-            foreach (var (dev, f) in theirs)
+            // (a translation that was read again comes after the plain ones, see BibleFileName: it takes the place of a copy that is here)
+            foreach (var (dev, f) in theirs.OrderBy(t => t.File.Name, StringComparer.Ordinal))
             {
                 var key = prefix + "bible|" + dev + "|" + f.Name;
                 bool seen; lock (_cfg.Done) seen = _cfg.Done.ContainsKey(key);
