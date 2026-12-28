@@ -59,6 +59,27 @@ public sealed class LanSync : IDisposable
 
     ISyncBibles? ActiveBibles => _cfg.Bibles ? Bibles : null;
 
+    /// <summary>
+    /// The files of the materials folder (null = they stay here). They only go from device to device in the same network, never into a mailbox (too big for it),
+    /// and only when both devices list theirs.
+    /// </summary>
+    public ISyncBibles? Materials { get; set; }
+
+    /// <summary>Files of the materials that came from another device.</summary>
+    public event Action<IReadOnlyList<string>>? MaterialsReceived;
+
+    /// <summary>In the messages a file of the materials is told from a translation by this (never sent to a device that does not list materials).</summary>
+    const string MaterialPrefix = "material\u001f";
+
+    static bool IsMaterial(string name, out string inner)
+    {
+        inner = name.StartsWith(MaterialPrefix, StringComparison.Ordinal) ? name[MaterialPrefix.Length..] : name;
+        return inner.Length != name.Length;
+    }
+
+    /// <summary>Files a device could not take (its storage is full, say): not offered again until the next start.</summary>
+    readonly ConcurrentDictionary<string, bool> _refused = new();
+
     public int Port { get; private set; }
     public bool Running => _cts is not null;
     public IReadOnlyCollection<SyncPeer> Peers => [.. _peers.Values.Where(p => p.Seen > DateTime.UtcNow.AddMinutes(-2))];
@@ -339,14 +360,15 @@ public sealed class LanSync : IDisposable
                 var asker = ""; var askerName = "";
                 int got = 0, gave = 0, bibles = 0;
                 var given = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // the state in which each vault went to the asking device
-                var gotBibles = new List<string>();
+                var gotBibles = new List<string>(); var gotMaterials = new List<string>();
+                var askerRenews = false;
                 PeerClock? clock = null;
                 while (await ch.Receive(limit.Token) is { } msg)
                 {
                     switch (msg.Type)
                     {
                         case MsgList:
-                            if (ReadInfo(msg.Data) is { } asked) asker = asked.Id;
+                            if (ReadInfo(msg.Data) is { } asked) { asker = asked.Id; askerRenews = asked.Renews; }
                             if (c.Client.RemoteEndPoint is IPEndPoint remote && ReadInfo(msg.Data) is { Port: > 0 } who) _cfg.RememberHost(remote.Address, who.Port, _cfgPath);   // so that it can be found again without the call-out
                             var list = ListPayload();
                             clock = new PeerClock(ReadInfo(msg.Data)?.Now);
@@ -361,7 +383,7 @@ public sealed class LanSync : IDisposable
                                     }
                             // translations both have: a deletion on one side later is not undone from the other
                             if (asker.Length > 0 && ActiveBibles is { } here && ReadInfo(msg.Data) is { Bibles: { } theirBibles })
-                                foreach (var n in here.Names().Intersect(theirBibles, StringComparer.Ordinal)) MarkBible(asker, n);
+                                foreach (var n in here.Names().Intersect(theirBibles, StringComparer.Ordinal)) MarkBible(asker, n, true);
                             // answered only now: the other device takes the round as done with this answer, and its next one (with a deletion) must find the base above
                             await ch.Send(MsgList, list, limit.Token);
                             if (ReadInfo(msg.Data) is { Name.Length: > 0 } caller)
@@ -385,10 +407,16 @@ public sealed class LanSync : IDisposable
                         case MsgGetBible:
                         {
                             var name = Encoding.UTF8.GetString(msg.Data);
+                            if (IsMaterial(name, out var wanted))
+                            {
+                                if (Materials is not { } files || await files.ExportAsync(wanted) is not { } content) { await ch.Send(MsgNone, [], limit.Token); break; }
+                                await ch.Send(MsgBible, content, limit.Token);
+                                break;
+                            }
                             var packed = ActiveBibles is { } bs && bs.Names().Contains(name, StringComparer.Ordinal) ? await bs.ExportAsync(name) : null;
                             if (packed is null) { await ch.Send(MsgNone, [], limit.Token); break; }
                             await ch.Send(MsgBible, packed, limit.Token);
-                            if (asker.Length > 0) MarkBible(asker, name);
+                            if (asker.Length > 0) MarkBible(asker, name, askerRenews);
                             bibles++;
                             break;
                         }
@@ -396,9 +424,16 @@ public sealed class LanSync : IDisposable
                         {
                             var len = BitConverter.ToInt32(msg.Data, 0);
                             var name = Encoding.UTF8.GetString(msg.Data, 4, len);
+                            if (IsMaterial(name, out var given1))
+                            {
+                                var kept = Materials is { } files && await files.ImportAsync(given1, msg.Data[(4 + len)..]);
+                                if (kept) gotMaterials.Add(given1);
+                                await ch.Send(kept ? MsgOk : MsgNone, [], limit.Token);
+                                break;
+                            }
                             if (ActiveBibles is not { } bs || name.Trim().Length == 0) { await ch.Send(MsgNone, [], limit.Token); break; }
                             var took = !bs.Names().Contains(name, StringComparer.Ordinal) && await bs.ImportAsync(name, msg.Data[(4 + len)..]);
-                            if (asker.Length > 0) MarkBible(asker, name);
+                            if (asker.Length > 0) MarkBible(asker, name, true);
                             if (took) { bibles++; gotBibles.Add(name); }
                             await ch.Send(took ? MsgOk : MsgNone, [], limit.Token);
                             break;
@@ -438,6 +473,7 @@ public sealed class LanSync : IDisposable
                 }
                 // the other device closed the line: its round is over, here as well (an iPhone is only ever asked, so it learns of the end only this way)
                 if (gotBibles.Count > 0) BiblesReceived?.Invoke(gotBibles);
+                if (gotMaterials.Count > 0) MaterialsReceived?.Invoke(gotMaterials);
                 if (bibles > 0) _cfg.Save(_cfgPath);
                 if (askerName.Length > 0) Finished?.Invoke(new SyncReport(askerName, got, gave, null, bibles));
             }
@@ -562,7 +598,8 @@ public sealed class LanSync : IDisposable
             }
             // the notes first, then the translations (they are bigger, and a line that breaks there leaves the notes done)
             if (ActiveBibles is { } here && info.Bibles is { } theirBibles && peer.Id.Length > 0)
-                bibles = await ExchangeBibles(ch, here, peer.Id, theirBibles, ct);
+                bibles = await ExchangeBibles(ch, here, peer.Id, theirBibles, info.Renews, ct);
+            if (Materials is { } files && info.Materials is { } theirFiles && peer.Id.Length > 0) await ExchangeMaterials(ch, files, peer.Id, theirFiles, ct);
             _cfg.LastTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture); _cfg.LastPeer = peer.Name;
             _cfg.Save(_cfgPath);
             report = new SyncReport(peer.Name, changed, sent, null, bibles);
@@ -582,24 +619,25 @@ public sealed class LanSync : IDisposable
     /// Translations that only one side has go to the other one: fetched or handed over as packed .txt. One that was on both sides once (or went over)
     /// is not brought back after it was deleted on one of them; one of the same name on both sides is left as it is.
     /// </summary>
-    async Task<int> ExchangeBibles(Channel ch, ISyncBibles here, string peerId, IReadOnlyList<string> theirs, CancellationToken ct)
+    /// <param name="renews">the other device knows what a renewed translation is (see <see cref="MarkBible"/>)</param>
+    async Task<int> ExchangeBibles(Channel ch, ISyncBibles here, string peerId, IReadOnlyList<string> theirs, bool renews, CancellationToken ct)
     {
         var count = 0;
         var mine = here.Names();
         var got = new List<string>();
-        foreach (var n in mine.Intersect(theirs, StringComparer.Ordinal)) MarkBible(peerId, n);
+        foreach (var n in mine.Intersect(theirs, StringComparer.Ordinal)) MarkBible(peerId, n, true);
         foreach (var name in theirs.Except(mine, StringComparer.Ordinal).ToList())
         {
-            if (name.Trim().Length == 0 || KnowsBible(peerId, name)) continue;
+            if (name.Trim().Length == 0 || KnowsBible(peerId, name, true)) continue;
             await ch.Send(MsgGetBible, Encoding.UTF8.GetBytes(name), ct);
             var data = await ch.Receive(ct) ?? throw new InvalidDataException("no answer");
             if (data.Type != MsgBible) continue;
             if (!here.Names().Contains(name, StringComparer.Ordinal) && await here.ImportAsync(name, data.Data)) { count++; got.Add(name); }
-            MarkBible(peerId, name);
+            MarkBible(peerId, name, true);
         }
         foreach (var name in mine.Except(theirs, StringComparer.Ordinal).ToList())
         {
-            if (KnowsBible(peerId, name) || await here.ExportAsync(name) is not { } packed) continue;
+            if (KnowsBible(peerId, name, renews) || await here.ExportAsync(name) is not { } packed) continue;
             var nameBytes = Encoding.UTF8.GetBytes(name);
             var payload = new byte[4 + nameBytes.Length + packed.Length];
             BitConverter.GetBytes(nameBytes.Length).CopyTo(payload, 0);
@@ -608,7 +646,7 @@ public sealed class LanSync : IDisposable
             await ch.Send(MsgPutBible, payload, ct);
             var ok = await ch.Receive(ct) ?? throw new InvalidDataException("no answer");
             if (ok.Type == MsgOk) count++;
-            MarkBible(peerId, name);
+            MarkBible(peerId, name, renews);
         }
         if (got.Count > 0) BiblesReceived?.Invoke(got);
         return count;
@@ -616,9 +654,67 @@ public sealed class LanSync : IDisposable
 
     static string BibleKey(string peerId, string name) => "bible|" + peerId + "|" + name;
 
-    void MarkBible(string peerId, string name) { lock (_cfg.Done) _cfg.Done[BibleKey(peerId, name)] = "1"; }
+    /// <summary>
+    /// How it is noted that a renewed translation was looked at: a version of the program that did not know them yet took the offer for something unreadable and noted
+    /// it as done ("1"), so after its update the better text never came. Only a device that understands it counts.
+    /// </summary>
+    const string Understood = "2";
 
-    bool KnowsBible(string peerId, string name) { lock (_cfg.Done) return _cfg.Done.ContainsKey(BibleKey(peerId, name)); }
+    static string DoneMark(string name, bool understood) => understood && LocalBibles.IsRenewed(name) ? Understood : "1";
+
+    /// <param name="understood">the device that got the offer knows renewed translations</param>
+    void MarkBible(string peerId, string name, bool understood)
+    {
+        lock (_cfg.Done)
+        {
+            var key = BibleKey(peerId, name);
+            if (_cfg.Done.GetValueOrDefault(key) != Understood) _cfg.Done[key] = DoneMark(name, understood);
+        }
+    }
+
+    bool KnowsBible(string peerId, string name, bool understands)
+    {
+        lock (_cfg.Done) return _cfg.Done.TryGetValue(BibleKey(peerId, name), out var mark) && (mark == Understood || mark == DoneMark(name, understands));
+    }
+
+    // ---- the files of the materials --------------------------------------------------------------------------------------------
+
+    /// <summary>One comparison may take five minutes: after this time the rest of the files waits for the next one, a few seconds later.</summary>
+    static readonly TimeSpan MaterialsTime = TimeSpan.FromMinutes(2);
+
+    /// <summary>Files only one side has go to the other one. One that was on both sides once is not brought back after it was deleted on one of them.</summary>
+    async Task ExchangeMaterials(Channel ch, ISyncBibles here, string peerId, IReadOnlyList<string> theirs, CancellationToken ct)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var got = new List<string>();
+        var mine = here.Names().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var there = theirs.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        static string Key(string name) => MaterialPrefix + name.ToLowerInvariant();
+        bool Leave(string name) => KnowsBible(peerId, Key(name), true) || _refused.ContainsKey(peerId + "|" + name);
+        try
+        {
+            foreach (var n in mine.Where(there.Contains)) MarkBible(peerId, Key(n), true);
+            foreach (var name in there.Where(n => !mine.Contains(n)).Order(StringComparer.OrdinalIgnoreCase))
+            {
+                if (clock.Elapsed > MaterialsTime) return;
+                if (Leave(name) || !LocalMaterials.IsSafe(name)) continue;
+                await ch.Send(MsgGetBible, Encoding.UTF8.GetBytes(MaterialPrefix + name), ct);
+                var data = await ch.Receive(ct) ?? throw new InvalidDataException("no answer");
+                if (data.Type != MsgBible) continue;
+                if (await here.ImportAsync(name, data.Data)) { got.Add(name); MarkBible(peerId, Key(name), true); }
+                else _refused[peerId + "|" + name] = true;
+            }
+            foreach (var name in mine.Where(n => !there.Contains(n)).Order(StringComparer.OrdinalIgnoreCase))
+            {
+                if (clock.Elapsed > MaterialsTime) return;
+                if (Leave(name) || await here.ExportAsync(name) is not { } content) continue;
+                await ch.Send(MsgPutBible, BiblePayload(MaterialPrefix + name, content), ct);
+                var ok = await ch.Receive(ct) ?? throw new InvalidDataException("no answer");
+                if (ok.Type == MsgOk) MarkBible(peerId, Key(name), true); else _refused[peerId + "|" + name] = true;
+            }
+        }
+        finally { if (got.Count > 0) MaterialsReceived?.Invoke(got); }
+    }
 
     // ---- small things ----------------------------------------------------------------------------------------------------
 
@@ -908,9 +1004,10 @@ public sealed class LanSync : IDisposable
             foreach (var (dev, f) in theirs.OrderBy(t => t.File.Name, StringComparer.Ordinal))
             {
                 var key = prefix + "bible|" + dev + "|" + f.Name;
-                bool seen; lock (_cfg.Done) seen = _cfg.Done.ContainsKey(key);
+                var mark = f.Name.StartsWith(BibleFilePrefix + "z", StringComparison.Ordinal) ? Understood : "1";   // (see Understood)
+                bool seen; lock (_cfg.Done) seen = _cfg.Done.GetValueOrDefault(key) == mark;
                 if (seen) continue;
-                if (mine.ContainsKey(f.Name)) { lock (_cfg.Done) _cfg.Done[key] = "1"; continue; }   // here already
+                if (mine.ContainsKey(f.Name)) { lock (_cfg.Done) _cfg.Done[key] = mark; continue; }   // here already
                 var file = TempFile();
                 try
                 {
@@ -920,12 +1017,13 @@ public sealed class LanSync : IDisposable
                     {
                         count++; got.Add(b.Name); mine[f.Name] = b.Name;
                     }
-                    lock (_cfg.Done) _cfg.Done[key] = "1";
+                    lock (_cfg.Done) _cfg.Done[key] = mark;
                 }
                 finally { TryDelete(file); }
             }
             var inBox = new HashSet<string>(theirs.Select(t => t.File.Name).Concat(mineInBox.Select(f => f.Name)), StringComparer.Ordinal);
-            foreach (var (fileName, name) in mine)
+            // (the renewed ones last: every device without the Bible needs the plain copies and the commentaries, and the room is limited)
+            foreach (var (fileName, name) in mine.OrderBy(m => LocalBibles.IsRenewed(m.Value)))
             {
                 if (inBox.Contains(fileName) || await library.ExportAsync(name) is not { } packed) continue;
                 var payload = BiblePayload(name, packed);
@@ -1061,6 +1159,13 @@ public sealed class LanSync : IDisposable
                 foreach (var n in bibles.Names()) w.WriteStringValue(n);
                 w.WriteEndArray();
             }
+            w.WriteBoolean("renews", true);
+            if (Materials is { } files)
+            {
+                w.WriteStartArray("m");
+                foreach (var n in files.Names()) w.WriteStringValue(n);
+                w.WriteEndArray();
+            }
             w.WriteEndObject();
         }
         return ms.ToArray();
@@ -1068,7 +1173,9 @@ public sealed class LanSync : IDisposable
 
     /// <param name="Bibles">the imported translations of the other device; null = it sends none (an older version, or switched off)</param>
     /// <param name="Now">the clock of the other device (UTC ticks); null = it does not say (an older version)</param>
-    sealed record Info(string Id, string Name, int Port, Dictionary<string, string> Vaults, IReadOnlyList<string>? Bibles, long? Now);
+    /// <param name="Renews">it takes a renewed translation in the place of its older copy, and notes it as done only then</param>
+    /// <param name="Materials">the files of its materials folder; null = they stay on their device there</param>
+    sealed record Info(string Id, string Name, int Port, Dictionary<string, string> Vaults, IReadOnlyList<string>? Bibles, long? Now, bool Renews, IReadOnlyList<string>? Materials);
 
     static Info? ReadInfo(byte[] data)
     {
@@ -1085,10 +1192,10 @@ public sealed class LanSync : IDisposable
         if (doc.RootElement.TryGetProperty("v", out var v))
             foreach (var e in v.EnumerateArray())
                 if (e.TryGetProperty("n", out var n) && e.TryGetProperty("f", out var f) && n.GetString() is { } name && f.GetString() is { } fp) d[name] = fp;
-        List<string>? bibles = null;
-        if (root.TryGetProperty("b", out var b) && b.ValueKind == JsonValueKind.Array)
-            bibles = [.. b.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!).Distinct(StringComparer.Ordinal)];
-        return new Info(Str("id"), Str("name"), port, d, bibles, root.TryGetProperty("now", out var at) && at.TryGetInt64(out var ticks) ? ticks : null);
+        List<string>? Strings(string n) => root.TryGetProperty(n, out var b) && b.ValueKind == JsonValueKind.Array
+            ? [.. b.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!).Distinct(StringComparer.Ordinal)] : null;
+        return new Info(Str("id"), Str("name"), port, d, Strings("b"), root.TryGetProperty("now", out var at) && at.TryGetInt64(out var ticks) ? ticks : null,
+            root.TryGetProperty("renews", out var rn) && rn.ValueKind == JsonValueKind.True, Strings("m"));
     }
 
     // ---- the encrypted line -----------------------------------------------------------------------------------------------

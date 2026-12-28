@@ -173,7 +173,7 @@ Mehr in [Kapitel 15](15-sicherung-datenschutz.md).
 
 ## 13.12 Synchronisieren
 
-Verbindet PC und Handy ohne Konto: QR-Code, Synchronisieren über das Internet oder einen Cloud-Ordner, Wiederherstellungscode, verlorenes Gerät. *Importierte Übersetzungen und Kommentare* nimmt deine eigenen Dateien mit; *Beim Schließen auf das Handy warten* sorgt dafür, dass das Handy den neuesten Stand hat. Wie es geht, steht in [Kapitel 19.3](19-handy.md).
+Verbindet PC und Handy ohne Konto: QR-Code, Synchronisieren über das Internet oder einen Cloud-Ordner, Wiederherstellungscode, verlorenes Gerät. *Importierte Übersetzungen und Kommentare* nimmt deine eigenen Dateien mit; *Dateien der Materialien* macht dasselbe mit den PDFs und Dokumenten aus deinem Materialien-Ordner; *Beim Schließen auf das Handy warten* sorgt dafür, dass das Handy den neuesten Stand hat. Wie es geht, steht in [Kapitel 19.3](19-handy.md).
 
 ## 13.13 Verlauf und Datenschutz
 

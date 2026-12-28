@@ -5856,7 +5856,6 @@
   "Jeder Reiter erklärt sich beim ersten Öffnen kurz": "Каждая вкладка кратко объясняет себя при первом открытии",
   "Jedes Buch klingt leise nach seinem Ort: Wüstenwind, See, Bach, Feuer oder Regen. Beim Vorlesen und in einem Gespräch schweigt es.": "Каждая книга тихо звучит как её место: ветер пустыни, озеро, ручей, огонь или дождь. Молчит при чтении вслух и во время разговора.",
   "Kapitel und Lesezeit, auch in der Dynamic Island": "Глава и время чтения, также в Dynamic Island",
-  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen": "Целиком переходят на другие ваши устройства, если их там нет",
   "Kurzes Tippen spüren": "Короткий тактильный отклик",
   "Lädt die Übersetzung, die du gerade liest, ganz auf dein Gerät": "Загружает на устройство перевод, который вы сейчас читаете",
   "Landschaft des Buches zeigen": "Показывать пейзаж книги",
@@ -5977,5 +5976,13 @@
   "Ziehen: Liste breiter oder schmaler": "Перетащите: список шире или уже",
   "„Parallel“ öffnet eine Liste: Ein Klick auf eine Übersetzung stellt sie daneben, ein zweiter nimmt sie wieder weg. Vergleiche Joh 3,16 in zwei Übersetzungen: Wo unterscheiden sie sich?": "«Параллельно» открывает список: один щелчок по переводу ставит его рядом, второй убирает. Сравните Ин 3:16 в двух переводах: чем они отличаются?",
   "Zeigt bis zu vier Bereiche nebeneinander, z. B. links die Bibel und rechts dein Dokument. Ziehe einen Reiter an den Rand eines Bereichs, um dort einen neuen zu öffnen. Am Griff mit den zwei Pfeilen machst du die Bereiche breiter oder schmaler.": "Показывает до четырёх областей рядом, напр. слева Библию, а справа ваш документ. Перетащите вкладку к краю области, чтобы открыть там новую. Ручкой между областями вы делаете их шире или уже.",
-  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "Список переводов: один щелчок открывает перевод рядом, второй снова закрывает его, до четырёх рядом. У каждого столбца свой цвет и ✕ в заголовке, чтобы закрыть его."
+  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "Список переводов: один щелчок открывает перевод рядом, второй снова закрывает его, до четырёх рядом. У каждого столбца свой цвет и ✕ в заголовке, чтобы закрыть его.",
+  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen. Eine neu eingelesene Bibel ersetzt dort die alte Fassung mit demselben Namen.": "Целиком переходят на другие ваши устройства, если их там нет. Заново прочитанная Библия заменяет там старую копию с тем же названием.",
+  "Dateien der Materialien": "Файлы материалов",
+  "PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner. Nur im selben WLAN, bis 50 MB je Datei; gilt für alle deine Geräte. Ein großer Ordner braucht auch auf dem Handy Platz.": "PDF, файлы Word и изображения из вашей папки материалов. Только в одной сети Wi-Fi, до 50 МБ на файл; действует для всех ваших устройств. Большая папка займёт место и на телефоне.",
+  "Datei „{0}“ vom anderen Gerät in die Materialien übernommen.": "Файл «{0}» с другого устройства добавлен в материалы.",
+  "{0} Dateien vom anderen Gerät in die Materialien übernommen.": "Файлы с другого устройства добавлены в материалы: {0}.",
+  "Ist eine davon auf einem gekoppelten Gerät schon neu eingelesen, kommt sie beim Synchronisieren von selbst; dann kannst du hier „Nein“ wählen.": "Если одна из них уже заново прочитана на связанном устройстве, она придёт сама при синхронизации; тогда здесь можно выбрать «Нет».",
+  "Materialien mit übertragen": "Передавать и материалы",
+  "Bringt PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner auf deine anderen Geräte, wenn sie im selben WLAN sind. Einmal einschalten genügt.": "Переносит PDF, файлы Word и изображения из вашей папки материалов на другие ваши устройства, когда они в одной сети Wi-Fi. Достаточно включить один раз."
 }

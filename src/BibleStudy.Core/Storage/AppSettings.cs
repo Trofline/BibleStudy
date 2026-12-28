@@ -132,6 +132,8 @@ public sealed class AppSettings
     public bool TaskbarReveal { get; set; } = true;
     /// <summary>The folder of the "Materials" tab (the documents of a Bible study someone sent you); "" = none chosen yet.</summary>
     public string MaterialsFolder { get; set; } = "";
+    /// <summary>The files of the materials folder go to the person's other devices too, in the same network (this switch itself goes to all of them).</summary>
+    public bool SyncMaterials { get; set; }
     /// <summary>The materials tab also lists the files in the sub-folders.</summary>
     public bool MaterialsSubfolders { get; set; } = true;
     /// <summary>The files open in the materials tab (full paths), in their order.</summary>

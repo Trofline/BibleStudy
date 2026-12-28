@@ -144,6 +144,7 @@ public partial class MainWindow
             }
             var id = await Task.Run(() => _local.Save(bible, paths[0], new ImportOptions(paths, charset), Reimport.Choices(asRead, bible)));   // a later import reads it the same way
             _lastSavedImportId = id;
+            _lan?.NetSoon();   // to the other devices, without waiting for the next start
             if (existed) await RealignMarksAsync(id);   // the text may have moved by a letter: marks keep their words
             _store.ForgetTranslation(id); ForgetTexts(id);   // text changed: rebuild search index and concordance on demand
             await RefreshLocalBibleBoxAsync();

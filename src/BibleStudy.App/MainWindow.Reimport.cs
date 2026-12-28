@@ -30,7 +30,8 @@ public partial class MainWindow
             return;
         }
         var gone = await Task.Run(() => old.Where(o => o.Files.Count == 0 || Locate(o) is null).ToList());
-        var places = gone.Count == 0 ? L("Alle Dateien sind noch da, du musst nichts auswählen.") : L("Nicht mehr gefunden wurde die Datei von: {0}. Die wählst du gleich zu Beginn aus.", string.Join(", ", gone.Select(o => "„" + o.Name + "“")));
+        var places = gone.Count == 0 ? L("Alle Dateien sind noch da, du musst nichts auswählen.") : L("Nicht mehr gefunden wurde die Datei von: {0}. Die wählst du gleich zu Beginn aus.", string.Join(", ", gone.Select(o => "„" + o.Name + "“")))
+            + (_syncCfg.Key is null ? "" : " " + L("Ist eine davon auf einem gekoppelten Gerät schon neu eingelesen, kommt sie beim Synchronisieren von selbst; dann kannst du hier „Nein“ wählen."));
         var answer = await AskAsync(L("Importierte Bibeln aktualisieren?"),
             L("BibleStudy liest eigene Bibeldateien jetzt viel genauer ein. Diese Bibeln sind noch nach der alten Art eingelesen: {0}.", names) + "\n\n"
             + L("Mit einem Ja werden alle auf einmal neu eingelesen, so wie du sie damals importiert hast. Name, Sprache, Korrekturen, geänderte Verse, Markierungen und Notizen bleiben. Vorher wird eine Sicherung angelegt, und wäre ein neuer Text schlechter, bleibt der alte.") + "\n\n" + places,
@@ -78,6 +79,7 @@ public partial class MainWindow
             }
             if (card is not null) HideNotice(card);
             await RefreshLocalBibleBoxAsync();
+            if (done > 0) _lan?.NetSoon();   // to the other devices, without waiting for the next start
             if (done > 0) await ReloadTranslationsAsync(null);   // the page being read stays where it is, with the better text
         }
         catch (Exception ex) { ErrorLog.Write(ex); notes.Add(NetError.Describe(ex)); }

@@ -5856,7 +5856,6 @@
   "Jeder Reiter erklärt sich beim ersten Öffnen kurz": "Cada pestaña se explica brevemente la primera vez que se abre",
   "Jedes Buch klingt leise nach seinem Ort: Wüstenwind, See, Bach, Feuer oder Regen. Beim Vorlesen und in einem Gespräch schweigt es.": "Cada libro suena suavemente a su lugar: viento del desierto, lago, arroyo, fuego o lluvia. Calla durante la lectura en voz alta y en una llamada.",
   "Kapitel und Lesezeit, auch in der Dynamic Island": "Capítulo y tiempo de lectura, también en la Dynamic Island",
-  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen": "Pasan completos a tus otros dispositivos cuando faltan allí",
   "Kurzes Tippen spüren": "Sentir un toque breve",
   "Lädt die Übersetzung, die du gerade liest, ganz auf dein Gerät": "Descarga en tu dispositivo la traducción que estás leyendo",
   "Landschaft des Buches zeigen": "Mostrar el paisaje del libro",
@@ -5977,5 +5976,13 @@
   "Ziehen: Liste breiter oder schmaler": "Arrastrar: lista más ancha o más estrecha",
   "„Parallel“ öffnet eine Liste: Ein Klick auf eine Übersetzung stellt sie daneben, ein zweiter nimmt sie wieder weg. Vergleiche Joh 3,16 in zwei Übersetzungen: Wo unterscheiden sie sich?": "«Paralelo» abre una lista: un clic en una traducción la pone al lado, un segundo la quita. Compara Juan 3:16 en dos traducciones: ¿en qué se diferencian?",
   "Zeigt bis zu vier Bereiche nebeneinander, z. B. links die Bibel und rechts dein Dokument. Ziehe einen Reiter an den Rand eines Bereichs, um dort einen neuen zu öffnen. Am Griff mit den zwei Pfeilen machst du die Bereiche breiter oder schmaler.": "Muestra hasta cuatro áreas una junto a otra, p. ej. la Biblia a la izquierda y tu documento a la derecha. Arrastra una pestaña al borde de un área para abrir allí otra nueva. Con el asa de dos flechas haces las áreas más anchas o más estrechas.",
-  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "Una lista de traducciones: un clic abre una al lado, un segundo la vuelve a cerrar, hasta cuatro una junto a otra. Cada columna tiene su propio color y una ✕ en su cabecera para cerrarla."
+  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "Una lista de traducciones: un clic abre una al lado, un segundo la vuelve a cerrar, hasta cuatro una junto a otra. Cada columna tiene su propio color y una ✕ en su cabecera para cerrarla.",
+  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen. Eine neu eingelesene Bibel ersetzt dort die alte Fassung mit demselben Namen.": "Pasan completos a tus otros dispositivos cuando faltan allí. Una Biblia leída de nuevo sustituye allí la copia antigua del mismo nombre.",
+  "Dateien der Materialien": "Archivos de los materiales",
+  "PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner. Nur im selben WLAN, bis 50 MB je Datei; gilt für alle deine Geräte. Ein großer Ordner braucht auch auf dem Handy Platz.": "PDF, archivos de Word e imágenes de tu carpeta de materiales. Solo en la misma wifi, hasta 50 MB por archivo; vale para todos tus dispositivos. Una carpeta grande también ocupa espacio en el móvil.",
+  "Datei „{0}“ vom anderen Gerät in die Materialien übernommen.": "Archivo «{0}» del otro dispositivo añadido a los materiales.",
+  "{0} Dateien vom anderen Gerät in die Materialien übernommen.": "{0} archivos del otro dispositivo añadidos a los materiales.",
+  "Ist eine davon auf einem gekoppelten Gerät schon neu eingelesen, kommt sie beim Synchronisieren von selbst; dann kannst du hier „Nein“ wählen.": "Si una de ellas ya se leyó de nuevo en un dispositivo vinculado, llega sola al sincronizar; entonces puedes elegir «No» aquí.",
+  "Materialien mit übertragen": "Transferir también los materiales",
+  "Bringt PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner auf deine anderen Geräte, wenn sie im selben WLAN sind. Einmal einschalten genügt.": "Lleva los PDF, archivos de Word e imágenes de tu carpeta de materiales a tus otros dispositivos cuando están en la misma wifi. Basta con activarlo una vez."
 }
