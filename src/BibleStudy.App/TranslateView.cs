@@ -267,7 +267,7 @@ public sealed class TranslateView : UserControl
 
     void Keys(object? sender, KeyEventArgs e)
     {
-        var step = e.KeyModifiers.HasFlag(KeyModifiers.Control) ? e.Key switch { Key.Up => -1, Key.Down => 1, _ => 0 } : 0;
+        var step = e.KeyModifiers.HasFlag(Mods.Ctrl) ? e.Key switch { Key.Up => -1, Key.Down => 1, _ => 0 } : 0;
         if (e.Key == Key.Enter) { e.Handled = true; if (sender == _text) Onward(); else Flush(); }
         else if (step != 0) { e.Handled = true; Step(step); }
     }

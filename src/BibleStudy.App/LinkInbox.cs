@@ -67,6 +67,7 @@ static class LinkInbox
     /// </summary>
     public static void RegisterScheme()
     {
+        if (OperatingSystem.IsLinux()) { DesktopFiles.Follow(); return; }   // there the entry in the menu carries the links
         if (!OperatingSystem.IsWindows() || Environment.ProcessPath is not { } exe || exe.EndsWith("dotnet.exe", StringComparison.OrdinalIgnoreCase)) return;
         try
         {

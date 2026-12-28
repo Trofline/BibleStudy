@@ -4,7 +4,7 @@ using static BibleStudy.Core.Loc;
 namespace BibleStudy.Core.Features;
 
 /// <summary>Where a feature exists: most of them everywhere, some only on a computer or a phone.</summary>
-public enum FeatureOn { Everywhere, Computer, Windows, Phone, IPhone }
+public enum FeatureOn { Everywhere, Computer, Windows, Linux, Phone, IPhone }
 
 /// <summary>
 /// One feature in the collection of the help page. <paramref name="Title"/> and <paramref name="Text"/> are German keys (shown through
@@ -33,6 +33,7 @@ public sealed record Feature(string Id, string Title, string Where, string Text)
     {
         FeatureOn.Computer => !phone,
         FeatureOn.Windows => !phone && windows,
+        FeatureOn.Linux => !phone && OperatingSystem.IsLinux(),
         FeatureOn.Phone => phone,
         FeatureOn.IPhone => phone && ios,
         _ => true,

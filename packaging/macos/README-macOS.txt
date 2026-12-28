@@ -45,8 +45,8 @@ Probleme
   - Es passiert nichts / Fehlermeldung: Öffne ein Problem auf https://github.com/Trofline/BibleStudy/issues und schreibe die Meldung
     aus dem Terminal-Fenster dazu.
 
-Deine Daten (Notizen, Markierungen ...) liegen im Ordner ~/.local/share/BibleStudy, getrennt vom Programm.
-Aktualisieren: Neues Paket von https://github.com/Trofline/BibleStudy/releases laden, entpacken, Schritt 2 wiederholen und die alte App ersetzen.
+Deine Daten (Notizen, Markierungen ...) liegen im Ordner ~/Library/Application Support/BibleStudy, getrennt vom Programm.
+Aktualisieren: Das Programm aktualisiert sich selbst, solange es in seinen eigenen Ordner schreiben darf. Sonst: Neues Paket von https://github.com/Trofline/BibleStudy/releases laden, entpacken, Schritt 2 wiederholen und die alte App ersetzen.
 Deine Daten bleiben erhalten. Der Mac-Teil ist nicht auf jedem System getestet - Rückmeldungen sind willkommen.
 
 ENGLISH
@@ -91,6 +91,6 @@ Problems
   - "Bad CPU type in executable": wrong package (arm64 instead of x64 or the other way round). Download the other one.
   - Nothing happens / an error: open an issue at https://github.com/Trofline/BibleStudy/issues and add the message from the Terminal window.
 
-Your data (notes, highlights ...) is stored in ~/.local/share/BibleStudy, separate from the program.
-Updating: download the new package from https://github.com/Trofline/BibleStudy/releases, unpack it, repeat step 2 and replace the old app.
+Your data (notes, highlights ...) is stored in ~/Library/Application Support/BibleStudy, separate from the program.
+Updating: the program updates itself as long as it may write to its own folder. Otherwise: download the new package from https://github.com/Trofline/BibleStudy/releases, unpack it, repeat step 2 and replace the old app.
 Your data stays. The Mac part is not tested on every system - feedback is welcome.
