@@ -1313,6 +1313,15 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     RunTask("NewReadTabAsync", (BibleStudy.Core.Models.VerseRef?)null); Settle(400);
     Check("reading tab: \"+\" opens a second reading tab and goes there", ReadTabs() == 2 && ReadTab() == 1 && Act() is null, $"{ReadTabs()} / {ReadTab()}");
     Check("reading tab: the tab strip shows both", C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab") && b.Tag is null) == 2);
+    {
+        // tabs are told apart from the tools at first sight: the open one stands on the page (over the line under the strip), the others behind it are lower
+        var bar = C<Border>("TabBar"); var tabs = C<StackPanel>("TabStrip").Children.OfType<Button>().Where(b => b.Classes.Contains("wtab")).ToList();
+        double Bottom(Button b) => b.TranslatePoint(new Point(0, b.Bounds.Height), bar)!.Value.Y;
+        var shapes = tabs.Select(b => b.GetVisualDescendants().OfType<TabShape>().Single()).ToList();
+        Check("tab strip: only the open tab is drawn as part of the page", shapes.Count(x => x.Open) == 1 && shapes[tabs.FindIndex(b => b.Classes.Contains("active"))].Open);
+        Check("tab strip: the open tab reaches over the line down to the page", tabs.All(b => Math.Abs(Bottom(b) - bar.Bounds.Height) < 0.6), string.Join(" ", tabs.Select(Bottom)) + " / " + bar.Bounds.Height);
+        Check("tab strip: with several tabs the \"+\" needs no words", !C<StackPanel>("TabStrip").Children.OfType<Button>().Last().GetVisualDescendants().OfType<TextBlock>().Any());
+    }
     // the second tab is used like the first: another translation, another chapter, the side panel closed, cross references in the text switched
     tb.SelectedItem = tb.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().FirstOrDefault(x => x.Id == tid2) ?? tb.SelectedItem; Settle(800);
     RunTask("GoToAsync", "GEN", 2, (int?)null); Settle(500);
@@ -1349,6 +1358,8 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Call("CloseActiveTab"); Settle(900);
     Check("reading tab: closing it goes back to the other one", ReadTabs() == 0 && Tr() == tid && side.IsVisible, $"{ReadTabs()} {Tr()}");
     Check("reading tab: one left is \"Lesen\" again", C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab") && b.Tag is null) == 1);
+    if (C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab")) == 1)
+        Check("tab strip: beside a single tab the \"+\" says what it is for", C<StackPanel>("TabStrip").Children.OfType<Button>().Last().GetVisualDescendants().OfType<TextBlock>().Any());
     Call("SaveSettings");
     Check("reading tab: nothing left over in the settings", st.ReadTabs.Count == 0);
     Call("ShowReader"); Settle(200);

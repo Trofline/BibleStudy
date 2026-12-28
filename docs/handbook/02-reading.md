@@ -161,9 +161,9 @@ Verses with a bookmark carry a star ★ next to the verse number. More on this i
 
 ## 2.12 Several reading tabs
 
-You can have several passages open at once, like tabs in a browser (on a computer, up to eight).
+You can have several passages open at once, like tabs in a browser (on a computer, up to eight). The tabs have a strip of their own above the tools; the open one is a little taller and runs into the page below.
 
-- **Open one:** **Ctrl+Shift+T**, the **+** in the tab strip → *Read – new reading tab*, or *Open in a new reading tab* in the verse menu. A right click on a reading tab duplicates it.
+- **Open one:** **Ctrl+Shift+T**, the **+** in the tab strip (with *New tab* beside it while only one tab is open) → *Read – new reading tab*, or *Open in a new reading tab* in the verse menu. A right click on a reading tab duplicates it.
 - **Every tab keeps its own** passage, scroll position, translation, parallel columns, side panel and settings for the cross-references, also after a restart. **Back** and **Forward** go their own way in each tab, too (until you close the program).
 - **Switch:** click the tab or **Ctrl+Tab** / **Ctrl+Shift+Tab**.
 - **Close:** **✕** on the tab, the middle mouse button or **Ctrl+W**.

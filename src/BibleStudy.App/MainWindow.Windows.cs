@@ -394,7 +394,15 @@ public partial class MainWindow
             TabStrip.Children.Add(MakeTab(L(d.Title), d.Key, icon, closable: true));
         }
         // "+" opens a new tab, like in a browser or the Explorer
-        var plus = new Button { Classes = { "tool" }, Width = 30, Height = 30, VerticalAlignment = VerticalAlignment.Center, Margin = new(4, 0, 0, 2), Content = new Icon { Data = Geometry.Parse("M12 5v14 M5 12h14"), IconSize = 14 } };
+        var plus = new Button { Classes = { "tool" }, Width = 30, Height = 28, VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0, 0, 2) };
+        var sign = new Icon { Data = Geometry.Parse("M12 5v14 M5 12h14"), IconSize = 14, VerticalAlignment = VerticalAlignment.Center };
+        if (TabStrip.Children.Count == 1)
+        {
+            // one tab alone does not yet look like a row of tabs: the "+" says what it is for
+            plus.Width = double.NaN; plus.Padding = new(9, 0, 11, 0);
+            plus.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { sign, new TextBlock { Text = L("Neuer Reiter"), FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center } } };
+        }
+        else plus.Content = sign;
         ToolTip.SetTip(plus, L("Neuer Reiter"));
         plus.Click += (_, _) => ShowNewTabMenu(plus);
         TabStrip.Children.Add(plus);

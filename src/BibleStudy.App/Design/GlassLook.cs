@@ -101,11 +101,6 @@ public partial class MainWindow
                 { Setters = { new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Rim()), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(1)), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BoxShadowProperty, shadow) } },
             new Style(x => x.OfType<ToggleButton>().Class("glasscard")) { Setters = { new Setter(TemplatedControl.BorderBrushProperty, Rim()), new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(1)) } },
         ];
-        // the work tabs: round pills, the open one a piece of glass (rim and ground) instead of a folder tab
-        var ground = Res("BsSurface") ?? Brushes.Transparent;
-        _glassCardStyle.Add(new Style(x => x.OfType<Button>().Class("wtab")) { Setters = { new Setter(Button.CornerRadiusProperty, new CornerRadius(15)), new Setter(Button.HeightProperty, 30.0), new Setter(Button.MarginProperty, new Thickness(0, 0, 4, 0)) } });
-        _glassCardStyle.Add(new Style(x => x.OfType<Button>().Class("wtab").Class("active").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"))
-            { Setters = { new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderBrushProperty, Rim()), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BorderThicknessProperty, new Thickness(1)), new Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, ground) } });
         AddGlassControls(_glassCardStyle, dark, Rim, shadow);
         Styles.Add(_glassCardStyle);
         // the side panel: a sheet of glass that floats beside the text (rounded, a light rim, a shadow), its rail part of the sheet
@@ -308,16 +303,11 @@ public partial class MainWindow
         }
         _railClear?.Dispose(); _railClear = null;
         if (sheet) _railClear = RailPane.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
-        // the tab bar has no ground of its own: one surface with the page, the tabs are the glass on it
-        _tabBarClear?.Dispose(); _tabBarClear = null;
         if (!on) { Dither.Stop(WorkHost); _workGround?.Dispose(); _workGround = null; }
-        if (on) _tabBarClear = TabBar.SetValue(Border.BackgroundProperty, null, Avalonia.Data.BindingPriority.Animation);
-        TabBar.BorderThickness = on ? new Thickness(0) : new Thickness(0, 0, 0, 1);
-        TabBar.Padding = on ? new Thickness(16, 5, 16, 3) : new Thickness(16, 6, 16, 0);
         ApplySideMargin();
     }
 
-    IDisposable? _railClear, _tabBarClear, _workGround;
+    IDisposable? _railClear, _workGround;
     double SideGap => _glassOn && !_phone ? 8 : 0;
 
     static double GlassRadius(Control c) => c switch

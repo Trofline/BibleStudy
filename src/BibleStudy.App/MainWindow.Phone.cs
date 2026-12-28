@@ -126,7 +126,7 @@ public partial class MainWindow
                 TabBar.Child = null;
                 TabBar.Child = MakeTabScroller();
             }
-            TabBar.Padding = phone ? new Thickness(6, 4, 6, 0) : new Thickness(16, 6, 16, 0);
+            TabBar.Padding = phone ? new Thickness(6, 4, 6, 0) : new Thickness(8, 6, 16, 0);
             ((Grid)SettingsHost.Parent!).Margin = phone ? new Thickness(8, 10, 0, 8) : new Thickness(16, 14, 4, 12);
             ApplyPhoneShell();
         }
@@ -399,7 +399,8 @@ public partial class MainWindow
             scroll.Offset = new Vector(Math.Clamp(scroll.Offset.X - step, 0, Max()), 0);
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
-        return new Grid { Children = { scroll, left, right } };
+        // one lower than the strip has room: the open tab covers the line under the strip and so runs into the page
+        return new Grid { Margin = new(0, 0, 0, -1), Children = { scroll, left, right } };
     }
 
     /// <summary>Two areas side by side need a wide screen: on a phone the split view turns it across; parallel translations stand below each other there (ParallelFit) (the phone may go back by itself when they end).</summary>
