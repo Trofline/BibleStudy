@@ -1,0 +1,23 @@
+# Every two hours: the error reports of BibleStudy become issues here. No secret is needed (see issues.mjs).
+name: Error reports
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+concurrency: issues
+jobs:
+  issues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node issues.mjs
+        env:
+          RELAY: https://biblestudy-relay.troflineblack.workers.dev
+          GITHUB_TOKEN: ${{ github.token }}
