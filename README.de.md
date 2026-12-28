@@ -388,16 +388,20 @@ Du brauchst das [.NET 10 SDK](https://dotnet.microsoft.com/download). Die Pakete
 
 ```powershell
 # Entwicklung
-dotnet run --project src/BibleStudy.App
+dotnet run `
+  --project src/BibleStudy.App
 
 # Tests
 dotnet test
 
-# Installer, Portable- und Linux/macOS-Pakete in .\release
-powershell -ExecutionPolicy Bypass `
+# Pakete, nach .\release
+powershell `
+  -ExecutionPolicy Bypass `
   -File .\tools\release.ps1 `
   -Version 1.0.0
 ```
+
+Der letzte Befehl baut den Installer, die Portable-Version und die Pakete für Linux und macOS.
 
 ## 📜 Lizenzen und Quellen
 
