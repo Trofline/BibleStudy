@@ -17,7 +17,7 @@ namespace BibleStudy.App;
 public partial class MainWindow
 {
     /// <summary>How many translations are offered at once; the others are behind "Other translation …".</summary>
-    const int ChoiceOffers = 6;
+    const int ChoiceOffers = 12;
 
     void ShowColumnChoice(Control? from = null)
     {
