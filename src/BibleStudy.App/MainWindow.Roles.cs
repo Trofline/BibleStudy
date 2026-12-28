@@ -19,7 +19,7 @@ namespace BibleStudy.App;
 /// </summary>
 public partial class MainWindow
 {
-    const int RolesTab = 36;
+    const int RolesTab = 37;
     (string Book, int Chapter) _rolesPlace;
     int _rolesFrom, _rolesTo;                 // 0 = from the first / to the last verse
     int _rolesTurn;                           // "hand out anew" passes the roles on by one person

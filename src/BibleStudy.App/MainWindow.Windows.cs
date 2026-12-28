@@ -83,6 +83,7 @@ public partial class MainWindow
         else if (index == 2 && _notesStale) RefreshNotesTree();
         else if (index == SentenceTab) _ = ShowSentenceAsync(true);
         else if (index == PericopeTab) _ = ShowPericopeAsync(false);
+        else if (index == EchoTab) _ = ShowEchoesAsync();
         else if (index == HandbookTab) BuildHandbookUi();
         else if (index == ExplorerTab) { BuildExplorer(); RefreshExplorer(); ExplorerHost.Focus(); }
         else if (index == MaterialsTab) BuildMaterials();
@@ -398,7 +399,7 @@ public partial class MainWindow
         plus.Click += (_, _) => ShowNewTabMenu(plus);
         TabStrip.Children.Add(plus);
         // with more tabs than fit the row scrolls: the open one is always to be seen
-        Dispatcher.UIThread.Post(() => TabStrip.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active") && b.Tag is string)?.BringIntoView(), DispatcherPriority.Loaded);
+        Dispatcher.UIThread.Post(() => TabStrip.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active") && (b.Tag is string || SeveralReadTabs))?.BringIntoView(), DispatcherPriority.Loaded);
     }
 
     /// <summary>The tabs that can be opened (from the "+" of the tab strip, or from the empty right side of the split view).</summary>
@@ -848,10 +849,14 @@ public partial class MainWindow
 
     static readonly string[] BuiltInLayouts = [K("Lesen"), K("Studium"), K("Wortstudie"), K("Schreiben"), K("Predigt"), K("Bibelstunde"), K("Zusammen"), K("Dashboard")];
 
+    /// <summary>The texts name F11 for the focus mode: on a Mac, or after the shortcut was changed, it is another key.</summary>
+    string WithFocusKey(string text) =>
+        _keyActions.FirstOrDefault(a => a.Id == "focus") is { } a && GestureOf(a) is { Length: > 0 } g ? text.Replace("F11", Pretty(g)) : text;
+
     /// <summary>What a built-in layout is for, shown under its name in the layout panel.</summary>
-    static string LayoutHint(string n) => n switch
+    string LayoutHint(string n) => n switch
     {
-        "Lesen" => L("Nur der Bibeltext, bildschirmfüllend und ohne Ablenkung (wie F11). F11 oder ✕ unten beendet es."),
+        "Lesen" => WithFocusKey(L("Nur der Bibeltext, bildschirmfüllend und ohne Ablenkung (wie F11). F11 oder ✕ unten beendet es.")),
         "Studium" => L("Geteilt: links der Text, rechts die Studien-Werkzeuge, ganz rechts die Vers-Übersicht."),
         "Wortstudie" => L("Wortstudie an: Wörter im Text antippen, ganz rechts Grundtext und Bedeutung, daneben das Strong-Wörterbuch."),
         "Schreiben" => L("Geteilt: links der Text, rechts deine Dokumente."),
@@ -1007,7 +1012,7 @@ public partial class MainWindow
         if (FocusBar.Child is StackPanel focusRow)
         {
             var exitFocus = new Button { Classes = { "tool" }, Width = 44, Height = 34, Margin = new(18, 0, 0, 0), Content = new Icon { Data = Geometry.Parse("M18 6L6 18 M6 6l12 12"), IconSize = 14 } };
-            ToolTip.SetTip(exitFocus, L("Fokus-Modus beenden (F11)"));
+            ToolTip.SetTip(exitFocus, WithFocusKey(L("Fokus-Modus beenden (F11)")));
             exitFocus.Click += (_, _) => { if (_settings.FocusMode) ToggleFocusMode(); };
             focusRow.Children.Add(exitFocus);
         }

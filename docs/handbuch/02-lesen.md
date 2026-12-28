@@ -15,6 +15,7 @@ Mit ◀ ▶ (oder Strg+← / Strg+→) blätterst du Kapitel für Kapitel, auch 
 Die Startseite zeigt von oben nach unten:
 
 - **Begrüßung** mit **Weiterlesen** und deinem Fortschritt.
+- **Stille Zeit:** eine kleine Andacht für jeden Tag (siehe [Kapitel 7.9](07-planen.md)). Danach steht hier der Vers, den du mitgenommen hast.
 - **Vers des Tages.** Ein Klick öffnet ihn; im Text liegt er auf einem **sandfarbenen Streifen**, der nicht wie eine Auswahl oder eine Markierung aussieht.
 - **Lesereise:** eine Karte der 66 Bücher. Jedes gelesene Kapitel bringt Licht auf die Karte.
 - **Entdecken:** Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D (siehe [Kapitel 9](09-graphen-karte.md)). Weitere Ansichten fügst du selbst hinzu.
@@ -133,7 +134,7 @@ Eine dünne Linie oben zeigt, wie weit du im Kapitel bist. Beim Blättern gleite
 
 ## 2.9 Vorlesen
 
-**Anhören → Vorlesen** liest ab dem angeklickten Vers bis zum Kapitelende vor (ohne angeklickten Vers: das ganze Kapitel). Ein sanftes Licht wandert mit dem Vers mit, der gerade gelesen wird, und die Seite folgt, solange du nicht selbst wegscrollst. Beim Vorlesen erscheint unten eine Leiste mit **−**, **Tempo** und **+**: damit machst du es langsamer oder schneller (ein Klick auf „Tempo“ stellt das normale Tempo wieder ein), die Windows-Stimme liest dann an der Stelle weiter. Mit **×** hörst du auf. In den Einstellungen („Vorlesen: Stimme“) wählst du die Stimme: die **Windows-Stimme** (klingt technisch) oder eine **natürliche Stimme** mit Piper. Die natürliche Stimme läuft offline auf deinem Computer (nur Windows, 64 Bit) und wird beim ersten Mal geladen (ca. 85 MB). Es gibt sie für Deutsch, Englisch, Spanisch, Französisch und Russisch, je mit mehreren Stimmen (zum Beispiel Thorsten, Cori, Claude, Gilles, Dmitri), alle frei lizenziert. Welche Stimme du pro Sprache willst, stellst du in den Einstellungen ein. Für andere Sprachen bleibt die Windows-Stimme.
+**Anhören → Vorlesen** liest ab dem angeklickten Vers bis zum Kapitelende vor (ohne angeklickten Vers: das ganze Kapitel). Ein sanftes Licht wandert mit dem Vers mit, der gerade gelesen wird, und die Seite folgt, solange du nicht selbst wegscrollst. Beim Vorlesen erscheint unten eine Leiste mit **−**, **Tempo** und **+**: damit machst du es langsamer oder schneller (ein Klick auf „Tempo“ stellt das normale Tempo wieder ein), die Windows-Stimme liest dann an der Stelle weiter. Mit **×** hörst du auf. In den Einstellungen („Vorlesen: Stimme“) wählst du die Stimme: die **Windows-Stimme** (klingt technisch) oder eine **natürliche Stimme** mit Piper. Die natürliche Stimme läuft offline auf deinem Computer (nur Windows, 64 Bit) und wird beim ersten Mal geladen (ca. 85 MB). Es gibt sie für Deutsch, Englisch, Spanisch, Französisch und Russisch, je mit mehreren Stimmen (zum Beispiel Thorsten, Cori, Claude, Gilles, Dmitri), alle frei lizenziert. Welche Stimme du pro Sprache willst, stellst du in den Einstellungen ein. Für andere Sprachen bleibt die Windows-Stimme. Am **Mac** liest die Stimme des Systems (bessere Stimmen lädst du in den Systemeinstellungen unter Bedienungshilfen → Gesprochene Inhalte). Unter **Linux** liest das kostenlose Programm `espeak-ng`; fehlt es, sagt dir BibleStudy, wie du es installierst.
 
 ## 2.9a Hörbibel
 
@@ -163,7 +164,7 @@ Verse mit Lesezeichen tragen einen Stern ★ neben der Versnummer. Mehr dazu in 
 Du kannst mehrere Stellen gleichzeitig offen haben, wie Reiter im Browser (am Computer, bis zu acht).
 
 - **Öffnen:** **Strg+Umschalt+T**, das **+** in der Reiterleiste → *Lesen – neuer Lese-Reiter* oder *In neuem Lese-Reiter öffnen* im Vers-Menü. Ein Rechtsklick auf einen Lese-Reiter verdoppelt ihn.
-- **Jeder Reiter merkt sich** Stelle, Scrollposition, Übersetzung, Parallelspalten, Seitenleiste und die Einstellungen der Querverweise, auch nach einem Neustart.
+- **Jeder Reiter merkt sich** Stelle, Scrollposition, Übersetzung, Parallelspalten, Seitenleiste und die Einstellungen der Querverweise, auch nach einem Neustart. Auch **Zurück** und **Vorwärts** gehen in jedem Reiter ihren eigenen Weg (bis zum Beenden des Programms).
 - **Wechseln:** auf den Reiter klicken oder **Strg+Tab** / **Strg+Umschalt+Tab**.
 - **Schließen:** **✕** am Reiter, die mittlere Maustaste oder **Strg+W**.
 

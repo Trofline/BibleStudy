@@ -157,7 +157,10 @@ public partial class MainWindow
         try { File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true)); }   // with byte order mark: Excel then reads the umlauts correctly
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = L("Speichern nicht möglich: ") + NetError.Describe(ex); return; }   // the table of the last time is still open in Excel
         StatusText.Text = L("Gespeichert: {0}", path);
-        if (OperatingSystem.IsWindows()) try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); } catch { /* optional */ }
-        else if (AppPlatform.IsMobile) Shell.Open(path);   // to look at it or send it on
+#if MOBILE
+        Shell.Open(path);   // to look at it or send it on
+#else
+        if (!NoShell) Shell.Reveal(path);
+#endif
     }
 }

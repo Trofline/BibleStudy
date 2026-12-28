@@ -36,15 +36,35 @@ public partial class MainWindow
     }
 
     /// <summary>How the reader looks now.</summary>
-    ReadTabState CaptureReadTab() => new()
+    ReadTabState CaptureReadTab()
     {
-        TranslationId = (TranslationBox.SelectedItem as TranslationInfo)?.Id ?? _settings.TranslationId ?? "",
-        Book = _curBook, Chapter = _curChapter, Verse = _selected,
-        Scroll = ReaderScroll.Offset.Y,
-        Columns = _extras.Where(e => e.Translation is not null).Select(e => new ParallelPresetColumn { TranslationId = e.Translation!.Id, Book = e.Own?.Book, Chapter = e.Own?.Chapter ?? 0 }).ToList(),
-        SideOpen = SideShown, SideTab = SideTabs.SelectedIndex, SideWidth = SidePanel.Width,
-        XrefInText = _xrefInText, ThreadGraph = _threadOn,
-    };
+        RememberPlace();
+        var top = PlaceNow();
+        return new()
+        {
+            TranslationId = (TranslationBox.SelectedItem as TranslationInfo)?.Id ?? _settings.TranslationId ?? "",
+            Book = _curBook, Chapter = _curChapter, Verse = _selected,
+            Scroll = top?.Offset ?? 0, TopVerse = top?.Verse ?? -1, TopPixels = top?.Pixels ?? 0, TopShare = top?.Share ?? 0,
+            Columns = _extras.Where(e => e.Translation is not null).Select(e => new ParallelPresetColumn { TranslationId = e.Translation!.Id, Book = e.Own?.Book, Chapter = e.Own?.Chapter ?? 0 }).ToList(),
+            SideOpen = SideShown, SideTab = SideTabs.SelectedIndex, SideWidth = SidePanel.Width,
+            XrefInText = _xrefInText, ThreadGraph = _threadOn,
+            Trail = new ReadTrail([.. _history.Select(p => p.Copy())], [.. _forward.Select(p => p.Copy())]),
+        };
+    }
+
+    /// <summary>The way back and forward of a reading tab, as in a browser: each tab has its own. Not kept over a restart.</summary>
+    sealed record ReadTrail(List<Place> Back, List<Place> Forward);
+
+    /// <summary>The places of the tab that is opened; its current one is taken off, drawing the chapter adds it again.</summary>
+    void TakeTrail(ReadTabState s)
+    {
+        var trail = s.Trail as ReadTrail;
+        _history.Clear(); _forward.Clear();
+        if (trail is null) return;
+        _history.AddRange(trail.Back.Select(p => p.Copy())); _forward.AddRange(trail.Forward.Select(p => p.Copy()));
+        if (_history.Count > 0 && _history[^1] is { } last && last.Book == s.Book && last.Chapter == s.Chapter && last.Verse == s.Verse) _history.RemoveAt(_history.Count - 1);
+        else _forward.Clear();   // the tab goes to a new place (a verse opened in a new tab)
+    }
 
     /// <summary>How the open tab looks. While it is still loading, the reader shows the tab before: then its kept look counts.</summary>
     ReadTabState OpenReadTab() => _switchingReadTab && _readTab < _readTabs.Count ? _readTabs[_readTab].Copy() : CaptureReadTab();
@@ -161,14 +181,15 @@ public partial class MainWindow
                 if (_books.FirstOrDefault(b => b.Id == s.Book) is { } book) { BookBox.SelectedItem = book; ChapterBox.Value = Math.Clamp(s.Chapter, 1, book.NumberOfChapters); }
             }
             finally { _loading = false; }
-            await ShowChapterAsync(s.Verse, keepScroll: false);
+            TakeTrail(s);
+            _byHistory = true;
+            try { await ShowChapterAsync(s.Verse, keepScroll: false); }
+            finally { if (generation == _readTabGeneration) _byHistory = false; }
             if (generation != _readTabGeneration) return;
             if (s.Scroll >= 0)
             {
                 // after the layout: the verses need their height before the offset means the same place again
-                var y = s.Scroll;
-                ReaderScroll.Offset = new Vector(ReaderScroll.Offset.X, y);
-                Dispatcher.UIThread.Post(() => ReaderScroll.Offset = new Vector(ReaderScroll.Offset.X, y), DispatcherPriority.Loaded);
+                PutBack(new(new(s.TopVerse, s.TopPixels, s.TopShare, s.Scroll), []));
             }
         }
         finally { if (generation == _readTabGeneration) _switchingReadTab = false; }

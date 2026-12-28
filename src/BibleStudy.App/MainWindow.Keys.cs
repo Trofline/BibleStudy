@@ -53,6 +53,7 @@ public partial class MainWindow
         ];
         // a shortcut of the whole system (it also works from the tray and behind other programs): the combination is chosen here like the others
         if (OperatingSystem.IsWindows()) _keyActions.Add(new("bringforward", L("BibleStudy von überall nach vorn holen (ganz Windows, auch aus dem Infobereich)"), "Ctrl+Alt+B", () => Sync(BringForward), true));
+        if (IsMacDesktop) _keyActions = [.. _keyActions.Select(a => a with { Default = BibleStudy.Core.KeyNames.MacDefault(a.Id, a.Default), WhenTyping = BibleStudy.Core.KeyNames.MacWhenTyping(a.Id, a.WhenTyping) })];
         BuildKeysPanel();
         ResetKeysBtn.Click += (_, _) => { _settings.KeyBindings.Clear(); SaveSettings(); BuildKeysPanel(); ApplyHotkey(false); };
         KeysTopBtn.Click += (_, _) => ShowKeysWindow();
@@ -60,7 +61,7 @@ public partial class MainWindow
 
     string GestureOf(KeyAction a) => _settings.KeyBindings.TryGetValue(a.Id, out var g) ? g : a.Default;
 
-    static string Pretty(string gesture) => gesture.Replace("Ctrl", L("Strg")).Replace("Shift", L("Umschalt")).Replace("Left", "←").Replace("Right", "→").Replace("Home", L("Pos1"))
+    static string Pretty(string gesture) => IsMacDesktop ? BibleStudy.Core.KeyNames.PrettyMac(gesture) : gesture.Replace("Ctrl", L("Strg")).Replace("Shift", L("Umschalt")).Replace("Left", "←").Replace("Right", "→").Replace("Home", L("Pos1"))
         .Replace("Plus", "+").Replace("Minus", "−").Replace("D0", "0").Replace("Up", "↑").Replace("Down", "↓").Replace("Space", L("Leertaste"));
 
     /// <summary>"Ctrl+Shift+K" style text of a key event; null for modifier keys alone.</summary>
@@ -74,7 +75,8 @@ public partial class MainWindow
         };
         if (key is null) return null;
         var m = e.KeyModifiers;
-        return (m.HasFlag(Mods.Ctrl) ? "Ctrl+" : "") + (m.HasFlag(KeyModifiers.Alt) ? "Alt+" : "") + (m.HasFlag(KeyModifiers.Shift) ? "Shift+" : "") + key;
+        // on a Mac "Ctrl" is ⌘; its ⌃ key is one of its own (⌃Tab changes tabs) and must not be lost: ⌃K was taken for a plain K
+        return (IsMacDesktop && m.HasFlag(KeyModifiers.Control) ? "Control+" : "") + (m.HasFlag(Mods.Ctrl) ? "Ctrl+" : "") + (m.HasFlag(KeyModifiers.Alt) ? "Alt+" : "") + (m.HasFlag(KeyModifiers.Shift) ? "Shift+" : "") + key;
     }
 
     readonly List<StackPanel> _keyPanels = [];
@@ -155,12 +157,13 @@ public partial class MainWindow
             _jumpNumber.Finished(Environment.TickCount64);
             return;
         }
-        var last = _verseBoxes.Count == 0 ? 0 : _verseBoxes.Keys.Max();
-        if (last == 0 && !_independent) return;
-        if (_independent) last = Math.Max(last, 176);
+        // (columns that scroll on their own: the main text can lack a verse, or the whole chapter, that another column has)
+        var numbers = _verseBoxes.Keys.Concat(_colBoxes.Where((_, k) => !IsForeign(k + 1)).SelectMany(b => b.Keys)).ToHashSet();
+        if (numbers.Count == 0) return;
+        var last = numbers.Max();
         var chapter = _curBook + " " + _curChapter;
         if (chapter != _jumpChapter) { _jumpChapter = chapter; _jumpNumber.Reset(); }
-        if (_jumpNumber.Type(digit, Environment.TickCount64, x => x >= 1 && x <= last && (_independent || _verseBoxes.ContainsKey(x))) is not int n) return;
+        if (_jumpNumber.Type(digit, Environment.TickCount64, x => x >= 1 && x <= last && numbers.Contains(x)) is not int n) return;
         _typedJumps++;
         SelectVerse(n); ScrollToVerse(n);
         StatusText.Text = L("Vers {0}", n);

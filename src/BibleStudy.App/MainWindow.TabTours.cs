@@ -73,6 +73,8 @@ public partial class MainWindow
             AiTab => [S(K("KI-Assistent"), K("Stell deinem lokalen Claude eine Frage zur Bibel; er schlägt mit den Werkzeugen dieses Programms nach. Der Stift oben rechts öffnet ein weiteres Gespräch, der Pfeil daneben speichert es als Dokument."))],
             PericopeTab => [S(K("Perikope"), K("Ein Abschnitt in Bildern: Wortarten, Verbformen, Schlüsselwörter und wo sie vorkommen, der Rhythmus der Verse und wie die Sätze verbunden sind.")),
                   S(K("Abschnitt wählen"), K("Oben wählst du den Abschnitt; ein paar Sätze darunter sagen, was auffällt."))],
+            EchoTab => [S(K("Echos"), K("Verse, die im Hebräischen oder Griechischen dieselben seltenen Wörter haben wie der angeklickte Vers. Gemeinsame Wörter haben dieselbe Farbe.")),
+                  S(K("Vers oder Kapitel"), K("Oben wählst du, ob nur der angeklickte Vers oder das ganze Kapitel verglichen wird. Klicke auf eine Stelle, um sie zu öffnen."))],
             SentenceTab => [S(K("Satzdiagramm"), K("Der Satz des angeklickten Verses als Satzdiagramm: Subjekt, Verb und Objekt auf der Linie, alles andere darunter. Für lange Sätze gibt es ein eigenes Fenster."))],
             AnalysisTab => [S(K("Analyse"), K("Die Wörter des angeklickten Verses, Schlüsselwörter und seltene Wörter eines Kapitels.")),
                   S(K("Ein Wort untersuchen"), K("Zu jedem Wort siehst du verwandte Wörter, seine üblichen Begleiter und die Verteilung über die Bibel. Im NT gibt es dazu die Grammatiksuche."))],

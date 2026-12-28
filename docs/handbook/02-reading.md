@@ -15,6 +15,7 @@ With ◀ ▶ (or Ctrl+← / Ctrl+→) you page through chapter by chapter, even 
 The start page (Home) shows from top to bottom:
 
 - **Greeting** with **Continue reading** and your progress.
+- **Quiet time:** a short devotion for every day (see [Chapter 7.9](07-planning.md)). Afterwards the verse you took with you stands here.
 - **Verse of the day.** A click opens it; in the text it lies on a **sand-colored strip** that does not look like a selection or a mark.
 - **Reading journey:** a map of the 66 books. Every chapter you read brings light to it.
 - **Discover:** Bible globe, From Adam to Jesus, My artwork and Places in 3D (see [Chapter 9](09-graphs-map.md)). You can add more views yourself.
@@ -133,7 +134,7 @@ A thin line at the top shows how far you are in the chapter. When you turn a pag
 
 ## 2.9 Read aloud
 
-**Listen → Read aloud** reads aloud from the verse you clicked to the end of the chapter (with no verse clicked: the whole chapter). A soft light moves along with the verse being read, and the page follows as long as you do not scroll away yourself. While it reads, a bar appears at the bottom with **−**, **Speed** and **+**: slower or faster (a click on “Speed” goes back to normal; the Windows voice goes on at the same place). **×** stops. In the settings (“Read aloud: voice”) you choose the voice: the **Windows voice** (sounds robotic) or a **natural voice** made with Piper. The natural voice runs offline on your computer (Windows, 64-bit only) and is downloaded the first time (about 85 MB). It exists for German, English, Spanish, French and Russian, each with several voices (for example Thorsten, Cori, Claude, Gilles, Dmitri), all freely licensed. You pick the voice per language in the settings. For other languages the Windows voice is used.
+**Listen → Read aloud** reads aloud from the verse you clicked to the end of the chapter (with no verse clicked: the whole chapter). A soft light moves along with the verse being read, and the page follows as long as you do not scroll away yourself. While it reads, a bar appears at the bottom with **−**, **Speed** and **+**: slower or faster (a click on “Speed” goes back to normal; the Windows voice goes on at the same place). **×** stops. In the settings (“Read aloud: voice”) you choose the voice: the **Windows voice** (sounds robotic) or a **natural voice** made with Piper. The natural voice runs offline on your computer (Windows, 64-bit only) and is downloaded the first time (about 85 MB). It exists for German, English, Spanish, French and Russian, each with several voices (for example Thorsten, Cori, Claude, Gilles, Dmitri), all freely licensed. You pick the voice per language in the settings. For other languages the Windows voice is used. On a **Mac** the voice of the system reads (you can add better ones in the system settings under Accessibility → Spoken Content). Under **Linux** the free program `espeak-ng` reads; if it is missing, BibleStudy tells you how to install it.
 
 ## 2.9a Audio Bible
 
@@ -163,7 +164,7 @@ Verses with a bookmark carry a star ★ next to the verse number. More on this i
 You can have several passages open at once, like tabs in a browser (on a computer, up to eight).
 
 - **Open one:** **Ctrl+Shift+T**, the **+** in the tab strip → *Read – new reading tab*, or *Open in a new reading tab* in the verse menu. A right click on a reading tab duplicates it.
-- **Every tab keeps its own** passage, scroll position, translation, parallel columns, side panel and settings for the cross-references, also after a restart.
+- **Every tab keeps its own** passage, scroll position, translation, parallel columns, side panel and settings for the cross-references, also after a restart. **Back** and **Forward** go their own way in each tab, too (until you close the program).
 - **Switch:** click the tab or **Ctrl+Tab** / **Ctrl+Shift+Tab**.
 - **Close:** **✕** on the tab, the middle mouse button or **Ctrl+W**.
 

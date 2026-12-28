@@ -1,6 +1,6 @@
 # 14. Tastenkürzel
 
-Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Tastenkürzel* oder der Knopf *Tastenkürzel* oben). Die Tabelle zeigt die **Standardbelegung**. Auf dem Mac gilt für „Strg“ in der Regel die Befehlstaste, je nach Einstellung deines Systems.
+Alle Kürzel in der ersten Tabelle lassen sich ändern (*Einstellungen → Tastenkürzel* oder der Knopf *Tastenkürzel* oben). Die Tabelle zeigt die **Standardbelegung**. Auf dem Mac gilt für „Strg“ die Befehlstaste (⌘). Vier Kürzel sind dort anders, weil macOS diese Tasten selbst braucht: Reiter wechseln mit **⌃Tab** / **⌃⇧Tab**, Fokus-Modus mit **⇧⌘F**, Lupe mit **⇧⌘L**.
 
 ## 14.1 Änderbare Kürzel
 

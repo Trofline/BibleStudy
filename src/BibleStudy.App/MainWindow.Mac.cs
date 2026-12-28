@@ -230,6 +230,7 @@ public partial class MainWindow
             switch (part)
             {
                 case "Ctrl": mods |= KeyModifiers.Meta; break;
+                case "Control": mods |= KeyModifiers.Control; break;
                 case "Alt": mods |= KeyModifiers.Alt; break;
                 case "Shift": mods |= KeyModifiers.Shift; break;
                 case "Plus": key = Avalonia.Input.Key.OemPlus; break;
@@ -237,8 +238,8 @@ public partial class MainWindow
                 default: if (Enum.TryParse<Key>(part, out var k)) key = k; else return null; break;
             }
         }
-        // ⌘Tab belongs to the system (it switches programs) and never reaches a menu
-        if (key is not { } found || found == Avalonia.Input.Key.Tab && mods.HasFlag(KeyModifiers.Meta)) return null;
+        // ⌘Tab belongs to the system (it switches programs) and never reaches a menu; ⌃Tab goes to the window itself
+        if (key is not { } found || found == Avalonia.Input.Key.Tab) return null;
         return (new KeyGesture(found, mods), found, mods);
     }
 

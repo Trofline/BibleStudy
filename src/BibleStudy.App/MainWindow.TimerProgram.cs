@@ -52,7 +52,14 @@ public partial class MainWindow
     {
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
-        try { if (OperatingSystem.IsWindows()) Console.Beep(880, 300); } catch { }
+        TimerTone();
+    }
+
+    /// <summary>The end of a time is heard on every system (it was silent on a Mac, under Linux and on a phone); asked for by the timer itself, so also with the small tones off.</summary>
+    static void TimerTone()
+    {
+        if (OperatingSystem.IsWindows() && !SoundOut.Muted) { _ = Task.Run(() => { try { Console.Beep(880, 300); } catch (Exception) { /* no loudspeaker */ } }); return; }
+        SoundOut.Tone(BookTone.Value, 1.1);
     }
 
     /// <summary>The part of the timer menu for the program: while it runs its parts with the one that is on; otherwise the parts to write.</summary>

@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using BibleStudy.Core;
 using BibleStudy.Core.Models;
+using BibleStudy.Core.Providers;
 using BibleStudy.Core.Storage;
 
 namespace BibleStudy.App;
@@ -122,6 +123,7 @@ public partial class MainWindow
         {
             MakeI(L("Kapitel-Bericht"), IcoDoc, () => _ = ShowChapterReportAsync()),
             MakeI(L("Querverweise"), IcoLink, () => Open(4)),
+            MakeI(L("Echos im Grundtext"), IcoSchool, OpenEchoes, SyntaxProvider.IsAvailable(r.Book)),
             MakeI(L("Eigenen Querverweis setzen …"), IcoPlus, () => ShowMyXrefEditor(r, anchor)),
             MakeI(L("Grundtext Wort für Wort"), IcoLanguages, () => { Open(GrundtextTab); _ = ShowGrundtextAsync(r); }),
             MakeI(marked.Length > 0 ? L("Wort erklären: {0}", marked) : L("Wort erklären (erst ein Wort im Text markieren)"), IcoInfo, () => _ = ExplainWordAsync(marked), marked.Length > 0),

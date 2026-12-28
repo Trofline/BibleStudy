@@ -626,6 +626,11 @@ public sealed class ReadTabState
     public int Chapter { get; set; } = 1;
     public int? Verse { get; set; }                          // the chosen verse
     public double Scroll { get; set; }                       // where the text was scrolled to
+    public int TopVerse { get; set; } = -1;                  // the verse at the top edge there (0: above the first, -1: not known), and how far into it
+    public double TopPixels { get; set; }
+    public double TopShare { get; set; }
+    /// <summary>The places visited in this tab (kept while the program runs; the window knows what is in it).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public object? Trail { get; set; }
     public List<ParallelPresetColumn> Columns { get; set; } = [];   // the parallel columns, with a passage of their own where they had one
     public bool SideOpen { get; set; } = true;
     public int SideTab { get; set; }

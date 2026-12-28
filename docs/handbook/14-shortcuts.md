@@ -1,6 +1,6 @@
 # 14. Keyboard shortcuts
 
-All shortcuts in the first table can be changed (*Settings → Keyboard shortcuts* or the *Keyboard shortcuts* button at the top). The table shows the **default assignment**. On a Mac, "Ctrl" usually means the Command key, depending on your system settings.
+All shortcuts in the first table can be changed (*Settings → Keyboard shortcuts* or the *Keyboard shortcuts* button at the top). The table shows the **default assignment**. On a Mac, "Ctrl" means the Command key (⌘). Four shortcuts are different there, because macOS uses these keys itself: change tabs with **⌃Tab** / **⌃⇧Tab**, focus mode with **⇧⌘F**, loupe with **⇧⌘L**.
 
 ## 14.1 Changeable shortcuts
 

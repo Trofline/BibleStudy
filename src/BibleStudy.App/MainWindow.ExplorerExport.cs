@@ -95,12 +95,11 @@ public partial class MainWindow
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ExNote(L("Speichern nicht möglich: ") + NetError.Describe(ex), false); FillExplorerList(); return; }
             StatusText.Text = L("Gespeichert: {0}", path);
             ExNote(L("„{0}“ als Markdown gespeichert ({1} Einträge).", title, total), false);
-            try
-            {
-                if (OperatingSystem.IsWindows()) Process.Start("explorer.exe", "/select,\"" + path + "\"");
-                else Shell.Open(ExportFolder);
-            }
-            catch { /* the path is in the status line */ }
+#if MOBILE
+            Shell.Open(ExportFolder);
+#else
+            Shell.Reveal(path);
+#endif
         }
         else
         {

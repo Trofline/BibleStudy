@@ -245,7 +245,7 @@ public partial class MainWindow
             Pick(StartModeBox, L("Fenster beim Start")),
             Switch(RememberWindowCheck),
             Switch(RestoreWindowsCheck, L("Geöffnete Fenster wiederherstellen"), L("Dokumente, Bücher und andere eigene Fenster")),
-            Do(StartMenuBtn, L("Windows-Suche"), null, L("Im Startmenü eintragen")),
+            OperatingSystem.IsLinux() ? Do(StartMenuBtn, L("Programmmenü"), null, L("Eintragen")) : Do(StartMenuBtn, L("Windows-Suche"), null, L("Im Startmenü eintragen")),
             Info(StartMenuInfo)),
         Group(L("Taskleiste und Uhr"), null,
             Switch(TrayCheck, L("Symbol im Infobereich"), L("Unten rechts neben der Uhr von Windows")),

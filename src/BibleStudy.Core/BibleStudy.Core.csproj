@@ -40,6 +40,7 @@
     <EmbeddedResource Include="Data\hebrew_forms.tsv.gz" LogicalName="data/hebrew_forms.tsv.gz" />
     <EmbeddedResource Include="Data\bible_names.tsv.gz" LogicalName="data/bible_names.tsv.gz" />
     <EmbeddedResource Include="Data\bible_words.tsv.gz" LogicalName="data/bible_words.tsv.gz" />
+    <EmbeddedResource Include="Data\echo_words.tsv.gz" LogicalName="data/echo_words.tsv.gz" />
   </ItemGroup>
 
 </Project>

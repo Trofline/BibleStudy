@@ -221,3 +221,17 @@ You can word single verses of **any** Bible differently without translating the 
 - **Importing:** when a file brings changed verses along, BibleStudy shows original and change one below the other, and you decide for each verse. Both versions are kept.
 - **Copying:** a changed verse copied with its reference says “changed by me”.
 - **Devices:** changes travel with the sync. The later change wins.
+
+## 4.20 Echoes in the original text
+
+The Bible often quotes itself, sometimes with just one rare word. The **Echoes** tab (group *Study*) finds verses that have **the same rare words or fixed expressions** in Hebrew or Greek as the verse you clicked. Example: "without form and void" from Genesis 1:2 stands like that only once more, in Jeremiah 4:23.
+
+- **Open it:** click a verse, then *Study → Echoes*. Or right-click the verse (long press on a phone) → *Study → Echoes in the original text*, or the command palette (**Ctrl+K**, "Echoes"). The tab follows the verse you click.
+- **Verse or Whole chapter:** for a chapter you see the strongest echoes of all its verses in the rest of the Bible, each with the verse it belongs to. Several chosen verses count together.
+- **Old / New Testament:** shows only places from that part.
+- **A card:** at the top is the verse in your Bible, below it both verses in the original. **Shared words have the same color.** In the translation they are colored only when the Bible has Strong's numbers (English: King James, for example). A click on a word at the bottom lists all its occurrences.
+- **strong, clear, faint:** rare words count more than frequent ones, and words that stand close together in both verses count extra. Names count little.
+- **Between the Testaments** BibleStudy compares by way of the **Septuagint**, the old Greek translation of the Old Testament. That is how Isaiah 53:7 finds Acts 8:32.
+- **Keep as cross-reference** saves the echo as your own cross-reference at the verse (see 4.11). *Also known as a cross-reference* means the place is already among the cross-references.
+
+The echoes are **worked out, not chosen by people**. The same words can be a coincidence, and an allusion in other words is not found this way. Check every echo in its context. The comparison runs on your device and needs no internet; only the text of the verse comes from the network when the Bible is not downloaded.

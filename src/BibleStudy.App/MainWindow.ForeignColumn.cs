@@ -25,7 +25,12 @@ public partial class MainWindow
     /// <summary>Per column: its translation and chapter, as shown.</summary>
     readonly List<(TranslationInfo T, Chapter? C)> _colData = [];
     /// <summary>The verse chosen in a column with a passage of its own.</summary>
-    (int Col, int Verse)? _fSel;
+    (int Col, VerseRef At)? _fSel;
+    /// <summary>That verse was chosen after the one of the main text: copying means it.</summary>
+    bool _fSelLast;
+
+    /// <summary>The verse chosen last, when that was in a column with a passage of its own (which still shows this passage).</summary>
+    (int Col, VerseRef At)? ForeignChosen => _fSelLast && _fSel is { } f && IsForeign(f.Col) && ColRef(f.Col, f.At.Verse) == f.At ? f : null;
     DispatcherTimer? _fLongPress;
 
     sealed record ForeignState(string Book, int Chapter, List<Mark> Marks, HashSet<int> Bookmarks, HashSet<int> Voice, HashSet<int> Notes);
@@ -72,7 +77,7 @@ public partial class MainWindow
             foreach (var (n, box) in _colBoxes[col - 1])
             {
                 var whole = marks.LastOrDefault(m => m.WholeVerse && m.Covers(n)) is { } wm ? MarkColor(wm.Color) : (Color?)null;
-                var chosen = _fSel is { } f && f.Col == col && f.Verse == n;
+                var chosen = _fSel is { } f && f.Col == col && f.At == ColRef(col, n);
                 if (whole is { } c) box.Background = new SolidColorBrush(c, 0.14);
                 else if (chosen) box.Background = new SolidColorBrush(ink, 0.12);
                 else box.ClearValue(Border.BackgroundProperty);
@@ -147,9 +152,10 @@ public partial class MainWindow
 
     void ChooseForeign(int col, int verse)
     {
-        _fSel = (col, verse);
+        if (ColRef(col, verse) is not { } r) return;
+        _fSel = (col, r); _fSelLast = true;
         PaintForeign();
-        if (ColRef(col, verse) is { } r) StatusText.Text = Label(r);
+        StatusText.Text = Label(r);
     }
 
     void StartForeignLongPress(int col, int verse, Border box, PointerPressedEventArgs e)
@@ -248,14 +254,8 @@ public partial class MainWindow
             RefreshBookmarks(); AfterForeignChange();
         });
         foreach (var v in VoiceMenuItems(r, box, Make, Group)) menu.Items.Add(v);
-        Item(L("Nur die Stelle kopieren (Strg+C)").Replace(" (Strg+C)", ""), async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } cb) { await cb.SetTextAsync(Label(r)); StatusText.Text = L("Stelle kopiert: {0}", Label(r)); } });
-        Item(L("Vers mit Stelle kopieren (Strg+Umschalt+C)").Replace(" (Strg+Umschalt+C)", ""), async () =>
-        {
-            if (TopLevel.GetTopLevel(this)?.Clipboard is not { } cb) return;
-            var license = t is { License.PublicDomain: false, LicenseUrl: { Length: > 0 } url } ? "\n" + url : "";
-            await cb.SetTextAsync($"{Loc.Quote(ColVerseText(col, verse).Trim())} – {Label(r)} ({t.ShortName}){license}");
-            StatusText.Text = L("{0} kopiert.", Label(r));
-        });
+        Item(L("Nur die Stelle kopieren (Strg+C)"), () => _ = CopyForeignPlaceAsync(r));
+        Item(L("Vers mit Stelle kopieren (Strg+Umschalt+C)"), () => _ = CopyForeignVerseAsync(col, r));
         Item(L("Link zur Stelle kopieren (öffnet BibleStudy)"), async () =>
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is not { } cb) return;
@@ -288,6 +288,21 @@ public partial class MainWindow
         if (CommentariesOn) study.Add(Make(L("Kommentar zu diesem Vers"), () => OpenCommentary(r)));
         menu.Items.Add(Group(L("Studium"), [.. study]));
         menu.ShowAt(box, showAtPointer: !AppPlatform.IsMobile);
+    }
+
+    async Task CopyForeignPlaceAsync(VerseRef r)
+    {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } cb) return;
+        await cb.SetTextAsync(Label(r));
+        StatusText.Text = L("Stelle kopiert: {0}", Label(r));
+    }
+
+    async Task CopyForeignVerseAsync(int col, VerseRef r)
+    {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } cb || ColTranslation(col) is not { } t) return;
+        var license = t is { License.PublicDomain: false, LicenseUrl: { Length: > 0 } url } ? "\n" + url : "";
+        await cb.SetTextAsync($"{Loc.Quote(ColVerseText(col, r.Verse).Trim())} – {Label(r)} ({t.ShortName}){license}");
+        StatusText.Text = L("{0} kopiert.", Label(r));
     }
 
     /// <summary>Marks the whole verse (or the selected words of it) of such a column, in its own place.</summary>
@@ -350,7 +365,6 @@ public partial class MainWindow
     /// <summary>Reads such a column aloud from a verse on, in the voice of its translation.</summary>
     async Task SpeakForeignAsync(int col, int verse)
     {
-        if (!OperatingSystem.IsWindows() && !AppPlatform.IsMobile) { StatusText.Text = L("Vorlesen ist derzeit nur unter Windows verfügbar."); return; }
         if (_speechMode) StopSpeak();
         if (col >= _colData.Count || _colData[col] is not { C: { } chapter, T: var t }) return;
         await SpeakVersesAsync(chapter.Verses.Where(x => x.Number >= verse).ToList(), t);
