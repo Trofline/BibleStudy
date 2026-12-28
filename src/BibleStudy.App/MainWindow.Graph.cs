@@ -61,7 +61,7 @@ public partial class MainWindow
             if (book is null) return;
             ShowReader();
             RevealSideTab(0);   // the search is a side panel tab, not a work area
-            SearchBox.Text = $"Bezug:\"{book.CommonName} 1-{book.NumberOfChapters}\"";
+            SearchBox.Text = $"{(Loc.Code == "de" ? "Bezug" : "Ref")}:\"{book.CommonName} 1-{book.NumberOfChapters}\"";
             await SearchAsync();
         };
         // a narrow window must keep room for the text: the thread graph gives way early (its labels shorten themselves)

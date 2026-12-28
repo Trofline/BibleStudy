@@ -371,7 +371,7 @@ public partial class MainWindow
         {
             var box = new ComboBox { ItemsSource = new[] { L("Meins"), L("Deins"), L("Beides") }, SelectedIndex = 2 };
             picks.Add((vault, c, box));
-            var where = c.Ref is { } r ? $"{BookName(r.Book)} {r.Chapter},{r.Verse}" : c.Label;
+            var where = c.Ref is { } r ? $"{BookName(r.Book)} {Loc.Place(r.Chapter, r.Verse)}" : c.Label;
             list.Children.Add(new StackPanel { Spacing = 3, Children =
             {
                 new TextBlock { Text = $"{vault}: {where}", FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
@@ -386,7 +386,7 @@ public partial class MainWindow
             list.Children.Add(new TextBlock { Text = L("Als Gast gelöscht, hier noch vorhanden. Angehakte werden auch hier gelöscht (sie bleiben eine Weile im Papierkorb):"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
             foreach (var (vault, d) in review.Deletions)
             {
-                var where = d.Ref is { } r ? $"{BookName(r.Book)} {r.Chapter},{r.Verse}: " : "";
+                var where = d.Ref is { } r ? $"{BookName(r.Book)} {Loc.Place(r.Chapter, r.Verse)}: " : "";
                 var box = new CheckBox { IsChecked = false, Content = new TextBlock { Text = $"{vault}: {where}{Shorten(d.Label.ReplaceLineEndings(" "), 120)}", TextWrapping = TextWrapping.Wrap } };
                 gone.Add((vault, d, box));
                 list.Children.Add(box);

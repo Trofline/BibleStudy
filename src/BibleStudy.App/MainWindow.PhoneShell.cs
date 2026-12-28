@@ -151,7 +151,7 @@ public partial class MainWindow
             var b = new Button
             {
                 Classes = { "rail" }, Height = 58, Margin = new Thickness(2, 3),
-                Content = new StackPanel { Spacing = 3, Children = { new Icon { Data = Geo(it.Icon), IconSize = 22, HorizontalAlignment = HorizontalAlignment.Center }, label } },
+                Content = new StackPanel { Spacing = 3, Children = { new Icon { Data = Geo(it.Icon), IconSize = 22, HorizontalAlignment = HorizontalAlignment.Center }, Fitted(label) } },
             };
             Avalonia.Automation.AutomationProperties.SetName(b, it.Label);
             var act = it.Do;

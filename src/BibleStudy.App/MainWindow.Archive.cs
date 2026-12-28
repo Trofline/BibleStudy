@@ -19,7 +19,7 @@ public partial class MainWindow
     long _archiveEditing;
 
     string PassageLabel(StudyPassage p) =>
-        p.From <= 0 ? $"{BookName(p.Book)} {p.Chapter}" : $"{BookName(p.Book)} {p.Chapter},{p.From}" + (p.To > p.From ? "–" + p.To : "");
+        p.From <= 0 ? $"{BookName(p.Book)} {p.Chapter}" : $"{BookName(p.Book)} {Loc.Place(p.Chapter, p.From)}" + (p.To > p.From ? "–" + p.To : "");
 
     string PassagesLabel(IEnumerable<StudyPassage> passages) => string.Join("; ", passages.Select(PassageLabel));
 

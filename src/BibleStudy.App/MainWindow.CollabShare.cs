@@ -330,7 +330,7 @@ public partial class MainWindow
             {
                 new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                 dots,
-                new TextBlock { Text = string.Join(", ", list.Select(m => $"{BookName(m.Ref.Book)} {m.Ref.Chapter},{m.Ref.Verse}").Take(8)) + (list.Count > 8 ? " …" : ""), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = string.Join(", ", list.Select(m => $"{BookName(m.Ref.Book)} {Loc.Place(m.Ref.Chapter, m.Ref.Verse)}").Take(8)) + (list.Count > 8 ? " …" : ""), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
                 take,
             },
         }));

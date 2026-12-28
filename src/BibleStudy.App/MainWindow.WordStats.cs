@@ -127,7 +127,7 @@ public partial class MainWindow
                 info.Text = L("Wörter, die auffällig oft höchstens {0} Wörter von den Treffern entfernt stehen. Ein Klick sucht beide zusammen.", window);
                 Fill(scores.Select(s => new StatRow(forms.GetValueOrDefault(s.Word, s.Word), s.Score, L("{0}× in der Nähe · {1}× insgesamt", s.Count, s.Total), async () =>
                 {
-                    SearchBox.Text = $"({query}) NAH{window} {s.Word}";
+                    SearchBox.Text = $"({query}) {(Loc.Code == "de" ? "NAH" : "NEAR")}{window} {s.Word}";
                     win.Close();
                     await SearchAsync();
                 })).ToList(), L("Nichts Auffälliges gefunden."), query);

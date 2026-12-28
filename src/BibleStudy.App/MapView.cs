@@ -220,8 +220,8 @@ public sealed class MapView : UserControl
     void StepShown(int index, int count, MapPlace place)
     {
         var first = _hitMode
-            ? _hitMentions.GetValueOrDefault(place.Id)?.FirstOrDefault() is { } r ? $"{BookNames?.Invoke(r.Book) ?? r.Book} {r.Chapter},{r.Verse}" : ""
-            : _mentions.GetValueOrDefault(place.Id) is { Count: > 0 } m ? $"{_bookName} {m[0].Chapter},{m[0].Verse}" : "";
+            ? _hitMentions.GetValueOrDefault(place.Id)?.FirstOrDefault() is { } r ? $"{BookNames?.Invoke(r.Book) ?? r.Book} {Loc.Place(r.Chapter, r.Verse)}" : ""
+            : _mentions.GetValueOrDefault(place.Id) is { Count: > 0 } m ? $"{_bookName} {Loc.Place(m[0].Chapter, m[0].Verse)}" : "";
         _hint.Text = $"{index + 1}/{count} · {place.Name}" + (first.Length > 0 ? " · " + first : "");
     }
 
@@ -235,7 +235,7 @@ public sealed class MapView : UserControl
         {
             foreach (var r in _hitMentions.GetValueOrDefault(place.Id, []).Take(40))
             {
-                var chip = new Button { Content = $"{BookNames?.Invoke(r.Book) ?? r.Book} {r.Chapter},{r.Verse}", FontSize = 12, Padding = new(8, 2), Margin = new(0, 6, 6, 0) };
+                var chip = new Button { Content = $"{BookNames?.Invoke(r.Book) ?? r.Book} {Loc.Place(r.Chapter, r.Verse)}", FontSize = 12, Padding = new(8, 2), Margin = new(0, 6, 6, 0) };
                 var target = r;
                 chip.Click += (_, _) => OpenVerse?.Invoke(target.Book, target.Chapter, target.Verse);
                 _detailChips.Children.Add(chip);
@@ -246,7 +246,7 @@ public sealed class MapView : UserControl
         }
         foreach (var (chapter, verse) in _mentions.GetValueOrDefault(place.Id, []).Take(30))
         {
-            var chip = new Button { Content = $"{_bookName} {chapter},{verse}", FontSize = 12, Padding = new(8, 2), Margin = new(0, 6, 6, 0) };
+            var chip = new Button { Content = $"{_bookName} {Loc.Place(chapter, verse)}", FontSize = 12, Padding = new(8, 2), Margin = new(0, 6, 6, 0) };
             var (c, v) = (chapter, verse);
             chip.Click += (_, _) => OpenVerse?.Invoke(_book, c, v);
             _detailChips.Children.Add(chip);

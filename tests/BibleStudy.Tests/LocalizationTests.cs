@@ -89,6 +89,67 @@ public class LanguageSwitchTests
         finally { Loc.Use("de"); }
     }
 
+    /// <summary>Spanish, French and Russian put the noun behind a number into the right form, too.</summary>
+    [Theory]
+    [InlineData("fr", "{0} Verse", 1, "1 verset")]
+    [InlineData("fr", "{0} Verse", 11, "11 versets")]
+    [InlineData("es", "{0} Verse", 1, "1 versículo")]
+    [InlineData("es", "{0} Verse", 21, "21 versículos")]
+    [InlineData("ru", "{0} Kapitel", 1, "1 глава")]
+    [InlineData("ru", "{0} Kapitel", 3, "3 главы")]
+    [InlineData("ru", "{0} Kapitel", 5, "5 глав")]
+    [InlineData("ru", "{0} Kapitel", 12, "12 глав")]
+    [InlineData("ru", "{0} Kapitel", 21, "21 глава")]
+    public void Counts_take_the_right_form(string code, string key, int n, string expected)
+    {
+        try { Loc.Use(code); Assert.Equal(expected, Loc.L(key, n)); }
+        finally { Loc.Use("de"); }
+    }
+
+    [Fact]
+    public void Russian_counts_follow_the_case()
+    {
+        try
+        {
+            Loc.Use("ru");
+            Assert.Equal("Поиск: 1 из 3 файлов …", Loc.L("Durchsuche {0} von {1} Dateien …", 1, 3));   // "из 3 файлов", not "из 3 файла"
+            Assert.Equal("Вы отправили 1 заметку из Ин 3.", Loc.L("Du hast {0} Notizen aus {1} gesendet.", 1, "Ин 3"));
+        }
+        finally { Loc.Use("de"); }
+    }
+
+    /// <summary>One way to speak to the user per language: formal in French and Russian, informal in Spanish. Both were mixed before.</summary>
+    [Theory]
+    [InlineData("fr", @"\b(tu|ton(?! change)|ta|tes|toi)\b")]
+    [InlineData("ru", @"\b(ты|тебя|тебе|тобой|тво(й|я|ё|и|его|ей|ему|им|ими|их|ю|ём))\b")]
+    [InlineData("es", @"\b(usted|ustedes)\b")]
+    public void The_user_is_addressed_the_same_way_everywhere(string code, string other)
+    {
+        var bad = Loc.Texts(code).Where(p => System.Text.RegularExpressions.Regex.IsMatch(p.Value, other, System.Text.RegularExpressions.RegexOptions.IgnoreCase)).Select(p => p.Value).ToList();
+        Assert.True(bad.Count == 0, "mixed forms of address in " + code + ":\n" + string.Join("\n", bad.Take(15)));
+    }
+
+    [Theory]
+    [InlineData("en"), InlineData("es"), InlineData("fr"), InlineData("ru")]
+    public void The_example_for_searching_in_passages_works_as_written(string code)
+    {
+        const string key = "Nur in einer Stelle oder einem Buch suchen: in:\"Mt 5-7\", in:Joh, in:\"Röm 1-8; Gal\"";
+        var text = Loc.Texts(code)[key];
+        BibleStudy.Core.Search.ScopeFilter.Extract(text[text.IndexOf("in:", StringComparison.Ordinal)..], out var passages, out var error);
+        Assert.Null(error);
+        Assert.Equal(["MAT", "JHN", "ROM", "GAL"], passages!.Select(p => p.Book).Distinct());
+    }
+
+    [Theory]
+    [InlineData("en", "3:16")]
+    [InlineData("de", "3,16")]
+    [InlineData("fr", "3,16")]
+    public void Places_are_written_the_way_of_the_language(string code, string expected)
+    {
+        try { Loc.Use(code); Assert.Equal(expected, Loc.Place(3, 16)); }
+        finally { Loc.Use("de"); }
+    }
+
     /// <summary>The list of languages does not open the files, so the names it knows must be the ones in them.</summary>
     [Fact]
     public void The_list_of_languages_names_every_shipped_file()

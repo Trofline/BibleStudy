@@ -175,7 +175,7 @@ public sealed class TimelineView : UserControl
     }
 
     string Short(string book) => BookShort?.Invoke(book) ?? book;
-    string Whole(VerseRef r, int end) => $"{BookName?.Invoke(r.Book) ?? r.Book} {r.Chapter},{r.Verse}" + (end > r.Verse ? $"–{end}" : "");
+    string Whole(VerseRef r, int end) => $"{BookName?.Invoke(r.Book) ?? r.Book} {Loc.Place(r.Chapter, r.Verse)}" + (end > r.Verse ? $"–{end}" : "");
 
     // ---- wide and narrow ----------------------------------------------------------------------------------------------
 
@@ -294,7 +294,7 @@ public sealed class TimelineView : UserControl
         {
             foreach (var p in item.Passages)
             {
-                var chip = new Button { Classes = { "softpill" }, Content = $"{Short(p.Ref.Book)} {p.Ref.Chapter},{p.Ref.Verse}" };
+                var chip = new Button { Classes = { "softpill" }, Content = $"{Short(p.Ref.Book)} {Loc.Place(p.Ref.Chapter, p.Ref.Verse)}" };
                 chip.Click += (_, _) => { StopPlaying(); Read(p, chip); };
                 chips.Add(chip);
             }
@@ -510,7 +510,7 @@ public sealed class TimelineView : UserControl
         var hue = HueOf(i); var big = i.IsEvent ? 10 : 12;
         var name = new TextBlock { Text = i.Name, FontWeight = i.Weight == 1 ? FontWeight.SemiBold : FontWeight.Medium, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis };
         var info = Muted(new TextBlock { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Text = string.Join(" · ", new[] { i.IsEvent ? "" : KindName(i) + (i.Years > 0 ? $", {(i.Years == 1 ? L("1 Jahr") : L("{0} Jahre", i.Years))}" : ""),
-            string.Join("; ", i.Passages.Take(3).Select(p => $"{Short(p.Ref.Book)} {p.Ref.Chapter},{p.Ref.Verse}")), string.Join(", ", i.Places.Take(3).Select(p => p.Name)) }.Where(x => x.Length > 0)) });
+            string.Join("; ", i.Passages.Take(3).Select(p => $"{Short(p.Ref.Book)} {Loc.Place(p.Ref.Chapter, p.Ref.Verse)}")), string.Join(", ", i.Places.Take(3).Select(p => p.Name)) }.Where(x => x.Length > 0)) });
         var grid = new Grid { ColumnDefinitions = new("104,22,*"), Margin = new(0, 1), Children = { Muted(new TextBlock { Text = Timeline.YearText(i.Year), FontSize = 12.5, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center }),
             new Border { Width = big, Height = big, CornerRadius = new(i.IsEvent ? 5 : 3), Background = new ImmutableSolidColorBrush(hue), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center }, new StackPanel { Margin = new(6, 0, 0, 0), Children = { name, info } } } };
         Grid.SetColumn(grid.Children[1], 1); Grid.SetColumn(grid.Children[2], 2);
