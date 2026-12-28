@@ -81,6 +81,8 @@ public static partial class FeatureGuide
                 K("Wähle eine Bibeldatei, die du besitzt, z. B. aus e-Sword, SWORD, EPUB oder Word. Sprache, Schrift und Buchnamen erkennt BibleStudy selbst. Bevor etwas gespeichert wird, siehst du, ob jeder Vers stimmt.")) { Go = "set:ImportBibleBtn", Words = "Übersetzung einlesen Datei e-Sword MySword OSIS Zefania USFM EPUB PDF Zeichensatz prüfen Apokryphen" },
             new("import-fix", K("Importierte Bibel mit KI korrigieren"), "Einstellungen › Bibeln und Übersetzungen › Mit KI korrigieren",
                 K("Sind beim Einlesen Verse verrutscht, sucht die KI die Fehler. Ohne KI-Programm speicherst du einen Prüfbericht und gibst ihn selbst einer KI.")) { On = FeatureOn.Computer, Go = "set:ImportAiBtn" },
+            new("import-refresh", K("Alte Importe aktualisieren"), "Einstellungen › Bibeln und Übersetzungen › Alte Importe aktualisieren",
+                K("Wird der Import besser, fragt BibleStudy beim Start. Ein Ja liest alle deine Bibeln neu ein; Name, Korrekturen, Markierungen und Notizen bleiben.")) { Go = "set:ReimportBtn", Words = "neu einlesen Update Bibel" },
             new("export-bible", K("Übersetzung als Datei speichern"), "Einstellungen › Bibeln und Übersetzungen › Übersetzung als TXT exportieren",
                 K("Schreibt die offene Übersetzung in eine Textdatei, samt den Versen, die du geändert hast. Sie lässt sich später wieder einlesen.")) { Go = "set:ExportBibleTxtBtn", Words = "export txt" },
             new("offline", K("Ohne Internet lesen"), "Einstellungen › Bibeln und Übersetzungen › Diese Übersetzung offline lesen",

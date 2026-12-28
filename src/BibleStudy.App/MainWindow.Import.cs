@@ -23,6 +23,7 @@ public partial class MainWindow
         ImportBibleBtn.Click += async (_, _) => await ImportBibleAsync();
         RemoveBibleBtn.Click += async (_, _) => await RemoveImportedAsync();
         ExportBibleTxtBtn.Click += async (_, _) => await ExportTranslationTxtAsync();
+        ReimportBtn.Click += async (_, _) => await ReimportAsync(_local.GetOutdated());
         ImportAiBtn.Click += async (_, _) => await CorrectWithAiAsync();
         ImportCheckBtn.Click += (_, _) =>
         {
@@ -41,6 +42,7 @@ public partial class MainWindow
         var mine = await _local.GetTranslationsAsync();
         LocalBibleBox.ItemsSource = mine.ToList();
         if (mine.Count > 0 && LocalBibleBox.SelectedIndex < 0) LocalBibleBox.SelectedIndex = 0;
+        ReimportBtn.IsVisible = _local.GetOutdated().Count > 0;
     }
 
     async Task ImportBibleAsync()
@@ -56,7 +58,7 @@ public partial class MainWindow
         if (paths.Count > 0) await ImportBibleCoreAsync(paths, ImportLangBox.Text?.Trim() ?? "", ConfirmReplaceAsync);
     }
 
-    /// <summary>Imports a Bible file without asking (the once-only reading again of all imports).</summary>
+    /// <summary>Imports a Bible file without asking (another program asked for it, see MainWindow.Control).</summary>
     internal Task<string> ImportBibleFromAsync(string path, string language) => ImportBibleCoreAsync([path], language, null);
 
     /// <summary>Before a Bible that is already here is replaced: what would change. Gives the Bible to save (verses that were unticked keep their old text), null = keep the old one.</summary>
@@ -134,12 +136,13 @@ public partial class MainWindow
             if (confirm is null && earlier is not null && review.Result == ImportReview.Verdict.Bad)
                 return ImportBibleInfo.Text = L("Nicht ersetzt: „{0}“ bleibt, wie sie war.", bible.Name) + " " + L("Beim neuen Einlesen fiel auf: {0}.", string.Join(", ", review.Points.Where(p => p.Weight == ImportReview.Verdict.Bad).Select(p => p.Title)));
             ImportBibleInfo.Text = L("{0} Verse gelesen, werden gespeichert …", bible.Verses.Count);
+            var asRead = bible;
             if (earlier is not null && confirm is not null)
             {
                 if (await confirm(earlier.Id, bible) is not { } wanted) return ImportBibleInfo.Text = L("Nicht ersetzt: „{0}“ bleibt, wie sie war.", bible.Name);
                 bible = wanted;
             }
-            var id = await Task.Run(() => _local.Save(bible, paths[0]));
+            var id = await Task.Run(() => _local.Save(bible, paths[0], new ImportOptions(paths, charset), Reimport.Choices(asRead, bible)));   // a later import reads it the same way
             _lastSavedImportId = id;
             if (existed) await RealignMarksAsync(id);   // the text may have moved by a letter: marks keep their words
             _store.ForgetTranslation(id); ForgetTexts(id);   // text changed: rebuild search index and concordance on demand
@@ -200,7 +203,13 @@ public partial class MainWindow
         var (corrected, applied, refused) = ImportCheck.ApplyCorrections(bible, answer);
         if (applied == 0) { ImportBibleInfo.Text = L("Die Antwort enthielt keine brauchbare Korrektur ({0} abgelehnt).", refused); return; }
         if (await ConfirmReplaceAsync(id, corrected) is not { } wanted) { ImportBibleInfo.Text = L("Nicht ersetzt: „{0}“ bleibt, wie sie war.", bible.Name); return; }
-        await Task.Run(() => _local.Save(wanted));
+        await Task.Run(() =>
+        {
+            // what was corrected stays corrected when the Bible is read again some day
+            var choices = _local.ChoicesOf(id).ToDictionary(c => (c.Book, c.Chapter, c.Verse));
+            foreach (var c in Reimport.Choices(bible, wanted)) choices[(c.Book, c.Chapter, c.Verse)] = choices.TryGetValue((c.Book, c.Chapter, c.Verse), out var had) ? c with { Read = had.Read } : c;
+            _local.Save(wanted, choices: choices.Values);
+        });
         await RealignMarksAsync(id);
         _store.ForgetTranslation(id); ForgetTexts(id);
         _lastImportBible = wanted;

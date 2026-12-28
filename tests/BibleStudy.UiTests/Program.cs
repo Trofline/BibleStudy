@@ -982,6 +982,13 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     // the question: first "Nein", then the second warning appears
     using (var con = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + Path.Combine(data, "local.db"))) { con.Open(); using var cm = con.CreateCommand(); cm.CommandText = "UPDATE translations SET source=$s WHERE id=$i"; cm.Parameters.AddWithValue("$s", src); cm.Parameters.AddWithValue("$i", tr.Id); cm.ExecuteNonQuery(); }
     var settingsObj = F<AppSettings>("_settings"); settingsObj.ImportRefreshAsked = 0;
+    // a second Bible that the person had given a name of their own, and a third whose file is gone; one yes is for all of them
+    var src2 = Path.Combine(Path.GetTempPath(), "ZweiteTestBibel.usfm"); File.WriteAllLines(src2, Usfm("Am Anfang war das Wort und die Erde."));
+    lstore.Save(new BibleStudy.Core.Import.ParsedBible("Mein eigener Name", "MEN", "de", [.. Enumerable.Range(2, 13).Select(i => new BibleStudy.Core.Import.ParsedVerse("GEN", 1, i, [new BibleStudy.Core.Models.Segment($"Dies ist Vers {i} der Testbibel.")]))], []), src2);
+    lstore.Save(new BibleStudy.Core.Import.ParsedBible("Bibel ohne Datei", "BOD", "de", [new BibleStudy.Core.Import.ParsedVerse("GEN", 1, 1, [new BibleStudy.Core.Models.Segment("Im Anfang.")])], []), Path.Combine(Path.GetTempPath(), "gibt-es-nicht-xq71.usfm"));
+    using (var con = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + Path.Combine(data, "local.db"))) { con.Open(); using var cm = con.CreateCommand(); cm.CommandText = "UPDATE translations SET importer=3 WHERE short_name IN ('MEN','BOD')"; cm.ExecuteNonQuery(); }
+    RunTask("ReloadTranslationsAsync", (object?)null); Settle(300);
+    var readingBefore = (C<ComboBox>("TranslationBox").SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id;
     foreach (var w0 in win.OwnedWindows.ToList()) w0.Close(); Settle(400);   // the notice about the data sources of the first start
     var ask = (Task)typeof(MainWindow).GetMethod("OfferReimportAsync", All)!.Invoke(win, null)!;
     Window? dlg = null; var wt = DateTime.Now;
@@ -999,7 +1006,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("a second warning follows on No", dlg2 is not null && TitleOf(dlg2).Contains("Wirklich"));
     Shot(dlg2!, "reimport-sure");
     // set the file so that no file picker is needed, then confirm "Doch neu einlesen"
-    Btn(dlg2!, "Doch neu einlesen").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+    Btn(dlg2!, "Doch aktualisieren").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     Wait(() => ask.IsCompleted, 40); Settle(600);
     Console.WriteLine("import info: " + C<TextBlock>("ImportBibleInfo").Text);
     Check("no old import left", !lstore.GetOutdated().Any(o => o.Id == tr.Id));
@@ -1010,6 +1017,26 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("the mark still covers its word", raw1b.Substring(moved.Start, moved.End - moved.Start) == "Gott", raw1b.Substring(Math.Clamp(moved.Start, 0, raw1b.Length - 1), Math.Min(4, raw1b.Length - Math.Clamp(moved.Start, 0, raw1b.Length - 1))));
     var moved2 = vv.GetMarks().First(m => m.Id == markId2);
     Check("a mark behind the corrected word moved with its text", moved2.Start != hAt && raw1b.Substring(moved2.Start, moved2.End - moved2.Start) == "Himmel", $"{hAt} -> {moved2.Start}");
+    var renamed = lstore.GetTranslationsAsync().Result.Where(t => t.ShortName == "MEN").ToList();
+    Check("the same yes read the second Bible too, under its own name", renamed.Count == 1 && renamed[0].Name == "Mein eigener Name" && lstore.GetChapterAsync(renamed[0].Id, "GEN", 1).Result.Verses.Count == 14);
+    Check("no second copy under the name of the file", !lstore.GetTranslationsAsync().Result.Any(t => t.Name == "ZweiteTestBibel"));
+    Check("the Bible being read stays the chosen one", (C<ComboBox>("TranslationBox").SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id == readingBefore);
+    Check("a Bible without its file is told and still counts as old", (C<TextBlock>("ImportBibleInfo").Text ?? "").Contains("Bibel ohne Datei") && lstore.GetOutdated().Any(o => o.Name == "Bibel ohne Datei"));
+    Shot(win, "reimport-done");
+    {
+        // the next start: no window again, a reminder with a button; "no more" ends it
+        Call("OfferReimportAsync"); Settle(500);
+        Button? Reminder(string text) => win.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Content as string == text && b.IsEffectivelyVisible);
+        Check("what is left is reminded of", win.OwnedWindows.Count == 0 && Reminder("Nicht mehr erinnern") is not null);
+        Shot(win, "reimport-reminder");
+        Check("the settings offer it as well", C<Button>("ReimportBtn").IsVisible);
+        Reminder("Nicht mehr erinnern")?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(300);
+        Check("no more reminders", F<AppSettings>("_settings").ImportRefreshDeclined >= BibleStudy.Core.Import.LocalBibleStore.CurrentImporter);
+        foreach (var t in lstore.GetTranslationsAsync().Result.Where(t => t.ShortName is "MEN" or "BOD").ToList()) lstore.Remove(t.Id);
+        RunTask("RefreshLocalBibleBoxAsync"); RunTask("ReloadTranslationsAsync", (object?)null); Settle(300);
+        Check("nothing old left: the button is gone", !C<Button>("ReimportBtn").IsVisible);
+        File.Delete(src2);
+    }
     Check("asked flag set", F<AppSettings>("_settings").ImportRefreshAsked >= BibleStudy.Core.Import.LocalBibleStore.CurrentImporter);
     var madeBackups = Directory.GetFiles(BibleStudy.Core.AppPaths.BackupDir, "*vor dem Neu-Einlesen*");
     Check("backup was made", madeBackups.Length > 0);
@@ -1575,6 +1602,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     typeof(MainWindow).GetMethod("ShowReader", All)!.Invoke(win, null); Settle(400);
     // "Parallel" opens one list: a click opens a translation, another one closes it, and the list stays open
     Button? RowOf(string kind, string id) => openPopups.Where(p => p.IsOpen).SelectMany(p => p.Child!.GetVisualDescendants().OfType<Button>()).FirstOrDefault(b => b.Name == kind && (string?)b.Tag == id);
+    settingsNow.FavoriteTranslations.Add(tid2);   // the list offers six: a starred one is among them, however many Bibles the tests before left here
     extras2.Clear(); RunTask("RedrawChapterAsync"); Settle(400);
     void ClickRow(string kind) { var row = RowOf(kind, tid2)!; row.BringIntoView(); Settle(300); Click(row); Settle(700); }   // (the test window is low: the list scrolls)
     Click(C<Button>("ParallelBtn")); Settle(500);
@@ -1587,6 +1615,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     Click(Head("ColumnCloseBtn")); Settle(1200);
     Check("parallel: the main text closed, the next translation takes its place", extras2.Count == 0 && settingsNow.TranslationId == tid2, $"{extras2.Count} {settingsNow.TranslationId}");
+    settingsNow.FavoriteTranslations.Remove(tid2);
     RunTask("ReloadTranslationsAsync", tid); Settle(800);
     Check("parallel: without a second column the heads are gone", !C<Grid>("ParallelHeader").IsVisible);
 }

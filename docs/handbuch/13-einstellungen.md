@@ -117,6 +117,8 @@ Zählt deine Bibel Verse anders als andere (zum Beispiel die Psalmen oder Joel u
 
 **Grenzen:** Bei PDF und gestalteten Büchern ist die Erkennung von Kapiteln und Versen eine Schätzung, schau dir den Bericht dort genauer an. **Mit KI korrigieren** und **Prüfbericht für KI speichern** helfen beim Rest. Fehlt ein Vers schon in der Datei, kann ihn niemand ergänzen, BibleStudy sagt es dir aber. Eingescannte PDF ohne Text und kopiergeschützte Dateien (zum Beispiel Kindle) werden nicht gelesen.
 
+**Nach einem Update des Imports:** Liest BibleStudy Dateien besser ein als damals bei dir, fragt es beim Start einmal nach. Ein Ja liest **alle** importierten Bibeln neu ein, so wie du sie damals importiert hast: Name, Sprache, Zeichensatz, Korrekturen, geänderte Verse, Markierungen und Notizen bleiben, vorher wird eine Sicherung angelegt. Fehlt eine Datei, wirst du gleich am Anfang danach gefragt. Wäre der neue Text schlechter, bleibt der alte. Deine anderen synchronisierten Geräte bekommen den besseren Text auch. An alles, was übrig bleibt, erinnert dich der nächste Start; nachholen kannst du es auch mit **Alte Importe aktualisieren**.
+
 Importierte Übersetzungen bleiben auf deinem Computer, nur für deinen privaten Gebrauch, und lassen sich unter „Importierte Übersetzungen“ wieder **entfernen**. **Übersetzung als TXT exportieren** schreibt die offene Übersetzung als Textdatei.
 
 ### Herunterladen und offline lesen

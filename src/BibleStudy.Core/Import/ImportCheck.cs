@@ -27,11 +27,14 @@ public static class ImportCheck
 
     static readonly string[] FixableKinds = ["leftover-marker", "odd-characters", "space-before-punctuation", "split-word", "lone-capital"];
 
+    /// <summary>The verses with a reading error that shows in the text alone.</summary>
+    public static HashSet<(string Book, int Chapter, int Verse)> FaultyVerses(ParsedBible bible) =>
+        [.. Analyze(bible, int.MaxValue).Findings.Where(f => FixableKinds.Contains(f.Kind)).Select(f => (f.Book, f.Chapter, f.Verse))];
+
     /// <summary>The verses with faults an AI can repair from the text alone, as a task with one line per verse. Empty when there is nothing to do.</summary>
     public static string CorrectionPrompt(ParsedBible bible, int maxVerses = 300)
     {
-        var check = Analyze(bible, int.MaxValue);
-        var wanted = check.Findings.Where(f => FixableKinds.Contains(f.Kind)).Select(f => (f.Book, f.Chapter, f.Verse)).Distinct().Take(maxVerses).ToHashSet();
+        var wanted = FaultyVerses(bible).Take(maxVerses).ToHashSet();
         if (wanted.Count == 0) return "";
         var sb = new StringBuilder();
         sb.AppendLine("These verses of a Bible translation were read from a file automatically and contain reading errors (words split by blanks, left-over numbers or markers, blanks before punctuation, stray capitals).");
