@@ -69,7 +69,7 @@ public partial class MainWindow
     {
         var accent = (Res("BsAccent") as ISolidColorBrush)?.Color ?? Colors.SteelBlue;
         var bar = (Res("BsSurface") as ISolidColorBrush)?.Color ?? Colors.Transparent;
-        var peak = ActualThemeVariant == ThemeVariant.Dark ? 0.13 : 0.14;
+        var peak = ActualThemeVariant == ThemeVariant.Dark ? 0.13 : 0.07;
         GradientStop Stop(double part, double at) =>
             new(glass ? new Color((byte)Math.Round(255 * peak * part), accent.R, accent.G, accent.B) : Mix(bar, accent, peak * part), at);
         wash.Background = new LinearGradientBrush
