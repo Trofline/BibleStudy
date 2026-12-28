@@ -659,6 +659,7 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     var over = (TopLevel?)win.OwnedWindows.FirstOrDefault(w => w.IsVisible) ?? win;
     over.MouseMove(new Point(300, 300)); Pump(2); over.MouseMove(new Point(303, 301)); Pump(2);
     Check("a trembling mouse does not end it", Quiet());
+    after.SetValue(null, before);   // otherwise the watch (every five seconds) may bring it back at once
     over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null); Settle(900);
     Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)));
     after.SetValue(null, before); restLook.SetupDone = setup;
@@ -1336,6 +1337,16 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         var shapes = tabs.Select(b => b.GetVisualDescendants().OfType<TabShape>().Single()).ToList();
         Check("tab strip: only the open tab is drawn as part of the page", shapes.Count(x => x.Open) == 1 && shapes[tabs.FindIndex(b => b.Classes.Contains("active"))].Open);
         Check("tab strip: the open tab reaches over the line down to the page", tabs.All(b => Math.Abs(Bottom(b) - bar.Bounds.Height) < 0.6), string.Join(" ", tabs.Select(Bottom)) + " / " + bar.Bounds.Height);
+        // under the mouse and pressed: no square ground of the theme behind the round corners
+        foreach (var state in new[] { ":pointerover", ":pressed" })
+        {
+            foreach (var b in tabs) ((IPseudoClasses)b.Classes).Set(state, true);
+            Settle(200);
+            Shot(win, "tabs" + state.Replace(':', '-'));
+            var grounds = tabs.Select(b => b.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(x => x.Name == "PART_ContentPresenter").Background).ToList();
+            Check("tab strip: no square corners " + state, grounds.All(g => g is null or Avalonia.Media.ISolidColorBrush { Color.A: 0 }), string.Join(" ", grounds));
+            foreach (var b in tabs) ((IPseudoClasses)b.Classes).Set(state, false);
+        }
         Check("tab strip: with several tabs the \"+\" needs no words", !C<StackPanel>("TabStrip").Children.OfType<Button>().Last().GetVisualDescendants().OfType<TextBlock>().Any());
     }
     // the second tab is used like the first: another translation, another chapter, the side panel closed, cross references in the text switched
