@@ -9,6 +9,12 @@
   <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
   <!-- spoken notes on a verse (asked for only when one is recorded) -->
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- the reminder to read while the app is closed: shown as a notification (asked for), at the chosen minute, also after the phone was restarted.
+       (USE_EXACT_ALARM needs no question; Google Play allows it to alarm and calendar apps only, this app is not there) -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <application android:allowBackup="true" android:supportsRtl="true" android:usesCleartextTraffic="true" android:label="BibleStudy" android:enableOnBackInvokedCallback="true">
     <!-- exports (PDF, HTML, pictures) are handed to other apps through this -->
     <provider android:name="androidx.core.content.FileProvider" android:authorities="de.trofline.biblestudy.files" android:exported="false" android:grantUriPermissions="true">

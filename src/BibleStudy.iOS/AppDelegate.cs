@@ -15,6 +15,7 @@ public class AppDelegate : AvaloniaAppDelegate<BibleStudy.App.App>
 {
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
+        BibleStudy.App.ReadingAlarm.ListenForTaps();
         UseFullFrameRate();   // before Avalonia sets up its platform: it takes this timer instead of making its own
         return base.CustomizeAppBuilder(builder).WithInterFont();
     }

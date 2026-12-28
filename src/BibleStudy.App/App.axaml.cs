@@ -234,7 +234,17 @@ public partial class App : Application
             Margin = new Thickness(-host.Padding.Left, -host.Padding.Top, -host.Padding.Right, -host.Padding.Bottom),   // up to the edges of the screen
             Children = { new StartScene(st.SceneDaylight ? DayLight.Now : 7.25, StartMotion(st)), new Border { Padding = host.Padding, Child = SplashWindow.Words(st.Logo, status) } },
         };
-        Avalonia.Threading.DispatcherTimer.RunOnce(() => host.Content = _main = new MainWindow(), TimeSpan.FromMilliseconds(50));
+        void Open() => Avalonia.Threading.DispatcherTimer.RunOnce(() => host.Content = _main = new MainWindow(), TimeSpan.FromMilliseconds(50));
+#if ANDROID
+        // Android also starts the process for a widget or the reminder alone, with nothing on the screen: the program itself waits until somebody looks
+        if (TopLevel.GetTopLevel(host) is null)
+        {
+            void Seen(object? sender, VisualTreeAttachmentEventArgs e) { host.AttachedToVisualTree -= Seen; Open(); }
+            host.AttachedToVisualTree += Seen;
+            return;
+        }
+#endif
+        Open();
     }
 
     static string? _pendingPair;
@@ -259,9 +269,14 @@ public partial class App : Application
 
     public static string? TakePendingWidget() { var t = _pendingWidget; _pendingWidget = null; return t; }
 
+    /// <summary>Since when the app is in front; null while it is not (also when only a widget or the reminder started its process).</summary>
+    public static DateTime? FrontSince { get; private set; }
+    public static bool InFront => FrontSince is not null;
+
     /// <summary>The activity stops (the app goes to the background): save what would be saved when the window closes.</summary>
     public static Task SaveForBackground()
     {
+        FrontSince = null;
         Wake(false);
 #if IOS
         _main?.LiveReadingAway(true);
@@ -277,6 +292,10 @@ public partial class App : Application
     /// <summary>The app is in front again (after the home screen or another app).</summary>
     public static void CameToFront()
     {
+        FrontSince ??= DateTime.Now;
+#if ANDROID || IOS
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _main?.ReminderToFront());
+#endif
         Wake(true);
         Avalonia.Threading.Dispatcher.UIThread.Post(() => { _main?.SyncSoon(); _ = _main?.CheckDeviceAiAsync(); });
 #if IOS

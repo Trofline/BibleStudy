@@ -17,6 +17,8 @@ public partial class MainWindow
     DispatcherTimer? _reminderTimer;
     DateTime? _reminderPause;
     bool _reminderShowing;
+    /// <summary>When the reminder was switched on or its time was changed in this run: for a time already past then, the phone did not remind.</summary>
+    DateTime _reminderSetAt = DateTime.MinValue;
     GlobalHotkey? _hotkey;
 
     void InitReminder()
@@ -31,13 +33,24 @@ public partial class MainWindow
         ReminderCheck.IsCheckedChanged += (_, _) =>
         {
             _settings.ReadingReminder = ReminderCheck.IsChecked == true; ReminderTimeBox.IsEnabled = _settings.ReadingReminder;
-            _reminderPause = null; _settings.ReminderShownOn = ""; SaveSettings(); CheckReminder();
+            _reminderPause = null; _settings.ReminderShownOn = ""; _reminderSetAt = DateTime.Now; SaveSettings(); CheckReminder();
+            _ = PlanReminderAsync(ask: _settings.ReadingReminder);
         };
         ReminderTimeBox.SelectionChanged += (_, _) =>
         {
             if (ReminderTimeBox.SelectedItem is not string t) return;
-            _settings.ReminderTime = t; _settings.ReminderShownOn = ""; _reminderPause = null; SaveSettings();
+            _settings.ReminderTime = t; _settings.ReminderShownOn = ""; _reminderPause = null; _reminderSetAt = DateTime.Now; SaveSettings();
+            _ = PlanReminderAsync();
         };
+#if ANDROID || IOS
+        ReminderAllowBtn.Click += (_, _) =>
+        {
+            if (_settings.ReminderAsked) ReadingAlarm.OpenSettings();   // the phone does not ask a second time
+            else _ = PlanReminderAsync(ask: true);
+        };
+        // switched on earlier or on another device: this phone has to ask for itself, once
+        DispatcherTimer.RunOnce(() => _ = PlanReminderAsync(ask: _settings.ReadingReminder && !_settings.ReminderAsked), TimeSpan.FromSeconds(4));
+#endif
         _reminderTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         _reminderTimer.Tick += (_, _) => CheckReminder();
         _reminderTimer.Start();
@@ -117,6 +130,11 @@ public partial class MainWindow
     {
         if (!_settings.ReadingReminder || _reminderShowing || _vault is null) return;
         var now = DateTime.Now;
+#if ANDROID || IOS
+        if (!App.InFront) return;   // the phone itself reminds then
+        // the time came while the app was closed: the phone has reminded already
+        if (_noticesAllowed && ReadingReminder.ParseTime(_settings.ReminderTime) is { } time && now.TimeOfDay >= time && App.FrontSince is { } front && front >= now.Date + time && _reminderSetAt < now.Date + time) return;
+#endif
         DateOnly? shown = DateOnly.TryParseExact(_settings.ReminderShownOn, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d : null;
         List<DateTime> dates;
         try { dates = _vault.GetReadDates().Select(x => x.At).ToList(); } catch (Exception ex) when (ex is not OutOfMemoryException) { return; }
@@ -125,6 +143,50 @@ public partial class MainWindow
         _settings.ReminderShownOn = now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); SaveSettings();
         ShowReminder();
     }
+
+#if ANDROID || IOS
+    bool _noticesAllowed;
+    string? _alarmKey;
+
+    /// <summary>
+    /// Tells the phone when to remind, so that it does so while the app is closed. Called whenever something for it may have changed (the switch, the
+    /// time, a chapter read here or on another device, the next day); quiet and cheap when nothing did.
+    /// </summary>
+    internal async Task PlanReminderAsync(bool ask = false)
+    {
+        if (_vault is null) return;
+        try
+        {
+            _noticesAllowed = await ReadingAlarm.AllowedAsync();
+            if (ask && !_noticesAllowed)
+            {
+                _noticesAllowed = await ReadingAlarm.AskAsync();
+                _settings.ReminderAsked = true; SaveSettings();
+            }
+            ReminderAllowBtn.IsVisible = _settings.ReadingReminder && !_noticesAllowed;
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            var time = _settings.ReadingReminder && _noticesAllowed ? ReadingReminder.ParseTime(_settings.ReminderTime) : null;
+            DateOnly? read = time is not null && _vault.GetReadDates().Any(x => DateOnly.FromDateTime(x.At) == today) ? today : null;
+            var text = L("Du hast heute noch nichts gelesen.");
+            var key = $"{today:yyyy-MM-dd}|{time}|{read}|{text}";
+            if (key == _alarmKey) return;
+            ReadingAlarm.Set(time, read, text);
+            _alarmKey = key;
+            if (read is not null || time is null) ReadingAlarm.Clear();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { ErrorLog.Write(ex); }
+    }
+
+    /// <summary>The app is in front (again): what the phone showed meanwhile has done its work.</summary>
+    internal void ReminderToFront()
+    {
+        ReadingAlarm.Clear();
+        _alarmKey = null;   // planned anew: the permission or the clock may have changed
+        _ = PlanReminderAsync();
+    }
+#else
+    Task PlanReminderAsync(bool ask = false) => Task.CompletedTask;   // a program that is closed cannot remind on a PC
+#endif
 
     void ShowReminder()
     {

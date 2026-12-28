@@ -184,6 +184,7 @@ public partial class MainWindow
         SaveOpenEdits();
         try { _settings.LastLayout = CaptureLayout(); SaveSettings(); } catch (Exception ex) { ErrorLog.Write(ex); }
         _ = RefreshWidgetsAsync();   // a plan chosen or a chapter read meanwhile: the widget shows it when the person is back on the home screen
+        _ = PlanReminderAsync();
         if (_lan is not { } lan || _syncCfg.Key is null) return Task.CompletedTask;
         return Task.WhenAny(Task.Run(lan.SyncKnownAsync), Task.Delay(TimeSpan.FromSeconds(25)));
     }
