@@ -97,6 +97,7 @@ static class Shell
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ErrorLog.Write(ex); return false; }
 #else
+        if (MainWindow.NoShell) return true;   // a test of the window: nothing opens on the screen of whoever runs it
         try { using var _ = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); return true; }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException or FileNotFoundException) { return false; }
 #endif
@@ -115,6 +116,7 @@ static class Shell
     /// <summary>Shows a file in the file manager: chosen in its folder on Windows and a Mac; elsewhere the folder opens.</summary>
     public static void Reveal(string file)
     {
+        if (MainWindow.NoShell) return;
         try
         {
             if (OperatingSystem.IsWindows()) { using var _ = Process.Start("explorer.exe", "/select,\"" + file + "\""); }
