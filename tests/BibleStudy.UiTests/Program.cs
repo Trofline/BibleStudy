@@ -1600,9 +1600,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     List<CheckBox> SyncBoxes() => [.. openPopups.Where(p => p.IsOpen).SelectMany(p => p.Child!.GetVisualDescendants().OfType<CheckBox>()).Where(b => b.Name == "ColumnSyncBox")];
     Click(Head("ParallelViewBtn")); Settle(400);
     Check("parallel: every translation has its tick, all are set", SyncBoxes().Count == 2 && SyncBoxes().All(b => b.IsChecked == true), string.Join(",", SyncBoxes().Select(b => b.IsChecked)));
-    SyncBoxes()[1].IsChecked = false; Settle(700);
+    Wait(() => SyncBoxes().Count == 2, 8); SyncBoxes()[1].IsChecked = false; Wait(() => (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && SyncBoxes().Count == 2, 8); Settle(300);   // (drawn anew in the background)
     Check("parallel: one tick taken away, that column scrolls on its own", !settingsNow.ParallelSync && settingsNow.ParallelSyncIds.SequenceEqual([tid]) && SyncBoxes().Select(b => b.IsChecked).SequenceEqual([true, false]) && (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)!, string.Join(",", settingsNow.ParallelSyncIds));
-    SyncBoxes()[1].IsChecked = true; Settle(700);
+    SyncBoxes()[1].IsChecked = true; Wait(() => !(bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && SyncBoxes().Count == 2, 8); Settle(300);
     Check("parallel: all ticked again is scrolling in sync", settingsNow.ParallelSync && settingsNow.ParallelSyncIds.Count == 0 && !(bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)!);
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
@@ -1660,6 +1660,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("parallel: a second click closes it again", extras2.Count == 0 && RowOf("ColumnAddRow", tid2) is not null, extras2.Count.ToString());
     ClickRow("ColumnAddRow");
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
+    Wait(() => C<Grid>("ParallelHeader").GetVisualDescendants().OfType<Button>().Any(b => b.Name == "ColumnCloseBtn"), 8);
     Click(Head("ColumnCloseBtn")); Settle(1200);
     Check("parallel: the main text closed, the next translation takes its place", extras2.Count == 0 && settingsNow.TranslationId == tid2, $"{extras2.Count} {settingsNow.TranslationId}");
     settingsNow.FavoriteTranslations.Remove(tid2);
@@ -3109,8 +3110,9 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle();   // no main loop runs here: the timer of the page must be moved on by hand
     Check("own translation: saved by itself as a draft", own.GetVerses("JHN", 3).GetValueOrDefault(16) is { Text: "Denn so hat", Note: "eine Anmerkung", Done: false });
     Field("Deine Übersetzung").Focus(); Field("Deine Übersetzung").CaretIndex = 11;
-    Click(Tile("Theos")); Pump();
-    Click(view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "+ God"));
+    Tile("Theos").BringIntoView(); Settle(300);   // (the test window is low)
+    Click(Tile("Theos")); Wait(() => view.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "+ God"), 8);
+    { var put = view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "+ God"); put.BringIntoView(); Settle(300); Click(put); }
     Check("own translation: a word is put in", Field("Deine Übersetzung").Text == "Denn so hat God", Field("Deine Übersetzung").Text ?? "");
     Field("Deine Übersetzung").Focus(); win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Settle(500);
     Check("own translation: Enter finishes and goes on", view.OpenVerse == 17 && own.GetVerses("JHN", 3)[16].Done);
