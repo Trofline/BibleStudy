@@ -2216,6 +2216,26 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     typeof(MainWindow).GetMethods(All).First(m => m.Name == "OpenWork" && m.GetParameters().Length == 2).Invoke(win, [grp, 12]); Pump(10);
     // every control of the holder has found its place on a page; one that is left there could never be seen
     Check("settings: nothing is left over", C<StackPanel>("SettingsParts").Children.Count == 0, string.Join(", ", C<StackPanel>("SettingsParts").Children.Select(c => c.Name)));
+    // the pairing code is a secret: covered until the button is pressed, and covered again when the page is left
+    {
+        var cfg = F<BibleStudy.Core.Sync.SyncConfig>("_syncCfg");
+        cfg.Key = BibleStudy.Core.Sync.SyncCode.NewKey(); Call("ShowSyncState");
+        Call("RevealSetting", C<Button>("SyncShowBtn")); Pump(20);
+        var pretty = BibleStudy.Core.Sync.SyncCode.Pretty(cfg.Key);
+        bool Covered() => C<ContentControl>("SyncQrHost").Content is null && string.IsNullOrEmpty(C<SelectableTextBlock>("SyncCodeText").Text);
+        Check("pairing code: covered at first, with the warning", Covered() && C<TextBlock>("SyncSecretText").IsEffectivelyVisible && C<Button>("SyncShowBtn").Content as string == "Code zeigen");
+        C<Button>("SyncShowBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump(10);
+        Check("... the button shows both", C<ContentControl>("SyncQrHost").Content is QrView && C<SelectableTextBlock>("SyncCodeText").Text == pretty);
+        Call("ShowSyncState"); Pump(4);
+        Check("... and a sync in between leaves them", !Covered());
+        C<Button>("SyncShowBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump(10);
+        Check("... pressed again they are covered", Covered());
+        C<Button>("SyncShowBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump(10);
+        Call("ShowSettingsArea", (int?)4);
+        for (var i = 0; i < 30 && !Covered(); i++) { Thread.Sleep(100); Pump(1); }
+        Check("... and by themselves when the page is left", Covered());
+        cfg.Key = null; Call("ShowSyncState");
+    }
     Call("ShowSettingsArea", (int?)4); Pump(20);   // text and font
     var sv = C<ScrollViewer>("SettingsScroll"); var far = C<CheckBox>("ReadableTextCheck");
     far.Focus(); Pump(6);
