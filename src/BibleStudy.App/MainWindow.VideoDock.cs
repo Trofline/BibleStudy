@@ -172,7 +172,7 @@ public partial class MainWindow
         }
         _dock.HorizontalAlignment = _dockCorner is 0 or 1 ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         _dock.VerticalAlignment = _dockCorner is 0 or 3 ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-        _dock.Margin = new(14, 10, 22, _dockCorner is 1 or 2 ? 22 : 10);
+        _dock.Margin = new(14, 10, 22, _dockCorner is 1 or 2 ? 22 + _glassBottom : 10);
     }
 
     /// <summary>The cell of the reading area the field lies in (row 1, column 0 of the reader).</summary>
@@ -180,7 +180,7 @@ public partial class MainWindow
     {
         var w = ReaderHost.ColumnDefinitions.Count > 0 ? ReaderHost.ColumnDefinitions[0].ActualWidth : ReaderHost.Bounds.Width;
         var h = ReaderHost.RowDefinitions.Count > 1 ? ReaderHost.RowDefinitions[1].ActualHeight : ReaderHost.Bounds.Height;
-        return new Size(w > 0 ? w : ReaderHost.Bounds.Width, h > 0 ? h : ReaderHost.Bounds.Height);
+        return new Size(w > 0 ? w : ReaderHost.Bounds.Width, Math.Max(0, (h > 0 ? h : ReaderHost.Bounds.Height) - _glassBottom));   // (not under the floating bottom bar of a phone)
     }
 
     /// <summary>Where the field's top left is now, measured from the top left of its cell.</summary>

@@ -297,8 +297,8 @@
         <!-- Audio Bible player (shown while a chapter is played) -->
         <Border x:Name="AudioBar" DockPanel.Dock="Bottom" IsVisible="False" Padding="16,6" Background="{DynamicResource BsSurface}"
                 BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,1,0,0">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Grid x:Name="AudioGrid" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
+                <StackPanel x:Name="AudioKeys" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <Button x:Name="AudioPrevBtn" Classes="tool" Width="36" Height="32" ToolTip.Tip="Voriges Kapitel anhören">
                         <local:Icon Data="M19 20L9 12l10-8z M5 19V5" IconSize="16" />
                     </Button>
@@ -322,7 +322,8 @@
         <!-- Walking through the reading list: its own strip, so it covers no text -->
         <Border x:Name="QueueBar" DockPanel.Dock="Bottom" IsVisible="False" Padding="16,4" Background="{DynamicResource BsSurface}"
                 BorderBrush="{DynamicResource BsBorder}" BorderThickness="0,1,0,0">
-            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+            <!-- (a phone is too narrow for one row: what does not fit goes into a second one) -->
+            <WrapPanel ItemSpacing="6" LineSpacing="2" HorizontalAlignment="Left">
                 <TextBlock x:Name="QueueBarCount" Classes="caption" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <Button x:Name="QueueBarListBtn" Classes="ghost" Padding="8,0" MinHeight="0" Height="30" ToolTip.Tip="Alle Verse der Leseliste zeigen">
                     <TextBlock x:Name="QueueBarTitle" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="280" TextTrimming="CharacterEllipsis" />
@@ -332,7 +333,7 @@
                 </Button>
                 <Button x:Name="QueueBarNextBtn" Classes="primary" MinHeight="0" Height="30" Padding="12,0" VerticalContentAlignment="Center" Content="Nächster ▶" />
                 <Button x:Name="QueueBarEndBtn" Classes="ghost" MinHeight="0" Height="30" Padding="10,0" VerticalContentAlignment="Center" Content="Beenden" ToolTip.Tip="Beenden: besuchte Verse werden von der Leseliste genommen" />
-            </StackPanel>
+            </WrapPanel>
         </Border>
 
         <!-- Side panel with icon rail -->

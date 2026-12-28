@@ -41,6 +41,37 @@ jobs:
       - name: Test
         run: node --test tests/web/*.test.mjs
 
+  phone-hidden:
+    # Nothing on a phone may stay hidden: every page, sheet, card and dialog is scrolled to its end and must stand clear of the bottom bar and
+    # of every edge, with and without the Glassy Look and the simple mode, on an iPhone SE, a small Android and a phone held across
+    # (tests/BibleStudy.PhoneAudit/Covered.cs).
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build tests/BibleStudy.PhoneAudit/BibleStudy.PhoneAudit.csproj -c Release --nologo
+      - name: Look for hidden parts
+        run: |
+          BAD=0
+          for width in 375 360 740; do
+            for look in glass plain glass-easy plain-easy glass-cards plain-cards; do
+              cp -r tests/BibleStudy.PhoneAudit/bin/Release/net10.0 "$RUNNER_TEMP/$look-$width"
+              ( AUDIT_COVER=$look AUDIT_WIDTH=$width timeout 400 dotnet "$RUNNER_TEMP/$look-$width/BibleStudy.PhoneAudit.dll" "$RUNNER_TEMP/out-$look-$width" > "$RUNNER_TEMP/$look-$width.log" 2>&1; echo $? > "$RUNNER_TEMP/$look-$width.exit" ) &
+              if [ "$(jobs -rp | wc -l)" -ge 3 ]; then wait -n; fi
+            done
+          done
+          wait
+          for log in "$RUNNER_TEMP"/*-*.log; do
+            name=$(basename "$log" .log)
+            echo "$name: $(tail -1 "$log")"
+            if [ "$(cat "$RUNNER_TEMP/$name.exit")" != 0 ]; then BAD=1; grep -B1 "COVER FAIL" "$RUNNER_TEMP/out-$name/report.txt" || tail -20 "$log"; fi
+          done
+          exit $BAD
+
   test-unix:
     # The same tests on Linux and macOS: paths, file names and processes behave differently there (a Windows path made on the PC
     # was not split into its file name on a Mac, so marks in the materials never showed). Only the tests, the app itself is built above.

@@ -396,7 +396,7 @@ public partial class MainWindow
         card.Width = PW(400);
         card.HorizontalAlignment = _phone ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         card.VerticalAlignment = _phone ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-        card.Margin = _phone ? new Thickness(12, 56, 12, 0) : new Thickness(16, 0, 0, 36);
+        card.Margin = _phone ? new Thickness(12, 56, 12, 12) : new Thickness(16, 0, 0, 36);
 
         var panel = new StackPanel { Spacing = 8 };
         var crumb = new TextBlock { Text = L("Tiefen-Rundgang · {0} · Schritt {1} von {2}", L(step.Chapter), i + 1, count), FontSize = 11, TextWrapping = TextWrapping.Wrap };
@@ -437,11 +437,11 @@ public partial class MainWindow
             };
         }
         var left = new ButtonRow { VerticalAlignment = VerticalAlignment.Center, Children = { stepsBtn, pause } };
-        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right };
+        var right = new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right };   // (three long buttons need two rows on a small phone)
         if (demo is not null) right.Children.Add(demo);
         right.Children.Add(back); right.Children.Add(next);
         panel.Children.Add(new StackPanel { Spacing = 6, Margin = new(0, 4, 0, 0), Children = { right, left } });
-        card.Child = panel;
+        card.Child = new ScrollViewer { Content = panel };   // (a phone held across is lower than some of the cards: their buttons were cut off)
 
         // the task ticks itself off as soon as it is done in the program
         _deepTimer?.Stop();

@@ -585,15 +585,20 @@ public partial class MainWindow
         ApplySideMargin();
         if (_pNav is not null) _pNav.ZIndex = bottom > 0 ? 50 : 0;
         MainArea.Margin = new Thickness(0, -top, 0, -bottom);
-        // the other pages (start page, graph, map, time line, family tree, knowledge graph) do not leave that room themselves: their
-        // ground runs on under the bar, their content ends above it (Elias: the list of the graph lay hidden behind the bottom bar)
-        foreach (var pane in new UserControl[] { Home, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane, WonderPane })
+        // every other page of the area (start page, graph, map, time line, family tree, knowledge graph … and each one added later) does not leave
+        // that room itself: its ground runs on under the bar, its content ends above it (Elias: the list of the graph lay hidden behind the bar)
+        foreach (var pane in LeftArea.Children.OfType<UserControl>())
             pane.Padding = new Thickness(0, 0, 0, bottom);
+        // and so do the pages under "Mehr" (settings, help, planning, documents …), which all lie in the work area: an empty row below them.
+        // (It was missing: the last rows of every one of these pages stayed under the bar, however far one scrolled, Elias)
+        if (Math.Abs((WorkHost.RowDefinitions.Count == 2 ? WorkHost.RowDefinitions[1].Height.Value : 0) - bottom) > 0.5)
+            WorkHost.RowDefinitions = bottom > 0 ? [new RowDefinition(GridLength.Star), new RowDefinition(bottom, GridUnitType.Pixel)] : [];
         // the cross-reference graph beside the text (phone): its column of books ends above the bar, else the last books (Acts to
         // Revelation) lay hidden behind it and one could not see how far it goes (Elias)
         ThreadPane.Margin = new Thickness(0, 0, 8, bottom);
         if (Math.Abs(top - _glassTop) < 0.5 && Math.Abs(bottom - _glassBottom) < 0.5) return;
         _glassTop = top; _glassBottom = bottom;
+        PlaceDock();   // the pictures of the others over the text
         FitReader();
     }
 }

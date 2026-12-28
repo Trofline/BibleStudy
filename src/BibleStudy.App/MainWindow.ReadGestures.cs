@@ -109,10 +109,10 @@ public partial class MainWindow
             CornerRadius = new(20), Padding = new(18, 16), BorderThickness = new(1), ZIndex = 1000,
             BoxShadow = BoxShadows.Parse("0 10 32 0 #55000000"),
             HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(12, 0, 12, 76),   // above the navigation bar at the bottom
+            Margin = new Thickness(12, 8, 12, 76),   // above the navigation bar at the bottom
             MaxWidth = 460,
-            // a computer: a small window lets the card scroll instead of cutting it off
-            Child = _phone ? content : new ScrollViewer { Content = content, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto },
+            // a small window or a phone held across lets the card scroll instead of cutting it off
+            Child = new ScrollViewer { Content = content, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto },
         };
         card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));

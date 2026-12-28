@@ -40,15 +40,22 @@ public partial class MainWindow
             {
                 Padding = new(10, 8, 8, 8), Margin = new(0, 0, 0, 22), ZIndex = 60,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _undoToastSign, _undoToastText, _undoToastBtn, _undoToastTrash, close } },
+                Child = new Grid { ColumnDefinitions = new("Auto,*,Auto,Auto,Auto"), RowDefinitions = new("Auto,Auto"), Children = { _undoToastSign, _undoToastText, _undoToastBtn, _undoToastTrash, close } },
             };
+            Grid.SetColumn(_undoToastText, 1); Grid.SetColumn(_undoToastBtn, 2); Grid.SetColumn(_undoToastTrash, 3); Grid.SetColumn(close, 4);
             MessageGround(_undoToast);
         }
         // on a phone the bar of the tabs lies at the bottom edge over the text: the toast stands above it (it was hidden behind it, with its
         // undo and its way to the trash)
         _undoToast.Margin = _phone ? new Thickness(10, 0, 10, Math.Max(64, _pNav?.Bounds.Height ?? 0) + 14) : new Thickness(0, 0, 0, 22);
         _undoToast.MaxWidth = _phone ? Math.Max(200, Bounds.Width - 20) : double.PositiveInfinity;   // its ✕ stood beyond the right edge
-        _undoToastText!.MaxWidth = _phone ? Math.Max(90, Bounds.Width - (trash ? 338 : 258)) : 460;
+        var two = _phone && trash && Bounds.Width < 480;   // two buttons beside the text do not fit a phone: they take a row of their own (the ✕ was pushed out)
+        _undoToast.MinWidth = two ? _undoToast.MaxWidth : 0;
+        _undoToastText!.MaxWidth = _phone ? Math.Max(90, Bounds.Width - (two ? 110 : trash ? 338 : 258)) : 460;
+        Grid.SetRow(_undoToastBtn!, two ? 1 : 0); Grid.SetColumn(_undoToastBtn!, two ? 1 : 2); Grid.SetColumnSpan(_undoToastBtn!, two ? 4 : 1); _undoToastBtn!.HorizontalAlignment = HorizontalAlignment.Left;
+        _undoToastBtn.Margin = two ? new(0, 6, 0, 0) : new(14, 0, 0, 0);
+        Grid.SetRow(_undoToastTrash!, two ? 1 : 0); Grid.SetColumn(_undoToastTrash!, two ? 1 : 3); Grid.SetColumnSpan(_undoToastTrash!, two ? 4 : 1); _undoToastTrash!.HorizontalAlignment = two ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        _undoToastTrash.Margin = two ? new(0, 6, 0, 0) : new(6, 0, 0, 0);
         _undoToastText!.Text = text;
         ((Icon)_undoToastSign!.Child!).Data = Geo(trash ? TrashIcon : IcoInfo);
         if (_undoToastLeaving) { _undoToastLeaving = false; RemoveUndoToast(); }   // a new one while the last still fades

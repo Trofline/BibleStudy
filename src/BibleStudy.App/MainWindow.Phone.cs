@@ -137,6 +137,8 @@ public partial class MainWindow
             SidePanel.Width = Bounds.Width;
         }
         else SidePanel.Width = Math.Clamp(_settings.SideWidth, 300, 760);
+        FitAudioBar(phone && Bounds.Width < 600);   // (held across it has one row: there the height is short)
+        AudioTitle.MaxWidth = !phone ? 460 : Bounds.Width < 600 ? Math.Max(120, Bounds.Width - 40) : 200;
         ApplyCompact();
         _matApplyTree?.Invoke();
         FitTopBar();

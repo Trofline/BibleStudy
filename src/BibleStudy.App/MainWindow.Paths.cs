@@ -429,7 +429,9 @@ public partial class MainWindow
             arrows,
         } };
         DockPanel.SetDock(head, Dock.Top); DockPanel.SetDock(close, Dock.Bottom);
-        win.Content = new DockPanel { Margin = new(22), Children = { head, close, new ScrollViewer { Margin = new(0, 12, 0, 0), Content = steps } } };
+        // (a phone scrolls the whole page: held across, the part above the list alone is higher than the screen)
+        if (_phone) { steps.Margin = new(0, 12, 0, 0); win.Content = new ScrollViewer { Content = new StackPanel { Margin = new(22), Children = { head, steps, close } } }; }
+        else win.Content = new DockPanel { Margin = new(22), Children = { head, close, new ScrollViewer { Margin = new(0, 12, 0, 0), Content = steps } } };
         Load(select);
         var arrowsBefore = _settings.PathArrows;
         await ShowModalAsync(win);
