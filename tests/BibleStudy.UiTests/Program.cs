@@ -3110,10 +3110,13 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle();   // no main loop runs here: the timer of the page must be moved on by hand
     Check("own translation: saved by itself as a draft", own.GetVerses("JHN", 3).GetValueOrDefault(16) is { Text: "Denn so hat", Note: "eine Anmerkung", Done: false });
     Field("Deine Übersetzung").Focus(); Field("Deine Übersetzung").CaretIndex = 11;
+    // the meaning is offered in the language of the program once it was translated ("God" or "Gott", as the net has it)
+    Button? Offer() => view.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Content is string s && s.StartsWith("+ "));
     Tile("Theos").BringIntoView(); Settle(300);   // (the test window is low)
-    Click(Tile("Theos")); Wait(() => view.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "+ God"), 8);
-    { var put = view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "+ God"); put.BringIntoView(); Settle(300); Click(put); }
-    Check("own translation: a word is put in", Field("Deine Übersetzung").Text == "Denn so hat God", Field("Deine Übersetzung").Text ?? "");
+    Click(Tile("Theos")); Wait(() => Offer() is not null, 8);
+    var offered = (Offer()?.Content as string)?[2..] ?? "";
+    if (Offer() is { } put) { put.BringIntoView(); Settle(300); Click(put); }
+    Check("own translation: a word is put in", offered is "God" or "Gott" && Field("Deine Übersetzung").Text == "Denn so hat " + offered, $"{offered} / {Field("Deine Übersetzung").Text}");
     Field("Deine Übersetzung").Focus(); win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Settle(500);
     Check("own translation: Enter finishes and goes on", view.OpenVerse == 17 && own.GetVerses("JHN", 3)[16].Done);
     Check("own translation: the same word in earlier verses", own.WithWord("G2316", new("JHN", 3, 17)).Count == 1);
