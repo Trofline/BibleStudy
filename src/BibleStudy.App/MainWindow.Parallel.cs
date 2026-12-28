@@ -60,9 +60,7 @@ public partial class MainWindow
         await Task.Delay(160);   // a window that is being dragged wider is not drawn anew for every step
         _parallelFitQueued = false;
         if (_singleColumn || ParallelFit(_colCount) == _parallelFit) return;
-        var top = _independent || ReaderScroll.Offset.Y < 1 ? null : FirstVisibleVerse();
         await RedrawChapterAsync();
-        if (top is int v) ScrollToVerse(v);
     }
 
     /// <summary>The color of a column as a letter color: darker on the light page, where the colors of the columns are too pale to read.</summary>

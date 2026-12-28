@@ -1326,6 +1326,73 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("reading tab: nothing left over in the settings", st.ReadTabs.Count == 0);
     Call("ShowReader"); Settle(200);
 }
+// ---- the page laid out anew: the verse at the top stays; columns that scroll on their own; copying from a column with its own passage ----
+{
+    Console.WriteLine("-- the place on the page");
+    var set = F<AppSettings>("_settings"); var (sync, stackedWas, fontWas, wideWas, highWas) = (set.ParallelSync, set.ParallelStacked, C<Slider>("FontSlider").Value, win.Width, win.Height);
+    win.Height = 700; Settle(300);
+    BibleStudy.Core.Import.ParsedBible Long(string name, string s, int last, int times) => new(name, s, "de", Enumerable.Range(1, 3).SelectMany(c => Enumerable.Range(1, last).Select(n =>
+        new BibleStudy.Core.Import.ParsedVerse("GEN", c, n, [new BibleStudy.Core.Models.Segment($"{name}, Kapitel {c}, Vers {n}. " + string.Concat(Enumerable.Repeat("Und noch ein Satz, der die Zeile füllt. ", n % 4 * times)))]))).ToList(), []);
+    var (a, b) = (local.Save(Long("Lange Bibel", "LANG", 40, 3)), local.Save(Long("Kurze Bibel", "KURZ", 36, 1)));
+    RunTask("ReloadTranslationsAsync", a); Settle(600);
+    if ((tb.SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id != a) { tb.SelectedItem = tb.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == a); Settle(600); }
+    Call("ShowReader"); RunTask("GoToAsync", "GEN", 2, (int?)null); Settle(400);
+    var info = F<System.Collections.IEnumerable>("_all").Cast<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == b);
+    var page = C<ScrollViewer>("ReaderScroll"); var more = F<System.Collections.IList>("_extras"); var scrolls = F<List<ScrollViewer>>("_colScrolls");
+    bool Own() => (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)!;
+    int PickedVerse() => (int?)typeof(MainWindow).GetField("_selected", All)!.GetValue(win) ?? 0;
+    Dictionary<int, Border> Boxes(int col) => col == 0 ? F<Dictionary<int, Border>>("_verseBoxes") : F<List<Dictionary<int, Border>>>("_colBoxes")[col - 1];
+    int Top(int col = 0) { var sv = Own() ? scrolls[col] : page; return Boxes(col).OrderBy(x => x.Key).First(x => x.Value.TranslatePoint(new Point(0, x.Value.Bounds.Height), sv)!.Value.Y > 1).Key; }
+    void To(int verse) { Call("ScrollToVerse", verse); Settle(200); var sv = Own() ? scrolls[0] : page; sv.Offset += new Vector(0, 90); Settle(200); }
+
+    To(20); var at = Top();
+    more.Add(new ExtraColumn { Translation = info }); set.ParallelSync = true; RunTask("RedrawChapterAsync"); Settle(400);
+    Check("place: one more column keeps the verse at the top", Top() == at, $"{at} -> {Top()}");
+    set.ParallelSync = false; RunTask("RedrawChapterAsync"); Settle(400);
+    Check("place: scrolling apart keeps it, in both columns", Top() == at && Top(1) == at, $"{at} -> {Top()} / {Top(1)}");
+    more.Clear(); RunTask("RedrawChapterAsync"); Settle(400);
+    Check("place: closing the column keeps it", Top() == at, $"{at} -> {Top()}");
+    C<Slider>("FontSlider").Value = fontWas + 6; Settle(700);
+    Check("place: a larger font keeps it", Top() == at, $"{at} -> {Top()}");
+    C<Slider>("FontSlider").Value = fontWas; Settle(700);
+    win.Width = 900; Settle(700);
+    Check("place: a narrower window keeps it", Top() == at, $"{at} -> {Top()}");
+    win.Width = wideWas; Settle(700);
+    Check("place: and the wide one again", Top() == at, $"{at} -> {Top()}");
+
+    // each column scrolls on its own, but they follow each other: the short one is at its end long before the other
+    more.Add(new ExtraColumn { Translation = info }); set.ParallelSyncIds = [a, b]; RunTask("RedrawChapterAsync"); Settle(400);
+    var end = scrolls[0].Extent.Height - scrolls[0].Viewport.Height;
+    scrolls[0].Offset = new Vector(0, end - 60); Settle(400);
+    Check("columns: the short column does not pull the long one back", Math.Abs(scrolls[0].Offset.Y - (end - 60)) < 2, $"{scrolls[0].Offset.Y} of {end - 60}");
+    To(12); at = Top();
+    Call("SelectVerse", 5); Call("JumpToTypedVerse", 9); Call("JumpToTypedVerse", 9); Settle(200);
+    Check("columns: a verse number that is not there is not chosen", PickedVerse() == 9, PickedVerse().ToString());
+
+    // two reading tabs: the place in such a column, and a way back of their own
+    To(12); at = Top();
+    RunTask("NewReadTabAsync", (BibleStudy.Core.Models.VerseRef?)new BibleStudy.Core.Models.VerseRef("GEN", 1, 0)); Settle(500);
+    RunTask("GoToAsync", "GEN", 3, (int?)null); Settle(300);
+    RunTask("GoToReadTabAsync", 0); Settle(700);
+    Check("reading tab: columns that scroll on their own come back where they were", Own() && Top() == at, $"{at} -> {Top()}");
+    var trail = F<System.Collections.IList>("_history").Count;
+    RunTask("GoToReadTabAsync", 1); Settle(500); RunTask("GoBackAsync"); Settle(400);
+    Check("reading tab: back goes to the place before in this tab", (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)! == 1, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)!.ToString()!);
+    RunTask("GoToReadTabAsync", 0); Settle(500);
+    Check("reading tab: the way back of the other tab is untouched", F<System.Collections.IList>("_history").Count == trail && F<System.Collections.IList>("_forward").Count == 0, $"{trail} -> {F<System.Collections.IList>("_history").Count}");
+    RunTask("CloseReadTabAsync", 1); Settle(300);
+
+    // a column with a passage of its own: Ctrl+C means the verse chosen there, until one of the main text is chosen
+    ((ExtraColumn)more[0]!).Own = ("GEN", 3); RunTask("RedrawChapterAsync"); Settle(400);
+    Call("SelectVerse", 2); Call("ChooseForeign", 1, 4); RunTask("CopyPlaceAsync"); Settle(100);
+    Check("columns: copying takes the verse chosen in the other passage", C<TextBlock>("StatusText").Text!.Contains("3:4") || C<TextBlock>("StatusText").Text!.Contains("3,4"), C<TextBlock>("StatusText").Text!);
+    Call("SelectVerse", 2); RunTask("CopyPlaceAsync"); Settle(100);
+    Check("columns: and the main text once that is chosen again", C<TextBlock>("StatusText").Text!.Contains("2:2") || C<TextBlock>("StatusText").Text!.Contains("2,2"), C<TextBlock>("StatusText").Text!);
+    more.Clear(); (set.ParallelSync, set.ParallelStacked) = (sync, stackedWas); set.ParallelSyncIds = [];
+    win.Height = highWas; RunTask("ReloadTranslationsAsync", tid); Settle(600);
+    if ((tb.SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id != tid) { tb.SelectedItem = tb.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == tid); Settle(600); }
+    RunTask("GoToAsync", "GEN", 1, (int?)3); Settle(400);
+}
 // ---- Tab between two places, the dots, the start page, the trash button ------------------------------------------------
 {
     Console.WriteLine("-- tab switch, dots, start page, trash");

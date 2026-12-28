@@ -157,6 +157,7 @@ public partial class MainWindow : AppWindow
         ActualThemeVariantChanged += async (_, _) => await RedrawChapterAsync(); // highlight opacity depends on the theme
         ReaderScroll.AddHandler(PointerPressedEvent, OnReaderBackgroundPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         ReaderScroll.SizeChanged += (_, _) => { FitReader(); QueueParallelFit(); };
+        InitKeepPlace();
         StudyBtn.IsCheckedChanged += async (_, _) => await OnStudyToggledAsync();
 
         LanguageBox.SelectionChanged += (_, _) => { if (!_quietPickers) FillTranslations(); };
@@ -402,6 +403,7 @@ public partial class MainWindow : AppWindow
         public int Chapter { get; } = chapter;
         public int? Verse { get; set; } = verse;
         public Avalonia.Vector? Offset { get; set; }
+        public Place Copy() => new(Book, Chapter, Verse) { Offset = Offset };
     }
 
     readonly List<Place> _forward = [];
@@ -533,7 +535,7 @@ public partial class MainWindow : AppWindow
             _diffCols = cols;
 
             var sameChapter = keepScroll && _curBook == b.Id && _curChapter == ch.Number;
-            var keepOffset = ReaderScroll.Offset; var keepCols = _colScrolls.Select(s => s.Offset).ToList();
+            var keepPlace = sameChapter ? NotePlaces() : null;
             // a text selection belongs to the chapter it was made in (kept, its offsets would mark the same verse number of the next chapter)
             if (!sameChapter) { RememberPlace(); _chapterShows++; }
             if (_curBook != b.Id || _curChapter != ch.Number) ClearTextSelection(false);
@@ -552,7 +554,7 @@ public partial class MainWindow : AppWindow
             if (generation != _showGeneration) return;
             var noted = _vault.GetNotes().Where(n => n.Ref.Book == _curBook && n.Ref.Chapter == _curChapter).Select(n => n.Ref.Verse).ToHashSet();
 
-            ReaderPanel.Children.Clear(); _verseBoxes.Clear(); _wordCells.Clear(); _cells.Clear(); _headingControls.Clear(); _hoverSpan = null;
+            ReaderPanel.Children.Clear(); _verseBoxes.Clear(); _wordCells.Clear(); _cells.Clear(); _headingControls.Clear(); _hoverSpan = null; _mainPlace = null; _pendingPlaces = null;
             if (_animKey != $"{_curBook}{_curChapter}" || _pageAway) { _animKey = $"{_curBook}{_curChapter}"; if (_resume is null || _pageAway) PlaceChapterAside(); else _chapterStep = 0; }
             _singleColumn = cols.Count == 1;
             // a column with a passage of its own cannot run verse by verse next to the others: it gets its own scroller
@@ -617,13 +619,8 @@ public partial class MainWindow : AppWindow
             UpdatePathMargin();
             ShowThread(_threadOn && cols.Count == 1);
             SlideChapterIn();
-            void KeepPlace() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            {
-                ReaderScroll.Offset = keepOffset;
-                for (var k = 0; k < Math.Min(keepCols.Count, _colScrolls.Count); k++) _colScrolls[k].Offset = keepCols[k];
-            }, Avalonia.Threading.DispatcherPriority.Background);
-            if (focusVerse is int fv && _verseBoxes.ContainsKey(fv)) { SelectVerse(fv, again: sameChapter); if (keepVerses.Item1 is { } chosen) KeepVersesChosen(chosen, keepVerses._anchorVerse); if (sameChapter) KeepPlace(); else ScrollToVerse(fv); }
-            else if (sameChapter) KeepPlace();
+            if (focusVerse is int fv && _verseBoxes.ContainsKey(fv)) { SelectVerse(fv, again: sameChapter); if (keepVerses.Item1 is { } chosen) KeepVersesChosen(chosen, keepVerses._anchorVerse); if (keepPlace is not null) keepPlace(); else ScrollToVerse(fv); }
+            else if (keepPlace is not null) keepPlace();
             else ReaderScroll.Offset = default;
 
             _jump = null;
@@ -967,6 +964,7 @@ public partial class MainWindow : AppWindow
         var chosenBefore = !foreign && _selVerses.Count > 1 && _selVerses.Contains(verse) ? _selVerses.ToList() : null;   // several chosen verses, one of them clicked
         if (!foreign)   // a column with another passage is only for reading and word study: its verse numbers are not those of the main text
         {
+            _fSelLast = false;
             // right click on text that is selected keeps the selection: the menu works on it
             if (!(props.IsRightButtonPressed && _sel is not null)) ClearTextSelection(true);
             if (props.IsLeftButtonPressed && withKeys) SelectVerseWithKeys(verse, e.KeyModifiers);
@@ -1251,6 +1249,7 @@ public partial class MainWindow : AppWindow
     void SelectVerse(int n, bool again = false)
     {
         _selectCount++;
+        if (!again) _fSelLast = false;
         _selected = n; _selVerses.Clear(); _selVerses.Add(n); _anchorVerse = n; _recolorGroup = false; Paint();
         ThreadPane.SelectedVerse = n;
         var r = new VerseRef(_curBook, _curChapter, n);
