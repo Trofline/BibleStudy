@@ -77,7 +77,7 @@ Every column has its head above it, which stays in place while you scroll:
 ### Column view
 
 - **Side by side / Below each other:** *Below each other* shows each verse in all translations directly below each other. When the window is too narrow for columns this happens by itself, also on a phone held upright.
-- **Scroll in sync:** On: the same verses stand level. Off: each column scrolls by itself; with three or more columns you can then choose which ones still scroll together.
+- **Scroll in sync:** On: the same verses stand level. Off: each column scrolls by itself. Below it **every translation has a tick**: with it the translation scrolls together with the others, without it by itself. That way two columns can be coupled, for example, while the third one stays where it is. A column with a passage of its own always scrolls by itself.
 - **Differences:** tints yellow the words that are different in the neighbouring column (the main text is compared with the first extra column, every extra column with the main text). Upper and lower case and punctuation do not count. This works only for translations in the **same language**.
 - **Saved arrangements:** *Save these columns* remembers your choice, a click on its name loads it again.
 - **Colors …** changes the color of each column (see below), **Close all columns** shows only the main text again.

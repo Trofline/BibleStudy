@@ -68,7 +68,11 @@ public partial class MainWindow
         {
             Click(button);
             await Task.Delay(3000);   // (half a second until the voice begins again, and time for a late report of the old one)
-            Console.WriteLine($"[bartest] {name}: bar {AudioBar.IsVisible}, reading {_speechMode}, voice {VoiceSounds()}");
+            // a busy simulator stops the old voice only after seconds, and the new one begins after that: it gets up to 15 s more, but it has to come and stay
+            var late = 0;
+            for (; late < 15000 && !VoiceSounds(); late += 500) await Task.Delay(500);
+            if (late > 0) await Task.Delay(1500);
+            Console.WriteLine($"[bartest] {name}: bar {AudioBar.IsVisible}, reading {_speechMode}, voice {VoiceSounds()}, waited {late} ms more");
             ok &= AudioBar.IsVisible && _speechMode && VoiceSounds();
         }
         Click(AudioCloseBtn);

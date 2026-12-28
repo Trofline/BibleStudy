@@ -223,9 +223,9 @@ public partial class MainWindow
                 panel.Children.Add(new StackPanel { Spacing = 2, Children = { box, new TextBlock { Text = note, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap } } });
                 return box;
             }
-            Switch(L("Synchron scrollen"), L("Gleiche Verse stehen auf gleicher Höhe. Aus: Jede Spalte scrollt für sich."), _settings.ParallelSync,
+            Switch(L("Synchron scrollen"), L("Gleiche Verse stehen auf gleicher Höhe. Aus: Jede Spalte scrollt für sich."), _settings.ParallelSync || SyncPicked().Count > 1,
                 on => { _settings.ParallelSync = on; _settings.ParallelSyncIds = []; });
-            if (!_settings.ParallelSync && _colCount > 2) AddSyncChoice(panel);
+            AddSyncChoice(panel, Fill);
             Switch(L("Unterschiede"), L("Tönt Wörter, die in der Nachbarspalte anders stehen. Nur bei Übersetzungen derselben Sprache."), _settings.ShowDifferences, on => _settings.ShowDifferences = on);
 
             panel.Children.Add(new Separator());
@@ -260,20 +260,47 @@ public partial class MainWindow
         fly.ShowAt(_headView!);
     }
 
-    /// <summary>Three or more columns that scroll on their own: which of them go together all the same.</summary>
-    void AddSyncChoice(StackPanel panel)
+    /// <summary>The columns on the page from left to right; one with a passage of its own never scrolls along.</summary>
+    List<(TranslationInfo T, ExtraColumn? Col)> SyncColumns()
     {
-        panel.Children.Add(new TextBlock { Text = L("Diese Spalten scrollen zusammen, die anderen für sich:"), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+        var list = ShownExtras.Select(e => (T: e.Translation!, Col: (ExtraColumn?)e)).ToList();
+        if (TranslationBox.SelectedItem is TranslationInfo main) list.Insert(0, (main, null));
+        return list;
+    }
+
+    /// <summary>The columns that are ticked to scroll together.</summary>
+    List<string> SyncPicked() => [.. SyncColumns().Where(c => c.Col?.Own is null && (_settings.ParallelSync || _settings.ParallelSyncIds.Contains(c.T.Id))).Select(c => c.T.Id).Distinct()];
+
+    /// <summary>
+    /// A tick for every column, always there: which ones scroll together is seen and chosen without having to switch anything off first.
+    /// All ticked is the same as the switch above being on; one tick taken away lets that column scroll on its own.
+    /// </summary>
+    void AddSyncChoice(StackPanel panel, Action refill)
+    {
+        panel.Children.Add(new TextBlock { Text = L("Mit Haken scrollt eine Spalte mit den anderen zusammen, ohne Haken für sich:"), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
         var row = new WrapPanel();
-        var shown = ShownExtras.Select(e => (T: e.Translation, Foreign: e.Own is not null)).Prepend((T: TranslationBox.SelectedItem as TranslationInfo, Foreign: false)).ToList();
-        for (var i = 0; i < shown.Count; i++)
+        var (columns, picked) = (SyncColumns(), SyncPicked());
+        for (var i = 0; i < columns.Count; i++)
         {
-            if (shown[i].Foreign || shown[i].T is not { } t) continue;
-            var id = t.Id;
-            var box = new CheckBox { Content = t.ShortName, IsChecked = _settings.ParallelSyncIds.Contains(id), Foreground = new SolidColorBrush(ColumnInk(i)), Margin = new(0, 0, 12, 0) };
-            box.IsCheckedChanged += (_, _) => { _settings.ParallelSyncIds.Remove(id); if (box.IsChecked == true) _settings.ParallelSyncIds.Add(id); SaveSettings(); };
+            var (t, col) = columns[i];
+            var box = new CheckBox { Name = "ColumnSyncBox", Tag = t.Id, Content = t.ShortName, IsChecked = col?.Own is null && picked.Contains(t.Id), Foreground = new SolidColorBrush(ColumnInk(i)), Margin = new(0, 0, 12, 0) };
+            if (col?.Own is { } own) { box.IsEnabled = false; box.Content = $"{t.ShortName} · {BookName(own.Book)} {own.Chapter}"; }
+            box.IsCheckedChanged += (_, _) => PickSync(t.Id, box.IsChecked == true, refill);
             row.Children.Add(box);
         }
         panel.Children.Add(row);
+    }
+
+    void PickSync(string id, bool on, Action refill)
+    {
+        var picked = SyncPicked();
+        picked.Remove(id);
+        if (on) picked.Add(id);
+        var all = SyncColumns().Where(c => c.Col?.Own is null).All(c => picked.Contains(c.T.Id));
+        var redraw = _settings.ParallelSync != all;
+        (_settings.ParallelSync, _settings.ParallelSyncIds) = (all, all ? [] : picked);
+        SaveSettings();
+        Avalonia.Threading.Dispatcher.UIThread.Post(refill, Avalonia.Threading.DispatcherPriority.Background);
+        if (redraw) _ = RedrawChapterAsync();
     }
 }
