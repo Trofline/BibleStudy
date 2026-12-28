@@ -221,3 +221,17 @@ Du kannst in **jeder** Bibel einzelne Verse anders formulieren, ohne die ganze B
 - **Einlesen:** Bringt eine Datei geänderte Verse mit, zeigt BibleStudy Original und Änderung untereinander, und du entscheidest bei jedem Vers. Beide Fassungen bleiben erhalten.
 - **Kopieren:** Kopierst du einen geänderten Vers mit Stelle, steht „von mir geändert“ dabei.
 - **Geräte:** Die Änderungen gehen bei der Synchronisation mit. Es gilt die spätere Änderung.
+
+## 4.20 Echos im Grundtext
+
+Die Bibel zitiert sich oft selbst, manchmal nur mit einem seltenen Wort. Der Reiter **Echos** (Gruppe *Studium*) findet Verse, die im Hebräischen oder Griechischen **dieselben seltenen Wörter oder festen Wendungen** haben wie der angeklickte Vers. Beispiel: „wüst und leer“ aus 1. Mose 1,2 steht so nur noch in Jeremia 4,23.
+
+- **Öffnen:** Vers anklicken, dann *Studium → Echos*. Oder Rechtsklick auf den Vers (am Handy lange drücken) → *Studium → Echos im Grundtext*, oder die Befehlspalette (**Strg+K**, „Echos“). Der Reiter folgt dem Vers, den du anklickst.
+- **Vers oder Ganzes Kapitel:** Beim Kapitel siehst du die stärksten Echos aller Verse im Rest der Bibel, immer mit dem Vers, zu dem sie gehören. Sind mehrere Verse gewählt, gelten sie zusammen.
+- **Altes / Neues Testament:** zeigt nur Fundstellen aus diesem Teil.
+- **Eine Karte:** Oben steht der Vers in deiner Bibel, darunter stehen beide Verse im Original. **Gemeinsame Wörter haben dieselbe Farbe.** In der Übersetzung sind sie nur gefärbt, wenn die Bibel Strong-Nummern hat (Deutsch: Luther 1912). Ein Klick auf ein Wort unten zeigt alle seine Vorkommen.
+- **stark, deutlich, leise:** Seltene Wörter zählen mehr als häufige, und Wörter, die in beiden Versen eng beieinander stehen, zählen zusätzlich. Namen zählen wenig.
+- **Zwischen den Testamenten** vergleicht BibleStudy über die **Septuaginta**, die alte griechische Übersetzung des Alten Testaments. So findet Jesaja 53,7 die Stelle in Apostelgeschichte 8,32.
+- **Als Querverweis merken** legt das Echo als eigenen Querverweis am Vers ab (siehe 4.11). *Auch als Querverweis bekannt* heißt, dass die Stelle schon in den Querverweisen steht.
+
+Die Echos sind **berechnet, nicht ausgewählt**. Gleiche Wörter können Zufall sein, und eine Anspielung mit anderen Wörtern findet BibleStudy so nicht. Prüfe jedes Echo am Zusammenhang. Der Vergleich läuft auf deinem Gerät und braucht kein Internet; nur der Verstext kommt aus dem Netz, wenn die Bibel nicht heruntergeladen ist.

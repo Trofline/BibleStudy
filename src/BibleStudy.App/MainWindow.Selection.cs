@@ -482,7 +482,9 @@ public partial class MainWindow
             if (text.Length > 0 && TopLevel.GetTopLevel(this)?.Clipboard is { } cb) { _ = cb.SetTextAsync(text); StatusText.Text = L("Kopiert: „{0}“", Shorten(text, 60)); }
             e.Handled = true;
         }
-        else if (ctrl && e.Key == Key.C && _sel is null && _selected is not null && ReaderHost.IsVisible && !Home.IsVisible && !TextFieldHasFocus()
+        // words selected in a column with a passage of its own, or in a comment under a verse: that text block copies them itself
+        else if (ctrl && e.Key == Key.C && _sel is null && FocusedControl() is SelectableTextBlock { SelectedText.Length: > 0 }) { }
+        else if (ctrl && e.Key == Key.C && _sel is null && (_selected is not null || ForeignChosen is not null) && ReaderHost.IsVisible && !Home.IsVisible && !TextFieldHasFocus()
                  && !(TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Avalonia.Visual fv && fv.GetVisualAncestors().Contains(SidePanel)))
         {
             _ = CopyPlaceAsync();   // a chosen verse: only its place; with Shift the verse and its place

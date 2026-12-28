@@ -341,6 +341,8 @@ public static partial class FeatureGuide
                 K("Klicke im Grundtext ein Wort an: Du siehst Wortart, Zeit, Fall und Zahl, und welche Aufgabe das Wort im Satz hat.")) { Go = "tab:basic", Words = "Syntaxbaum Grammatik Zeitform Kasus" },
             new("pericope", K("Perikope"), "Studium › Perikope",
                 K("Wähle einen Abschnitt und tippe auf „Analysieren“. Du siehst Wortarten, Verbformen, Schlüsselwörter und den Rhythmus der Verse als Bilder.")) { Go = "tab:pericope", Words = "Abschnitt Wortarten Verbformen Diagramm" },
+            new("echoes", K("Echos im Grundtext"), "Studium › Echos",
+                K("Findet Verse, die im Hebräischen oder Griechischen dieselben seltenen Wörter oder festen Wendungen haben, auch zwischen Altem und Neuem Testament. Gemeinsame Wörter haben dieselbe Farbe.")) { Go = "tab:echoes", Words = "Anspielung Zitat Parallelstelle Septuaginta Querverweis Wortverbindung" },
             new("synopsis", K("Synopse der Evangelien"), "Studium › Synopse",
                 K("Zeigt eine Begebenheit so, wie die Evangelien sie erzählen, nebeneinander. Ein Haken färbt, was nur eines von ihnen hat.")) { Go = "tab:synopsis", Words = "Matthäus Markus Lukas Johannes Parallelstellen" },
             new("chiasm", K("Chiasmus-Finder"), "Gehe zu › Chiasmus-Finder",

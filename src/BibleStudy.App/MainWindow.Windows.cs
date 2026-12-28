@@ -83,6 +83,7 @@ public partial class MainWindow
         else if (index == 2 && _notesStale) RefreshNotesTree();
         else if (index == SentenceTab) _ = ShowSentenceAsync(true);
         else if (index == PericopeTab) _ = ShowPericopeAsync(false);
+        else if (index == EchoTab) _ = ShowEchoesAsync();
         else if (index == HandbookTab) BuildHandbookUi();
         else if (index == ExplorerTab) { BuildExplorer(); RefreshExplorer(); ExplorerHost.Focus(); }
         else if (index == MaterialsTab) BuildMaterials();
@@ -397,7 +398,7 @@ public partial class MainWindow
         plus.Click += (_, _) => ShowNewTabMenu(plus);
         TabStrip.Children.Add(plus);
         // with more tabs than fit the row scrolls: the open one is always to be seen
-        Dispatcher.UIThread.Post(() => TabStrip.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active") && b.Tag is string)?.BringIntoView(), DispatcherPriority.Loaded);
+        Dispatcher.UIThread.Post(() => TabStrip.Children.OfType<Button>().FirstOrDefault(b => b.Classes.Contains("active") && (b.Tag is string || SeveralReadTabs))?.BringIntoView(), DispatcherPriority.Loaded);
     }
 
     /// <summary>The tabs that can be opened (from the "+" of the tab strip, or from the empty right side of the split view).</summary>
