@@ -805,7 +805,7 @@
                         <CheckBox x:Name="SceneWeatherCheck" />
                         <CheckBox x:Name="LargeInitialCheck" Content="Großer Anfangsbuchstabe am Beginn des Kapitels" />
                         <CheckBox x:Name="PoetryCheck" Content="Psalmen und andere Dichtung in Verszeilen setzen" />
-                        <CheckBox x:Name="ReadingLineCheck" Content="Dünne Linie oben zeigt, wie weit du im Kapitel bist" />
+                        <CheckBox x:Name="ReadingLineCheck" Content="Zarter Farbton in der Fußzeile zeigt, wie weit du im Kapitel bist" />
                         <ComboBox x:Name="HeadingModeBox" SelectedIndex="0">
                             <ComboBoxItem Content="Alle (eigene und der Übersetzung)" />
                             <ComboBoxItem Content="Eigene, die der Übersetzung nur wo ich keine habe" />

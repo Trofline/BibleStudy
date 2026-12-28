@@ -381,6 +381,7 @@ public partial class MainWindow
             _pNavMargin = _pNav.Margin; _pNavBackground = _pNav.Background; _pNavBorder = _pNav.BorderThickness;
             var inner = _pNav.Child!;
             _pNav.Child = null;
+            FitReadingWash(inner, glass: true, 30);
             var glass = NewGlass(30, 6, frost: true);   // the same glass as the reading bar on the computer: it bends the text at its rim and splits it into colours (Elias: exactly as on the PC)
             // under the finger a bubble of lighter glass glides from tab to tab, as the tab bar of iOS (GlassBubble)
             glass.Content = new GlassBubble(inner);
@@ -396,6 +397,7 @@ public partial class MainWindow
             var inner = g.Content is GlassBubble bubble ? bubble.Release() : (Control)g.Content!;
             g.Content = null; jelly.Child = null;
             _pNav.Child = inner;
+            FitReadingWash(inner, glass: false);
             _pNav.Classes.Remove("inglass");
             _pNav.Margin = _pNavMargin; _pNav.BorderThickness = _pNavBorder;
             _pNavClear?.Dispose(); _pNavClear = null;

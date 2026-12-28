@@ -171,7 +171,7 @@ public partial class MainWindow
             e.Handled = true;
             under.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }, RoutingStrategies.Tunnel, true);
-        var nav = new Border { Child = grid, BorderThickness = new Thickness(0, 1, 0, 0) };
+        var nav = new Border { Child = WithReadingWash(grid, default), BorderThickness = new Thickness(0, 1, 0, 0) };
         nav.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
         nav.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
         return nav;
@@ -348,6 +348,7 @@ public partial class MainWindow
         if (RailTrack.Parent?.Parent is Border railBorder) railBorder.IsVisible = !on;
         if (!on) ShowSheet(null);
         ApplyGlassLook();
+        MoveReadingProgress();
         RefreshPhoneShell();
     }
 

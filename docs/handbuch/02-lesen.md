@@ -126,7 +126,7 @@ Unter *Einstellungen → Text und Schrift*, *Aussehen* und *Lesen und Markieren*
 - **Hell / Dunkel / System** (Strg+T wechselt),
 - **Fokus-Modus** (F11): nur der Text, alles andere verschwindet.
 
-Eine dünne Linie oben zeigt, wie weit du im Kapitel bist. Beim Blättern gleitet das Kapitel zur Seite; am Handy folgt es deinem Finger.
+Ein zarter Farbton in der Fußzeile (am Handy in der unteren Leiste) wächst beim Scrollen nach rechts und zeigt, wie weit du im Kapitel bist. Beim Blättern gleitet das Kapitel zur Seite; am Handy folgt es deinem Finger.
 
 **Landschaften:** Hinter dem Kapitelkopf und auf der Startseite liegt eine Landschaft, die zum Buch passt, zum Beispiel die Wüste bei den Büchern Mose. Sie folgt der Uhrzeit, der Jahreszeit und ab und zu dem Wetter der Bibelstelle. Magst du es schlicht, schalte sie unter *Einstellungen → Landschaften* ab.
 

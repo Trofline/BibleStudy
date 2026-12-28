@@ -53,7 +53,7 @@ Choose which cards the start page shows and in which order (arrows). Parts of a 
 - **Font:** six reading fonts with a preview (Crimson Text is the default), size, line spacing, **text width**, justified text, an easier-to-read font (for example for dyslexia).
 - **Verse numbers:** small superscript, normal in the text, hidden.
 - **Large chapter header** (otherwise plain).
-- **Chapter:** large first letter, psalms and other poetry in lines, a thin line that shows how far you are.
+- **Chapter:** large first letter, psalms and other poetry in lines, a soft tint in the footer that shows how far you are.
 - **Headings:** which ones to show (your own, those of the translation, both or none) and their size.
 - **Words of Jesus** highlighted in color, with their own color (independent of the color scheme; own colors with **+**).
 - **Add the words of Jesus**: for translations that do not mark them (many imported Bibles) they are estimated from the KJV. Verses that are all red there are all red here; in partly red verses the text inside quotation marks counts. If a translation marks only fragments of the sentences (the English BSB), they are completed the same way. It is an estimate and can be off at the edges. When the imported file marks the words of Jesus itself (OSIS, USFM, USX, Zefania, e-Sword, MySword, EPUB, Word, web pages), its marking is used.

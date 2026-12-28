@@ -184,15 +184,20 @@ bool IsHead(TextBlock? t, bool own = false) => t is not null && (Math.Abs(t.Font
     Check("paged to and fro at once: the page is not left aside", AtRest(), $"{pageChapter()} {panel.Opacity} {panel.RenderTransform?.Value}");
     int pageChapter() => (int)typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)!;
 
-    // the line above the text: how far one is in the chapter
-    var readScroll = C<ScrollViewer>("ReaderScroll"); var readLine = F<Border>("_readingLine");
-    double LineAt() => ((Avalonia.Media.ScaleTransform)readLine.RenderTransform!).ScaleX;
+    // the tint in the footer: how far one is in the chapter
+    var readScroll = C<ScrollViewer>("ReaderScroll"); var washes = F<List<Border>>("_readingWashes"); var readWash = washes[0];
+    double WashAt() => ((Avalonia.Media.ScaleTransform)readWash.RenderTransform!).ScaleX;
     readScroll.Offset = default; Settle(300);
-    Check("reading line: empty at the top", readLine.IsVisible && LineAt() < 0.01, $"{readLine.IsVisible} {LineAt()}");
+    Check("reading progress: in the footer, empty at the top", readWash.IsVisible && readWash.GetVisualAncestors().Contains(C<Border>("StatusBar")) && WashAt() < 0.01, $"{readWash.IsVisible} {WashAt()}");
     readScroll.ScrollToEnd(); Settle(400);
-    Check("reading line: full at the end", LineAt() > 0.99, LineAt().ToString());
+    Check("reading progress: full at the end", WashAt() > 0.99, WashAt().ToString());
+    Check("reading progress: over the whole ground of the footer", Math.Abs(readWash.Bounds.Width - C<Border>("StatusBar").Bounds.Width) < 1, $"{readWash.Bounds.Width} {C<Border>("StatusBar").Bounds.Width}");
+    C<Grid>("ReaderHost").IsVisible = false; Settle(100);
+    Check("reading progress: gone when the text is", !readWash.IsVisible);
+    C<Grid>("ReaderHost").IsVisible = true; Settle(300);
+    Check("reading progress: back with the text", readWash.IsVisible);
     C<CheckBox>("ReadingLineCheck").IsChecked = false; Settle(200);
-    Check("reading line: can be switched off", !readLine.IsVisible);
+    Check("reading progress: can be switched off", washes.All(w => !w.IsVisible));
     C<CheckBox>("ReadingLineCheck").IsChecked = true; readScroll.Offset = default; Settle(300);
 
     // reading aloud: the verse of the voice is lit, and the page goes along (the voice is only pretended here)

@@ -53,7 +53,7 @@ Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). 
 - **Schrift:** sechs Leseschriften mit Vorschau (Crimson Text ist der Standard), Größe, Zeilenabstand, **Textbreite**, Blocksatz, leichter lesbare Schrift (zum Beispiel bei Legasthenie).
 - **Versnummern:** klein hochgestellt, normal im Text, ausblenden.
 - **Großes Kapitel-Kopfstück** (sonst schlicht).
-- **Kapitel:** großer Anfangsbuchstabe, Psalmen und andere Dichtung in Verszeilen, eine dünne Linie, die zeigt, wie weit du bist.
+- **Kapitel:** großer Anfangsbuchstabe, Psalmen und andere Dichtung in Verszeilen, ein zarter Farbton in der Fußzeile, der zeigt, wie weit du bist.
 - **Überschriften:** welche gezeigt werden (deine eigenen, die der Übersetzung, beide oder keine) und wie groß.
 - **Worte Jesu** farbig hervorheben, mit eigener Farbe (unabhängig vom Farbschema; eigene Farben mit **+**).
 - **Worte Jesu ergänzen**: Bei Übersetzungen, die die Worte Jesu nicht selbst kennzeichnen (viele importierte Bibeln), werden sie aus der KJV geschätzt. Ganz rote Verse werden ganz rot, bei teilweise roten Versen zählt der Text in Anführungszeichen. Kennzeichnet eine Übersetzung nur Bruchstücke der Sätze (die englische BSB), werden sie genauso vervollständigt. Das ist eine Schätzung und kann an den Rändern danebenliegen. Kennzeichnet die importierte Datei die Worte Jesu selbst (OSIS, USFM, USX, Zefania, e-Sword, MySword, EPUB, Word, Webseiten), wird ihre Markierung genommen.

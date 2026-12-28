@@ -98,7 +98,7 @@ public partial class MainWindow
             Switch(HeadingCheck, L("Großes Kapitel-Kopfstück"), L("Sonst steht der Name des Kapitels schlicht über dem Text")),
             Switch(LargeInitialCheck, L("Großer Anfangsbuchstabe"), L("Am Beginn des Kapitels")),
             Switch(PoetryCheck, L("Dichtung in Verszeilen"), L("Psalmen und andere Dichtung")),
-            Switch(ReadingLineCheck, L("Leselinie"), L("Dünne Linie oben zeigt, wie weit du im Kapitel bist"))),
+            Switch(ReadingLineCheck, L("Lesefortschritt"), L("Zarter Farbton in der Fußzeile zeigt, wie weit du im Kapitel bist"))),
         Group(L("Überschriften"), null,
             Pick(HeadingModeBox, L("Überschriften anzeigen"), L("Eigene Überschriften schreibst du selbst, die der Übersetzung kommen aus dem Import.")),
             Slide(HeadingSizeLabel, HeadingSizeSlider)),
