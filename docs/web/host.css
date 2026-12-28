@@ -7,4 +7,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1216; col
 #hint { color: #a8a296; font-size: 14px; }
 #start a, #start button { color: #a9bbff; }
 #start button { font: inherit; background: none; border: 1px solid currentColor; border-radius: 8px; padding: 8px 16px; margin-top: 8px; }
+#note { margin: 16px 0; padding: 14px 18px; max-width: 32em; border: 1px solid #3a4a68; border-radius: 14px; background: #18202e; }
 #start.gone { opacity: 0; pointer-events: none; transition: opacity .3s; }

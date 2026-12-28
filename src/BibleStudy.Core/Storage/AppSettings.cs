@@ -78,6 +78,8 @@ public sealed class AppSettings
     public List<string> HomeAdded { get; set; } = [];
     /// <summary>The note on the start page that it can be arranged was answered.</summary>
     public bool HomeHintSeen { get; set; }
+    /// <summary>In the browser: the note that the installed program is faster and does more was understood.</summary>
+    public bool WebNoteSeen { get; set; }
     public bool AutoMarkRead { get; set; }
     public string? TranslationId { get; set; }
     public string? BookId { get; set; }

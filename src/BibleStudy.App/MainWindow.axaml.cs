@@ -325,6 +325,7 @@ public partial class MainWindow : AppWindow
         Home.Scenes = _settings.BookScenes;
         (Home.Order, Home.Hidden) = (HomeLayout.Order(_settings.HomeOrder), leftOut);
         PrepareHomeHint();
+        PrepareWebNote();
         Home.Show(_books, _read, Home.OpenBook);
         Home.IsVisible = true; ReaderHost.IsVisible = false; GraphPane.IsVisible = false; MapPane.IsVisible = false; TimelinePane.IsVisible = false; FamilyPane.IsVisible = false; KnowledgePane.IsVisible = false;
         _ = RefreshWidgetsAsync();   // the widgets on the phone show what this page shows

@@ -161,6 +161,13 @@ public partial class MainWindow
         MarkFirstRow(list);
     }
 
+    /// <summary>The note in the browser that the installed program is faster and does more: until it was understood once (the page says it at every start while it loads).</summary>
+    void PrepareWebNote() => Home.WebNote = !OperatingSystem.IsBrowser() || _settings.WebNoteSeen ? null : download =>
+    {
+        if (download) OpenUrl("https://trofline.github.io/BibleStudy/#download");
+        else { _settings.WebNoteSeen = true; SaveSettings(); }
+    };
+
     /// <summary>The note on the start page that it can be arranged: until it was answered once (and not at the same start as the questions after an update).</summary>
     void PrepareHomeHint() => Home.Hint = _settings.HomeHintSeen || SceneQuestionThisStart || ErrorQuestionThisStart ? null : adjust =>
     {

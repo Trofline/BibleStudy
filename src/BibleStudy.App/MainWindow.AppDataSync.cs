@@ -51,7 +51,7 @@ public partial class MainWindow
         nameof(AppSettings.ErrorReports), nameof(AppSettings.ErrorReportsAsked),
         // what this device showed already, and one-time upgrades of the settings file
         nameof(AppSettings.SetupDone), nameof(AppSettings.TourPending), nameof(AppSettings.DeepTourStep), nameof(AppSettings.DeepTourSeen), nameof(AppSettings.DeepTourOffered),
-        nameof(AppSettings.DeepTourDone), nameof(AppSettings.TabToursSeen), nameof(AppSettings.TabToursAsked), nameof(AppSettings.ReadGesturesSeen), nameof(AppSettings.IntroSeen), nameof(AppSettings.HomeHintSeen), nameof(AppSettings.TipShown),
+        nameof(AppSettings.DeepTourDone), nameof(AppSettings.TabToursSeen), nameof(AppSettings.TabToursAsked), nameof(AppSettings.ReadGesturesSeen), nameof(AppSettings.IntroSeen), nameof(AppSettings.HomeHintSeen), nameof(AppSettings.WebNoteSeen), nameof(AppSettings.TipShown),
         nameof(AppSettings.SuggestionsSeen), nameof(AppSettings.BroadcastsSeen), nameof(AppSettings.LastSuggestionDay), nameof(AppSettings.SourcesNoticeSeen), nameof(AppSettings.ImportRefreshAsked),
         nameof(AppSettings.ReminderShownOn), nameof(AppSettings.AccentDefaultMoved), nameof(AppSettings.ParallelAlignedDefault), nameof(AppSettings.GlassLookDefaulted), nameof(AppSettings.MotionDefaulted), nameof(AppSettings.CommentaryInTextDefaulted),
         nameof(AppSettings.AnimationLevel), nameof(AppSettings.CategoriesSeeded),
