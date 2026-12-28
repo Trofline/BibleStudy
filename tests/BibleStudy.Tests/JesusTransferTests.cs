@@ -76,4 +76,51 @@ public class JesusTransferTests
         Assert.Equal("Euer Herz erschrecke nicht!", Red(result.Verses[0]));
         Assert.Equal("", Red(result.Verses[1]));
     }
+
+    // ---- a translation whose own marks break off in the middle of a sentence (BSB) ----
+
+    static readonly Verse Broken = Kjv(1, ("“Every tree that bears", true), (" no fruit is cut down.”", false));
+
+    /// <summary>A chapter with a broken mark in verse 1 and <paramref name="verse"/> as verse 2, completed from the KJV verse <paramref name="kjv"/>.</summary>
+    static string Completed(Verse verse, Verse kjv) => Red(JesusTransfer.Apply(new Chapter("BSB", "JHN", 15, [Broken, verse]), new Chapter("eng_kjv", "JHN", 15, [kjv])).Verses[1]);
+
+    [Fact]
+    public void A_chapter_with_marks_that_break_off_is_wanted_too()
+    {
+        Assert.True(JesusTransfer.Wanted(new Chapter("BSB", "JHN", 15, [Broken])));
+        Assert.True(JesusTransfer.Wanted(new Chapter("BSB", "JHN", 15, [Kjv(1, ("He said, ", false), ("“", true), ("Follow me.”", false))])));
+        Assert.False(JesusTransfer.Wanted(new Chapter("ENGWEBP", "JHN", 15, [Kjv(1, ("He said, “", false), ("Follow me,", true), ("” and they went.", false))])));
+        Assert.False(JesusTransfer.Wanted(new Chapter("kbq_wbt", "JHN", 15, [Kjv(1, ("Follow me", true), (" he said.", false))])));   // no quotation marks: the verb after the speech
+    }
+
+    [Fact]
+    public void A_verse_all_red_in_the_KJV_is_completed()
+    {
+        var kjv = Kjv(2, ("Abide in me", true));
+        Assert.Equal("Remain in me, and I will remain in you.", Completed(Kjv(2, ("Remain in me, and I", true), (" will remain in you.", false)), kjv));
+        Assert.Equal("Remain in me.", Completed(Plain(2, "Remain in me."), kjv));
+        Assert.Equal("Remain in me.", Completed(Plain(2, "“Remain in me.” (He said this at night.)"), kjv));
+    }
+
+    [Fact]
+    public void A_speech_with_a_red_fragment_is_red_as_a_whole_but_not_the_narrator_or_another_speaker()
+    {
+        var kjv = Kjv(2, ("He saith unto them, ", false), ("But whom say ye that I am?", true), (" Peter said, The Christ.", false));
+        Assert.Equal("But what about you?Who do you say I am?",
+            Completed(Kjv(2, ("“But", true), (" what about you?” Jesus asked. ", false), ("“Who", true), (" do you say I am?” Peter answered, “The Christ.”", false)), kjv));
+    }
+
+    [Fact]
+    public void Only_the_quotation_is_red_when_somebody_tells_what_Jesus_said()
+    {
+        var kjv = Kjv(2, ("And I fell unto the ground, and heard a voice saying unto me, ", false), ("Saul, Saul, why persecutest thou me?", true));
+        Assert.Equal("Saul, why do you persecute me?", Completed(Kjv(2, ("“I fell", true), (" to the ground and heard a voice say to me, ", false), ("‘Saul,", true), (" why do you persecute me?’", false)), kjv));
+    }
+
+    [Fact]
+    public void A_verse_without_red_in_the_KJV_keeps_its_own_marks()
+    {
+        Assert.Equal("Who touched me?", Completed(Kjv(2, ("His disciples said, “You ask, ‘", false), ("Who touched me?", true), ("’ ”", false)), Kjv(2, ("And his disciples said, Who touched me?", false))));
+        Assert.Equal("", Completed(Plain(2, "But Jesus turned and rebuked them."), Kjv(2, ("But he turned, and said, ", false), ("Ye know not what manner of spirit ye are of.", true))));
+    }
 }
