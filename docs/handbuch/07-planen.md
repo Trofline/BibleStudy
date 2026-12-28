@@ -92,17 +92,3 @@ Der Reiter **Statistik** (Gruppe *Planen*) zeigt, wie viel du gelesen hast:
 - jedes Buch mit Fortschritt als Balken.
 
 Die Zahlen werden nur auf deinem Computer aus deinem Vault berechnet. Das Datum wird gespeichert, ab dem ein Kapitel als gelesen markiert wurde; ältere Markierungen ohne Datum zählen nur beim Fortschritt.
-
-## 7.9 Stille Zeit
-
-Die **Stille Zeit** ist eine kleine Andacht für jeden Tag. Du öffnest sie auf der Startseite, unter *Ansichten → Stille Zeit* oder über **Strg+K**. Sie führt dich in fünf Schritten:
-
-1. **Ankommen:** Ein Kreis gibt dir einen ruhigen Atem vor. Darunter wählst du, was du lesen möchtest: das nächste Kapitel deines Leseplans, die Stelle, an der du aufgehört hast, oder den Vers des Tages mit den Versen darum herum.
-2. **Lesen:** der Abschnitt ohne alles andere.
-3. **Hinhören:** Tippe den Vers an, der dich anspricht.
-4. **Deine Antwort:** Eine Frage hilft dir beim Anfangen, jeden Tag eine andere. Ein Satz genügt, das Feld darf auch leer bleiben. Auf Wunsch kommt der Text auch in deine **Gebetsliste**, und das Kapitel wird als **gelesen** markiert.
-5. **Mitnehmen:** Dein Vers für den Tag. Er steht danach auch auf der Startseite.
-
-Jede Stille Zeit wird ein Eintrag im **Tagebuch**. Dort kannst du Einträge bearbeiten, löschen und ihre Stelle im Text öffnen. Der **Rückblick** zeigt dir, was dich vor einem Jahr, einem halben Jahr, einem Monat oder einer Woche bewegt hat. Das Tagebuch gehört zum Vault: Es wird mit gesichert und zwischen deinen Geräten synchronisiert, und **Strg+K** findet auch, was du dort geschrieben hast.
-
-Die Karte auf der Startseite blendest du unter *Einstellungen → Startseite* aus.

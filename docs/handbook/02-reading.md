@@ -15,7 +15,6 @@ With ◀ ▶ (or Ctrl+← / Ctrl+→) you page through chapter by chapter, even 
 The start page (Home) shows from top to bottom:
 
 - **Greeting** with **Continue reading** and your progress.
-- **Quiet time:** a short devotion for every day (see [Chapter 7.9](07-planning.md)). Afterwards the verse you took with you stands here.
 - **Verse of the day.** A click opens it; in the text it lies on a **sand-colored strip** that does not look like a selection or a mark.
 - **Reading journey:** a map of the 66 books. Every chapter you read brings light to it.
 - **Discover:** Bible globe, From Adam to Jesus, My artwork and Places in 3D (see [Chapter 9](09-graphs-map.md)). You can add more views yourself.

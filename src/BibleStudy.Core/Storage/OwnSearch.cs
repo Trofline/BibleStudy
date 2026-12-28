@@ -2,7 +2,7 @@ using BibleStudy.Core.Models;
 
 namespace BibleStudy.Core.Storage;
 
-public enum OwnKind { Document, Note, Mark, Prayer, Todo, MyXref, Heading, Devotion }
+public enum OwnKind { Document, Note, Mark, Prayer, Todo, MyXref, Heading }
 
 /// <summary>One thing of the user's own: <paramref name="Title"/> is empty when the verse (<paramref name="Ref"/>) is the title.</summary>
 public sealed record OwnHit(OwnKind Kind, string Title, string Snippet, VerseRef? Ref, long Id);
@@ -49,8 +49,6 @@ public static class OwnSearch
         }
         foreach (var p in vault.GetPrayers())
             if (Match(p.Text, p.Note)) hits.Add(new(OwnKind.Prayer, "", Excerpt(p.Text, first), p.Ref, p.Id));
-        foreach (var d in vault.GetDevotions())
-            if (Match(d.Text)) hits.Add(new(OwnKind.Devotion, "", Excerpt(d.Text, first), d.Ref, d.Id));
         foreach (var t in vault.GetTodos())
             if (Match(t.Text)) hits.Add(new(OwnKind.Todo, "", Excerpt(t.Text, first), t.Ref, t.Id));
         foreach (var x in vault.GetMyXrefs())
@@ -81,8 +79,6 @@ public static class OwnSearch
             if (Mentions(d.Body, r)) hits.Add(new(OwnKind.Document, d.Title, Excerpt(DocumentLinks.WithLinkTexts(d.Body), ""), null, d.Id));
         foreach (var p in vault.GetPrayers())
             if (p.Ref == r || Mentions(p.Text, r)) hits.Add(new(OwnKind.Prayer, "", Excerpt(p.Text, ""), p.Ref, p.Id));
-        foreach (var d in vault.GetDevotions())
-            if (d.Ref == r || Mentions(d.Text, r)) hits.Add(new(OwnKind.Devotion, "", Excerpt(d.Text, ""), d.Ref, d.Id));
         foreach (var t in vault.GetTodos())
             if (t.Ref == r) hits.Add(new(OwnKind.Todo, "", t.Text, t.Ref, t.Id));
         foreach (var x in vault.GetMyXrefs(r.Book, r.Chapter))

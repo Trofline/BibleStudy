@@ -17,7 +17,6 @@ public partial class MainWindow
             if (view is LineageView line) { line.Label = r => Label(r); line.OpenVerse += OpenWonderVerse; line.CloseRequested += ShowReader; }
             if (view is RoomsView rooms) { rooms.Label = r => Label(r); rooms.OpenVerse += OpenWonderVerse; rooms.CloseRequested += ShowReader; rooms.ShareRequested += ShareArt; }
             if (view is TranslateView own) ConnectTranslate(own);
-            if (view is DevotionView devotion) ConnectDevotion(devotion);
             if (view is ArtView art) { art.CloseRequested += ShowReader; art.ShareRequested += p => ShareArt(p, L("Meine Bibel")); }
         };
         // whatever else takes the main area ends this page (so that the other pages need not know it)
@@ -38,14 +37,13 @@ public partial class MainWindow
 
     async Task ShowWonderAsync(Wonder what)
     {
-        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, Wonder.Canvas => WonderPane.Canvas, Wonder.Translate => WonderPane.Translate, Wonder.Devotion => WonderPane.Devotion, _ => WonderPane.Art };
+        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, Wonder.Canvas => WonderPane.Canvas, Wonder.Translate => WonderPane.Translate, _ => WonderPane.Art };
         WonderPane.Show(view);
         foreach (var pane in new Control[] { Home, ReaderHost, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane }) pane.IsVisible = false;
         WonderPane.IsVisible = true;
         if (view is GlobeView globe) await globe.OpenAsync();
         if (view is ArtView art) art.Open(ArtData());
         if (view is CanvasView canvas) canvas.Enter();
-        if (view is DevotionView devotion) devotion.Open();
     }
 
     /// <summary>The Bible as it was read and marked so far, for the picture.</summary>

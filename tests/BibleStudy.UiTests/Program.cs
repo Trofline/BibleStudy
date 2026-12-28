@@ -2907,7 +2907,6 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     Tick("discover.graph", false);
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-    rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     Show();
     Check("start page: parts are left out", home.GetVisualDescendants().OfType<DiscoverRow>().First().Children.Count == 3 && !Texts().Any(t => t.StartsWith("GUTEN ")));
     double Top(string s) => home.GetVisualDescendants().OfType<TextBlock>().First(t => string.Equals(t.Text, s, StringComparison.OrdinalIgnoreCase)).TranslatePoint(default, home)!.Value.Y;

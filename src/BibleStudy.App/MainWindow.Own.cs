@@ -12,7 +12,7 @@ public partial class MainWindow
     static string OwnKindLabel(OwnKind kind) => kind switch
     {
         OwnKind.Document => L("Dokument"), OwnKind.Note => L("Notiz"), OwnKind.Mark => L("Markierung"),
-        OwnKind.Prayer => L("Gebet"), OwnKind.Todo => L("To-do"), OwnKind.Heading => L("Überschrift"), OwnKind.Devotion => L("Stille Zeit"), _ => L("Querverweis"),
+        OwnKind.Prayer => L("Gebet"), OwnKind.Todo => L("To-do"), OwnKind.Heading => L("Überschrift"), _ => L("Querverweis"),
     };
 
     string OwnTitle(OwnHit h) => h.Title.Length > 0 ? h.Title : h.Ref is { } r ? Label(r) : OwnKindLabel(h.Kind);
@@ -28,8 +28,6 @@ public partial class MainWindow
             case OwnKind.Prayer:
                 OpenWork(NavGroups.First(g => g.Name == "Planen"), PrayerTab);
                 return Task.CompletedTask;
-            case OwnKind.Devotion:
-                return ShowDevotionJournalAsync();
             default:
                 return h.Ref is { } r ? GoToAsync(r.Book, r.Chapter, r.Verse) : Task.CompletedTask;
         }

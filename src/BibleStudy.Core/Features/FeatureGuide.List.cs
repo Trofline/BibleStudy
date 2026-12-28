@@ -487,8 +487,6 @@ public static partial class FeatureGuide
                 K("Füge einen Text mit vielen Stellen ein, z. B. aus einer Nachricht. Das Programm erkennt sie und legt sie in die Leseliste.")) { Go = "tab:queue", Words = "Zwischenablage kopieren mehrere" },
             new("todos", K("To-dos"), "Planen › To-dos",
                 K("Schreib eine Aufgabe auf und hake sie später ab. Über ⋯ gibst du ihr ein Datum, einen Vers oder kleinere Teile. Der Knopf oben öffnet die Liste von überall.")) { Go = "tab:todos", Words = "Aufgaben Liste abhaken erledigen" },
-            new("devotion", K("Stille Zeit"), "Startseite › Stille Zeit",
-                K("Eine kleine Andacht für jeden Tag: ankommen, lesen, einen Vers auswählen, etwas dazu schreiben und ihn mitnehmen. Alles steht danach im Tagebuch, mit einem Rückblick auf früher.")) { Go = "cmd:devotion", Words = "Andacht Tagebuch Morgen Besinnung täglich Bibel lesen" },
             new("prayers", K("Gebete"), "Planen › Gebete",
                 K("Schreib auf, wofür du beten möchtest, auf Wunsch mit einem Vers. Ist ein Gebet erhört, tippe auf „✓ Erhört“ und halte fest, wie.")) { Go = "tab:prayer", Words = "Gebetsliste Anliegen beten Gebetstagebuch" },
             new("memory", K("Verse auswendig lernen"), "Planen › Auswendig lernen",
