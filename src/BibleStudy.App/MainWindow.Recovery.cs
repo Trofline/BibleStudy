@@ -142,25 +142,40 @@ public partial class MainWindow
     async Task ShowRecoveryCodeAsync(byte[] code, bool rekeyed)
     {
         var pretty = RecoveryCode.Pretty(code);
-        var win = new Window { Title = L("Wiederherstellungscode"), Width = 520, SizeToContent = SizeToContent.Height, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, CanResize = false };
-        var copy = new Button { Content = L("Kopieren"), Margin = new(0, 0, 8, 0) };
-        copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(win)?.Clipboard is { } c) { await c.SetTextAsync(pretty); copy.Content = L("Kopiert"); } };
-        var done = new Button { Content = L("Ich habe ihn aufgeschrieben") };
+        var win = new Window { Title = L("Wiederherstellungscode"), Width = 580, SizeToContent = SizeToContent.Height, Background = Res("BsSurface"), Icon = Icon, WindowStartupLocation = WindowStartupLocation.CenterOwner, CanResize = false };
+        // covered at first, so nobody can photograph it in passing; the button to close waits until the code was shown or copied
+        var shown = false;
+        var codeText = new SelectableTextBlock { FontSize = 20, FontWeight = FontWeight.SemiBold, FontFamily = new FontFamily("Consolas, Menlo, monospace"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 12) };
+        var info = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var show = new Button();
+        var copy = new Button { Content = L("Kopieren") };
+        var done = new Button { Content = L("Ich habe ihn aufgeschrieben"), IsEnabled = false };
+        copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(win)?.Clipboard is { } c) { await c.SetTextAsync(pretty); copy.Content = L("Kopiert"); done.IsEnabled = true; } };
         done.Classes.Add("primary");
         done.Click += (_, _) => win.Close();
-        var text = L("Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nWer den Code hat, kann deine Daten lesen. Er wird nur jetzt angezeigt. Ein neuer Code macht diesen ungültig.");
-        if (rekeyed) text = L("Neuer Kopplungscode: {0}. Gib ihn auf deinen anderen Geräten bei „Code von einem anderen Gerät“ ein.", SyncCode.Pretty(_syncCfg.Key!)) + "\n\n" + text;
+        var text = L("Schreib dir diesen Code auf und bewahre ihn sicher auf, zum Beispiel auf Papier. Sind alle deine Geräte weg, gibst du ihn auf einem neuen Gerät bei „Code von einem anderen Gerät“ ein, und deine Daten kommen vom Server zurück.\n\nZeig ihn niemandem: Wer den Code hat, kann deine Daten lesen und ändern. Du bekommst ihn nur jetzt. Ein neuer Code macht diesen ungültig.");
+        void Fill()
+        {
+            codeText.Text = shown ? pretty : Covered(pretty);
+            info.Text = (rekeyed ? L("Neuer Kopplungscode: {0}. Gib ihn auf deinen anderen Geräten bei „Code von einem anderen Gerät“ ein.", shown ? SyncCode.Pretty(_syncCfg.Key!) : Covered(SyncCode.Pretty(_syncCfg.Key!))) + "\n\n" : "") + text;
+            show.Content = shown ? L("Code ausblenden") : L("Code zeigen");
+        }
+        show.Click += (_, _) => { shown = !shown; done.IsEnabled = true; Fill(); };
+        Fill();
         win.Content = new StackPanel
         {
             Margin = new(22),
             Children =
             {
                 new TextBlock { Text = L("Dein Wiederherstellungscode"), FontSize = 18, FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 10) },
-                new SelectableTextBlock { Text = pretty, FontSize = 20, FontWeight = FontWeight.SemiBold, FontFamily = new FontFamily("Consolas, Menlo, monospace"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 12) },
-                new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
-                new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { copy, done } },
+                codeText,
+                info,
+                new ButtonRow { HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 14, 0, 0), Children = { show, copy, done } },
             },
         };
         await ShowModalAsync(win);
     }
+
+    /// <summary>A code with a dot for every letter and digit.</summary>
+    static string Covered(string code) => string.Concat(code.Select(c => char.IsLetterOrDigit(c) ? '•' : c));
 }

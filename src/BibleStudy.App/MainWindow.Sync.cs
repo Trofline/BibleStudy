@@ -114,13 +114,14 @@ public partial class MainWindow
             else JoinWithCode(text);
         };
         InitRecovery();
+        InitSyncCode();
         CloudChooseBtn.Click += async (_, _) => await ChooseCloudAsync();
         CloudRemoveBtn.Click += (_, _) => StopCloud();
         // the whole pairing link, not only the code: it carries the address of this device, which an iPhone needs (it often does not hear the call-out)
         SyncCopyBtn.Click += async (_, _) =>
         {
             if (_syncCfg.Key is null || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
-            await clipboard.SetTextAsync(SyncCode.ToUrl(_syncCfg.Key, LanSync.LocalAddresses().Select(a => a + ":" + (_lan?.Port is > 0 and var p ? p : LanSync.DataPort))));
+            await clipboard.SetTextAsync(PairLink(_syncCfg.Key));
             SyncStatus.Text = L("Kopplungs-Link kopiert. Auf dem anderen Gerät ins Feld „Code von einem anderen Gerät“ einfügen.");
         };
         ShowSyncState();
@@ -324,19 +325,58 @@ public partial class MainWindow
         SyncChip.IsVisible = false;   // it synchronises by itself: the footer shows the chip only while a sync asked for runs
         if (has)
         {
-            SyncQrHost.Content = new QrView { Size = 200, Text = SyncCode.ToUrl(_syncCfg.Key!, LanSync.LocalAddresses().Select(a => a + ":" + (_lan?.Port is > 0 and var p ? p : LanSync.DataPort))) };
-            SyncCodeText.Text = SyncCode.Pretty(_syncCfg.Key!);
             SyncStatus.Text = _syncCfg.LastTime is { } t ? L("Zuletzt synchronisiert: {0} mit {1}.", t, _syncCfg.LastPeer ?? "") : (_syncCfg.Net
                 ? L("Eingerichtet. Sobald ein anderes Gerät mit demselben Code im Netzwerk ist, synchronisiert ihr euch; sonst über das Internet, sobald BibleStudy dort geöffnet wird.")
                 : L("Eingerichtet. Sobald ein anderes Gerät mit demselben Code im Netzwerk ist, synchronisiert ihr euch."));
         }
         else
         {
-            SyncQrHost.Content = null;
+            _syncCodeShown = false;
             SyncStatus.Text = L("Noch nicht eingerichtet.");
         }
+        ShowSyncCode();
         ShowRecoveryState();
     }
+
+    // ---- the pairing code is a secret -----------------------------------------------------------------------------------
+    // Whoever has it (also from a photo of the screen) reads and changes everything that is synchronised. So it is only on the screen
+    // while it is needed: after a press on the button, and gone again by itself.
+
+    static readonly TimeSpan SyncCodeTime = TimeSpan.FromMinutes(2);
+    readonly DispatcherTimer _syncCodeTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    bool _syncCodeShown;
+    DateTime _syncCodeUntil;
+
+    void InitSyncCode()
+    {
+        SyncShowBtn.Click += (_, _) => RevealSyncCode(!_syncCodeShown);
+        // hidden again when its time is over or the person has left this page
+        _syncCodeTimer.Tick += (_, _) => { if (DateTime.UtcNow >= _syncCodeUntil || !SyncPairPanel.IsEffectivelyVisible) RevealSyncCode(false); };
+        // on a phone also when the app goes to the background
+        if (Avalonia.Application.Current?.TryGetFeature(typeof(Avalonia.Controls.ApplicationLifetimes.IActivatableLifetime)) is Avalonia.Controls.ApplicationLifetimes.IActivatableLifetime life)
+            life.Deactivated += (_, e) => { if (e.Kind == Avalonia.Controls.ApplicationLifetimes.ActivationKind.Background) RevealSyncCode(false); };
+    }
+
+    void RevealSyncCode(bool on)
+    {
+        _syncCodeShown = on;
+        _syncCodeUntil = DateTime.UtcNow + SyncCodeTime;
+        ShowSyncCode();
+    }
+
+    /// <summary>The QR code and the code as text, or nothing of them (hidden, they are not in the window at all).</summary>
+    void ShowSyncCode()
+    {
+        var key = _syncCodeShown ? _syncCfg.Key : null;
+        SyncQrHost.Content = key is null ? null : new QrView { Size = 200, Text = PairLink(key) };
+        SyncCodeText.Text = key is null ? "" : SyncCode.Pretty(key);
+        SyncQrHost.IsVisible = SyncCodeText.IsVisible = key is not null;
+        SyncShowBtn.Content = key is null ? L("Code zeigen") : L("Code ausblenden");
+        _syncCodeTimer.IsEnabled = key is not null;
+    }
+
+    /// <summary>The address in the QR code: the pairing code with the addresses of this device.</summary>
+    string PairLink(string key) => SyncCode.ToUrl(key, LanSync.LocalAddresses().Select(a => a + ":" + (_lan?.Port is > 0 and var p ? p : LanSync.DataPort)));
 
     async Task SyncNowAsync()
     {
