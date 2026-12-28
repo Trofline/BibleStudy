@@ -15,3 +15,5 @@ build-out/
 # local release helper
 /Release veroeffentlichen.bat
 /Pruefbericht.md
+
+node_modules/
