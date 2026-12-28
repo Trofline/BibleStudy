@@ -1531,6 +1531,15 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     settingsNow.ParallelSync = false; RunTask("RedrawChapterAsync"); Settle(500);
     Check("parallel: each on its own, the heads stay", (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && colHeads.Children.Count == 2);
     settingsNow.ParallelSync = true; RunTask("RedrawChapterAsync"); Settle(500);
+    // the ticks for scrolling together are there from the start, also with "Scroll in sync" on
+    List<CheckBox> SyncBoxes() => [.. openPopups.Where(p => p.IsOpen).SelectMany(p => p.Child!.GetVisualDescendants().OfType<CheckBox>()).Where(b => b.Name == "ColumnSyncBox")];
+    Click(Head("ParallelViewBtn")); Settle(400);
+    Check("parallel: every translation has its tick, all are set", SyncBoxes().Count == 2 && SyncBoxes().All(b => b.IsChecked == true), string.Join(",", SyncBoxes().Select(b => b.IsChecked)));
+    SyncBoxes()[1].IsChecked = false; Settle(700);
+    Check("parallel: one tick taken away, that column scrolls on its own", !settingsNow.ParallelSync && settingsNow.ParallelSyncIds.SequenceEqual([tid]) && SyncBoxes().Select(b => b.IsChecked).SequenceEqual([true, false]) && (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)!, string.Join(",", settingsNow.ParallelSyncIds));
+    SyncBoxes()[1].IsChecked = true; Settle(700);
+    Check("parallel: all ticked again is scrolling in sync", settingsNow.ParallelSync && settingsNow.ParallelSyncIds.Count == 0 && !(bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)!);
+    foreach (var op in openPopups.ToList()) op.IsOpen = false;
     RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
     Check("parallel: a column moved to the very left becomes the main text", settingsNow.TranslationId == tid2 && ((ExtraColumn)extras2[0]!).Translation!.Id == tid, $"{settingsNow.TranslationId} {((ExtraColumn)extras2[0]!).Translation?.Id}");
     RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);

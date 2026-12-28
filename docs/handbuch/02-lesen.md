@@ -77,7 +77,7 @@ Der Knopf **Parallel** öffnet eine Liste mit Übersetzungen. Ein Klick auf eine
 ### Ansicht der Spalten
 
 - **Nebeneinander / Untereinander:** *Untereinander* zeigt jeden Vers in allen Übersetzungen direkt untereinander. Ist das Fenster zu schmal für Spalten, geschieht das von selbst, ebenso am Handy im Hochformat.
-- **Synchron scrollen:** An: gleiche Verse stehen auf gleicher Höhe. Aus: jede Spalte scrollt für sich; ab drei Spalten wählst du dann, welche doch zusammen scrollen.
+- **Synchron scrollen:** An: gleiche Verse stehen auf gleicher Höhe. Aus: jede Spalte scrollt für sich. Darunter hat **jede Übersetzung einen Haken**: mit Haken scrollt sie mit den anderen zusammen, ohne Haken für sich. So lassen sich zum Beispiel zwei Spalten koppeln, während die dritte stehen bleibt. Eine Spalte mit eigener Bibelstelle scrollt immer für sich.
 - **Unterschiede:** tönt gelb die Wörter, die in der Nachbarspalte anders stehen (der Haupttext wird mit der ersten Zusatzspalte verglichen, jede Zusatzspalte mit dem Haupttext). Groß- und Kleinschreibung und Satzzeichen zählen nicht. Das geht nur bei Übersetzungen **derselben Sprache**.
 - **Gespeicherte Anordnungen:** *Diese Spalten speichern* merkt sich die Auswahl, ein Klick auf den Namen lädt sie wieder.
 - **Farben …** ändert die Farbe jeder Spalte (siehe unten), **Alle Spalten schließen** zeigt wieder nur den Haupttext.

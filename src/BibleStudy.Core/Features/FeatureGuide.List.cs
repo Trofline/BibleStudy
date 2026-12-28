@@ -64,7 +64,7 @@ public static partial class FeatureGuide
             new("parallel", K("Übersetzungen nebeneinander"), "Parallel",
                 K("Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.")) { Go = "cmd:text", Words = "Parallelbibel vergleichen Spalten" },
             new("parallel-sync", K("Spalten zusammen scrollen"), "Parallel › Ansicht der Spalten › Synchron scrollen",
-                K("An: Gleiche Verse stehen auf gleicher Höhe und laufen zusammen. Aus: Jede Spalte scrollt für sich. Ab drei Spalten wählst du dann, welche doch zusammen laufen.")) { Go = "cmd:text", Words = "parallel" },
+                K("An: Gleiche Verse stehen auf gleicher Höhe und laufen zusammen. Aus: Jede Spalte scrollt für sich. Mit den Haken darunter wählst du für jede Übersetzung einzeln, ob sie mitläuft.")) { Go = "cmd:text", Words = "parallel" },
             new("parallel-passage", K("Andere Stelle in einer Spalte"), "Parallel › Mehr zu dieser Spalte › Andere Bibelstelle …",
                 K("Wähle im Menü einer Spalte „Andere Bibelstelle …“ und dann ein Kapitel. So liest du z. B. 1. Mose neben Daniel.")) { Go = "cmd:text", PhoneWhere = "Werkzeuge › Parallel › Andere Bibelstelle …", Words = "parallel zwei Kapitel" },
             new("parallel-move", K("Spalten verschieben"), "Parallel › Mehr zu dieser Spalte › Spalte nach links",
