@@ -189,7 +189,7 @@ public partial class MainWindow
             panel.Children.Add(new TextBlock
             {
                 Classes = { "caption" },
-                Text = f.On switch { FeatureOn.Windows => L("Nur unter Windows"), FeatureOn.Phone => L("Nur am Handy"), FeatureOn.IPhone => L("Nur am iPhone"), _ => L("Nur am Computer") },
+                Text = f.On switch { FeatureOn.Windows => L("Nur unter Windows"), FeatureOn.Linux => L("Nur unter Linux"), FeatureOn.Phone => L("Nur am Handy"), FeatureOn.IPhone => L("Nur am iPhone"), _ => L("Nur am Computer") },
             });
         if (here && FeatureAction(f.Go) is { } go)
         {

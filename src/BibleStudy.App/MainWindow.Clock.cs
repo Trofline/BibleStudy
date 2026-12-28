@@ -86,7 +86,7 @@ public partial class MainWindow
         // the window comes to the front, so the end is seen even when another program is in front
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
-        try { if (OperatingSystem.IsWindows()) Console.Beep(880, 300); } catch { }
+        TimerTone();
     }
 
     void ShowTimerFlyout(Control anchor)

@@ -5,7 +5,12 @@ using BibleStudy.Core;
 
 namespace BibleStudy.Tests;
 
+/// <summary>Tests that measure time run alone, after the others: with all processors busy a piece due after 150 ms came later than the limit of one second.</summary>
+[CollectionDefinition("Timing", DisableParallelization = true)]
+public class TimingCollection;
+
 /// <summary>Downloads over a slow line come to their end, and one over a dead line stops instead of hanging.</summary>
+[Collection("Timing")]
 public class PatientHttpTests
 {
     /// <summary>A server on this computer that sends <paramref name="pieces"/> of ten letters, one every <paramref name="gapMs"/>, and says it will send <paramref name="promised"/>.</summary>
