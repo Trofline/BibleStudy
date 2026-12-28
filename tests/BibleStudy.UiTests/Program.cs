@@ -1602,6 +1602,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     typeof(MainWindow).GetMethod("ShowReader", All)!.Invoke(win, null); Settle(400);
     // "Parallel" opens one list: a click opens a translation, another one closes it, and the list stays open
     Button? RowOf(string kind, string id) => openPopups.Where(p => p.IsOpen).SelectMany(p => p.Child!.GetVisualDescendants().OfType<Button>()).FirstOrDefault(b => b.Name == kind && (string?)b.Tag == id);
+    settingsNow.FavoriteTranslations.Add(tid2);   // the list offers six: a starred one is among them, however many Bibles the tests before left here
     extras2.Clear(); RunTask("RedrawChapterAsync"); Settle(400);
     void ClickRow(string kind) { var row = RowOf(kind, tid2)!; row.BringIntoView(); Settle(300); Click(row); Settle(700); }   // (the test window is low: the list scrolls)
     Click(C<Button>("ParallelBtn")); Settle(500);
@@ -1614,6 +1615,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     Click(Head("ColumnCloseBtn")); Settle(1200);
     Check("parallel: the main text closed, the next translation takes its place", extras2.Count == 0 && settingsNow.TranslationId == tid2, $"{extras2.Count} {settingsNow.TranslationId}");
+    settingsNow.FavoriteTranslations.Remove(tid2);
     RunTask("ReloadTranslationsAsync", tid); Settle(800);
     Check("parallel: without a second column the heads are gone", !C<Grid>("ParallelHeader").IsVisible);
 }
