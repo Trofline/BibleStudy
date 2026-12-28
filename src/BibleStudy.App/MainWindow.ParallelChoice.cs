@@ -69,6 +69,7 @@ public partial class MainWindow
             Content = new StackPanel { Children = { PickerHeading(L("Übersetzungen nebeneinander")), list } },
             MaxHeight = Math.Max(300, Bounds.Height - 160), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         });
+        if (anchor == ParallelBtn) Spin(flyout, ParallelChevron);
         flyout.ShowAt(anchor);
     }
 
