@@ -15,7 +15,6 @@ Mit ◀ ▶ (oder Strg+← / Strg+→) blätterst du Kapitel für Kapitel, auch 
 Die Startseite zeigt von oben nach unten:
 
 - **Begrüßung** mit **Weiterlesen** und deinem Fortschritt.
-- **Stille Zeit:** eine kleine Andacht für jeden Tag (siehe [Kapitel 7.9](07-planen.md)). Danach steht hier der Vers, den du mitgenommen hast.
 - **Vers des Tages.** Ein Klick öffnet ihn; im Text liegt er auf einem **sandfarbenen Streifen**, der nicht wie eine Auswahl oder eine Markierung aussieht.
 - **Lesereise:** eine Karte der 66 Bücher. Jedes gelesene Kapitel bringt Licht auf die Karte.
 - **Entdecken:** Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D (siehe [Kapitel 9](09-graphen-karte.md)). Weitere Ansichten fügst du selbst hinzu.

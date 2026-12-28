@@ -94,17 +94,3 @@ The **Statistics** tab (group *Plan*) shows how much you have read:
 - every book with progress as a bar.
 
 The numbers are worked out on your computer from your vault only. The date on which a chapter was marked as read is stored; older marks without a date only count towards the progress.
-
-## 7.9 Quiet time
-
-**Quiet time** is a short devotion for every day. Open it on the start page, under *Views → Quiet time* or with **Ctrl+K**. It leads you through five steps:
-
-1. **Arrive:** a circle sets a calm rhythm for your breath. Below it you choose what to read: the next chapter of your reading plan, the place where you stopped, or the verse of the day with the verses around it.
-2. **Read:** the passage and nothing else.
-3. **Listen:** tap the verse that speaks to you.
-4. **Respond:** a question helps you begin, a different one every day. One sentence is enough, and the field may stay empty. If you like, the text also goes to your **prayer list**, and the chapter is marked as **read**.
-5. **Take it with you:** your verse for the day. Afterwards it is on the start page too.
-
-Every quiet time becomes an entry of the **journal**. There you can edit and delete entries and open their passage in the text. **Looking back** shows you what moved you a year, half a year, a month or a week ago. The journal belongs to the vault: it is backed up with it and synchronized between your devices, and **Ctrl+K** finds what you wrote there.
-
-You can hide the card on the start page under *Settings → Home*.

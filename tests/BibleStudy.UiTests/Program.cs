@@ -659,8 +659,10 @@ Check("the closed setup counts as done", firstSettings.SetupDone);
     var over = (TopLevel?)win.OwnedWindows.FirstOrDefault(w => w.IsVisible) ?? win;
     over.MouseMove(new Point(300, 300)); Pump(2); over.MouseMove(new Point(303, 301)); Pump(2);
     Check("a trembling mouse does not end it", Quiet());
-    over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null); Settle(900);
-    Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)));
+    over.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.None, null);
+    // the page fades and is closed by a timer: no main loop runs here, so the timer must be moved on by hand
+    Wait(() => { typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); return !win.OwnedWindows.Any(w => w.IsVisible); }, 10);
+    Check("a key ends it and does nothing else", !Quiet() && !win.OwnedWindows.Any(w => w.IsVisible) && Equals(chapter, typeof(MainWindow).GetField("_curChapter", All)!.GetValue(win)), $"{Quiet()} {win.OwnedWindows.Count(w => w.IsVisible)} {chapter}");
     after.SetValue(null, before); restLook.SetupDone = setup;
     Check("the sounds of the books are off until they are wanted", C<CheckBox>("AmbienceCheck").IsChecked == false && C<CheckBox>("SoundTonesCheck").IsChecked == true && (string)Call("WantedAmbience")! == "");
     F<AppSettings>("_settings").BookAmbience = true;
@@ -1336,6 +1338,16 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
         var shapes = tabs.Select(b => b.GetVisualDescendants().OfType<TabShape>().Single()).ToList();
         Check("tab strip: only the open tab is drawn as part of the page", shapes.Count(x => x.Open) == 1 && shapes[tabs.FindIndex(b => b.Classes.Contains("active"))].Open);
         Check("tab strip: the open tab reaches over the line down to the page", tabs.All(b => Math.Abs(Bottom(b) - bar.Bounds.Height) < 0.6), string.Join(" ", tabs.Select(Bottom)) + " / " + bar.Bounds.Height);
+        // under the mouse and pressed: no square ground of the theme behind the round corners
+        foreach (var state in new[] { ":pointerover", ":pressed" })
+        {
+            foreach (var b in tabs) ((IPseudoClasses)b.Classes).Set(state, true);
+            Settle(200);
+            Shot(win, "tabs" + state.Replace(':', '-'));
+            var grounds = tabs.Select(b => b.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(x => x.Name == "PART_ContentPresenter").Background).ToList();
+            Check("tab strip: no square corners " + state, grounds.All(g => g is null or Avalonia.Media.ISolidColorBrush { Color.A: 0 }), string.Join(" ", grounds));
+            foreach (var b in tabs) ((IPseudoClasses)b.Classes).Set(state, false);
+        }
         Check("tab strip: with several tabs the \"+\" needs no words", !C<StackPanel>("TabStrip").Children.OfType<Button>().Last().GetVisualDescendants().OfType<TextBlock>().Any());
     }
     // the second tab is used like the first: another translation, another chapter, the side panel closed, cross references in the text switched
@@ -1371,7 +1383,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 
     // closing: Ctrl+W on a reading tab closes it; the last one stays and is "Lesen" again
     RunTask("GoToReadTabAsync", 1); Settle(600);
-    Call("CloseActiveTab"); Settle(900);
+    Call("CloseActiveTab"); Wait(() => ReadTabs() == 0, 10); Settle(600);   // (the translation of the other tab is loaded first)
     Check("reading tab: closing it goes back to the other one", ReadTabs() == 0 && Tr() == tid && side.IsVisible, $"{ReadTabs()} {Tr()}");
     Check("reading tab: one left is \"Lesen\" again", C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab") && b.Tag is null) == 1);
     if (C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab")) == 1)
@@ -1578,9 +1590,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     Check("parallel: below each other, the second translation is under the first", In(CellBox(9, 1)).Y > In(CellBox(9, 0)).Y + 10 && Math.Abs(In(CellBox(9, 1)).X - In(CellBox(9, 0)).X) < 1, $"{In(CellBox(9, 0))} {In(CellBox(9, 1))}");
     settingsNow.ParallelStacked = false; RunTask("RedrawChapterAsync"); Settle(500);
-    var (wide, least) = (win.Width, win.MinWidth); win.MinWidth = 0; win.Width = 460; Settle(1500);
+    var (wide, least) = (win.Width, win.MinWidth); win.MinWidth = 0; win.Width = 460; Wait(() => (bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, 8); Settle(600);
     Check("parallel: a narrow window puts them below each other by itself", (bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
-    win.Width = wide; win.MinWidth = least; Settle(1500);
+    win.Width = wide; win.MinWidth = least; Wait(() => !(bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, 8); Settle(600);
     Check("parallel: and a wide one side by side again", !(bool)typeof(MainWindow).GetField("_stacked", All)!.GetValue(win)!, C<ScrollViewer>("ReaderScroll").Bounds.ToString());
     settingsNow.ParallelSync = false; RunTask("RedrawChapterAsync"); Settle(500);
     Check("parallel: each on its own, the heads stay", (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && colHeads.Children.Count == 2);
@@ -1589,9 +1601,9 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     List<CheckBox> SyncBoxes() => [.. openPopups.Where(p => p.IsOpen).SelectMany(p => p.Child!.GetVisualDescendants().OfType<CheckBox>()).Where(b => b.Name == "ColumnSyncBox")];
     Click(Head("ParallelViewBtn")); Settle(400);
     Check("parallel: every translation has its tick, all are set", SyncBoxes().Count == 2 && SyncBoxes().All(b => b.IsChecked == true), string.Join(",", SyncBoxes().Select(b => b.IsChecked)));
-    SyncBoxes()[1].IsChecked = false; Settle(700);
+    Wait(() => SyncBoxes().Count == 2, 8); SyncBoxes()[1].IsChecked = false; Wait(() => (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && SyncBoxes().Count == 2, 8); Settle(300);   // (drawn anew in the background)
     Check("parallel: one tick taken away, that column scrolls on its own", !settingsNow.ParallelSync && settingsNow.ParallelSyncIds.SequenceEqual([tid]) && SyncBoxes().Select(b => b.IsChecked).SequenceEqual([true, false]) && (bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)!, string.Join(",", settingsNow.ParallelSyncIds));
-    SyncBoxes()[1].IsChecked = true; Settle(700);
+    SyncBoxes()[1].IsChecked = true; Wait(() => !(bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)! && SyncBoxes().Count == 2, 8); Settle(300);
     Check("parallel: all ticked again is scrolling in sync", settingsNow.ParallelSync && settingsNow.ParallelSyncIds.Count == 0 && !(bool)typeof(MainWindow).GetField("_independent", All)!.GetValue(win)!);
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
     RunTask("MoveColumnAsync", extras2[0], -1); Settle(1200);
@@ -1649,6 +1661,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
     Check("parallel: a second click closes it again", extras2.Count == 0 && RowOf("ColumnAddRow", tid2) is not null, extras2.Count.ToString());
     ClickRow("ColumnAddRow");
     foreach (var op in openPopups.ToList()) op.IsOpen = false;
+    Wait(() => C<Grid>("ParallelHeader").GetVisualDescendants().OfType<Button>().Any(b => b.Name == "ColumnCloseBtn"), 8);
     Click(Head("ColumnCloseBtn")); Settle(1200);
     Check("parallel: the main text closed, the next translation takes its place", extras2.Count == 0 && settingsNow.TranslationId == tid2, $"{extras2.Count} {settingsNow.TranslationId}");
     settingsNow.FavoriteTranslations.Remove(tid2);
@@ -2907,7 +2920,6 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     Tick("discover.graph", false);
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-    rows["journey"].Up.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     Show();
     Check("start page: parts are left out", home.GetVisualDescendants().OfType<DiscoverRow>().First().Children.Count == 3 && !Texts().Any(t => t.StartsWith("GUTEN ")));
     double Top(string s) => home.GetVisualDescendants().OfType<TextBlock>().First(t => string.Equals(t.Text, s, StringComparison.OrdinalIgnoreCase)).TranslatePoint(default, home)!.Value.Y;
@@ -3099,9 +3111,13 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     typeof(Dispatcher).GetMethod("PromoteTimers", All)!.Invoke(Dispatcher.UIThread, null); Settle();   // no main loop runs here: the timer of the page must be moved on by hand
     Check("own translation: saved by itself as a draft", own.GetVerses("JHN", 3).GetValueOrDefault(16) is { Text: "Denn so hat", Note: "eine Anmerkung", Done: false });
     Field("Deine Übersetzung").Focus(); Field("Deine Übersetzung").CaretIndex = 11;
-    Click(Tile("Theos")); Pump();
-    Click(view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "+ God"));
-    Check("own translation: a word is put in", Field("Deine Übersetzung").Text == "Denn so hat God", Field("Deine Übersetzung").Text ?? "");
+    // the meaning is offered in the language of the program once it was translated ("God" or "Gott", as the net has it)
+    Button? Offer() => view.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Content is string s && s.StartsWith("+ "));
+    Tile("Theos").BringIntoView(); Settle(300);   // (the test window is low)
+    Click(Tile("Theos")); Wait(() => Offer() is not null, 8);
+    var offered = (Offer()?.Content as string)?[2..] ?? "";
+    if (Offer() is { } put) { put.BringIntoView(); Settle(300); Click(put); }
+    Check("own translation: a word is put in", offered is "God" or "Gott" && Field("Deine Übersetzung").Text == "Denn so hat " + offered, $"{offered} / {Field("Deine Übersetzung").Text}");
     Field("Deine Übersetzung").Focus(); win.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Settle(500);
     Check("own translation: Enter finishes and goes on", view.OpenVerse == 17 && own.GetVerses("JHN", 3)[16].Done);
     Check("own translation: the same word in earlier verses", own.WithWord("G2316", new("JHN", 3, 17)).Count == 1);

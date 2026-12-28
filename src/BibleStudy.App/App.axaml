@@ -436,6 +436,10 @@
         <Style Selector="Button.wtab:pointerover /template/ local|TabShape#PART_Shape">
             <Setter Property="Fill" Value="{DynamicResource BsHover}" />
         </Style>
+        <!-- the theme lays a square ground behind the content of every button under the mouse: it stuck out at the round corners of the tab -->
+        <Style Selector="Button.wtab /template/ ContentPresenter#PART_ContentPresenter, Button.wtab:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.wtab:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
         <Style Selector="Button.wtab:pointerover, Button.wtab.active">
             <Setter Property="Foreground" Value="{DynamicResource BsText}" />
         </Style>

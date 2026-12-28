@@ -19,7 +19,6 @@ public partial class MainWindow
         [HomeLayout.Greeting] = (K("Tagesgruß („Guten Tag“)"), ""),
         [HomeLayout.Continue] = (K("Knopf „Weiterlesen“"), ""),
         [HomeLayout.Progress] = (K("Lesefortschritt"), ""),
-        [HomeLayout.Devotion] = (K("Stille Zeit"), K("Jeden Tag ein paar ruhige Minuten mit einem Vers")),
         [HomeLayout.Daily] = (K("Vers des Tages"), K("Jeden Tag ein anderer Vers")),
         [HomeLayout.Journey] = (K("Lesereise"), K("Dein Weg durch alle Bücher als Linie")),
         [HomeLayout.Discover] = (K("Entdecken"), K("Karten zu besonderen Ansichten")),
