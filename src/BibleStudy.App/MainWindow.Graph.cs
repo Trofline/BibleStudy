@@ -212,6 +212,7 @@ public partial class MainWindow
         votesRow.Children.Add(votesHelp);
         var heading = new TextBlock { Text = L("Querverweise"), FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new(0, 0, 0, 2) };
         flyout.Content = new StackPanel { Spacing = 8, Children = { heading, inText, thread, new TextBlock { Text = L("Welche Querverweise:"), Margin = new(0, 6, 0, 0) }, source, sourceHelp, votesRow, weightRow } };
+        Spin(flyout, ViewChevron);
         flyout.ShowAt(Anchor(ViewBtn));
     }
 
