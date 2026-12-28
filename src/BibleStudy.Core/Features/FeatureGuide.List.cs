@@ -460,6 +460,8 @@ public static partial class FeatureGuide
                 K("Starte in der Live-Bibelstunde eine Umfrage oder lies die Fragen, die Teilnehmer dir still schicken. Beides kannst du auf dem Beamer zeigen.")) { Go = "tab:live", Words = "Abstimmung Quiz Skala" },
             new("live-handout", K("Handout an die Handys senden"), "Material › Live",
                 K("Wähle in der Live-Bibelstunde ein Dokument und tippe auf „An die Handys senden“. Es erscheint bei allen, die mitlesen.")) { Go = "tab:live", Words = "verteilen Dokument" },
+            new("roles", K("Mit verteilten Rollen lesen"), "Material › Rollen lesen",
+                K("Schreib auf, wer mitliest, und tippe auf „Rollen verteilen“. Erzähler, Jesus, Petrus und alle anderen werden so aufgeteilt, dass jeder ungefähr gleich viel liest. Den Text kannst du drucken, kopieren oder als Dokument an die Handys schicken.")) { Go = "tab:roles", Words = "Sprecher Erzähler Hörspiel vorlesen Gruppe Hauskreis Bibelkreis Jugend Theater" },
             new("archive", K("Archiv der Bibelstunden"), "Material › Archiv",
                 K("Hält fest, welche Stelle wann dran war, mit Notizen und Fragen. Trage Bibelstunden selbst ein oder übernimm sie aus der Live-Bibelstunde.")) { Go = "tab:archive", Words = "Verlauf Rückblick Protokoll" },
             new("sermon", K("Predigt-Editor"), "Planen › Predigt",

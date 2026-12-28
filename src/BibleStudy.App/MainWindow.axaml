@@ -1250,6 +1250,9 @@
                 <TabItem Header="Echos">
                     <ScrollViewer><StackPanel x:Name="EchoPanel" Spacing="8" Margin="16,10,12,16" /></ScrollViewer>
                 </TabItem>
+                <TabItem Header="Rollen lesen">
+                    <ScrollViewer><StackPanel x:Name="RolesPanel" Spacing="8" Margin="16,10,12,16" /></ScrollViewer>
+                </TabItem>
             </TabControl>
             </DockPanel>
             </Panel>

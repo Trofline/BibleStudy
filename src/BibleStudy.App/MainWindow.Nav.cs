@@ -95,6 +95,7 @@ public partial class MainWindow
         [
             new(MaterialsTab, K("Materialien"), L("Die Unterlagen einer Bibelstunde: wähle einen Ordner, klicke eine Datei an, und sie öffnet sich hier. Tab wechselt zwischen den geöffneten Dateien.")),
             new(LiveTab, K("Live"), L("Die Bibelstunde auf den Handys: QR-Code scannen, mitlesen, Handout ansehen, Fragen schicken und abstimmen. Ohne App, im selben WLAN.")),
+            new(RolesTab, K("Rollen lesen"), L("Ein Kapitel mit verteilten Rollen lesen: Erzähler, Jesus, Petrus, Volk … werden auf alle verteilt, die mitlesen.")),
             new(ArchiveTab, K("Archiv"), L("Welche Stelle wann in der Bibelstunde dran war, mit Notizen und den Fragen des Abends.")),
         ], Windowed: true),
         new(K("Planen"), "M10 12h11 M10 18h11 M10 6h11 M4 10h2 M4 6h1v4 M6 18H4c0-1 2-2 2-3s-1-1.5-2-1",

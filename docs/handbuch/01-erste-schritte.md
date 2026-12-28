@@ -140,7 +140,7 @@ In der Mitte steht der Bibeltext. Rechts liegt die **Leiste** mit diesen Gruppen
 | **Notizen** | Notizen, Merken |
 | **Explorer** | Explorer, Quick Editor |
 | **Dokumente** | deine eigenen Texte |
-| **Material** | Materialien, Live, Archiv |
+| **Material** | Materialien, Live, Rollen lesen, Archiv |
 | **Planen** | Leseliste, To-dos, Gebete, Lesepläne, Auswendig lernen, Predigt, Statistik |
 | **Zusammen** | Zusammen studieren |
 | **KI** | der KI-Assistent |

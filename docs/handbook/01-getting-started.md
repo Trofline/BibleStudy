@@ -140,7 +140,7 @@ The Bible text is in the middle. On the right is the **sidebar** with these grou
 | **Notes** | Notes, Bookmarks |
 | **Explorer** | Explorer, Quick Editor |
 | **Documents** | your own texts |
-| **Material** | Materials, Live, Archive |
+| **Material** | Materials, Live, Read roles, Archive |
 | **Planning** | Reading list, To-dos, Prayers, Reading plans, Memorize, Sermon, Statistics |
 | **Together** | Study together |
 | **AI** | the AI assistant |

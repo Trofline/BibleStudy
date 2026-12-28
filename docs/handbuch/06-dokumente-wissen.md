@@ -221,3 +221,17 @@ Eine **Canvas** ist eine endlose freie Fläche. Du legst Verse, Notizen, Dokumen
 **Mehr** (drei Punkte oben): als Bild exportieren, duplizieren und am PC *In eigenem Fenster öffnen*, damit die Canvas neben dem Lesetext steht.
 
 **Speichern und Synchronisieren:** Alles wird sofort im Vault gespeichert, ist in jeder Sicherung dabei und kommt über die Synchronisation auf deine anderen Geräte. Jede Karte wird dabei für sich verglichen: Du kannst am PC und am Handy an derselben Canvas arbeiten.
+
+## 6.17 Mit verteilten Rollen lesen
+
+Der Reiter **Rollen lesen** (unter *Material*) macht aus einem Kapitel ein Rollenheft für eure Gruppe: Erzähler, Jesus, Petrus, Pilatus, das Volk … lesen jeweils ihren Teil.
+
+1. Wähle das Kapitel und auf Wunsch nur einen Teil der Verse. Der Reiter öffnet sich bei dem Kapitel, das du gerade liest.
+2. Schreib unter **Wer liest mit?** die Namen auf, mit Komma getrennt, und tippe auf **Rollen verteilen**. Alle lesen ungefähr gleich viel. In einer großen Gruppe teilen sich mehrere den Erzähler.
+3. Soll jemand eine andere Rolle bekommen, wähle daneben einen anderen Namen. **Neu verteilen** gibt alle Rollen an die nächste Person weiter.
+
+Jede Person hat im Text eine Farbe. Tippe auf einen Namen, um nur ihren Text hervorzuheben. Auf Wunsch lesen **alle zusammen**, was das Volk, die Jünger und andere Gruppen sagen.
+
+**Drucken / PDF** macht ein Rollenheft, **Kopieren** legt den Text für eine Nachricht in die Zwischenablage, und **Als Dokument** speichert ihn. Dieses Dokument kannst du im Reiter *Live* allen auf die Handys schicken.
+
+Wer wo spricht, ist für den Grundtext der ganzen Bibel bekannt. Die passende Stelle in deiner Übersetzung findet das Programm an Anführungszeichen, Doppelpunkten und Satzgrenzen. In Übersetzungen ohne Anführungszeichen kann ein Wechsel einmal um ein paar Wörter danebenliegen.

@@ -38,6 +38,7 @@ The program contains no Bible texts. Everything is loaded from the original sour
 - **Brown-Driver-Briggs** (1906, public domain), digitized by the Open Scriptures Hebrew Lexicon Project, CC BY 4.0
 - **Liddell-Scott-Jones**, edited by Tyndale House Cambridge (STEPBible), CC BY 4.0
 - **Easton's Bible Dictionary** via Theographic
+- **MACULA Quotation and Speaker Data** (Clear Bible, CC BY 4.0) and **Glyssen** (SIL and Faith Comes By Hearing, MIT): who speaks where
 - **openthesaurus.de**, CC BY-SA 4.0 (German synonyms)
 - **eBible.org**, World English Bible read by Winfred W. Henson, public domain (audio Bible)
 

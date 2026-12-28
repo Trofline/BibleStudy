@@ -22,6 +22,8 @@ The license of each translation or commentary is shown in the program next to th
 | NOAA ETOPO1 and USGS/NGA GMTED2010 (via the [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS) | Relief of the Bible globe, bundled in the same folder | Public domain |
 | [Historical Christian Faith – Commentaries Database](https://github.com/HistoricalChristianFaith/Commentaries-Database) | Church fathers on a verse (downloaded once on request, about 180 MB) | Public domain dedication; some excerpts of later authors included under fair use according to the source |
 | Brown-Driver-Briggs lexicon (Open Scriptures Hebrew Lexicon) | Hebrew dictionary and root families for the root search | Public domain (1906); digitisation CC BY 4.0 |
+| [MACULA Quotation and Speaker Data](https://github.com/Clear-Bible/speaker-quotations/), © 2023 by Clear Bible, Inc | Where a speech begins and ends, for reading with assigned roles; changed and put together with Glyssen by `tools/SpeakerRoles/build_speakers.py` (`Data/speakers.txt`) | CC BY 4.0 |
+| [Glyssen](https://github.com/sillsdev/Glyssen) (`CharacterVerse.txt`), Copyright (c) 2014-2020 SIL LSDev and Faith Comes By Hearing | Who speaks in which verse, in the same file | MIT |
 | Gospel parallels for the synopsis | Compiled for this program | MIT (with the program) |
 | Names of well-known passages (`src/BibleStudy.Core/Data/passages.txt`) | Compiled for this program | MIT (with the program) |
 | [eBible.org](https://ebible.org/eng-web/audio/) – World English Bible audio, read by Winfred W. Henson | Audio Bible (chapter recordings, played on request) | Public domain |

@@ -123,7 +123,7 @@ Alle Dateien liegen im **[neuesten Release](https://github.com/Trofline/BibleStu
 | 🔎 **Suchen** | Wörter, Wendungen, Grundformen, Strong-Nummern, Personen und Orte, nur Worte Jesu, Themensuche, **findet halb erinnerte und falsch geschriebene Verse**, Suche in eigenen Worten, Suchbaukasten, Treffer auf der Karte oder als Graph |
 | 🏛️ **Grundtext studieren** | Griechisch und Hebräisch Wort für Wort, Strong-Wörterbuch, Grammatik jedes Wortes, Satzbau, Satzdiagramme und **Meine Übersetzung**: deine eigene Bibel, Vers für Vers aus dem Grundtext |
 | 🖍️ **Eigene Notizen** | Markierungen, Notizen, Dokumente, Ordner, Kategorien, Tags, Wiki-Links und ein Wissensgraph, in Vaults wie bei Obsidian; Handschrift und Bilder und eine **Canvas**, auf der du Verse, Notizen und Bilder frei anordnest |
-| 👥 **Bibelstunde halten** | Deine Word-/PDF-/PowerPoint-Dateien im Programm mit anklickbaren Bibelstellen, geteilte Ansicht, Handouts in acht Designs, Präsentation für Beamer und Fernseher, die Bibelstunde live auf allen Handys, Timer mit Ablauf für den Abend |
+| 👥 **Bibelstunde halten** | Deine Word-/PDF-/PowerPoint-Dateien im Programm mit anklickbaren Bibelstellen, geteilte Ansicht, Handouts in acht Designs, Präsentation für Beamer und Fernseher, die Bibelstunde live auf allen Handys, Kapitel mit verteilten Rollen lesen (Erzähler, Jesus, Petrus …), Timer mit Ablauf für den Abend |
 | 🎤 **Predigten** | Editor mit Gliederung, Versen, Zeitplan, Handout, Folien und PDF-Export |
 | 📅 **Planen** | Lesepläne mit Fortschritt, Leseliste, Aufgaben, Gebetsliste |
 | 🎓 **Lernen** | Griechisches und hebräisches Alphabet, Vokabeltrainer, Verse auswendig lernen |

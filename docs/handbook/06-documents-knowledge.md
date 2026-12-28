@@ -221,3 +221,17 @@ A **canvas** is an endless free surface. You put verses, notes, documents, pictu
 **More** (three dots at the top): export as a picture, duplicate, and on the PC *Open in its own window*, so that the canvas stands beside the reading text.
 
 **Saving and syncing:** Everything is saved in the vault at once, is part of every backup and reaches your other devices through the sync. Each card is compared on its own, so you can work on the same canvas on the PC and on the phone.
+
+## 6.17 Read with assigned roles
+
+The **Read roles** tab (under *Material*) turns a chapter into a script for your group: narrator, Jesus, Peter, Pilate, the crowd … each read their own part.
+
+1. Choose the chapter, and if you like only some of its verses. The tab opens at the chapter you are reading.
+2. Under **Who is reading along?** write the names, separated by commas, and tap **Hand out roles**. Everyone reads about the same amount. With a big group the narrator is divided among several people.
+3. If someone should have another role, choose a different name next to it. **Hand out anew** passes all roles on to the next person.
+
+Every person has a colour in the text. Tap a name to bring out only that person's lines. If you like, the crowd, the disciples and other groups are read **by everyone together**.
+
+**Print / PDF** makes a script, **Copy** puts it on the clipboard for a message, and **As document** saves it. From the *Live* tab you can send that document to everyone's phone.
+
+Who speaks where is known for the original text of the whole Bible. The program finds the matching place in your translation by quotation marks, colons and the ends of clauses. In translations without quotation marks a change can be a few words off now and then.

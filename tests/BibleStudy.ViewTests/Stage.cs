@@ -20,7 +20,9 @@ public static class TestApp
 /// <summary>Shows a control in the middle of a larger window without clipping it: whatever it draws outside of its own area would be cut off in the program.</summary>
 static class Stage
 {
-    static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
+    // one program for all tests: with a new one for every test, a picture still being made in the background by the last test could take
+    // the new UI thread for itself, and the next test failed with "a different thread owns it"
+    static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp), AvaloniaTestIsolationLevel.PerAssembly);
     const int Margin = 120;
 
     /// <summary>Window areas from a small phone to a large monitor, upright, flat and small.</summary>
