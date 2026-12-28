@@ -1383,7 +1383,7 @@ Check("no sign where the mark is shown", !RunsOf((Control)F<System.Collections.I
 
     // closing: Ctrl+W on a reading tab closes it; the last one stays and is "Lesen" again
     RunTask("GoToReadTabAsync", 1); Settle(600);
-    Call("CloseActiveTab"); Settle(900);
+    Call("CloseActiveTab"); Wait(() => ReadTabs() == 0, 10); Settle(600);   // (the translation of the other tab is loaded first)
     Check("reading tab: closing it goes back to the other one", ReadTabs() == 0 && Tr() == tid && side.IsVisible, $"{ReadTabs()} {Tr()}");
     Check("reading tab: one left is \"Lesen\" again", C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab") && b.Tag is null) == 1);
     if (C<StackPanel>("TabStrip").Children.OfType<Button>().Count(b => b.Classes.Contains("wtab")) == 1)
