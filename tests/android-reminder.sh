@@ -21,7 +21,10 @@ for _ in $(seq 150); do
   sleep 2
 done
 [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || { echo "::error::the emulator did not start"; df -h "$HOME"; tail -40 /tmp/emulator.log; exit 1; }
-adb root; sleep 3; adb wait-for-device
+# just after the start the connection can still drop once ("unable to connect for root: closed"): ask again, up to a minute
+for _ in $(seq 20); do adb root && break; sleep 3; adb wait-for-device; done
+sleep 3; adb wait-for-device
+[ "$(adb shell id -u | tr -d '\r')" = 0 ] || { echo "::error::no root on the emulator"; exit 1; }
 adb install "$APK"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 fail() { echo "::error::$1"; adb logcat -d | grep -E "\[remind\]|AndroidRuntime|FATAL" | tail -40; exit 1; }
