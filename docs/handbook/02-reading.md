@@ -125,7 +125,7 @@ Under *Settings → Text and font*, *Look* and *Reading and marking* you will fi
 - **Light / Dark / System** (Ctrl+T switches),
 - **Focus mode** (F11): only the text, everything else disappears.
 
-A soft tint in the footer (on a phone in the bottom bar) grows to the right as you scroll and shows how far you are in the chapter. When you turn a page, the chapter glides sideways; on a phone it follows your finger.
+A soft tint in the footer (on a phone in the bottom bar) grows to the right as you scroll and shows how far you are in the chapter. On a phone it is stronger and ends in a clear edge. When you turn a page, the chapter glides sideways; on a phone it follows your finger.
 
 **Landscapes:** behind the chapter heading and on the start page lies a landscape that suits the book, for example the desert for the books of Moses. It follows the time of day, the season and now and then the weather of the passage. If you prefer it plain, switch it off in *Settings → Landscapes*.
 
