@@ -74,6 +74,8 @@ public partial class MainWindow
         HookShortHints();
         _pBar = BuildPhoneBar();
         _pNav = BuildPhoneNav();
+        // the room kept free above the floating bar follows it: it goes with the keyboard and is lower on a phone held across
+        _pNav.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == BoundsProperty) QueueGlassFloat(); };
         DockPanel.SetDock(_pNav, Dock.Bottom);
         DockPanel.SetDock(_pBar, Dock.Top);
         dock.Children.Insert(0, _pNav);
@@ -352,6 +354,31 @@ public partial class MainWindow
         RefreshPhoneShell();
     }
 
+    bool _audioRows;
+
+    /// <summary>
+    /// The player of the audio Bible and of reading aloud is made for the width of a computer: on a phone its slider, its time and the ✕ that ends it
+    /// lay beyond the right edge. There the buttons take the first row, the slider and the time the second, what is read the third.
+    /// </summary>
+    void FitAudioBar(bool phone)
+    {
+        if (_audioRows == phone) return;
+        _audioRows = phone;
+        void Put(Control c, int row, int col, int cols = 1) { Grid.SetRow(c, row); Grid.SetColumn(c, col); Grid.SetColumnSpan(c, cols); }
+        AudioGrid.RowDefinitions = new RowDefinitions(phone ? "Auto,Auto,Auto" : "Auto");
+        AudioGrid.ColumnDefinitions = new ColumnDefinitions(phone ? "*,Auto" : "Auto,*,Auto,Auto,Auto");
+        AudioGrid.ColumnSpacing = phone ? 6 : 12;
+        AudioBar.Padding = phone ? new Thickness(8, 6) : new Thickness(16, 6);
+        AudioSpeedBtn.MinWidth = phone ? 84 : 104; AudioSpeedBtn.Padding = new Thickness(phone ? 4 : 10, 0);
+        AudioKeys.Spacing = phone ? 2 : 4; AudioSlowerBtn.Margin = new Thickness(phone ? 0 : 8, 0, 0, 0);
+        AudioPrevBtn.Width = AudioNextBtn.Width = phone ? 32 : 36;
+        AudioKeys.HorizontalAlignment = phone ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        AudioTitle.Margin = phone ? new Thickness(8, 0) : default;
+        Put(AudioKeys, 0, 0);
+        if (phone) { Put(AudioCloseBtn, 0, 1); Put(AudioSlider, 1, 0); Put(AudioTime, 1, 1); Put(AudioTitle, 2, 0, 2); }
+        else { Put(AudioSlider, 0, 1); Put(AudioTime, 0, 2); Put(AudioTitle, 0, 3); Put(AudioCloseBtn, 0, 4); }
+    }
+
     void RefreshPhoneShell()
     {
     WrapOpenAreas();
@@ -365,7 +392,7 @@ public partial class MainWindow
         if (NoteEditor.IsVisible != noting) { NoteEditor.IsVisible = noting; if (NoteSaveBtn.Parent is Control noteButtons) noteButtons.IsVisible = noting; }
         if (_pNav is { } navBar && navBar.IsVisible == typing) navBar.IsVisible = !typing;
         if (_pBar is { } pb) pb.Height = low ? 44 : 52;
-        foreach (var nb in _navBtns.Values) { nb.Height = low ? 40 : 58; if (nb.Content is StackPanel { Children: [_, TextBlock lb] }) lb.IsVisible = !low; }
+        foreach (var nb in _navBtns.Values) { nb.Height = low ? 40 : 58; if (nb.Content is StackPanel { Children: [_, Control lb] }) lb.IsVisible = !low; }
         var reader = ReaderBrowsing();
         string title;
         if (SidePanel.IsVisible) title = SideGroupTitle();

@@ -22,7 +22,7 @@ public partial class MainWindow
         const string list = "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01";
         var how = L("Schalte die Wortstudie ein und tippe ein unterstrichenes Wort an: Du siehst das hebräische oder griechische Grundwort, seine Bedeutung und alle Stellen, an denen es vorkommt.");
         StudyPanel.Children.Add(EmptyState.Make(letters, L("Wortstudie"), L("Noch kein Wort gewählt. Schalte die Wortstudie ein und wähle im Bibeltext ein Wort: Hier stehen dann Grundtextwort, Bedeutung und alle Vorkommen. Das geht in Übersetzungen mit Strong-Nummern, z. B. der KJV.")));
-        ConcEmpty.Content = EmptyState.Make(list, L("In der Wortstudie „Alle Vorkommen“ wählen"), how);
+        ConcEmpty.Content = new ScrollViewer { Content = EmptyState.Make(list, L("In der Wortstudie „Alle Vorkommen“ wählen"), how) };
     }
 
     async Task ShowConcordanceAsync(string strongId, string title)

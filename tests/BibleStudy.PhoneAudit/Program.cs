@@ -29,7 +29,13 @@ var data = Path.Combine(bin, "Data");
 var shots = args.Length > 0 ? args[0] : Path.Combine(bin, "phone-shots");
 Directory.CreateDirectory(shots);
 var touchOnly = Environment.GetEnvironmentVariable("AUDIT_TOUCH_ONLY") == "1";
+// AUDIT_COVER=1: only the check for what the bottom bar or an edge hides for good (Covered.cs), with and without the Glassy Look and the simple mode,
+// without pictures. AUDIT_COVER=glass, plain, glass-easy or plain-easy: the pages in one of these looks; glass-cards or plain-cards: the cards, bars, columns
+// and dialogs that come over a page. They can run side by side, each from its own copy of the bin folder.
+var coverMode = Environment.GetEnvironmentVariable("AUDIT_COVER") ?? "";
+var coverOnly = coverMode != "";
 var sizes = touchOnly ? new[] { (390, 844) } : new[] { (390, 844), (375, 667), (360, 740) };
+if (coverOnly) sizes = [.. sizes, (740, 360)];   // held across too: there the least room is left
 // one size only (AUDIT_WIDTH=375): the three can run side by side, each from its own copy of the bin folder
 if (int.TryParse(Environment.GetEnvironmentVariable("AUDIT_WIDTH"), out var onlyWidth)) sizes = [.. sizes.Where(s => s.Item1 == onlyWidth)];
 
@@ -174,6 +180,152 @@ foreach (var (w, h) in sizes)
 
     var pTitle = Get("_pTitle") as Control;
     var pTrans = Get("_pTrans") as Control;
+
+    // ---- nothing hidden for good: every page scrolled to its end stands clear of the bottom bar and of every edge ----------------------
+    if (coverOnly)
+    {
+        var settings = (BibleStudy.Core.Storage.AppSettings)Get("_settings")!;
+        settings.Animations = false;
+        // (as on a phone, where every popup lies in the window itself)
+        win.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<Popup>(x)) { Setters = { new Avalonia.Styling.Setter(Popup.ShouldUseOverlayLayerProperty, true) } });
+        var side = win.FindControl<Control>("SidePanel")!; var main = win.FindControl<Control>("MainArea")!;
+        var pages = 0;
+        void Rest() { for (var i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); win.UpdateLayout(); } }
+        foreach (var glass in new[] { true, false })
+        foreach (var easy in new[] { false, true })
+        {
+            var look = (glass ? "glass" : "plain") + (easy ? "-easy" : "");
+            if (coverMode != "1" && coverMode != look && coverMode != look + "-cards") continue;
+            CloseAll(); Call("ShowReader");
+            settings.GlassLook = glass; Call("ApplyGlassLook"); Call("SetEasyMode", easy, true); Rest();
+            void Cover(string name, Control? part = null, bool overBar = false)
+            {
+                for (var until = DateTime.Now.AddMilliseconds(120); DateTime.Now < until; Thread.Sleep(5)) Rest();
+                foreach (var o in win.OwnedWindows.ToList()) o.Close();
+                if (part != Get("_notices")) (Get("_notices") as Panel)?.Children.Clear();   // (a note that came meanwhile goes again by itself)
+                var sheet = Get("_sheetLayer") as Control; var bar = Get("_pNav") as Control;
+                Visual root = part ?? openPopups.LastOrDefault(p => p.IsOpen && p.Child is not null && TopLevel.GetTopLevel(p.Child) == win)?.Child ?? (sheet is { IsVisible: true } ? (Control)Get("_sheetBox")! : side.IsVisible ? side
+                    : win.FindControl<Panel>("LeftArea")!.Children.LastOrDefault(c => c.IsVisible && c is UserControl or Grid) ?? main);
+                pages++; if (Environment.GetEnvironmentVariable("AUDIT_TIMES") == "1") Console.WriteLine($"{DateTime.Now:HH:mm:ss.f} {name}");
+                var found = Covered.Check(win, root, sheet is { IsVisible: true } || overBar || part is null && openPopups.Any(p => p.Child == root) ? null : bar, Rest, glass ? null : () => { Rest(); Pump(3); });
+                report.Add($"== {w}x{h} {(glass ? "glass" : "plain")}{(easy ? " easy" : "")} {name}  [{(root as Control)?.Name ?? root.GetType().Name}]");
+                foreach (var line in found.Take(25)) report.Add("  COVER FAIL  " + line);
+            }
+            if (coverMode.EndsWith("-cards") || coverMode == "1" && !easy) Cards();
+            if (coverMode.EndsWith("-cards")) continue;
+            Call("ShowHome"); Cover("start");
+            Call("ShowReader"); Cover("reader");
+            Call("SelectVerse", 3); Cover("reader, verse chosen");
+            Call("ShowVerseMenu", 3, pTitle!, null); Cover("verse menu"); CloseAll();
+            Call("ShowToolsSheet"); Cover("sheet Werkzeuge"); CloseAll();
+            Call("ShowMoreSheet"); Cover("sheet Mehr"); CloseAll();
+            Call("ShowFontBar"); Cover("sheet Schrift"); CloseAll();
+            Call("ShowBookPicker", pTitle, pTitle); Cover("picker Buch"); CloseAll();
+            Call("ShowChapterPicker", pTitle); Cover("picker Kapitel"); CloseAll();
+            Call("ShowTranslationPicker", pTrans); Cover("picker Übersetzung"); CloseAll();
+            Call("ShowLanguagePicker"); Cover("picker Sprache"); CloseAll();
+            // every tab, in the side panel and in a page of its own (the way from "Mehr")
+            foreach (var g in (Array)typeof(MainWindow).GetField("NavGroups", All)!.GetValue(null)!)
+            {
+                var gName = (string)g.GetType().GetProperty("Name")!.GetValue(g)!;
+                foreach (var t in (Array)g.GetType().GetProperty("Tabs")!.GetValue(g)!)
+                {
+                    var index = (int)t.GetType().GetProperty("Index")!.GetValue(t)!; var label = (string)t.GetType().GetProperty("Label")!.GetValue(t)!;
+                    CloseAll(); Call("ShowReader"); Quiet("SelectVerse", 3); Call("RevealSideTab", index); Cover($"{gName} › {label}");
+                    if (easy) continue;
+                    Call("ShowReader"); Call("OpenWork", g, (int?)index); Cover($"{gName} › {label} (page)");
+                    if (_windowsOf(win) is { } open) foreach (var d in open.Values.Cast<object>().ToList()) Quiet("Restore", d);
+                }
+            }
+            if (win.FindControl<Panel>("Rail") is { } areas)
+                foreach (var b in areas.Children.OfType<Button>().Where(b => b.Tag is "adv" && b.IsVisible).ToList())
+                {
+                    CloseAll(); Call("ShowReader"); b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(300);
+                    Cover("area " + (b.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? "?"));
+                }
+            foreach (var wonder in Enum.GetValues<Wonder>()) { CloseAll(); Call("ShowReader"); Call("ShowWonderAsync", wonder); Cover("wonder " + wonder); }
+            var more = ((Array)typeof(MainWindow).GetField("NavGroups", All)!.GetValue(null)!).Cast<object>().First(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Mehr");
+            var settingsIndex = (int)typeof(MainWindow).GetField("SettingsTab", All)!.GetValue(null)!;
+            for (var area = 0; area < ((Array)typeof(MainWindow).GetField("SettingsAreas", All)!.GetValue(null)!).Length; area++)
+            {
+                CloseAll(); Call("ShowReader"); Call("OpenWork", more, (int?)settingsIndex); Call("ShowSettingsArea", (int?)area); Cover($"settings {area}");
+            }
+            Call("ShowSettingsArea", (int?)null);
+            CloseAll(); Call("ShowReader"); Call("ShowFeatures"); Cover("all features"); Call("OnPhoneBack");
+
+            // what comes over a page (cards, notes, players) or changes the reader, and the dialogs, which are pages of the whole screen on a phone
+            void Cards()
+            {
+                object? Fire(string name, params object?[] a)
+                {
+                    try
+                    {
+                        var m = typeof(MainWindow).GetMethods(All).Where(m => m.Name == name && m.GetParameters() is var p && p.Length >= a.Length && p.Skip(a.Length).All(x => x.IsOptional)).OrderBy(m => m.GetParameters().Length).First();
+                        return m.Invoke(win, [.. a, .. m.GetParameters().Skip(a.Length).Select(p => p.DefaultValue)]);
+                    }
+                    catch (Exception e) { report.Add($"  ! {name}: {(e.InnerException ?? e).Message}"); return null; }
+                }
+                Control? Part(string field) => Get(field) as Control;
+                void Card(string name, string field, bool overBar = false)
+                {
+                    if (Part(field) is { } card && TopLevel.GetTopLevel(card) == win) Cover(name, card, overBar);
+                    else report.Add($"  COVER FAIL  {name} did not come up");
+                }
+                var planning = ((Array)typeof(MainWindow).GetField("NavGroups", All)!.GetValue(null)!).Cast<object>().First(g => (string)g.GetType().GetProperty("Name")!.GetValue(g)! == "Planen");
+                Func<Task> nothing = () => Task.CompletedTask; Action none = () => { };
+                Call("ShowReader");
+                Fire("ShowUndoToast", "3 Einträge gelöscht", nothing, null, true); Card("undo, reader", "_undoToast"); Call("HideUndoToast"); Rest();
+                Call("OpenWork", planning, null); Fire("ShowUndoToast", "3 Einträge gelöscht", nothing, null, true); Card("undo, page", "_undoToast"); Call("HideUndoToast"); Rest();
+                Call("ShowReader"); Fire("NotifyMessage", "Neue Version", "Es gibt eine neue Version mit vielen Verbesserungen.", "Öffnen", none, "Später", none); Card("notice", "_notices");
+                (Get("_notices") as Panel)?.Children.Clear();
+                Fire("ShowBookDone", "JHN"); Card("book done", "_bookDone"); Call("HideBookDone");
+                Fire("ShowReadGestures", false); Card("gestures card", "_gestureCard"); Fire("CloseReadGestures", true);
+                Fire("ShowIntroAsync"); for (var i = 0; i < 4; i++) { Card($"introduction {i}", "_introLayer", true); if (Part("_introLayer")?.GetVisualDescendants().OfType<Button>().LastOrDefault(b => b.Classes.Contains("primary")) is { } on) { on.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Rest(); } }
+                if (Part("_introLayer") is not null) Fire("CloseIntro");
+                Fire("OpenPalette"); Cover("palette", win.GetVisualDescendants().OfType<Control>().LastOrDefault(c => c.GetType().Name.Contains("Palette")) ?? main, true); Quiet("ClosePalette");
+                win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Rest();
+                // every card of the tours: a long text on a small screen
+                for (var tab = 0; tab < 60; tab++)
+                    if (typeof(MainWindow).GetMethod("TabTourSteps", All)?.Invoke(typeof(MainWindow).GetMethod("TabTourSteps", All)!.IsStatic ? null : win, [tab]) is Array steps)
+                        for (var i = 0; i < steps.Length; i++) { Fire("ShowTabTour", tab, i); Card($"tab tour {tab}/{i}", "_tabTourCard", true); }
+                Fire("CloseTabTour", false);
+                if (Fire("DeepTourSteps") is Array deep)
+                {
+                    for (var i = 0; i < deep.Length; i++) { Fire("BuildDeepCard", deep.GetValue(i), i, deep.Length); Card($"deep tour {i}", "_deepCard", true); }
+                    Fire("CloseDeepTour", false); Rest();
+                }
+                CloseAll(); foreach (var o in win.OwnedWindows.ToList()) o.Close();
+                // the players between the page and the bottom bar
+                foreach (var name in new[] { "AudioBar", "QueueBar" })
+                {
+                    win.FindControl<Control>(name)!.IsVisible = true; Call("ShowReader"); Cover("reader + " + name); Cover(name, win.FindControl<Control>(name)); Call("OpenWork", planning, null); Cover("page + " + name);
+                    win.FindControl<Control>(name)!.IsVisible = false;
+                }
+                Call("ShowReader"); Call("ShowThread", true); Cover("reader + thread graph"); Call("ShowThread", false);
+                // the dialogs: a page as wide as the screen and as high as what its title bar leaves (one that fits its content scrolls there, see AndroidWindow)
+                foreach (var name in new[] { "ShowBackupCleanupAsync", "ShowCalculatorAsync", "ShowChapterReportAsync", "ShowChiasmFinderAsync", "ShowDownloadAll", "ShowMessageCenter", "ShowPathsAsync", "ShowQuiz", "ShowVersionPickerAsync", "ShowKeysWindow",
+                    "ShowWordStatsAsync", "ShowWhatsNewAsync", "ShowErrorReports", "ShowSourcesNoticeAsync", "ShowVerseEditsAsync", "OpenMyFeedback", "ShowQuiet", "ShowSetupAsync", "ShowReminder" })
+                {
+                    if (!typeof(MainWindow).GetMethods(All).Any(m => m.Name == name)) continue;
+                    Fire(name); Settle(400);
+                    var dialog = win.OwnedWindows.LastOrDefault();
+                    if (dialog is null) { report.Add($"  (no dialog from {name})"); if (name == "ShowQuiet") Fire("EndQuiet"); continue; }
+                    if (dialog.SizeToContent == SizeToContent.Manual)
+                    {
+                        dialog.MinWidth = dialog.MinHeight = 0; dialog.Width = w; dialog.Height = h - 52; Settle(200);
+                        pages++;
+                        report.Add($"== {w}x{h} dialog {name}");
+                        void Lay() { for (var i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); dialog.UpdateLayout(); } }
+                        foreach (var line in Covered.Check(dialog, dialog, null, Lay, () => { Lay(); Pump(3); }).Take(25)) report.Add("  COVER FAIL  " + line);
+                    }
+                    dialog.Close(); Rest();
+                }
+            }
+        }
+        report.Add($"{pages} pages checked");
+        win.Close(); Pump(10);
+        continue;
+    }
 
     if (!touchOnly)
     {
@@ -576,8 +728,10 @@ foreach (var (w, h) in sizes)
     Pump(10);
 }
 File.WriteAllLines(Path.Combine(shots, "report.txt"), report);
-Console.WriteLine($"{report.Count} lines, {report.Count(l => l.Contains("TOUCH FAIL"))} touch failures, {report.Count(l => l.Contains("FUNC FAIL"))} function failures, {report.Count(l => l.TrimStart().StartsWith("KEY"))} key hints");
-return report.Any(l => l.Contains("TOUCH FAIL") || l.Contains("FUNC FAIL")) ? 1 : 0;
+Console.WriteLine($"{report.Count} lines, {report.Count(l => l.Contains("TOUCH FAIL"))} touch failures, {report.Count(l => l.Contains("FUNC FAIL"))} function failures, {report.Count(l => l.Contains("COVER FAIL"))} hidden parts, {report.Count(l => l.TrimStart().StartsWith("KEY"))} key hints");
+return report.Any(l => l.Contains("TOUCH FAIL") || l.Contains("FUNC FAIL") || l.Contains("COVER FAIL")) ? 1 : 0;
+
+static IDictionary? _windowsOf(MainWindow win) => typeof(MainWindow).GetField("_windows", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(win) as IDictionary;
 
 static string Safe(string s) => new string(s.Where(char.IsLetterOrDigit).ToArray());
 

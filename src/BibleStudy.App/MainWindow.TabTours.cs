@@ -142,7 +142,7 @@ public partial class MainWindow
         card.Width = PW(360);
         card.HorizontalAlignment = _phone ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         card.VerticalAlignment = _phone ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-        card.Margin = _phone ? new Thickness(12, 56, 12, 0) : new Thickness(16, 0, 0, 36);
+        card.Margin = _phone ? new Thickness(12, 56, 12, 12) : new Thickness(16, 0, 0, 36);
 
         var step = steps[i];
         var crumb = new TextBlock { Text = steps.Length > 1 ? L("Kurz erklärt · {0} · {1} von {2}", L(TabTourName(index)), i + 1, steps.Length) : L("Kurz erklärt · {0}", L(TabTourName(index))), FontSize = 11, TextWrapping = TextWrapping.Wrap };
@@ -166,7 +166,7 @@ public partial class MainWindow
         DockPanel.SetDock(right, Dock.Right);
         bottom.Children.Add(right); bottom.Children.Add(off);
 
-        card.Child = new StackPanel
+        card.Child = new ScrollViewer { Content = new StackPanel
         {
             Spacing = 8,
             Children =
@@ -176,7 +176,7 @@ public partial class MainWindow
                 new TextBlock { Text = L(step.Text), TextWrapping = TextWrapping.Wrap },
                 bottom,
             },
-        };
+        } };
     }
 
     /// <summary>Closes the card. Seen: the person closed it or read it to the end, so it does not come again; otherwise (another tour took over) it comes next time.</summary>
