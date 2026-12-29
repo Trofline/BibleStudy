@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "2.1.1",
+          "buildVersion": "75",
+          "date": "2026-12-29",
+          "localizedDescription": "## New in 2.1.1\n**Kind of update:** New feature, Improvement, Bug fix\n\n- **[New feature]** **Sync the files of the materials:** if you like, PDFs, Word files and pictures of your materials folder come to your other devices too, in both directions. This works on the same Wi-Fi and up to 50 MB per file; nothing is overwritten or deleted. It is off at first: switch on *Files of the materials* in the sync settings.\n- **[Improvement]** **Imported Bibles up to date everywhere:** a Bible you read in anew on one device replaces the older copy of the same name on your other devices when they sync. Highlights and notes stay. For this, all devices need this version.\n- **[Bug fix]** On phones, the bottom bar no longer covers anything: every page scrolls to its end.\n- **[Bug fix]** On phones, the audio bar, the reading list bar and notes are fully visible, also on narrow screens and held sideways.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v2.1.1/BibleStudy-iOS-2.1.1.ipa",
+          "size": 63802794,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.1.0",
           "buildVersion": "74",
           "date": "2026-12-28",
