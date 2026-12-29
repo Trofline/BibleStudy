@@ -5856,7 +5856,6 @@
   "Jeder Reiter erklärt sich beim ersten Öffnen kurz": "Chaque onglet s’explique brièvement à sa première ouverture",
   "Jedes Buch klingt leise nach seinem Ort: Wüstenwind, See, Bach, Feuer oder Regen. Beim Vorlesen und in einem Gespräch schweigt es.": "Chaque livre évoque doucement son lieu : vent du désert, lac, ruisseau, feu ou pluie. Silence pendant la lecture à voix haute et un appel.",
   "Kapitel und Lesezeit, auch in der Dynamic Island": "Chapitre et temps de lecture, aussi dans la Dynamic Island",
-  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen": "Passent en entier sur vos autres appareils s’ils y manquent",
   "Kurzes Tippen spüren": "Sentir une brève vibration",
   "Lädt die Übersetzung, die du gerade liest, ganz auf dein Gerät": "Charge sur votre appareil la traduction que vous lisez",
   "Landschaft des Buches zeigen": "Afficher le paysage du livre",
@@ -5977,5 +5976,13 @@
   "Ziehen: Liste breiter oder schmaler": "Glisser : liste plus large ou plus étroite",
   "„Parallel“ öffnet eine Liste: Ein Klick auf eine Übersetzung stellt sie daneben, ein zweiter nimmt sie wieder weg. Vergleiche Joh 3,16 in zwei Übersetzungen: Wo unterscheiden sie sich?": "« Parallèle » ouvre une liste : un clic sur une traduction la place à côté, un second l'enlève. Comparez Jean 3,16 dans deux traductions : où diffèrent-elles ?",
   "Zeigt bis zu vier Bereiche nebeneinander, z. B. links die Bibel und rechts dein Dokument. Ziehe einen Reiter an den Rand eines Bereichs, um dort einen neuen zu öffnen. Am Griff mit den zwei Pfeilen machst du die Bereiche breiter oder schmaler.": "Montre jusqu’à quatre zones côte à côte, p. ex. la Bible à gauche et votre document à droite. Tirez un onglet au bord d’une zone pour en ouvrir une nouvelle. Avec la poignée à deux chevrons, vous élargissez ou rétrécissez les zones.",
-  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "Une liste de traductions : un clic en ouvre une à côté, un second la referme, jusqu'à quatre côte à côte. Chaque colonne a sa couleur et une ✕ dans son en-tête pour la fermer."
+  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "Une liste de traductions : un clic en ouvre une à côté, un second la referme, jusqu'à quatre côte à côte. Chaque colonne a sa couleur et une ✕ dans son en-tête pour la fermer.",
+  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen. Eine neu eingelesene Bibel ersetzt dort die alte Fassung mit demselben Namen.": "Passent en entier sur vos autres appareils s’ils y manquent. Une Bible relue y remplace l’ancienne copie du même nom.",
+  "Dateien der Materialien": "Fichiers des supports",
+  "PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner. Nur im selben WLAN, bis 50 MB je Datei; gilt für alle deine Geräte. Ein großer Ordner braucht auch auf dem Handy Platz.": "PDF, fichiers Word et images de votre dossier de supports. Uniquement sur le même Wi-Fi, jusqu’à 50 Mo par fichier ; vaut pour tous vos appareils. Un grand dossier prend aussi de la place sur le téléphone.",
+  "Datei „{0}“ vom anderen Gerät in die Materialien übernommen.": "Fichier « {0} » de l’autre appareil ajouté aux supports.",
+  "{0} Dateien vom anderen Gerät in die Materialien übernommen.": "{0} fichiers de l’autre appareil ajoutés aux supports.",
+  "Ist eine davon auf einem gekoppelten Gerät schon neu eingelesen, kommt sie beim Synchronisieren von selbst; dann kannst du hier „Nein“ wählen.": "Si l’une d’elles a déjà été relue sur un appareil jumelé, elle arrive d’elle-même à la synchronisation ; vous pouvez alors choisir « Non » ici.",
+  "Materialien mit übertragen": "Transférer aussi les supports",
+  "Bringt PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner auf deine anderen Geräte, wenn sie im selben WLAN sind. Einmal einschalten genügt.": "Apporte les PDF, fichiers Word et images de votre dossier de supports sur vos autres appareils lorsqu’ils sont sur le même Wi-Fi. Il suffit de l’activer une fois."
 }

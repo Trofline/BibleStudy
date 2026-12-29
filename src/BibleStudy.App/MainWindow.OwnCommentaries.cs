@@ -58,6 +58,7 @@ public partial class MainWindow
         }
         if (lastId is not null)
         {
+            _lan?.NetSoon();   // to the other devices, without waiting for the next start
             _settings.Commentary = lastId;
             if (!_settings.ShowCommentaries) CommentariesCheck.IsChecked = true;   // reading one in means wanting to see it
             SaveSettings();

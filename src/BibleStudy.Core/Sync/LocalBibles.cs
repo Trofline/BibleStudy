@@ -39,7 +39,7 @@ public sealed class LocalBibles(LocalBibleStore store, Action<string>? imported 
             return store.Renewed().FirstOrDefault(r => r.Name == renewal.Name && r.Made == renewal.Made) is { Id: { } its } && store.Load(its) is { Verses.Count: > 0 } better
                 ? Zip(RenewedMagic + BibleTextFile.Write(better)) : null;
         var id = store.GetTranslationsAsync().GetAwaiter().GetResult().FirstOrDefault(t => t.Name == name)?.Id;
-        return id is not null && store.Load(id) is { Verses.Count: > 0 } bible ? Pack(bible) : null;
+        return id is not null && store.Load(id) is { Verses.Count: > 0 } bible ? Pack(bible, store.MadeBy(id)) : null;
     });
 
     public Task<bool> ImportAsync(string name, byte[] packed) => Task.Run(() =>
@@ -54,6 +54,7 @@ public sealed class LocalBibles(LocalBibleStore store, Action<string>? imported 
         {
             if (store.GetTranslationsAsync().GetAwaiter().GetResult().Any(t => t.Name == name)) return false;   // imported here meanwhile: left as it is
             var id = store.Save(bible);
+            if (MadeOf(text) is > 0 and var made) store.SetMade(id, made);   // so the same text does not come a second time as a renewed one
             imported?.Invoke(id);
         }
         return true;
@@ -77,7 +78,23 @@ public sealed class LocalBibles(LocalBibleStore store, Action<string>? imported 
     }
 
     /// <summary>A translation as packed .txt (text shrinks to about a quarter).</summary>
-    public static byte[] Pack(ParsedBible bible) => Zip(BibleTextFile.Write(bible));
+    /// <param name="made">The import that made the text (0 = not known); an older version of the program passes over that line.</param>
+    public static byte[] Pack(ParsedBible bible, int made = 0)
+    {
+        var text = BibleTextFile.Write(bible);
+        return Zip(made > 0 ? text.Insert(text.IndexOf('\n') + 1, MadeLine + made + "\n") : text);
+    }
+
+    const string MadeLine = "#MADE\t";
+
+    static int MadeOf(string text)
+    {
+        var start = text.IndexOf('\n') + 1;
+        if (start == 0 || string.CompareOrdinal(text, start, MadeLine, 0, MadeLine.Length) != 0) return 0;
+        start += MadeLine.Length;
+        var end = text.IndexOf('\n', start);
+        return end > 0 && int.TryParse(text[start..end], out var made) ? made : 0;
+    }
 
     static byte[] Zip(string text)
     {

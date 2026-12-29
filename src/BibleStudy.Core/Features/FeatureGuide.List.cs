@@ -572,6 +572,8 @@ public static partial class FeatureGuide
                 K("Wähle auf allen Geräten denselben Ordner, z. B. von Google Drive oder iCloud. Die Geräte müssen dann nicht gleichzeitig an sein.")) { Go = "set:CloudChooseBtn", Words = "Google Drive OneDrive iCloud Dropbox" },
             new("sync-bibles", K("Importierte Bibeln mit übertragen"), "Einstellungen › Synchronisieren › Importierte Übersetzungen und Kommentare",
                 K("Überträgt auch Bibeln und Kommentare, die du selbst eingelesen hast. So brauchst du sie nur einmal zu importieren.")) { Go = "set:SyncBiblesCheck", Words = "Übersetzungen Kommentare Handy" },
+            new("sync-materials", K("Materialien mit übertragen"), "Einstellungen › Synchronisieren › Dateien der Materialien",
+                K("Bringt PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner auf deine anderen Geräte, wenn sie im selben WLAN sind. Einmal einschalten genügt.")) { Go = "set:SyncMaterialsCheck", Words = "PDF Dateien Ordner Handy" },
             new("recovery", K("Wiederherstellungscode"), "Einstellungen › Synchronisieren › Wiederherstellungscode erzeugen",
                 K("Schreib diesen Code auf. Mit ihm bekommst du deine Daten zurück, auch wenn alle Geräte weg sind.")) { Go = "set:RecoveryNewBtn", Words = "Notfall Daten zurückholen" },
             new("lost-device", K("Gerät verloren"), "Einstellungen › Synchronisieren › Gerät verloren: neuen Kopplungscode erzeugen",

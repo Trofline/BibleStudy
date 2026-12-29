@@ -5856,7 +5856,6 @@
   "Jeder Reiter erklärt sich beim ersten Öffnen kurz": "Every tab briefly explains itself the first time it is opened",
   "Jedes Buch klingt leise nach seinem Ort: Wüstenwind, See, Bach, Feuer oder Regen. Beim Vorlesen und in einem Gespräch schweigt es.": "Every book sounds softly like its place: desert wind, lake, stream, fire or rain. It is silent during reading aloud and in a call.",
   "Kapitel und Lesezeit, auch in der Dynamic Island": "Chapter and reading time, in the Dynamic Island as well",
-  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen": "Come whole to your other devices when they are missing there",
   "Kurzes Tippen spüren": "Feel a short tap",
   "Lädt die Übersetzung, die du gerade liest, ganz auf dein Gerät": "Loads the translation you are reading onto your device",
   "Landschaft des Buches zeigen": "Show the landscape of the book",
@@ -5977,5 +5976,13 @@
   "Ziehen: Liste breiter oder schmaler": "Drag: list wider or narrower",
   "„Parallel“ öffnet eine Liste: Ein Klick auf eine Übersetzung stellt sie daneben, ein zweiter nimmt sie wieder weg. Vergleiche Joh 3,16 in zwei Übersetzungen: Wo unterscheiden sie sich?": "“Parallel” opens a list: one click on a translation puts it beside the text, a second one takes it away again. Compare John 3:16 in two translations: where do they differ?",
   "Zeigt bis zu vier Bereiche nebeneinander, z. B. links die Bibel und rechts dein Dokument. Ziehe einen Reiter an den Rand eines Bereichs, um dort einen neuen zu öffnen. Am Griff mit den zwei Pfeilen machst du die Bereiche breiter oder schmaler.": "Shows up to four areas side by side, e.g. the Bible on the left and your document on the right. Drag a tab to the edge of an area to open a new one there. Drag the handle with the two arrows to make the areas wider or narrower.",
-  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "A list of translations: one click opens one beside the text, a second one closes it again, up to four side by side. Each column has its own color and a ✕ in its head to close it."
+  "Eine Liste mit Übersetzungen: Ein Klick öffnet eine daneben, ein zweiter schließt sie wieder, bis zu vier nebeneinander. Jede Spalte hat ihre eigene Farbe und in ihrem Kopf ein ✕ zum Schließen.": "A list of translations: one click opens one beside the text, a second one closes it again, up to four side by side. Each column has its own color and a ✕ in its head to close it.",
+  "Kommen ganz auf deine anderen Geräte, wenn sie dort fehlen. Eine neu eingelesene Bibel ersetzt dort die alte Fassung mit demselben Namen.": "Come whole to your other devices when they are missing there. A Bible that was read in anew replaces the old copy of the same name there.",
+  "Dateien der Materialien": "Files of the materials",
+  "PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner. Nur im selben WLAN, bis 50 MB je Datei; gilt für alle deine Geräte. Ein großer Ordner braucht auch auf dem Handy Platz.": "PDFs, Word files and pictures from your materials folder. Only on the same Wi-Fi, up to 50 MB per file; applies to all your devices. A large folder needs space on the phone too.",
+  "Datei „{0}“ vom anderen Gerät in die Materialien übernommen.": "File “{0}” from the other device added to the materials.",
+  "{0} Dateien vom anderen Gerät in die Materialien übernommen.": "{0} files from the other device added to the materials.",
+  "Ist eine davon auf einem gekoppelten Gerät schon neu eingelesen, kommt sie beim Synchronisieren von selbst; dann kannst du hier „Nein“ wählen.": "If one of them was already read in anew on a paired device, it comes by itself when syncing; then you can choose “No” here.",
+  "Materialien mit übertragen": "Transfer materials too",
+  "Bringt PDFs, Word-Dateien und Bilder aus deinem Materialien-Ordner auf deine anderen Geräte, wenn sie im selben WLAN sind. Einmal einschalten genügt.": "Brings PDFs, Word files and pictures from your materials folder to your other devices when they are on the same Wi-Fi. Switching it on once is enough."
 }

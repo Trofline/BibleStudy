@@ -74,6 +74,9 @@ public partial class MainWindow
         SyncAutoCheck.IsCheckedChanged += (_, _) => { _syncCfg.Auto = SyncAutoCheck.IsChecked == true; _syncCfg.Save(SyncPath); ShowSyncState(); };
         SyncBiblesCheck.IsChecked = _syncCfg.Bibles;
         SyncBiblesCheck.IsCheckedChanged += (_, _) => { _syncCfg.Bibles = SyncBiblesCheck.IsChecked == true; _syncCfg.Save(SyncPath); if (_syncCfg.Bibles) _lan?.Nudge(); };
+        SyncMaterialsCheck.IsChecked = _settings.SyncMaterials;
+        SyncMaterialsCheck.IsVisible = !OperatingSystem.IsBrowser();   // a page has no folder and no local network
+        SyncMaterialsCheck.IsCheckedChanged += (_, _) => { _settings.SyncMaterials = SyncMaterialsCheck.IsChecked == true; SaveSettings(); AttachMaterials(); _lan?.Nudge(); };
         SyncNetCheck.IsChecked = _syncCfg.Net;
         SyncNetCheck.IsCheckedChanged += (_, _) =>
         {
@@ -169,6 +172,8 @@ public partial class MainWindow
                         id => Dispatcher.UIThread.Post(async () => { _store.ForgetTranslation(id); ForgetTexts(id); await RealignMarksAsync(id); })),
                     new LocalCommentaries(_ownCommentaries, id => Dispatcher.UIThread.Post(() => _commentaryIndex.Remove(id))));
                 _lan.BiblesReceived += names => Dispatcher.UIThread.Post(() => OnBiblesReceived(names));
+                _lan.MaterialsReceived += names => Dispatcher.UIThread.Post(() => OnMaterialsReceived(names));
+                AttachMaterials();
                 AttachNet();
                 _ = AttachCloudAsync();
                 _lan.NetSoon();   // the program starts: what the other devices left on the internet comes in first
@@ -180,6 +185,21 @@ public partial class MainWindow
             _lan = null;
             SyncStatus.Text = L("Die Synchronisation konnte nicht starten: ") + NetError.Describe(ex);
         }
+    }
+
+    /// <summary>The materials folder of this device; one of the program itself where none was chosen (a phone always has that one).</summary>
+    string MaterialsHome => !AppPlatform.IsMobile && _settings.MaterialsFolder is { Length: > 0 } chosen ? chosen : Path.Combine(_root, "materials");
+
+    void AttachMaterials()
+    {
+        if (_lan is not null) _lan.Materials = _settings.SyncMaterials && !OperatingSystem.IsBrowser() ? new LocalMaterials(() => MaterialsHome, TimeSpan.FromSeconds(30), () => _settings.MaterialsSubfolders) : null;
+    }
+
+    void OnMaterialsReceived(IReadOnlyList<string> names)
+    {
+        if (_settings.MaterialsFolder.Length == 0) { _settings.MaterialsFolder = MaterialsHome; SaveSettings(); }
+        RefreshMaterialsTree();
+        StatusText.Text = names.Count == 1 ? L("Datei „{0}“ vom anderen Gerät in die Materialien übernommen.", names[0]) : L("{0} Dateien vom anderen Gerät in die Materialien übernommen.", names.Count);
     }
 
     /// <summary>Compares soon with the devices in reach (the app came to the front again).</summary>

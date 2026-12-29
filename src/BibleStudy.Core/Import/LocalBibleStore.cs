@@ -94,11 +94,22 @@ public sealed class LocalBibleStore : SqliteDb, IBibleProvider
     public List<ImportChoice> ChoicesOf(string id) => Query("SELECT book,chapter,verse,was,kept FROM choices WHERE translation=$i", c => c.Parameters.AddWithValue("$i", id),
         r => new ImportChoice(r.GetString(0), r.GetInt32(1), r.GetInt32(2), r.GetString(3), r.GetString(4)));
 
-    /// <summary>The translations that were read again after an update of the import, each with the import that did it (for the other devices).</summary>
-    public List<(string Id, string Name, int Made)> Renewed() => Query("SELECT id,name,made FROM translations WHERE renewed=1 AND made IS NOT NULL ORDER BY name", _ => { }, r => (r.GetString(0), r.GetString(1), r.GetInt32(2)));
+    /// <summary>The first import whose text takes the place of an older one on the other devices.</summary>
+    const int FirstRenewing = 4;
+
+    /// <summary>
+    /// The translations whose text a new import made, each with that import (for the other devices, where an older copy may be). Whether it was read again here or
+    /// for the first time does not matter: the other device may have the same Bible from an old import of its own.
+    /// </summary>
+    public List<(string Id, string Name, int Made)> Renewed() => Query($"SELECT id,name,{MadeSql} FROM translations WHERE {MadeSql} >= {FirstRenewing} ORDER BY name", _ => { }, r => (r.GetString(0), r.GetString(1), r.GetInt32(2)));
+
+    const string MadeSql = "COALESCE(made, CASE WHEN source IS NOT NULL THEN importer END, 0)";
+
+    /// <summary>Notes which import made a text that came whole from another device.</summary>
+    public void SetMade(string id, int made) => Exec("UPDATE translations SET made=$m WHERE id=$i", c => { c.Parameters.AddWithValue("$m", made); c.Parameters.AddWithValue("$i", id); });
 
     /// <summary>The import that made the text of this translation; 0 = not known (it came from another device).</summary>
-    public int MadeBy(string id) => Query("SELECT COALESCE(made, CASE WHEN source IS NOT NULL THEN importer END, 0) FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", id), r => r.GetInt32(0)).FirstOrDefault();
+    public int MadeBy(string id) => Query($"SELECT {MadeSql} FROM translations WHERE id=$i", c => c.Parameters.AddWithValue("$i", id), r => r.GetInt32(0)).FirstOrDefault();
 
     public static bool Owns(string translationId) => translationId.StartsWith(Prefix, StringComparison.Ordinal);
 

@@ -995,6 +995,7 @@
                             </local:ButtonRow>
                         </StackPanel>
                         <CheckBox x:Name="SyncBiblesCheck" />
+                        <CheckBox x:Name="SyncMaterialsCheck" />
                         <CheckBox x:Name="SyncWaitCheck" />
                         <TextBox x:Name="SyncNameBox" PlaceholderText="Name dieses Geräts" />
                         <Button x:Name="SyncSetupBtn" Content="Synchronisation einrichten" />

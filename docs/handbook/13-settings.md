@@ -173,7 +173,7 @@ More in [Chapter 15](15-backup-privacy.md).
 
 ## 13.12 Sync
 
-Connects your PC and phone without an account: QR code, sync over the internet or a cloud folder, recovery code, lost device. *Imported translations and commentaries* takes your own files along; *When closing, wait for the phone* makes sure the phone has the latest state. How it works is described in [Chapter 19.3](19-phone.md).
+Connects your PC and phone without an account: QR code, sync over the internet or a cloud folder, recovery code, lost device. *Imported translations and commentaries* takes your own files along; *Files of the materials* does the same for the PDFs and documents of your materials folder; *When closing, wait for the phone* makes sure the phone has the latest state. How it works is described in [Chapter 19.3](19-phone.md).
 
 ## 13.13 History and privacy
 

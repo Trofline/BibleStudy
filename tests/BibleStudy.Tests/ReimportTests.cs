@@ -158,8 +158,8 @@ public class ReimportTests : IDisposable
         var renewed = new List<string>();
         BibleStudy.Core.Sync.LocalBibles here = new(pc), there = new(phone, renewed: renewed.Add);
         var id = pc.Save(Many("Meine Bibel", text: n => n == 2 ? "Und Boas gin g am 2. Tag hinaus." : Line(n)), "/x/b.pdf");
-        Assert.True(await there.ImportAsync("Meine Bibel", (await here.ExportAsync("Meine Bibel"))!));
         MakeOld(Path.Combine(_dir, "pc.db"), id);
+        Assert.True(await there.ImportAsync("Meine Bibel", (await here.ExportAsync("Meine Bibel"))!));
         Assert.Empty(here.Names().Except(there.Names()));
 
         pc.Renew(id, Many("Meine Bibel"), new ImportOptions(["/x/b.pdf"]));
@@ -190,6 +190,7 @@ public class ReimportTests : IDisposable
         }
         var pc = Device("pc"); var phone = Device("phone"); var tablet = Device("tablet");
         var id = pc.Bibles.Save(Many("Meine Bibel", text: n => n == 2 ? "Und Boas gin g am 2. Tag hinaus." : Line(n)), "/x/b.pdf");
+        MakeOld(Path.Combine(_dir, "pc", "local.db"), id);
         await pc.Sync.CloudRoundAsync(); await phone.Sync.CloudRoundAsync();
         pc.Bibles.Renew(id, Many("Meine Bibel"), new ImportOptions(["/x/b.pdf"]));
         await pc.Sync.CloudRoundAsync(); await phone.Sync.CloudRoundAsync();
