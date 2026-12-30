@@ -8,7 +8,7 @@ namespace BibleStudy.App;
 /// <summary>
 /// How far one is in the chapter: a breath of the accent color in the ground of the footer that grows to the right while scrolling (on the
 /// phone in the bottom bar, in focus mode in its bar). It has no edge and hardly any contrast, so it does not draw the eye while reading.
-/// On the phone that breath was too faint to be seen behind the tabs (Elias): there it is a clear tint with a sharp front edge.
+/// On the phone that breath was too faint to be seen behind the tabs (Elias): there it is a clear tint, with the same soft front.
 /// Only its scale changes while scrolling (no layout, no new drawing of the text). A chapter that fits on the screen has none, and neither
 /// have columns that scroll each on their own.
 /// </summary>
@@ -16,9 +16,6 @@ public partial class MainWindow
 {
     /// <summary>Where the color begins to fade out, as a part of the wash: this place stands at the progress, the rest runs out softly beyond it.</summary>
     const double WashFront = 0.72;
-
-    /// <summary>On the phone the wash ends sharp, right at the progress; on the computer it runs out softly beyond it.</summary>
-    double WashEnd => _phone ? 1 : WashFront;
 
     readonly List<Border> _readingWashes = [];
     readonly ScaleTransform _readingWashScale = new(0, 1);
@@ -83,11 +80,11 @@ public partial class MainWindow
         wash.Background = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-            GradientStops = _phone ? [Stop(0.7, 0), Stop(1, 1)] : [Stop(0.3, 0), Stop(1, WashFront), Stop(0.45, (1 + WashFront) / 2), Stop(0, 1)],
+            GradientStops = { Stop(_phone ? 0.7 : 0.3, 0), Stop(1, WashFront), Stop(0.45, (1 + WashFront) / 2), Stop(0, 1) },
         };
     }
 
-    /// <summary>The window became a phone layout or a desktop one again: each has its own strength and front.</summary>
+    /// <summary>The window became a phone layout or a desktop one again: each has its own strength.</summary>
     void RepaintReadingWashes()
     {
         foreach (var wash in _readingWashes) PaintReadingWash(wash, wash.Tag is GlassWash);
@@ -110,6 +107,6 @@ public partial class MainWindow
         var on = _settings.ReadingLine && reading && !_independent && way > 40;
         foreach (var wash in _readingWashes)
             if (wash.IsVisible != on) wash.IsVisible = on;
-        if (on) _readingWashScale.ScaleX = Math.Clamp(ReaderScroll.Offset.Y / way, 0, 1) / WashEnd;
+        if (on) _readingWashScale.ScaleX = Math.Clamp(ReaderScroll.Offset.Y / way, 0, 1) / WashFront;
     }
 }
