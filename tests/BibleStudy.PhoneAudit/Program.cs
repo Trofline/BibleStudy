@@ -436,6 +436,27 @@ foreach (var (w, h) in sizes)
             Settle(1500);
         }
         report.Add($"== {w}x{h}_functions");
+        // how far one is in the chapter: a tint in the bottom bar that is clearly seen, begins empty and ends at the right edge
+        try
+        {
+            CloseAll(); Call("ShowReader"); Settle(500);
+            var nav = (Control)Get("_pNav")!; var text = win.FindControl<ScrollViewer>("ReaderScroll")!;
+            var wash = ((List<Border>)Get("_readingWashes")!).Single(b => nav.IsVisualAncestorOf(b));
+            static double Lum(Color c) { static double L(byte b) { var v = b / 255.0; return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * L(c.R) + 0.7152 * L(c.G) + 0.0722 * L(c.B); }
+            foreach (var theme in new[] { Avalonia.Styling.ThemeVariant.Light, Avalonia.Styling.ThemeVariant.Dark })
+            {
+                win.RequestedThemeVariant = theme; Settle(500);
+                double At01() => ((ScaleTransform)wash.RenderTransform!).ScaleX;
+                text.Offset = default; Settle(200); var start = At01();
+                text.ScrollToEnd(); Settle(300); var end = At01();
+                Func($"Lesefortschritt ({theme}): oben leer, am Ende voll", wash.IsVisible && start < 0.01 && end > 0.99, $"{wash.IsVisible} {start:0.00} {end:0.00}");
+                var tint = Lum(((LinearGradientBrush)wash.Background!).GradientStops[1].Color); win.TryFindResource("BsSurface", theme, out var surface); var bar = Lum(((ISolidColorBrush)surface!).Color);
+                var seen = (Math.Max(tint, bar) + 0.05) / (Math.Min(tint, bar) + 0.05);
+                Func($"Lesefortschritt ({theme}): hebt sich von der Leiste ab", seen >= 1.35, $"{seen:0.00}");
+            }
+            text.Offset = default; Settle(200);
+        }
+        catch (Exception e) { report.Add($"  FUNC FAIL  Lesefortschritt: {(e.InnerException ?? e).Message}"); }
         try
         {
             CloseAll(); Call("ShowReader"); Call("GoToAsync", "GEN", 1, (int?)1); Settle(400);

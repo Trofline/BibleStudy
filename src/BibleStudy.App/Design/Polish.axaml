@@ -765,6 +765,11 @@
         <Setter Property="Background" Value="{DynamicResource BsAccentGlass}" />
     </Style>
 
+    <!-- without glass too the chosen place of the phone's bottom bar lets the tint of the reading progress through: solid, it hid the first fifth of the chapter -->
+    <Style Selector="Border.phonenav Button.rail.active /template/ ContentPresenter#PART_ContentPresenter, Border.phonenav Button.rail.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BsAccentGlass}" />
+    </Style>
+
     <!-- menus: quiet symbols, what deletes is red (the class comes from Design/MenuSymbols.cs) -->
     <Style Selector="local|Icon.menusign"><Setter Property="TextElement.Foreground" Value="{DynamicResource BsMuted}" /></Style>
     <Style Selector="local|Icon.menusign.danger"><Setter Property="TextElement.Foreground" Value="{DynamicResource BsDanger}" /></Style>
