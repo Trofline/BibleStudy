@@ -3274,6 +3274,41 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, new List<BibleStudy.Core.Broadcast>());
 }
 
+// old words of the King James Version: a click on one explains it, on any line of the verse; the same word with today's meaning stays plain
+{
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    var before = (C<ComboBox>("TranslationBox").SelectedItem as BibleStudy.Core.Models.TranslationInfo)?.Id;
+    var kjv = local.Save(new BibleStudy.Core.Import.ParsedBible("King James Version", "KJV", "en",
+    [
+        new("ROM", 1, 12, [new BibleStudy.Core.Models.Segment("That is, that I may be comforted together with you; let no word be marked here.")]),
+        new("ROM", 1, 13, [new BibleStudy.Core.Models.Segment("Now I would not have you ignorant, brethren, that oftentimes I purposed to come unto you, (but was let hitherto,) that I might have some fruit among you also, even as among other Gentiles.")]),
+    ], []));
+    RunTask("ReloadTranslationsAsync", kjv); Settle(500);
+    RunTask("GoToAsync", "ROM", 1, (int?)13); Settle(700);
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    Avalonia.Controls.Documents.Run? Dotted(int verse) => TbOf(verse).Inlines!.OfType<Avalonia.Controls.Documents.Run>().FirstOrDefault(r => r.TextDecorations?.Any(d => d.StrokeDashArray is { Count: > 0 }) == true);
+    string Explained() => typeof(MainWindow).GetField("_oldWordFly", All)!.GetValue(win) is Flyout { Content: StackPanel p } ? string.Join(" | ", p.Children.OfType<TextBlock>().Select(t => t.Inlines is { Count: > 0 } parts ? string.Concat(parts.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text)) : t.Text)) : "";
+    Check("old words: only the verse with the old meaning has the dotted line", Dotted(13)?.Text == "let" && Dotted(12) is null, $"{Dotted(13)?.Text} / {Dotted(12)?.Text}");
+    if (Dotted(13) is { } word)
+    {
+        // narrow, so that the word stands on a later line: Avalonia's own hit test only knows the first one there
+        var width = win.Width; win.Width = 1000; Settle(400);
+        ClickRun(TbOf(13), Dotted(13)!); Settle(200);
+        Check("old words: a click explains the word", Explained().Contains("hold back, hinder"), Explained());
+        win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null); win.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);
+        Check("old words: Esc closes the explanation", Explained() == "");
+        ClickRun(TbOf(13), Dotted(13)!); Settle(200);
+        var plain = TbOf(12).TranslatePoint(new Point(60, 10), win)!.Value;
+        win.MouseMove(plain); win.MouseDown(plain, MouseButton.Left); win.MouseUp(plain, MouseButton.Left); Settle(300);
+        Check("old words: so does a click beside it", Explained() == "", Explained());
+        win.Width = width; Settle(300);
+    }
+    C<CheckBox>("OldWordsCheck").IsChecked = false; Settle(400);
+    Check("old words: switched off nothing is underlined", Dotted(13) is null);
+    C<CheckBox>("OldWordsCheck").IsChecked = true;
+    if (before is not null) RunTask("ReloadTranslationsAsync", before); Settle(300);
+}
+
 // a Bible study being written down is still there after a look at something else
 {
     Call("BuildArchiveUi"); Settle(100);

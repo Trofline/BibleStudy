@@ -33,6 +33,7 @@ public partial class MainWindow
         [nameof(AppSettings.CommentaryInText)] = () => CommentaryInTextBox.SelectedIndex = Math.Max(0, Array.IndexOf(CommentaryInTextModes, _settings.CommentaryInText)),
         [nameof(AppSettings.JesusRed)] = () => JesusRedCheck.IsChecked = _settings.JesusRed,
         [nameof(AppSettings.JesusFromKjv)] = () => JesusFromKjvCheck.IsChecked = _settings.JesusFromKjv,
+        [nameof(AppSettings.ExplainOldWords)] = () => OldWordsCheck.IsChecked = _settings.ExplainOldWords,
         [nameof(AppSettings.Justify)] = () => JustifyCheck.IsChecked = _settings.Justify,
         [nameof(AppSettings.BookScenes)] = () => SceneCheck.IsChecked = _settings.BookScenes,
         [nameof(AppSettings.SceneDaylight)] = () => SceneDaylightCheck.IsChecked = _settings.SceneDaylight,

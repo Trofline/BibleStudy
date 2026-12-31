@@ -300,6 +300,8 @@ public sealed class AppSettings
     public bool JesusRed { get; set; } = true;
     /// <summary>Words of Jesus for translations that do not mark them, estimated from the KJV.</summary>
     public bool JesusFromKjv { get; set; } = true;
+    /// <summary>In the KJV: a dotted line under words that meant something else then, a click explains them.</summary>
+    public bool ExplainOldWords { get; set; } = true;
     /// <summary>Own color of the words of Jesus as #RRGGBB; empty = the program default.</summary>
     public string JesusColor { get; set; } = "";
     public List<string> CustomJesusColors { get; set; } = [];   // own colors for the words of Jesus, chosen with the "+" in the settings

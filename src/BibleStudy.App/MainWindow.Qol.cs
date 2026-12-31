@@ -97,6 +97,8 @@ public partial class MainWindow
         JesusRedCheck.IsCheckedChanged += (_, _) => { _settings.JesusRed = JesusRedCheck.IsChecked == true; JesusFromKjvCheck.IsEnabled = _settings.JesusRed; Redraw(); };
         JesusFromKjvCheck.IsChecked = _settings.JesusFromKjv; JesusFromKjvCheck.IsEnabled = _settings.JesusRed;
         JesusFromKjvCheck.IsCheckedChanged += (_, _) => { _settings.JesusFromKjv = JesusFromKjvCheck.IsChecked == true; Redraw(); };
+        OldWordsCheck.IsChecked = _settings.ExplainOldWords;
+        OldWordsCheck.IsCheckedChanged += (_, _) => { _settings.ExplainOldWords = OldWordsCheck.IsChecked == true; Redraw(); };
         // own color for the words of Jesus: fixed choices, the first one ("" ) is the program default that follows the theme
         void BuildJesusColors()
         {
@@ -148,7 +150,7 @@ public partial class MainWindow
         ResetSettingsBtn.Click += (_, _) =>
         {
             FontSlider.Value = 22; LineSlider.Value = 1.7; WidthSlider.Value = 760; ChooseReaderFont(DefaultReaderFont); VerseNumberBox.SelectedIndex = 0; HeadingModeBox.SelectedIndex = 0; HeadingSizeSlider.Value = 1.1;
-            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; SceneDaylightCheck.IsChecked = SceneLifeCheck.IsChecked = SceneSeasonsCheck.IsChecked = SceneWeatherCheck.IsChecked = LargeInitialCheck.IsChecked = PoetryCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
+            JesusRedCheck.IsChecked = true; _settings.JesusColor = ""; BuildJesusColors(); JustifyCheck.IsChecked = false; HeadingCheck.IsChecked = true; SceneCheck.IsChecked = true; SceneDaylightCheck.IsChecked = SceneLifeCheck.IsChecked = SceneSeasonsCheck.IsChecked = SceneWeatherCheck.IsChecked = LargeInitialCheck.IsChecked = PoetryCheck.IsChecked = OldWordsCheck.IsChecked = true; ApplyAccent(AppSettings.DefaultAccent); BuildAccentPanel();
         };
 
         ReaderScroll.ScrollChanged += (_, _) => MoveReaderScene();

@@ -57,6 +57,7 @@ Choose which cards the start page shows and in which order (arrows). Parts of a 
 - **Headings:** which ones to show (your own, those of the translation, both or none) and their size.
 - **Words of Jesus** highlighted in color, with their own color (independent of the color scheme; own colors with **+**).
 - **Add the words of Jesus**: for translations that do not mark them (many imported Bibles) they are estimated from the KJV. Verses that are all red there are all red here; in partly red verses the text inside quotation marks counts. If a translation marks only fragments of the sentences (the English BSB), they are completed the same way. It is an estimate and can be off at the edges. When the imported file marks the words of Jesus itself (OSIS, USFM, USX, Zefania, e-Sword, MySword, EPUB, Word, web pages), its marking is used.
+- **Explain old words of the King James Bible**: a fine dotted line marks words that meant something else in 1611 than they do today (see [Reading](02-reading.md)). On by default.
 - **Hebrew:** show/hide vowel points and accent marks (cantillation).
 - **Translate word meanings** into your language (AI).
 - Show the **STEPBible brief lexicon** below the Strong entries.

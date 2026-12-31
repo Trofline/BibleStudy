@@ -106,6 +106,8 @@ public partial class MainWindow
             Switch(JesusRedCheck),
             Switch(JesusFromKjvCheck, L("Fehlende ergänzen"), L("Wo die Übersetzung die Worte Jesu nicht kennzeichnet, aus der KJV geschätzt"), under: JesusRedCheck),
             Pick(JesusColorPanel, L("Farbe der Worte Jesu"))),
+        Group(L("Alte Wörter"), null,
+            Switch(OldWordsCheck, L("Alte Wörter der King-James-Bibel erklären"), L("Ein gepunkteter Strich zeigt Wörter, die damals etwas anderes hießen. Ein Klick darauf zeigt, was gemeint ist."), words: "KJV King James")),
         Group(L("Grundtext"), null,
             Switch(HebrewVowelsCheck),
             Switch(HebrewAccentsCheck),

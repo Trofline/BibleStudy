@@ -1,0 +1,342 @@
+# Old words of the King James Version that mean something else today, or nothing to most readers.
+# forms (comma) | what it means in these verses | what a reader today would think (empty: the word has simply died out) | where
+# where: *            every verse with one of the forms
+#        G1234 H1234  every place where this Greek or Hebrew word stands behind it (Strong's number)
+#        +ROM 1:13    this verse too        +2TH 2:7#2  only the second time in this verse
+#        -JOB 42:2    not this verse
+# A place counts for one entry only: the longer form wins, then the one further up.
+
+prevent,prevented,preventest | go before, come before, meet | stop from happening | * -MAT 17:25
+prevented | spoke first | stopped from happening | +MAT 17:25
+let | hold back, hinder | allow | +ISA 43:13 +ROM 1:13 +EXO 5:4 +2TH 2:7
+letteth | holds back, restrains | allows | +2TH 2:7
+conversation,conversations | way of life, conduct | talk | * -PHP 3:20
+conversation | citizenship, the place where we belong | talk | +PHP 3:20
+communicate,communicated,communication | share, give a share | pass on in words | +GAL 6:6 +PHP 4:14 +PHP 4:15 +1TI 6:18 +HEB 13:16 +PHM 1:6
+communications | company, the people one is with | messages | +1CO 15:33
+communication | talk, words | exchange of messages | +COL 3:8 +EPH 4:29
+carriage,carriages | baggage, load | coach, wagon | *
+by and by | at once | after a while | *
+presently | at once | soon; now | *
+anon | at once | soon | *
+take no thought,take ye no thought,take therefore no thought | do not worry | do not think about it | *
+take thought,take ye thought,taking thought | worry, be anxious | think about, consider | *
+careful,carefulness | anxious, worried; worry | cautious, thorough | +EZK 12:18 +EZK 12:19 +LUK 10:41 +PHP 4:6 +JER 17:8 +1CO 7:32
+peculiar | belonging to oneself, one's own treasured possession | odd, strange | *
+study | make every effort | learn from books | +1TH 4:11 +2TI 2:15
+allow,alloweth | approve of, agree with | permit | +LUK 11:48 +ACT 24:15 +ROM 14:22
+allow | understand | permit | +ROM 7:15
+allowed | approved | permitted | +1TH 2:4
+cousin,cousins | relative | child of an uncle or aunt | *
+bottle,bottles | wineskin, bag made of animal skin | glass bottle | G0779 H4997 H2573 H0178 +1SA 1:24 +1SA 10:3 +1SA 25:18 +2SA 16:1
+ear,eared,earing | plow; plowing | the ear one hears with; an ear of grain | +GEN 45:6 +EXO 34:21 +DEU 21:4 +1SA 8:12 +ISA 30:24
+scrip | traveler's bag | | *
+naughty,naughtiness | wicked, worthless; wickedness | badly behaved, like a child | *
+want | lack, be without; need | wish for | H2637 H2638 H2639 H3772 +PSA 34:9 +PSA 34:10 +JDG 18:10 +JDG 19:19 +ISA 34:16 +2CO 8:14 +2CO 9:12 +LUK 15:14 +MRK 12:44 +PHP 4:11
+wanted | ran short, was lacking | wished for | +JHN 2:3 +2CO 11:9
+wanteth | lacks | wishes for | *
+usury | interest on money | far too high interest | *
+nephew,nephews | grandchild, descendant | son of a brother or sister | *
+outlandish | foreign | bizarre | *
+reins | kidneys: a person's inmost thoughts and feelings | straps for steering a horse | * -ISA 11:5
+reins | waist, hips | straps for steering a horse | +ISA 11:5
+tale,tales | full number, count | story | +EXO 5:8 +EXO 5:18 +1SA 18:27 +1CH 9:28
+tell,told,telleth | count | say | +GEN 15:5 +1KI 8:5 +2CH 5:6 +2KI 12:10 +2KI 12:11 +PSA 22:17 +PSA 48:12 +PSA 147:4 +JER 33:13 +2CH 2:2
+virtue | power | moral goodness | +MRK 5:30 +LUK 6:19 +LUK 8:46
+wealth | well-being, good | riches | +EZR 9:12 +EST 10:3 +1CO 10:24
+instantly,instant | earnestly, urgently, with perseverance | immediately; a moment | +LUK 7:4 +LUK 23:23 +ACT 26:7 +ROM 12:12
+instant | ready, on hand | a moment | +2TI 4:2
+leasing | lies, falsehood | renting | *
+mean | ordinary, of low standing | unkind; signify | +ISA 2:9 +ISA 5:15 +ISA 31:8 +PRO 22:29 +ACT 21:39
+honest,honestly | honorable, decent, proper | truthful | +ROM 12:17 +ROM 13:13 +2CO 8:21 +PHP 4:8 +1PE 2:12 +1TH 4:12
+honesty | dignity, seriousness | truthfulness | +1TI 2:2
+offend,offended | cause to stumble or fall away; stumble, take offense | hurt someone's feelings | G4624
+offence,offences | stumbling block, something that makes people fall | insult; crime | G4625
+pitiful | full of compassion | miserable, poor | *
+road | raid | street, way | +1SA 27:10
+room,rooms | seat, place at table | part of a house | +MAT 23:6 +MRK 12:39 +LUK 14:7 +LUK 14:8 +LUK 14:9 +LUK 14:10 +LUK 20:46
+in the room of,in his room,in thy room,in their rooms | in place of, as successor of | inside the room | +1KI 2:35 +1KI 5:1 +1KI 5:5 +1KI 8:20 +1KI 19:16 +1KI 20:24 +2KI 15:25 +2KI 23:34 +2CH 6:10 +2CH 26:1 +2SA 19:13 +MAT 2:22
+several | separate | a few | +2KI 15:5 +2CH 26:21 +NUM 28:13 +NUM 28:21 +NUM 28:29 +NUM 29:10 +NUM 29:15
+several | own, individual | a few | +MAT 25:15
+sometime,sometimes | once, formerly | now and then | *
+strait | narrow, cramped | a narrow stretch of sea | +MAT 7:13 +MAT 7:14 +LUK 13:24 +2KI 6:1 +ISA 49:20
+translate,translated | transfer, move to another place | put into another language | *
+turtle,turtles | turtledove | the animal with a shell | *
+unicorn,unicorns | wild ox | the horse of fable with one horn | *
+dragons | jackals | fire-breathing monsters | +JOB 30:29 +PSA 44:19 +ISA 13:22 +ISA 34:13 +ISA 35:7 +ISA 43:20 +JER 9:11 +JER 10:22 +JER 14:6 +JER 49:33 +JER 51:37 +MIC 1:8 +MAL 1:3
+apothecary,apothecaries | perfumer, maker of ointments | pharmacist | *
+artillery | weapons (here bow and arrows) | cannons | *
+base,basest | low, humble, of little standing | vile, mean | +2SA 6:22 +EZK 17:14 +EZK 29:14 +EZK 29:15 +DAN 4:17 +1CO 1:28 +2CO 10:1 +ISA 3:5
+bravery | finery, splendor | courage | *
+convenient | fitting, proper | handy, easy | +ROM 1:28 +EPH 5:4 +PHM 1:8 +PRO 30:8 +JER 40:4 +JER 40:5
+concluded | shut up, locked in | ended; came to an opinion | +ROM 11:32 +GAL 3:22
+debate,debates | quarreling, strife | orderly discussion | +ROM 1:29 +2CO 12:20 +ISA 58:4
+devotions | objects of worship | prayers | +ACT 17:23
+discover,discovered,discovereth | uncover, lay bare | find out | H1540 H6168 H2834
+draught | latrine, sewer | a drink; a current of air | +MAT 15:17 +MRK 7:19 +2KI 10:27
+doctor,doctors | teacher (of the law) | physician | *
+evidently | clearly, plainly | apparently | *
+feebleminded | discouraged, fainthearted | of low intelligence | *
+fetch a compass,fetched a compass | go around, make a circuit | get an instrument for finding north | *
+flagon,flagons | raisin cake | large jug | +2SA 6:19 +1CH 16:3 +SNG 2:5 +HOS 3:1
+footmen | foot soldiers | servants in uniform | * -1SA 22:17
+generation of vipers | brood of vipers | people of about the same age | *
+glass,glasses | mirror | window glass; drinking glass | +1CO 13:12 +2CO 3:18 +JAS 1:23 +ISA 3:23
+goodman | master of the house; husband | a good man | *
+harness,harnessed | armor; armed | straps for a horse | +1KI 20:11 +1KI 22:34 +2CH 9:24 +2CH 18:33 +EXO 13:18
+incontinent,incontinency | without self-control; lack of self-control | unable to hold one's water | *
+infidel | unbeliever | someone of another religion (a term of abuse) | *
+entreat,entreated,entreateth | treat, deal with | beg | +GEN 12:16 +EXO 5:22 +DEU 26:6 +JOB 24:21 +JER 15:11 +MAT 22:6 +LUK 18:32 +LUK 20:11 +ACT 7:6 +ACT 7:19 +ACT 27:3 +1TH 2:2
+lewd,lewdness | wicked, worthless; crime | sexually crude | +ACT 17:5 +ACT 18:14
+list,listed,listeth | wish, want, please | a row of names or things | *
+lively | living | full of energy | +ACT 7:38 +1PE 1:3 +1PE 2:5
+mortify | put to death | embarrass deeply | *
+motions | passions, urges | movements | +ROM 7:5
+munition,munitions | stronghold, fortress | ammunition | *
+noisome | harmful, foul | noisy (it has nothing to do with noise) | *
+observed | kept safe, protected | watched | +MRK 6:20
+occupy,occupied,occupiers | trade, do business | take up space; live in | +EZK 27:9 +EZK 27:16 +EZK 27:19 +EZK 27:21 +EZK 27:22 +EZK 27:27 +LUK 19:13
+overcharged | weighed down | billed too much | +LUK 21:34
+painful,painfulness | hard, wearisome; hard toil | hurting; pain | +PSA 73:16 +2CO 11:27
+port | gate | harbor | +NEH 2:13
+press | crowd | newspapers; push | +MRK 2:4 +MRK 5:27 +MRK 5:30 +LUK 8:19 +LUK 19:3
+proper | beautiful, fine | correct, suitable | +HEB 11:23
+proper | own | correct, suitable | +ACT 1:19 +1CO 7:7 +1CH 29:3
+provoke,provoked | spur on, stir up to something good | make angry | +2CO 9:2 +HEB 10:24
+quit yourselves,quit you | act like, prove yourselves | stop, give up | +1SA 4:9 +1CO 16:13
+replenish | fill | fill again | +GEN 1:28 +GEN 9:1
+replenished | filled, full | filled again | +ISA 2:6 +ISA 23:2 +JER 31:25 +EZK 26:2 +EZK 27:25
+rude | untrained, unskilled | impolite | +2CO 11:6
+secure,securely | feeling safe, unsuspecting | well protected | +JDG 8:11 +JDG 18:7 +JDG 18:10 +JDG 18:27 +MIC 2:8 +PRO 3:29
+secure | keep out of trouble | well protected | +MAT 28:14
+shamefacedness | modesty | shame, embarrassment | *
+slime,slimepits | tar, bitumen; tar pits | slippery filth | *
+
+suffer,suffered,sufferest,suffereth | allow, let | feel pain, endure | H5414 G0863 G2010 G1439 H3240 G1325 G2967 H5203 H4591 +EXO 22:18 +LEV 2:13 +LEV 22:16 +DEU 8:3 +2SA 14:11 +PSA 89:33 +EZK 44:20 +GEN 31:7 +PRO 10:3 +1CO 6:7
+suffer | put up with, bear with | feel pain, endure | G0430 H3201 H3803
+at meat | at the table, at a meal | with a dish of meat | *
+meat offering,meat offerings | grain offering, made of flour and oil without any meat | offering of meat | *
+meat,meats | food of any kind | the flesh of animals | *
+corn | grain such as wheat or barley | maize, corn on the cob | * -JHN 12:24
+corn | kernel, a single grain | maize, corn on the cob | +JHN 12:24
+charity | love | giving to the poor | *
+quick | living, alive | fast | G2198 H2416
+quicken,quickened,quickeneth,quickening | make alive, give new life | speed up | *
+bowels | heart, deep feelings, tender affection | intestines | +2CO 6:12 +PHP 1:8 +PHP 2:1 +COL 3:12 +PHM 1:7 +PHM 1:12 +PHM 1:20 +1JN 3:17 +GEN 43:30 +1KI 3:26 +ISA 16:11 +ISA 63:15 +JER 4:19 +JER 31:20 +LAM 1:20 +LAM 2:11 +SNG 5:4
+coast,coasts | border; region, territory | land along the sea | H1366 H1367 H3027 G3725 G3313 +ACT 26:20 +JDG 18:2 +EZK 33:2 +1SA 30:14 -LUK 6:17 -NUM 24:24
+prove,proved,proveth,proving | test, put to the test | show to be true | H5254 G1381 H0974 G3985
+tempt,tempted,tempteth,tempting | put to the test | lure into sin | H5254 H0974 G1598 +ACT 15:10 +ACT 5:9 +MAT 16:1 +MAT 19:3 +MAT 22:18 +MAT 22:35 +MRK 8:11 +MRK 10:2 +MRK 12:15 +LUK 11:16 +LUK 20:23 +JHN 8:6 +1CO 10:9 +HEB 3:9
+temptations | trials, testing | things that lure into sin | +DEU 4:34 +DEU 7:19 +DEU 29:3 +LUK 22:28 +ACT 20:19 +JAS 1:2 +1PE 1:6
+stuff | belongings, baggage | things of any kind | H3627 G4632
+table,tables | tablet for writing | piece of furniture | H3871 G4109 +LUK 1:63
+target,targets | large shield | something to aim at | H6793
+target | javelin | something to aim at | +1SA 17:6
+tire,tires | headdress, turban; ornament | rubber ring on a wheel | +ISA 3:18 +EZK 24:17 +EZK 24:23
+tired | adorned, did up | weary | +2KI 9:30
+tutors | guardians | private teachers | *
+governors | managers of a household, trustees | rulers | +GAL 4:2
+governor | helmsman, pilot | ruler | +JAS 3:4
+venison | game, meat from hunting | meat of a deer | *
+volume | scroll | book of a series; loudness | *
+ward | custody, prison | hospital room; city district | +GEN 40:3 +GEN 40:4 +GEN 40:7 +GEN 41:10 +GEN 42:17 +LEV 24:12 +NUM 15:34 +2SA 20:3 +EZK 19:9
+wax,waxed,waxen,waxeth,waxing | grow, become | the stuff candles are made of | * -PSA 22:14 -PSA 68:2 -PSA 97:5 -MIC 1:4
+whole | healthy, well | complete | G5199 G4982 G2480 G2390 G5198 G1295 H2421 H7495
+addicted | devoted, dedicated | dependent on a drug | *
+advertise | inform, let know | promote for sale | *
+zealously affect,affect | court, try hard to win over | have an influence on | +GAL 4:17
+audience | hearing | listeners, spectators | *
+cannot away with | cannot bear | | *
+barbarian,barbarians,barbarous | foreigner who does not speak Greek | savage, cruel person | *
+beast,beasts | living creature (one of the four at God's throne) | wild animal | +REV 4:6 +REV 4:7 +REV 4:8 +REV 4:9 +REV 5:6 +REV 5:8 +REV 5:11 +REV 5:14 +REV 6:1 +REV 6:3 +REV 6:5 +REV 6:6 +REV 6:7 +REV 7:11 +REV 14:3 +REV 15:7 +REV 19:4
+candlestick,candlesticks | lampstand for oil lamps | holder for wax candles | *
+candle,candles | oil lamp | wax candle | *
+castaway | disqualified, rejected | shipwrecked person | *
+charger,chargers | large dish, platter | war horse; device for batteries | *
+check | rebuke | test; payment slip | +JOB 20:3
+clouted | patched | hit | *
+conceit,conceits | opinion, estimation | vanity | *
+confection | blended mixture of spices | sweets | *
+confectionaries | perfumers | candy shops | *
+consist | hold together | be made up of | *
+convince,convinced,convinceth | convict, prove wrong or guilty | win over by argument | *
+cunning | skillful; skill | sly | * -EPH 4:14
+curious girdle | skillfully woven band | strange belt | *
+curious works | artistic designs | strange works | *
+curiously | with great skill, intricately | with curiosity | *
+curious arts | magic, sorcery | strange arts | *
+degrees | steps (of a stairway used as a sundial) | units on a scale | H4609
+tenth deal,tenth deals | a tenth part of an ephah, about two liters | a tenth agreement | *
+divers | various, different; several | people who dive | *
+chief estates | leading men | main properties | *
+estate,estates | condition, situation | property | H6927 H1700 G5014 G4012 +PSA 136:23
+experience | proven character | knowledge from practice | +ROM 5:4
+fats | vats | grease | *
+fenced | fortified, with strong walls | with a wooden fence | H1219 H4013 H4694 H4692 +DEU 9:1
+flood | river | water over the land | +JOS 24:2 +JOS 24:3 +JOS 24:14 +JOS 24:15 +PSA 66:6
+fray | frighten | fight; wear thin | *
+forward,forwardness | eager, willing; eagerness | ahead; pushy | +2CO 8:8 +2CO 8:10 +2CO 8:17 +2CO 9:2 +GAL 2:10
+frankly | freely, generously | openly, honestly | *
+gay | fine, splendid | cheerful; homosexual | *
+gin,gins | trap, snare | the drink | *
+go to | come now! | walk to a place | +GEN 11:3 +GEN 11:4 +GEN 11:7 +GEN 38:16 +JDG 7:3 +ECC 2:1 +ISA 5:5 +JER 18:11 +JAS 4:13 +JAS 5:1 +2KI 5:5
+grudge,grudging | grumble, complain; grumbling | resent someone for long | +PSA 59:15 +JAS 5:9 +1PE 4:9
+hale,haling | drag, dragging | healthy | *
+halt,halted,halteth | lame; limp | stop | G5560 H6760
+halt | waver, limp back and forth | stop | +1KI 18:21
+hardly | with difficulty | almost not | +MAT 19:23 +MRK 10:23 +LUK 18:24 +ACT 27:8
+hardly | harshly | almost not | +GEN 16:6
+husbandman,husbandmen | farmer; tenant or grower of a vineyard | married men | *
+impotent | weak, disabled | unable to have sex; powerless | *
+inquisition | inquiry, investigation | the church court | *
+inward | close, intimate | on the inside | +JOB 19:19
+light | worthless, miserable | not heavy; brightness | +NUM 21:5
+light | reckless | not heavy; brightness | +JDG 9:4 +ZEP 3:4
+lusty | strong, vigorous | full of sexual desire | *
+maul | war club | attack and wound | *
+moderation | gentleness, reasonableness | avoiding too much | *
+mufflers | veils | warm scarves; car parts | *
+nurture | training, discipline | loving care | *
+oracle | inner sanctuary, the Most Holy Place | prophecy; fortune-teller | H1687
+passion | suffering and death | strong feeling | +ACT 1:3
+poll,polls | head (counted one by one) | election; survey | H1538
+poll,polled | cut the hair | ask for opinions | H1548 H3697 H1494
+post,posts | courier, runner with messages | mail; upright pole | H7323
+pricks | goads, pointed sticks for driving oxen | small holes | G2759
+pulse | vegetables, peas and beans | heartbeat | H2235
+purgeth | prunes, cleans | gets rid of | +JHN 15:2
+quarrel | complaint | argument | +COL 3:13
+quarrel | grudge | argument | +MRK 6:19
+rank | plump, well grown | foul-smelling; position | +GEN 41:5 +GEN 41:7
+ravished | captivated, enraptured | raped | +PRO 5:19 +PRO 5:20 +SNG 4:9
+receipt of custom | tax booth | slip of paper for a payment | *
+rehearse,rehearsed | tell, report | practice for a performance | *
+savourest | have in mind, care for | enjoy the taste | *
+scrabbled | scratched, made marks | groped about | *
+seethe,seething,sod,sodden | boil, boiled | be furious; soaked | *
+settle | ledge | make a home; agree | H5835
+shambles | meat market | a complete mess | *
+shroud | shade, cover of branches | cloth for the dead | *
+sincere | pure, unmixed | honest | +1PE 2:2
+stay,stayed | support; lean on, hold up | remain | H4937 H8172 H5564 +EXO 17:12 +1KI 22:35 +2CH 18:34
+stout,stoutness | arrogant, proud; arrogance | heavily built | H1433 H2388
+strange fire,strange incense | unauthorized, not what God had commanded | odd fire, odd incense | *
+strange woman,strange women | adulteress, another man's wife | odd woman | +PRO 2:16 +PRO 5:3 +PRO 5:20 +PRO 6:24 +PRO 7:5 +PRO 20:16 +PRO 22:14 +PRO 23:27 +PRO 23:33 +PRO 27:13
+strange | foreign | odd, unusual | H5236 H5237 H6012 +DEU 32:16 +2KI 19:24 +PSA 44:20 +PSA 81:9 +ISA 43:12 +PSA 114:1 +HEB 11:9 +ACT 7:6 +ACT 17:18 +ACT 26:11 -ISA 28:21
+title | gravestone, monument | name of a book; rank | +2KI 23:17
+vial,vials | bowl | small bottle | G5357
+ware | aware; on your guard | goods | +ACT 14:6 +2TI 4:15
+watchings | sleepless nights | acts of looking | *
+winked | overlooked | closed one eye | +ACT 17:30
+world | age, present or coming time | the earth | +MAT 12:32 +MAT 13:39 +MAT 13:40 +MAT 13:49 +MAT 24:3 +MAT 28:20 +MRK 10:30 +LUK 18:30 +1CO 10:11 +HEB 6:5 +HEB 9:26#2 +EPH 1:21
+help meet | a helper who suits him, a fitting partner | helpmate, helper | *
+meet | fitting, right, suitable | come together | G0514 G2570 G1342 G2425 G2427 G2111 G1163 G3588 H3559 H6213 H1121 H0749 H7200 H3476 H3477 H3474 H6743 +2TI 2:21 +JDG 5:30 +JOB 34:31
+without | outside | not having | H2351 G1854 G1855 G2081 H2435 +1CO 6:18 +2KI 11:15 +EZK 2:10 +LEV 13:55
+against | by the time that, ready for when | in opposition to | +EXO 7:15 +GEN 43:25 +2KI 16:11
+against | for, in preparation for | in opposition to | +JHN 12:7 +JHN 13:29 +1TI 6:19
+mansions | rooms, places to stay | grand houses | *
+closet,closets | private room | cupboard for clothes | *
+creature | creation, everything God made | animal | +ROM 8:19 +ROM 8:20 +ROM 8:21
+publican,publicans | tax collector | owner of a pub | *
+superstitious | very religious | believing in lucky charms | *
+superstition | religion | belief in lucky charms | +ACT 25:19
+Easter | Passover | the feast of Christ's resurrection | *
+atonement | reconciliation | making up for a wrong | +ROM 5:11
+lover,lovers | friend, loved one | partner in a love affair | +PSA 38:11 +PSA 88:18 +1KI 5:1
+science | knowledge | physics, chemistry and the like | *
+schoolmaster | guardian who watched over a child and took it to school | teacher | *
+constantly | firmly, insistently | all the time | +ACT 12:15 +TIT 3:8
+highminded | proud, arrogant | having high ideals | *
+liberal | noble, generous | open to new ideas; a political view | +ISA 32:5 +ISA 32:8
+tablets | necklaces, ornaments | pills; flat computers | +EXO 35:22 +NUM 31:50
+tablets | perfume boxes | pills; flat computers | +ISA 3:20
+bonnets | caps, headbands of the priests; headdresses | hats tied under the chin | *
+bunches | humps | bundles | +ISA 30:6
+cabins | prison cells | small wooden houses | *
+college | the Second Quarter, a district of Jerusalem | place of higher education | *
+compass,compassed,compasseth,compassing | surround, go around | instrument for finding north | H5437 H5362 H0661 G2944 H5849 G4013 G4033 +HEB 5:2 +HEB 12:1 +JDG 16:2 +2SA 18:15 +2SA 22:6 +2KI 8:21 +2CH 18:31 +2CH 21:9 +JOB 16:13 +JOB 40:22 +PSA 7:7 +PSA 17:9 +PSA 18:5 +PSA 73:6 +PSA 118:10 +PSA 118:11 +PSA 118:12 +PSA 140:9 +PSA 142:7 +ISA 50:11 +JER 31:39 +JON 2:5 +HAB 1:4
+lace | cord | fine openwork cloth | *
+record | witness, testimony | written note; music disc | G3140 G3141 G3144 G3143 H7717
+dumb | unable to speak | stupid | *
+ensue | pursue, strive for | follow as a result | *
+ouches | gold settings for jewels | cries of pain | *
+purloining | stealing | | *
+singular | special | just one | *
+sottish | foolish | drunken | *
+God speed | words of welcome and blessing | good luck on a journey | *
+spoil,spoiled | plunder, rob | ruin; go bad | +EXO 3:22 +EXO 12:36 +GEN 34:27 +GEN 34:29 +1SA 14:36 +2KI 7:16 +2CH 14:14#1 +PSA 109:11 +ISA 11:14 +JER 20:5 +EZK 39:10 G1283 H8154 H8155 H1497 H6906 +PSA 76:5 +HAB 2:8 +ZEC 2:8
+spoileth | plunders, robs | ruins | +PSA 35:10
+spoiling | plundering, robbery | ruining | +HEB 10:34 +PSA 35:12
+spoil,spoiled | destroy, lay waste | go bad | H7703
+spoil | take captive | ruin | +COL 2:8
+spoiled | stripped of power, disarmed | ruined | +COL 2:15
+vex,vexed | trouble badly, torment, oppress | annoy | H6887 H3238 G3791 H7489 H1766 H7492 H0926 G3958 G2559 G2669 G0928 H2000 H3013 +MAT 15:22
+vexed | grieved, made sad | annoyed | +ISA 63:10
+witty | clever, skillful | funny | *
+kindly affectioned | devoted, warmly attached | friendly | *
+straitly | strictly; tightly | (not the same as "straightly") | *
+straightway | at once | | *
+tender eyed | with weak or gentle eyes | | *
+plainness of speech | boldness, openness | simple words | *
+traffick,traffickers | trade; traders | cars on the road; illegal dealing | *
+botch | boils | a badly done job | *
+bruit | news, report | | *
+chambering | sexual immorality | | *
+issue of blood | flow of blood, bleeding | | *
+penny,pence | denarius, a silver coin worth a day's wage | coin of very little value | *
+dayspring | dawn, sunrise | | *
+daysman | someone who judges between two sides | | *
+vile | lowly, weak | disgusting, wicked | +PHP 3:21
+vile | shabby | disgusting, wicked | +JAS 2:2
+worship | honor, respect | praise of God | +LUK 14:10
+simplicity | generosity | plainness | +ROM 12:8
+temperance | self-control | drinking no alcohol | *
+temperate | self-controlled | of mild climate | *
+amiable | lovely | friendly | *
+nativity | birth | the birth of Jesus | *
+familiar spirit,familiar spirits | spirit of the dead or demon that a medium calls up | well-known spirit | *
+exchangers | bankers | | *
+fan | winnowing fork | device that moves air; admirer | +MAT 3:12 +LUK 3:17 +ISA 30:24 +JER 15:7
+hough,houghed | cut the leg tendons (of horses) | | *
+pastors | shepherds: the leaders of the people | ministers of a church | +JER 2:8 +JER 3:15 +JER 10:21 +JER 12:10 +JER 22:22 +JER 23:1 +JER 23:2
+peep,peeped | chirp, whisper | look secretly | +ISA 8:19 +ISA 10:14
+reprobate | rejected, worthless | person without morals | +JER 6:30
+emulations | jealousy, rivalry | imitations | *
+espoused | engaged to be married | in favor of an idea | +MAT 1:18 +LUK 1:27 +LUK 2:5
+bloody flux | dysentery | | *
+furniture | saddle | tables and chairs | +GEN 31:34
+napkin | cloth, handkerchief | cloth for the table | *
+strawed | spread out; scattered | | *
+mess,messes | portion of food | untidiness | +GEN 43:34 +2SA 11:8
+cumbered | distracted, overburdened | hindered | +LUK 10:40
+cumbereth | uses up, wastes | hinders | +LUK 13:7
+mote | speck, splinter | | *
+silly | gullible, weak | funny, foolish | +2TI 3:6
+chide,chode | quarrel; quarreled | scold | *
+cleave,clave,cleaveth | cling to, hold fast to | split | H1692 G4347 G2853
+engines | war machines | motors | *
+
+lunatick | having seizures, epileptic | insane | *
+palsy | paralysis | shaking of the limbs | *
+emerods | tumors, swellings | | *
+froward,frowardness,frowardly | crooked, stubborn, perverse; perversity | | *
+twain | two | | *
+kine | cows | | *
+wot,wotteth | know, knows | | *
+trow | think | | *
+holpen | helped | | *
+eschew,eschewed,escheweth | turn away from, avoid | | *
+bewray,bewrayeth,bewrayed | reveal, give away | | *
+rereward | rear guard | | *
+concupiscence | sinful desire | | *
+habergeon,habergeons,brigandine,brigandines | coat of armor | | *
+sackbut | small harp-like instrument | early kind of trombone | *
+cockatrice | poisonous snake | a dragon of fable | *
+satyr,satyrs | wild goat (or goat demon) | half man, half goat of Greek myth | *
+collops | folds | | *
+latchet | strap, thong | | *
+knop,knops | bud-shaped ornament | | *
+chapiter,chapiters | top of a pillar, capital | | *
+surfeiting | overindulgence, too much eating and drinking | | *
+pate | top of the head | | *
+murrain | plague, disease of cattle | | *
+scall | itching disease of the skin | | *

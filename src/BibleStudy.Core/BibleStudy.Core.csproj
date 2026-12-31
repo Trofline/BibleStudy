@@ -22,6 +22,8 @@
     <EmbeddedResource Include="Data\synopsis.txt" LogicalName="data/synopsis.txt" />
     <!-- who speaks where: for reading with assigned roles (MACULA Quotation and Speaker Data CC BY 4.0, Glyssen MIT; tools/SpeakerRoles) -->
     <EmbeddedResource Include="Data\speakers.txt" LogicalName="data/speakers.txt" />
+    <!-- old words of the KJV with the verses where they mean something else today (tools/OldWords) -->
+    <EmbeddedResource Include="Data\old_words.txt" LogicalName="data/old_words.txt" />
     <!-- well-known passages under the names people have for them: for the search that finds the half remembered -->
     <EmbeddedResource Include="Data\passages.txt" LogicalName="data/passages.txt" />
     <!-- verse counts of the versifications of the SWORD project: where a verse stands in a SWORD module -->

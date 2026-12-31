@@ -107,6 +107,15 @@ The **Word study** switch underlines words that have a Strong's number (in trans
 
 Words with a footnote are clickable in the text; the footnote appears in a small window next to the word.
 
+## 2.7a Old words in the King James Bible
+
+Some words of the King James Bible meant something else in 1611 than they do today: "prevent" is "go before", "let" is "hinder", "conversation" is the way someone lives. Where a word has such an old meaning, a fine dotted line stands under it. Click or tap it and a small window says what is meant there and what the word means today.
+
+- Only verses with the old meaning are marked. In "let there be light" the word means the same as today, so nothing is underlined.
+- The list comes with the program and works without the internet and without AI. It covers more than 300 entries in about 2,900 places and does not claim to be complete.
+- It works in the King James Version, also with the Apocrypha, in the Cambridge Paragraph Bible and in a King James Bible you imported yourself.
+- To switch it off: *Settings → Text and font → Old words*.
+
 ## 2.8 Reading aids and the look of the text
 
 Under *Settings → Text and font*, *Look* and *Reading and marking* you will find:
