@@ -3291,8 +3291,10 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     Check("old words: only the verse with the old meaning has the dotted line", Dotted(13)?.Text == "let" && Dotted(12) is null, $"{Dotted(13)?.Text} / {Dotted(12)?.Text}");
     if (Dotted(13) is { } word)
     {
+        // the card about the new keys, which is still open from the start, lies over the text of a narrow window
+        if (C<Grid>("ReaderHost").GetVisualDescendants().OfType<Button>().FirstOrDefault(x => x.Content as string == "Verstanden") is { } ok) Press2(ok);
         // narrow, so that the word stands on a later line: Avalonia's own hit test only knows the first one there
-        var width = win.Width; win.Width = 1000; Settle(400);
+        var (width, height) = (win.Width, win.Height); win.Width = 1000; win.Height = 900; Settle(400);
         ClickRun(TbOf(13), Dotted(13)!); Settle(200);
         Check("old words: a click explains the word", Explained().Contains("hold back, hinder"), Explained());
         win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null); win.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);
@@ -3301,7 +3303,7 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
         var plain = TbOf(12).TranslatePoint(new Point(60, 10), win)!.Value;
         win.MouseMove(plain); win.MouseDown(plain, MouseButton.Left); win.MouseUp(plain, MouseButton.Left); Settle(300);
         Check("old words: so does a click beside it", Explained() == "", Explained());
-        win.Width = width; Settle(300);
+        win.Width = width; win.Height = height; Settle(300);
     }
     C<CheckBox>("OldWordsCheck").IsChecked = false; Settle(400);
     Check("old words: switched off nothing is underlined", Dotted(13) is null);
