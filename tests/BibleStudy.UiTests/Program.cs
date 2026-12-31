@@ -2871,6 +2871,40 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     Call("ShowReader"); Pump();
 }
 
+// the structure of a passage: proposed, cut with the mouse, set in and joined with the keys, saved in the vault (ThoughtView, MainWindow.Thoughts)
+{
+    var thoughtVault = F<VaultStore>("_vault"); var wonder = C<WonderView>("WonderPane");
+    void Key3(Key k, RawInputModifiers m = default) { win.KeyPress(k, m, PhysicalKey.None, null); win.KeyRelease(k, m, PhysicalKey.None, null); Settle(120); }
+    RunTask("ShowThoughtOfAsync", new List<int> { 2, 3 }); Settle(300);
+    var view = (ThoughtView)wonder.Content!; var uid = view.OpenUid;
+    BibleStudy.Core.Thoughts.ThoughtMap Kept() => thoughtVault.GetThought(uid!)!;
+    Check("thoughts: the chosen verses fall into lines", uid is not null && Kept().Lines.Count >= 4 && Kept().Lines.Values.Any(l => l.Kind == "purpose" && l.Level == 1), uid is null ? "none open" : Kept().ToText(k => k, n => n + " "));
+    var board = view.GetVisualDescendants().OfType<ThoughtBoard>().First(); var lines = Kept().Lines.Count;
+    // press on a word in the first line
+    var at = Kept().Words.Text.IndexOf("Vers 2", StringComparison.Ordinal); var row = board.RowOf(0)!; var tb0 = row.GetVisualDescendants().OfType<TextBlock>().Last();
+    var shown = string.Concat(tb0.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text)); var wordBox = tb0.TextLayout.HitTestTextPosition(shown.IndexOf("Vers 2", StringComparison.Ordinal));
+    var p = tb0.TranslatePoint(new Point(wordBox.X + 6, wordBox.Y + wordBox.Height / 2), win)!.Value;
+    win.MouseMove(p); win.MouseDown(p, MouseButton.Left); win.MouseUp(p, MouseButton.Left); Settle(300);
+    Check("thoughts: a click chooses the word under it", view.Chosen == (0, at), view.Chosen.ToString());
+    Key3(Key.Enter);
+    Check("thoughts: Enter begins a line there", Kept().Lines.ContainsKey(at) && view.Chosen.Line == at, view.Chosen.ToString());
+    Key3(Key.Tab);
+    Check("thoughts: Tab sets it in, and does not change the tab", Kept().Lines[at].Level == 1 && wonder.IsEffectivelyVisible);
+    Key3(Key.Tab, RawInputModifiers.Shift); Check("thoughts: Shift+Tab sets it out", Kept().Lines[at].Level == 0);
+    Shot(win, "thoughts");
+    Press2(view.GetVisualDescendants().OfType<Button>().First(b => (ToolTip.GetTip(b) as string ?? "").StartsWith("Notiz zu"))); win.KeyTextInput("Ein Gedanke"); Key3(Key.Escape);
+    Check("thoughts: a note at the line, Esc keeps it", Kept().Lines[at].Note == "Ein Gedanke", Kept().Lines[at].Note);
+    Key3(Key.Back);
+    Check("thoughts: the backspace key joins, the note comes along", !Kept().Lines.ContainsKey(at) && Kept().Lines[0].Note == "Ein Gedanke");
+    for (var i = 0; i < 5; i++) Key3(Key.Z, RawInputModifiers.Control);
+    Check("thoughts: undo to the beginning", Kept().Lines.Count == lines && Kept().Lines[0].Note == "");
+    Call("ShowReader"); Pump(); RunTask("ShowThoughtOfAsync", new List<int> { 2, 3 });
+    Check("thoughts: the same verses open the same one", view.OpenUid == uid && thoughtVault.GetThoughts().Count == 1);
+    RunTask("ShowThoughtOfAsync", new List<int> { 5 });
+    Check("thoughts: a single verse asks how far it goes", view.OpenUid is null && view.GetVisualDescendants().OfType<TextBox>().Any(b => b.IsEffectivelyVisible && (b.Text ?? "").EndsWith("5")));
+    thoughtVault.SetThoughtGone(uid!, true); Call("ShowReader"); Pump();
+}
+
 // the start page can be arranged: the note about it once, blocks left out and moved, the books always there (MainWindow.HomeSettings)
 {
     var set = F<AppSettings>("_settings"); var home = C<HomeView>("Home");

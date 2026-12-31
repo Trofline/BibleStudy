@@ -385,6 +385,11 @@ foreach (var (w, h) in sizes)
         var boards = (BibleStudy.Core.Storage.VaultStore)Get("_vault")!; var boardUid = boards.AddCanvas("Aus Gnade").Uid;
         CloseAll(); Call("PutOnCanvas", boards.GetCanvases().First(c => c.Uid == boardUid), new List<(string, string)> { ("JHN 3:16", "Denn also hat Gott die Welt geliebt"), ("EPH 2:8", "Denn aus Gnade seid ihr selig geworden") });
         Call("ShowWonderAsync", Wonder.Canvas); Screen("canvas"); Call("ShowReader");
+        // the structure of a passage: its list, one that is open, a chosen line
+        Call("ShowWonderAsync", Wonder.Thoughts); Screen("thoughts_list");
+        var words = BibleStudy.Core.Thoughts.ThoughtText.Of([(3, 16, "Denn also hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab, damit jeder, der an ihn glaubt, nicht verloren gehe, sondern ewiges Leben habe."), (3, 17, "Denn Gott hat seinen Sohn nicht in die Welt gesandt, damit er die Welt richte.")]);
+        var thoughts = win.FindControl<WonderView>("WonderPane")!.Thoughts;
+        thoughts.Open(boards.AddThought("Johannes 3,16–17", "JHN 3:16-17", "LUT", BibleStudy.Core.Thoughts.ThoughtMap.Propose(words, "de")).Uid); Screen("thoughts"); Call("ShowReader");
         Call("OpenDocument", doc); Screen("doc_editor");
         CloseAll(); Call("ShowReader"); Call("RevealSideTab", (int)typeof(MainWindow).GetField("ExplorerTab", All)!.GetValue(null)!); Call("SetExPick", true, null); Screen("explorer_pick");
         Call("SetExPick", false, null);

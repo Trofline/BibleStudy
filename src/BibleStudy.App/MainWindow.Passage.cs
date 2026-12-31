@@ -121,6 +121,7 @@ public partial class MainWindow
             MakeI(several ? L("Diese Verse vorlesen") : L("Vorlesen"), IcoMic, async () => await ToggleSpeakAsync(several ? verses : null))));
         var study = new List<Control>
         {
+            MakeI(L("Gedankengang zeigen …"), ThoughtView.IcoThought, () => _ = ShowThoughtOfAsync(verses)),
             MakeI(L("Kapitel-Bericht"), IcoDoc, () => _ = ShowChapterReportAsync()),
             MakeI(L("Querverweise"), IcoLink, () => Open(4)),
             MakeI(L("Echos im Grundtext"), IcoSchool, OpenEchoes, SyntaxProvider.IsAvailable(r.Book)),

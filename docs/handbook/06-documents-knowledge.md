@@ -235,3 +235,27 @@ Every person has a colour in the text. Tap a name to bring out only that person'
 **Print / PDF** makes a script, **Copy** puts it on the clipboard for a message, and **As document** saves it. From the *Live* tab you can send that document to everyone's phone.
 
 Who speaks where is known for the original text of the whole Bible. The program finds the matching place in your translation by quotation marks, colons and the ends of clauses. In translations without quotation marks a change can be a few words off now and then.
+
+## 6.18 Flow of thought: see the argument of a passage
+
+**Flow of thought** breaks a passage into lines and sets each one under the line it hangs on. The connecting words ("for", "so that", "but") are colored, so you see what is stated, what gives the reason and what is the goal.
+
+**Opening:** *Views → Flow of thought*, or Ctrl+K and "Flow of thought". Type a passage such as `Eph 2:1-10` and choose **Break into lines**. From the reading text: choose the verses, right-click (long press on the phone), then *Study → Show the flow of thought …*.
+
+The program makes a first suggestion from the punctuation and the connecting words. It knows them in English, German, Spanish, French, Russian, Greek and Hebrew; in other languages it goes by the punctuation only. The suggestion is a start, not an interpretation: change whatever you understand differently.
+
+| Button | Key | What it does |
+|---|---|---|
+| New line | Enter | breaks the line at the word you clicked; a double-click on the word does it at once |
+| Append | Backspace | puts the line back into the one above |
+| Outdent, Indent | Shift+Tab, Tab | moves the line with everything that hangs on it |
+| Link | | says what the line adds: reason, purpose, result, contrast, condition, concession, comparison, time, means, explanation or a further thought |
+| Note | | your own words under the line |
+
+The arrow keys go from line to line and from word to word, Ctrl+Z and Ctrl+Y undo and redo.
+
+**More** (three dots at the top): export as a picture, copy as text, save as document, open in text, *Suggest anew* and delete. What you delete can be brought back for 30 days.
+
+**Saving and syncing:** Everything is saved in the vault at once and reaches your other devices through the sync, line by line. The words of the passage are kept as they were in the translation you had open.
+
+The **sentence diagram** (*Study → Sentence diagram*) is something else: it shows the grammar of a single verse.

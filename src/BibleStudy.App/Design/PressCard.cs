@@ -13,7 +13,7 @@ namespace BibleStudy.App;
 /// A card, tile or color dot that is pressed like a button but drawn as a plain border. The mouse and the finger keep their own handlers;
 /// this adds the rest: Tab reaches it, Enter and Space press it, the arrow keys go to its neighbours, and a screen reader calls it a button.
 /// </summary>
-sealed class PressCard : Border
+public class PressCard : Border
 {
     protected override Type StyleKeyOverride => typeof(Border);
 
