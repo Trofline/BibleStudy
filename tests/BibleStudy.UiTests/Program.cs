@@ -3290,7 +3290,7 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
         object? V(string name) => k.GetType().GetProperty(name)!.GetValue(k);
         return ((int)V("Sign")!, (int)V("Start")!, (int)V("End")!, V("Shape") is not null);
     })];
-    int[] Marked(int verse) => [.. Spots(verse).Select(k => k.End - k.Start)];
+    int[] KeyLengths(int verse) => [.. Spots(verse).Select(k => k.End - k.Start)];
     void DoubleClickAt(int verse, int index)
     {
         var r = KeyTb(verse).TextLayout.HitTestTextPosition(index);
@@ -3308,7 +3308,7 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
         Press2(Labelled("Speichern")!);
         var made = keyVault.GetKeywords().Single(k => k.Word == "Bund");
         Check("... its other form in the text is taken along, a longer word is not", made.Forms.Order().SequenceEqual(["Bund", "Bundes"]) && made.Book == "GEN", string.Join(",", made.Forms));
-        Check("... it is marked in every verse", Marked(1).SequenceEqual([4]) && Marked(2).SequenceEqual([4, 6]), string.Join(",", Marked(1).Concat(Marked(2))));
+        Check("... it is marked in every verse", KeyLengths(1).SequenceEqual([4]) && KeyLengths(2).SequenceEqual([4, 6]), string.Join(",", KeyLengths(1).Concat(KeyLengths(2))));
         Check("... with room for its sign before it", Drawn(1).Contains("meinen \u00A0") && Spots(1).All(k => k.Shape && k.Sign < k.Start), Drawn(1));
         // the blanks of the sign are no text of the verse: what is selected behind it stays right
         DoubleClickAt(2, Drawn(2).IndexOf("Zeichen") + 1);
@@ -3322,13 +3322,13 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
         Press2(Labelled("Alle Stellen zeigen")!); Settle(1500);
         Check("... all places are searched", C<TextBox>("SearchBox").Text is { } asked && asked.Contains("Bund") && asked.Contains("in:"), C<TextBox>("SearchBox").Text ?? "");
         C<CheckBox>("KeywordsCheck").IsChecked = false; Settle();
-        Check("... switched off, the text is plain", Marked(1).Length == 0 && !Drawn(1).Contains('\u00A0'), Drawn(1));
+        Check("... switched off, the text is plain", KeyLengths(1).Length == 0 && !Drawn(1).Contains('\u00A0'), Drawn(1));
         C<CheckBox>("KeywordsCheck").IsChecked = true; Settle();
         Call("ShowKeywordEditor", keyVault.GetKeywords().Single(k => k.Word == "Bund")); Settle();
         Press2(Labelled("Löschen")!);
-        Check("... deleted, it is gone from the text", keyVault.GetKeywords().Count == 0 && Marked(2).Length == 0);
+        Check("... deleted, it is gone from the text", keyVault.GetKeywords().Count == 0 && KeyLengths(2).Length == 0);
         Press2(Labelled("Rückgängig")!);
-        Check("... and undone it is back", keyVault.GetKeywords().Count == 1 && Marked(2).Length == 2);
+        Check("... and undone it is back", keyVault.GetKeywords().Count == 1 && KeyLengths(2).Length == 2);
         keyVault.DeleteKeyword(keyVault.GetKeywords()[0].Id); Call("RefreshCells");
     }
     keySettings.EasyMode = wasEasy; Settle(200);
