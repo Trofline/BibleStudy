@@ -37,7 +37,7 @@ Das geht mit **SideStore**. Es signiert die App mit deiner eigenen, kostenlosen 
 
 ## 19.2 Bedienung auf dem Handy
 
-Unten liegt eine Leiste mit fünf Bereichen: **Lesen**, **Suche**, **Werkzeuge**, **Notizen** und **Mehr**. *Werkzeuge* enthält, was du mit dem offenen Kapitel machst: Gelesen, Bericht, Querverweise, *Ansichten* (Graph, Karte, Orte in 3D …), Parallel, Wortstudie, Schriftgröße, Markieren und Anhören. *Notizen* enthält Explorer, Quick Editor, Notizen und Merken. *Mehr* enthält alle anderen Bereiche (Vers, Dokumente, Planen, Zusammen studieren, Einstellungen …), *Gehe zu und Befehle*, Vault, Hilfe und *Mein Feedback*. Eine neue Installation startet im **Einfach-Modus**, der nur das Wichtigste zeigt; ausschalten kannst du ihn unter *Mehr*.
+Unten liegt eine Leiste mit fünf Bereichen: **Lesen**, **Suche**, **Werkzeuge**, **Notizen** und **Mehr**. *Werkzeuge* enthält, was du mit dem offenen Kapitel machst: Gelesen, Bericht, Querverweise, *Ansichten* (Graph, Karte, Orte in 3D …), Parallel, Wortstudie, Schriftgröße, Markieren, Schlüsselwörter und Anhören. *Notizen* enthält Explorer, Quick Editor, Notizen und Merken. *Mehr* enthält alle anderen Bereiche (Vers, Dokumente, Planen, Zusammen studieren, Einstellungen …), *Gehe zu und Befehle*, Vault, Hilfe und *Mein Feedback*. Eine neue Installation startet im **Einfach-Modus**, der nur das Wichtigste zeigt; ausschalten kannst du ihn unter *Mehr*.
 
 - **Wischen** nach links oder rechts blättert das Kapitel um; die Seite folgt dem Finger. Ein Tipp auf den **Titel** oben führt zu einer anderen Stelle.
 - **Antippen** wählt einen Vers, **langes Drücken** öffnet das Menü (am PC: Rechtsklick).

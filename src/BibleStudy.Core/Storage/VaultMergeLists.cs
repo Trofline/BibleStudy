@@ -26,6 +26,8 @@ public sealed partial class VaultStore
         new("reading_paths", "t.name", ["color", "steps", "folder", "grow"]),
         // a spoken note is its sound; its name and its verse can change
         new("voice_notes", "t.uid", ["title", "book", "chapter", "verse"]),
+        // a key word is its word and the book it is for; its forms, its sign and its color can change
+        new("keywords", "t.book||char(1)||lower(t.word)", ["forms", "strongs", "symbol", "color"]),
         // a canvas, its cards and its arrows: deleting is a change like any other ("gone")
         new("canvases", "t.uid", ["title", "gone", "changed"], Stamped: true),
         new("canvas_cards", "t.uid", ["kind", "x", "y", "w", "h", "z", "text", "ref", "color", "gone", "changed"], Stamped: true),
@@ -76,7 +78,7 @@ public sealed partial class VaultStore
     static bool SameValues(object?[] a, object?[] b) => a.Select(v => v?.ToString() ?? "").SequenceEqual(b.Select(v => v?.ToString() ?? ""));
 
     /// <summary>The columns in which the user writes, and those that are a list ("JHN 1;GEN 3"): of two changes neither may be lost.</summary>
-    static readonly HashSet<string> Written = ["note", "notes", "questions"], Listed = ["passages", "steps"], Place = ["book", "chapter", "verse"];
+    static readonly HashSet<string> Written = ["note", "notes", "questions"], Listed = ["passages", "steps", "forms", "strongs"], Place = ["book", "chapter", "verse"];
 
     /// <summary>
     /// An entry without times that both sides changed: what only one side changed is taken from there; words written on both sides are joined, as are lists of passages;

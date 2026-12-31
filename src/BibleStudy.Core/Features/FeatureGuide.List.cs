@@ -186,6 +186,8 @@ public static partial class FeatureGuide
                 K("Legt fest, ob die Farben gleich über dem Text erscheinen, sobald du etwas auswählst.")) { Go = "set:SelectionPopupCheck", Words = "Farbleiste Popup" },
             new("marks-other-translations", K("Markierungen in anderen Übersetzungen"), "Einstellungen › Lesen und Markieren › Markierungen aus anderen Übersetzungen mitzeigen",
                 K("Was du in einer Bibel markierst, erscheint auch in den anderen, wenn der Wortlaut oder die Strong-Nummer gleich ist. Hier schaltest du es ab.")) { Go = "set:ShareMarksCheck" },
+            new("keywords", K("Schlüsselwörter mit Zeichen"), "Markieren › Schlüsselwörter",
+                K("Wähle im Text ein Wort aus und tippe auf das Etikett neben den Farben. Gib ihm ein Zeichen und eine Farbe, dann ist es überall im Buch gekennzeichnet, auf Wunsch in der ganzen Bibel. Ein Tipp auf das Zeichen ändert es wieder.")) { Go = "cmd:keywords", PhoneWhere = "Werkzeuge › Schlüsselwörter", Words = "Symbol Icon Wort hervorheben Leitwort Wiederholung" },
             new("marks-folder", K("Direkt in einen Ordner markieren"), "Vault",
                 K("Klicke oben auf den Namen deines Vaults und wähle einen Ordner. Jede neue Markierung landet dann gleich dort.")) { Go = "cmd:text", Words = "Zielordner" },
             new("undo-mark", K("Markierung rückgängig machen"), "Im Bibeltext",

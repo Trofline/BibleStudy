@@ -242,6 +242,7 @@ public partial class MainWindow
             "trash" => OpenTrash,
             "chiasm" => () => _ = ShowChiasmFinderAsync(),
             "report" => () => _ = ShowChapterReportAsync(),
+            "keywords" => Over(ShowKeywordList),
             "edits" => () => _ = ShowVerseEditsAsync(),
             "translate" => () => _ = ShowTranslateAsync(),
             "graph" => () => _ = ShowGraphAsync(),

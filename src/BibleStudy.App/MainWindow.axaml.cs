@@ -708,7 +708,7 @@ public partial class MainWindow : AppWindow
     FontFamily ScriptureFont => _settings.ReadableText ? new FontFamily("Verdana, Tahoma, Segoe UI, sans-serif") : FontOf(_settings.ReaderFont);
 
     /// <summary>Clickable word range inside a verse cell (for the word study).</summary>
-    sealed record WordSpan(int Start, int End, string[] Strongs, string Word, string? Note = null, Run? Run = null, IBrush? Base = null);
+    sealed record WordSpan(int Start, int End, string[] Strongs, string Word, string? Note = null, Run? Run = null, IBrush? Base = null, Keyword? Key = null);
 
     static string NoteLetter(int i) => i < 26 ? ((char)('a' + i)).ToString() : NoteLetter(i / 26 - 1) + NoteLetter(i % 26);
 
@@ -810,6 +810,9 @@ public partial class MainWindow : AppWindow
         var marks = CellMarks(d, rawText);
         var diffs = DifferingRanges(d, rawText);
         var study = StudyBtn.IsChecked == true;
+        var keywords = KeywordsIn(d, rawText);
+        var signs = keywords.Where(k => KeywordSign.Shape(k.Word.Symbol) is not null).ToDictionary(k => k.Start);
+        var signAt = new Dictionary<int, int>();   // where in the block the sign of a key word stands, by the start of its word
         var spans = new List<WordSpan>();
         var runs = new List<RunMap>();
         var pos = 0;
@@ -869,6 +872,7 @@ public partial class MainWindow : AppWindow
             if (sel is { } sl) { cuts.Add(Math.Clamp(sl.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(sl.End - raw, 0, s.Text.Length)); }
             foreach (var df in diffs) { cuts.Add(Math.Clamp(df.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(df.End - raw, 0, s.Text.Length)); }
             foreach (var line in lines) cuts.Add(Math.Clamp(line.Offset - raw, 0, s.Text.Length));
+            foreach (var start in signs.Keys) cuts.Add(Math.Clamp(start - raw, 0, s.Text.Length));
             if (initial >= 0) { cuts.Add(Math.Clamp(initial - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(initial + 1 - raw, 0, s.Text.Length)); }
             var points = cuts.ToList();
             for (var i = 0; i + 1 < points.Count; i++)
@@ -880,6 +884,15 @@ public partial class MainWindow : AppWindow
                     // a new line of the poem (no text of the verse: RunMap leaves it out)
                     Add(new Run(lines[0].Level > 1 ? IsPhone ? "\n\u00A0\u00A0\u00A0\u00A0" : "\n\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0" : "\n"));
                     lines.RemoveAt(0); mergeable = null;
+                }
+                if (piece.Length > 0 && signs.TryGetValue(from, out var key))
+                {
+                    // room for the sign of a key word (no text of the verse: RunMap leaves it out); a space at which no line breaks, so the sign stays with its word
+                    signAt[from] = pos;
+                    var (blanks, blankSize) = SignRoom(tb.FontFamily, size);
+                    spans.Add(new WordSpan(pos, pos + blanks.Length, [], key.Word.Word, Key: key.Word));
+                    Add(new Run(blanks) { FontSize = blankSize });
+                    mergeable = null;
                 }
                 var isInitial = from == initial && piece.Length == 1;
                 // Neighbouring pieces with the same background are drawn as one run: two backgrounds that touch leave a thin dark seam
@@ -927,7 +940,9 @@ public partial class MainWindow : AppWindow
             raw += s.Text.Length;
         }
         Add(new Run(tb.FlowDirection == FlowDirection.RightToLeft ? "\u200F" : " "));   // (a space at the end would stand before the full stop of an Arabic verse)
-        tb.Tag = new CellInfo(spans, runs, number, t.Id, rawText);
+        var cell = new CellInfo(spans, runs, number, t.Id, rawText);
+        tb.Tag = cell;
+        ShowKeywords(tb, cell, keywords, signAt);
     }
 
     /// <summary>Translucent so the text stays readable on both themes. A mark inside a marked verse (<paramref name="core"/>) is stronger: it is the most important part.</summary>
@@ -995,6 +1010,7 @@ public partial class MainWindow : AppWindow
         if (!grip && span?.Note is null && (_phone || e.Pointer.Type == PointerType.Touch) && NoteNear(tb, cell, e.GetPosition(tb)) is { } near) span = near;
         if (span is not null)
         {
+            if (span.Key is { } key && props.IsLeftButtonPressed && !withKeys) { e.Handled = true; Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowKeywordEditor(key), Avalonia.Threading.DispatcherPriority.Background); return; }   // the sign of a key word
             if (span.Note is not null) ShowFootnote(tb, span);
             else if (StudyBtn.IsChecked == true) _ = ShowStudyAsync(span);
         }

@@ -71,6 +71,7 @@ Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). 
 - **Standard-Markierfarbe.**
 - **Farbe der Untermarkierung:** Akzentfarbe, eine feste Farbe oder eine eigene (**+**).
 - **Markierungen aus anderen Übersetzungen mitzeigen** (gleiche Wörter oder Strong-Nummern).
+- **Schlüsselwörter im Text zeigen** (standardmäßig an, siehe [Kapitel 5](05-notizen-markierungen-lesezeichen.md)).
 - Beim Speichern den **Buchnamen als Tag** vergeben.
 - **Farbbedeutungen:** Gib Farben einen Namen, etwa „Verheißung“ oder „Gebot“.
 - **Klick auf einen Querverweis** öffnet ihn im Zusammenhang in einem neuen Reiter (aus).

@@ -190,6 +190,7 @@ public partial class MainWindow
         // the whole chapter onto the Merkliste, to read it later (lit when it is there)
         var keep = GroupTile(_vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel gemerkt") : L("Kapitel merken"), Geo(IcoBookmark), Hue(chapter.Length, all.Count + 1),
             () => { ShowSheet(null); ToggleChapterBookmark(); }, _vault.IsChapterBookmarked(_curBook, _curChapter));
+        var keyWords = GroupTile(L("Schlüsselwörter …"), Geo(IcoKeyword), Hue(all.Count - 1, all.Count + 1), () => { ShowSheet(null); Dispatcher.UIThread.Post(ShowKeywordList, DispatcherPriority.Background); });
         var parts = Easy
             ? new List<Control>
             {
@@ -200,7 +201,7 @@ public partial class MainWindow
             {
                 SheetGroupTitle(L("Dieses Kapitel")), TileGroup(chapter.Select(Tile).Append(keep)),
                 SheetGroupTitle(L("Ansicht")), TileGroup(view.Select(Tile).Append(size)),
-                SheetGroupTitle(L("Markieren") + " · " + L("Anhören")), TileGroup(mark.Select(Tile)),
+                SheetGroupTitle(L("Markieren") + " · " + L("Anhören")), TileGroup(mark.Select(Tile).Append(keyWords)),
             };
         // the device sync, when it is set up: at hand instead of deep in the settings
         if (_syncCfg.Key is not null)

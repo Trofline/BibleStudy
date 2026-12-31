@@ -581,6 +581,16 @@ public partial class MainWindow
             colors.Children.Add(menuBtn);
             choices.Add((menuBtn, () => menuBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))));
         }
+        // a word: make it a key word
+        if (wholeVerse is null && !Easy && KeywordFromSelection() is { } keyWord)
+        {
+            var keyBtn = new Button { Classes = { "tool" }, Width = 28, Height = 28, Padding = new(0), Margin = new(0, -2, 6, 0), Content = new Icon { Data = Geometry.Parse(IcoKeyword), IconSize = 15 } };
+            ToolTip.SetTip(keyBtn, L("„{0}“ als Schlüsselwort …", keyWord.Word));
+            Avalonia.Automation.AutomationProperties.SetName(keyBtn, L("„{0}“ als Schlüsselwort …", keyWord.Word));
+            keyBtn.Click += (_, _) => { HideSelectionPopup(); ShowKeywordEditor(keyWord); };
+            colors.Children.Add(keyBtn);
+            choices.Add((keyBtn, () => keyBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))));
+        }
         colors.Children.Add(more);
         choices.Add((more, () => more.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent))));
         // the arrow keys walk through the colors, Enter or Space takes one (see VerseKeys); start on the color the verse has, else on the first color

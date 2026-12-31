@@ -119,6 +119,11 @@ public partial class MainWindow
         parts.Add(new DropItem(IconBolt, L("Schnell markieren"), L("Was du auswählst, wird sofort eingefärbt (mittlere Maustaste)"),
             () => QuickMarkBtn.IsChecked = QuickMarkBtn.IsChecked != true, Switch: () => QuickMarkBtn.IsChecked == true));
         parts.Add(new DropItem(IconPalette, L("Farbe fürs Schnellmarkieren"), ColorName(QuickColor()) is { Length: > 0 } n ? n : null, ShowQuickColorFlyout, Trailing: dot));
+        if (!Easy)
+        {
+            parts.Add(L("Schlüsselwörter mit Zeichen"));
+            parts.Add(new DropItem(IcoKeyword, L("Schlüsselwörter …"), L("Ein Wort bekommt überall im Buch dein Zeichen und deine Farbe"), ShowKeywordList));
+        }
         parts.Add(L("Merken"));
         parts.Add(new DropItem(IconBookmark, L("Merken"), L("Lesezeichen auf den Vers, ohne Notiz (Strg+D)"), ToggleBookmark));
         parts.Add(new DropItem(IconBookmark, _vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel nicht mehr merken") : L("Ganzes Kapitel merken"),
