@@ -72,6 +72,7 @@ Choose which cards the start page shows and in which order (arrows). Parts of a 
 - **Default highlight color.**
 - **Sub-highlight color:** accent color, a fixed color or your own (**+**).
 - **Show highlights from other translations** (same words or Strong numbers).
+- **Show key words in the text** (on by default, see [Chapter 5](05-notes-highlights-bookmarks.md)).
 - Assign the **book name as a tag** when saving.
 - **Color meanings:** give colors a name, such as "promise" or "command".
 - **Clicking a cross reference** opens it in context in a new tab (off).

@@ -161,6 +161,8 @@ public sealed class AppSettings
     public string DarkBackground { get; set; } = "Nachtblau";   // one of the dark backgrounds (see MainWindow.Qol)
     /// <summary>Marks made in one translation also show in the others (the same words, or the same Strong numbers).</summary>
     public bool ShareMarksAcrossTranslations { get; set; } = true;
+    /// <summary>The key words (kept in the vault) carry their sign and color in the reading text.</summary>
+    public bool ShowKeywords { get; set; } = true;
     /// <summary>Names of the Bible books in the program: "Auto" (as the translation has them), "de" (German) or "en" (English).</summary>
     public string BookNames { get; set; } = "Auto";
     public List<string> CustomColors { get; set; } = [];

@@ -188,6 +188,8 @@ public static partial class FeatureGuide
                 K("Legt fest, ob die Farben gleich über dem Text erscheinen, sobald du etwas auswählst.")) { Go = "set:SelectionPopupCheck", Words = "Farbleiste Popup" },
             new("marks-other-translations", K("Markierungen in anderen Übersetzungen"), "Einstellungen › Lesen und Markieren › Markierungen aus anderen Übersetzungen mitzeigen",
                 K("Was du in einer Bibel markierst, erscheint auch in den anderen, wenn der Wortlaut oder die Strong-Nummer gleich ist. Hier schaltest du es ab.")) { Go = "set:ShareMarksCheck" },
+            new("keywords", K("Schlüsselwörter mit Zeichen"), "Markieren › Schlüsselwörter",
+                K("Wähle im Text ein Wort aus und tippe auf das Etikett neben den Farben. Gib ihm ein Zeichen und eine Farbe, dann ist es überall im Buch gekennzeichnet, auf Wunsch in der ganzen Bibel. Ein Tipp auf das Zeichen ändert es wieder.")) { Go = "cmd:keywords", PhoneWhere = "Werkzeuge › Schlüsselwörter", Words = "Symbol Icon Wort hervorheben Leitwort Wiederholung" },
             new("marks-folder", K("Direkt in einen Ordner markieren"), "Vault",
                 K("Klicke oben auf den Namen deines Vaults und wähle einen Ordner. Jede neue Markierung landet dann gleich dort.")) { Go = "cmd:text", Words = "Zielordner" },
             new("undo-mark", K("Markierung rückgängig machen"), "Im Bibeltext",
@@ -410,6 +412,8 @@ public static partial class FeatureGuide
                 K("Zeigt die Orte aufgeschnitten, als Grundriss und von Nahem, mit Namen und Maßen. Du kannst sie vergrößern und als Bild weitergeben. „Wieder hineingehen“ führt zurück.")) { Go = "cmd:rooms", Words = "Grundriss Schnitt Nahbild Stiftshütte Tempel Arche" },
             new("canvas", K("Canvas"), "Ansichten › Canvas",
                 K("Eine freie Fläche für Verse, Notizen, Bilder und eigene Karten. Lege sie mit der Leiste unten ab, schiebe sie zurecht und verbinde sie mit Pfeilen.")) { Go = "cmd:canvas", Words = "Pinnwand Mindmap Whiteboard Karten Pfeile" },
+            new("thoughts", K("Gedankengang"), "Ansichten › Gedankengang",
+                K("Zerlegt einen Abschnitt in Zeilen und rückt sie ein: Grund, Absicht, Folge oder Gegensatz siehst du auf einen Blick. Tippe auf ein Wort, um dort zu trennen, und ordne die Zeilen mit der Leiste unten.")) { Go = "cmd:thoughts", Words = "Argumentation Struktur Gliederung Aufbau Logik denn damit aber Bracketing Arcing Textfluss" },
             new("view-window", K("Ansicht in eigenem Fenster"), "Gehe zu › Graph oder Ansicht als Bild in eigenem Fenster",
                 K("Legt den Graph oder die Ansicht, die gerade offen ist, als Bild in ein eigenes Fenster.")) { On = FeatureOn.Computer, Go = "cmd:text", Words = "zweiter Monitor" }),
 

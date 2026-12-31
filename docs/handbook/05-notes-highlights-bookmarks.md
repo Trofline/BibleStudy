@@ -61,6 +61,18 @@ A highlight over several verses stays **one** entry (“4–6”). Highlights al
 
 In the verse menu (right-click) you can put an **own heading** before a verse (not a note). It shows in the reading view, in search and in the Obsidian export.
 
+### Key words with signs
+
+Give a word a **sign** and a **color** once, and it is marked everywhere in the book: the sign (heart, crown, cross, flame …) stands before the word, and the word is lightly tinted and underlined in the color. While reading you see at once where a leading word comes back.
+
+- **Creating one:** select a word in the text and click the **tag** beside the colors. *Highlight → Key words …*, the verse menu and, on a phone, *Tools → Key words …* lead there too.
+- **Forms:** “covenant” and “covenants” belong together. The program suggests the forms that occur in the book; you choose which ones count and can add your own.
+- **Original language:** if the translation has Strong's numbers, every other rendering of the same Hebrew or Greek word can be marked too.
+- **Applies to:** only this book or the whole Bible.
+- **Changing it:** click the sign in the text. There you can also delete the key word or **show all places**.
+
+Key words belong to the vault and are synced with your other devices. Your highlights are not touched. You can hide key words in their list or in the Settings.
+
 ### Folders, tags, categories
 
 Under *Notes → Highlights* (the collection) you organize highlights into **folders** and give them **tags**. The button at the top right shows the highlights of **all vaults** at once (also in the reading text, to look at only) or only those of the active one; the state is kept. If you like, the program assigns the **book name as a tag** when saving (setting). Clicking an entry jumps to the passage.

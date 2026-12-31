@@ -49,6 +49,8 @@ public partial class MainWindow
         };
         ShareMarksCheck.IsChecked = _settings.ShareMarksAcrossTranslations;
         ShareMarksCheck.IsCheckedChanged += async (_, _) => { _settings.ShareMarksAcrossTranslations = ShareMarksCheck.IsChecked == true; SaveSettings(); await RedrawChapterAsync(); };
+        KeywordsCheck.IsChecked = _settings.ShowKeywords;
+        KeywordsCheck.IsCheckedChanged += (_, _) => { _settings.ShowKeywords = KeywordsCheck.IsChecked == true; SaveSettings(); RefreshCells(); };
         SelectionPopupCheck.IsChecked = _settings.SelectionPopup;
         SelectionPopupCheck.IsCheckedChanged += (_, _) => { _settings.SelectionPopup = SelectionPopupCheck.IsChecked == true; SaveSettings(); };
         InitAppearance();

@@ -73,6 +73,7 @@ public partial class MainWindow
         new DropItem(IcoScreen, L("Präsentation"), L("Den gewählten Vers groß auf Beamer oder Fernseher"), () => _ = ProjectChosenVersesAsync()),
         new DropItem(IcoTranslate, L("Meine Übersetzung"), L("Die Bibel selbst aus dem Grundtext übersetzen"), () => _ = ShowTranslateAsync()),
         new DropItem(CanvasView.IcoCanvas, L("Canvas"), L("Verse, Notizen und Bilder auf einer freien Fläche verbinden"), () => _ = ShowWonderAsync(Wonder.Canvas)),
+        new DropItem(ThoughtView.IcoThought, L("Gedankengang"), L("Einen Abschnitt in Zeilen zerlegen und die Argumentation sehen"), () => _ = ShowWonderAsync(Wonder.Thoughts)),
         L("Entdecken"),
         new DropItem("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z M3 12h18 M12 3c2.5 2.5 4 5.5 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.5-4-9s1.5-6.5 4-9z",
             L("Bibel-Globus"), L("Die Reisen von Abraham, Mose und Paulus"), () => _ = ShowWonderAsync(Wonder.Globe)),
@@ -119,6 +120,11 @@ public partial class MainWindow
         parts.Add(new DropItem(IconBolt, L("Schnell markieren"), L("Was du auswählst, wird sofort eingefärbt (mittlere Maustaste)"),
             () => QuickMarkBtn.IsChecked = QuickMarkBtn.IsChecked != true, Switch: () => QuickMarkBtn.IsChecked == true));
         parts.Add(new DropItem(IconPalette, L("Farbe fürs Schnellmarkieren"), ColorName(QuickColor()) is { Length: > 0 } n ? n : null, ShowQuickColorFlyout, Trailing: dot));
+        if (!Easy)
+        {
+            parts.Add(L("Schlüsselwörter mit Zeichen"));
+            parts.Add(new DropItem(IcoKeyword, L("Schlüsselwörter …"), L("Ein Wort bekommt überall im Buch dein Zeichen und deine Farbe"), ShowKeywordList));
+        }
         parts.Add(L("Merken"));
         parts.Add(new DropItem(IconBookmark, L("Merken"), L("Lesezeichen auf den Vers, ohne Notiz (Strg+D)"), ToggleBookmark));
         parts.Add(new DropItem(IconBookmark, _vault.IsChapterBookmarked(_curBook, _curChapter) ? L("Kapitel nicht mehr merken") : L("Ganzes Kapitel merken"),

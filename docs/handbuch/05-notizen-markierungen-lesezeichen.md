@@ -61,6 +61,18 @@ Eine Markierung über mehrere Verse bleibt **ein** Eintrag („4–6“). Markie
 
 Im Vers-Menü (Rechtsklick) kannst du vor einem Vers eine **eigene Überschrift** setzen (keine Notiz). Sie steht im Lesetext, in der Suche und im Obsidian-Export.
 
+### Schlüsselwörter mit Zeichen
+
+Gib einem Wort einmal ein **Zeichen** und eine **Farbe**, dann ist es überall im Buch gekennzeichnet: Vor dem Wort steht das Zeichen (Herz, Krone, Kreuz, Flamme …), das Wort ist leicht getönt und farbig unterstrichen. So siehst du beim Lesen sofort, wo ein Leitwort wiederkehrt.
+
+- **Anlegen:** Wähle im Text ein Wort aus und klicke auf das **Etikett** neben den Farben. Auch *Markieren → Schlüsselwörter …*, das Vers-Menü und am Handy *Werkzeuge → Schlüsselwörter …* führen dorthin.
+- **Formen:** „Bund“ und „Bundes“ gehören zusammen. Das Programm schlägt die Formen vor, die im Buch stehen; du wählst, welche dazugehören, und kannst eigene ergänzen. Wörter wie „Bundeslade“ kommen nur dazu, wenn du sie wählst.
+- **Grundtext:** Hat die Übersetzung Strong-Nummern, kannst du auch jede andere Übersetzung desselben hebräischen oder griechischen Wortes kennzeichnen lassen.
+- **Gilt für:** nur dieses Buch oder die ganze Bibel.
+- **Ändern:** Klick auf das Zeichen im Text. Dort löschst du das Schlüsselwort auch oder lässt dir **alle Stellen zeigen**.
+
+Schlüsselwörter gehören zum Vault und werden mit deinen anderen Geräten abgeglichen. Deine Markierungen bleiben davon unberührt. Ausblenden kannst du sie in der Liste der Schlüsselwörter oder in den Einstellungen.
+
 ### Ordner, Tags, Kategorien
 
 Unter *Notizen → Markierungen* (die Sammlung) ordnest du Markierungen in **Ordner** und versiehst sie mit **Tags**. Der Knopf rechts oben zeigt die Markierungen **aller Vaults** gleichzeitig (auch im Lesetext, nur zum Ansehen) oder nur die des aktiven; der Zustand bleibt gespeichert. Auf Wunsch vergibt das Programm beim Speichern den **Buchnamen als Tag** (Einstellung). Ein Klick auf einen Eintrag springt zur Stelle.

@@ -25,7 +25,7 @@ The complete manual for BibleStudy: every shortcut, every feature, usage, and st
 3. [Search](03-search.md): Misspelt and half-remembered verses, search in your own words, syntax, Strong's numbers, People, Places, Build a search
 4. [Original text, word study and analysis](04-original-text-word-study.md): Strong, lexicons, Morphology, grammar search, Cross-references, own commentaries, My translation
 5. [Notes, Highlights and Bookmarks](05-notes-highlights-bookmarks.md): Handwriting, Explorer, Quick Editor, reading paths, sharing
-6. [Documents and knowledge](06-documents-knowledge.md): Editor, links, folders, Knowledge graph, canvas
+6. [Documents and knowledge](06-documents-knowledge.md): Editor, links, folders, Knowledge graph, canvas, flow of thought
 7. [Planning](07-planning.md): Reading list, to-dos, Prayers, Reading plans, memorization, Languages
 8. [The Sermon editor](08-sermon.md)
 9. [Graphs, Map, Timeline, Globe and Places in 3D](09-graphs-map.md)

@@ -62,6 +62,7 @@ public partial class MainWindow
         [nameof(AppSettings.SelectWholeWords)] = () => SelectModeBox.SelectedIndex = _settings.SelectWholeWords ? 0 : 1,
         [nameof(AppSettings.BookNames)] = () => BookNamesBox.SelectedIndex = _settings.BookNames switch { "de" => 1, "en" => 2, _ => 0 },
         [nameof(AppSettings.ShareMarksAcrossTranslations)] = () => ShareMarksCheck.IsChecked = _settings.ShareMarksAcrossTranslations,
+        [nameof(AppSettings.ShowKeywords)] = () => KeywordsCheck.IsChecked = _settings.ShowKeywords,
         [nameof(AppSettings.SelectionPopup)] = () => SelectionPopupCheck.IsChecked = _settings.SelectionPopup,
         [nameof(AppSettings.XrefClickOpensTab)] = () => XrefTabCheck.IsChecked = _settings.XrefClickOpensTab,
         [nameof(AppSettings.ShowStepLexicon)] = () => ShowStepCheck.IsChecked = _settings.ShowStepLexicon,

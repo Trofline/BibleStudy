@@ -150,7 +150,7 @@ public partial class MainWindow
     }
 
     /// <summary>A short label that gets a little smaller where its word is too long for its place ("Herramientas", "Копировать"), instead of ending in "…".</summary>
-    static Control Fitted(TextBlock label) =>
+    internal static Control Fitted(TextBlock label) =>
         label.TextWrapping != TextWrapping.NoWrap ? label : new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Center, Child = label };
 
     /// <summary>A row of action tiles, evenly spread over the width (they wrap into a second row when the panel is narrow).</summary>

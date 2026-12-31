@@ -37,7 +37,7 @@ This works with **SideStore**. It signs the app with your own free Apple ID and 
 
 ## 19.2 Using it on the phone
 
-At the bottom is a bar with five areas: **Read**, **Search**, **Tools**, **Notes** and **More**. *Tools* holds what you do with the open chapter: read, report, cross-references, *Views* (graph, map, places in 3D …), Parallel, word study, font size, highlighting and listening. *Notes* holds the Explorer, Quick Editor, notes and bookmarks. *More* holds all other areas (verse, documents, planning, studying together, settings …), *Go to and commands*, vault, help and *My feedback*. A new installation starts in **simple mode**, which shows only the essentials; switch it off under *More*.
+At the bottom is a bar with five areas: **Read**, **Search**, **Tools**, **Notes** and **More**. *Tools* holds what you do with the open chapter: read, report, cross-references, *Views* (graph, map, places in 3D …), Parallel, word study, font size, highlighting, key words and listening. *Notes* holds the Explorer, Quick Editor, notes and bookmarks. *More* holds all other areas (verse, documents, planning, studying together, settings …), *Go to and commands*, vault, help and *My feedback*. A new installation starts in **simple mode**, which shows only the essentials; switch it off under *More*.
 
 - **Swipe** left or right to turn the chapter; the page follows your finger. A tap on the **title** at the top goes to another passage.
 - **Tap** selects a verse, **long press** opens the menu (on the PC: right click).

@@ -92,12 +92,12 @@ public partial class MainWindow
         // an open document is saved into the vault it belongs to, before the other vault takes over
         // (saved afterwards it went into the new vault and could overwrite a document there that has the same number)
         if (!alreadySaved) { CloseEditor(); CloseDocument(); SaveNoteDraft(); SaveSermonBeforeVaultChange(); }
-        LeaveCanvases();
+        LeaveCanvases(); WonderPane.OpenedThoughts?.Leave();
         HideUndoToast();   // its "undo" belongs to the vault left now: in the other one it would restore something else
         EndQueueRun();   // what was read goes off the list of the vault it was read in
         _noteRef = null; LoadNote("");
         _vault = OpenVault(name);
-        CanvasVaultChanged();
+        CanvasVaultChanged(); WonderPane.OpenedThoughts?.VaultChanged();
         RefreshHiddenXrefs();
         if (!IsGuestVault(name)) { _settings.Vault = name; SaveSettings(); }   // a guest vault is never the one that opens next time
         _read = _vault.GetReadChapters();
@@ -238,6 +238,7 @@ public partial class MainWindow
         LoadChapterBookmarks();
         _chapterMarks = _vault.GetMarks(_curBook, _curChapter);
         _markPlaces = _vault.GetMarkPlaces();
+        LoadKeywords();
         _wholeMarks = [];
         foreach (var m in _chapterMarks.Where(m => m.WholeVerse))   // a mark of several verses colors each of them
             for (var v = m.Ref.Verse; v <= m.LastVerse; v++) _wholeMarks[v] = m.Color;

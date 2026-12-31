@@ -45,12 +45,13 @@ public class ReaderTextBlock : SelectableTextBlock
     protected override void RenderTextLayout(DrawingContext context, Point origin)
     {
         if (Inlines?.Any(i => i is InkRun) == true) DrawInk(context, origin);
+        if (Keywords.Count > 0) DrawKeywords(context, origin);
         base.RenderTextLayout(context, origin);
     }
 
     void DrawInk(DrawingContext context, Point origin)
     {
-        // neighbouring pieces of one mark are one stroke (a footnote letter between them does not lift the pen, the end of a line of a poem does)
+        // neighbouring pieces of one mark are one stroke (a footnote letter or the sign of a key word between them does not lift the pen, the end of a line of a poem does)
         var strokes = new List<(InkRun Run, int Start, int End)>();
         var at = 0;
         foreach (var inline in Inlines!)
@@ -58,7 +59,7 @@ public class ReaderTextBlock : SelectableTextBlock
             if (inline is not Run { Text: { } text }) { at++; continue; }
             if (inline is InkRun ink)
             {
-                if (strokes.Count > 0 && strokes[^1] is var last && last.Run.MarkId == ink.MarkId && last.Run.Core == ink.Core && at - last.End <= 3 && !_breaks.Contains(last.End)) strokes[^1] = (last.Run, last.Start, at + text.Length);
+                if (strokes.Count > 0 && strokes[^1] is var last && last.Run.MarkId == ink.MarkId && last.Run.Core == ink.Core && at - last.End <= 8 && !_breaks.Contains(last.End)) strokes[^1] = (last.Run, last.Start, at + text.Length);
                 else strokes.Add((ink, at, at + text.Length));
             }
             else if (text.Length > 0 && text[0] == '\n') _breaks.Add(at);
@@ -87,6 +88,35 @@ public class ReaderTextBlock : SelectableTextBlock
     }
 
     readonly HashSet<int> _breaks = [];
+
+    // ---- key words -------------------------------------------------------------------------------------------
+
+    /// <summary>The key words of the verse (see MainWindow.Keywords), from left to right.</summary>
+    internal IReadOnlyList<KeywordSpot> Keywords = [];
+
+    /// <summary>How large the sign before a key word is, and the room it takes with the gap to the word.</summary>
+    internal static (double Size, double Room) SignOf(double fontSize) => (Math.Round(fontSize * 0.68), Math.Round(fontSize * 0.68) + Math.Round(fontSize * 0.16));
+
+    void DrawKeywords(DrawingContext context, Point origin)
+    {
+        using var smooth = context.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Antialias });
+        var font = new Typeface(FontFamily, FontStyle, FontWeight);
+        var rtl = FlowDirection == Avalonia.Media.FlowDirection.RightToLeft;
+        var (size, _) = SignOf(FontSize);
+        foreach (var k in Keywords)
+        {
+            var lines = MarkerInk.Lines(TextLayout, k.Shape is null ? k.Start : k.Sign, k.End - (k.Shape is null ? k.Start : k.Sign), font, FontSize);
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i].Translate(origin).Inflate(new Thickness(0, 0, 1, 0));
+                context.DrawRectangle(k.Ground, null, line, 4, 4);
+                context.DrawRectangle(k.Ink, null, new Rect(line.X + 1, line.Bottom - 2, Math.Max(1, line.Width - 2), 2), 1, 1);
+                if (i > 0 || k.Shape is not { } shape) continue;
+                var x = rtl ? line.Right - size - 2 : line.X + 2;
+                KeywordSign.Draw(context, shape, k.Ink, new Rect(x, line.Y + (line.Height - size) / 2 - 0.5, size, size));
+            }
+        }
+    }
 
     bool HasEmbeddedControls()
     {

@@ -119,6 +119,7 @@ public partial class MainWindow
         if (_settings.ShowSlides.Count > 0) yield return C(L("Meine Folien zeigen, von vorn"), () => ShowOwnSlideAsync(0), IcoScreen);
         yield return C(L("Mit verteilten Rollen lesen"), () => { OpenRolesHere(); return Task.CompletedTask; }, IcoChat);
         yield return C(L("In allen Materialien suchen"), () => { Work("Material", MaterialsTab); Dispatcher.UIThread.Post(() => _matSearchBox?.Focus(), DispatcherPriority.Background); return Task.CompletedTask; }, IcoFind);
+        yield return C(L("Schlüsselwörter …"), () => { ShowKeywordList(); return Task.CompletedTask; }, IcoKeyword) with { Sub = L("Ein Wort bekommt überall im Buch dein Zeichen und deine Farbe") };
         yield return C(L("Geänderte Verse"), () => ShowVerseEditsAsync(), IcoEditVerse) with { Sub = L("Verse dieser Bibel, die du anders formuliert hast") };
         yield return C(L("Meine Übersetzung"), () => ShowTranslateAsync(), IcoTranslate) with { Sub = L("Die Bibel selbst aus dem Grundtext übersetzen") };
         yield return C(L("Satzdiagramm"), () => Side(SentenceTab), IcoHash);
@@ -133,6 +134,7 @@ public partial class MainWindow
         yield return C(L("Vers-Übersicht öffnen"), () => Side(GuideTab), IcoPassage);
         yield return C(L("Wissensgraph"), () => { ShowKnowledgeGraph(); return Task.CompletedTask; }, IcoLink);
         yield return C(L("Canvas"), () => ShowWonderAsync(Wonder.Canvas), CanvasView.IcoCanvas);
+        yield return C(L("Gedankengang"), () => ShowWonderAsync(Wonder.Thoughts), ThoughtView.IcoThought) with { Sub = L("Einen Abschnitt in Zeilen zerlegen und die Argumentation sehen") };
         yield return C(L("Design wechseln (hell/dunkel)"), () => { ThemeBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); return Task.CompletedTask; }, "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z");
         if (!IsPhone) yield return C(L("Fokus-Modus (nur Text)"), () => { ToggleFocusMode(); return Task.CompletedTask; });
         yield return C(L("Vers mit Stelle kopieren"), CopyVerseAsync, IcoCopy);
