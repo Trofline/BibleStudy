@@ -780,6 +780,7 @@
                         <WrapPanel x:Name="SubMarkPanel" KeyboardNavigation.TabNavigation="Once" />
                         <CheckBox x:Name="JesusRedCheck" Content="Worte Jesu farbig hervorheben" />
                         <CheckBox x:Name="JesusFromKjvCheck" />
+                        <CheckBox x:Name="OldWordsCheck" />
                         <WrapPanel x:Name="JesusColorPanel" KeyboardNavigation.TabNavigation="Once" />
                         <CheckBox x:Name="HighContrastCheck" />
                         <WrapPanel x:Name="FontPanel" />

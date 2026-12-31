@@ -59,6 +59,7 @@ public partial class MainWindow
 
     void InitSelection()
     {
+        InitOldWords();
         ReaderScroll.AddHandler(PointerMovedEvent, OnSelPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         ReaderScroll.AddHandler(PointerReleasedEvent, OnSelPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
         ReaderScroll.AddHandler(PointerCaptureLostEvent, (_, _) => EndDrag(false), RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -257,7 +258,7 @@ public partial class MainWindow
         else if (!d.Moved)
         {
             ClearTextSelection(true);
-            if (finished) SelectMarkAt(d.Anchor, d.AnchorRaw);   // a plain click on marked words opens the colors for that mark: change it or take it away
+            if (finished && !ExplainOldWordAt(d.Anchor, d.Start)) SelectMarkAt(d.Anchor, d.AnchorRaw);   // a plain click on marked words opens the colors for that mark: change it or take it away
         }
     }
 

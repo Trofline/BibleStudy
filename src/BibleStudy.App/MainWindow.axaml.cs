@@ -717,7 +717,11 @@ public partial class MainWindow : AppWindow
     sealed record RunMap(int Tb, int Raw, int Len);
 
     /// <summary>Everything the pointer handlers need to know about one verse cell.</summary>
-    sealed record CellInfo(List<WordSpan> Spans, List<RunMap> Runs, int Verse, string TranslationId, string RawText);
+    sealed record CellInfo(List<WordSpan> Spans, List<RunMap> Runs, int Verse, string TranslationId, string RawText)
+    {
+        /// <summary>The old words of the KJV in the verse, by their place in the plain text (see MainWindow.OldWords.cs).</summary>
+        public IReadOnlyList<OldWordPlace> Old { get; init; } = [];
+    }
 
     /// <summary>What a verse cell is made of, kept so it can be drawn again on its own (new marks, a selection, a note) without building the chapter anew.</summary>
     sealed record CellData(Verse V, int Number, TranslationInfo T, int Size, bool HasNote, IReadOnlyDictionary<int, (string Letter, string Text)>? Notes, int Col, bool Foreign);
@@ -810,6 +814,7 @@ public partial class MainWindow : AppWindow
         var rawText = MarkLogic.RawText(v.Segments);
         var marks = CellMarks(d, rawText);
         var diffs = DifferingRanges(d, rawText);
+        var olds = OldWordsOf(d, rawText);
         var study = StudyBtn.IsChecked == true;
         var keywords = KeywordsIn(d, rawText);
         var signs = keywords.Where(k => KeywordSign.Shape(k.Word.Symbol) is not null).ToDictionary(k => k.Start);
@@ -845,7 +850,7 @@ public partial class MainWindow : AppWindow
             spans.Add(new WordSpan(pos, pos + sign.Text!.Length, [], "°", L("Hier nicht darstellbar: {0}", string.Join("; ", unplaced.Select(m => "„" + Shorten(m.Text, 60) + "“")))));
             Add(sign);
         }
-        (Run Run, object? Mark, bool Selected, bool Jesus)? mergeable = null;
+        (Run Run, object? Mark, bool Selected, bool Jesus, OldWordPlace? Old)? mergeable = null;
         var lines = PoetryOf(d, rawText);
         if (_settings.Justify) tb.TextAlignment = lines.Count > 0 ? TextAlignment.Start : TextAlignment.Justify;
         var initial = InitialOf(d, rawText);   // the large first letter of the chapter: where it stands in the text, -1 = none
@@ -872,6 +877,7 @@ public partial class MainWindow : AppWindow
             foreach (var m in marks) { cuts.Add(Math.Clamp(m.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(m.End - raw, 0, s.Text.Length)); }
             if (sel is { } sl) { cuts.Add(Math.Clamp(sl.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(sl.End - raw, 0, s.Text.Length)); }
             foreach (var df in diffs) { cuts.Add(Math.Clamp(df.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(df.End - raw, 0, s.Text.Length)); }
+            foreach (var o in olds) { cuts.Add(Math.Clamp(o.Start - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(o.End - raw, 0, s.Text.Length)); }
             foreach (var line in lines) cuts.Add(Math.Clamp(line.Offset - raw, 0, s.Text.Length));
             foreach (var start in signs.Keys) cuts.Add(Math.Clamp(start - raw, 0, s.Text.Length));
             if (initial >= 0) { cuts.Add(Math.Clamp(initial - raw, 0, s.Text.Length)); cuts.Add(Math.Clamp(initial + 1 - raw, 0, s.Text.Length)); }
@@ -900,11 +906,12 @@ public partial class MainWindow : AppWindow
                 // between them (their edges are anti-aliased). Not while the word study is on: there every word is painted on its own.
                 var selected = sel is { } sq && piece.Length > 0 && sq.Start <= from && sq.End >= from + piece.Length;
                 var markHere = selected ? null : marks.LastOrDefault(m => m.Start <= from && m.End >= from + piece.Length);
+                var old = olds.Count == 0 ? null : olds.FirstOrDefault(o => o.Start <= from && o.End >= from + piece.Length);
                 // plain words (no mark, no selection, no difference) join too: a Bible with Strong's numbers has one piece per word, and each
                 // run is an element of its own that is styled and attached (Psalm 119 took 117 ms to build on a fast computer, several times
                 // that on a phone). Avalonia shapes neighbouring runs of the same font together anyway, so the letters are the same.
                 var plain = !selected && markHere is null && !(piece.Length > 0 && diffs.Any(x => x.Start <= from && x.End >= from + piece.Length));
-                if (!study && !isInitial && (selected || markHere is not null || plain) && mergeable is { } mg && mg.Selected == selected && ReferenceEquals(mg.Mark, markHere) && mg.Jesus == s.WordsOfJesus && piece.Length > 0)
+                if (!study && !isInitial && (selected || markHere is not null || plain) && mergeable is { } mg && mg.Selected == selected && ReferenceEquals(mg.Mark, markHere) && ReferenceEquals(mg.Old, old) && mg.Jesus == s.WordsOfJesus && piece.Length > 0)
                 {
                     mg.Run.Text += piece;
                     pos += piece.Length;
@@ -914,7 +921,7 @@ public partial class MainWindow : AppWindow
                 }
                 var inked = !study && !selected && markHere is not null ? new InkRun(piece) { Ink = HighlightBrush(markHere.Mark.Color, markHere.Core), Core = markHere.Core, MarkId = markHere.Mark.Id } : null;   // a stroke of the marker
                 var run = inked ?? new Run(piece);
-                mergeable = isInitial ? null : (selected || markHere is not null || plain && !study) ? (run, markHere, selected, s.WordsOfJesus) : null;
+                mergeable = isInitial ? null : (selected || markHere is not null || plain && !study) ? (run, markHere, selected, s.WordsOfJesus, old) : null;
                 if (s.WordsOfJesus && _settings.JesusRed && Color.TryParse(_settings.JesusColor, out var jesusColor)) run.Foreground = new SolidColorBrush(jesusColor);
                 else if (s.WordsOfJesus && _settings.JesusRed) run.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("BsJesus"));
                 if (sel is { } sp && piece.Length > 0 && sp.Start <= from && sp.End >= from + piece.Length) run.Background = SelectionBrush();
@@ -930,6 +937,7 @@ public partial class MainWindow : AppWindow
                     spans.Add(new WordSpan(pos, pos + piece.Length, [.. s.Strongs], s.Text, null, run, run.Background));
                     if (study) run.TextDecorations = s.Estimated ? EstimatedUnderline : TextDecorations.Underline;
                 }
+                if (old is not null && !isInitial && !(run.TextDecorations == EstimatedUnderline && !study)) run.TextDecorations = OldWordLine();
                 if (isInitial)
                 {
                     run.FontSize = Math.Round(size * 2.15); run.FontFamily = UiSerif; run.FontWeight = FontWeight.SemiBold;
@@ -941,7 +949,7 @@ public partial class MainWindow : AppWindow
             raw += s.Text.Length;
         }
         Add(new Run(tb.FlowDirection == FlowDirection.RightToLeft ? "\u200F" : " "));   // (a space at the end would stand before the full stop of an Arabic verse)
-        var cell = new CellInfo(spans, runs, number, t.Id, rawText);
+        var cell = new CellInfo(spans, runs, number, t.Id, rawText) { Old = olds };
         tb.Tag = cell;
         ShowKeywords(tb, cell, keywords, signAt);
     }

@@ -57,6 +57,7 @@ Wähle, welche Karten die Startseite zeigt und in welcher Reihenfolge (Pfeile). 
 - **Überschriften:** welche gezeigt werden (deine eigenen, die der Übersetzung, beide oder keine) und wie groß.
 - **Worte Jesu** farbig hervorheben, mit eigener Farbe (unabhängig vom Farbschema; eigene Farben mit **+**).
 - **Worte Jesu ergänzen**: Bei Übersetzungen, die die Worte Jesu nicht selbst kennzeichnen (viele importierte Bibeln), werden sie aus der KJV geschätzt. Ganz rote Verse werden ganz rot, bei teilweise roten Versen zählt der Text in Anführungszeichen. Kennzeichnet eine Übersetzung nur Bruchstücke der Sätze (die englische BSB), werden sie genauso vervollständigt. Das ist eine Schätzung und kann an den Rändern danebenliegen. Kennzeichnet die importierte Datei die Worte Jesu selbst (OSIS, USFM, USX, Zefania, e-Sword, MySword, EPUB, Word, Webseiten), wird ihre Markierung genommen.
+- **Alte Wörter der King-James-Bibel erklären**: Ein feiner gepunkteter Strich zeigt Wörter, die 1611 etwas anderes hießen als heute (siehe [Lesen](02-lesen.md)). Beta, nicht alles ist geprüft: am Anfang ausgeschaltet, beim Einschalten kommt eine Warnung.
 - **Hebräisch:** Vokalzeichen und Akzentzeichen (Kantillation) ein-/ausblenden.
 - **Wortbedeutungen übersetzen** in deine Sprache (KI).
 - **STEPBible-Kurzlexikon** unter den Strong-Einträgen anzeigen.
