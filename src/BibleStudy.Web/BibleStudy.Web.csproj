@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>BibleStudy.App</RootNamespace>
     <AssemblyName>BibleStudy.App</AssemblyName>
-    <Version>2.1.1</Version>
+    <Version>2.2.0</Version>
     <Product>BibleStudy</Product>
     <Authors>Trofline</Authors>
     <DefineConstants>$(DefineConstants);MOBILE</DefineConstants>
