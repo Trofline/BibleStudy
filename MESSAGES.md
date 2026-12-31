@@ -33,3 +33,61 @@ Der Text auf Deutsch.
 - To take a message back, delete it here. / Zum Zurücknehmen hier löschen.
 - This file is public: no passwords, keys or private things. / Diese Datei ist öffentlich: keine Passwörter oder Privates.
 -->
+
+# SideStore is not working right now
+id: sidestore-outage-2026-12
+until: 2027-01-14
+for: iphone
+
+SideStore, the app that installs and renews BibleStudy on your iPhone, is currently not working properly: signing in with your Apple ID can fail, even with the correct password. **This is not caused by BibleStudy or by your iPhone.**
+
+The SideStore developers are already working on a fix. We expect it in the next few days.
+
+Until then:
+- **Do not delete BibleStudy or SideStore.** Your notes and highlights are stored in the app.
+- Do not keep trying to sign in, and do not change your Apple password because of this error.
+- Once the fix is out, update SideStore and renew BibleStudy as usual.
+
+## de: SideStore funktioniert gerade nicht
+
+SideStore, die App, die BibleStudy auf deinem iPhone installiert und verlängert, funktioniert momentan nicht richtig: Die Anmeldung mit deiner Apple-ID kann fehlschlagen, auch mit richtigem Passwort. **Das liegt nicht an BibleStudy und nicht an deinem iPhone.**
+
+Die Entwickler von SideStore arbeiten schon an einer Lösung. Wir erwarten sie in den nächsten paar Tagen.
+
+Bis dahin:
+- **Lösche BibleStudy und SideStore nicht.** Deine Notizen und Markierungen liegen in der App.
+- Versuche die Anmeldung nicht immer wieder und ändere wegen dieses Fehlers nicht dein Apple-Passwort.
+- Sobald die Lösung da ist, aktualisiere SideStore und verlängere BibleStudy wie gewohnt.
+
+## es: SideStore no funciona en este momento
+
+SideStore, la app que instala y renueva BibleStudy en tu iPhone, no funciona bien en este momento: el inicio de sesión con tu Apple ID puede fallar, incluso con la contraseña correcta. **No se debe a BibleStudy ni a tu iPhone.**
+
+Los desarrolladores de SideStore ya están trabajando en una solución. La esperamos en los próximos días.
+
+Hasta entonces:
+- **No borres BibleStudy ni SideStore.** Tus notas y marcas están guardadas en la app.
+- No intentes iniciar sesión una y otra vez ni cambies tu contraseña de Apple por este error.
+- Cuando salga la solución, actualiza SideStore y renueva BibleStudy como siempre.
+
+## fr: SideStore ne fonctionne pas en ce moment
+
+SideStore, l’app qui installe et renouvelle BibleStudy sur votre iPhone, ne fonctionne pas correctement en ce moment : la connexion avec votre identifiant Apple peut échouer, même avec le bon mot de passe. **Cela ne vient ni de BibleStudy ni de votre iPhone.**
+
+Les développeurs de SideStore travaillent déjà à une solution. Nous l’attendons dans les prochains jours.
+
+D’ici là :
+- **Ne supprimez ni BibleStudy ni SideStore.** Vos notes et vos surlignages sont enregistrés dans l’app.
+- N’essayez pas de vous connecter sans cesse et ne changez pas votre mot de passe Apple à cause de cette erreur.
+- Dès que la solution est disponible, mettez SideStore à jour et renouvelez BibleStudy comme d’habitude.
+
+## ru: SideStore сейчас не работает
+
+SideStore, приложение, которое устанавливает и продлевает BibleStudy на вашем iPhone, сейчас работает с ошибками: вход с Apple ID может не удаваться даже с правильным паролем. **Причина не в BibleStudy и не в вашем iPhone.**
+
+Разработчики SideStore уже работают над исправлением. Мы ожидаем его в ближайшие дни.
+
+До тех пор:
+- **Не удаляйте BibleStudy и SideStore.** Ваши заметки и выделения хранятся в приложении.
+- Не пытайтесь войти снова и снова и не меняйте пароль Apple из-за этой ошибки.
+- Когда исправление выйдет, обновите SideStore и продлите BibleStudy как обычно.

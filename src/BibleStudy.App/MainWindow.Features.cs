@@ -255,6 +255,7 @@ public partial class MainWindow
             "art" => () => _ = ShowWonderAsync(Wonder.Art),
             "rooms" => () => _ = ShowWonderAsync(Wonder.Rooms),
             "canvas" => () => _ = ShowWonderAsync(Wonder.Canvas),
+            "thoughts" => () => _ = ShowWonderAsync(Wonder.Thoughts),
             "knowledge" => ShowKnowledgeGraph,
             "timer" => () => ShowTimerFlyout(ClockChip.IsVisible ? ClockChip : StatusBar),
             "present" => () => _ = ProjectChosenVersesAsync(),

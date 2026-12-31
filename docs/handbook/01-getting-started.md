@@ -121,7 +121,7 @@ On a **Mac** the window buttons are at the top left as usual, and all important 
 
 - **Read** marks the chapter as read.
 - **Cross-references** shows them in the text and as threads beside it.
-- **Views** opens Graph, Map, Timeline, Family tree, Presentation, My translation and Canvas, and under *Discover* the Bible globe, From Adam to Jesus, My artwork and Places in 3D.
+- **Views** opens Graph, Map, Timeline, Family tree, Presentation, My translation, Canvas and Flow of thought, and under *Discover* the Bible globe, From Adam to Jesus, My artwork and Places in 3D.
 - **Parallel** adds further translations, **Word study** makes words with a Strong's number clickable.
 - **Listen** reads aloud or plays the audio Bible.
 - **Highlight** holds the colors, quick marking and bookmarks.

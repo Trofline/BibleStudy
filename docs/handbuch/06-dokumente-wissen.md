@@ -235,3 +235,27 @@ Jede Person hat im Text eine Farbe. Tippe auf einen Namen, um nur ihren Text her
 **Drucken / PDF** macht ein Rollenheft, **Kopieren** legt den Text für eine Nachricht in die Zwischenablage, und **Als Dokument** speichert ihn. Dieses Dokument kannst du im Reiter *Live* allen auf die Handys schicken.
 
 Wer wo spricht, ist für den Grundtext der ganzen Bibel bekannt. Die passende Stelle in deiner Übersetzung findet das Programm an Anführungszeichen, Doppelpunkten und Satzgrenzen. In Übersetzungen ohne Anführungszeichen kann ein Wechsel einmal um ein paar Wörter danebenliegen.
+
+## 6.18 Gedankengang: die Argumentation eines Abschnitts sehen
+
+Der **Gedankengang** zerlegt einen Abschnitt in Zeilen und rückt jede unter die Zeile, an der sie hängt. Die Verbindungswörter („denn“, „damit“, „aber“) sind farbig. So siehst du, was die Aussage ist, was sie begründet und worauf sie zielt.
+
+**Öffnen:** *Ansichten → Gedankengang* oder Strg+K und „Gedankengang“. Gib eine Stelle wie `Eph 2,1-10` ein und wähle **In Zeilen zerlegen**. Aus dem Lesetext: Verse auswählen, Rechtsklick (am Handy lange drücken), dann *Studium → Gedankengang zeigen …*.
+
+Das Programm macht einen ersten Vorschlag aus Satzzeichen und Verbindungswörtern. Es kennt sie auf Deutsch, Englisch, Spanisch, Französisch, Russisch, Griechisch und Hebräisch; in anderen Sprachen richtet es sich nur nach den Satzzeichen. Der Vorschlag ist ein Anfang, keine Auslegung: Ändere, was du anders verstehst.
+
+| Knopf | Taste | Wirkung |
+|---|---|---|
+| Neue Zeile | Enter | trennt vor dem angeklickten Wort; ein Doppelklick auf das Wort trennt sofort |
+| Anhängen | Rücktaste | holt die Zeile in die darüber zurück |
+| Ausrücken, Einrücken | Umschalt+Tab, Tab | verschiebt die Zeile mit allem, was daran hängt |
+| Verbindung | | sagt, was die Zeile beiträgt: Grund, Absicht, Folge, Gegensatz, Bedingung, Einräumung, Vergleich, Zeitpunkt, Mittel und Weg, Erklärung oder ein weiterer Gedanke |
+| Notiz | | eigene Worte unter der Zeile |
+
+Die Pfeiltasten gehen von Zeile zu Zeile und von Wort zu Wort, Strg+Z und Strg+Y machen rückgängig und wiederholen.
+
+**Mehr** (drei Punkte oben): als Bild exportieren, als Text kopieren, als Dokument speichern, im Text öffnen, *Neu vorschlagen* und löschen. Gelöschtes kannst du 30 Tage lang zurückholen.
+
+**Speichern und Synchronisieren:** Alles wird sofort im Vault gespeichert und kommt über die Synchronisation Zeile für Zeile auf deine anderen Geräte. Der Wortlaut bleibt so, wie er in der Übersetzung stand, die gerade offen war.
+
+Das **Satzdiagramm** (*Studium → Satzdiagramm*) ist etwas anderes: Es zeigt die Grammatik eines einzelnen Verses.

@@ -8,7 +8,7 @@ A **vault** is a single file (SQLite) holding everything personal in a study pro
 - Notes and bookmarks,
 - Documents (including sermons),
 - Reading list, to-dos, prayers,
-- Memory verses, your own cross-references, reading paths, canvases.
+- Memory verses, your own cross-references, reading paths, canvases, flows of thought.
 
 What you have **read** is not tied to a vault: it counts for all vaults together.
 

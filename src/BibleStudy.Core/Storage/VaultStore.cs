@@ -124,6 +124,7 @@ public sealed partial class VaultStore : SqliteDb
         InitReadingPaths();
         InitCanvas();
         InitKeywords();
+        InitThoughts();
         Exec("CREATE TABLE IF NOT EXISTS material_marks(id INTEGER PRIMARY KEY, path TEXT NOT NULL, name TEXT NOT NULL, block INT, start_off INT, text TEXT NOT NULL, color TEXT, note TEXT, created TEXT)");
         InitMaterialSync();
         // links from older versions lead by title: they get the number of their document
@@ -654,7 +655,7 @@ public sealed partial class VaultStore : SqliteDb
     /// </summary>
     public void Wipe()
     {
-        InTransaction(0, [.. new[] { "notes", "read_chapters", "folders", "marks", "mark_tags", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "prayers", "bookmarks", "last_position", "headings", "mark_places", "studies", "reading_paths", "trash", "material_marks", "material_gone", "images", "voice_notes", "canvases", "canvas_cards", "canvas_arrows", "keywords", "versions", "moved_out" }
+        InTransaction(0, [.. new[] { "notes", "read_chapters", "folders", "marks", "mark_tags", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "prayers", "bookmarks", "last_position", "headings", "mark_places", "studies", "reading_paths", "trash", "material_marks", "material_gone", "images", "voice_notes", "canvases", "canvas_cards", "canvas_arrows", "thoughts", "thought_lines", "keywords", "versions", "moved_out" }
             .Select(table => $"DELETE FROM {table}")]);
         SharedRead?.Clear();
     }

@@ -32,6 +32,9 @@ public sealed partial class VaultStore
         new("canvases", "t.uid", ["title", "gone", "changed"], Stamped: true),
         new("canvas_cards", "t.uid", ["kind", "x", "y", "w", "h", "z", "text", "ref", "color", "gone", "changed"], Stamped: true),
         new("canvas_arrows", "t.uid", ["a", "b", "text", "color", "ends", "gone", "changed"], Stamped: true),
+        // the structure of a passage and its lines; the words of the passage never change
+        new("thoughts", "t.uid", ["title", "gone", "changed"], Stamped: true),
+        new("thought_lines", "t.uid", ["level", "kind", "text", "gone", "changed"], Stamped: true),
     ];
 
     sealed record ListRow(long Id, object?[] Values);

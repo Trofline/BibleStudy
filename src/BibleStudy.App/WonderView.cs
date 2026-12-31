@@ -2,12 +2,12 @@ using Avalonia.Controls;
 
 namespace BibleStudy.App;
 
-public enum Wonder { Globe, Lineage, Art, Rooms, Canvas, Translate }
+public enum Wonder { Globe, Lineage, Art, Rooms, Canvas, Translate, Thoughts }
 
-/// <summary>One page of the main area for the globe of the journeys, the line from Adam to Jesus, the personal picture, the places in 3D, the canvases and the own translation; each is built when it is first opened.</summary>
+/// <summary>One page of the main area for the globe of the journeys, the line from Adam to Jesus, the personal picture, the places in 3D, the canvases, the own translation and the structures of passages; each is built when it is first opened.</summary>
 public sealed class WonderView : UserControl
 {
-    GlobeView? _globe; LineageView? _lineage; ArtView? _art; RoomsView? _rooms; CanvasView? _canvas; TranslateView? _translate;
+    GlobeView? _globe; LineageView? _lineage; ArtView? _art; RoomsView? _rooms; CanvasView? _canvas; TranslateView? _translate; ThoughtView? _thoughts;
 
     public GlobeView Globe => _globe ??= Made(new GlobeView());
     public LineageView Lineage => _lineage ??= Made(new LineageView());
@@ -22,6 +22,10 @@ public sealed class WonderView : UserControl
     public Func<CanvasView>? NewCanvas;
     public CanvasView Canvas => _canvas ??= NewCanvas!();
     public bool HasCanvas => _canvas is not null;
+    /// <summary>The structures of passages; made by the window too.</summary>
+    public Func<ThoughtView>? NewThoughts;
+    public ThoughtView Thoughts => _thoughts ??= NewThoughts!();
+    public ThoughtView? OpenedThoughts => _thoughts;
     /// <summary>Called once for each view, to connect it.</summary>
     public Action<Control>? Connect;
 
@@ -34,5 +38,5 @@ public sealed class WonderView : UserControl
     }
 
     /// <summary>Nothing moves any more on a page that nobody sees.</summary>
-    public void Rest() { _globe?.Pause(); _lineage?.Stop(); _rooms?.Rest(); _canvas?.Leave(); _translate?.Leave(); }
+    public void Rest() { _globe?.Pause(); _lineage?.Stop(); _rooms?.Rest(); _canvas?.Leave(); _translate?.Leave(); _thoughts?.Leave(); }
 }
