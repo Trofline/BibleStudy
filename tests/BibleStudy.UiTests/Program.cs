@@ -3296,10 +3296,8 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     Check("old words: only the verse with the old meaning has the dotted line", Dotted(13)?.Text == "let" && Dotted(12) is null, $"{Dotted(13)?.Text} / {Dotted(12)?.Text}");
     if (Dotted(13) is { } word)
     {
-        // the card about the new keys, which is still open from the start, lies over the text of a narrow window
-        if (C<Grid>("ReaderHost").GetVisualDescendants().OfType<Button>().FirstOrDefault(x => x.Content as string == "Verstanden") is { } ok) Press2(ok);
         // narrow, so that the word stands on a later line: Avalonia's own hit test only knows the first one there
-        var (width, height) = (win.Width, win.Height); win.Width = 1000; win.Height = 900; Settle(400);
+        var (width, height) = (win.Width, win.Height); win.Width = 1000; win.Height = 1400; Settle(400);   // high, so that no card of a test before (at the lower edge) lies over the word
         ClickRun(TbOf(13), Dotted(13)!); Settle(200);
         Check("old words: a click explains the word", Explained().Contains("hold back, hinder"), Explained());
         win.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null); win.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null); Settle(300);
