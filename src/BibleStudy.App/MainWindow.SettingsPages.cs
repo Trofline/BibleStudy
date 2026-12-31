@@ -130,6 +130,7 @@ public partial class MainWindow
             Pick(DefaultColorPanel, L("Standard-Markierfarbe")),
             Pick(SubMarkPanel, L("Farbe der Untermarkierung")),
             Switch(ShareMarksCheck, L("Markierungen aus anderen Übersetzungen mitzeigen"), L("Bei gleichen Wörtern oder gleichen Strong-Nummern")),
+            Switch(KeywordsCheck, L("Schlüsselwörter im Text zeigen"), L("Mit dem Zeichen und der Farbe, die du ihnen gegeben hast")),
             Switch(AutoTagCheck, L("Buchname als Tag"), L("Jede neue Markierung bekommt ihn beim Speichern")),
             Fold(L("Farbbedeutungen"), L("Gib Farben einen Namen, etwa „Verheißung“ oder „Gebot“. Beim Markieren steht der Name dann neben der Farbe."), Whole(ColorNamesPanel))),
         Group(L("Querverweise"), null,

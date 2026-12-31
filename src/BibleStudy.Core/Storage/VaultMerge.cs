@@ -62,7 +62,7 @@ public sealed partial class VaultStore
             marks.Where(m => !m.WholeVerse && m.TranslationId != Mark.AnyTranslation).Select(m => m.TranslationId).Distinct().Order().ToList());
     }
 
-    static readonly string[] ContentTables = ["notes", "read_chapters", "folders", "marks", "mark_tags", "mark_places", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "bookmarks", "prayers", "headings", "studies", "reading_paths", "material_marks", "material_gone", "voice_notes", "canvases", "canvas_cards", "canvas_arrows", "thoughts", "thought_lines"];
+    static readonly string[] ContentTables = ["notes", "read_chapters", "folders", "marks", "mark_tags", "mark_places", "queue", "documents", "doc_tags", "todos", "my_xrefs", "hidden_xrefs", "bookmarks", "prayers", "headings", "studies", "reading_paths", "material_marks", "material_gone", "voice_notes", "canvases", "canvas_cards", "canvas_arrows", "thoughts", "thought_lines", "keywords"];
 
     /// <summary>A fingerprint of what the user wrote in this vault. Reading (the last position) and the time stamps of a save without a change do not count.</summary>
     public string Fingerprint()
@@ -369,6 +369,13 @@ public sealed partial class VaultStore
                 {
                     using var cmd = con.CreateCommand();
                     cmd.CommandText = $"INSERT OR IGNORE INTO main.{table}({columns}) SELECT {columns} FROM g.{table}";
+                    others += cmd.ExecuteNonQuery();
+                }
+
+                // the key words; the same word for the same book is the same entry
+                using (var cmd = con.CreateCommand())
+                {
+                    cmd.CommandText = "INSERT INTO main.keywords(word,forms,strongs,book,symbol,color,created) SELECT word,forms,strongs,book,symbol,color,created FROM g.keywords o WHERE NOT EXISTS(SELECT 1 FROM main.keywords m WHERE m.word=o.word COLLATE NOCASE AND m.book=o.book)";
                     others += cmd.ExecuteNonQuery();
                 }
 

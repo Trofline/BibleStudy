@@ -64,6 +64,11 @@ public partial class MainWindow
         overview.FontWeight = Avalonia.Media.FontWeight.SemiBold;
         menu.Items.Add(overview);
         menu.Items.Add(MakeI(L("Markieren (Farbe wählen) …"), IcoMark, ShowColorFlyout));
+        if (!Easy)
+        {
+            var keyWord = KeywordFromSelection() ?? (word is not null ? NewKeyword(word.Word, word.Strongs) : null);
+            menu.Items.Add(MakeI(keyWord is null ? L("Schlüsselwörter …") : L("„{0}“ als Schlüsselwort …", keyWord.Word), IcoKeyword, () => { if (keyWord is null) ShowKeywordList(); else ShowKeywordEditor(keyWord); }));
+        }
         foreach (var edit in VerseEditItems(verse)) menu.Items.Add(edit);
 
         // copying: everything that puts the verse on the clipboard

@@ -3308,6 +3308,66 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, new List<BibleStudy.Core.Broadcast>());
 }
 
+// key words: a word gets a sign and a color once and is marked in the whole book
+{
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    var keySettings = F<AppSettings>("_settings"); var keyVault = F<VaultStore>("_vault"); var wasEasy = keySettings.EasyMode; keySettings.EasyMode = false;
+    string[] keyText = ["Und ich will meinen Bund mit dir machen.", "Ein ewiger Bund, das Zeichen des Bundes; die Bundeslade."];
+    var keyBible = local.Save(new BibleStudy.Core.Import.ParsedBible("Bibel der Schlüsselwörter", "SWB", "de", [.. keyText.Select((x, i) => new BibleStudy.Core.Import.ParsedVerse("GEN", 17, i + 1, [new BibleStudy.Core.Models.Segment(x)]))], [], []));
+    RunTask("ReloadTranslationsAsync", keyBible); Settle();
+    tb.SelectedItem = tb.Items.OfType<BibleStudy.Core.Models.TranslationInfo>().First(x => x.Id == keyBible); Settle();
+    RunTask("GoToAsync", "GEN", 17, (int?)null); Settle(600);
+    ReaderTextBlock KeyTb(int verse) => (ReaderTextBlock)TbOf(verse);
+    string Drawn(int verse) => string.Concat(KeyTb(verse).Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text));
+    List<(int Sign, int Start, int End, bool Shape)> Spots(int verse) => [.. ((System.Collections.IEnumerable)typeof(ReaderTextBlock).GetField("Keywords", All)!.GetValue(KeyTb(verse))!).Cast<object>().Select(k =>
+    {
+        object? V(string name) => k.GetType().GetProperty(name)!.GetValue(k);
+        return ((int)V("Sign")!, (int)V("Start")!, (int)V("End")!, V("Shape") is not null);
+    })];
+    int[] KeyLengths(int verse) => [.. Spots(verse).Select(k => k.End - k.Start)];
+    void DoubleClickAt(int verse, int index)
+    {
+        var r = KeyTb(verse).TextLayout.HitTestTextPosition(index);
+        var p = KeyTb(verse).TranslatePoint(new Point(r.X + 4, r.Y + r.Height / 2), win)!.Value;
+        win.MouseMove(p); win.MouseDown(p, MouseButton.Left); win.MouseUp(p, MouseButton.Left); win.MouseDown(p, MouseButton.Left); win.MouseUp(p, MouseButton.Left); Settle();
+    }
+    List<Button> Buttons() => [.. openPopups.Where(p => p.IsOpen && p.Child is not null).SelectMany(p => p.Child!.GetVisualDescendants()).OfType<Button>().Concat(win.GetVisualDescendants().OfType<Button>()).Where(b => b.IsEffectivelyVisible).Distinct()];
+    Button? Labelled(string text) => Buttons().FirstOrDefault(b => Equals(b.Content, text));
+    DoubleClickAt(1, Drawn(1).IndexOf("Bund") + 1);
+    var label = Buttons().FirstOrDefault(b => Equals(ToolTip.GetTip(b), "„Bund“ als Schlüsselwort …"));
+    Check("key words: the selected word can be made one from the colors", label is not null, (string)Call("SelectedText")!);
+    if (label is not null)
+    {
+        Press2(label);
+        Press2(Labelled("Speichern")!);
+        var made = keyVault.GetKeywords().Single(k => k.Word == "Bund");
+        Check("... its other form in the text is taken along, a longer word is not", made.Forms.Order().SequenceEqual(["Bund", "Bundes"]) && made.Book == "GEN", string.Join(",", made.Forms));
+        Check("... it is marked in every verse", KeyLengths(1).SequenceEqual([4]) && KeyLengths(2).SequenceEqual([4, 6]), string.Join(",", KeyLengths(1).Concat(KeyLengths(2))));
+        Check("... with room for its sign before it", Drawn(1).Contains("meinen \u00A0") && Spots(1).All(k => k.Shape && k.Sign < k.Start), Drawn(1));
+        // the blanks of the sign are no text of the verse: what is selected behind it stays right
+        DoubleClickAt(2, Drawn(2).IndexOf("Zeichen") + 1);
+        Check("... the text behind a sign is selected rightly", (string)Call("SelectedText")! == "Zeichen", (string)Call("SelectedText")!);
+        Call("HideSelectionPopup"); Call("ClearTextSelection", true); Settle(200);
+        var spot = KeyTb(2).TextLayout.HitTestTextPosition(Spots(2)[0].Sign);
+        var at = KeyTb(2).TranslatePoint(new Point(spot.X + 4, spot.Y + spot.Height / 2), win)!.Value;
+        win.MouseMove(at); win.MouseDown(at, MouseButton.Left); win.MouseUp(at, MouseButton.Left); Settle();
+        Check("... a click on the sign opens it again", Labelled("Löschen") is not null);
+        Shot(win, "keyword-editor");
+        Press2(Labelled("Alle Stellen zeigen")!); Settle(1500);
+        Check("... all places are searched", C<TextBox>("SearchBox").Text is { } asked && asked.Contains("Bund") && asked.Contains("in:"), C<TextBox>("SearchBox").Text ?? "");
+        C<CheckBox>("KeywordsCheck").IsChecked = false; Settle();
+        Check("... switched off, the text is plain", KeyLengths(1).Length == 0 && !Drawn(1).Contains('\u00A0'), Drawn(1));
+        C<CheckBox>("KeywordsCheck").IsChecked = true; Settle();
+        Call("ShowKeywordEditor", keyVault.GetKeywords().Single(k => k.Word == "Bund")); Settle();
+        Press2(Labelled("Löschen")!);
+        Check("... deleted, it is gone from the text", keyVault.GetKeywords().Count == 0 && KeyLengths(2).Length == 0);
+        Press2(Labelled("Rückgängig")!);
+        Check("... and undone it is back", keyVault.GetKeywords().Count == 1 && KeyLengths(2).Length == 2);
+        keyVault.DeleteKeyword(keyVault.GetKeywords()[0].Id); Call("RefreshCells");
+    }
+    keySettings.EasyMode = wasEasy; Settle(200);
+}
+
 // a Bible study being written down is still there after a look at something else
 {
     Call("BuildArchiveUi"); Settle(100);

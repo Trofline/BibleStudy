@@ -238,6 +238,7 @@ public partial class MainWindow
         LoadChapterBookmarks();
         _chapterMarks = _vault.GetMarks(_curBook, _curChapter);
         _markPlaces = _vault.GetMarkPlaces();
+        LoadKeywords();
         _wholeMarks = [];
         foreach (var m in _chapterMarks.Where(m => m.WholeVerse))   // a mark of several verses colors each of them
             for (var v = m.Ref.Verse; v <= m.LastVerse; v++) _wholeMarks[v] = m.Color;

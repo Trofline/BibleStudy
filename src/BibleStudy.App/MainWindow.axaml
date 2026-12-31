@@ -849,6 +849,7 @@
                         <CheckBox x:Name="AutoTagCheck" Content="Beim Speichern den Buchnamen als Tag vergeben" />
                         <CheckBox x:Name="XrefTabCheck" />
                         <CheckBox x:Name="ShareMarksCheck" />
+                        <CheckBox x:Name="KeywordsCheck" />
                         <CheckBox x:Name="SelectionPopupCheck" Content="Beim Auswählen von Text die Farben gleich über dem Text zeigen" />
                         <CheckBox x:Name="ReminderCheck" />
                         <ComboBox x:Name="ReminderTimeBox" />
