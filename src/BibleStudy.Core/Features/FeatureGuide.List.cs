@@ -408,6 +408,8 @@ public static partial class FeatureGuide
                 K("Zeigt die Orte aufgeschnitten, als Grundriss und von Nahem, mit Namen und Maßen. Du kannst sie vergrößern und als Bild weitergeben. „Wieder hineingehen“ führt zurück.")) { Go = "cmd:rooms", Words = "Grundriss Schnitt Nahbild Stiftshütte Tempel Arche" },
             new("canvas", K("Canvas"), "Ansichten › Canvas",
                 K("Eine freie Fläche für Verse, Notizen, Bilder und eigene Karten. Lege sie mit der Leiste unten ab, schiebe sie zurecht und verbinde sie mit Pfeilen.")) { Go = "cmd:canvas", Words = "Pinnwand Mindmap Whiteboard Karten Pfeile" },
+            new("thoughts", K("Gedankengang"), "Ansichten › Gedankengang",
+                K("Zerlegt einen Abschnitt in Zeilen und rückt sie ein: Grund, Absicht, Folge oder Gegensatz siehst du auf einen Blick. Tippe auf ein Wort, um dort zu trennen, und ordne die Zeilen mit der Leiste unten.")) { Go = "cmd:thoughts", Words = "Argumentation Struktur Gliederung Aufbau Logik denn damit aber Bracketing Arcing Textfluss" },
             new("view-window", K("Ansicht in eigenem Fenster"), "Gehe zu › Graph oder Ansicht als Bild in eigenem Fenster",
                 K("Legt den Graph oder die Ansicht, die gerade offen ist, als Bild in ein eigenes Fenster.")) { On = FeatureOn.Computer, Go = "cmd:text", Words = "zweiter Monitor" }),
 

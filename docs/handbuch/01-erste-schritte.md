@@ -121,7 +121,7 @@ Am **Mac** sitzen die Fensterknöpfe wie gewohnt oben links, und alle wichtigen 
 
 - **Gelesen** markiert das Kapitel als gelesen.
 - **Querverweise** zeigt sie im Text und als Fäden daneben.
-- **Ansichten** öffnet Graph, Karte, Zeitleiste, Stammbaum, Präsentation, Meine Übersetzung und Canvas, dazu unter *Entdecken* Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D.
+- **Ansichten** öffnet Graph, Karte, Zeitleiste, Stammbaum, Präsentation, Meine Übersetzung, Canvas und Gedankengang, dazu unter *Entdecken* Bibel-Globus, Von Adam bis Jesus, Mein Kunstwerk und Orte in 3D.
 - **Parallel** fügt weitere Übersetzungen hinzu, **Wortstudie** macht Wörter mit Strong-Nummer anklickbar.
 - **Anhören** liest vor oder spielt die Hörbibel.
 - **Markieren** enthält die Farben, Schnellmarkieren und Merken.

@@ -8,7 +8,7 @@ Ein **Vault** ist eine einzelne Datei (SQLite) mit allem Persönlichen eines Stu
 - Notizen und Lesezeichen,
 - Dokumente (auch Predigten),
 - Leseliste, To-dos, Gebete,
-- Auswendig-Verse, eigene Querverweise, Lesepfade, Canvas-Flächen.
+- Auswendig-Verse, eigene Querverweise, Lesepfade, Canvas-Flächen, Gedankengänge.
 
 Was du **gelesen** hast, hängt an keinem Vault: Es zählt für alle Vaults gemeinsam.
 

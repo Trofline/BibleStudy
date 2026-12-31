@@ -27,6 +27,7 @@ public partial class MainWindow
         Home.Discover = id => FeatureAction("cmd:" + id[(id.IndexOf('.') + 1)..])?.Invoke();   // the same way as from the list of all features
         Home.ArtOf = ArtData;
         InitCanvas();
+        InitThoughts();
     }
 
     async void OpenWonderVerse(string book, int chapter, int verse)
@@ -37,13 +38,14 @@ public partial class MainWindow
 
     async Task ShowWonderAsync(Wonder what)
     {
-        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, Wonder.Canvas => WonderPane.Canvas, Wonder.Translate => WonderPane.Translate, _ => WonderPane.Art };
+        Control view = what switch { Wonder.Globe => WonderPane.Globe, Wonder.Lineage => WonderPane.Lineage, Wonder.Rooms => WonderPane.Rooms, Wonder.Canvas => WonderPane.Canvas, Wonder.Translate => WonderPane.Translate, Wonder.Thoughts => WonderPane.Thoughts, _ => WonderPane.Art };
         WonderPane.Show(view);
         foreach (var pane in new Control[] { Home, ReaderHost, GraphPane, MapPane, TimelinePane, FamilyPane, KnowledgePane }) pane.IsVisible = false;
         WonderPane.IsVisible = true;
         if (view is GlobeView globe) await globe.OpenAsync();
         if (view is ArtView art) art.Open(ArtData());
         if (view is CanvasView canvas) canvas.Enter();
+        if (view is ThoughtView thoughts) thoughts.Enter();
     }
 
     /// <summary>The Bible as it was read and marked so far, for the picture.</summary>
