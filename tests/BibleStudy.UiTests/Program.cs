@@ -3288,6 +3288,11 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
     Avalonia.Controls.Documents.Run? Dotted(int verse) => TbOf(verse).Inlines!.OfType<Avalonia.Controls.Documents.Run>().FirstOrDefault(r => r.TextDecorations?.Any(d => d.StrokeDashArray is { Count: > 0 }) == true);
     string Explained() => typeof(MainWindow).GetField("_oldWordFly", All)!.GetValue(win) is Flyout { Content: StackPanel p } ? string.Join(" | ", p.Children.OfType<TextBlock>().Select(t => t.Inlines is { Count: > 0 } parts ? string.Concat(parts.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text)) : t.Text)) : "";
+    Check("old words: off until switched on", !new AppSettings().ExplainOldWords && Dotted(13) is null);
+    // switching it on warns: a no leaves it off, a yes shows the lines
+    Press2(Plain(Dlg(() => C<CheckBox>("OldWordsCheck").IsChecked = true, out _))[1]);
+    Check("old words: a no to the warning leaves it off", C<CheckBox>("OldWordsCheck").IsChecked == false && !F<AppSettings>("_settings").ExplainOldWords && Dotted(13) is null);
+    Press2(Plain(Dlg(() => C<CheckBox>("OldWordsCheck").IsChecked = true, out _))[0]); Settle(400);
     Check("old words: only the verse with the old meaning has the dotted line", Dotted(13)?.Text == "let" && Dotted(12) is null, $"{Dotted(13)?.Text} / {Dotted(12)?.Text}");
     if (Dotted(13) is { } word)
     {
@@ -3306,8 +3311,7 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
         win.Width = width; win.Height = height; Settle(300);
     }
     C<CheckBox>("OldWordsCheck").IsChecked = false; Settle(400);
-    Check("old words: switched off nothing is underlined", Dotted(13) is null);
-    C<CheckBox>("OldWordsCheck").IsChecked = true;
+    Check("old words: switched off nothing is underlined, without a question", Dotted(13) is null && win.OwnedWindows.Count == 0);
     if (before is not null) RunTask("ReloadTranslationsAsync", before); Settle(300);
 }
 

@@ -107,14 +107,14 @@ Der Schalter **Wortstudie** unterstreicht Wörter, zu denen es eine Strong-Numme
 
 Wörter mit Fußnote sind im Text klickbar; die Fußnote erscheint in einem kleinen Fenster neben dem Wort.
 
-## 2.7a Alte Wörter in der King-James-Bibel
+## 2.7a Alte Wörter in der King-James-Bibel (Beta)
 
 Manche Wörter der King-James-Bibel hießen 1611 etwas anderes als heute: „prevent“ ist „vorangehen“, „let“ ist „hindern“, „conversation“ ist die Art, wie jemand lebt. Wo ein Wort so eine alte Bedeutung hat, steht ein feiner gepunkteter Strich darunter. Klicke oder tippe darauf, dann sagt ein kleines Fenster auf Englisch, was dort gemeint ist und was das Wort heute bedeutet.
 
 - Nur Verse mit der alten Bedeutung sind markiert. In „let there be light“ heißt das Wort dasselbe wie heute, darum ist dort nichts unterstrichen.
 - Die Liste gehört zum Programm und geht ohne Internet und ohne KI. Sie hat über 300 Einträge an rund 2900 Stellen und ist nicht vollständig.
 - Das geht in der King James Version, auch mit Apokryphen, in der Cambridge Paragraph Bible und in einer King-James-Bibel, die du selbst eingelesen hast.
-- Ausschalten: *Einstellungen → Text und Schrift → Alte Wörter*.
+- **Beta:** Nicht alle Erklärungen sind geprüft, einzelne können falsch sein. Darum ist es am Anfang ausgeschaltet, und beim Einschalten kommt eine Warnung: *Einstellungen → Text und Schrift → Alte Wörter*.
 
 ## 2.8 Lesehilfen und das Aussehen des Textes
 

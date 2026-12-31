@@ -33,6 +33,21 @@ public partial class MainWindow
         }, handledEventsToo: true);
     }
 
+    /// <summary>The switch in the settings. Switching it on warns first and takes effect only after a yes.</summary>
+    async Task OldWordsSwitchedAsync()
+    {
+        var on = OldWordsCheck.IsChecked == true;
+        if (on == _settings.ExplainOldWords) return;   // the switch only follows the setting (another device, or a no to the warning)
+        if (on && await AskAsync(L("Beta: nicht alles geprüft"), L("Die Erklärungen der alten Wörter sind noch nicht alle geprüft. Einzelne können falsch sein oder an der falschen Stelle stehen.\n\nVerlass dich nicht allein darauf und vergleiche im Zweifel mit der Wortstudie oder einer anderen Übersetzung."), L("Trotzdem einschalten"), L("Abbrechen")) != 0)
+        {
+            OldWordsCheck.IsChecked = _settings.ExplainOldWords;
+            return;
+        }
+        _settings.ExplainOldWords = on;
+        SaveSettings();
+        _ = RedrawChapterAsync();
+    }
+
     IReadOnlyList<OldWordPlace> OldWordsOf(CellData d, string rawText)
     {
         if (!_settings.ExplainOldWords || !OldWords.Covers(d.T)) return [];
