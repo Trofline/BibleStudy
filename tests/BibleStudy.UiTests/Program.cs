@@ -3305,6 +3305,34 @@ if (OperatingSystem.IsLinux() && Path.GetFileNameWithoutExtension(Environment.Pr
     Check("... and it can be read again in the message center", Open() is Window);
     ((Window)Open()!).Close(); Settle(200);
     Call("ShowReader"); Settle(300);
+
+    // started without internet: nothing is said, and the message opens once the internet is there; after that GitHub is asked again only after half an hour
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    FieldInfo Of(string name) => typeof(MainWindow).GetField(name, All)!;
+    var net = new PretendNet();
+    var realHttp = Of("_http").GetValue(win);
+    Of("_http").SetValue(win, new HttpClient(net));
+    Of("_broadcasts").SetValue(win, new List<BibleStudy.Core.Broadcast>());
+    Of("_broadcastsRead").SetValue(win, default(DateTime));
+    var said = F<System.Collections.ICollection>("_noticeLog").Count;
+    var wasSetUp = (firstSettings.SetupDone, firstSettings.TourPending);
+    (firstSettings.SetupDone, firstSettings.TourPending) = (true, false);   // (never before the program is set up)
+    Settle(3200);   // (nobody types)
+    foreach (var w0 in win.OwnedWindows.ToList()) w0.Close();
+    RunTask("CheckBroadcastsAsync"); RunTask("CheckBroadcastsAsync");
+    Check("messages: offline nothing is said, and every check tries again", Open() is null && F<System.Collections.ICollection>("_noticeLog").Count == said && net.Asked == 2, $"{net.Asked}");
+    net.File = "# While you were away\n\nText.";
+    RunTask("CheckBroadcastsAsync"); Settle(300);
+    Check("messages: back online, the message opens", Open() is Window, $"must wait: {typeof(MainWindow).GetProperty("BroadcastMustWait", All)!.GetValue(win)}");
+    (Open() as Window)?.Close(); Settle(200);
+    net.File = "# One more\n\nText.";
+    RunTask("CheckBroadcastsAsync");
+    Check("messages: not asked again within half an hour", net.Asked == 3, $"{net.Asked}");
+    Of("_broadcastsRead").SetValue(win, DateTime.UtcNow.AddMinutes(-31));
+    RunTask("CheckBroadcastsAsync"); RunTask("CheckBroadcastsAsync");
+    Check("messages: a later one while reading is only a notice, once", net.Asked == 4 && Open() is null && F<System.Collections.ICollection>("_noticeLog").Count == said + 1, $"{net.Asked} / {F<System.Collections.ICollection>("_noticeLog").Count - said}");
+    Of("_http").SetValue(win, realHttp);
+    (firstSettings.SetupDone, firstSettings.TourPending) = wasSetUp;
     typeof(MainWindow).GetField("_broadcasts", All)!.SetValue(win, new List<BibleStudy.Core.Broadcast>());
 }
 
@@ -3450,4 +3478,16 @@ sealed class FakeGitHub(string? releases, string files) : HttpMessageHandler
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => releases is null
         ? throw new HttpRequestException("no internet")
         : Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(request.RequestUri!.AbsolutePath == "/list.json" ? files : releases) });
+}
+
+/// <summary>A device that is offline until there is a file to answer with; counts how often it was asked for the messages.</summary>
+sealed class PretendNet : HttpMessageHandler
+{
+    public string? File;
+    public int Asked;
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        if (request.RequestUri!.AbsoluteUri == BibleStudy.Core.Broadcasts.Url) Asked++;   // (the program may load other things meanwhile)
+        return File is null ? throw new HttpRequestException("no internet") : Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(File) });
+    }
 }

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -10,8 +11,9 @@ namespace BibleStudy.App;
 
 /// <summary>
 /// Messages of the developer to everybody, without an update: the program reads MESSAGES.md from GitHub (see <see cref="Broadcasts"/>) after the
-/// start and every few hours. A new one opens once, when no other window is in the way; one that comes while the program is already in use
-/// only shows a small notice in the corner. Without internet nothing happens. Later they are found in the message center.
+/// start and every half hour. A new one opens once, when no other window is in the way; one that comes while the program is already in use
+/// only shows a small notice in the corner. Without internet nothing is said: it tries again every minute, and whoever was offline gets the
+/// message opened as at the start. Later they are found in the message center.
 /// </summary>
 public partial class MainWindow
 {
@@ -24,26 +26,55 @@ public partial class MainWindow
         BroadcastsCheck.IsChecked = _settings.ShowBroadcasts;
         BroadcastsCheck.IsCheckedChanged += (_, _) => { _settings.ShowBroadcasts = BroadcastsCheck.IsChecked == true; SaveSettings(); };
         if (NoAutoLoad) return;
-        DispatcherTimer.RunOnce(() => _ = CheckBroadcastsAsync(atStart: true), TimeSpan.FromSeconds(6));
-        var again = new DispatcherTimer { Interval = TimeSpan.FromHours(3) };
-        again.Tick += (_, _) => _ = CheckBroadcastsAsync(atStart: false);
+        DispatcherTimer.RunOnce(() => _ = CheckBroadcastsAsync(), TimeSpan.FromSeconds(6));
+        var again = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };   // only looks at the clock, unless the last try found no internet
+        again.Tick += (_, _) => _ = CheckBroadcastsAsync();
         again.Start();
+        // a phone keeps the app for days in the background, where the timer rests: coming back to it is a start for the person
+        if (Application.Current?.TryGetFeature<IActivatableLifetime>() is { } life)
+            life.Activated += (_, e) =>
+            {
+                if (e.Kind != ActivationKind.Background || !BroadcastsDue) return;
+                _broadcastOpens = true;
+                Dispatcher.UIThread.Post(() => _ = CheckBroadcastsAsync());
+            };
     }
 
-    async Task CheckBroadcastsAsync(bool atStart)
+    static readonly TimeSpan BroadcastsEvery = TimeSpan.FromMinutes(30);
+    DateTime _broadcastsRead;        // the last time GitHub answered (the clock, not the running time: that one stands still while the device sleeps)
+    bool _broadcastOpens = true;     // the next new message opens: after the start, after coming back to the app and after a time without internet
+    bool _broadcastsChecking;
+
+    bool BroadcastsDue => (DateTime.UtcNow - _broadcastsRead).Duration() >= BroadcastsEvery;
+
+    async Task CheckBroadcastsAsync()
     {
-        if (!_settings.ShowBroadcasts || _exiting) return;
-        try { _broadcasts = await Broadcasts.LoadAsync(_http); }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException) { return; }   // no internet: next time
-        // something else is on screen (an update, the first tour, a question): wait a few minutes, otherwise the next check brings it
-        for (var i = 0; i < 60 && BroadcastMustWait; i++) await Task.Delay(TimeSpan.FromSeconds(5));
-        if (_exiting || BroadcastMustWait || !_settings.ShowBroadcasts) return;
-        var fresh = FreshBroadcasts();
-        if (fresh.Count == 0) return;
-        if (atStart) { ShowBroadcasts(fresh); return; }
-        // in the middle of reading: no window, only a notice; not opened, it comes at the next start
-        if (!fresh.Any(b => _broadcastsNoticed.Add(b.Id))) return;
-        NotifyMessage(L("Nachricht von BibleStudy"), fresh[0].In(Loc.Code).Title, L("Lesen"), () => ShowBroadcasts(fresh));
+        if (_broadcastsChecking || !_settings.ShowBroadcasts || _exiting || _appAway) return;
+        _broadcastsChecking = true;
+        try
+        {
+            if (BroadcastsDue)
+            {
+                try { _broadcasts = await Broadcasts.LoadAsync(_http); _broadcastsRead = DateTime.UtcNow; }
+                catch (HttpRequestException ex) when (ex.StatusCode is not null) { _broadcastsRead = DateTime.UtcNow; return; }   // GitHub answers, but not with the file: not every minute
+                catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException) { _broadcastOpens = true; return; }   // no internet: again in a minute
+            }
+            bool News() => FreshBroadcasts().Any(b => _broadcastOpens || !_broadcastsNoticed.Contains(b.Id));
+            // something else is on screen (an update, the first tour, a question), or the person is typing: wait a few minutes, then the next minute goes on
+            bool Wait() => BroadcastMustWait || (_broadcastOpens && Environment.TickCount64 - _lastInput < 3000);
+            for (var i = 0; i < 300 && !_exiting && News() && Wait(); i++) await Task.Delay(TimeSpan.FromSeconds(1));
+            if (_exiting || !_settings.ShowBroadcasts) return;
+            if (!News()) { _broadcastOpens = false; return; }
+            if (Wait()) return;
+            var open = _broadcastOpens;
+            _broadcastOpens = false;
+            var fresh = FreshBroadcasts();
+            if (open) { ShowBroadcasts(fresh); return; }
+            // in the middle of reading: no window, only a notice; not opened, it comes at the next start
+            foreach (var b in fresh) _broadcastsNoticed.Add(b.Id);
+            NotifyMessage(L("Nachricht von BibleStudy"), fresh[0].In(Loc.Code).Title, L("Lesen"), () => ShowBroadcasts(fresh));
+        }
+        finally { _broadcastsChecking = false; }
     }
 
     bool BroadcastMustWait => !IsVisible || _appAway || !_settings.SetupDone || _settings.TourPending || OwnedWindows.Count > 0 || SplashWindow.IsShowing || _touring || DeepTouring
