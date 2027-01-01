@@ -737,8 +737,8 @@ public partial class MainWindow
         var target = d.Side ? (Border)SidePanel : TabBar;
         if (!on)
         {
-            target.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface"));
-            target.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
+            target.Bind(Border.BackgroundProperty, this.GetResourceObservable(d.Side ? "BsSurface" : "BsTabStrip"));
+            target.Bind(Border.BorderBrushProperty, this.GetResourceObservable(d.Side ? "BsBorder" : "BsTabLine"));
             target.BorderThickness = d.Side ? new Thickness(1, 0, 0, 0) : new Thickness(0, 0, 0, 1);
             return;
         }

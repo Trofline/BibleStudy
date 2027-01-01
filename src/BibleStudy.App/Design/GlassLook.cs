@@ -571,16 +571,19 @@ public partial class MainWindow
         ReadBar.ZIndex = top > 0 ? 50 : 0;
         // the scroll bar of the text runs up under the floating bar: its last button (word study) keeps clear of it
         ReadBar.Padding = new Thickness(16, 7, top > 0 ? 30 : 16, 7);
-        // with glass the side panel is a sheet that reaches up to the tab bar: the bars above the reader (tabs, reading
-        // bar) end where it begins, and it takes their height (Elias: the sheet as high as the tabs)
+        // with glass the side panel is a sheet that reaches up over the tab bar: what stands in the bars above the reader (tabs, reading
+        // bar) ends where it begins, and it takes their height (Elias: the sheet as high as the tabs)
         var side = _glassOn && !_phone && SidePanel.IsVisible && !_settings.FocusMode;
         var beside = side ? new Thickness(0, 0, SidePanel.Width + SideGap + (SideSplitter.IsVisible ? SideSplitter.Width : 0), 0) : default;
         double lift = 0;
         foreach (var bar in new Control[] { TabBar, ReadBar })
         {
-            bar.Margin = beside;
             if (side && bar.IsVisible) lift += bar.Bounds.Height;
         }
+        ReadBar.Margin = beside;
+        // the ground of the tab strip and its line run on behind the sheet to the edge of the window, only the tabs stop before it
+        // (the strip ended right before the sheet, with a hard edge in the middle of nothing, Elias)
+        if (!_phone) TabBar.Padding = new Thickness(8, 6, 16 + beside.Right, 0);
         _sideLift = lift;
         ApplySideMargin();
         if (_pNav is not null) _pNav.ZIndex = bottom > 0 ? 50 : 0;
