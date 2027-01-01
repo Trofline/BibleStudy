@@ -47,19 +47,12 @@ struct ContinueView: View {
             Eyebrow(text: place?.title ?? continueReading, color: head)
             if let place {
                 Spacer(minLength: 4)
-                HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: -2) {
-                        Text(place.book).font(.system(family == .systemMedium ? .title2 : .headline, design: .serif).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(String(place.chapter)).font(.system(size: family == .systemMedium ? 50 : 44, weight: .semibold, design: .serif)).lineLimit(1)
-                    }
-                    .foregroundStyle(ink).shadow(color: .black.opacity(onPicture ? 0.35 : 0), radius: 3, y: 1)
-                    .accessibilityElement(children: .combine)
-                    Spacer(minLength: 0)
-                    if family == .systemMedium {
-                        Image(systemName: "arrow.right").font(.headline).foregroundStyle(ink).frame(width: 40, height: 40)
-                            .background(ink.opacity(0.18), in: Circle()).padding(.bottom, 8).accessibilityHidden(true)
-                    }
+                VStack(alignment: .leading, spacing: -2) {
+                    Text(place.book).font(.system(family == .systemMedium ? .title2 : .headline, design: .serif).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(String(place.chapter)).font(.system(size: family == .systemMedium ? 50 : 44, weight: .semibold, design: .serif)).lineLimit(1)
                 }
+                .foregroundStyle(ink).shadow(color: .black.opacity(onPicture ? 0.35 : 0), radius: 3, y: 1)
+                .accessibilityElement(children: .combine)
                 Bar(share: share, color: onPicture ? .white : Color(hex: place.color) ?? head, ground: ink.opacity(0.22)).padding(.bottom, 5)
                 Text(family == .systemMedium ? place.line : "\(place.read) / \(place.total)").font(.caption2.weight(.medium)).foregroundStyle(soft).lineLimit(1).accessibilityLabel(place.line)
             } else {

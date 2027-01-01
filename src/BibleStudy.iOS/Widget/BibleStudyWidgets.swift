@@ -227,8 +227,10 @@ struct SceneGround: View {
         if let image = SharedFile.picture(scene, dark: scheme == .dark) {
             GeometryReader { box in
                 Image(uiImage: image).resizable().scaledToFill().frame(width: box.size.width, height: box.size.height).clipped()
-                    .overlay(LinearGradient(stops: [.init(color: .black.opacity(0.42), location: 0), .init(color: .black.opacity(0.26), location: 0.55), .init(color: .black.opacity(0.5), location: 1)],
-                                            startPoint: .top, endPoint: .bottom))
+                    // (from the left, where the words begin: the sun or the moon on the right keeps its light)
+                    .overlay(LinearGradient(stops: [.init(color: .black.opacity(0.38), location: 0), .init(color: .black.opacity(0.2), location: 0.6), .init(color: .clear, location: 1)],
+                                            startPoint: .leading, endPoint: .trailing))
+                    .overlay(LinearGradient(colors: [.clear, .black.opacity(0.3)], startPoint: .center, endPoint: .bottom))
             }
         } else {
             Color.bsBackground
@@ -320,7 +322,7 @@ struct TodayView: View {
 
     func chip(_ label: String) -> some View {
         Text(label).font(.caption.weight(.semibold)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.8)
-            .padding(.horizontal, 10).padding(.vertical, 5).background(panel, in: Capsule())
+            .padding(.horizontal, 10).padding(.vertical, 5).background(onPicture ? Color.black.opacity(0.5) : panel, in: Capsule())
     }
 
     /// In the tinted (and clear) home screen iOS paints every opaque colour in the one tint colour, so an opaque panel had the colour of its own text
