@@ -18,6 +18,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "2.2.0",
+          "buildVersion": "76",
+          "date": "2027-01-01",
+          "localizedDescription": "## New in 2.2.0\n**Kind of update:** New feature, Improvement\n\n- **[New feature]** **Key words with signs:** give a word a sign and a color once, and it is marked in the whole book or the whole Bible. Select a word in the text and click the tag beside the colors. Forms such as “covenant” and “covenants” belong together, and with Strong's numbers it also works by the word in the original text.\n- **[New feature]** **Flow of thought:** break a passage into lines and see what it states, what gives the reason and where it is heading. Connecting words such as “for”, “so that” and “but” are colored. The program makes a first suggestion that you change freely and take along as a picture, text or document. You find it under *Views → Flow of thought*.\n- **[New feature]** **Old words of the King James Bible (beta):** some words meant something else in 1611 than they do today. They get a dotted line, and a click explains them, without internet and without AI. Not every explanation has been checked yet, so it is off at first: *Settings → Text and font → Old words*.\n- **[Improvement]** On phones, the reading progress in the bottom bar is now clearly seen.\n\n**iPhone:** update in SideStore (Sources → pull down → My Apps → Update). SideStore has trouble with signing in right now; if the update does not work, try again in a few days. **Android:** the app updates itself.",
+          "downloadURL": "https://github.com/Trofline/BibleStudy/releases/download/v2.2.0/BibleStudy-iOS-2.2.0.ipa",
+          "size": 64266647,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.1.1",
           "buildVersion": "75",
           "date": "2026-12-29",
