@@ -48,6 +48,7 @@ Unten liegt eine Leiste mit fünf Bereichen: **Lesen**, **Suche**, **Werkzeuge**
 - **Geteilte Ansicht** und mehrere Übersetzungen nebeneinander drehen das Handy automatisch quer (Android).
 - **Exportieren** öffnet das Teilen-Menü: in Dateien sichern, per Messenger senden, in einer anderen App öffnen.
 - **Spürbar:** Beim Markieren, Merken und Abhaken tippt das Handy kurz. Abschalten: Einstellungen → **Vorlesen und Klang**.
+- **Widgets auf dem iPhone (ab iOS 17):** *Vers des Tages* (klein, breit, groß) vor der Landschaft seines Buches, *Weiterlesen* mit dem Kapitel, bei dem du aufgehört hast, und *Lesefortschritt* mit einem Ring für die ganze Bibel und den letzten sieben Tagen. Alle drei gibt es auch für den Sperrbildschirm. Finger auf dem Startbildschirm halten → *Bearbeiten* → *Widget hinzufügen* → *BibleStudy*. Öffne die App vorher einmal, dann haben sie etwas zu zeigen.
 - **Vorlesen auf dem Sperrbildschirm (iPhone, ab iOS 17):** Während ein Kapitel vorgelesen wird (Hörbibel oder Vorlesestimme), zeigt das iPhone Kapitel und Lesezeit auf dem Sperrbildschirm und in der Dynamic Island, sobald du die App verlässt. Hört das Vorlesen auf, pausiert es oder schließt du die App, verschwindet die Anzeige; nach einer Pause kommt sie wieder, sobald du die App öffnest und weiterhörst. Wenn du nur liest und die App verlässt, bleibt nichts stehen. Sie braucht die Widget-Erweiterung aus 19.1 (in SideStore **Register App ID for Each Extension**). Abschalten: Einstellungen → **Vorlesen und Klang**.
 
 ## 19.3 Geräte synchronisieren (PC, Android, iPhone)

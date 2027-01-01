@@ -24,6 +24,15 @@ public class LearningTests
     }
 
     [Fact]
+    public void Every_letter_has_an_example_word_and_only_six_have_a_final_form()
+    {
+        Assert.All(Learning.Greek, l => Assert.Matches(@"^G\d+$", Learning.Example(l)));
+        Assert.All(Learning.Hebrew, l => Assert.Matches(@"^H\d+$", Learning.Example(l)));
+        Assert.Equal(46, Learning.Greek.Concat(Learning.Hebrew).Select(Learning.Example).Distinct().Count());
+        Assert.Equal(["ς", "ך", "ם", "ן", "ף", "ץ"], Learning.Greek.Concat(Learning.Hebrew).Select(Learning.FinalForm).OfType<string>());
+    }
+
+    [Fact]
     public void Right_answers_wait_longer_and_wrong_answers_come_back_at_once()
     {
         var path = Path.Combine(Path.GetTempPath(), "learn-" + Guid.NewGuid() + ".json");

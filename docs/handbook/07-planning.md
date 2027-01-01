@@ -72,7 +72,7 @@ The text comes from the translation you are reading in.
 
 The **Languages** tab offers:
 
-- the **alphabet** (Greek and Hebrew),
+- the **alphabet** (Greek and Hebrew) in large tiles, the Hebrew one from right to left. Tap a letter to see its forms, its sound and a word of the Bible that begins with it,
 - a **Letter quiz**,
 - a **vocabulary trainer** with spaced repetition based on skill. The words come from Strong's dictionary and are ordered by frequency and importance; the meanings are in English. When everything is learned for today, the program tells you so, and you can practice the alphabet.
 

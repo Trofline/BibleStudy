@@ -28,6 +28,25 @@ public static class Learning
         new("שׁ שׂ", "Shin / Sin", "š / ś", "[ʃ] / [s]"), new("ת", "Tav", "t", "[t]"),
     ];
 
+    /// <summary>A well-known word of the Bible for each letter, in the order of the alphabets (Strong numbers); it begins with that letter.</summary>
+    static readonly string[] GreekExamples =
+    [
+        "G26", "G932", "G1093", "G1391", "G1515", "G2222", "G2250", "G2316", "G2424", "G2962", "G3056", "G3101",
+        "G3551", "G3586", "G3772", "G4151", "G4487", "G4561", "G5043", "G5207", "G5457", "G5485", "G5590", "G5610",
+    ];
+
+    static readonly string[] HebrewExamples =
+    [
+        "H430", "H1285", "H1419", "H1697", "H2022", "H2053", "H2233", "H2617", "H2896", "H3117", "H3519",
+        "H3820", "H4428", "H5315", "H5612", "H5971", "H6440", "H6664", "H6944", "H7307", "H7965", "H8451",
+    ];
+
+    public static string? Example(Letter letter) =>
+        Array.IndexOf(Greek, letter) is >= 0 and var g ? GreekExamples[g] : Array.IndexOf(Hebrew, letter) is >= 0 and var h ? HebrewExamples[h] : null;
+
+    /// <summary>The form that a letter has at the end of a word (ς, ך, ם, ן, ף, ץ), or null when it has none of its own.</summary>
+    public static string? FinalForm(Letter letter) => letter.Glyph.Split(' ')[^1] is "ς" or "ך" or "ם" or "ן" or "ף" or "ץ" ? letter.Glyph.Split(' ')[^1] : null;
+
     /// <summary>Strong numbers in the order they are taught: the most frequent and most important words first.</summary>
     public static readonly string[] GreekVocabulary =
     [

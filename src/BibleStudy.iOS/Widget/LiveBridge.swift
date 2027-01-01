@@ -3,6 +3,7 @@
 
 import ActivityKit
 import Foundation
+import WidgetKit
 
 @available(iOS 17.0, *)
 private enum Live {
@@ -70,4 +71,10 @@ public func bsLiveEndNow() {
     let done = Done()
     Live.after { done.signal.signal() }
     _ = done.signal.wait(timeout: .now() + 2)
+}
+
+/// The file of the widgets is new: iOS asks them again.
+@_cdecl("bs_widgets_reload")
+public func bsWidgetsReload() {
+    WidgetCenter.shared.reloadAllTimelines()
 }

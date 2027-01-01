@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BibleStudy.Core;
@@ -15,7 +16,7 @@ public partial class MainWindow
 
     LearnStore? _learnStore;
     LearnStore Learn => _learnStore ??= new LearnStore(Path.Combine(AppPaths.Root, "learn.json"));
-    bool _learnGreek = true, _showAlphabet;
+    bool _learnGreek = true;
     readonly StackPanel _learnArea = new() { Spacing = 8 };
     readonly Random _rng = new();
     int _quizRight, _quizTotal;
@@ -25,64 +26,147 @@ public partial class MainWindow
         LearnPanel.Children.Clear();
         LearnPanel.Children.Add(new TextBlock { Text = L("GRIECHISCH UND HEBRÄISCH LERNEN"), Classes = { "eyebrow" } });
 
-        var pick = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        foreach (var (greek, label) in new[] { (true, L("Griechisch")), (false, L("Hebräisch")) })
+        var now = DateTime.Now;
+        var pick = new Grid { ColumnDefinitions = new("*,10,*") };
+        foreach (var greek in new[] { true, false })
         {
-            var b = new Button { Classes = { "seg" }, Content = label };
-            b.Classes.Set("active", greek == _learnGreek);
-            b.Click += (_, _) => { _learnGreek = greek; _showAlphabet = false; BuildLearnUi(); };
-            pick.Children.Add(b);
+            var card = LanguageCard(greek);
+            Grid.SetColumn(card, greek ? 0 : 2);
+            pick.Children.Add(card);
         }
-        LearnPanel.Children.Add(pick);
+        LearnPanel.Children.Add(PressCard.Group(pick));
 
         var ids = Learning.Vocabulary(_learnGreek);
-        var now = DateTime.Now;
         var due = ids.Count(i => Learn.IsDue(i, now));
-        var fresh = ids.Count(i => Learn.Get(i) is null);
-        var stats = new TextBlock { Text = L("Gelernt: {0} von {1} · heute fällig: {2} · neu: {3}", ids.Count(i => Learn.Get(i)?.Box >= 3), ids.Count, due, fresh), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap };
-        LearnPanel.Children.Add(stats);
-
-        var modes = new WrapPanel();
-        var vocab = new Button { Content = L("Vokabeln üben"), Classes = { "primary" }, Margin = new(0, 0, 8, 8) };
+        var vocab = new Button { Content = due > 0 ? L("Vokabeln üben ({0})", due) : L("Vokabeln üben"), Classes = { "primary" } };
         vocab.Click += (_, _) => StartVocabulary();
-        var quiz = new Button { Content = L("Buchstaben-Quiz"), Margin = new(0, 0, 8, 8) };
+        var quiz = new Button { Content = L("Buchstaben-Quiz") };
         quiz.Click += (_, _) => { _quizRight = _quizTotal = 0; ShowQuizQuestion(); };
-        var alpha = new Button { Content = _showAlphabet ? L("Alphabet verbergen") : L("Alphabet zeigen"), Margin = new(0, 0, 8, 8) };
-        alpha.Click += (_, _) => { _showAlphabet = !_showAlphabet; BuildLearnUi(); };
-        modes.Children.Add(vocab); modes.Children.Add(quiz); modes.Children.Add(alpha);
-        LearnPanel.Children.Add(modes);
+        LearnPanel.Children.Add(new ButtonRow { Margin = new(0, 4, 0, 0), Children = { vocab, quiz } });
 
         _learnArea.Children.Clear();
         LearnPanel.Children.Add(_learnArea);
-        if (_showAlphabet) LearnPanel.Children.Add(AlphabetView());
+        var heading = new TextBlock { Text = _learnGreek ? L("Das griechische Alphabet") : L("Das hebräische Alphabet"), FontSize = 20, FontWeight = FontWeight.SemiBold, FontFamily = UiSerif, TextWrapping = TextWrapping.Wrap };
+        LearnPanel.Children.Add(heading);
+        LearnPanel.Children.Add(new TextBlock { Text = _learnGreek ? L("Tippe auf einen Buchstaben und sieh, wie er klingt und wo er vorkommt.") : L("Gelesen wird von rechts nach links. Tippe auf einen Buchstaben und sieh, wie er klingt und wo er vorkommt."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
+        LearnPanel.Children.Add(AlphabetView());
         LearnPanel.Children.Add(new TextBlock { Text = L("Die Bedeutungen sind englisch (Strong's Dictionary). Die Wörter kommen nach Häufigkeit und Wichtigkeit; richtig Gewusstes kommt später wieder, Vergessenes früher."), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) });
     }
 
+    /// <summary>One of the two languages to choose: its first letters large, its name and how many of its words are learned.</summary>
+    PressCard LanguageCard(bool greek)
+    {
+        var chosen = greek == _learnGreek;
+        var ids = Learning.Vocabulary(greek);
+        var known = ids.Count(i => Learn.Get(i)?.Box >= 3);
+        var label = greek ? L("Griechisch") : L("Hebräisch");
+        var learned = L("{0} von {1} Wörtern gelernt", known, ids.Count);
+        var letters = new TextBlock { Text = greek ? "Αα" : "אב", FontSize = 44, FontFamily = ScriptureFont, FlowDirection = greek ? FlowDirection.LeftToRight : FlowDirection.RightToLeft, HorizontalAlignment = HorizontalAlignment.Left };
+        letters.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable(chosen ? "BsAccent" : "BsMuted"));
+        var card = new PressCard
+        {
+            Padding = new(14, 8, 14, 12), CornerRadius = new(16), BorderThickness = new(1.5), Cursor = new Cursor(StandardCursorType.Hand),
+            Child = new StackPanel
+            {
+                Spacing = 4,
+                Children =
+                {
+                    letters,
+                    new TextBlock { Text = label, FontSize = 15, FontWeight = FontWeight.SemiBold },
+                    new ProgressBar { Minimum = 0, Maximum = Math.Max(1, ids.Count), Value = known, Height = 5, MinHeight = 5, MinWidth = 0, Margin = new(0, 2, 0, 0) },
+                    new TextBlock { Text = learned, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap },
+                },
+            },
+        };
+        card.Bind(Border.BackgroundProperty, this.GetResourceObservable(chosen ? "BsAccentSoft" : "BsSurface2"));
+        if (chosen) card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsAccent")); else card.BorderBrush = Brushes.Transparent;
+        Avalonia.Automation.AutomationProperties.SetName(card, label + ", " + learned);
+        void Choose() { if (_learnGreek == greek) return; _learnGreek = greek; BuildLearnUi(); }
+        card.Act = Choose;
+        card.OnPress((_, e) => { if (e.Pointer.Type == PointerType.Touch || e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) Choose(); });
+        return card;
+    }
+
+    /// <summary>
+    /// The alphabet as large tiles that fill the width, the Hebrew one from right to left as it is written. A tap opens the letter below its row:
+    /// its forms, its sound and a word of the Bible that begins with it; a second tap closes it.
+    /// </summary>
     Control AlphabetView()
     {
-        var wrap = new WrapPanel { Margin = new(0, 4, 0, 0) };
-        foreach (var l in _learnGreek ? Learning.Greek : Learning.Hebrew)
+        var letters = _learnGreek ? Learning.Greek : Learning.Hebrew;
+        var grid = PressCard.Group(new LetterGrid { FlowDirection = _learnGreek ? FlowDirection.LeftToRight : FlowDirection.RightToLeft, Margin = new(0, 2, 0, 0) });
+        var tiles = new List<PressCard>();
+        var at = -1;
+
+        void Show(int i)
         {
-            var glyph = new TextBlock { Text = l.Glyph, FontSize = 26, FontFamily = ScriptureFont, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = _learnGreek ? FlowDirection.LeftToRight : FlowDirection.RightToLeft };
-            glyph.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
-            var card = new Border
-            {
-                Width = 96, Padding = new(6, 8), Margin = new(0, 0, 8, 8), CornerRadius = new(10), BorderThickness = new(1),
-                Child = new StackPanel
-                {
-                    Spacing = 1,
-                    Children =
-                    {
-                        glyph,
-                        new TextBlock { Text = l.Name, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = FontWeight.SemiBold },
-                        new TextBlock { Text = l.Translit + "  " + l.Sound, HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.7, FontSize = 12 },
-                    },
-                },
-            };
-            card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("BsBorder"));
-            wrap.Children.Add(card);
+            if (at >= 0) tiles[at].BorderBrush = Brushes.Transparent;
+            if (at == i) { at = -1; grid.Open(null, 0); return; }
+            at = i;
+            tiles[i].BorderBrush = Res("BsAccent");
+            var card = LetterCard(letters[i]);
+            grid.Open(card, i);
+            AnimateIn(card, 0, -8);
         }
-        return wrap;
+
+        for (var n = 0; n < letters.Length; n++)
+        {
+            var l = letters[n];
+            var i = n;
+            var forms = l.Glyph.Split(' ');
+            var glyph = new TextBlock { Text = _learnGreek ? forms[0] + forms[1] : forms[0], FontSize = 32, FontFamily = ScriptureFont, HorizontalAlignment = HorizontalAlignment.Center };
+            glyph.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+            var tile = new PressCard
+            {
+                FlowDirection = FlowDirection.LeftToRight, Padding = new(2, 6, 2, 8), CornerRadius = new(14), BorderThickness = new(1.5), BorderBrush = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand),
+                Child = new StackPanel { Children = { glyph, new TextBlock { Text = l.Name, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis } } },
+            };
+            tile.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsSurface2"));
+            Avalonia.Automation.AutomationProperties.SetName(tile, l.Name);
+            tile.Act = () => Show(i);
+            tile.OnPress((_, e) => { if (e.Pointer.Type == PointerType.Touch || e.GetCurrentPoint(tile).Properties.IsLeftButtonPressed) Show(i); });
+            tiles.Add(tile);
+            grid.Children.Add(tile);
+        }
+
+        return grid;
+    }
+
+    /// <summary>A letter opened: all its forms, name and sound, and an example word from the dictionary (left out when that is not there).</summary>
+    Border LetterCard(Letter l)
+    {
+        var greek = _learnGreek;
+        var forms = l.Glyph.Split(' ');
+        var glyph = new TextBlock { Text = string.Join("  ", forms), FontSize = 54, FontFamily = ScriptureFont, FlowDirection = greek ? FlowDirection.LeftToRight : FlowDirection.RightToLeft, VerticalAlignment = VerticalAlignment.Center };
+        glyph.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+        var words = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Margin = new(18, 0, 0, 0) };
+        words.Children.Add(new TextBlock { Text = l.Name, FontSize = 18, FontWeight = FontWeight.SemiBold });
+        words.Children.Add(new TextBlock { Text = l.Translit + "  " + l.Sound, Opacity = 0.75 });
+        if (Learning.FinalForm(l) is { } final) words.Children.Add(new TextBlock { Text = L("Am Wortende: {0}", final), Classes = { "caption" } });
+        var head = new DockPanel { Children = { glyph, words } };
+        DockPanel.SetDock(glyph, Dock.Left);
+        var body = new StackPanel { Spacing = 8, Children = { head } };
+        var card = new Border { FlowDirection = FlowDirection.LeftToRight, Padding = new(16, 10, 16, 14), CornerRadius = new(16), Child = body };
+        card.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccentSoft"));
+        _ = Example();
+        return card;
+
+        async Task Example()
+        {
+            if (Learning.Example(l) is not { } id) return;
+            StrongsEntry? e;
+            try { e = await _strongs.LookupAsync(id); } catch { return; }   // offline and never loaded: the letter alone
+            if (e is null) return;
+            var word = new TextBlock { Text = e.Lemma, FontSize = 28, FontFamily = ScriptureFont, FlowDirection = greek ? FlowDirection.LeftToRight : FlowDirection.RightToLeft, VerticalAlignment = VerticalAlignment.Center };
+            var sound = new TextBlock { Text = e.Translit, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.75, Margin = new(12, 0, 0, 0) };
+            var more = new Button { Content = L("Alle Vorkommen"), HorizontalAlignment = HorizontalAlignment.Left };
+            more.Click += async (_, _) => await ShowConcordanceAsync(id, $"{id}  {e.Lemma}");
+            body.Children.Add(new TextBlock { Text = L("Ein Wort damit"), Classes = { "caption" } });
+            body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { word, sound } });
+            body.Children.Add(new TextBlock { Text = e.Definition.Length > 0 ? e.Definition : e.KjvUsage, TextWrapping = TextWrapping.Wrap, FontSize = 13, MaxLines = 3, TextTrimming = TextTrimming.WordEllipsis });
+            body.Children.Add(more);
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => card.BringIntoView(), Avalonia.Threading.DispatcherPriority.Background);   // whole, also below the last row in view
+        }
     }
 
     // ---- letter quiz -----------------------------------------------------------------------------------------------
@@ -93,8 +177,10 @@ public partial class MainWindow
         var right = letters[_rng.Next(letters.Length)];
         var options = letters.Where(l => l != right).OrderBy(_ => _rng.Next()).Take(3).Append(right).OrderBy(_ => _rng.Next()).ToList();
         _learnArea.Children.Clear();
-        var glyph = new TextBlock { Text = right.Glyph.Split(' ')[0], FontSize = 64, FontFamily = ScriptureFont, HorizontalAlignment = HorizontalAlignment.Center };
+        var glyph = new TextBlock { Text = right.Glyph.Split(' ')[0], FontSize = 76, FontFamily = ScriptureFont, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         glyph.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("BsAccent"));
+        var tile = new Border { Width = 132, Height = 132, CornerRadius = new(26), HorizontalAlignment = HorizontalAlignment.Center, Child = glyph };
+        tile.Bind(Border.BackgroundProperty, this.GetResourceObservable("BsAccentSoft"));
         var feedback = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap };
         var next = new Button { Content = L("Weiter"), Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Center, IsVisible = false };
         next.Click += (_, _) => ShowQuizQuestion();
@@ -115,7 +201,7 @@ public partial class MainWindow
             };
             buttons.Add(b); grid.Children.Add(b);
         }
-        _learnArea.Children.Add(Card(new StackPanel { Spacing = 8, Children = { new TextBlock { Text = L("Wie heißt dieser Buchstabe?"), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center }, glyph, grid, feedback, next, new TextBlock { Text = L("Richtig: {0} von {1}", _quizRight, _quizTotal), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center } } }));
+        _learnArea.Children.Add(Card(new StackPanel { Spacing = 8, Children = { new TextBlock { Text = L("Wie heißt dieser Buchstabe?"), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center }, tile, grid, feedback, next, new TextBlock { Text = L("Richtig: {0} von {1}", _quizRight, _quizTotal), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center } } }));
     }
 
     // ---- vocabulary trainer ----------------------------------------------------------------------------------------
