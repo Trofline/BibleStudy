@@ -42,7 +42,7 @@ public sealed class RoomPictureView : Control
     internal static RenderTargetBitmap Paint(Room room, RoomInfo place, RoomPicture picture, bool words)
     {
         var size = new Size(1280, picture.Plan ? Math.Clamp(1280 * picture.High / picture.Wide, 480, 1280) : 800);
-        var view = new RoomPictureView { Words = words, Width = size.Width, Height = size.Height }; view.Show(room, place, picture); view.Measure(size); view.Arrange(new Rect(size));
+        var view = new RoomPictureView { Words = words, Width = size.Width, Height = size.Height }; view._brush.Whole = true; view.Show(room, place, picture); view.Measure(size); view.Arrange(new Rect(size));
         var bitmap = new RenderTargetBitmap(new PixelSize((int)size.Width * 2, (int)size.Height * 2), new Vector(192, 192)); bitmap.Render(view); return bitmap;
     }
 
