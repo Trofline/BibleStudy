@@ -1,11 +1,16 @@
 // The widgets of BibleStudy on the iPhone (a WidgetKit extension, built by the IPA workflow with swiftc and put into the app's PlugIns folder).
 //
 // - "BibleStudy" on the lock screen, under the clock: a small round button with the BibleStudy symbol that only opens the app.
-// - "Vers des Tages" on the home screen (small, medium) and the lock screen: the verse of the day and what is next in the reading plan.
+// - "Verse of the day" on the home screen (small, medium, large) and the lock screen: the verse over the landscape of its book, and what is next in
+//   the reading plan.
+// - "Continue reading" (small, medium, lock screen): the chapter one was reading, over its landscape; a tap opens it.
+// - "Reading progress" (small, medium, lock screen): a ring for the whole Bible, both Testaments and the last seven days.
+//   These two are in ReadingWidgets.swift, the list of all widgets is in WidgetList.swift.
 // - the Live Activity while one reads (ReadingActivityView.swift).
 //
 // The extension cannot read the vault or the Bibles. The app writes a small file (widget.json, see MainWindow.Widgets.cs) into the folder it shares
 // with the extension (an app group), with an entry for today and the next two weeks; the widget shows the entry of its day.
+// Beside it lie the landscapes, drawn by the app (WidgetScenes.cs), as the app shows them behind a chapter.
 
 import SwiftUI
 import WidgetKit
@@ -19,6 +24,39 @@ struct Snapshot: Decodable {
     let noPlan: String
     let plan: PlanInfo?
     let days: [Day]
+    // from here on missing in the file of an older app
+    let language: String?
+    let accent: [String]?
+    let `continue`: ContinueInfo?
+    let progress: ProgressInfo?
+}
+
+struct ContinueInfo: Decodable {
+    let title: String
+    let book: String
+    let chapter: Int
+    let line: String
+    let read: Int
+    let total: Int
+    let color: String
+    let scene: String?
+}
+
+struct ProgressInfo: Decodable {
+    let title: String
+    let read: Int
+    let total: Int
+    let line: String
+    let otTitle: String
+    let otRead: Int
+    let otTotal: Int
+    let ntTitle: String
+    let ntRead: Int
+    let ntTotal: Int
+    let weekTitle: String
+    let recent: [String: Int]   // "2027-01-01": chapters read on that day
+    let streak: String?         // "5 days in a row", true while the last reading day is today or yesterday
+    let streakUntil: String?
 }
 
 struct PlanInfo: Decodable {
@@ -34,6 +72,7 @@ struct Day: Decodable {
     let translation: String
     let plan: String?
     let planHint: String?
+    let scene: String?
 }
 
 enum SharedFile {
@@ -56,9 +95,16 @@ enum SharedFile {
         return names
     }
 
+    /// The folder with the sample data when the pictures for a check are drawn (Preview/render.swift).
+    static var testFolder: URL?
+
+    static func folders() -> [URL] {
+        if let test = testFolder { return [test] }
+        return groupNames().compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
+    }
+
     static func read() -> Snapshot? {
-        for name in groupNames() {
-            guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) else { continue }
+        for dir in folders() {
             if let data = try? Data(contentsOf: dir.appendingPathComponent("widget.json")),
                let snap = try? JSONDecoder().decode(Snapshot.self, from: data) {
                 return snap
@@ -66,7 +112,31 @@ enum SharedFile {
         }
         return nil
     }
+
+    /// The landscape of a group of books ("scene1-Gospels"), by evening light or by night. Nil: none there, or switched off in the app.
+    static func picture(_ scene: String?, dark: Bool) -> UIImage? {
+        guard let scene else { return nil }
+        for dir in folders() {
+            if let image = UIImage(contentsOfFile: dir.appendingPathComponent("\(scene)-\(dark ? "dark" : "light").png").path) { return image }
+        }
+        return nil
+    }
 }
+
+/// The few words that iOS shows before the app has written anything (the list of widgets), in the language of the iPhone.
+func words(_ en: String, de: String, es: String, fr: String, ru: String) -> String {
+    switch Locale.preferredLanguages.first?.prefix(2) {
+    case "de": return de
+    case "es": return es
+    case "fr": return fr
+    case "ru": return ru
+    default: return en
+    }
+}
+
+let openAppHint = words("Open BibleStudy once to fill this widget.", de: "Öffne BibleStudy einmal, damit das Widget gefüllt wird.", es: "Abre BibleStudy una vez para llenar este widget.",
+                        fr: "Ouvrez BibleStudy une fois pour remplir ce widget.", ru: "Откройте BibleStudy один раз, чтобы заполнить виджет.")
+let verseOfTheDay = words("Verse of the day", de: "Vers des Tages", es: "Versículo del día", fr: "Verset du jour", ru: "Стих дня")
 
 // MARK: - Timeline
 
@@ -92,7 +162,7 @@ struct TodayProvider: TimelineProvider {
     }
 
     func placeholder(in context: Context) -> TodayEntry {
-        TodayEntry(date: Date(), snapshot: nil, day: Day(date: "", ref: "Johannes 3:16", text: "Denn also hat Gott die Welt geliebt …", translation: "", plan: nil, planHint: nil))
+        TodayEntry(date: Date(), snapshot: nil, day: Day(date: "", ref: words("John 3:16", de: "Johannes 3:16", es: "Juan 3:16", fr: "Jean 3:16", ru: "Иоанна 3:16"), text: words("For God so loved the world …", de: "Denn also hat Gott die Welt geliebt …", es: "Porque de tal manera amó Dios al mundo …", fr: "Car Dieu a tant aimé le monde …", ru: "Ибо так возлюбил Бог мир …"), translation: "", plan: nil, planHint: nil, scene: nil))
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TodayEntry) -> Void) {
@@ -134,17 +204,77 @@ extension Color {
     static let bsSurface = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.12, green: 0.15, blue: 0.18, alpha: 1) : UIColor(red: 0.96, green: 0.95, blue: 0.90, alpha: 1) })
 }
 
+extension Color {
+    init?(hex: String) {
+        guard hex.count == 7, let n = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+        self.init(red: Double(n >> 16 & 255) / 255, green: Double(n >> 8 & 255) / 255, blue: Double(n & 255) / 255)
+    }
+}
+
+extension Snapshot {
+    /// The accent colour chosen in the app, its version for this ground.
+    func tint(_ scheme: ColorScheme) -> Color {
+        guard let accent, accent.count == 2 else { return .bsAccent }
+        return Color(hex: scheme == .dark ? accent[1] : accent[0]) ?? .bsAccent
+    }
+}
+
+/// The landscape that fills a widget, darker where the words stand. Without one the plain ground of the app. iOS leaves it out by itself in the tinted look.
+struct SceneGround: View {
+    @Environment(\.colorScheme) var scheme
+    let scene: String?
+    var body: some View {
+        if let image = SharedFile.picture(scene, dark: scheme == .dark) {
+            GeometryReader { box in
+                Image(uiImage: image).resizable().scaledToFill().frame(width: box.size.width, height: box.size.height).clipped()
+                    // (from the left, where the words begin: the sun or the moon on the right keeps its light)
+                    .overlay(LinearGradient(stops: [.init(color: .black.opacity(0.38), location: 0), .init(color: .black.opacity(0.2), location: 0.6), .init(color: .clear, location: 1)],
+                                            startPoint: .leading, endPoint: .trailing))
+                    .overlay(LinearGradient(colors: [.clear, .black.opacity(0.3)], startPoint: .center, endPoint: .bottom))
+            }
+        } else {
+            Color.bsBackground
+        }
+    }
+}
+
+/// A plain bar. (The one of iOS has its own idea of its height.)
+struct Bar: View {
+    let share: Double
+    let color: Color
+    var ground: Color = .primary.opacity(0.14)
+    var height: CGFloat = 5
+    var body: some View {
+        GeometryReader { box in
+            ZStack(alignment: .leading) {
+                Capsule().fill(ground)
+                Capsule().fill(color).frame(width: share > 0 ? max(height, box.size.width * min(1, share)) : 0).widgetAccentable()
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
 struct Eyebrow: View {
     let text: String
+    var color: Color = .bsAccent
     var body: some View {
-        Text(text.uppercased()).font(.system(size: 10, weight: .bold)).tracking(0.6).foregroundStyle(Color.bsAccent).lineLimit(1)
+        Text(text.uppercased()).font(.system(size: 10, weight: .bold)).tracking(0.6).foregroundStyle(color).lineLimit(1)
     }
 }
 
 struct TodayView: View {
-    @Environment(\.widgetFamily) var family
     @Environment(\.widgetRenderingMode) var renderingMode
+    @Environment(\.colorScheme) var scheme
     let entry: TodayEntry
+    let family: WidgetFamily
+
+    /// White words on the landscape; without it (or in the tinted look, where iOS takes it away) the colours of the system.
+    var onPicture: Bool { renderingMode == .fullColor && SharedFile.picture(entry.day?.scene, dark: scheme == .dark) != nil }
+    var ink: Color { onPicture ? .white : .primary }
+    var soft: Color { onPicture ? .white.opacity(0.78) : .secondary }
+    var head: Color { onPicture ? .white.opacity(0.85) : entry.snapshot?.tint(scheme) ?? .bsAccent }
 
     var body: some View {
         switch family {
@@ -155,60 +285,65 @@ struct TodayView: View {
                 Text(entry.day?.ref ?? "BibleStudy").font(.headline).widgetAccentable().lineLimit(1)
                 if let plan = entry.day?.plan { Text(plan).font(.caption).lineLimit(2) }
                 else if let text = entry.day?.text, !text.isEmpty { Text(text).font(.caption).lineLimit(2) }
-                else { Text(entry.snapshot?.openHint ?? "BibleStudy öffnen").font(.caption).lineLimit(2) }
+                else { Text(entry.snapshot?.openHint ?? openAppHint).font(.caption).lineLimit(2) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetURL(URL(string: entry.day?.plan != nil ? "biblestudy-widget://plan" : "biblestudy-widget://verse"))
-        case .systemMedium:
-            HStack(alignment: .top, spacing: 12) {
-                verse.frame(maxWidth: .infinity, alignment: .leading)
-                if entry.snapshot != nil {
-                    Link(destination: URL(string: "biblestudy-widget://plan")!) { plan }
-                        .frame(width: 130)
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Eyebrow(text: entry.snapshot?.verseTitle ?? verseOfTheDay, color: head)
+                if let day = entry.day {
+                    Text(day.text.isEmpty ? day.ref : day.text).font(.system(family == .systemLarge ? .title2 : .callout, design: .serif).weight(.medium))
+                        .foregroundStyle(ink).minimumScaleFactor(0.7).shadow(color: .black.opacity(onPicture ? 0.35 : 0), radius: 3, y: 1)
+                    Spacer(minLength: 0)
+                    if family == .systemLarge {
+                        if !day.text.isEmpty { reference(day) }
+                        if entry.snapshot != nil { Link(destination: URL(string: "biblestudy-widget://plan")!) { plan } }
+                    } else {
+                        HStack(spacing: 8) {
+                            if !day.text.isEmpty { reference(day) }
+                            Spacer(minLength: 0)
+                            if family == .systemMedium, let label = day.plan { Link(destination: URL(string: "biblestudy-widget://plan")!) { chip(label) } }
+                        }
+                    }
+                } else {
+                    Text(entry.snapshot?.openHint ?? openAppHint).font(.callout).foregroundStyle(soft)
+                    Spacer(minLength: 0)
                 }
             }
-        default:
-            verse.widgetURL(URL(string: "biblestudy-widget://verse"))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .widgetURL(URL(string: "biblestudy-widget://verse"))
         }
     }
 
-    var verse: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Eyebrow(text: entry.snapshot.map { s in entry.day.map { $0.translation.isEmpty ? s.verseTitle : "\(s.verseTitle) · \($0.translation)" } ?? s.verseTitle } ?? "Vers des Tages")
-            if let day = entry.day {
-                Text(day.text.isEmpty ? day.ref : day.text).font(.system(.callout, design: .serif)).minimumScaleFactor(0.75)
-                Spacer(minLength: 0)
-                if !day.text.isEmpty { Text(day.ref).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
-            } else {
-                Text(entry.snapshot?.openHint ?? "Öffne BibleStudy einmal, damit das Widget gefüllt wird.").font(.callout).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-            }
-        }
+    func reference(_ day: Day) -> some View {
+        Text(day.translation.isEmpty || family == .systemSmall ? day.ref : "\(day.ref) · \(day.translation)").font(.caption.weight(.semibold)).foregroundStyle(soft).lineLimit(1)
     }
 
-    var plan: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Eyebrow(text: entry.snapshot?.planTitle ?? "Heute dran")
-            if let p = entry.snapshot?.plan, let label = entry.day?.plan {
-                Text(label).font(.subheadline.weight(.semibold)).lineLimit(3).minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-                ProgressView(value: Double(p.read), total: Double(max(1, p.total))).tint(Color.bsAccent)
-                Text("\(entry.day?.planHint ?? p.name) · \(p.total > 0 ? Int((100.0 * Double(p.read) / Double(p.total)).rounded()) : 0) %")
-                    .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-            } else {
-                Text(entry.snapshot?.noPlan ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(4)
-                Spacer(minLength: 0)
-            }
-        }
-        .padding(10)
-        .frame(maxHeight: .infinity, alignment: .topLeading)
-        .background(planBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    func chip(_ label: String) -> some View {
+        Text(label).font(.caption.weight(.semibold)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.horizontal, 10).padding(.vertical, 5).background(onPicture ? Color.black.opacity(0.5) : panel, in: Capsule())
     }
 
     /// In the tinted (and clear) home screen iOS paints every opaque colour in the one tint colour, so an opaque panel had the colour of its own text
     /// and the text could not be seen. There the panel is only a faint veil, whose alpha survives the tinting, and the text stays readable on it.
-    var planBackground: Color {
-        renderingMode == .fullColor ? Color.bsSurface : Color.white.opacity(0.12)
+    var panel: Color { renderingMode == .fullColor && !onPicture ? Color.bsSurface : Color.white.opacity(onPicture ? 0.2 : 0.12) }
+
+    /// The large widget: today's reading of the plan, or the invitation to choose one.
+    var plan: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Eyebrow(text: entry.snapshot?.planTitle ?? "", color: head)
+            if let p = entry.snapshot?.plan, let label = entry.day?.plan {
+                Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.8)
+                Bar(share: Double(p.read) / Double(max(1, p.total)), color: onPicture ? .white : entry.snapshot?.tint(scheme) ?? .bsAccent, ground: ink.opacity(0.2))
+                Text(entry.day?.planHint ?? p.name).font(.caption2).foregroundStyle(soft).lineLimit(1)
+            } else {
+                Text(entry.snapshot?.noPlan ?? "").font(.caption).foregroundStyle(soft).lineLimit(2)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -276,14 +411,23 @@ struct LauncherView: View {
 
 // MARK: - Widgets
 
+/// Hands the size of the widget to its view: a view that is given it can also be drawn for a check, outside of a widget.
+struct Sized<Content: View>: View {
+    @Environment(\.widgetFamily) var family
+    @ViewBuilder let content: (WidgetFamily) -> Content
+    var body: some View { content(family) }
+}
+
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "BibleStudyToday", provider: TodayProvider()) { entry in
-            TodayView(entry: entry).containerBackground(for: .widget) { Color.bsBackground }
+            Sized { TodayView(entry: entry, family: $0) }.containerBackground(for: .widget) { SceneGround(scene: entry.day?.scene) }
         }
-        .configurationDisplayName("Vers des Tages")
-        .description("Der Vers des Tages und die heutige Lesung aus deinem Leseplan.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .configurationDisplayName(verseOfTheDay)
+        .description(words("The verse of the day over its landscape, and today's reading from your plan.", de: "Der Vers des Tages vor seiner Landschaft und die heutige Lesung aus deinem Leseplan.",
+                           es: "El versículo del día sobre su paisaje y la lectura de hoy de tu plan.", fr: "Le verset du jour sur son paysage et la lecture du jour de votre plan.",
+                           ru: "Стих дня на фоне пейзажа и сегодняшнее чтение по вашему плану."))
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -292,17 +436,9 @@ struct LauncherWidget: Widget {
         StaticConfiguration(kind: "BibleStudyLauncher", provider: LauncherProvider()) { _ in
             LauncherView().containerBackground(for: .widget) { Color.clear }.widgetURL(URL(string: "biblestudy-widget://open"))
         }
-        .configurationDisplayName("BibleStudy öffnen")
-        .description("Ein Knopf unter der Uhr, der BibleStudy startet.")
+        .configurationDisplayName(words("Open BibleStudy", de: "BibleStudy öffnen", es: "Abrir BibleStudy", fr: "Ouvrir BibleStudy", ru: "Открыть BibleStudy"))
+        .description(words("A button under the clock that starts BibleStudy.", de: "Ein Knopf unter der Uhr, der BibleStudy startet.", es: "Un botón bajo el reloj que abre BibleStudy.",
+                           fr: "Un bouton sous l'heure qui lance BibleStudy.", ru: "Кнопка под часами, которая запускает BibleStudy."))
         .supportedFamilies([.accessoryCircular, .accessoryInline])
-    }
-}
-
-@main
-struct BibleStudyWidgets: WidgetBundle {
-    var body: some Widget {
-        LauncherWidget()
-        TodayWidget()
-        ReadingActivity()
     }
 }

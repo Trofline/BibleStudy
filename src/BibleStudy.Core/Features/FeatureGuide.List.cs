@@ -498,7 +498,7 @@ public static partial class FeatureGuide
             new("memory", K("Verse auswendig lernen"), "Planen › Auswendig lernen",
                 K("Füge einen Vers hinzu und tippe auf „Üben“. Er erscheint mit Lücken, die mit deinem Können wachsen. Sicheres kommt seltener wieder.")) { Go = "tab:memory", Words = "Lernkarten Lücken merken Karteikarten" },
             new("alphabet", K("Griechische und hebräische Buchstaben"), "Lernen › Sprachen",
-                K("Sieh dir das Alphabet an und übe es mit dem „Buchstaben-Quiz“.")) { Go = "tab:languages", Words = "Alphabet Quiz lernen" },
+                K("Tippe auf einen Buchstaben: Du siehst alle Formen, den Klang und ein Wort der Bibel damit. Übe danach mit dem „Buchstaben-Quiz“.")) { Go = "tab:languages", Words = "Alphabet Quiz lernen" },
             new("vocabulary", K("Vokabeln üben"), "Lernen › Sprachen",
                 K("Lerne die häufigsten Wörter des Grundtextes mit Karten. Was du weißt, kommt später wieder. Die Bedeutungen sind englisch.")) { Go = "tab:languages", Words = "Vokabeltrainer Griechisch Hebräisch Karteikarten" },
             new("stats", K("Statistik"), "Planen › Statistik",
@@ -671,7 +671,7 @@ public static partial class FeatureGuide
             new("lock-screen", K("Lesezeit auf dem Sperrbildschirm"), "Einstellungen › Vorlesen und Klang › Auf dem Sperrbildschirm zeigen",
                 K("Das iPhone zeigt Kapitel und Lesezeit auf dem Sperrbildschirm, sobald du die App verlässt.")) { On = FeatureOn.IPhone, Go = "set:LiveReadingCheck", Words = "Dynamic Island Live-Aktivität iPhone" },
             new("widgets", K("Widgets"), "Startbildschirm des Handys",
-                K("Lege das BibleStudy-Widget auf deinen Startbildschirm. Es zeigt den Vers des Tages und was im Leseplan dran ist.")) { On = FeatureOn.Phone, Words = "Homescreen Vers des Tages Leseplan" },
+                K("Lege ein BibleStudy-Widget auf deinen Startbildschirm. Es zeigt den Vers des Tages und was im Leseplan dran ist. Am iPhone gibt es auch „Weiterlesen“ und „Lesefortschritt“.")) { On = FeatureOn.Phone, Words = "Homescreen Vers des Tages Leseplan" },
             new("fold-bar", K("Mehr Platz zum Lesen"), "Im Bibeltext",
                 K("Der kleine Pfeil unter der Kopfzeile klappt Reiter und Werkzeuge ein.")) { On = FeatureOn.Phone, Go = "cmd:text", Words = "Leiste einklappen Vollbild" }),
     ];

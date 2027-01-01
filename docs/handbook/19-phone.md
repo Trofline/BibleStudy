@@ -48,6 +48,7 @@ At the bottom is a bar with five areas: **Read**, **Search**, **Tools**, **Notes
 - **Split view** and several translations side by side turn the phone to landscape by themselves (Android).
 - **Exporting** opens the share sheet: save to Files, send by messenger, open in another app.
 - **Felt feedback:** the phone gives a short tap when you mark, save or tick something off. To switch it off: Settings → **Reading aloud and sound**.
+- **Widgets on the iPhone (iOS 17 or later):** *Verse of the day* (small, wide, large) over the landscape of its book, *Continue reading* with the chapter where you stopped, and *Reading progress* with a ring for the whole Bible and the last seven days. All three also come for the lock screen. Hold your finger on the home screen → *Edit* → *Add Widget* → *BibleStudy*. Open the app once first, so they have something to show.
 - **Reading aloud on the lock screen (iPhone, iOS 17 or later):** while a chapter is read aloud (audio Bible or reading voice), the iPhone shows the chapter and your reading time on the lock screen and in the Dynamic Island as soon as you leave the app. When the reading ends or pauses, or you close the app, it disappears; after a pause it comes back once you open the app and listen on. If you only read and leave the app, nothing stays behind. It needs the widget extension from 19.1 (in SideStore **Register App ID for Each Extension**). To switch it off: Settings → **Reading aloud and sound**.
 
 ## 19.3 Syncing devices (PC, Android, iPhone)

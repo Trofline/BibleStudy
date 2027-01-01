@@ -1,0 +1,64 @@
+{
+ "version": 1,
+ "written": "2027-01-01T21:26:56.0055056+00:00",
+ "verseTitle": "Verse of the day",
+ "planTitle": "Today's reading",
+ "openHint": "Open BibleStudy",
+ "noPlan": "No reading plan",
+ "days": [
+  {
+   "date": "2027-01-01",
+   "ref": "Psalm 23:1",
+   "text": "The LORD is my shepherd; I shall not want.",
+   "translation": "KJV",
+   "book": "PSA",
+   "chapter": 23,
+   "verse": 1,
+   "scene": "scene1-Poetry",
+   "plan": "Continue: Genesis 12",
+   "planHint": "Bible in a year · day 5 of 365"
+  }
+ ],
+ "language": "en",
+ "accent": [
+  "#2457A6",
+  "#7DB2F2"
+ ],
+ "continue": {
+  "title": "Continue reading",
+  "book": "John",
+  "chapter": 12,
+  "line": "11 of 21 chapters read",
+  "read": 11,
+  "total": 21,
+  "color": "#708CEC",
+  "scene": "scene1-Gospels"
+ },
+ "progress": {
+  "title": "Reading progress",
+  "read": 412,
+  "total": 1189,
+  "line": "412 of 1189 chapters read",
+  "otTitle": "Old Testament",
+  "otRead": 276,
+  "otTotal": 929,
+  "ntTitle": "New Testament",
+  "ntRead": 136,
+  "ntTotal": 260,
+  "weekTitle": "Last 7 days",
+  "recent": {
+   "2026-12-26": 2,
+   "2026-12-28": 1,
+   "2026-12-29": 3,
+   "2026-12-30": 1,
+   "2026-12-31": 2
+  },
+  "streak": "4 days in a row",
+  "streakUntil": "2026-12-31"
+ },
+ "plan": {
+  "name": "Bible in a year",
+  "read": 11,
+  "total": 1189
+ }
+}

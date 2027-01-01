@@ -12,6 +12,8 @@ targets:
     platform: iOS
     sources:
       - path: BibleStudyWidgets.swift
+      - path: ReadingWidgets.swift
+      - path: WidgetList.swift
       - path: ReadingActivity.swift
       - path: ReadingActivityView.swift
     settings:

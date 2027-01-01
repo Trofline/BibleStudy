@@ -18,6 +18,7 @@ static class IosLiveActivity
     [DllImport(Lib)] static extern int bs_live_show([MarshalAs(UnmanagedType.LPUTF8Str)] string json);
     [DllImport(Lib)] static extern void bs_live_end();
     [DllImport(Lib)] static extern void bs_live_end_now();
+    [DllImport(Lib)] static extern void bs_widgets_reload();
 
     /// <summary>iOS 17 or later, and the app carries the library and the extension that draws it (SideStore can leave the extension out).</summary>
     public static bool Supported { get; } = Look();
@@ -65,6 +66,14 @@ static class IosLiveActivity
     public static void EndNow()
     {
         try { bs_live_end_now(); Console.WriteLine("[live] end, app closed"); }
+        catch (Exception ex) { ErrorLog.Write(ex); }
+    }
+
+    /// <summary>Tells iOS that the widgets have something new to show; otherwise they look by themselves every half hour.</summary>
+    public static void ReloadWidgets()
+    {
+        if (!Supported) return;
+        try { bs_widgets_reload(); }
         catch (Exception ex) { ErrorLog.Write(ex); }
     }
 

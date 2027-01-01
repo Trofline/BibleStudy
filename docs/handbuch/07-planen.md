@@ -72,7 +72,7 @@ Der Text kommt aus der Übersetzung, in der du liest.
 
 Der Reiter **Sprachen** bietet:
 
-- das **Alphabet** (griechisch und hebräisch),
+- das **Alphabet** (griechisch und hebräisch) in großen Kacheln, das hebräische von rechts nach links. Ein Tipp auf einen Buchstaben zeigt seine Formen, seinen Klang und ein Wort der Bibel, das damit beginnt,
 - ein **Buchstaben-Quiz**,
 - einen **Vokabeltrainer** mit Wiederholung nach Können. Die Wörter stammen aus dem Strong-Wörterbuch und kommen nach Häufigkeit und Wichtigkeit; die Bedeutungen sind englisch. Ist für heute alles gelernt, sagt das Programm das, und du kannst das Alphabet üben.
 

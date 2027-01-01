@@ -1,0 +1,43 @@
+# Draws the iPhone widgets with sample data in the simulator, light and dark, so a change to them can be seen: on a home screen they can only be
+# put by hand. Only for a pull request that touches the widgets, or started by hand; read-only token, nothing is signed or published.
+name: iPhone widgets
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/BibleStudy.iOS/Widget/**"
+      - ".github/workflows/widgets.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cd src/BibleStudy.iOS/Widget
+          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" \
+            BibleStudyWidgets.swift ReadingWidgets.swift Preview/render.swift -o "$RUNNER_TEMP/render"
+      - name: Draw
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][0])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          mkdir -p shots
+          xcrun simctl spawn "$DEV" "$RUNNER_TEMP/render" "$PWD/src/BibleStudy.iOS/Widget/Preview/sample" "$PWD/shots"
+          xcrun simctl shutdown "$DEV" || true
+          # in the log too (the artifact store is not always reachable for whoever reads the run)
+          for f in shots/*.png; do sips -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; echo "==== IMG ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | tr -d '\n'; echo; echo "==== END"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-widgets
+          path: shots
